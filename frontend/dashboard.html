@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet"/>
 <script>
 tailwind.config={darkMode:"class",theme:{extend:{
-colors:{primary:"#005f57","on-primary":"#ffffff","primary-container":"#e6f5f2","on-primary-container":"#003d39",secondary:"#2f6f9f","on-secondary":"#ffffff","secondary-container":"#eef6fb","on-secondary-container":"#1d4e70",background:"#f6faf9","on-background":"#102033",surface:"#ffffff","on-surface":"#102033","surface-container-low":"#f6faf9","surface-container-lowest":"#ffffff","surface-container":"#edf5f3","surface-container-high":"#e2ece9","on-surface-variant":"#607470","outline":"#6d7f7b","outline-variant":"#d9e6e3",error:"#ba1a1a","on-error":"#ffffff","error-container":"#ffdad6","on-error-container":"#93000a",warning:"#9b7418","warning-container":"#fff5d8"},
+colors:{primary:"#005c55","on-primary":"#ffffff","primary-container":"#e6f5f2","on-primary-container":"#003d39",secondary:"#2f6f9f","on-secondary":"#ffffff","secondary-container":"#eef6fb","on-secondary-container":"#1d4e70",background:"#f6faf9","on-background":"#102033",surface:"#ffffff","on-surface":"#102033","surface-container-low":"#f6faf9","surface-container-lowest":"#ffffff","surface-container":"#edf5f3","surface-container-high":"#e2ece9","on-surface-variant":"#607470","outline":"#6d7f7b","outline-variant":"#d9e6e3",error:"#ba1a1a","on-error":"#ffffff","error-container":"#ffdad6","on-error-container":"#93000a",warning:"#9b7418","warning-container":"#fff5d8"},
 fontFamily:{display:["Outfit"],body:["Inter"]},
 fontSize:{}
 }}}
@@ -23,79 +23,67 @@ html{scroll-behavior:smooth}
 body{
   font-family:Inter,system-ui,sans-serif;
   color:#102033;
-  background-color: #f6faf9;
-  background-image: radial-gradient(circle at top right, rgba(0, 95, 87, 0.05), transparent 40%),
-                    radial-gradient(circle at bottom left, rgba(47, 111, 159, 0.05), transparent 40%);
-  background-attachment: fixed;
+  background-color:#f7fbfc;
 }
 .app-shell{display:block;min-height:100vh}
 .app-sidebar{
-  background:rgba(255,255,255,.80);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-right:1px solid rgba(255,255,255,0.5);
-  box-shadow: 4px 0 24px rgba(16,32,51,.02);
+  background:#ffffff;
+  border-right:1px solid #e2ece9;
 }
-.brand-mark{border-radius:10px;background:linear-gradient(135deg, #005f57 0%, #004b45 100%);color:white;box-shadow:0 4px 12px rgba(0,95,87,0.3);}
-.tab-btn{transition:all .3s cubic-bezier(0.16, 1, 0.3, 1);border-left:4px solid transparent;border-radius:0 12px 12px 0;}
-.tab-btn:hover{background:rgba(238,248,245,0.7);color:#005f57;transform:translateX(4px)}
-.tab-btn.active{background:rgba(230,245,242,0.9);color:#005f57;border-left-color:#005f57;font-weight:800;box-shadow:inset 2px 0 10px rgba(0,95,87,0.03);}
-.tab-content{display:none; animation: fadeIn 0.4s ease-out forwards;}
+.brand-mark{border-radius:10px;background:#005c55;color:white;}
+.tab-btn{transition:background .2s ease,color .2s ease;border-left:4px solid transparent;border-radius:0 10px 10px 0;}
+.tab-btn:hover{background:#eef8f5;color:#005c55}
+.tab-btn.active{background:#e6f5f2;color:#005c55;border-left-color:#005c55;font-weight:700;}
+.tab-content{display:none}
 .tab-content.active{display:block}
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
 .card{
-  background:rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border:1px solid rgba(255, 255, 255, 0.6);
-  border-radius:16px;
-  box-shadow:0 12px 40px rgba(16,32,51,.04);
-  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+  background:#ffffff;
+  border:1px solid #e2ece9;
+  border-radius:12px;
+  box-shadow:0 1px 2px rgba(16,32,51,.04), 0 8px 24px rgba(16,32,51,.05);
 }
-.card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 48px rgba(16,32,51,.08);
-}
-.quiet-card{background:rgba(249, 252, 251, 0.7);backdrop-filter: blur(10px);border:1px solid rgba(255,255,255,0.4);border-radius:12px}
-.soft-band{background:linear-gradient(135deg,#fff 0%,#f0faf7 60%,#fff8f5 100%);border:1px solid rgba(0,95,87,.12);border-radius:12px}
+.quiet-card{background:#f9fcfb;border:1px solid #e2ece9;border-radius:12px}
+.soft-band{background:#f2faf7;border:1px solid #d9e6e3;border-radius:12px}
 .btn-primary{
-  background:linear-gradient(135deg, #005f57 0%, #004b45 100%);
+  background:#005c55;
   color:#fff;
-  border-radius:999px;
-  transition:all .3s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow:0 8px 20px rgba(0,95,87,.2);
+  border-radius:8px;
+  transition:background .2s ease,box-shadow .2s ease;
+  box-shadow:0 1px 2px rgba(16,32,51,.08);
 }
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,95,87,.35)}
+.btn-primary:hover{background:#007168}
 .btn-secondary{
-  background:rgba(255,255,255,0.9);
-  backdrop-filter: blur(8px);
-  color:#005f57;
-  border:1px solid rgba(0,95,87,.22);
-  border-radius:999px;
-  transition:all .3s cubic-bezier(0.16, 1, 0.3, 1);
+  background:#ffffff;
+  color:#005c55;
+  border:1px solid #cde3de;
+  border-radius:8px;
+  transition:background .2s ease,border-color .2s ease;
 }
-.btn-secondary:hover{background:#f1fbf8;border-color:rgba(0,95,87,.4);transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,95,87,.1);}
-.btn-icon{width:40px;height:40px;border-radius:10px;border:1px solid rgba(217,230,227,0.8);background:rgba(255,255,255,0.8);backdrop-filter:blur(4px);color:#005f57;display:grid;place-items:center;transition:all .3s ease;}
-.btn-icon:hover {background:#f1fbf8; transform:translateY(-2px) rotate(3deg); box-shadow:0 4px 12px rgba(0,95,87,.1);}
-.btn-primary:active,.btn-secondary:active,.btn-icon:active,.action-card:active{transform:scale(.96)}
-.action-card{background:rgba(255,255,255,0.9);backdrop-filter:blur(8px);border:1px solid #d9e6e3;border-radius:12px;transition:all .3s cubic-bezier(0.16, 1, 0.3, 1)}
-.action-card:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(16,32,51,.06);border-color:rgba(0,95,87,.28)}
-.metric-label{font-size:11px;font-weight:800;text-transform:uppercase;color:#607470;letter-spacing:.05em}
-.status-pill{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.02em;backdrop-filter:blur(4px);}
-.status-ok{background:rgba(230,245,242,0.8);color:#005f57;border:1px solid rgba(0,95,87,.1)}
-.status-warn{background:rgba(255,245,216,0.8);color:#9b7418;border:1px solid rgba(155,116,24,.1)}
-.status-risk{background:rgba(255,218,214,0.8);color:#93000a;border:1px solid rgba(147,0,10,.1)}
-.status-info{background:rgba(238,246,251,0.8);color:#1d4e70;border:1px solid rgba(29,78,112,.1)}
+.btn-secondary:hover{background:#f1fbf8;border-color:#005c55}
+.btn-icon{width:40px;height:40px;border-radius:8px;border:1px solid #d9e6e3;background:#ffffff;color:#005c55;display:grid;place-items:center;transition:background .2s ease,border-color .2s ease;}
+.btn-icon:hover{background:#f1fbf8;border-color:#005c55}
+.btn-primary:active,.btn-secondary:active,.btn-icon:active,.action-card:active{transform:scale(.98)}
+.action-card{background:#ffffff;border:1px solid #d9e6e3;border-radius:12px;transition:border-color .2s ease,box-shadow .2s ease}
+.action-card:hover{border-color:#005c55;box-shadow:0 4px 14px rgba(16,32,51,.06)}
+.metric-label{font-size:11px;font-weight:700;text-transform:uppercase;color:#607470;letter-spacing:.05em}
+.status-pill{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.01em;}
+.status-ok{background:#e6f5f2;color:#005c55;border:1px solid rgba(0,92,85,.14)}
+.status-warn{background:#fff5d8;color:#9b7418;border:1px solid rgba(155,116,24,.16)}
+.status-risk{background:#ffdad6;color:#93000a;border:1px solid rgba(147,0,10,.16)}
+.status-info{background:#eef6fb;color:#1d4e70;border:1px solid rgba(29,78,112,.16)}
+/* JS tarafından üretilen Material tip rolleri — burada tanımlı ki hiyerarşi gerçekten uygulansın */
+.font-label-sm{font-size:.6875rem;line-height:1rem;font-weight:500;letter-spacing:.02em}
+.font-label-md{font-size:.75rem;line-height:1.05rem;font-weight:600;letter-spacing:.01em}
+.font-body-sm{font-size:.8125rem;line-height:1.3rem;font-weight:400}
+.font-body-md{font-size:.875rem;line-height:1.4rem;font-weight:400}
+.font-headline-md{font-size:1.125rem;line-height:1.6rem;font-weight:600}
 .chat-scroll::-webkit-scrollbar{width:6px}.chat-scroll::-webkit-scrollbar-thumb{background:rgba(189,201,198,0.6);border-radius:20px}
 .chat-scroll::-webkit-scrollbar-thumb:hover{background:rgba(189,201,198,0.9)}
 .loading-dots span{animation:blink 1.4s infinite both}.loading-dots span:nth-child(2){animation-delay:.2s}.loading-dots span:nth-child(3){animation-delay:.4s}
 @keyframes blink{0%,80%,100%{opacity:.25;transform:scale(0.8)}40%{opacity:1;transform:scale(1.1)}}
 .mobile-nav{display:none}
 .menu-scan-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem}
-@media(min-width:1024px){.menu-scan-controls{grid-template-columns:minmax(0,1fr) 180px auto}}
+@media(min-width:1024px){.menu-scan-controls{grid-template-columns:minmax(0,0.9fr) minmax(240px,1.1fr) auto}}
 @media(max-width:767px){
   .app-shell{display:block}
   .app-sidebar{display:none}
@@ -120,7 +108,7 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
   <div class="flex items-center gap-3 border-b border-outline-variant pb-5 overflow-hidden">
     <span class="brand-mark material-symbols-outlined grid h-11 w-11 min-w-[44px] place-items-center text-3xl" style="font-variation-settings:'FILL' 1">medical_services</span>
     <div class="brand-text">
-      <h1 class="font-display text-3xl font-extrabold text-primary">CureMenu</h1>
+      <h1 class="font-display text-3xl font-bold text-primary">CureMenu</h1>
       <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Beslenme Karar Desteği</p>
     </div>
   </div>
@@ -142,14 +130,14 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
 </aside>
 
 <main class="min-h-screen pb-24 md:ml-[280px] md:pb-0">
-<header class="sticky top-0 z-40 border-b border-outline-variant bg-white/90 backdrop-blur-xl">
+<header class="sticky top-0 z-40 border-b border-outline-variant bg-white">
   <div class="flex h-16 items-center justify-between gap-4 px-4 md:px-10">
     <div class="flex items-center gap-3">
       <button onclick="toggleSidebar()" class="btn-icon hidden md:grid border-none shadow-none"><span class="material-symbols-outlined">menu_open</span></button>
       <span class="brand-mark material-symbols-outlined grid h-9 w-9 place-items-center text-2xl md:hidden">medical_services</span>
       <div>
-        <h2 class="desktop-title font-display text-2xl font-extrabold" id="pageTitle">Ana Sayfa</h2>
-        <p class="hidden text-sm text-on-surface-variant md:block" id="pageSubtitle">Kanıta dayalı öneri, güvenlik kontrolü ve izlenebilir karar kaydı.</p>
+        <h2 class="desktop-title font-display text-2xl font-bold" id="pageTitle">Ana Sayfa</h2>
+        <p class="hidden text-sm text-on-surface-variant md:block" id="pageSubtitle">Günlük özetin ve önerilerin.</p>
       </div>
     </div>
     <div class="flex items-center gap-2">
@@ -162,9 +150,8 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
 <div id="tab-dashboard" class="tab-content active">
   <section class="soft-band mb-6 p-6 md:p-10">
     <div class="max-w-4xl">
-      <span class="status-pill status-ok"><span class="material-symbols-outlined text-[16px]">verified_user</span>Profil bilgilerine göre kontrol edilir</span>
-      <h2 class="mt-5 font-display text-4xl font-extrabold leading-tight md:text-5xl lg:text-6xl text-primary">Bugün neye ihtiyacın var?</h2>
-      <p class="mt-4 text-lg leading-8 text-on-surface-variant">CureMenu beslenme önerilerini profil, tahlil, alerji ve ilaç bilgilerinle birlikte değerlendirir. Tanı koymaz; gerektiğinde sağlık profesyoneline yönlendirir.</p>
+      <h2 class="font-display text-3xl font-bold leading-tight md:text-4xl text-primary">Bugün neye ihtiyacın var?</h2>
+      <p class="mt-3 text-base leading-7 text-on-surface-variant md:text-lg md:leading-8">CureMenu önerileri profil, tahlil, alerji ve ilaç bilgilerinle birlikte değerlendirir. Tanı koymaz; gerektiğinde doktoruna yönlendirir.</p>
       <div class="mt-8 flex flex-wrap gap-4">
         <button type="button" onclick="switchTab('curebot')" class="btn-primary px-6 py-3 font-bold inline-flex items-center gap-2"><span class="material-symbols-outlined">chat</span>CureBot'a sor</button>
         <button type="button" onclick="switchTab('plan')" class="btn-secondary px-6 py-3 font-bold inline-flex items-center gap-2"><span class="material-symbols-outlined">calendar_month</span>Haftalık plan</button>
@@ -186,7 +173,7 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
 
   <section>
     <div class="card p-6">
-      <div class="mb-5 flex items-center justify-between gap-3"><div><h3 class="font-display text-2xl font-extrabold">Günlük sağlık özeti</h3><p class="text-sm text-on-surface-variant">Profil ve son işlemlerden derlenen görünüm.</p></div><button class="btn-icon" onclick="window.GovernanceDashboard.loadDashboardOverview(true)" title="Yenile"><span class="material-symbols-outlined">refresh</span></button></div>
+      <div class="mb-5 flex items-center justify-between gap-3"><div><h3 class="font-display text-2xl font-bold">Günlük sağlık özeti</h3><p class="text-sm text-on-surface-variant">Profil ve son işlemlerden derlenen görünüm.</p></div><button class="btn-icon" onclick="window.GovernanceDashboard.loadDashboardOverview(true)" title="Yenile"><span class="material-symbols-outlined">refresh</span></button></div>
       <div id="dailySummaryGrid" class="grid gap-4 md:grid-cols-2 lg:grid-cols-4"></div>
     </div>
   </section>
@@ -194,7 +181,7 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
 
 <div id="tab-profile" class="tab-content">
   <div class="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-    <div><h2 class="font-display text-4xl font-extrabold">Sağlık Profilim</h2><p class="mt-2 text-on-surface-variant">Hastalık, alerji, ilaç ve hedef bilgilerini burada yönet.</p></div>
+    <div><h2 class="font-display text-4xl font-bold">Sağlık Profilim</h2><p class="mt-2 text-on-surface-variant">Hastalık, alerji, ilaç ve hedef bilgilerini burada yönet.</p></div>
     <div class="flex gap-2">
       <button onclick="window.ProfileManager.openProfileEditor()" class="btn-secondary px-5 py-3 font-bold inline-flex items-center gap-2"><span class="material-symbols-outlined">edit</span>Bilgilerimi Güncelle</button>
       <button onclick="window.ProfileManager.openAddMember()" class="btn-primary px-5 py-3 font-bold inline-flex items-center gap-2"><span class="material-symbols-outlined">person_add</span>Aile profili ekle</button>
@@ -204,12 +191,12 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
   
   <div class="grid gap-6 xl:grid-cols-[1fr_1fr] mb-6">
     <div class="card p-5"><h3 class="mb-4 font-display text-2xl font-bold">Ben ve ailem</h3><div id="familyGrid" class="grid gap-4 md:grid-cols-1"></div></div>
-    <div class="card p-5"><h3 class="font-display text-2xl font-bold">İlaçlarım & Etkileşimler</h3><div id="medicationRiskPanel" class="mt-4 space-y-3"></div><div id="medicationList" class="mt-4 space-y-3 hidden"></div></div>
+    <div class="card p-5"><h3 class="font-display text-2xl font-bold">İlaçlarım ve etkileşimler</h3><div id="medicationRiskPanel" class="mt-4 space-y-3"></div><div id="medicationList" class="mt-4 space-y-3 hidden"></div></div>
   </div>
 </div>
 
 <div id="tab-tahlil" class="tab-content">
-  <div class="mb-6"><h2 class="font-display text-4xl font-extrabold">Tahlillerim</h2><p class="mt-2 max-w-3xl text-on-surface-variant">Kan testi raporlarını yükle, biyomarker değişimini takip et ve beslenme analizi al.</p></div>
+  <div class="mb-6"><h2 class="font-display text-4xl font-bold">Tahlillerim</h2><p class="mt-2 max-w-3xl text-on-surface-variant">Kan testi raporlarını yükle, biyomarker değişimini takip et ve beslenme analizi al.</p></div>
   <section class="card p-5 mb-6">
     <h3 class="font-display text-2xl font-bold">Biyomarker Değişim Grafiği</h3>
     <p class="mt-2 text-sm text-on-surface-variant mb-4">Aynı biyomarker için geçmiş testleriniz arasındaki değişimi gösterir. (Sadece kantitatif veriler içeren yeni tahliller grafiğe yansır.)</p>
@@ -233,19 +220,19 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
 </div>
 
 <div id="tab-plan" class="tab-content">
-  <div class="mb-6"><h2 class="font-display text-4xl font-extrabold">Haftalık Plan</h2><p class="mt-2 text-on-surface-variant">Profil ve aile bilgilerine göre kontrollü öğün planı oluştur.</p></div>
+  <div class="mb-6"><h2 class="font-display text-4xl font-bold">Haftalık Plan</h2><p class="mt-2 text-on-surface-variant">Profil ve aile bilgilerine göre kontrollü öğün planı oluştur.</p></div>
   <div class="mb-5 flex flex-wrap gap-3">
-    <select id="planTarget" class="rounded-lg border-outline-variant bg-white px-4 py-3"></select>
-    <button id="generatePlanBtn" data-analytics-id="weekly_plan_generate" class="btn-primary px-6 py-3 font-bold inline-flex items-center gap-2"><span class="material-symbols-outlined">auto_awesome</span>Planı oluştur</button>
+    <select id="planTarget" class="rounded-lg border-outline-variant bg-white py-3 pl-4 pr-10"></select>
+    <button id="generatePlanBtn" data-analytics-id="weekly_plan_generate" class="btn-primary px-6 py-3 font-bold inline-flex items-center gap-2"><span class="material-symbols-outlined">restaurant_menu</span>Plan oluştur</button>
     <button type="button" data-weekly-action="snack" class="btn-secondary px-5 py-3 font-bold inline-flex items-center gap-2"><span class="material-symbols-outlined">nutrition</span>Atıştırmalık Öner</button>
   </div>
   <div id="planResult" class="card min-h-[220px] p-6"><div class="py-12 text-center text-on-surface-variant"><span class="material-symbols-outlined mb-3 block text-5xl opacity-40">calendar_month</span>Plan oluşturmak için yukarıdaki butonu kullan.</div></div>
 </div>
 
 <div id="tab-tarayici" class="tab-content">
-  <div class="mb-6"><h2 class="font-display text-4xl font-extrabold">Menü Analizi</h2><p class="mt-2 text-on-surface-variant">Restoran menüsünü bağlantı, QR veya fotoğrafla profil bilgilerine göre değerlendir.</p></div>
+  <div class="mb-6"><h2 class="font-display text-4xl font-bold">Menü Analizi</h2><p class="mt-2 text-on-surface-variant">Restoran menüsünü bağlantı, QR veya fotoğrafla profil bilgilerine göre değerlendir.</p></div>
   <section class="card p-5">
-<div class="menu-scan-controls"><input id="menuRestaurantName" class="rounded-lg border-outline-variant bg-surface-container-low px-4 py-3" placeholder="Restoran adı (isteğe bağlı)"/><input id="menuUrlInput" class="rounded-lg border-outline-variant bg-surface-container-low px-4 py-3" placeholder="https://ornekrestoran.com/menu" type="url"/><select id="menuTarget" class="rounded-lg border-outline-variant bg-surface-container-low px-4 py-3"></select><button data-analytics-id="menu_link_analyze" onclick="window.MenuScanner.scanMenu()" class="btn-primary px-6 py-3 font-bold">Linki tara</button></div>
+<div class="menu-scan-controls"><input id="menuRestaurantName" class="rounded-lg border-outline-variant bg-surface-container-low px-4 py-3" placeholder="Restoran adı (isteğe bağlı)"/><input id="menuUrlInput" class="rounded-lg border-outline-variant bg-surface-container-low px-4 py-3" placeholder="https://ornekrestoran.com/menu" type="url"/><select id="menuTarget" class="rounded-lg border-outline-variant bg-surface-container-low py-3 pl-4 pr-10"></select><button data-analytics-id="menu_link_analyze" onclick="window.MenuScanner.scanMenu()" class="btn-primary px-6 py-3 font-bold">Linki tara</button></div>
     <div class="mt-5 flex flex-wrap gap-3"><label class="btn-secondary cursor-pointer px-5 py-3 font-bold inline-flex items-center gap-2"><span class="material-symbols-outlined">photo_camera</span>Menü fotoğrafı<input type="file" id="menuImageInput" accept="image/*" class="hidden" onchange="window.MenuScanner.scanMenuImage(this)"/></label><button onclick="window.MenuScanner.startQRScanner()" class="btn-secondary px-5 py-3 font-bold inline-flex items-center gap-2"><span class="material-symbols-outlined">qr_code_scanner</span>QR oku</button><label class="btn-secondary cursor-pointer px-5 py-3 font-bold inline-flex items-center gap-2"><span class="material-symbols-outlined">image_search</span>Galeriden QR okut<input type="file" id="qrImageInput" accept="image/*" class="hidden" onchange="window.MenuScanner.scanQRImage(this)"/></label></div>
     <div id="qr-reader" style="width:100%;max-width:420px;display:none" class="mt-4 overflow-hidden rounded-lg border border-outline-variant bg-white"></div>
   </section>
@@ -254,20 +241,20 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
 </div>
 
 <div id="tab-buzdolabi" class="tab-content">
-  <div class="mb-6"><h2 class="font-display text-4xl font-extrabold">Buzdolabı</h2><p class="mt-2 text-on-surface-variant">Evdeki malzemeleri yükle, profil bilgilerine uygun tarif fikri al.</p></div>
+  <div class="mb-6"><h2 class="font-display text-4xl font-bold">Buzdolabı</h2><p class="mt-2 text-on-surface-variant">Evdeki malzemeleri yükle, profil bilgilerine uygun tarif fikri al.</p></div>
   <section class="card p-5"><select id="fridgeTarget" class="w-full rounded-lg border-outline-variant bg-surface-container-low px-4 py-3"></select><label class="mt-4 flex cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-primary/30 bg-primary-container/30 px-6 py-10 text-center text-primary transition hover:bg-primary-container"><span class="material-symbols-outlined text-5xl">add_a_photo</span><span class="font-bold">Fotoğraf yükle</span><input type="file" id="fridgeImageInput" accept="image/*" class="hidden" onchange="window.MenuScanner.handleFridgeImage(event)"/></label></section>
   <div id="fridgeScanResult" class="mt-6"></div>
   <section class="card mt-6 p-5"><h3 class="font-display text-2xl font-bold">Son buzdolabı analizleri</h3><div id="fridgeHistoryList" class="mt-4 space-y-3"></div></section>
 </div>
 
 <div id="tab-governance" class="tab-content">
-  <div class="mb-6"><h2 class="font-display text-4xl font-extrabold">İzlenebilirlik / Governance</h2><p class="mt-2 max-w-3xl text-on-surface-variant">Teknik inceleme ve denetim için karar kayıtları, operasyonel skorlar ve olay zinciri. Bu metrikler klinik doğruluk kanıtı değildir.</p></div>
+  <div class="mb-6"><h2 class="font-display text-4xl font-bold">İzlenebilirlik</h2><p class="mt-2 max-w-3xl text-on-surface-variant">Önerilerin hangi kontrollerden geçtiğini ve karar kayıtlarını buradan inceleyebilirsin. Bu kayıtlar klinik doğruluk kanıtı değildir.</p></div>
   <div id="kpiSummaryGrid" class="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4"></div>
   <div class="grid gap-6 xl:grid-cols-[1fr_390px]"><section class="card p-5"><h3 class="mb-4 font-display text-2xl font-bold">Son karar kayıtları</h3><div id="clinicalDecisionList" class="space-y-3"></div></section><section class="card p-5"><h3 class="mb-4 font-display text-2xl font-bold">Kontrol olayları</h3><div id="kpiEventBreakdown" class="space-y-3"></div></section></div>
 </div>
 
 <div id="tab-gecmis" class="tab-content">
-  <div class="mb-6 flex items-center justify-between gap-4"><div><h2 class="font-display text-4xl font-extrabold">Geçmiş</h2><p class="mt-2 text-on-surface-variant">Menü, tahlil, plan ve CureBot işlemleri.</p></div><button onclick="window.LabUpload.loadHistory(true)" class="btn-icon" title="Yenile"><span class="material-symbols-outlined">refresh</span></button></div>
+  <div class="mb-6 flex items-center justify-between gap-4"><div><h2 class="font-display text-4xl font-bold">Geçmiş</h2><p class="mt-2 text-on-surface-variant">Menü, tahlil, plan ve CureBot işlemleri.</p></div><button onclick="window.LabUpload.loadHistory(true)" class="btn-icon" title="Yenile"><span class="material-symbols-outlined">refresh</span></button></div>
   <div id="historyGrid" class="space-y-4"></div><div class="mt-6 hidden justify-center" id="historyPagination"><button onclick="window.LabUpload.loadMoreHistory()" class="btn-secondary px-6 py-2 font-bold">Daha fazla göster</button></div>
 </div>
 </div>
@@ -350,7 +337,7 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
 </div>
 
 
-<nav class="mobile-nav fixed bottom-0 inset-x-0 z-50 border-t border-outline-variant bg-white/95 px-1 py-2 backdrop-blur" aria-label="Mobil ana navigasyon">
+<nav class="mobile-nav fixed bottom-0 inset-x-0 z-50 border-t border-outline-variant bg-white px-1 py-2" aria-label="Mobil ana navigasyon">
 <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="mobile-tab-btn flex flex-col items-center gap-0.5 text-primary text-[10px] font-bold"><span class="material-symbols-outlined text-[22px]">home</span>Ana Sayfa</button>
 <button type="button" data-tab="plan" onclick="switchTab('plan')" class="mobile-tab-btn flex flex-col items-center gap-0.5 text-on-surface-variant text-[10px] font-bold"><span class="material-symbols-outlined text-[22px]">restaurant_menu</span>Plan</button>
 <button type="button" data-tab="curebot" onclick="switchTab('curebot')" class="mobile-tab-btn flex flex-col items-center gap-0.5 text-on-surface-variant text-[10px] font-bold"><span class="material-symbols-outlined text-[22px]">smart_toy</span>CureBot</button>

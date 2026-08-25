@@ -4,10 +4,10 @@
  */
 
 const AGENT_LOADING_STEPS = [
-    'Yönlendirici niyetinizi analiz ediyor...',
-    'Beslenme uzmanı öneri hazırlıyor...',
-    'Tıbbi denetmen profilinizi kontrol ediyor...',
-    'Şef tarif detaylarını topluyor...',
+    'İsteğin değerlendiriliyor...',
+    'Sağlık profilin kontrol ediliyor...',
+    'Sana uygun seçenekler hazırlanıyor...',
+    'Öneriler bir araya getiriliyor...',
 ];
 
 function startAgentLoading(loadingId) {
@@ -225,11 +225,13 @@ function switchTab(tab) {
         governance: 'İzlenebilirlik'
     };
     const subtitles = {
-        dashboard: 'Kanıta dayalı öneri, güvenlik kontrolü ve izlenebilir karar kaydı.',
-        curebot: 'Sorularını profil bilgilerin ve uygun kaynaklarla birlikte değerlendir.',
-        profile: 'Hastalık, alerji, ilaç ve hedef bilgilerini yönet.',
-        meds: 'Kayıtlı ilaçlar ve riskli etkileşim sinyalleri.',
-        governance: 'Denetim, teknik inceleme ve yatırımcı sunumu için karar kayıtları.'
+        dashboard: 'Günlük özetin ve önerilerin.',
+        curebot: 'Sorularını profil bilgilerinle birlikte değerlendir.',
+        profile: 'Sağlık bilgilerini yönet.',
+        plan: 'Profiline göre haftalık plan oluştur.',
+        tarayici: 'Menüyü sağlık profiline göre değerlendir.',
+        meds: 'Kayıtlı ilaçların ve dikkat edilmesi gereken etkileşimler.',
+        governance: 'Önerilerin geçtiği kontroller ve karar kayıtları.'
     };
     const pageTitle = document.getElementById('pageTitle');
     if (pageTitle) pageTitle.textContent = titles[tab] || '';

@@ -214,7 +214,7 @@ function renderDecisionTimeline(decision) {
                         <div class="flex items-center justify-between gap-3 border-b border-outline-variant/20 py-2 last:border-b-0">
                             <span class="font-body-sm text-on-surface-variant">${escapeHtml(humanizeComponent(key))}</span>
                             <span class="font-label-sm text-primary text-right break-all">${escapeHtml(String(value))}</span>
-                        </div>`).join('') : '<p class="text-on-surface-variant">Versiyon kaydi yok.</p>'}
+                        </div>`).join('') : '<p class="text-on-surface-variant">Versiyon kaydı yok.</p>'}
                 </div>
                 <div class="rounded-lg border border-outline-variant/20 bg-surface p-4">
                     <h5 class="font-label-md text-on-surface mb-3">Kaynak desteği</h5>
@@ -240,7 +240,7 @@ function renderDecisionTimeline(decision) {
                             <p class="font-label-sm text-outline">${escapeHtml(formatDecisionDate(event.created_at))}</p>
                         </div>
                         ${renderMetadata(event.metadata)}
-                    </div>`).join('') : '<p class="text-on-surface-variant">Event kaydi yok.</p>'}
+                    </div>`).join('') : '<p class="text-on-surface-variant">Adım kaydı yok.</p>'}
             </section>
         </div>`;
 }
@@ -255,7 +255,7 @@ async function openDecisionTimeline(decisionId) {
     try {
         const { res, data } = await safeFetchJson(API + `/api/clinical-decisions/${encodeURIComponent(decisionId)}`);
         if (!res.ok || !data?.success) {
-            renderTextState(content, apiHataMesaji(data, 'Karar detayi alinamadi.'), 'text-error', 'p');
+            renderTextState(content, apiHataMesaji(data, 'Karar detayı alınamadı.'), 'text-error', 'p');
             return;
         }
         content.innerHTML = renderDecisionTimeline(data.decision || {});
@@ -287,9 +287,9 @@ async function loadClinicalKpis(reset = false) {
         if (summary) {
             summary.innerHTML = [
                 renderKpiCard('Toplam karar', kpis.total_decisions || 0, 'fact_check'),
-                renderKpiCard('Ortalama guven', Number(kpis.average_confidence || 0).toFixed(2), 'verified'),
-                renderKpiCard('Yuksek risk orani', formatPercent(kpis.high_risk_rate), 'warning', Number(kpis.high_risk_rate || 0) > 0 ? 'error' : 'primary'),
-                renderKpiCard('Kanit kapsami', formatPercent(kpis.evidence_coverage_rate), 'menu_book'),
+                renderKpiCard('Ortalama güven', Number(kpis.average_confidence || 0).toFixed(2), 'verified'),
+                renderKpiCard('Yüksek risk oranı', formatPercent(kpis.high_risk_rate), 'warning', Number(kpis.high_risk_rate || 0) > 0 ? 'error' : 'primary'),
+                renderKpiCard('Kanıt kapsamı', formatPercent(kpis.evidence_coverage_rate), 'menu_book'),
             ].join('');
         }
         renderKpiEventBreakdown(kpis);
@@ -352,7 +352,7 @@ function renderDashboardDecision(decision) {
     root.innerHTML = `
         <div class="space-y-3">
             <div>
-                <p class="text-xs font-bold uppercase text-outline">Decision ID</p>
+                <p class="text-xs font-bold uppercase text-outline">Karar no</p>
                 <p class="break-all text-sm font-bold text-primary">${escapeHtml(decision.decision_id || '-')}</p>
             </div>
             <p class="line-clamp-3 text-sm text-on-surface">${escapeHtml(decision.istek || 'Son öneri kaydı')}</p>
@@ -402,9 +402,8 @@ function renderDailySummary(profile, kpis = {}, histories = []) {
     ];
     root.innerHTML = items.map(item => `
         <article class="quiet-card p-4">
-            <div class="mb-3 flex items-center justify-between gap-3">
+            <div class="mb-3 flex items-center gap-3">
                 <span class="material-symbols-outlined text-primary">${item.icon}</span>
-                <span class="status-pill ${item.tone}">Durum</span>
             </div>
             <h4 class="font-bold text-on-surface">${escapeHtml(item.title)}</h4>
             <p class="mt-1 text-sm leading-6 text-on-surface-variant">${escapeHtml(item.text)}</p>

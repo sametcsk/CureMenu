@@ -307,7 +307,7 @@ async function loadMenuHistory(delayMs = 0) {
                     const meta0 = parseHistoryMetadata(rows[0].metadata);
                     renderMenuAnalysis({ analysis_title: meta0.restaurant_name, target_name: meta0.target_label, analiz: rows[0].asistan_ciktisi || '', media_uid: meta0.media_uid, media_type: meta0.media_type || 'menu' });
                 } else {
-                    resultDiv.innerHTML = '<div class="p-8 text-center text-on-surface-variant"><span class="material-symbols-outlined text-5xl mb-3 opacity-50">restaurant_menu</span><p>Hedef için henüz menü analizi yok.</p></div>';
+                    resultDiv.innerHTML = '';
                 }
             }
         }
