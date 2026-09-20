@@ -1,0 +1,32 @@
+{
+  "enabledMcpjsonServers": [
+    "playwright"
+  ],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              ".claude/hooks/secret_env_guard.py"
+            ],
+            "timeout": 10,
+            "statusMessage": "Checking for secrets/env edits..."
+          },
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              ".claude/hooks/architecture_gate.py"
+            ],
+            "timeout": 10,
+            "statusMessage": "Checking architecture gate..."
+          }
+        ]
+      }
+    ]
+  }
+}

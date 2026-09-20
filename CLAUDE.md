@@ -1,0 +1,68 @@
+# CureMenu (HealMenu)
+
+AI-assisted personalized nutrition **decision support** — never diagnosis, treatment, or dosage advice. FastAPI + LangGraph + Google Gemini + local Chroma RAG + raw SQLite (WAL).
+
+Full context: `handoff_context.md` at the repo root. Read it before any non-trivial change.
+
+## Which skill to use
+
+In this order — the first that applies runs first; they stack, they do not replace each other.
+
+| # | Skill | Engages when |
+|---|---|---|
+| 1 | `mentor-architect` | **Before** a new DB table/schema change, a new architectural unit (router, `src/` package, LangGraph node, new dependency, Faz 2 skeleton), a root change touching 3+ files in `src/quality/**` or `src/medical_knowledge/**`, or an infrastructure decision. Diagram → explain → wait for approval. |
+| 2 | `clinical-safety-review` | Touching clinical advice, constraints, evidence, privacy, auth, upload, or health copy. **Takes precedence on content** — it can veto anything the others allow. |
+| 3 | `fastapi-best-practices` | Writing or changing backend code under `src/` — endpoints, dependencies, request/response models. |
+| 4 | `bulletproof-react` | Building Faz 2 interfaces (Next.js B2B, Expo B2C). Never applies to `frontend/`. |
+| 5 | `karpathy-minimalism` | Any code writing or refactoring. Owns the stack decisions (no ORM, frozen legacy surface, no UI bloat). |
+| 6 | `google-cr-standards` | Reviewing a diff or code just written. Owns the file-size ratchet and the known-debt list. |
+
+`mentor-architect` governs **sequence** (when code may start). `clinical-safety-review` governs **content** (whether it is safe). When both apply, both apply.
+
+## Non-negotiables
+
+**The six food-safety invariants** (`src/quality/food_constraints.py`, detailed in `handoff_context.md` §3):
+1. Health conditions never become forbidden ingredients.
+2. Allergies resolve through the deterministic catalog — never ban a raw string.
+3. Health-label and hard-avoid sets stay disjoint.
+4. Every constraint carries deterministic provenance.
+5. Unresolvable text collects in `unresolved_profile_items`.
+6. `profile_hard_avoid_ingredients` calls `resolve_food_constraints` directly.
+
+**Zero-PHI telemetry** (`src/llm_telemetry.py`): only scalar counts and metrics are recorded. No prompt text, chat content, disease, medication, allergy, lab value, image content, or raw account id — anywhere in telemetry, analytics, logs, or beta-admin payloads. Account ids are HMAC-SHA256 hashed. Telemetry is best-effort and must never break a product request.
+
+**Fail-closed generation**: GENERATE → CHECK → REPAIR (≤2) → fail closed with `422`. Never remove a guard, widen a repair bound, or let an unchecked draft reach the client.
+
+**Migration parity**: a table created by raw SQL in `_ensure_db()` (`src/database.py`) needs a matching revision in `alembic/versions/`.
+
+**Architecture gate**: `.claude/hooks/architecture_gate.py` runs as a `PreToolUse` hook and **denies** Write/Edit on `src/database.py`, `src/graph.py`, `requirements.txt`, and any brand-new file under `src/`, `apps/`, or `alembic/versions/` until the gate is open. Run `mentor-architect` first; the Founder opens the gate from a terminal with `python .claude/hooks/architecture_gate.py --approve --paths <path> --reason "..."` (interactive, 90-minute expiry). Tests, docs, markdown, `frontend/`, `scripts/`, and edits inside existing modules are never gated.
+
+## Stack constraints
+
+- **No ORM (Backend).** Raw `sqlite3`, parameterized `?` placeholders. `SQLAlchemy` is present only as Alembic's dependency and is never imported under `src/`.
+- **Frontend Architecture (Dual Stack):**
+  - **Legacy (Faz 1) — `frontend/`, dondurulmuş.** Vanilla ES6 modülleri, build step yok ve eklenmeyecek. Bug ve güvenlik düzeltmesi evet, **yeni ekran/özellik hayır** — onlar Faz 2'ye gider. Pinned-CDN sürümleri, DOMPurify ve `tests/test_frontend_dependencies.py` allowlist'i bu dizin için aynen yürürlükte; testler yeşil kalır.
+  - **Faz 2 — B2B (Diyetisyen Web Paneli):** React (Next.js) + Tailwind CSS + Shadcn UI (v0.dev / 21st.dev standartları).
+  - **Faz 2 — B2C (Mobil Uygulama):** React Native (Expo) + NativeWind (Tailwind CSS).
+  - **UI Minimalizmi:** Gereksiz 3. parti UI/animasyon kütüphane şişkinliği yok; Tailwind CSS ve Shadcn/v0.dev standartları kullanılır. React'e geçiş framework şişkinliğine izin vermez.
+- **No casual dependencies.** Prefer the standard library & vetted primitives.
+- **User-facing Turkish copy** goes through `src/messages.py`.
+- Keep the existing Turkish domain vocabulary (`telefon`, `profil`, `kimin_icin`, `hedef`) and Turkish docstrings.
+
+## Commands
+
+```bash
+python run.py                                    # run locally
+python -m pytest -q tests --ignore=tests/e2e     # full suite (E2E excluded)
+python -m pytest -q tests/test_food_constraints.py tests/test_generative_repair.py
+python -m pytest -q tests/test_llm_telemetry.py tests/test_privacy_redaction.py
+python scripts/cost_report.py                    # LLM unit economics
+```
+
+## Known debt — do not re-report
+
+These files already exceed the 800-line ceiling (verified 20 Sep 2026): `src/routers/chat.py` (1645), `src/routers/tools.py` (1455), `src/curebot_intent.py` (1058), `src/nodes.py` (1026). Flag only changes that make them **longer**.
+
+`src/database.py` is **no longer debt** — it is a 130-line façade over the `src/db/` package (18 modules). Never edit it directly; change the module under `src/db/` and re-export from `src/db/__init__.py` if needed.
+
+Also known: routers re-implement the bounded repair loop inline instead of calling `generate_with_safety_repair`. Converge it when touching that code; do not copy the pattern further. Note there are now **two** signatures of that contract — `generate_with_safety_repair` (async) and `generate_with_safety_repair_sync` (for the synchronous classic graph in `src/nodes.py`). Changing one obliges changing the other.

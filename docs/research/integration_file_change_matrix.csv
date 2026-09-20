@@ -1,0 +1,31 @@
+file_path,current_role,proposed_change,change_type,feature_flag,database_impact,user_data_impact,clinical_risk,rollback_method,tests_required
+api.py,router composition,No change unless later isolated router registration is required,DO_NOT_TOUCH,N/A,none,none,high,N/A,existing app routing smoke
+src/config.py,environment settings and startup validation,Future additive booleans default false and startup flag-status logging only,OPTIONAL_ADDITIVE_CHANGE,all six,none,none,medium,revert setting fields or unset flags; defaults false,settings defaults and missing-env tests
+src/models.py,profile/API Pydantic contracts,Keep current profile JSON/API models unchanged; future envelopes are separate optional internal structures,DO_NOT_TOUCH,N/A,none,high,none,N/A,profile compatibility suite
+src/database.py,SQLite profiles logs decisions retention,No phase-1 change; evaluate separate sidecar only after approved migration plan,DO_NOT_TOUCH,N/A,high if touched,very high,do not migrate in first rollout,read-only compatibility tests
+src/routers/auth.py,registration login logout refresh,No change,DO_NOT_TOUCH,N/A,none,very high,none,auth/session regression
+src/routers/profile.py,profile save/load/family endpoints,No change in phase 1; optional read-only derived metadata later only after contract test,DO_NOT_TOUCH,N/A,none,high,remove optional response field before activation,profile API snapshot
+src/profile_context.py,target resolution fingerprint memory namespace,No change,DO_NOT_TOUCH,N/A,none,very high,none,target isolation and memory namespace regression
+src/memory.py,Chroma memory and clinical retrieval,No change; future shadow helper must not modify current collection helpers,DO_NOT_TOUCH,N/A,none,very high,delete only newly created shadow collection under separate approved plan,collection count and memory isolation tests
+src/quality/ingredient_catalog.py,current ingredient alias resolution,Keep V1 unchanged; later invoke V2 adapter in shadow mode only,DO_NOT_TOUCH,ENABLE_ALLERGEN_V2,none,high,set flag false,existing catalog and negative-match tests
+src/rules/ingredient_catalog.json,V1 catalog,No change,DO_NOT_TOUCH,N/A,none,high,none,existing rule tests
+src/rules/food_constraints.json,V1 deterministic constraints,No change,DO_NOT_TOUCH,N/A,none,very high,none,existing guardrail suite
+src/quality/rule_engine.py,deterministic profile-food action,No change in initial rollout,DO_NOT_TOUCH,ENABLE_ALLERGEN_V2,none,very high,set flag false before any future integration,rule ID/action snapshot
+src/medical_knowledge/medication_rules.py,existing medication safety matching,No change; RxNorm result cannot supersede local rules,DO_NOT_TOUCH,ENABLE_RXNORM_NORMALIZATION,none,very high,set flag false,medication safety regression
+src/medical_knowledge/provenance.py,rule provenance registry,No change for terminology/lookup phases,DO_NOT_TOUCH,N/A,none,high,none,provenance validation
+src/routers/chat.py,current chat safety graph logging,No change; future adapter invocation belongs behind isolated service not chat path initially,DO_NOT_TOUCH,all,none,very high,set flag false/chat unchanged,chat fast and graph paths
+src/routers/tools.py,menu/lab/plan flows,No change in first rollout; future lab metadata adapter must be optional,DO_NOT_TOUCH,ENABLE_LOINC_NORMALIZATION,none,high,set flag false,lab/menu API and UI regression
+src/menu_agent.py,LLM menu analysis,No change,DO_NOT_TOUCH,N/A,none,high,none,menu analysis tests
+src/integrations/__init__.py,new integration package marker,Create only when Stage 1 approved,NEW_FILE,all,none,none,low,remove new package,import/lint tests
+src/integrations/base.py,typed adapter result and timeout/failure contract,Create isolated no-network base types,NEW_FILE,all,none,none,low,remove module,contract/failure tests
+src/integrations/icd11_client.py,optional WHO ICD client,Create after terminology approval; no profile writes,NEW_FILE,ENABLE_ICD11_NORMALIZATION,none,none,medium,set flag false/remove module,timeout ambiguity version tests
+src/integrations/loinc_normalizer.py,optional lab terminology candidate mapper,Create after pathology approval; no interpretation,NEW_FILE,ENABLE_LOINC_NORMALIZATION,none,none,medium,set flag false/remove module,historical lab and ambiguity tests
+src/integrations/usda_fdc.py,optional generic-food lookup,Create after legal/dietitian approval,NEW_FILE,ENABLE_USDA_LOOKUP,none,none,medium,set flag false/remove module,429 timeout cache attribution tests
+src/integrations/rxnorm_client.py,optional RxNorm candidate mapper,Create after pharmacist/legal approval,NEW_FILE,ENABLE_RXNORM_NORMALIZATION,none,none,high,set flag false/remove module,U.S.-scope ambiguity/local-rule preservation tests
+src/medical_knowledge/canonical_entities.py,immutable optional entity-envelope types,Create after design approval; not Pydantic profile replacement,NEW_FILE,all,none,none,medium,remove module,serialization/version tests
+src/medical_knowledge/allergen_taxonomy_v2.py,reviewed taxonomy parser/evaluator,Create only after dietitian/legal specification approval,NEW_FILE,ENABLE_ALLERGEN_V2,none,none,high,set flag false/remove module,14-allergen and false-positive suites
+src/clinical_evidence_shadow.py,offline shadow collection ingest/evaluation helper,Create only after source/manifest approval,NEW_FILE,ENABLE_CLINICAL_EVIDENCE_V2,new collection only,none,high,stop reads and retain/delete shadow only under separate approval,manifest count retrieval benchmark
+tests/test_external_adapter_contracts.py,new failure/flag tests,Create in Stage 1,TEST_ONLY,all,none,none,low,remove tests,disabled/timeout/malformed cases
+tests/fixtures/external_integration/*.json,redacted pinned API fixtures,Create after legal/source approval,TEST_ONLY,all,none,none,low,remove fixtures,fixture schema and provenance tests
+railway.json,current deployment configuration,No change,DO_NOT_TOUCH,N/A,none,high,none,predeploy checklist only
+render.yaml,current deployment declaration,No change,DO_NOT_TOUCH,N/A,none,high,none,predeploy checklist only
