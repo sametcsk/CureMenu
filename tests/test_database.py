@@ -37,7 +37,21 @@ def test_bos_kullanici_adi_mevcut_adi_silmez(test_db_path):
     assert row[0] == "Mehmet Y."
 
 
+def _profil_yaz(telefon: str, ad: str = "Test") -> None:
+    """0007 sonrası kimlik taşıyan tablolara yazmanın ön koşulu: bir profil.
+
+    `daily_macros`, `saved_artifacts`, `media_assets` ve `dietitian_clients`
+    `account_id NOT NULL` ile anahtarlı. Profili olmayan bir telefon için yazıcılar
+    sessizce kimliksiz satır bırakmak yerine `ValueError` atar, çünkü o satır
+    hiçbir okuma yolundan geri gelmez.
+    """
+    profil = KullaniciProfili()
+    profil.ana_kullanici = AileUyesi(ad=ad, yas=30, cinsiyet=Cinsiyet.KADIN)
+    profil_kaydet_db(telefon, ad, profil)
+
+
 def test_klinik_karar_event_zinciri_kaydedilir(test_db_path):
+    _profil_yaz("5551230000", "Klinik Test")
     record = {
         "decision_id": "dec_test_1",
         "telefon": "5551230000",
@@ -77,4 +91,95 @@ def test_klinik_karar_event_zinciri_kaydedilir(test_db_path):
     assert kpis["total_decisions"] == 1
     assert kpis["average_confidence"] == 0.82
     assert kpis["evidence_coverage_rate"] == 100.0
+
+
+# --- B2B consent and macro tables -------------------------------------------
+
+def _diyetisyen_ve_onam(telefon="5557770001", target_key="kendim"):
+    from src.database import danisan_onami_kaydet, diyetisyen_kaydet
+
+    # Diyetisyenin kendi tüketici profili olmak zorunda değil (`dietitians.account_id`
+    # nullable); onamı veren danışanın ise vardır -- onam bir hesaba bağlanır.
+    _profil_yaz(telefon, "Danışan")
+    diyetisyen_kaydet("dyt-1", "5551110000", "Dyt. Test")
+    danisan_onami_kaydet("onam-1", "dyt-1", telefon, target_key, '{"plan": true}', "v1")
+    return telefon, target_key
+
+
+def test_onam_tek_hedef_icindir_multi_anahtar_reddedilir(test_db_path):
+    """One signature must never silently cover someone who did not give it."""
+    import pytest
+
+    from src.database import danisan_onami_kaydet, diyetisyen_kaydet
+
+    _profil_yaz("5557770001", "Danışan")
+    diyetisyen_kaydet("dyt-1", "5551110000", "Dyt. Test")
+
+    # Profil kasten yazıldı: aksi hâlde bu test kimlik eksikliğinden gelen başka bir
+    # `ValueError` ile yeşil kalır ve iddia ettiği şeyi hiç sınamaz.
+    with pytest.raises(ValueError):
+        danisan_onami_kaydet("onam-x", "dyt-1", "5557770001", "multi:a+b", "{}", "v1")
+
+
+def test_onam_geri_alinca_satir_silinmez_damgalanir(test_db_path):
+    """A consent record is an audit trail; revoking it stamps the row, never removes it."""
+    import sqlite3
+
+    from src.database import danisan_onami_geri_al, diyetisyen_danisanlari
+
+    telefon, target_key = _diyetisyen_ve_onam()
+    assert len(diyetisyen_danisanlari("dyt-1")) == 1
+
+    assert danisan_onami_geri_al("dyt-1", telefon, target_key) == 1
+
+    assert diyetisyen_danisanlari("dyt-1") == []
+    row = sqlite3.connect(test_db_path).execute(
+        "SELECT riza_durumu, riza_geri_alindi_at FROM dietitian_clients WHERE consent_id = ?",
+        ("onam-1",),
+    ).fetchone()
+    assert row[0] == "revoked"
+    assert row[1]
+
+
+def test_hesap_silme_makro_ve_onam_kayitlarini_da_temizler(test_db_path):
+    from src.database import delete_account_relational_db, makro_ekle_db
+
+    telefon, target_key = _diyetisyen_ve_onam()
+    makro_ekle_db(telefon, target_key, "2026-09-16", "kahvaltı", kalori=300)
+    makro_ekle_db(telefon, target_key, "2026-09-16", "öğle", kalori=500)
+
+    silinen = delete_account_relational_db(telefon)
+
+    assert silinen["daily_macros"] == 2
+    assert silinen["dietitian_clients"] == 1
+
+
+def test_hesap_silme_katalog_verisine_dokunmaz(test_db_path):
+    """Recipes, expert rules and dietitian accounts are catalog data, not this person's data."""
+    import sqlite3
+
+    from src.database import delete_account_relational_db
+
+    telefon, _ = _diyetisyen_ve_onam()
+    delete_account_relational_db(telefon)
+
+    conn = sqlite3.connect(test_db_path)
+    assert conn.execute("SELECT COUNT(*) FROM dietitians").fetchone()[0] == 1
+    conn.close()
+
+
+def test_makro_ozeti_gunun_toplamini_ve_ogunlerini_dondurur(test_db_path):
+    from src.database import makro_ekle_db, makro_ozeti_db
+
+    _profil_yaz("5557770002", "Makro Test")
+    makro_ekle_db("5557770002", "kendim", "2026-09-16", "kahvaltı", kalori=300, protein_g=12)
+    makro_ekle_db("5557770002", "kendim", "2026-09-16", "öğle", kalori=500, protein_g=30)
+    makro_ekle_db("5557770002", "kendim", "2026-09-17", "kahvaltı", kalori=999)
+
+    ozet = makro_ozeti_db("5557770002", "kendim", "2026-09-16")
+
+    assert ozet["kayit_sayisi"] == 2
+    assert ozet["toplam_kalori"] == 800
+    assert ozet["toplam_protein_g"] == 42
+    assert [o["ogun"] for o in ozet["ogunler"]] == ["kahvaltı", "öğle"]
 

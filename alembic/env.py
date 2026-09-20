@@ -24,7 +24,19 @@ def _sqlite_url_from_env() -> str:
     return f"sqlite:///{db_path}"
 
 
-config.set_main_option("sqlalchemy.url", _sqlite_url_from_env())
+def _database_url() -> str:
+    """Return the migration target URL.
+
+    Honours ``CUREMENU_DATABASE_URL`` when set (staging/production PostgreSQL);
+    otherwise falls back to the existing ``CUREMENU_DB_PATH`` SQLite behaviour.
+    """
+    override = os.getenv("CUREMENU_DATABASE_URL", "").strip()
+    if override:
+        return override
+    return _sqlite_url_from_env()
+
+
+config.set_main_option("sqlalchemy.url", _database_url())
 
 
 def run_migrations_offline() -> None:

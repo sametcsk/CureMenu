@@ -18,9 +18,11 @@ depends_on = None
 
 
 def _column_exists(table_name: str, column_name: str) -> bool:
-    connection = op.get_bind()
-    rows = connection.exec_driver_sql(f"PRAGMA table_info({table_name})").fetchall()
-    return any(row[1] == column_name for row in rows)
+    bind = op.get_bind()
+    insp = sa.inspect(bind)
+    if not insp.has_table(table_name):
+        return False
+    return any(col.get("name") == column_name for col in insp.get_columns(table_name))
 
 
 def _add_column_if_missing(table_name: str, column: sa.Column) -> None:
@@ -28,7 +30,15 @@ def _add_column_if_missing(table_name: str, column: sa.Column) -> None:
         op.add_column(table_name, column)
 
 
+def _autoinc_pk_def() -> str:
+    bind = op.get_bind()
+    if bind.dialect.name == "postgresql":
+        return "id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY"
+    return "id INTEGER PRIMARY KEY AUTOINCREMENT"
+
+
 def upgrade() -> None:
+    pk_def = _autoinc_pk_def()
     op.execute(
         """
         CREATE TABLE IF NOT EXISTS profiles (
@@ -44,9 +54,9 @@ def upgrade() -> None:
     _add_column_if_missing("profiles", sa.Column("sifre_hash", sa.Text()))
 
     op.execute(
-        """
+        f"""
         CREATE TABLE IF NOT EXISTS interaction_logs (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            {pk_def},
             telefon TEXT,
             kullanici_adi TEXT,
             sayfa TEXT,
@@ -91,9 +101,9 @@ def upgrade() -> None:
     )
 
     op.execute(
-        """
+        f"""
         CREATE TABLE IF NOT EXISTS decision_events (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            {pk_def},
             decision_id TEXT,
             sequence_no INTEGER,
             event_type TEXT,
@@ -108,5 +118,15 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    # Baseline downgrade is intentionally non-destructive for existing SQLite data.
-    pass
+    bind = op.get_bind()
+    insp = sa.inspect(bind)
+    tables = [
+        "decision_events",
+        "clinical_decisions",
+        "interaction_logs",
+        "icd11_cache",
+        "profiles",
+    ]
+    for table_name in tables:
+        if insp.has_table(table_name):
+            op.drop_table(table_name)

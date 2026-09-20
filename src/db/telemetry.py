@@ -1,0 +1,60 @@
+"""LLM telemetry and usage aggregate database operations."""
+from datetime import datetime
+import logging
+import sqlite3
+
+from src.db.core import _ensure_db, get_connection
+
+logger = logging.getLogger("healmenu.db.telemetry")
+
+
+def llm_usage_kaydet(record: dict, conn: sqlite3.Connection = None) -> None:
+    """Insert one anonymized AI-usage row. Callers use best-effort telemetry."""
+    _ensure_db()
+    columns = [
+        "ts", "request_id", "conversation_id", "anon_user_id", "feature", "provider",
+        "model", "graph_used", "node", "input_tokens", "output_tokens", "total_tokens",
+        "cached_tokens", "image_input", "image_count", "call_count", "latency_ms",
+        "success", "retry_count", "estimated_cost", "currency",
+    ]
+    values = [record.get("ts") or datetime.now().isoformat()] + [record.get(col) for col in columns[1:]]
+    placeholders = ", ".join("?" for _ in columns)
+    with get_connection(conn) as _conn:
+        _conn.execute(
+            f"INSERT INTO llm_usage ({', '.join(columns)}) VALUES ({placeholders})",
+            values,
+        )
+        _conn.commit()
+
+
+def llm_usage_ozet(date_from: str = None, conn: sqlite3.Connection = None) -> dict:
+    """Aggregate AI usage by feature (read-only) for cost reporting."""
+    _ensure_db()
+    where = " WHERE ts >= ?" if date_from else ""
+    params = [date_from] if date_from else []
+    with get_connection(conn) as _conn:
+        cursor = _conn.cursor()
+        cursor.execute(
+            f"""
+            SELECT feature,
+                   COUNT(*) AS calls,
+                   COUNT(DISTINCT anon_user_id) AS users,
+                   SUM(input_tokens) AS input_tokens,
+                   SUM(output_tokens) AS output_tokens,
+                   SUM(total_tokens) AS total_tokens,
+                   SUM(image_count) AS images,
+                   SUM(CASE WHEN success = 0 THEN 1 ELSE 0 END) AS failures,
+                   SUM(retry_count) AS retries,
+                   AVG(latency_ms) AS avg_latency_ms,
+                   SUM(estimated_cost) AS estimated_cost
+            FROM llm_usage{where}
+            GROUP BY feature
+            ORDER BY calls DESC
+            """,
+            params,
+        )
+        columns = [col[0] for col in cursor.description]
+        by_feature = [dict(zip(columns, row)) for row in cursor.fetchall()]
+        cursor.execute(f"SELECT COUNT(*), COUNT(DISTINCT anon_user_id) FROM llm_usage{where}", params)
+        total_calls, total_users = cursor.fetchone()
+    return {"by_feature": by_feature, "total_calls": int(total_calls or 0), "total_users": int(total_users or 0)}

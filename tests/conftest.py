@@ -1,11 +1,114 @@
+"""Test yalıtım zarfı ve kanarya.
+
+Bu dosya iki iş yapar.
+
+**Zarf** (`_yalitim_zarfi`, autouse): her testi çalıştırmadan önce kalıcı olan ne
+varsa geçici bir kopyasına yönlendirir — SQLite, Chroma, süreç-içi tekil nesneler,
+sağlayıcı sırları, FastAPI bağımlılık ezmeleri. Autouse olmasının sebebi, önceki
+sözleşmenin (`test_db_path`'i elle istemek) insana bağlı olmasıydı: fixture'ı
+istemeyi unutan tek bir test geliştiricinin gerçek veritabanına yazıyordu ve bu
+tam olarak bir kez gerçekleşti (`test_off_topic_guardrail.py`, kendi
+`TestClient(app)` örneğini kurup sohbet kotasını diske biriktirmişti).
+
+**Kanarya** (`_gercek_depolar_kanaryasi`, oturum kapsamı): oturum başında gerçek
+`healmenu.db` ve `chroma_db/` dizininin parmak izini alır, oturum sonunda
+karşılaştırır. Zarf bugünkü sızıntıları kapatır; kanarya yarınkini ilk
+çalıştırmada kırmızıya çevirir. Bugünü elle de temizleyebilirdik, yarını
+temizleyemezdik.
+
+Chroma özellikle dikkat ister: `src/memory.py` kalıcı dizini **import anında**
+`CHROMA_DIR` modül sabitine bağlar ve vektör istemcisini tekil (singleton)
+önbelleğe alır. Bu yüzden ortam değişkenini fixture içinde değiştirmek geç
+kalır — değişkeni bu dosya modül seviyesinde, `src.*` içeri alınmadan önce
+kurar, zarf da tekilleri her test için sıfırlar.
+"""
+
+import hashlib
 import os
+import struct
+import tempfile
+from pathlib import Path
 
 import pytest
 
 
-# Configuration is imported during test collection in several modules. Keep
-# tests independent from a developer's real provider credentials.
-os.environ.setdefault("GOOGLE_API_KEY", "test-only-not-a-real-key")
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+# --------------------------------------------------------------------------
+# Modül seviyesi: `src.config` içeri alınmadan ÖNCE çalışmak zorunda.
+# --------------------------------------------------------------------------
+# Pydantic ayar önceliği ortam değişkenini `.env` dosyasının üstünde tutar ve
+# `load_dotenv()` var olan değişkenin üzerine yazmaz. Bu yüzden burada yapılan
+# atama geliştiricinin gerçek `.env` sırlarını süreç boyunca dışarıda tutar.
+# `setdefault` yetmez: kabuğunda gerçek anahtarı export etmiş bir geliştiricide
+# sessizce devre dışı kalır, ki yalıtımın anlamı tam olarak budur.
+_SAHTE_SAGLAYICI_SIRLARI = {
+    "GOOGLE_API_KEY": "test-only-not-a-real-key",
+    "JWT_SECRET_KEY": "test-only-jwt-secret-not-a-real-key",
+    "TAVILY_API_KEY": "test-only-not-a-real-key",
+    "CUREMENU_ANALYTICS_HASH_KEY": "test-only-not-a-real-key",
+}
+for _anahtar, _deger in _SAHTE_SAGLAYICI_SIRLARI.items():
+    os.environ[_anahtar] = _deger
+
+# LangSmith'e giden her şey kapalı. Eski sözleşme bunu yalnızca `test_db_path`
+# içinde yapıyordu; saf birim testleri gerçek `LANGCHAIN_API_KEY` ile koşuyordu.
+# `pop` burada yanlış olurdu: pydantic-settings ortam değişkeni yoksa `.env`
+# dosyasına düşer, yani anahtarı ortamdan silmek geliştiricinin gerçek LangSmith
+# anahtarını kaldırmaz — onu açığa çıkarır. Boş dize ortamda durur ve `.env`
+# değerini bastırır. (Bu mandal kurulurken gerçek bir `lsv2_pt_...` anahtarının
+# her test koşusunda yüklendiği böyle bulundu.)
+os.environ["LANGCHAIN_API_KEY"] = ""
+os.environ["LANGSMITH_API_KEY"] = ""
+os.environ["LANGCHAIN_TRACING"] = "false"
+os.environ["LANGCHAIN_TRACING_V2"] = "false"
+os.environ["LANGSMITH_TRACING"] = "false"
+os.environ["LANGSMITH_TRACING_V2"] = "false"
+
+# Gerçek vektör deposu 150 MB'ın üzerinde ve geliştiricinin canlı hafızasını
+# taşıyor. Testler onu ne okur ne yazar.
+TEST_CHROMA_DIR = tempfile.mkdtemp(prefix="curemenu-test-chroma-")
+os.environ["CHROMA_PERSIST_DIR"] = TEST_CHROMA_DIR
+
+# Gerçek depolar: kanarya bunları izler, zarf bunlara dokunulmasını engeller.
+GERCEK_DB = REPO_ROOT / "healmenu.db"
+GERCEK_CHROMA = REPO_ROOT / "chroma_db"
+
+# `src.memory` içinde sıfırlanması gereken tekiller. Hiçbiri fixture'lar
+# arasında paylaşılmamalı: ilk gerçek sohbet testinin doldurduğu istemci,
+# sıfırlanmazsa oturumun sonuna kadar yaşar.
+_MEMORY_TEKILLERI = ("_vector_db", "_klinik_db", "_official_klinik_db")
+
+_GOMME_BOYUTU = 384
+
+
+class SahteGomme:
+    """Deterministik, ağa çıkmayan gömme (embedding) fonksiyonu.
+
+    Gerçek `HuggingFaceEmbeddings` bir cümle dönüştürücü modelini test sürecine
+    yükler. Testlerin hiçbiri gömme *kalitesini* sınamıyor — yalnızca boru
+    hattının çalıştığını sınıyor — bu yüzden modeli yüklemek saf maliyet.
+    Aynı metin her zaman aynı vektörü verir, dolayısıyla benzerlik aramaları
+    kararlı kalır.
+    """
+
+    def _vektor(self, metin: str) -> list[float]:
+        ham = hashlib.blake2b((metin or "").encode("utf-8"), digest_size=8).digest()
+        tohum = struct.unpack("<Q", ham)[0] or 1
+        vektor: list[float] = []
+        for _ in range(_GOMME_BOYUTU):
+            # xorshift64*: kütüphanesiz, deterministik, tekrarlanabilir.
+            tohum ^= (tohum << 13) & 0xFFFFFFFFFFFFFFFF
+            tohum ^= tohum >> 7
+            tohum ^= (tohum << 17) & 0xFFFFFFFFFFFFFFFF
+            vektor.append(((tohum % 2_000_000) / 1_000_000.0) - 1.0)
+        return vektor
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return [self._vektor(metin) for metin in texts]
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._vektor(text)
 
 
 def pytest_configure():
@@ -13,6 +116,137 @@ def pytest_configure():
     import src.routers.auth as auth
 
     auth.PASSWORD_HASH_ITERATIONS = auth.LEGACY_PASSWORD_HASH_ITERATIONS
+
+
+# --------------------------------------------------------------------------
+# Kanarya
+# --------------------------------------------------------------------------
+
+
+def _parmak_izi(hedef: Path) -> dict[str, tuple[int, int]]:
+    """Dosya veya dizin için {göreli yol: (boyut, mtime_ns)} haritası.
+
+    İçerik okunmaz; 150 MB'lık bir depoyu her oturumda hash'lemek pahalı olurdu
+    ve gereksiz: sızıntı her zaman boyut veya mtime değişikliği bırakır. SQLite
+    bir dosyayı yazmak için açtığında ayrıca `-wal`/`-shm` yan dosyaları üretir;
+    oturum başında olmayan bir dosyanın sonunda belirmesi de sızıntı sayılır.
+    """
+    if not hedef.exists():
+        return {}
+    if hedef.is_file():
+        yollar = [hedef]
+    else:
+        yollar = [yol for yol in hedef.rglob("*") if yol.is_file()]
+
+    harita: dict[str, tuple[int, int]] = {}
+    for yol in yollar:
+        try:
+            bilgi = yol.stat()
+        except OSError:
+            continue
+        harita[str(yol.relative_to(REPO_ROOT))] = (bilgi.st_size, bilgi.st_mtime_ns)
+    return harita
+
+
+def _yan_dosyalari_ekle(harita: dict[str, tuple[int, int]], db: Path) -> None:
+    for ek in ("-wal", "-shm"):
+        yan = db.with_name(db.name + ek)
+        harita.update(_parmak_izi(yan))
+
+
+def _gercek_depo_parmak_izi() -> dict[str, tuple[int, int]]:
+    harita = _parmak_izi(GERCEK_DB)
+    _yan_dosyalari_ekle(harita, GERCEK_DB)
+    harita.update(_parmak_izi(GERCEK_CHROMA))
+    return harita
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _gercek_depolar_kanaryasi():
+    """Gerçek `healmenu.db` veya `chroma_db/` değiştiyse oturumu kırmızıya çevirir."""
+    onceki = _gercek_depo_parmak_izi()
+    yield
+    sonraki = _gercek_depo_parmak_izi()
+
+    degisen = sorted(
+        yol for yol in set(onceki) | set(sonraki) if onceki.get(yol) != sonraki.get(yol)
+    )
+    if not degisen:
+        return
+
+    pytest.fail(
+        "KANARYA: testler gercek veri depolarina dokundu.\n"
+        + "\n".join(f"  - {yol}" for yol in degisen[:20])
+        + (f"\n  ... ve {len(degisen) - 20} dosya daha" if len(degisen) > 20 else "")
+        + "\n\nBir test yalitim zarfini atlamis olabilir: kendi TestClient'ini kuruyor,"
+        "\nsettings'i elle yaziyor ya da Chroma tekilini zarftan once dolduruyor."
+        "\nUygulama sunucusunu (python run.py) ayni anda calistirdiysaniz bu uyari"
+        "\nyanlis alarmdir; sunucuyu durdurup tekrar kosun.",
+        pytrace=False,
+    )
+
+
+# --------------------------------------------------------------------------
+# Zarf
+# --------------------------------------------------------------------------
+
+
+@pytest.fixture(autouse=True)
+def _yalitim_zarfi(tmp_path, monkeypatch):
+    """Kalıcı olan her şeyi teste özel geçici bir kopyaya yönlendirir."""
+    from src.config import settings
+    import src.database as db
+    import src.db.billing as billing
+    import src.memory as memory
+
+    db_file = tmp_path / "test_healmenu.db"
+    chroma_dir = tmp_path / "chroma"
+    chroma_dir.mkdir(exist_ok=True)
+
+    # SQLite. `_connect()` ortam değişkenini değil `settings`i okur; ikisi de
+    # kurulur, ama yönlendirmeyi fiilen yapan `settings` olanıdır.
+    monkeypatch.setenv("CUREMENU_DB_PATH", str(db_file))
+    monkeypatch.setattr(settings, "CUREMENU_DB_PATH", str(db_file))
+
+    # Chroma. Modül sabiti ve ayar birlikte yönlendirilir: `src.memory` sabiti
+    # kendi okumaları için, `settings` ise `src/ingest_rag.py` ve
+    # `src/readiness.py` gibi ayarı doğrudan okuyan çağıranlar için.
+    monkeypatch.setattr(settings, "CHROMA_PERSIST_DIR", str(chroma_dir))
+    monkeypatch.setattr(memory, "CHROMA_DIR", str(chroma_dir))
+
+    # LangSmith bir kez daha, ayar nesnesi düzeyinde.
+    monkeypatch.setenv("LANGCHAIN_TRACING_V2", "false")
+    # `delenv` değil: değişkenin yokluğu pydantic-settings'i `.env`'e düşürür.
+    monkeypatch.setenv("LANGCHAIN_API_KEY", "")
+
+    # Süreç-içi tekiller. monkeypatch burada kullanılamaz: kaydettiği "önceki
+    # değer" bir önceki testin bıraktığı nesne olurdu ve teardown onu geri
+    # getirirdi. Kurulum ve sökümde açıkça sıfırlıyoruz.
+    _memory_tekillerini_sifirla(memory)
+    memory._embeddings = SahteGomme()
+    billing._tier_cache = None
+    db.reset_db_state()
+
+    # FastAPI bağımlılık ezmeleri: sözlüğün tamamını değiştirmek yerine
+    # anahtar bazında geri alınır, böylece dış kapsamdaki bir ezme silinmez.
+    from api import app
+
+    onceki_ezmeler = dict(app.dependency_overrides)
+
+    yield str(db_file)
+
+    app.dependency_overrides.clear()
+    app.dependency_overrides.update(onceki_ezmeler)
+
+    _memory_tekillerini_sifirla(memory)
+    memory._embeddings = None
+    billing._tier_cache = None
+    db.reset_db_state()
+
+
+def _memory_tekillerini_sifirla(memory) -> None:
+    for ad in _MEMORY_TEKILLERI:
+        setattr(memory, ad, None)
 
 
 @pytest.fixture(autouse=True)
@@ -38,18 +272,13 @@ def disable_external_curebot_generation(monkeypatch):
 
 
 @pytest.fixture()
-def test_db_path(tmp_path, monkeypatch):
-    db_file = tmp_path / "test_healmenu.db"
-    monkeypatch.setenv("CUREMENU_DB_PATH", str(db_file))
-    monkeypatch.setenv("LANGCHAIN_TRACING_V2", "false")
-    monkeypatch.delenv("LANGCHAIN_API_KEY", raising=False)
+def test_db_path(_yalitim_zarfi):
+    """Teste özel SQLite yolu.
 
-    import src.database as db
-    from src.config import settings
-
-    settings.CUREMENU_DB_PATH = str(db_file)
-    db._db_initialized = False
-    return str(db_file)
+    Yönlendirmeyi artık zarf yapıyor; bu fixture yalnızca yolu döndürür ve
+    mevcut testlerin imzasını korur.
+    """
+    return _yalitim_zarfi
 
 
 @pytest.fixture()

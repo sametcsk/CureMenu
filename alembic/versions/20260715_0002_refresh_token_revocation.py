@@ -7,6 +7,7 @@ Create Date: 2026-07-15
 
 from __future__ import annotations
 
+import sqlalchemy as sa
 from alembic import op
 
 
@@ -35,5 +36,10 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    # Security records are intentionally retained; no destructive downgrade.
-    pass
+    bind = op.get_bind()
+    insp = sa.inspect(bind)
+    if insp.has_table("revoked_refresh_tokens"):
+        indexes = [idx["name"] for idx in insp.get_indexes("revoked_refresh_tokens")]
+        if "idx_revoked_refresh_tokens_expires_at" in indexes:
+            op.drop_index("idx_revoked_refresh_tokens_expires_at", table_name="revoked_refresh_tokens")
+        op.drop_table("revoked_refresh_tokens")
