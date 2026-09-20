@@ -2,6 +2,8 @@ import json
 from pathlib import Path
 from unittest.mock import patch
 
+from test_api import ucretli_abonelik_ver
+
 from src.models import AileUyesi, Cinsiyet, KullaniciProfili
 from src.nodes import _quality_profile_from_snapshot
 from src.profile_context import resolve_profile_snapshot_from_profile
@@ -28,6 +30,8 @@ def _register_and_save(client, phone: str, *, diseases=None, allergies=None, med
         },
     )
     assert response.status_code == 200
+    # Bu dosya anlık görüntü izolasyonunu sınar, kota merdivenini değil.
+    ucretli_abonelik_ver(phone)
 
 
 def _safe_plan():

@@ -144,6 +144,7 @@ async function openProfileEditor() {
     setValue('ob_ad', profil.ad || window.AuthManager.getUser().kullanici_adi || '');
     setValue('ob_yas', profil.yas ?? '');
     setValue('ob_cinsiyet', profil.cinsiyet ?? '');
+    setValue('ob_aktivite', profil.aktivite_duzeyi ?? '');
     const goalSelect = document.getElementById('ob_hedef');
     if (window.ProfileGoals && goalSelect) {
         window.ProfileGoals.populateSelect(goalSelect, profil.hedef);
@@ -192,6 +193,9 @@ async function completeOnboarding() {
         ad,
         yas,
         cinsiyet,
+        // Bos secim null gonderilir: "" enum dogrulamasindan gecmez ve backend
+        // null'i "gonderilmedi" sayip kayitli kademeyi korur.
+        aktivite_duzeyi: document.getElementById('ob_aktivite')?.value || null,
         hastaliklar: parseListInput(document.getElementById('ob_hastaliklar').value),
         alerjiler: parseListInput(document.getElementById('ob_alerjiler').value),
         ilaclar: parseListInput(document.getElementById('ob_ilaclar').value),

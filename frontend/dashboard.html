@@ -66,6 +66,12 @@ body{
 .action-card{background:#ffffff;border:1px solid #d9e6e3;border-radius:12px;transition:border-color .2s ease,box-shadow .2s ease}
 .action-card:hover{border-color:#005c55;box-shadow:0 4px 14px rgba(16,32,51,.06)}
 .metric-label{font-size:11px;font-weight:700;text-transform:uppercase;color:#607470;letter-spacing:.05em}
+/* Günlük takip kartı — mevcut jeton paletini kullanır, yeni bağımlılık getirmez */
+.tracker-input{width:100%;min-height:44px;padding:0 12px;border:1px solid #cde3de;border-radius:8px;background:#fff;color:#102033;font-size:14px}
+.tracker-input:focus{outline:2px solid #005c55;outline-offset:1px;border-color:#005c55}
+.tracker-bar{height:8px;border-radius:999px;background:#e6f0ee;overflow:hidden}
+.tracker-bar>span{display:block;height:100%;border-radius:999px;background:#005c55;transition:width .3s ease}
+.tracker-bar.is-over>span{background:#9b7418}
 .status-pill{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.01em;}
 .status-ok{background:#e6f5f2;color:#005c55;border:1px solid rgba(0,92,85,.14)}
 .status-warn{background:#fff5d8;color:#9b7418;border:1px solid rgba(155,116,24,.16)}
@@ -157,6 +163,45 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
         <button type="button" onclick="switchTab('plan')" class="btn-secondary px-6 py-3 font-bold inline-flex items-center gap-2"><span class="material-symbols-outlined">calendar_month</span>Haftalık plan</button>
         <button type="button" onclick="switchTab('profile')" class="btn-secondary px-6 py-3 font-bold inline-flex items-center gap-2"><span class="material-symbols-outlined">person</span>Profilimi gör</button>
       </div>
+    </div>
+  </section>
+
+  <section class="mb-6">
+    <div class="card p-6" id="dailyTrackerCard">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="font-display text-2xl font-bold">Günlük takip</h3>
+          <p class="text-sm text-on-surface-variant">Hedeflerin profilindeki bilgilerden hesaplanır. Yediğini ekle, kalanı gör.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="trackerTargetSelect" class="tracker-input" aria-label="Takip edilen kişi"></select>
+          <button type="button" class="btn-icon" id="trackerRefreshBtn" title="Yenile" aria-label="Günlük takibi yenile"><span class="material-symbols-outlined">refresh</span></button>
+        </div>
+      </div>
+
+      <div id="trackerNotice" class="quiet-card mb-4 hidden p-4 text-sm text-on-surface-variant"></div>
+      <div id="trackerBars" class="grid gap-4 md:grid-cols-2 xl:grid-cols-4"></div>
+
+      <form id="trackerForm" class="mt-5 grid gap-3 md:grid-cols-[minmax(0,150px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,150px)_minmax(0,1fr)_auto]">
+        <select id="trackerOgun" class="tracker-input" aria-label="Öğün">
+          <option value="kahvalti">Kahvaltı</option>
+          <option value="ogle">Öğle</option>
+          <option value="aksam">Akşam</option>
+          <option value="ara_ogun">Ara öğün</option>
+        </select>
+        <input id="trackerAciklama" class="tracker-input" type="text" maxlength="200" placeholder="Ne yedin? (örn. Mercimek çorbası)" aria-label="Öğün açıklaması">
+        <div class="grid grid-cols-4 gap-2 md:col-span-2 xl:col-span-3">
+          <input id="trackerKalori" class="tracker-input" type="number" min="0" max="5000" step="1" inputmode="numeric" placeholder="kcal" aria-label="Kalori">
+          <input id="trackerProtein" class="tracker-input" type="number" min="0" max="1000" step="1" inputmode="numeric" placeholder="Protein g" aria-label="Protein (gram)">
+          <input id="trackerKarbonhidrat" class="tracker-input" type="number" min="0" max="1000" step="1" inputmode="numeric" placeholder="Karb. g" aria-label="Karbonhidrat (gram)">
+          <input id="trackerYag" class="tracker-input" type="number" min="0" max="1000" step="1" inputmode="numeric" placeholder="Yağ g" aria-label="Yağ (gram)">
+        </div>
+        <button type="submit" id="trackerSubmit" class="btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 font-bold md:col-span-2 xl:col-span-3 xl:justify-self-start"><span class="material-symbols-outlined">add</span>Öğün ekle</button>
+      </form>
+
+      <div id="trackerStatus" class="mt-3 text-sm" role="status" aria-live="polite"></div>
+      <div id="trackerEntries" class="mt-4 grid gap-2"></div>
+      <p class="mt-4 text-xs text-on-surface-variant">Tedavi yerine geçmez · Doktorunuza danışın · Acilde 112</p>
     </div>
   </section>
 
@@ -289,6 +334,7 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
 <div class="space-y-4 overflow-y-auto p-5">
 <div><label class="mb-1 block font-bold">Adınız</label><input id="ob_ad" class="w-full rounded-lg border-outline-variant p-3" type="text"/></div>
 <div class="grid grid-cols-2 gap-3"><div><label class="mb-1 block font-bold">Yaş</label><input id="ob_yas" class="w-full rounded-lg border-outline-variant p-3" type="number" placeholder="35" min="1" max="100" step="1"/></div><div><label class="mb-1 block font-bold">Cinsiyet</label><select id="ob_cinsiyet" class="w-full rounded-lg border-outline-variant p-3"><option value="">Seçiniz</option><option value="kadın">Kadın</option><option value="erkek">Erkek</option></select></div></div>
+<div><label class="mb-1 block font-bold">Günlük hareket düzeyi</label><select id="ob_aktivite" class="w-full rounded-lg border-outline-variant p-3"><option value="">Seçiniz</option><option value="hareketsiz">Hareketsiz — masa başı, düzenli spor yok</option><option value="hafif">Hafif — haftada 1-3 gün hafif hareket</option><option value="orta">Orta — haftada 3-5 gün düzenli hareket</option><option value="aktif">Aktif — haftada 6-7 gün spor</option><option value="cok_aktif">Çok aktif — ağır iş veya günde iki antrenman</option></select><p class="mt-1 text-xs text-on-surface-variant">Boş bırakılırsa günlük kalori hedefi hesaplanmaz.</p></div>
 <div><label class="mb-1 block font-bold">Beslenme hedefi</label><select id="ob_hedef" data-profile-goal-select class="w-full rounded-lg border-outline-variant p-3"></select></div>
 <div><label class="mb-2 block font-bold">Hastalıklar</label><div id="ob_hastalik_chips" class="mb-2 flex flex-wrap gap-2"></div><input id="ob_hastaliklar" class="w-full rounded-lg border-outline-variant p-3" placeholder="diyabet, hipertansiyon..." type="text"/></div>
 <div><label class="mb-1 block font-bold">Alerjiler</label><input id="ob_alerjiler" class="w-full rounded-lg border-outline-variant p-3" type="text"/></div>
@@ -361,6 +407,7 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
 <script src="/static/modules/menu-scanner.js?v=18"></script>
 <script src="/static/modules/lab-upload.js?v=16"></script>
 <script src="/static/modules/governance-dashboard.js"></script>
+<script src="/static/modules/daily-tracker.js?v=1"></script>
 <script src="/static/app.js?v=14"></script>
 <script>
 function toggleSidebar() {
