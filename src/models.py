@@ -1,5 +1,5 @@
 # Veri Modelleri
-from pydantic import BaseModel, BeforeValidator, Field
+from pydantic import BaseModel, BeforeValidator, Field, model_validator
 from enum import Enum   
 from typing import Annotated, Literal, Optional, List, Dict
 import uuid
@@ -42,6 +42,21 @@ class BeslenmeHedefi(str, Enum):
     ENERJI_PERFORMANS = "Enerji ve Performans"
 
 
+class AktiviteDuzeyi(str, Enum):
+    """Mifflin-St Jeor TDEE çarpanlarının beş standart kademesi.
+
+    `BeslenmeHedefi` ile karıştırılmamalı: bu ne istediğin değil, ne harcadığın.
+    Çarpanların kendisi `src/quality/metabolic.py` içinde adlandırılmış sabitlerde
+    durur; burada yalnızca kademe adları vardır.
+    """
+
+    HAREKETSIZ = "hareketsiz"
+    HAFIF = "hafif"
+    ORTA = "orta"
+    AKTIF = "aktif"
+    COK_AKTIF = "cok_aktif"
+
+
 class UygunlukDurumu(str, Enum):
     UYGUN = "uygun"
     DIKKATLI = "dikkatli"
@@ -63,6 +78,15 @@ class AileUyesi(BaseModel):
     alerjiler: list[str] = Field(default_factory=list)
     ilaclar: list[str] = Field(default_factory=list)
     hedef: str = Field(default=BeslenmeHedefi.GENEL.value, description="Beslenme amacı (Kilo verme, Kas vb.)")
+    # Varsayılanı **bilerek None** — plandaki "varsayılan orta" önerisinden ayrılıyor.
+    # `boy` 170'e, `kilo` 70'e düştüğü için bir varsayılan ile kullanıcının gerçekten
+    # yazdığı değer birbirinden ayırt edilemez. `aktivite_duzeyi` Faz 2'de doğan tek
+    # varsayılansız alan olduğundan, **dolu olması** biyometri formunun doldurulduğunun
+    # tek deterministik kanıtıdır. Burada "orta" yazsaydık her eski profil kendini
+    # onaylanmış sayar ve uydurma bir kalori hedefi görürdü (bkz. metabolic.py kapısı).
+    aktivite_duzeyi: Optional[AktiviteDuzeyi] = Field(
+        default=None, description="TDEE kademesi; boş ise hedef hesaplanmaz"
+    )
     notlar: Optional[str] = None
 
 class KullaniciProfili(BaseModel):
@@ -76,6 +100,30 @@ class KullaniciProfili(BaseModel):
         uyeler.extend(self.aile_uyeleri)
         return uyeler
 
+
+class HedefOzeti(BaseModel):
+    """Metabolik hedefin istemciye dönen hâli.
+
+    `hesaplanabilir=False` olduğunda sayı alanlarının **hepsi** None kalır; istemci
+    "hesaplanamadı" ile "sıfır kalori" arasında karar vermek zorunda bırakılmaz.
+    `engel_nedenleri` makine tarafından okunabilir kodlardır — kullanıcıya gösterilen
+    Türkçe metin `src/messages.py` üzerinden üretilir, burada taşınmaz.
+    """
+
+    hesaplanabilir: bool
+    engel_nedenleri: list[str] = Field(default_factory=list)
+    bmr_kcal: Optional[float] = None
+    tdee_kcal: Optional[float] = None
+    hedef_kcal: Optional[float] = None
+    protein_g: Optional[float] = None
+    karbonhidrat_g: Optional[float] = None
+    yag_g: Optional[float] = None
+    aktivite_duzeyi: Optional[str] = None
+    hedef_kodu: Optional[str] = None
+    makro_profili: Optional[str] = None
+    formul_versiyonu: Optional[str] = None
+    updated_at: Optional[str] = None
+
 class YemekUygunluk(BaseModel):
     yemek_id: str
     yemek_adi: str
@@ -86,14 +134,43 @@ class YemekUygunluk(BaseModel):
 
 # ── API İSTEK MODELLERİ ──
 
+# Kasten gevşek bir e-posta deseni: amaç adresin teslim edilebilirliğini kanıtlamak
+# değil, bariz çöpü ve enjeksiyon denemelerini sınırda kesmek. Katı RFC doğrulaması
+# yeni bir bağımlılık (`email-validator`) gerektirir ve geçerli adresleri reddetmesi,
+# kabul etmemesinden daha maliyetlidir.
+_EMAIL_DESENI = r"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$"
+
 class LoginRequest(BaseModel):
-    telefon: str = Field(..., pattern=r"^(05\d{9}|5\d{9}|\+905\d{9})$", description="Türkiye standartlarında geçerli bir telefon numarası giriniz.")
+    """Giriş: telefon **veya** e-posta.
+
+    Telefon zorunlu olmaktan çıktı ama kaybolmadı; ikisinden **biri** zorunludur.
+    Hangisi gelirse gelsin `account_id_cozumle` aynı hesaba çıkar.
+    """
+
+    telefon: Optional[str] = Field(default=None, pattern=r"^(05\d{9}|5\d{9}|\+905\d{9})$", description="Türkiye standartlarında geçerli bir telefon numarası giriniz.")
+    email: Optional[str] = Field(default=None, max_length=254, pattern=_EMAIL_DESENI, description="Telefon yerine kullanılabilecek e-posta adresi")
     sifre: str = Field(..., min_length=6, description="Kullanıcı şifresi")
+
+    @model_validator(mode="after")
+    def _kimlik_zorunlu(self):
+        if not (self.telefon or self.email):
+            raise ValueError("Giriş için telefon numarası veya e-posta adresi gereklidir.")
+        return self
+
+    @property
+    def kimlik(self) -> str:
+        """Kimlik çözümüne verilecek tek değer. Telefon gelmişse o önceliklidir."""
+        return self.telefon or self.email or ""
 
 class RegisterRequest(BaseModel):
     telefon: str = Field(..., pattern=r"^(05\d{9}|5\d{9}|\+905\d{9})$", description="Türkiye standartlarında geçerli bir telefon numarası giriniz.")
     kullanici_adi: str = Field(..., min_length=2, max_length=40, pattern=r"^[A-Za-zÇçĞğİıÖöŞşÜü\s]+$", description="Kullanıcı adı sadece harflerden oluşmalı ve çok uzun olmamalıdır.")
     sifre: str = Field(..., min_length=6, description="Kullanıcı şifresi")
+    # Kayıtta e-posta **opsiyonel**: 0007 sonrası veri anahtarı `account_id` ve
+    # `profiles.telefon` NULL olabiliyor, ama JWT `sub` hâlâ telefon olduğu için
+    # telefonsuz bir hesap oturum açamaz. Telefon bu yüzden kayıtta zorunlu kalır;
+    # e-posta alternatif bir giriş kimliğidir.
+    email: Optional[str] = Field(default=None, max_length=254, pattern=_EMAIL_DESENI, description="İsteğe bağlı: alternatif giriş kimliği")
 
 
 class AccountDeletionRequest(BaseModel):
@@ -105,8 +182,15 @@ class ProfilKaydetRequest(BaseModel):
     ad: str = Field(..., min_length=2, max_length=40, pattern=r"^[A-Za-zÇçĞğİıÖöŞşÜü\s]+$")
     yas: int = Field(..., ge=1, le=100)
     cinsiyet: Cinsiyet
-    boy: int = Field(default=170, ge=1, le=250)
-    kilo: float = Field(default=70, ge=1, le=200)
+    # `boy`/`kilo` varsayılanı **None** oldu: "gönderilmedi" ile "170 yazıldı" artık
+    # ayırt edilebiliyor. Alanı yönetmeyen eski form (göndermiyor) kayıtlı değeri
+    # korur, yeni form (gönderiyor) üzerine yazar. Varsayılan 170/70 bırakılsaydı
+    # eski formun her kaydı kullanıcının gerçek boyunu sessizce ezerdi.
+    boy: Optional[int] = Field(default=None, ge=1, le=250)
+    kilo: Optional[float] = Field(default=None, ge=1, le=200)
+    aktivite_duzeyi: Optional[AktiviteDuzeyi] = Field(
+        default=None, description="TDEE kademesi; boş ise hedef hesaplanmaz"
+    )
     hastaliklar: list[str] = Field(default_factory=list)
     alerjiler: list[str] = Field(default_factory=list)
     genetik_hastaliklar: list[str] = Field(default_factory=list)
@@ -120,8 +204,11 @@ class AileUyesiEkleRequest(BaseModel):
     yas: int = Field(..., ge=1, le=100)
     cinsiyet: Cinsiyet
     yakinlik: Yakinlik = Field(default=None)
-    boy: int = Field(default=170, ge=1, le=250)
-    kilo: float = Field(default=70, ge=1, le=200)
+    boy: Optional[int] = Field(default=None, ge=1, le=250)
+    kilo: Optional[float] = Field(default=None, ge=1, le=200)
+    aktivite_duzeyi: Optional[AktiviteDuzeyi] = Field(
+        default=None, description="TDEE kademesi; boş ise hedef hesaplanmaz"
+    )
     hastaliklar: list[str] = Field(default_factory=list)
     alerjiler: list[str] = Field(default_factory=list)
     genetik_hastaliklar: list[str] = Field(default_factory=list)
@@ -140,6 +227,15 @@ class ChatRequest(BaseModel):
         max_length=80,
         pattern=r"^[A-Za-z0-9_-]+$",
     )
+    # A reference to an image already stored for this account, never the image
+    # itself: the bytes stay server-side and are resolved by uid when a vision
+    # tool runs. The pattern keeps a uid from carrying a path or a URL.
+    image_uid: Optional[str] = Field(
+        default=None,
+        max_length=80,
+        pattern=r"^[A-Za-z0-9_-]+$",
+    )
+    image_kind: Optional[Literal["fridge", "menu"]] = None
 
 class HaftalikPlanRequest(BaseModel):
     kimin_icin: str = "kendim"
@@ -174,6 +270,28 @@ class FridgeScanRequest(BaseModel):
     kimin_icin: str = Field(default="kendim", min_length=1, max_length=128)
     image_base64: str = Field(..., min_length=1, max_length=8_000_100)
     image_preview_base64: str | None = Field(default=None, max_length=500_000)
+
+
+# CureBot aracının serbest metin öğün adıyla aynı kümeyi anlatır; HTTP yüzeyinde
+# kapalı bir liste olmasının nedeni grafiğin eksenlerinin sabit kalması.
+OgunAdi = Literal["kahvalti", "ogle", "aksam", "ara_ogun"]
+
+
+class MakroKayitRequest(BaseModel):
+    """Tek bir öğün kaydı.
+
+    Üst sınırlar kullanıcıyı değil günlük grafiğini korur: tek bir hatalı giriş
+    (parmak kayması, birim karışıklığı) bütün günün okunmasını bozmasın. Alt sınır
+    sıfırdır; negatif bir makro yoktur.
+    """
+
+    target_key: str = Field(default="self", min_length=1, max_length=64)
+    ogun: OgunAdi
+    aciklama: str = Field(default="", max_length=200)
+    kalori: float = Field(..., ge=0, le=5_000)
+    protein_g: float = Field(default=0, ge=0, le=1_000)
+    karbonhidrat_g: float = Field(default=0, ge=0, le=1_000)
+    yag_g: float = Field(default=0, ge=0, le=1_000)
 
 # ── QUALITY ASSURANCE (QA) MODELLERİ ──
 class StructuredCitation(BaseModel):

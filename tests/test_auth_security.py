@@ -36,6 +36,38 @@ def test_login_enumeration_same_status_and_response(client):
     assert unknown.json() == wrong_password.json() == {"detail": "Telefon veya şifre hatalı."}
 
 
+def test_telefonsuz_hesap_giris_yapamaz_ve_kimliksiz_token_uretilmez(client, test_db_path):
+    """0007 `profiles.telefon`'u NULL edilebilir yaptı -- giriş yolu buna kapalı kalmalı.
+
+    JWT `sub` hala telefon. Telefonu olmayan bir hesap için `telefon_by_account_id`
+    `None` döner; bu değer sessizce token'a geçerse sahada `sub: null` taşıyan,
+    hiçbir hesaba çözülemeyen bir oturum oluşur. 401 fail-closed davranışıdır.
+    """
+    _register(client, telefon="5557000050")
+    client.post("/api/logout")
+
+    with sqlite3.connect(test_db_path) as connection:
+        connection.execute(
+            "UPDATE profiles SET telefon = NULL, email = ? WHERE telefon = ?",
+            ("telefonsuz@ornek.com", "5557000050"),
+        )
+
+    # Kimlik gerçekten çözülüyor olmalı: aksi halde bu test "e-posta bulunamadı"
+    # 401'i ile yanlış yere yeşil kalır ve iddia ettiği şeyi hiç sınamaz.
+    from src.db.profiles import account_id_cozumle, telefon_by_account_id
+
+    account_id = account_id_cozumle("telefonsuz@ornek.com")
+    assert account_id, "e-posta bir hesaba çözülemedi"
+    assert telefon_by_account_id(account_id) is None
+
+    response = client.post(
+        "/api/login", json={"email": "telefonsuz@ornek.com", "sifre": "123456"}
+    )
+
+    assert response.status_code == 401
+    assert "access_token" not in response.headers.get("set-cookie", "")
+
+
 def test_successful_login_cookie_security_contract(client):
     _register(client, telefon="5557000002")
 
@@ -91,11 +123,14 @@ def test_logout_revokes_refresh_token(client):
     logout = client.post("/api/logout")
     assert logout.status_code == 200
 
+    # Çıkış yapılmış oturumun çerezi ayrı bir kavanozdan tekrar oynatılıyor.
     from api import app
+    from src.rate_limit import limiter
 
-    replay_client = TestClient(app, base_url="https://testserver")
-    replay_client.cookies.set("refresh_token", refresh_token, domain="testserver.local", path="/api/refresh")
-    assert replay_client.post("/api/refresh").status_code == 401
+    limiter.reset()
+    with TestClient(app, base_url="https://testserver") as replay_client:  # yalitim-istisnasi: ayrı çerez kavanozu
+        replay_client.cookies.set("refresh_token", refresh_token, domain="testserver.local", path="/api/refresh")
+        assert replay_client.post("/api/refresh").status_code == 401
 
 
 def test_refresh_revocation_persists_in_database(client, test_db_path):
