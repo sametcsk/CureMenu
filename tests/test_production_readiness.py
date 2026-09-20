@@ -218,6 +218,8 @@ def test_production_ortaminda_docs_kapali(test_db_path):
         mp.setattr(settings, "LANGCHAIN_TRACING", False)
         prod_app = importlib.reload(api_module).app
 
+        # yalitim-istisnasi: `client` fixture'ı süreçteki tek `app` nesnesine bağlıdır;
+        # bu test production ayarlarıyla yeniden kurulmuş ayrı bir uygulamayı sınıyor.
         with TestClient(prod_app, base_url="https://app.example") as prod_client:
             assert prod_client.get("/docs").status_code == 404
             assert prod_client.get("/redoc").status_code == 404

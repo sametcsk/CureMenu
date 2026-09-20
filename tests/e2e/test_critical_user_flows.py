@@ -183,6 +183,8 @@ def test_register_wrong_password_login_and_logout(browser_page, e2e_base_url: st
     page.fill("#fullName", "Samet Test")
     page.fill("#phoneNumber", phone)
     page.fill("#password", password)
+    # Hareket duzeyi zorunlu: bos birakilirsa adim 0 dogrulamasi ilerlemeyi engeller.
+    page.select_option("#activityLevel", "orta")
     page.click("#nextBtn")
     page.fill("#conditions", "hipertansiyon")
     page.fill("#allergies", "fistik")

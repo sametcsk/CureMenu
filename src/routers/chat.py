@@ -17,18 +17,20 @@ from src.database import (
     loglari_getir_db,
     son_sayfa_kayitlari,
 )
-from src.auth import get_current_user
+from src.auth import get_current_account_id, get_current_user
+from src.quota_gate import kota_tuket_veya_reddet
 from src.llm_telemetry import set_llm_context, update_llm_context
-from src.messages import PROFIL_GEREKLI
+from src.messages import GUARDRAIL_UYARI, PROFIL_GEREKLI, TIBBI_TESHIS_REDDI
 from src.governance.decision import build_decision_record, calculate_confidence
 from src.agent_state import create_initial_state
 from src.memory import hafizadakini_getir
 from src.governance.events import apply_event, make_event
 from src.graph import app as langgraph_app
+from src.curebot_tools import CureBotContext, curebot_araclari_calistir, curebot_eylem_istegi
 from src.nodes import _quality_profile_from_snapshot
 from src.quality.policy_engine import PolicyEngine
 from src.quality.rule_engine import RuleEngine
-from src.quality.food_constraints import resolve_food_constraints_from_snapshot
+from src.quality.food_constraints import generate_with_safety_repair, resolve_food_constraints_from_snapshot
 from src.quality.evidence import (
     SafetyFinding,
     carry_findings_without_new_evidence,
@@ -945,7 +947,7 @@ def _artifact_followup_decision(context: CureBotResponseContext) -> ResponseDeci
 
 @router.post("/api/chat")
 @limiter.limit("12/minute", key_func=authenticated_user_or_ip)
-async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, telefon: str = Depends(get_current_user), db: sqlite3.Connection = Depends(get_db)):
+async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, telefon: str = Depends(get_current_user), account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
     # Fail-closed target resolution: the message itself decides the person when it
     # names one; the client hint is used only when the message names nobody. A clear
     # reference to someone we cannot resolve asks for clarification instead of
@@ -1007,7 +1009,13 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
     
     if kullanici_id is None:
         raise HTTPException(status_code=400, detail=PROFIL_GEREKLI)
-    
+
+    # Kota kapısı bilinçli olarak burada: yukarıdaki netleştirme dalı ve PROFIL_GEREKLI
+    # 400'ü determinist ve bedavadır, kullanıcının hakkını yakmamalılar. Aşağıdaki SSE
+    # akışı açıldığı anda HTTP durum kodu kesinleşir; 429 kararı ilk bayttan önce
+    # verilmek zorunda. Klinik kapılar her koşulda bu satırın önünde durur.
+    kota_tuket_veya_reddet(account_id, "chat", db)
+
     gecmis_yemek = await run_in_threadpool(hafizadakini_getir, kullanici_id, "yemek", 3)
     gecmis_klinik = await run_in_threadpool(hafizadakini_getir, kullanici_id, "SAĞLIK RAPORU TAHLİL KAN", 2)
     
@@ -1260,6 +1268,41 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
         response_path="resolved",
     )
 
+    if intent_plan.intent == "medical_diagnosis_or_prescription":
+        shield_answer = TIBBI_TESHIS_REDDI
+        blocked_state = _guardrail_block_state(initial_state, shield_answer)
+        decision_record = build_decision_record(
+            blocked_state,
+            telefon=telefon,
+            kimin_icin=snapshot.target_key,
+            final_answer=shield_answer,
+        )
+        bg_tasks.add_task(klinik_karar_kaydet, decision_record)
+        _schedule_turn_commit(
+            bg_tasks,
+            telefon=telefon,
+            snapshot=snapshot,
+            user_message=req.mesaj,
+            answer_text=shield_answer[:500],
+            turn=resolved_turn,
+            response_path="medical_diagnosis_shield",
+            plan=intent_plan,
+        )
+
+        async def shield_stream():
+            yield _sse(
+                "governance",
+                {
+                    "decision_id": decision_record["decision_id"],
+                    "risk_score": decision_record["risk_score"],
+                    "confidence_score": decision_record["confidence_score"],
+                },
+            )
+            msg_text = f"🛡️ **Sistem Uyarısı (Klinik Teşhis & Reçete Kalkanı):**\n\n{shield_answer}"
+            yield f"event: error\ndata: {json.dumps({'message': msg_text})}\n\n"
+
+        return _chat_stream_response(shield_stream(), snapshot, target_resolution)
+
     if intent_plan.intent == "off_topic":
         off_topic_answer = "Ben beslenme ve sağlık odaklı bir asistanım. Lütfen CureMenu'nün temel amacı olan bu konularda sorular sorun."
         off_topic_state = _simple_chat_state(initial_state, off_topic_answer)
@@ -1329,56 +1372,59 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
 
         if normalized_message(req.mesaj).strip() in {"öner", "oner", "alternatif", "başka", "baska", "detay", "tarif"} and not sohbet_gecmisi:
             natural_answer = "Neye alternatif istediğini tam çıkaramadım. İstersen tatlı, kahvaltı ya da akşam yemeği olarak uyarlayabilirim."
-        else:
-            natural_answer = None
-        try:
-            if natural_answer is None:
-                natural_answer = await _generate_natural(None)
-        except Exception:
-            natural_answer = natural_fallback_answer(intent_plan, snapshot, conversation_context, resolved_turn)
-        if natural_answer:
             natural_state = _simple_chat_state(initial_state, natural_answer)
-            # GENERATE -> SAFETY -> bounded REPAIR (<=2). Feed the deterministic
-            # rejection reasons back as food-only repair feedback so the model
-            # produces a genuinely safe alternative instead of "you can't eat this".
-            repair_count = 0
-            while natural_state.get("guvenli_mi") is False and repair_count < 2:
-                repair_count += 1
-                repair_feedback = [
-                    r for r in (natural_state.get("uyari_mesaji") or "").split("\n") if r.strip()
-                ] or [str(natural_state.get("uyari_mesaji") or "")]
-                try:
-                    repaired = await _generate_natural(repair_feedback)
-                except Exception:
-                    break
-                if not repaired:
-                    break
-                natural_answer = repaired
-                natural_state = _simple_chat_state(initial_state, natural_answer)
-            if natural_state.get("guvenli_mi") is False:
-                # Never leave the user with a bare refusal: deterministic safe template.
-                natural_answer = natural_fallback_answer(intent_plan, snapshot, conversation_context, resolved_turn)
-                natural_state = _simple_chat_state(initial_state, natural_answer)
-                if natural_state.get("guvenli_mi") is False:
-                    natural_answer = (
-                        "Bu seçenekleri profilinle güvenle eşleştiremedim. "
-                        "Evde bulunan iki veya üç malzemeyi yazarsan alerjenleri dışarıda bırakıp daha net bir öğün önerebilirim."
-                    )
+        else:
+            def _check_natural(draft):
+                if not draft:
+                    return {"blocked": True, "reasons": ["bos_taslak"], "state": None}
+                st = _simple_chat_state(initial_state, draft)
+                blocked = st.get("guvenli_mi") is False
+                reasons = [
+                    r for r in (st.get("uyari_mesaji") or "").split("\n") if r.strip()
+                ] or [str(st.get("uyari_mesaji") or "")] if blocked else []
+                return {"blocked": blocked, "reasons": reasons, "state": st}
+
+            try:
+                # Central bounded repair loop: GENERATE -> SAFETY -> bounded REPAIR (<=2)
+                natural_answer, safety, _ = await generate_with_safety_repair(
+                    generate=_generate_natural,
+                    check=_check_natural,
+                    constraints=food_constraints,
+                    max_repairs=2,
+                )
+                natural_state = safety.get("state") or _simple_chat_state(initial_state, natural_answer)
+            except Exception:
+                natural_answer = None
+                natural_state = None
+
+            # No draft at all (model unavailable / empty output) is not an answer:
+            # fall through to the deterministic intent ladder below rather than
+            # streaming a generic template over a question it never addressed.
+            if natural_answer:
+                if natural_state and natural_state.get("guvenli_mi") is False:
+                    # Never leave the user with a bare refusal: deterministic safe template.
+                    natural_answer = natural_fallback_answer(intent_plan, snapshot, conversation_context, resolved_turn)
                     natural_state = _simple_chat_state(initial_state, natural_answer)
-            decision_record = build_decision_record(natural_state, telefon=telefon, kimin_icin=snapshot.target_key, final_answer=natural_answer)
-            bg_tasks.add_task(klinik_karar_kaydet, decision_record)
-            _schedule_turn_commit(
-                bg_tasks, telefon=telefon, snapshot=snapshot, user_message=req.mesaj,
-                answer_text=natural_answer, turn=resolved_turn, response_path="natural_fast_path",
-                plan=intent_plan,
-            )
+                    if natural_state.get("guvenli_mi") is False:
+                        natural_answer = (
+                            "Bu seçenekleri profilinle güvenle eşleştiremedim. "
+                            "Evde bulunan iki veya üç malzemeyi yazarsan alerjenleri dışarıda bırakıp daha net bir öğün önerebilirim."
+                        )
+                        natural_state = _simple_chat_state(initial_state, natural_answer)
+                decision_record = build_decision_record(natural_state, telefon=telefon, kimin_icin=snapshot.target_key, final_answer=natural_answer)
+                bg_tasks.add_task(klinik_karar_kaydet, decision_record)
+                _schedule_turn_commit(
+                    bg_tasks, telefon=telefon, snapshot=snapshot, user_message=req.mesaj,
+                    answer_text=natural_answer, turn=resolved_turn, response_path="natural_fast_path",
+                    plan=intent_plan,
+                )
 
-            async def natural_stream():
-                yield _sse("message", {"chunk": natural_answer})
-                yield _sse("governance", {"decision_id": decision_record["decision_id"], "risk_score": decision_record["risk_score"], "confidence_score": decision_record["confidence_score"], "fast_path": True})
-                yield _sse("done")
+                async def natural_stream():
+                    yield _sse("message", {"chunk": natural_answer})
+                    yield _sse("governance", {"decision_id": decision_record["decision_id"], "risk_score": decision_record["risk_score"], "confidence_score": decision_record["confidence_score"], "fast_path": True})
+                    yield _sse("done")
 
-            return _chat_stream_response(natural_stream(), snapshot, target_resolution)
+                return _chat_stream_response(natural_stream(), snapshot, target_resolution)
     if input_safety_answer:
         blocked_state = _guardrail_block_state(initial_state, input_safety_answer)
         decision_record = build_decision_record(
@@ -1412,6 +1458,12 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
 
     intent_answer = _intent_fast_answer(response_context)
     if intent_answer:
+        # These answers are curated, not generated: `intent_fast_answer` already
+        # drops every option that matches a resolved hard-avoid ingredient. A
+        # second, prose-level pass would block an answer for *naming* an allergen
+        # in order to exclude it ("badem sütü inek sütü proteini değildir") or to
+        # show the user their own allergy list — invariants #1/#2: a health or
+        # allergy name is never, by itself, a forbidden food.
         intent_state = _simple_chat_state(initial_state, intent_answer)
         decision_record = build_decision_record(intent_state, telefon=telefon, kimin_icin=snapshot.target_key, final_answer=intent_answer)
         bg_tasks.add_task(klinik_karar_kaydet, decision_record)
@@ -1432,6 +1484,43 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
     simple_answer = _simple_chat_message(req.mesaj, profil_ozeti, gecmis_klinik)
     if simple_answer:
         simple_state = _simple_chat_state(initial_state, simple_answer)
+        if simple_state.get("guvenli_mi") is False:
+            uyari = simple_state.get("uyari_mesaji") or "Alerjen veya tıbbi kısıt ihlali tespit edildi."
+            blocked_msg = GUARDRAIL_UYARI.format(sebep=uyari)
+            blocked_state = _guardrail_block_state(initial_state, blocked_msg)
+            decision_record = build_decision_record(
+                blocked_state,
+                telefon=telefon,
+                kimin_icin=snapshot.target_key,
+                final_answer=blocked_msg,
+            )
+            bg_tasks.add_task(klinik_karar_kaydet, decision_record)
+            _schedule_turn_commit(
+                bg_tasks,
+                telefon=telefon,
+                snapshot=snapshot,
+                user_message=req.mesaj,
+                answer_text=blocked_msg,
+                turn=resolved_turn,
+                response_path="simple_response_blocked",
+                plan=intent_plan,
+            )
+
+            async def simple_blocked_stream():
+                yield _sse("message", {"chunk": blocked_msg})
+                yield _sse(
+                    "governance",
+                    {
+                        "decision_id": decision_record["decision_id"],
+                        "risk_score": decision_record["risk_score"],
+                        "confidence_score": decision_record["confidence_score"],
+                        "safety_blocked": True,
+                    },
+                )
+                yield _sse("done")
+
+            return _chat_stream_response(simple_blocked_stream(), snapshot, target_resolution)
+
         decision_record = build_decision_record(simple_state, telefon=telefon, kimin_icin=snapshot.target_key, final_answer=simple_answer)
         bg_tasks.add_task(klinik_karar_kaydet, decision_record)
         _schedule_turn_commit(
@@ -1467,6 +1556,43 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
                 return _chat_stream_response(guardrail_stream(), snapshot, target_resolution)
         except Exception as e:
             log_failure(logger, "guardrails_request", e, component="chat")
+
+    # CureBot orchestrator: an explicit plan/macro action that no fast path claimed.
+    # Every guardrail above has already run, so the tool loop only ever sees requests
+    # the deterministic ladder let through.
+    if curebot_eylem_istegi(req.mesaj):
+        async def curebot_stream():
+            yield _sse("status", {"status": "İsteğin uygulanıyor..."})
+            update_llm_context(feature="curebot_tool")
+            try:
+                answer, used_tools = await curebot_araclari_calistir(
+                    req.mesaj,
+                    CureBotContext(
+                        telefon=telefon,
+                        target_key=snapshot.target_key,
+                        kimin_icin=req.kimin_icin,
+                        # Reference only: the tool reads the bytes from the media
+                        # store under this account, so a foreign uid resolves to
+                        # nothing and the model never sees image content.
+                        image_uid=req.image_uid or "",
+                        image_kind=req.image_kind or "",
+                    ),
+                    profil_ozeti,
+                )
+            except Exception as e:
+                log_failure(logger, "curebot_tool_stream", e, component="chat")
+                answer, used_tools = natural_fallback_answer(intent_plan, snapshot, conversation_context, resolved_turn), []
+            for tool_name in used_tools:
+                yield _sse("tool", {"ad": tool_name, "durum": "tamamlandi"})
+            yield _sse("message", {"chunk": answer})
+            _schedule_turn_commit(
+                bg_tasks, telefon=telefon, snapshot=snapshot, user_message=req.mesaj,
+                answer_text=answer, turn=resolved_turn, response_path="curebot_tool",
+                plan=intent_plan,
+            )
+            yield _sse("done")
+
+        return _chat_stream_response(curebot_stream(), snapshot, target_resolution)
 
     async def event_generator():
         yield _sse("status", {"status": "Profil bilgilerin kontrol ediliyor..."})
