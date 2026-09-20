@@ -2,6 +2,8 @@
 
 PROFIL_BULUNAMADI = "Profil bulunamadı."
 ONCE_PROFIL_OLUSTUR = "Önce profil oluşturun."
+GECERSIZ_TARIH = "Tarih YYYY-AA-GG biçiminde olmalı (örnek: 2026-09-18)."
+OGUN_KAYDEDILDI = "Öğün günlüğünüze eklendi."
 PROFIL_GEREKLI = (
     "Önce sağlık profilinizi doldurmalısınız. "
     "Güvenliğiniz için profiliniz olmadan size tavsiye veremeyiz."
@@ -43,6 +45,11 @@ TIBBI_FERAGAT = (
 
 TIBBI_FERAGAT_KISA = "Tedavi yerine geçmez · Doktorunuza danışın · Acilde 112"
 
+TIBBI_TESHIS_REDDI = (
+    "Ben bir doktor değilim; tıbbi bir tanı koyamam, tahlil yorumlayamam veya ilaç/doz önerisinde bulunamam. "
+    + TIBBI_FERAGAT
+)
+
 GUARDRAIL_ONAY_ACIKLAMA = (
     "Bu öneri, profilinizdeki hastalık ve alerji bilgilerine göre güvenlik kontrolünden geçti."
 )
@@ -56,6 +63,89 @@ ONBOARDING_ORNEK_SORULAR = [
     "Diyabetime uygun akşam yemeği öner",
     "Tüm aile için ortak menü hazırla",
 ]
+
+# --- Faz 2: kota, abonelik ve metabolik hedef metinleri ---------------------
+
+KOTA_ASILDI = (
+    "Bu dönem için {islem} hakkınız doldu. Hakkınız {tarih} tarihinde yenilenecek."
+)
+KOTA_ASILDI_YUKSELTME = (
+    "Daha fazla kullanmak isterseniz planınızı yükseltebilirsiniz."
+)
+ABONELIK_SURESI_DOLDU = (
+    "Aboneliğinizin süresi doldu; hesabınız ücretsiz plan haklarıyla devam ediyor."
+)
+
+# Hesaplama engelleri. Hepsi aynı yere çıkar: sayı üretmek yerine uzmana yönlendir.
+# Bir engel koduna karşılık metin bulunamazsa genel metin döner -- eksik çeviri
+# sessizce "hesaplandı" anlamına gelemez.
+HEDEF_HESAPLANAMADI_GENEL = (
+    "Kişisel kalori ve makro hedefinizi güvenle hesaplayamıyoruz. "
+    "Bu hesaplama için lütfen bir diyetisyen veya hekime danışın."
+)
+HEDEF_ENGEL_METINLERI: dict[str, str] = {
+    "biyometri_onaylanmadi": (
+        "Hedefinizi hesaplayabilmemiz için boy, kilo ve hareket düzeyinizi profilinizden "
+        "güncellemeniz gerekiyor."
+    ),
+    "pediatrik_yas": (
+        "18 yaş altı için kalori hedefi hesaplamıyoruz; çocuk ve ergenlerde bu değerlendirme "
+        "bir hekim veya çocuk diyetisyeni tarafından yapılmalıdır."
+    ),
+    "gebelik_emzirme_beyani": (
+        "Gebelik ve emzirme dönemindeki enerji ihtiyacı bu hesaplamanın kapsamı dışındadır. "
+        "Lütfen takibinizi yapan hekiminize danışın."
+    ),
+    "bobrek_yetmezligi_beyani": (
+        "Böbrek yetmezliği beyanınız nedeniyle protein ve kalori hedefi önermiyoruz; "
+        "bu hedefler yalnızca sizi takip eden hekim tarafından belirlenmelidir."
+    ),
+    "bmi_valide_aralik_disi": (
+        "Girdiğiniz boy ve kilo, bu hesaplamanın güvenli kabul edildiği aralığın dışında. "
+        "Lütfen bilgilerinizi kontrol edin veya bir uzmana danışın."
+    ),
+    "biyometri_degisti": (
+        "Bilgileriniz güncellendi; hedefiniz yeniden hesaplanıyor."
+    ),
+}
+
+
+def hedef_engel_metni(engel_nedenleri: list[str] | tuple[str, ...]) -> str:
+    """Engel kodlarını kullanıcıya gösterilecek tek Türkçe metne çevirir.
+
+    İlk engel belirleyicidir: birden fazla engel varsa da kullanıcıya tek ve net bir
+    yönlendirme gösterilir, engel listesi sıralanmaz. Tanınmayan kod genel metne
+    düşer -- eksik bir çeviri asla sayı gösterilmesine yol açmaz.
+    """
+    for neden in engel_nedenleri or ():
+        metin = HEDEF_ENGEL_METINLERI.get(str(neden))
+        if metin:
+            return metin
+    return HEDEF_HESAPLANAMADI_GENEL
+
+
+def kota_asildi_metni(islem: str, sifirlanma_tarihi: str | None = None) -> str:
+    """Kota reddi (429) için Türkçe metin.
+
+    `islem` kullanıcıya görünen adıyla yazılır; ham anahtar (`lab_scan`) gösterilmez.
+    """
+    okunabilir = {
+        "chat": "sohbet",
+        "plan": "beslenme planı",
+        "lab_scan": "tahlil okuma",
+    }.get(islem, islem)
+
+    tarih = "yeni dönemde"
+    if sifirlanma_tarihi:
+        tarih = str(sifirlanma_tarihi)[:10]
+
+    return KOTA_ASILDI.format(islem=okunabilir, tarih=tarih) + " " + KOTA_ASILDI_YUKSELTME
+
+
+def unresolved_profil_hatasi(items: list[str] | tuple[str, ...]) -> str:
+    """Unresolved (tanınamayan) profil öğeleri için zorunlu Türkçe güvenlik hata mesajı."""
+    items_str = ", ".join(str(x) for x in items if str(x).strip())
+    return f"Kayıtlarımıza göre [{items_str}] durumunu tanıyamadık, güvenlik gereği profilinizi güncelleyin."
 
 
 def kullanici_hatasi(hata: Exception | str) -> str:

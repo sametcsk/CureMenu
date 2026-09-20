@@ -16,12 +16,16 @@ import random
 import string
 from unittest.mock import patch
 
+from test_api import ucretli_abonelik_ver
+
 from src.database import etkilesim_logla
 
 
 def _setup(client, phone, *, owner_name="Ayşe", member_name="Mert"):
     client.post("/api/register", json={"telefon": phone, "kullanici_adi": owner_name, "sifre": "123456"})
     client.post("/api/login", json={"telefon": phone, "sifre": "123456"})
+    # Bu dosya profil izolasyonunu sınar; ücretsiz planın 0 plan hakkı konusu değil.
+    ucretli_abonelik_ver(phone)
     assert client.post("/api/profile/save", json={
         "kullanici_adi": owner_name, "ad": owner_name, "yas": 45, "cinsiyet": "kadın",
         "hastaliklar": ["diyabet", "böbrek hastalığı"], "alerjiler": [],

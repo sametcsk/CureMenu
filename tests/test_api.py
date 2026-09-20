@@ -10,6 +10,29 @@ class FakeBlockingRails:
         return {"content": "Therapeutic Hallucination Guardrail"}
 
 
+def ucretli_abonelik_ver(telefon: str, tier: str = "pro") -> None:
+    """Verilen hesaba süresi dolmamış bir ücretli abonelik yazar.
+
+    `/api/register` ile açılan her hesap `free` başlar ve `config/tiers.json`
+    free planına 0 haftalık plan hakkı verir. Plan üreten bir davranış testi bu
+    yüzden kendi konusuyla ilgisi olmayan bir 429 ile kırmızıya döner; kendi
+    giriş yardımcısını yazan testler bu satırı çağırarak faturalandırmayı
+    denklemden çıkarır.
+    """
+    from datetime import datetime, timedelta
+
+    from src.db.billing import abonelik_kaydet_db
+    from src.db.profiles import account_id_cozumle
+
+    account_id = account_id_cozumle(telefon)
+    assert account_id is not None, f"hesap bulunamadi: {telefon}"
+    abonelik_kaydet_db(
+        account_id,
+        tier,
+        bitis_at=(datetime.now() + timedelta(days=365)).isoformat(),
+    )
+
+
 def login_with_profile(
     client,
     telefon,
@@ -21,7 +44,18 @@ def login_with_profile(
     hastaliklar=None,
     alerjiler=None,
     ilaclar=None,
+    tier="pro",
 ):
+    """Kayıt + giriş + profil, ve varsayılan olarak ücretli bir abonelik.
+
+    Varsayılanın `pro` olmasının nedeni ticari: `config/tiers.json` free planına
+    0 haftalık plan hakkı verir. Varsayılan free kalsaydı plan üreten her davranış
+    testi 429 alır ve adında "güvenlik", "kalıcılık", "izolasyon" yazan onlarca
+    test aslında faturalandırmayı sınar hâle gelirdi.
+
+    Kotanın kendisini sınayan testler `tier="free"` diyerek ücretsiz plana iner --
+    orada limit testin konusudur, arka planı değil.
+    """
     register = client.post(
         "/api/register",
         json={"telefon": telefon, "kullanici_adi": kullanici_adi, "sifre": "123456"},
@@ -44,6 +78,10 @@ def login_with_profile(
         },
     )
     assert profile.status_code == 200
+
+    if tier and tier != "free":
+        ucretli_abonelik_ver(telefon, tier)
+
     return login
 
 
@@ -240,27 +278,39 @@ def test_ogun_takibi_gecersiz_statusu_422_ile_reddeder(client):
 
 
 def test_lokal_http_cookie_profile_akisini_engellemez(test_db_path):
+    """Düz HTTP'de çerezin `Secure` işaretlenmediğini doğrular.
+
+    `client` fixture'ı `https://testserver` taban adresine bağlı olduğu için bu
+    test kendi istemcisini kurmak zorunda — sınadığı şey tam olarak şemanın
+    kendisi. Fixture'ın verdiği iki güvenceyi elle geri koyuyoruz: hız sınırı
+    kovası sıfırlanır (kova tüm testlerde ortak ve anahtarı sabit
+    `"testclient"`) ve istemci `with` ile açılır ki uygulama yaşam döngüsü
+    çalışsın.
+    """
     from fastapi.testclient import TestClient
     from api import app
+    from src.rate_limit import limiter
 
-    local_client = TestClient(app, base_url="http://testserver")
-    res = local_client.post("/api/register", json={"telefon": "5551112244", "kullanici_adi": "Yerel Test", "sifre": "123456"})
-    res = local_client.post("/api/login", json={"telefon": "5551112244", "sifre": "123456"})
-    assert res.status_code == 200
-    assert "Secure" not in res.headers.get("set-cookie", "")
+    limiter.reset()
+    with TestClient(app, base_url="http://testserver") as local_client:  # yalitim-istisnasi: http şeması sınanıyor
+        res = local_client.post("/api/register", json={"telefon": "5551112244", "kullanici_adi": "Yerel Test", "sifre": "123456"})
+        res = local_client.post("/api/login", json={"telefon": "5551112244", "sifre": "123456"})
+        assert res.status_code == 200
+        assert "Secure" not in res.headers.get("set-cookie", "")
 
-    res = local_client.post(
-        "/api/profile/save",
-        json={
-            "kullanici_adi": "Yerel Test",
-            "ad": "Deniz",
-            "yas": 32,
-            "cinsiyet": "kadın",
-            "hastaliklar": [],
-            "alerjiler": [],
-        },
-    )
-    assert res.status_code == 200
+        res = local_client.post(
+            "/api/profile/save",
+            json={
+                "kullanici_adi": "Yerel Test",
+                "ad": "Deniz",
+                "yas": 32,
+                "cinsiyet": "kadın",
+                "hastaliklar": [],
+                "alerjiler": [],
+            },
+        )
+        assert res.status_code == 200
+    limiter.reset()
 
 
 def test_refresh_token_rotation_eski_tokeni_reddeder(client):
@@ -273,13 +323,18 @@ def test_refresh_token_rotation_eski_tokeni_reddeder(client):
     first_refresh = client.post("/api/refresh")
     assert first_refresh.status_code == 200
 
+    # Çalınmış çerezin tekrar oynatılması, `client`'ın çerez kavanozundan
+    # bağımsız ikinci bir istemci gerektiriyor. Kovayı paylaştığı için hız
+    # sınırı burada da sıfırlanır.
     from fastapi.testclient import TestClient
     from api import app
+    from src.rate_limit import limiter
 
-    replay_client = TestClient(app, base_url="https://testserver")
-    replay_client.cookies.set("refresh_token", old_refresh, domain="testserver.local", path="/api/refresh")
-    replay = replay_client.post("/api/refresh")
-    assert replay.status_code == 401
+    limiter.reset()
+    with TestClient(app, base_url="https://testserver") as replay_client:  # yalitim-istisnasi: ayrı çerez kavanozu
+        replay_client.cookies.set("refresh_token", old_refresh, domain="testserver.local", path="/api/refresh")
+        replay = replay_client.post("/api/refresh")
+        assert replay.status_code == 401
 
 
 @patch("src.routers.chat.langgraph_app")
@@ -1368,7 +1423,9 @@ def test_chat_intent_safe_breakfast_accepts_natural_imperative(client, monkeypat
     )
 
     assert response.status_code == 200
-    assert "glutensiz yulaf" in response.text
+    # Casefolded like the sibling breakfast test: the contract is that the
+    # gluten-free oat option is offered, not how its first letter is cased.
+    assert "glutensiz yulaf" in response.text.casefold()
     assert "Sağlık profiliniz nedeniyle" not in response.text
 
 

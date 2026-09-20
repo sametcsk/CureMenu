@@ -17,9 +17,11 @@ load_dotenv()
 
 from src.config import settings
 from src.messages import (
-    COK_FAZLA_ISTEK, kullanici_hatasi, POSITIONING_TAGLINE,
+    COK_FAZLA_ISTEK, kota_asildi_metni, kullanici_hatasi, POSITIONING_TAGLINE,
     TIBBI_FERAGAT, TIBBI_FERAGAT_KISA, ONBOARDING_ORNEK_SORULAR
 )
+from src.db.billing import KotaAsildi
+from src.quota_gate import iade_gerekir_mi, istek_fis_defteri_ac, kota_iade_et
 from src.ilac_etkilesim import YAYGIN_ILACLAR
 from src.routers import analytics, auth, profile, chat, tools, governance, grocery, privacy, beta_admin, media
 from src.logger import get_logger, log_failure
@@ -62,9 +64,59 @@ async def security_headers(request: Request, call_next):
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
     return response
 
+@app.middleware("http")
+async def kota_iade_katmani(request: Request, call_next):
+    """Ürün üretilmemiş bir istekte yanan kota hakkını geri verir (Operasyon 4 §3).
+
+    Kota, LLM'e dokunulmadan önce commit edilir. Sağlayıcı 503 verdiğinde ya da
+    zaman aşımına uğradığında kullanıcı bir hakkını ödemiş, karşılığında hiçbir
+    şey almamış olur. İade bu kaybı kapatır.
+
+    Tetikleyici istisna tipi değil, **yanıt durum kodudur**: router'lar sağlayıcı
+    hatasını kendi gövdelerinde `except Exception` ile yakalayıp 503'ü kendileri
+    döndürüyor (`src/routers/tools.py`), dolayısıyla bir `exception_handler` o
+    yolda hiç ateşlenmez. Gövdesinden kaçan istisna da ayrıca yakalanır çünkü
+    catch-all handler Starlette'in en dış katmanında (ServerErrorMiddleware)
+    durur — yani onun ürettiği 500 buraya bir yanıt olarak hiç ulaşmaz.
+
+    Fiş defteri istek başına burada açılır; kapı (`src/quota_gate.py`) uç nokta
+    gövdesinin içinden aynı listeye ekleme yapar.
+    """
+    defter = istek_fis_defteri_ac()
+
+    try:
+        response = await call_next(request)
+    except Exception:
+        for fis in defter:
+            kota_iade_et(fis)
+        raise
+
+    if iade_gerekir_mi(response.status_code):
+        for fis in defter:
+            kota_iade_et(fis)
+
+    return response
+
+
 @app.exception_handler(RateLimitExceeded)
 async def rate_limit_turkce(request: Request, exc: RateLimitExceeded):
     return JSONResponse(status_code=429, content={"detail": COK_FAZLA_ISTEK})
+
+@app.exception_handler(KotaAsildi)
+async def kota_asildi_handler(request: Request, exc: KotaAsildi):
+    """Kota reddini tek yerden 429'a çevirir.
+
+    Bu handler olmadan `KotaAsildi` aşağıdaki catch-all'a düşer ve kullanıcı ticari bir
+    limiti "beklenmeyen bir hata" (500) olarak görürdü. Tek yerde durması, altı router'da
+    aynı try/except'i tekrarlamaktan da kurtarır.
+
+    Gövde yalnızca Türkçe metni taşır: sayısal limit, tier adı veya kullanım geçmişi
+    dışarı çıkmaz (zero-PHI ve ticari gizlilik).
+    """
+    return JSONResponse(
+        status_code=429,
+        content={"detail": kota_asildi_metni(exc.islem, exc.sifirlanma_tarihi)},
+    )
 
 @app.exception_handler(StarletteHTTPException)
 async def http_exception_handler(request: Request, exc: StarletteHTTPException):

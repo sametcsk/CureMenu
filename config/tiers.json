@@ -1,0 +1,26 @@
+{
+  "_comment": "Kota limitleri bir fiyatlandırma kararıdır, kullanıcı verisi değildir. Burada durur ki fiyat değiştiğinde 25.000 satırlık veri göçü değil, tek bir deploy yeterli olsun. config/pricing.json ile aynı desen.",
+  "_donem": "Limitler hesabın kendi 30 günlük dönemi içindir; takvim ayı değildir.",
+  "tiers": {
+    "free": {
+      "chat": 20,
+      "plan": 0,
+      "lab_scan": 0
+    },
+    "plus": {
+      "chat": 100,
+      "plan": 4,
+      "lab_scan": 0
+    },
+    "pro": {
+      "chat": 300,
+      "plan": 12,
+      "lab_scan": 2
+    },
+    "b2b": {
+      "chat": 5000,
+      "plan": 500,
+      "lab_scan": 200
+    }
+  }
+}
