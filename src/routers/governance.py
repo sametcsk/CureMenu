@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 import sqlite3
 
 from src.database import get_db, klinik_kpi_getir, klinik_kararlari_getir, klinik_karar_getir, log_sayisi_getir_db, loglari_getir_db
-from src.auth import get_current_user
+from src.auth import get_current_account_id, get_current_user
 
 router = APIRouter()
 
@@ -25,15 +25,18 @@ async def list_clinical_decisions(
 
 @router.get("/api/clinical-decisions/{decision_id}")
 async def get_clinical_decision(
-    decision_id: str, 
-    telefon: str = Depends(get_current_user), 
+    decision_id: str,
+    account_id: str = Depends(get_current_account_id),
     db: sqlite3.Connection = Depends(get_db)
 ):
     decision = klinik_karar_getir(decision_id, conn=db)
     if not decision:
         raise HTTPException(status_code=404, detail="Karar kaydı bulunamadı")
-    # Multitenant safety check
-    if decision.get("telefon") != telefon:
+    # Multitenant safety check. 0007 sonrası kararın sahibi `account_id`; sahiplik
+    # kontrolü de oradan yapılır. Telefon üzerinden karşılaştırma bu tabloda artık
+    # var olmayan bir kolona bakar ve her isteği 403'e düşürürdü.
+    sahip = decision.get("account_id")
+    if not sahip or sahip != account_id:
         raise HTTPException(status_code=403, detail="Erişim reddedildi")
     return {"success": True, "decision": decision}
 

@@ -8,6 +8,7 @@ import uuid
 from src.config import settings
 from src.logger import get_logger, log_failure
 from src.database import refresh_token_jti_consume_db, refresh_token_jti_is_revoked_db
+from src.db.profiles import account_id_cozumle
 
 logger = get_logger(__name__)
 def generate_jti() -> str:
@@ -118,5 +119,26 @@ def get_current_user(request: Request) -> str:
     user_id = payload.get("sub")
     if not user_id:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Geçersiz kullanıcı kimliği")
-        
+
     return user_id
+
+
+def get_current_account_id(request: Request) -> str:
+    """FastAPI Dependency: doğrulanmış kullanıcının değişmez `account_id`'si.
+
+    JWT'nin `sub` iddiası **telefon olarak kalır** — sahadaki tüm token'lar geçerli
+    kalsın diye. Telefondan `account_id`'ye çeviri tek bir yerde, burada yapılır;
+    Faz 2 tablolarına (hedef, abonelik, kota) dokunan hiçbir uç noktanın iki anahtar
+    uzayını birden bilmesi gerekmez.
+
+    Profili silinmiş ama token'ı hâlâ elinde olan bir istek burada 401 alır: çözülemeyen
+    bir kimlik asla uydurulmaz.
+    """
+    telefon = get_current_user(request)
+    account_id = account_id_cozumle(telefon)
+    if not account_id:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Geçersiz kullanıcı kimliği",
+        )
+    return account_id

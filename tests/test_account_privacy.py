@@ -18,9 +18,44 @@ def test_account_export_is_scoped_and_excludes_password_material(client):
     assert response.status_code == 200
     payload = response.json()
     assert payload["profile"]["telefon"] == "5558111001"
-    assert payload["schema_version"] == "1"
+    # Faz 2'de ihraç şekli büyüdü (user_goals / subscription / quotas), sürüm de onunla
+    # birlikte arttı: bir KVKK ihracını okuyan taraf şeklin değiştiğini bilmelidir.
+    assert payload["schema_version"] == "2"
     assert "sifre_hash" not in response.text
     assert "123456" not in response.text
+
+
+def test_account_export_covers_phase2_tables(client):
+    """KVKK ihracı Faz 2 tablolarını kapsamazsa eksik kalır -- bu opsiyonel değil."""
+    _register(client, "5558111005")
+
+    payload = client.get("/api/account/export").json()
+
+    for anahtar in ("user_goals", "subscription", "quotas"):
+        assert anahtar in payload, f"ihraçta {anahtar} yok"
+
+
+def test_account_export_omits_payment_provider_refs(client):
+    """Ödeme sağlayıcısının opak referansı kullanıcının kendi verisi değildir."""
+    from src.db.billing import abonelik_kaydet_db
+    from src.db.profiles import account_id_cozumle
+
+    _register(client, "5558111006")
+    account_id = account_id_cozumle("5558111006")
+    abonelik_kaydet_db(
+        account_id,
+        tier="plus",
+        abonelik_durumu="active",
+        bitis_at="2030-01-01T00:00:00",
+        iyzico_customer_ref="cus_gizli_123",
+        iyzico_subscription_ref="sub_gizli_456",
+    )
+
+    response = client.get("/api/account/export")
+
+    assert response.json()["subscription"]["tier"] == "plus"
+    assert "cus_gizli_123" not in response.text
+    assert "sub_gizli_456" not in response.text
 
 
 def test_account_delete_requires_password_and_preserves_account_on_memory_failure(client, monkeypatch):
@@ -84,13 +119,22 @@ def test_retention_cleanup_removes_expired_logs_but_preserves_profile(client, te
 
     import sqlite3
 
+    from src.db.profiles import account_id_cozumle
+
     with sqlite3.connect(test_db_path) as connection:
         connection.execute(
             """
-            INSERT INTO interaction_logs (telefon, kullanici_adi, sayfa, istek, cevap, tarih)
+            INSERT INTO interaction_logs (account_id, kullanici_adi, sayfa, istek, cevap, tarih)
             VALUES (?, ?, ?, ?, ?, ?)
             """,
-            ("5558111004", "Test", "Eski", "istek", "cevap", "2020-01-01T00:00:00+00:00"),
+            (
+                account_id_cozumle("5558111004"),
+                "Test",
+                "Eski",
+                "istek",
+                "cevap",
+                "2020-01-01T00:00:00+00:00",
+            ),
         )
         connection.commit()
         dry_run = retention_summary_db("2021-01-01T00:00:00+00:00", conn=connection)
@@ -105,3 +149,84 @@ def test_retention_cleanup_removes_expired_logs_but_preserves_profile(client, te
             "SELECT COUNT(*) FROM interaction_logs WHERE sayfa = 'Eski'"
         ).fetchone()[0] == 0
         assert profil_getir_db("5558111004", conn=connection) is not None
+
+
+def test_account_deletion_removes_phase2_rows(client):
+    """Yarım silinmiş bir hesap KVKK açısından silinmemiş sayılır."""
+    from src.db.billing import abonelik_kaydet_db, kota_tuket_db
+    from src.db.goals import hedef_getir_db, hedef_kaydet_db
+    from src.db.privacy import delete_account_relational_db
+    from src.db.profiles import account_id_cozumle
+    from src.quality.metabolic import hesapla_metabolik_hedef
+
+    _register(client, "5558111007")
+    account_id = account_id_cozumle("5558111007")
+
+    hedef_kaydet_db(
+        account_id,
+        "self",
+        hesapla_metabolik_hedef(
+            {
+                "cinsiyet": "erkek",
+                "yas": 30,
+                "boy": 180,
+                "kilo": 80,
+                "hedef": "Sağlıklı Yaşam",
+                "aktivite_duzeyi": "orta",
+            }
+        ),
+    )
+    abonelik_kaydet_db(account_id, tier="plus", bitis_at="2030-01-01T00:00:00")
+    assert kota_tuket_db(account_id, "chat") is True
+
+    sonuc = delete_account_relational_db("5558111007")
+
+    assert sonuc["user_goals"] == 1
+    assert sonuc["users_premium"] == 1
+    assert sonuc["user_quotas"] == 1
+    assert hedef_getir_db(account_id, "self") is None
+
+
+def test_hesap_silinince_kayitli_ciktilar_ve_medya_da_silinir(client):
+    """KVKK silme, kullanıcının yüklediği görüntüleri de kapsamak zorundadır.
+
+    `media_assets.data` bir `BLOB NOT NULL`: menü fotoğrafı ve lab raporu
+    görüntüsü, yani doğrudan PHI. Silme listesinde olmadığı için bu satırlar
+    hesap silindikten sonra veritabanında kalıyordu -- artık var olmayan bir
+    telefona bağlı, hiçbir ürün yolundan erişilemeyen, ama diskte duran veri.
+    `saved_artifacts` de aynı durumda (kullanıcının planı/raporu).
+
+    Yarım silinmiş bir hesap KVKK açısından silinmemiş sayılır.
+    """
+    from src.db.artifacts import artifact_getir, artifact_kaydet
+    from src.db.media import media_getir, media_kaydet
+    from src.db.privacy import delete_account_relational_db
+
+    telefon = "5558111008"
+    _register(client, telefon)
+
+    artifact_kaydet(telefon, "self", "weekly_plan", '{"plan": "test"}')
+    media_kaydet(telefon, "self", "menu_photo", b"\xff\xd8\xff\xe0sahte-jpeg")
+
+    sonuc = delete_account_relational_db(telefon)
+
+    assert sonuc["saved_artifacts"] == 1
+    assert sonuc["media_assets"] == 1
+    assert artifact_getir(telefon, "self", "weekly_plan") is None
+    assert media_getir(telefon, "self", "menu_photo") is None
+
+
+def test_delete_account_relational_db_handles_unresolvable_account(test_db_path):
+    """Olmayan veya çözülemeyen hesap silindiğinde UnboundLocalError vermez, sıfır döner."""
+    from src.db.privacy import delete_account_relational_db
+
+    result = delete_account_relational_db("05550009999")
+    assert isinstance(result, dict)
+    assert result["profiles"] == 0
+    assert result["decision_events"] == 0
+    assert result["user_goals"] == 0
+    assert result["users_premium"] == 0
+    assert result["user_quotas"] == 0
+    assert result["saved_artifacts"] == 0
+    assert result["media_assets"] == 0
+

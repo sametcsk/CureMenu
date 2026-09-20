@@ -24,7 +24,27 @@ def admin_on(monkeypatch):
     monkeypatch.setattr(settings, "CUREMENU_ANALYTICS_ADMIN_TOKEN", "test-admin-token")
 
 
+def _profil_yaz(telefon: str, ad: str) -> None:
+    """Seed'in ihtiyacı olan profil satırı.
+
+    0007 sonrası `interaction_logs` `account_id` ile anahtarlı; profili olmayan bir
+    telefonla yazılan satır kimliksiz kalır ve panelin kullanıcı sayımı/takma ad
+    filtresi onu göremez. Üretimde oturum açmış her çağıranın profili vardır, bu
+    yüzden fixture da öyle kurulur.
+    """
+    from src.database import profil_kaydet_db
+    from src.models import AileUyesi, KullaniciProfili
+
+    profil_kaydet_db(
+        telefon,
+        ad,
+        KullaniciProfili(ana_kullanici=AileUyesi(ad=ad, yas=30, cinsiyet="kadın")),
+    )
+
+
 def _seed():
+    _profil_yaz(PHONE_A, SECRET_NAME)
+    _profil_yaz(PHONE_B, "Diger Kisi")
     etkilesim_logla(
         PHONE_A, SECRET_NAME, "CureBot", "annem icin oneri ister misin", "guvenli oneri",
         json.dumps({
@@ -215,6 +235,8 @@ def test_quality_metrics_are_metadata_derived(client, admin_on):
 
 
 def _seed_conversation():
+    _profil_yaz(PHONE_A, SECRET_NAME)
+    _profil_yaz(PHONE_B, "Diger Kisi")
     etkilesim_logla(
         PHONE_A, SECRET_NAME, "CureBot", "merhaba ilk mesaj", "ilk cevap",
         json.dumps({"conversation_id": "conv-x", "response_path": "natural"}, ensure_ascii=False),
