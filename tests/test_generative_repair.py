@@ -9,6 +9,7 @@ Contract under test (identical across features):
 Example names / foods are fixtures only. The deterministic safety gate is never
 weakened; an unsafe draft is never surfaced.
 """
+import asyncio
 import itertools
 import json as _json
 from types import SimpleNamespace
@@ -77,16 +78,16 @@ def test_generic_repair_helper_generates_then_repairs_to_safe():
         {"text": "zeytinli salata"}, # safe (repair 2)
     ])
 
-    def generate(feedback):
+    async def generate(feedback):
         return next(drafts)
 
     def check(output):
         blocked = "peynir" in output["text"]
         return {"blocked": blocked, "reasons": ["peynir"] if blocked else []}
 
-    output, safety, attempts = generate_with_safety_repair(
+    output, safety, attempts = asyncio.run(generate_with_safety_repair(
         generate=generate, check=check, constraints=constraints, max_repairs=2
-    )
+    ))
     assert safety["blocked"] is False
     assert output["text"] == "zeytinli salata"
     assert attempts == 2
@@ -100,15 +101,15 @@ def test_generic_repair_helper_fails_closed_when_never_safe():
 
     constraints = ResolvedFoodConstraints(hard_avoid_ingredients=("süt",))
 
-    def generate(feedback):
+    async def generate(feedback):
         return {"text": "sütlü tabak"}
 
     def check(output):
         return {"blocked": True, "reasons": ["süt"]}
 
-    output, safety, attempts = generate_with_safety_repair(
+    output, safety, attempts = asyncio.run(generate_with_safety_repair(
         generate=generate, check=check, constraints=constraints, max_repairs=2
-    )
+    ))
     assert safety["blocked"] is True   # gate unchanged -> caller fails closed
     assert attempts == 2               # bounded
 

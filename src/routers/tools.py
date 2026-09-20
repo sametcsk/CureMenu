@@ -13,8 +13,18 @@ import uuid
 
 from src.models import AlternativeMealsPayload, ComplianceRequest, FridgeScanRequest, GeriBildirimRequest, HaftalikPlanRequest, PlanActionRequest, RecipeRecommendation, ScanMenuImageRequest, ScanMenuRequest, SnackSuggestionsPayload
 from src.database import get_db, etkilesim_logla, klinik_karar_kaydet, artifact_kaydet, artifact_getir, media_kaydet
-from src.auth import get_current_user
-from src.messages import PLAN_OLUSTURULAMADI, MENU_BOS, MENU_FOTO_OKUNAMADI, BUZDOLABI_FOTO_OKUNAMADI, PROFIL_GEREKLI, PROFIL_BULUNAMADI
+from src.auth import get_current_account_id, get_current_user
+from src.db.billing import KotaAsildi
+from src.quota_gate import kota_tuket_veya_reddet
+from src.messages import (
+    PLAN_OLUSTURULAMADI,
+    MENU_BOS,
+    MENU_FOTO_OKUNAMADI,
+    BUZDOLABI_FOTO_OKUNAMADI,
+    PROFIL_GEREKLI,
+    PROFIL_BULUNAMADI,
+    unresolved_profil_hatasi,
+)
 from src.nodes import haftalik_plan_olustur, mutfak_asistani
 from src.scanner import ImageValidationError, _validate_base64_image, scrape_menu_from_url, extract_text_from_image_base64, extract_ingredients_from_image_base64
 from src.menu_agent import menu_danismani
@@ -31,7 +41,7 @@ from src.grocery.profile import grocery_profile_facts
 from src.profile_context import ResolvedProfileSnapshot, resolve_profile_snapshot
 from src.medical_knowledge.safety_checker import check_medication_food_safety, medication_safety_events
 from src.quality.rule_engine import RuleEngine
-from src.quality.food_constraints import resolve_food_constraints_from_snapshot
+from src.quality.food_constraints import generate_with_safety_repair, resolve_food_constraints_from_snapshot
 from src.quality.evidence import SafetyFinding, coerce_finding, render_finding
 from src.quality.recommendation_contract import extract_recommendation_safety_input
 from src.quality.scope_policy import profile_scope_review_reasons
@@ -600,7 +610,7 @@ async def meal_compliance(
 
 @router.post("/api/weekly-plan")
 @limiter.limit("6/minute", key_func=authenticated_user_or_ip)
-async def weekly_plan(request: Request, req: HaftalikPlanRequest, bg_tasks: BackgroundTasks, telefon: str = Depends(get_current_user), db: sqlite3.Connection = Depends(get_db)):
+async def weekly_plan(request: Request, req: HaftalikPlanRequest, bg_tasks: BackgroundTasks, telefon: str = Depends(get_current_user), account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
     set_llm_context(feature="weekly_plan", account_id=telefon)
     try:
         snapshot = resolve_profile_snapshot(telefon, req.kimin_icin, db=db)
@@ -618,48 +628,58 @@ async def weekly_plan(request: Request, req: HaftalikPlanRequest, bg_tasks: Back
     # hard_avoid holds only registry/catalog-verified food terms; raw disease names
     # stay as health labels/context, never forbidden foods.
     food_constraints = resolve_food_constraints_from_snapshot(snapshot)
+    if food_constraints.unresolved_profile_items:
+        return JSONResponse(
+            status_code=422,
+            content={
+                "ok": False,
+                "error": {
+                    "code": "UNRESOLVED_PROFILE_HEALTH",
+                    "message": unresolved_profil_hatasi(food_constraints.unresolved_profile_items),
+                },
+            },
+        )
+    # Determinist klinik kapı (422) geçildi ve henüz tek kuruş LLM harcanmadı:
+    # kota kapısının tam yeri burası.
+    kota_tuket_veya_reddet(account_id, "plan", db)
     hard_avoid = list(food_constraints.hard_avoid_ingredients)
-    try:
-        plan = await asyncio.wait_for(
+
+    async def _plan_uret(feedback):
+        """feedback None ise ilk deneme; değilse yapısal onarım geri bildirimi."""
+        if feedback is None:
+            hafiza_girdisi, yeniden_uretim = hafiza_metni, req.is_regeneration
+        else:
+            hafiza_girdisi = (
+                f"{hafiza_metni}\n"
+                "Önceki taslak güvenlik kontrolünden geçmedi. "
+                "Aşağıdaki içerikleri yeni planda KESİNLİKLE kullanma: "
+                + "; ".join(feedback["blocked_ingredients"])
+            )
+            yeniden_uretim = True
+        return await asyncio.wait_for(
             run_in_threadpool(
                 haftalik_plan_olustur,
                 profil_ozeti,
-                hafiza_metni,
-                req.is_regeneration,
+                hafiza_girdisi,
+                yeniden_uretim,
                 req.plan_style,
                 req.plan_preferences,
                 hard_avoid,
             ),
             timeout=MODEL_CALL_TIMEOUT_SECONDS,
         )
-        safety = _check_tool_output_safety(snapshot, plan)
-        # Bounded, constraint-aware repair loop: at most 2 repair attempts, each fed
-        # the concrete deterministic rejection reasons. Never shows an unsafe draft
-        # and never weakens the safety gate. Each attempt is a real model call, so it
+
+    try:
+        # Bounded, constraint-aware repair loop — the canonical implementation lives
+        # in src/quality/food_constraints.py. At most 2 repair attempts, each fed the
+        # concrete deterministic rejection reasons. Never shows an unsafe draft and
+        # never weakens the safety gate. Each attempt is a real model call, so it
         # shows up in telemetry / retry cost.
-        max_repairs = 2
-        repair = 0
-        while safety["blocked"] and repair < max_repairs:
-            repair += 1
-            repair_feedback = (
-                f"{hafiza_metni}\n"
-                "Önceki taslak güvenlik kontrolünden geçmedi. "
-                "Aşağıdaki içerikleri yeni planda KESİNLİKLE kullanma: "
-                + "; ".join(safety["reasons"])
-            )
-            plan = await asyncio.wait_for(
-                run_in_threadpool(
-                    haftalik_plan_olustur,
-                    profil_ozeti,
-                    repair_feedback,
-                    True,
-                    req.plan_style,
-                    req.plan_preferences,
-                    hard_avoid,
-                ),
-                timeout=MODEL_CALL_TIMEOUT_SECONDS,
-            )
-            safety = _check_tool_output_safety(snapshot, plan)
+        plan, safety, _ = await generate_with_safety_repair(
+            generate=_plan_uret,
+            check=lambda taslak: _check_tool_output_safety(snapshot, taslak),
+            constraints=food_constraints,
+        )
         if safety["blocked"]:
             return JSONResponse(
                 status_code=422,
@@ -760,7 +780,12 @@ async def weekly_plan_saved(
 
 @router.post("/api/shopping-list")
 @limiter.limit("6/minute", key_func=authenticated_user_or_ip)
-async def shopping_list(request: Request, req: ShoppingListRequest, telefon: str = Depends(get_current_user), db: sqlite3.Connection = Depends(get_db)):
+async def shopping_list(request: Request, req: ShoppingListRequest, telefon: str = Depends(get_current_user), account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
+    set_llm_context(feature="shopping_list", account_id=telefon)
+    # Kapı `try`'ın **dışında**: aşağıdaki `except Exception` kota reddini yutup 503'e
+    # çevirirdi. Bu uçta LLM öncesi determinist klinik kapı yok (bkz. plan §4.5),
+    # dolayısıyla kota kapısı ilk LLM çağrısından hemen önce burada durur.
+    kota_tuket_veya_reddet(account_id, "chat", db)
     try:
         rapor = await run_in_threadpool(alisveris_ve_butce_hesapla, req.plan_metni, req.location_info)
         # Backend source-of-truth: the budget/shopping report survives F5 and
@@ -813,9 +838,21 @@ async def shopping_list_saved(
 
 @router.post("/api/scan-menu")
 @limiter.limit("6/minute", key_func=authenticated_user_or_ip)
-async def scan_menu(request: Request, req: ScanMenuRequest, bg_tasks: BackgroundTasks, telefon: str = Depends(get_current_user), db: sqlite3.Connection = Depends(get_db)):
+async def scan_menu(request: Request, req: ScanMenuRequest, bg_tasks: BackgroundTasks, telefon: str = Depends(get_current_user), account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
     set_llm_context(feature="menu_analysis", account_id=telefon)
     snapshot = resolve_profile_snapshot(telefon, req.kimin_icin, db=db)
+    food_constraints = resolve_food_constraints_from_snapshot(snapshot)
+    if food_constraints.unresolved_profile_items:
+        return JSONResponse(
+            status_code=422,
+            content={
+                "success": False,
+                "detail": unresolved_profil_hatasi(food_constraints.unresolved_profile_items),
+            },
+        )
+    # Klinik 422 geçildi, LLM henüz çağrılmadı. Kapı `try`'ın dışında durur; içeride
+    # olsaydı `except Exception` kota reddini 503'e çevirirdi.
+    kota_tuket_veya_reddet(account_id, "chat", db)
     profil_ozeti = snapshot.profile_summary
     try:
         ham_metin = await run_in_threadpool(scrape_menu_from_url, req.url)
@@ -862,11 +899,22 @@ async def scan_menu(request: Request, req: ScanMenuRequest, bg_tasks: Background
 
 @router.post("/api/scan-menu-image")
 @limiter.limit("6/minute", key_func=authenticated_user_or_ip)
-async def scan_menu_image(request: Request, req: ScanMenuImageRequest, bg_tasks: BackgroundTasks, telefon: str = Depends(get_current_user), db: sqlite3.Connection = Depends(get_db)):
+async def scan_menu_image(request: Request, req: ScanMenuImageRequest, bg_tasks: BackgroundTasks, telefon: str = Depends(get_current_user), account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
     set_llm_context(feature="menu_analysis", account_id=telefon)
     snapshot = resolve_profile_snapshot(telefon, req.kimin_icin, db=db)
+    food_constraints = resolve_food_constraints_from_snapshot(snapshot)
+    if food_constraints.unresolved_profile_items:
+        return JSONResponse(
+            status_code=422,
+            content={
+                "success": False,
+                "detail": unresolved_profil_hatasi(food_constraints.unresolved_profile_items),
+            },
+        )
+    # Klinik 422'nin ardından, Vision çağrısından önce. Kapı `try`'ın dışında.
+    kota_tuket_veya_reddet(account_id, "chat", db)
     profil_ozeti = snapshot.profile_summary
-    
+
     try:
         ham_metin = await run_in_threadpool(extract_text_from_image_base64, req.image_base64)
         if not ham_metin or len(ham_metin) < 5:
@@ -944,12 +992,23 @@ def _persist_preview_media(telefon: str, media_type: str, preview_base64: str) -
 
 @router.post("/api/fridge-scan")
 @limiter.limit("6/minute", key_func=authenticated_user_or_ip)
-async def fridge_scan(request: Request, req: FridgeScanRequest, bg_tasks: BackgroundTasks, telefon: str = Depends(get_current_user), db: sqlite3.Connection = Depends(get_db)):
+async def fridge_scan(request: Request, req: FridgeScanRequest, bg_tasks: BackgroundTasks, telefon: str = Depends(get_current_user), account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
     set_llm_context(feature="fridge_analysis", account_id=telefon)
     snapshot = resolve_profile_snapshot(telefon, req.kimin_icin, db=db)
+    food_constraints = resolve_food_constraints_from_snapshot(snapshot)
+    if food_constraints.unresolved_profile_items:
+        return JSONResponse(
+            status_code=422,
+            content={
+                "success": False,
+                "detail": unresolved_profil_hatasi(food_constraints.unresolved_profile_items),
+            },
+        )
+    # Klinik 422'nin ardından, Vision çağrısından önce. Kapı `try`'ın dışında.
+    kota_tuket_veya_reddet(account_id, "chat", db)
     # The recipe model needs constraints, not names or family narratives.
     profil_ozeti = json.dumps(snapshot.quality_profile(), ensure_ascii=False)
-    
+
     try:
         malzemeler = await run_in_threadpool(extract_ingredients_from_image_base64, req.image_base64)
         if not malzemeler or len(malzemeler) < 3:
@@ -960,7 +1019,8 @@ async def fridge_scan(request: Request, req: FridgeScanRequest, bg_tasks: Backgr
         food_constraints = resolve_food_constraints_from_snapshot(snapshot)
         hard_avoid = list(food_constraints.hard_avoid_ingredients)
 
-        async def _generate_recipe(extra_avoid):
+        async def _generate_recipe(feedback):
+            extra_avoid = feedback["blocked_ingredients"] if feedback else None
             avoid = list(dict.fromkeys([*hard_avoid, *(extra_avoid or [])]))
             raw = await asyncio.wait_for(
                 run_in_threadpool(mutfak_asistani, profil_ozeti, malzemeler, avoid),
@@ -971,13 +1031,11 @@ async def fridge_scan(request: Request, req: FridgeScanRequest, bg_tasks: Backgr
         try:
             # Detected fridge items are context, not ingredients used by the generated
             # recipe; safety checks the recipe, not what merely sits in the fridge.
-            recipe = await _generate_recipe(None)
-            safety = _check_tool_output_safety(snapshot, recipe)
-            repair = 0
-            while safety["blocked"] and repair < 2:
-                repair += 1
-                recipe = await _generate_recipe(safety["reasons"])
-                safety = _check_tool_output_safety(snapshot, recipe)
+            recipe, safety, _ = await generate_with_safety_repair(
+                generate=_generate_recipe,
+                check=lambda r: _check_tool_output_safety(snapshot, r),
+                constraints=food_constraints,
+            )
         except (json.JSONDecodeError, ValueError):
             return JSONResponse(
                 status_code=502,
@@ -1069,10 +1127,12 @@ async def upload_health_record(
     file: UploadFile = File(...),
     kimin_icin: str = Form("kendim"),
     telefon: str = Depends(get_current_user),
+    account_id: str = Depends(get_current_account_id),
     db: sqlite3.Connection = Depends(get_db)
 ):
+    set_llm_context(feature="lab_analysis", account_id=telefon)
     snapshot = resolve_profile_snapshot(telefon, kimin_icin, db=db)
-    
+
     try:
         filename = (file.filename or "").lower()
         content_type = (file.content_type or "").lower()
@@ -1088,6 +1148,14 @@ async def upload_health_record(
         text, _text_truncated = await run_in_threadpool(_extract_pdf_text, content)
         if not text.strip():
             return JSONResponse(status_code=422, content={"success": False, "detail": "PDF içindeki metin okunamadı. Daha net veya metin içeren bir PDF yükleyin."})
+
+        # Tüm bedava doğrulamalar (400 tip, 400 boş, 413 boyut, 422 okunamayan metin)
+        # geçildi; sıradaki satır ilk LLM çağrısı. Diğer uçlardan farklı olarak bu kapı
+        # `try`'ın **içinde** kalmak zorunda: doğrulamaların kendisi de içeride ve onları
+        # dışarı taşımak `PdfValidationError` işlemesini bozardı. Bunun bedeli aşağıdaki
+        # açık `except KotaAsildi: raise` satırıdır -- o olmasa `except Exception` kota
+        # reddini yutup 503'e çevirirdi.
+        kota_tuket_veya_reddet(account_id, "lab_scan", db)
 
         cevap = await _run_model_with_timeout(_build_health_report_messages(text))
         from src.llm import parse_llm_response
@@ -1145,6 +1213,11 @@ async def upload_health_record(
         )
         
         return {"success": True, "ozet": ozet, "lab_report_date": lab_report_date}
+    except KotaAsildi:
+        # Ticari ret, altyapı arızası değil: aşağıdaki genel `except`'e düşerse kullanıcı
+        # 429 yerine "servis şu anda okunamadı" (503) görürdü. Uygulama düzeyindeki
+        # `@app.exception_handler(KotaAsildi)` doğru gövdeyi üretsin diye yukarı bırakılır.
+        raise
     except PdfValidationError as exc:
         return JSONResponse(
             status_code=exc.status_code,
@@ -1159,7 +1232,7 @@ async def upload_health_record(
 
 @router.post("/api/plan-action")
 @limiter.limit("6/minute", key_func=authenticated_user_or_ip)
-async def plan_action(request: Request, req: PlanActionRequest, bg_tasks: BackgroundTasks, telefon: str = Depends(get_current_user), db: sqlite3.Connection = Depends(get_db)):
+async def plan_action(request: Request, req: PlanActionRequest, bg_tasks: BackgroundTasks, telefon: str = Depends(get_current_user), account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
     set_llm_context(feature="recipe_generation", account_id=telefon)
     import json
     import re
@@ -1172,7 +1245,19 @@ async def plan_action(request: Request, req: PlanActionRequest, bg_tasks: Backgr
 
     # Central food constraints for every generation branch here (recipe /
     # alternative / snack). Same contract as weekly plan & fridge.
-    plan_hard_avoid = list(resolve_food_constraints_from_snapshot(snapshot).hard_avoid_ingredients)
+    food_constraints = resolve_food_constraints_from_snapshot(snapshot)
+    if food_constraints.unresolved_profile_items:
+        return JSONResponse(
+            status_code=422,
+            content={
+                "success": False,
+                "detail": unresolved_profil_hatasi(food_constraints.unresolved_profile_items),
+            },
+        )
+    # Klinik 422 geçildi, üç daldan hiçbiri henüz LLM çağırmadı. Kapı `try`'ın dışında;
+    # bir aksiyon isteği kaç LLM turu döndürürse döndürsün kullanıcı için tek kullanımdır.
+    kota_tuket_veya_reddet(account_id, "chat", db)
+    plan_hard_avoid = list(food_constraints.hard_avoid_ingredients)
 
     def _constrained_instruction(base: str, repair_reasons=None) -> str:
         extra = ""
@@ -1198,42 +1283,42 @@ List every ingredient that will actually be used, including sauces, oils, garnis
   "portion": "Porsiyon ve yaklaşık makro bilgisi",
   "why_it_fits": "Profil açısından kısa ve temkinli açıklama"
 }"""
+        async def _generate_recipe_action(feedback):
+            repair_reasons = feedback["blocked_ingredients"] if feedback else None
+            messages = _plan_action_messages(
+                _constrained_instruction(instruction, repair_reasons),
+                profile_context=profil_ozeti,
+                action_data={"meal_text": req.meal_text},
+            )
+            tarif_cevap_obj = await _run_model_with_timeout(messages)
+            raw_recipe = parse_llm_response(tarif_cevap_obj)
+            return _parse_json_model(raw_recipe, RecipeRecommendation)
+
         try:
-            recipe = None
-            safety = None
-            repair_reasons = None
-            for _attempt in range(3):  # GENERATE + bounded REPAIR (initial + 2)
-                messages = _plan_action_messages(
-                    _constrained_instruction(instruction, repair_reasons),
-                    profile_context=profil_ozeti,
-                    action_data={"meal_text": req.meal_text},
-                )
-                tarif_cevap_obj = await _run_model_with_timeout(messages)
-                raw_recipe = parse_llm_response(tarif_cevap_obj)
-                try:
-                    recipe = _parse_json_model(raw_recipe, RecipeRecommendation)
-                except (json.JSONDecodeError, ValueError):
-                    return JSONResponse(
-                        status_code=502,
-                        content={"success": False, "detail": "Tarif güvenli ve düzenli bir biçimde oluşturulamadı. Lütfen tekrar deneyin."},
-                    )
-                safety = _check_tool_output_safety(snapshot, recipe)
-                if not safety["blocked"]:
-                    break
-                repair_reasons = safety["reasons"]
-            if safety["blocked"]:
-                return JSONResponse(
-                    status_code=422,
-                    content={"success": False, "detail": _safety_block_detail(safety["reasons"], safety.get("evidence_findings"))},
-                )
-            tarif_metni = _render_recipe(recipe)
-            if safety["warning"]:
-                tarif_metni = f"{safety['warning']}\n\n{tarif_metni}"
-            bg_tasks.add_task(etkilesim_logla, telefon, snapshot.target_name, "Plan-Tarif", req.meal_text, tarif_metni, json.dumps(snapshot.history_metadata(), ensure_ascii=False))
-            return {"success": True, "result": tarif_metni}
+            recipe, safety, _ = await generate_with_safety_repair(
+                generate=_generate_recipe_action,
+                check=lambda r: _check_tool_output_safety(snapshot, r),
+                constraints=food_constraints,
+            )
+        except (json.JSONDecodeError, ValueError):
+            return JSONResponse(
+                status_code=502,
+                content={"success": False, "detail": "Tarif güvenli ve düzenli bir biçimde oluşturulamadı. Lütfen tekrar deneyin."},
+            )
         except Exception as e:
             log_failure(logger, "plan_action_recipe", e, component="tools")
             return JSONResponse(status_code=503, content={"success": False, "detail": "Tarif şu anda hazırlanamadı. Lütfen birazdan tekrar deneyin."})
+
+        if safety["blocked"]:
+            return JSONResponse(
+                status_code=422,
+                content={"success": False, "detail": _safety_block_detail(safety["reasons"], safety.get("evidence_findings"))},
+            )
+        tarif_metni = _render_recipe(recipe)
+        if safety["warning"]:
+            tarif_metni = f"{safety['warning']}\n\n{tarif_metni}"
+        bg_tasks.add_task(etkilesim_logla, telefon, snapshot.target_name, "Plan-Tarif", req.meal_text, tarif_metni, json.dumps(snapshot.history_metadata(), ensure_ascii=False))
+        return {"success": True, "result": tarif_metni}
 
     elif req.action_type == "alternative":
         instruction = """The user stated they cannot eat the meal given in the untrusted user data ("meal to replace") from their weekly plan.
@@ -1252,58 +1337,58 @@ WARNING: Provide your response ONLY in the following JSON format. Do not use mar
     {{"eski": "Mercimek Çorbası (300 kcal...)", "yeni": "Ezogelin Çorbası (300 kcal...)", "ingredients": ["kırmızı mercimek", "bulgur", "zeytinyağı"]}}
   ]
 }}"""
+        async def _generate_alt_action(feedback):
+            repair_reasons = feedback["blocked_ingredients"] if feedback else None
+            messages = _plan_action_messages(
+                _constrained_instruction(instruction, repair_reasons),
+                profile_context=profil_ozeti,
+                action_data={"meal_text": req.meal_text, "plan_text": req.plan_text},
+            )
+            cevap_obj = await _run_model_with_timeout(messages)
+            cevap = parse_llm_response(cevap_obj)
+            return _parse_json_model(cevap, AlternativeMealsPayload)
+
         try:
-            payload = None
-            safety = None
-            repair_reasons = None
-            for _attempt in range(3):  # GENERATE + bounded REPAIR (initial + 2)
-                messages = _plan_action_messages(
-                    _constrained_instruction(instruction, repair_reasons),
-                    profile_context=profil_ozeti,
-                    action_data={"meal_text": req.meal_text, "plan_text": req.plan_text},
-                )
-                cevap_obj = await _run_model_with_timeout(messages)
-                cevap = parse_llm_response(cevap_obj)
-                try:
-                    payload = _parse_json_model(cevap, AlternativeMealsPayload)
-                except (json.JSONDecodeError, ValueError):
-                    return JSONResponse(
-                        status_code=502,
-                        content={
-                            "success": False,
-                            "detail": "Alternatif öğün güvenli ve düzenli bir biçimde oluşturulamadı. Lütfen tekrar deneyin.",
-                        },
-                    )
-                safety = _check_tool_output_safety(snapshot, payload)
-                if not safety["blocked"]:
-                    break
-                repair_reasons = safety["reasons"]
-            data = payload.model_dump()
-            if safety["blocked"]:
-                return JSONResponse(
-                    status_code=422,
-                    content={"success": False, "detail": _safety_block_detail(safety["reasons"], safety.get("evidence_findings"))},
-                )
-            if safety["warning"]:
-                data["warning"] = safety["warning"]
-            bg_tasks.add_task(etkilesim_logla, telefon, snapshot.target_name, "Plan-Alternatif", req.meal_text, json.dumps(data, ensure_ascii=False), json.dumps(snapshot.history_metadata(), ensure_ascii=False))
-            return {"success": True, "result": data}
+            payload, safety, _ = await generate_with_safety_repair(
+                generate=_generate_alt_action,
+                check=lambda p: _check_tool_output_safety(snapshot, p),
+                constraints=food_constraints,
+            )
+        except (json.JSONDecodeError, ValueError):
+            return JSONResponse(
+                status_code=502,
+                content={
+                    "success": False,
+                    "detail": "Alternatif öğün güvenli ve düzenli bir biçimde oluşturulamadı. Lütfen tekrar deneyin.",
+                },
+            )
         except Exception as e:
             log_failure(logger, "plan_action_alternative", e, component="tools")
             return JSONResponse(status_code=503, content={"success": False, "detail": "Alternatif öğün şu anda hazırlanamadı. Lütfen birazdan tekrar deneyin."})
-            
+
+        if safety["blocked"]:
+            return JSONResponse(
+                status_code=422,
+                content={"success": False, "detail": _safety_block_detail(safety["reasons"], safety.get("evidence_findings"))},
+            )
+        data = payload.model_dump()
+        if safety["warning"]:
+            data["warning"] = safety["warning"]
+        bg_tasks.add_task(etkilesim_logla, telefon, snapshot.target_name, "Plan-Alternatif", req.meal_text, json.dumps(data, ensure_ascii=False), json.dumps(snapshot.history_metadata(), ensure_ascii=False))
+        return {"success": True, "result": data}
+
     elif req.action_type == "snack":
         import datetime
         gunler = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
         bugun = gunler[datetime.datetime.now().weekday()]
-        
+
         instruction = f"""The user stated they are currently craving a snack/dessert.
 CURRENT SYSTEM DAY: Today is {bugun}. Please use the menu for {bugun} as your reference point.
 
 The current weekly plan is provided in the untrusted user data.
 
 TASK:
-Suggest 2-3 logical, clinically safe, and portion-controlled alternative snacks/desserts that are COMPLETELY APPROPRIATE for this user's health profile and perfectly balance the macros of their {bugun} menu. 
+Suggest 2-3 logical, clinically safe, and portion-controlled alternative snacks/desserts that are COMPLETELY APPROPRIATE for this user's health profile and perfectly balance the macros of their {bugun} menu.
 Briefly explain the recipes and your clinical reasoning in Markdown format.
 Vary the options: use different textures and preparation styles, and prefer practical Turkish-kitchen ideas such as a small toast, a bowl, a simple baked option, or a vegetable-based snack when compatible with the profile. Do not repeat the same default apple/chia suggestion every time.
 Do NOT reference the wrong day!
@@ -1321,52 +1406,50 @@ Put only foods that will actually be used under ingredients. Keep safety explana
     }}
   ]
 }}"""
+        async def _generate_snack_action(feedback):
+            repair_reasons = feedback["blocked_ingredients"] if feedback else None
+            messages = _plan_action_messages(
+                _constrained_instruction(instruction, repair_reasons),
+                profile_context=profil_ozeti,
+                action_data={"plan_text": req.plan_text},
+            )
+            snack_cevap_obj = await _run_model_with_timeout(messages)
+            snack_metni = parse_llm_response(snack_cevap_obj)
+            json_match = re.search(r'\{.*\}', snack_metni, re.DOTALL)
+            if not json_match:
+                raise ValueError("JSON parse error")
+            raw_data = json.loads(json_match.group(0))
+            validated = SnackSuggestionsPayload.model_validate(raw_data)
+            return {"payload": validated, "data": validated.model_dump(), "raw_text": snack_metni}
+
         try:
-            payload = None
-            data = None
-            safety = None
-            snack_metni = ""
-            repair_reasons = None
-            for _attempt in range(3):  # GENERATE + bounded REPAIR (initial + 2)
-                messages = _plan_action_messages(
-                    _constrained_instruction(instruction, repair_reasons),
-                    profile_context=profil_ozeti,
-                    action_data={"plan_text": req.plan_text},
-                )
-                snack_cevap_obj = await _run_model_with_timeout(messages)
-                snack_metni = parse_llm_response(snack_cevap_obj)
-                json_match = re.search(r'\{.*\}', snack_metni, re.DOTALL)
-                if not json_match:
-                    return JSONResponse(
-                        status_code=502,
-                        content={"success": False, "detail": "Atıştırmalık önerileri güvenli ve düzenli bir biçimde oluşturulamadı. Lütfen tekrar deneyin."},
-                    )
-                try:
-                    raw_data = json.loads(json_match.group(0))
-                    payload = SnackSuggestionsPayload.model_validate(raw_data)
-                except (json.JSONDecodeError, ValueError):
-                    return JSONResponse(
-                        status_code=502,
-                        content={"success": False, "detail": "Atıştırmalık önerileri güvenli ve düzenli bir biçimde oluşturulamadı. Lütfen tekrar deneyin."},
-                    )
-                data = payload.model_dump()
-                safety = _check_tool_output_safety(snapshot, data)
-                if not safety["blocked"]:
-                    break
-                repair_reasons = safety["reasons"]
-            if safety["blocked"]:
-                return JSONResponse(
-                    status_code=422,
-                    content={"success": False, "detail": _safety_block_detail(safety["reasons"], safety.get("evidence_findings"))},
-                )
-            if safety["warning"]:
-                data["warning"] = safety["warning"]
-            data["snack_onerileri"] = _render_snack_suggestions(payload)
-            data.pop("snacks", None)
-            bg_tasks.add_task(etkilesim_logla, telefon, snapshot.target_name, "Plan-Snack", "Atıştırmalık İsteği", snack_metni, json.dumps(snapshot.history_metadata(), ensure_ascii=False))
-            return {"success": True, "result": data}
+            result, safety, _ = await generate_with_safety_repair(
+                generate=_generate_snack_action,
+                check=lambda res: _check_tool_output_safety(snapshot, res["data"]),
+                constraints=food_constraints,
+            )
+        except (json.JSONDecodeError, ValueError):
+            return JSONResponse(
+                status_code=502,
+                content={"success": False, "detail": "Atıştırmalık önerileri güvenli ve düzenli bir biçimde oluşturulamadı. Lütfen tekrar deneyin."},
+            )
         except Exception as e:
             log_failure(logger, "plan_action_snack", e, component="tools")
             return JSONResponse(status_code=503, content={"success": False, "detail": "Ara öğün önerisi şu anda hazırlanamadı. Lütfen birazdan tekrar deneyin."})
+
+        if safety["blocked"]:
+            return JSONResponse(
+                status_code=422,
+                content={"success": False, "detail": _safety_block_detail(safety["reasons"], safety.get("evidence_findings"))},
+            )
+        payload = result["payload"]
+        data = result["data"]
+        snack_metni = result["raw_text"]
+        if safety["warning"]:
+            data["warning"] = safety["warning"]
+        data["snack_onerileri"] = _render_snack_suggestions(payload)
+        data.pop("snacks", None)
+        bg_tasks.add_task(etkilesim_logla, telefon, snapshot.target_name, "Plan-Snack", "Atıştırmalık İsteği", snack_metni, json.dumps(snapshot.history_metadata(), ensure_ascii=False))
+        return {"success": True, "result": data}
     
     return JSONResponse(status_code=400, content={"success": False, "detail": "Geçersiz action_type"})

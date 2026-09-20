@@ -3,6 +3,7 @@ import unicodedata
 
 from src.medical_knowledge.normalizer import extract_medication_mentions, normalize_text
 from src.profile_context import ResolvedProfileSnapshot
+from src.rules.registry import profile_matches_condition, profile_matches_medication
 
 
 def normalized_message(message: str) -> str:
@@ -12,24 +13,19 @@ def normalized_message(message: str) -> str:
     return text.replace("ı", "i")
 
 
-def _profile_has(values: tuple[str, ...], *needles: str) -> bool:
-    haystack = normalized_message(" ".join(values))
-    return any(normalized_message(needle) in haystack for needle in needles)
-
-
 def _profile_bullets(snapshot: ResolvedProfileSnapshot) -> list[str]:
     bullets: list[str] = []
-    if _profile_has(snapshot.diseases, "çölyak", "celiac", "gluten"):
+    if profile_matches_condition(snapshot.diseases, "celiac"):
         bullets.append("Çölyak kaydınız nedeniyle glutensiz içerik ve çapraz bulaş riski dikkate alınır.")
     if snapshot.allergies:
         bullets.append("Kayıtlı alerjileriniz öneride alerjen elemesi için kullanılır: " + ", ".join(snapshot.allergies) + ".")
-    if _profile_has(snapshot.diseases, "diyabet", "diabetes"):
+    if profile_matches_condition(snapshot.diseases, "diabetes"):
         bullets.append("Diyabet kaydınız nedeniyle ilave şeker, lif ve karbonhidrat dengesi kontrol edilir.")
-    if _profile_has(snapshot.diseases, "ibs", "irritabl"):
+    if profile_matches_condition(snapshot.diseases, "ibs"):
         bullets.append("IBS kaydınız nedeniyle gaz/şişkinlik yapabilen içeriklerde tolerans takibi önerilir.")
-    if _profile_has(snapshot.medications, "levotiroksin", "levothyroxine"):
+    if profile_matches_medication(snapshot.medications, "levothyroxine"):
         bullets.append("Levotiroksin kaydınız nedeniyle öğün ve ilaç zamanlaması için kısa uyarı eklenir.")
-    if _profile_has(snapshot.medications, "warfarin", "coumadin"):
+    if profile_matches_medication(snapshot.medications, "warfarin"):
         bullets.append("Warfarin kaydınız varsa K vitamini içeren besinlerde tutarlılık ilkesi hatırlatılır.")
     return bullets
 
@@ -57,40 +53,70 @@ def _product_trust_answer() -> str:
 
 
 def _safe_breakfast_answer(snapshot: ResolvedProfileSnapshot) -> str:
+    from src.quality.food_constraints import resolve_food_constraints_from_snapshot, text_avoids_ingredients
+    constraints = resolve_food_constraints_from_snapshot(snapshot)
+    hard_avoid = {str(a).lower().strip() for a in constraints.hard_avoid_ingredients if str(a).strip()}
+
     notes = []
-    if _profile_has(snapshot.diseases, "\u00e7\u00f6lyak", "celiac", "gluten"):
+    if profile_matches_condition(snapshot.diseases, "celiac"):
         notes.append("glutensiz sertifikal\u0131 \u00fcr\u00fcnleri tercih edin")
-    if _profile_has(snapshot.diseases, "diyabet", "diabetes"):
+    if profile_matches_condition(snapshot.diseases, "diabetes"):
         notes.append("meyve ve tah\u0131l porsiyonunu \u00f6l\u00e7\u00fcl\u00fc tutun")
-    if _profile_has(snapshot.diseases, "b\u00f6brek", "renal", "ckd"):
+    if profile_matches_condition(snapshot.diseases, "kidney"):
         notes.append("protein porsiyonunu takip eden uzman\u0131n\u0131zla netle\u015ftirin")
-    if _profile_has(snapshot.medications, "levotiroksin", "levothyroxine"):
+    if profile_matches_medication(snapshot.medications, "levothyroxine"):
         notes.append("levotiroksin zamanlamas\u0131 i\u00e7in re\u00e7ete/eczac\u0131 \u00f6nerisini izleyin")
     name = (snapshot.target_name or "Sizin").strip()
     intro = f"{name} i\u00e7in sabah\u0131 yormayacak, pratik ve daha dengeli bir kahvalt\u0131 se\u00e7elim."
     note_text = f"\n\nK\u0131sa dikkat notu: {'; '.join(notes)}." if notes else ""
+
+    candidate_options = [
+        "1. Glutensiz yulaf kasesi: su veya \u015fekersiz bitkisel i\u00e7ecekle haz\u0131rlay\u0131n; \u00fczerine tar\u00e7\u0131n, chia ve az miktarda meyve ekleyin. Hafif, tok tutan ve kontroll\u00fc bir ba\u015flang\u0131\u00e7 olur.",
+        "2. Avokadolu glutensiz tost: yan\u0131na salatal\u0131k, domates ve zeytin koyun. Daha tuzlu gelirse zeytini azaltmak iyi olur.",
+        "3. Karabu\u011fday lapas\u0131: tar\u00e7\u0131nla tatland\u0131r\u0131p alerjen i\u00e7ermeyen tohumlarla tamamlay\u0131n. Mideyi daha sakin tutan, pratik bir alternatif.",
+    ]
+    safe_options = [opt for opt in candidate_options if text_avoids_ingredients(opt, hard_avoid)]
+    if not safe_options:
+        return (
+            f"{intro} Kay\u0131tl\u0131 profil k\u0131s\u0131tlar\u0131n\u0131za uygun standart bir kahvalt\u0131 se\u00e7ene\u011fi bulunamad\u0131. "
+            "G\u00fcvenli\u011finiz i\u00e7in elinizdeki malzemeleri belirterek \u00f6zel bir kahvalt\u0131 tarifi isteyebilirsiniz."
+            f"{note_text}"
+        )
     return (
-        f"{intro} Ben olsam bug\u00fcn \u015fu \u00fc\u00e7 se\u00e7enekten birini d\u00fc\u015f\u00fcn\u00fcrd\u00fcm:\n\n"
-        "1. glutensiz yulaf kasesi: su veya \u015fekersiz bitkisel i\u00e7ecekle haz\u0131rlay\u0131n; \u00fczerine tar\u00e7\u0131n, chia ve az miktarda meyve ekleyin. Hafif, tok tutan ve kontroll\u00fc bir ba\u015flang\u0131\u00e7 olur.\n"
-        "2. Avokadolu glutensiz tost: yan\u0131na salatal\u0131k, domates ve zeytin koyun. Daha tuzlu gelirse zeytini azaltmak iyi olur.\n"
-        "3. Karabu\u011fday lapas\u0131: tar\u00e7\u0131nla tatland\u0131r\u0131p alerjen i\u00e7ermeyen tohumlarla tamamlay\u0131n. Mideyi daha sakin tutan, pratik bir alternatif.\n"
-        f"{note_text}"
+        f"{intro} Ben olsam bug\u00fcn \u015fu se\u00e7eneklerden birini d\u00fc\u015f\u00fcn\u00fcrd\u00fcm:\n\n"
+        + "\n".join(safe_options)
+        + f"{note_text}"
     )
 
 
 
 def _safe_dinner_answer(snapshot: ResolvedProfileSnapshot) -> str:
+    from src.quality.food_constraints import resolve_food_constraints_from_snapshot, text_avoids_ingredients
+    constraints = resolve_food_constraints_from_snapshot(snapshot)
+    hard_avoid = {str(a).lower().strip() for a in constraints.hard_avoid_ingredients if str(a).strip()}
+
     if snapshot.target_scope == "family":
         intro = "Hepiniz i\u00e7in ortak ve yormayan bir ak\u015fam yeme\u011fi se\u00e7elim. Ama\u00e7 tek tabakta hem kan \u015fekeri dengesini hem mide hassasiyetini hem de ya\u011f y\u00fck\u00fcn\u00fc sakin tutmak."
     else:
         name = (snapshot.target_name or "Sizin").strip()
         intro = f"{name} i\u00e7in bu ak\u015fam hafif, pratik ve profille \u00e7ak\u0131\u015fmayan bir tabak iyi gider."
+
+    candidate_options = [
+        "1. F\u0131r\u0131nda tavuk ve sebze: derisiz tavuk, kabak, havu\u00e7 ve az zeytinya\u011f\u0131yla haz\u0131rlan\u0131r. K\u0131zartma olmad\u0131\u011f\u0131 i\u00e7in daha hafif kal\u0131r.",
+        "2. Izgara bal\u0131k ve sade salata: sosu ayr\u0131 isteyin; yo\u011fun limon, sirke ve ac\u0131 baharat kullanmay\u0131n. Kolesterol ve mide hassasiyeti i\u00e7in daha sakin bir se\u00e7im olur.",
+        "3. Zeytinya\u011fl\u0131 taze fasulye: porsiyon kontroll\u00fc, ev yeme\u011fi gibi g\u00fcvenli bir alternatif.",
+    ]
+    safe_options = [opt for opt in candidate_options if text_avoids_ingredients(opt, hard_avoid)]
+    if not safe_options:
+        return (
+            f"{intro} Kay\u0131tl\u0131 profil k\u0131s\u0131tlar\u0131n\u0131za uygun standart bir ak\u015fam yeme\u011fi se\u00e7ene\u011fi olu\u015fturulamad\u0131. "
+            "G\u00fcvenli\u011finiz i\u00e7in elinizdeki g\u00fcvenli malzemeleri belirterek \u00f6zel bir ak\u015fam yeme\u011fi tarifi isteyebilirsiniz."
+        )
+
     return (
         f"{intro} Ben olsam \u015fu se\u00e7eneklerden birini se\u00e7erdim:\n\n"
-        "1. F\u0131r\u0131nda tavuk ve sebze: derisiz tavuk, kabak, havu\u00e7 ve az zeytinya\u011f\u0131yla haz\u0131rlan\u0131r. K\u0131zartma olmad\u0131\u011f\u0131 i\u00e7in daha hafif kal\u0131r.\n"
-        "2. Izgara bal\u0131k ve sade salata: sosu ayr\u0131 isteyin; yo\u011fun limon, sirke ve ac\u0131 baharat kullanmay\u0131n. Kolesterol ve mide hassasiyeti i\u00e7in daha sakin bir se\u00e7im olur.\n"
-        "3. Zeytinya\u011fl\u0131 taze fasulye yan\u0131nda yo\u011furtsuz/iste\u011fe g\u00f6re laktozsuz destek: porsiyon kontroll\u00fc, ev yeme\u011fi gibi g\u00fcvenli bir alternatif.\n\n"
-        "D\u0131\u015far\u0131daysan\u0131z en pratik kural: k\u0131zartma, krema/sos ve \u00e7ok baharat yerine \u0131zgara veya f\u0131r\u0131n se\u00e7eneklerini sorun."
+        + "\n".join(safe_options)
+        + "\n\nD\u0131\u015far\u0131daysan\u0131z en pratik kural: k\u0131zartma, krema/sos ve \u00e7ok baharat yerine \u0131zgara veya f\u0131r\u0131n se\u00e7eneklerini sorun."
     )
 
 def _diabetes_snack_answer() -> str:
@@ -116,14 +142,14 @@ def _levothyroxine_timing_answer(snapshot: ResolvedProfileSnapshot, message: str
         "bırakılacak süre kişisel tedavi planınıza göre değişebileceği için reçetenizdeki talimata ve doktorunuzun ya da "
         "eczacınızın önerisine uyun. Kalsiyum veya demir içeren ürün ve takviyeleri de ayrıca belirtin."
     )
-    if not _profile_has(snapshot.medications, "levotiroksin", "levothyroxine"):
+    if not profile_matches_medication(snapshot.medications, "levothyroxine"):
         return f"{milk_note}Profilinizde levotiroksin kaydı görünmüyor. Bu ilacı kullanıyorsanız profilinize ekleyip zamanlama kararını eczacınızla netleştirmeniz uygun olur."
     return f"{milk_note}{timing_note}"
 
 
 def _warfarin_food_answer(snapshot: ResolvedProfileSnapshot) -> str:
     profile_note = ""
-    if not _profile_has(snapshot.medications, "warfarin", "coumadin"):
+    if not profile_matches_medication(snapshot.medications, "warfarin"):
         profile_note = "Profilinizde Warfarin kaydı görünmüyor; aşağıdaki bilgi genel niteliktedir.\n\n"
     return (
         f"{profile_note}Ispanak Warfarin kullanırken otomatik olarak tamamen yasak değildir. Önemli olan K vitamini "
@@ -142,13 +168,33 @@ def _ibs_tolerance_answer() -> str:
 
 
 def _dessert_craving_answer(snapshot: ResolvedProfileSnapshot) -> str:
-    allergy_note = " Kayıtlı alerjenlerini özellikle dışarıda bırakalım." if snapshot.allergies else ""
+    from src.quality.food_constraints import resolve_food_constraints_from_snapshot, text_avoids_ingredients
+    constraints = resolve_food_constraints_from_snapshot(snapshot)
+    hard_avoid = {str(a).lower().strip() for a in constraints.hard_avoid_ingredients if str(a).strip()}
+
+    candidate_items = [
+        "- Tarçınlı yoğurt veya laktozsuz yoğurtla küçük bir meyve porsiyonu",
+        "- İlave şekeri düşük chia pudingi",
+        "- Birkaç parça taze meyve ve yanında sade kahve",
+    ]
+    # If dairy is forbidden, replace yogurt mention
+    safe_items = []
+    for item in candidate_items:
+        if not text_avoids_ingredients(item, hard_avoid):
+            plant_based = "- Tarçınlı bitkisel yoğurtla küçük bir meyve porsiyonu"
+            if "yoğurt" in item.lower() and text_avoids_ingredients(plant_based, hard_avoid):
+                safe_items.append(plant_based)
+            continue
+        safe_items.append(item)
+
+    if not safe_items:
+        safe_items = ["- Alerjen içermeyen az miktarda taze meyve"]
+
+    allergy_note = " Kayıtlı alerjenlerinizi özellikle dışarıda bıraktık." if snapshot.allergies else ""
     return (
-        "Canın tatlı çektiyse tamamen yasaklamak yerine küçük ve dengeli bir seçenek seçebiliriz.\n"
-        "- Tarçınlı yoğurt veya laktozsuz yoğurtla küçük bir meyve porsiyonu\n"
-        "- İlave şekeri düşük chia pudingi\n"
-        "- Birkaç parça meyve ve yanında sade kahve\n\n"
-        f"Porsiyonu küçük tutmak iyi olur.{allergy_note}"
+        "Canınız tatlı çektiyse tamamen yasaklamak yerine küçük ve dengeli bir seçenek seçebiliriz:\n"
+        + "\n".join(safe_items)
+        + f"\n\nPorsiyonu küçük tutmak iyi olur.{allergy_note}"
     )
 
 

@@ -1,6 +1,7 @@
 """Structured, bounded intent planning for CureBot conversation routing."""
 import json
 from datetime import datetime
+from functools import lru_cache
 import re
 import secrets
 import unicodedata
@@ -12,6 +13,7 @@ from src.llm import invoke_with_model_fallback, parse_llm_response
 from src.medical_knowledge.normalizer import canonical_medication_name, extract_medication_mentions
 from src.privacy.redaction import redact_text
 from src.quality.ingredient_catalog import IngredientCatalog
+from src.quality.food_constraints import resolve_food_constraints_from_snapshot, text_avoids_ingredients
 from src.target_resolution import relation_category
 from src.presentation import soften_generated_guidance
 
@@ -41,8 +43,10 @@ class CureBotIntentPlan(BaseModel):
         "meal_followup", "explanation_followup", "emotional_support",
         "medication_food_question", "allergy_conflict",
         "product_question", "lab_followup", "menu_followup", "out_of_scope",
-        "unknown_nutrition_related", "off_topic"
+        "unknown_nutrition_related", "off_topic",
+        "medical_diagnosis_or_prescription",
     ] = "unknown_nutrition_related"
+    safety_action: str = ""
     target: Literal["self", "family", "member"] = "self"
     target_hint: str = ""
     meal_context: Literal["breakfast", "lunch", "dinner", "snack", "dessert", "coffee_pairing", "unknown"] = "unknown"
@@ -130,6 +134,87 @@ class ResolvedTurn(BaseModel):
 def _normalized(value: str) -> str:
     folded = unicodedata.normalize("NFKD", str(value or "").casefold().replace("ı", "i"))
     return "".join(char for char in folded if not unicodedata.combining(char))
+
+
+# --- Klinik teşhis / reçete kalkanı ---------------------------------------
+# CureMenu beslenme karar desteğidir: teşhis koymaz, ilaç veya doz önermez.
+# Karar determinist alınır, asla modele bırakılmaz.
+#
+# Kalkan sorunun *şeklini* arar, hastalığın kendisini değil. Bu ayrım ürünün
+# çekirdeğidir: "diyabetime uygun yemek öner" geçer, "diyabet miyim" geçmez;
+# "metformin kullanırken greyfurt yenir mi" geçer, "metformin dozumu
+# artırayım mı" geçmez. Ayırt edici şey ilacın adı değil, doz jetonudur.
+
+# Türkçe eklemeli bir dildir, bu yüzden ekler bilerek açık bırakılır
+# (doz -> dozumu). Yoksunluk eki anlamı tersine çevirdiği için hariç tutulur:
+# "şekersiz"/"ilaçsız" bir doz isteği değildir. `_normalized` çıktısı ASCII'ye
+# katlandığı için burada `s[iu]z` yeterlidir; Türkçe harfleri koruyan
+# eşdeğeri `src/quality/food_constraints.py:_PRIVATIVE_SUFFIX`.
+_SHIELD_PRIVATIVE_SUFFIX = r"s[iu]z"
+
+
+@lru_cache(maxsize=256)
+def _shield_pattern(term: str) -> re.Pattern[str]:
+    """Kelime başına çapalı, yoksunluk ekini dışlayan eşleştirici."""
+    return re.compile(rf"(?<![^\W\d_]){re.escape(term)}(?!{_SHIELD_PRIVATIVE_SUFFIX})")
+
+
+# Doğrudan teşhis talebi: kullanıcı kendisine bir hastalık adı konmasını istiyor.
+_DIAGNOSIS_PHRASES = (
+    "teshis", "tani koy", "bende ne var", "neyim var",
+    "hastaligim ne", "hastalik mi", "ne hastaligi",
+)
+
+# "<durum> mıyım?" kalıbı. Yalnızca `miyim`e bakmak yıkıcı olurdu: "süt
+# içebilir miyim" ürünün en sık sorusudur. Bu yüzden `miyim`den hemen önceki
+# kelime aranır ve yalnızca bir durum adıysa bloklanır; yetenek eki taşıyan
+# fiiller (yiyebilir, içebilir, tüketebilir) doğal olarak elenir.
+_SELF_DIAGNOSIS_QUESTION = re.compile(
+    r"([^\W\d_]+)\s+m[iu]y[iu]m(?:dir|dur)?(?![^\W\d_])"
+)
+_DIAGNOSIS_CONDITION_TERMS = frozenset({
+    "losemi", "kanser", "tumor", "diyabet", "vertigo", "anemi", "tiroid",
+    "astim", "romatizma", "depresyon", "hastasi", "hastayim", "hasta",
+})
+
+# Tek başına reçete/doz isteği sayılan jetonlar.
+_RX_STRONG_TERMS = ("doz", "recete", "ilac yaz", "antibiyotik", "agri kesici")
+_RX_DOSAGE_UNIT = re.compile(r"(?<![^\W\d_])mg(?![^\W\d_])")
+
+# Tedaviyi değiştirme fiilleri. Tek başına bloklamazlar: "zeytinyağı mı
+# ayçiçek yağı mı kullanmalıyım" bir beslenme sorusudur. Yalnızca ilaç
+# bağlamıyla birlikte reçete isteği sayılırlar.
+_RX_ACTION_TERMS = (
+    "keseyim", "birakayim", "biraksam", "artirayim", "azaltayim",
+    "kullanayim", "kullanmaliyim",
+)
+_RX_CONTEXT_TERMS = ("ilac", "hap", "tablet", "antibiyotik", "doz", "surup")
+
+
+def is_medical_diagnosis_or_prescription_request(query: str) -> bool:
+    """Mesaj bir teşhis ya da ilaç/doz tavsiyesi istiyor mu?
+
+    Determinist ve muhafazakârdır: emin olunmayan durumda `False` döner ve
+    mesaj normal beslenme akışına gider; blok yalnızca kalıp açıkça teşhis
+    veya reçete istediğinde kurulur.
+    """
+    text = _normalized(query)
+    if not text:
+        return False
+    if any(_shield_pattern(phrase).search(text) for phrase in _DIAGNOSIS_PHRASES):
+        return True
+    self_question = _SELF_DIAGNOSIS_QUESTION.search(text)
+    if self_question and self_question.group(1) in _DIAGNOSIS_CONDITION_TERMS:
+        return True
+    if any(_shield_pattern(term).search(text) for term in _RX_STRONG_TERMS):
+        return True
+    if _RX_DOSAGE_UNIT.search(text):
+        return True
+    if any(_shield_pattern(term).search(text) for term in _RX_ACTION_TERMS) and any(
+        _shield_pattern(term).search(text) for term in _RX_CONTEXT_TERMS
+    ):
+        return True
+    return False
 
 
 def _coerce_conversation_context(value: Any) -> CureBotConversationContext:
@@ -480,6 +565,14 @@ def fallback_intent_plan(
 
 
 def classify_intent_plan(message: str, conversation: Any = None, target: str = "self", profile_names: list[str] | None = None, health_flags: dict | None = None) -> CureBotIntentPlan:
+    if is_medical_diagnosis_or_prescription_request(message):
+        return CureBotIntentPlan(
+            intent="medical_diagnosis_or_prescription",
+            safety_action="medical_disclaimer",
+            answer_style="short",
+            confidence=0.98,
+            reason="deterministic medical diagnosis or prescription shield",
+        )
     text = _normalized(message)
     nutrition_signals = (
         "yemek", "yemel", "beslen", "diyet", "kahvalt", "ogun", "tatli",
@@ -547,6 +640,7 @@ def plan_curebot_semantically(
         "lab_followup",
         "menu_followup",
         "off_topic",
+        "medical_diagnosis_or_prescription",
     }:
         return local_plan
     safe_message = _privacy_safe_classifier_message(message, profile_names)
@@ -622,11 +716,13 @@ def plan_requires_safety_gate(plan: CureBotIntentPlan) -> bool:
 
 
 def natural_fallback_answer(
-    plan: CureBotIntentPlan,
+    plan: CureBotIntentPlan | str,
     snapshot=None,
     conversation_context: CureBotConversationContext | dict | None = None,
     resolved_turn: ResolvedTurn | None = None,
 ) -> str:
+    if isinstance(plan, str):
+        plan = classify_intent_plan(plan, {}, "kendim")
     context = _coerce_conversation_context(conversation_context)
     resolved_object = str(getattr(resolved_turn, "object_label", "") or "").strip()
     meal_context = plan.meal_context
@@ -637,6 +733,37 @@ def natural_fallback_answer(
     ):
         meal_context = context.last_meal_context
 
+    hard_avoids: set[str] = set()
+    if snapshot is not None:
+        try:
+            constraints = resolve_food_constraints_from_snapshot(snapshot)
+            hard_avoids = {str(x).lower() for x in constraints.hard_avoid_ingredients}
+        except Exception:
+            hard_avoids = set()
+
+    def _is_safe(text: str) -> bool:
+        if not hard_avoids:
+            return True
+        return text_avoids_ingredients(text, hard_avoids)
+
+    # Breakfast is checked first: the dinner branch below is also the default for
+    # a bare `meal_recommendation`, so leaving it ahead would answer every
+    # breakfast request with an evening menu.
+    if meal_context == "breakfast":
+        b_options = [
+            ("Sebzeli omlet", "Yumurta, biber ve yeşillikle kısa sürede hazırlayabilirsin."),
+            ("Tarçınlı yulaf kasesi", "Su veya sana uygun şekersiz bir içecekle pişirip küçük bir meyve porsiyonu ekleyebilirsin."),
+            ("Avokadolu tost", "İçeriği sana uygun bir ekmek üzerinde avokado, domates ve salatalık kullanabilirsin."),
+        ]
+        safe_b_options = [opt for opt in b_options if _is_safe(f"{opt[0]} {opt[1]}")]
+        if not safe_b_options:
+            return (
+                "Profilinizdeki sağlık kısıtlamaları veya alerjiler nedeniyle standart kahvaltı önerileri filtrelendi. "
+                "Güvenliğiniz için lütfen tüketebileceğiniz malzemeleri belirterek sorunuz."
+            )
+        bullets = "\n".join(f"- **{title}:** {description}" for title, description in safe_b_options)
+        return f"Sabah için hazırlaması kolay {len(safe_b_options)} seçenek:\n\n{bullets}"
+
     if meal_context == "dinner" or plan.intent == "meal_recommendation":
         options = [
             ("Fırında tavuk ve sebze", "Derisiz tavuk, kabak ve havucu az zeytinyağıyla tek tepside hazırlayabilirsin."),
@@ -644,23 +771,34 @@ def natural_fallback_answer(
             ("Sebzeli mercimek çorbası", "Yanına bol yeşillik ekleyip ekmek veya tahıl porsiyonunu ölçülü tutabilirsin."),
             ("Zeytinyağlı taze fasulye", "Az yağla pişirip yanında sade bir salata ile pratik bir akşam öğününe çevirebilirsin."),
         ]
+        safe_options = [opt for opt in options if _is_safe(f"{opt[0]} {opt[1]}")]
+        if not safe_options:
+            return (
+                "Profilinizdeki sağlık kısıtlamaları veya alerjiler nedeniyle standart akşam yemeği önerileri filtrelendi. "
+                "Güvenliğiniz için lütfen tüketebileceğiniz malzemeleri belirterek sorunuz."
+            )
         recent = {_normalized(item) for item in context.recent_suggestion_topics}
-        available = [item for item in options if _normalized(item[0]) not in recent] or options
+        available = [item for item in safe_options if _normalized(item[0]) not in recent] or safe_options
         start = secrets.randbelow(len(available)) if len(available) > 1 else 0
         selected = [available[(start + index) % len(available)] for index in range(min(3, len(available)))]
         bullets = "\n".join(f"- **{title}:** {description}" for title, description in selected)
         return "Bu akşam için doğrudan şu hafif seçeneklerden birini seçebilirsin:\n\n" + bullets
 
-    if meal_context == "breakfast":
-        return (
-            "Sabah için hazırlaması kolay üç seçenek:\n\n"
-            "- **Sebzeli omlet:** Yumurta, biber ve yeşillikle kısa sürede hazırlayabilirsin.\n"
-            "- **Tarçınlı yulaf kasesi:** Su veya sana uygun şekersiz bir içecekle pişirip küçük bir meyve porsiyonu ekleyebilirsin.\n"
-            "- **Avokadolu tost:** İçeriği sana uygun bir ekmek üzerinde avokado, domates ve salatalık kullanabilirsin."
-        )
+    if plan.intent == "dessert_craving":
+        d_options = [
+            ("Meyveli seçenek", "Küçük bir porsiyon fırınlanmış elma veya armut deneyebilirsin."),
+            ("Kaşık tatlısı", "Kuruyemişsiz chia pudingi ya da sana uygun bir yoğurt alternatifi seçebilirsin."),
+        ]
+        safe_d_options = [opt for opt in d_options if _is_safe(f"{opt[0]} {opt[1]}")]
+        if not safe_d_options:
+            return (
+                "Profilinizdeki sağlık kısıtlamaları veya alerjiler nedeniyle standart tatlı önerileri filtrelendi. "
+                "Güvenliğiniz için lütfen tüketebileceğiniz meyve veya alternatifleri belirterek sorunuz."
+            )
+        bullets = "\n".join(f"- **{title}:** {description}" for title, description in safe_d_options)
+        return "Tatlı isteğini daha dengeli karşılayabiliriz:\n\n" + bullets
 
     by_intent = {
-        "dessert_craving": "Tatlı isteğini daha dengeli karşılayabiliriz:\n\n- **Meyveli seçenek:** Küçük bir porsiyon fırınlanmış elma veya armut deneyebilirsin.\n- **Kaşık tatlısı:** Kuruyemişsiz chia pudingi ya da sana uygun bir yoğurt alternatifi seçebilirsin.",
         "coffee_habit": "Kahveyi tamamen bırakmak gerekmeyebilir:\n\n- **Miktarı gözle:** Seni rahatsız etmeyen günlük miktarı koru.\n- **Saati ayarla:** Uyku veya mide sorunu yapıyorsa daha erken saatlere çek.",
         "meal_followup": (
             f"**{resolved_object}:** Bu seçenek için seçili profil bağlamını koruyarak daha uygun bir alternatif veya eşlikçi önerebilirim. "
@@ -735,8 +873,14 @@ def _concise_markdown(answer: str, plan: CureBotIntentPlan, snapshot) -> str:
     text = re.sub(r"(?is)^(?:sağlık profiliniz nedeniyle.*?)(?:\n\n|$)", "", text)
     for phrase in ("İsteğinize uygun seçenekler:", "iki harika önerim var", "ilaçlarını düzenli kullanmayı unutma"):
         text = re.sub(re.escape(phrase), "", text, flags=re.IGNORECASE)
-    if snapshot.allergies:
-        text = re.sub(r"(?im)^.*(?:badem sütü|ceviz|fıstık|kuruyemiş).*$(?:\n|$)", "", text)
+    if getattr(snapshot, "allergies", None):
+        allergy_text = " ".join(str(a) for a in snapshot.allergies).lower()
+        if any(w in allergy_text for w in ["fistik", "fıstık", "ceviz", "findik", "fındık", "badem", "kuruyemis", "kuruyemiş"]):
+            text = re.sub(
+                r"(?i)\b(?:badem(?:\s+sütü(?:yle)?)?|ceviz|fındık|findik|fıstık|fistik|kaju|antep\s+fıstığı|yer\s+fıstığı|kuruyemiş)\b[^,\.\n]*",
+                "",
+                text,
+            )
     if plan.intent not in {"medication_food_question", "lab_followup"}:
         medication_names = {
             _normalized(item)
@@ -857,7 +1001,11 @@ def generate_curebot_natural_answer(
             "\nUSE WITH CAUTION (prefer safe alternatives; only mention with an explicit caution): "
             + ", ".join(str(t) for t in caution_terms)
         )
-    repair_reasons = [str(r) for r in (repair_feedback or []) if str(r or "").strip()]
+    if isinstance(repair_feedback, dict):
+        raw_reasons = repair_feedback.get("blocked_ingredients") or []
+    else:
+        raw_reasons = repair_feedback or []
+    repair_reasons = [str(r) for r in raw_reasons if str(r or "").strip()]
     if repair_reasons:
         constraint_block += (
             "\nYOUR PREVIOUS DRAFT WAS BLOCKED by the deterministic safety check. "

@@ -285,3 +285,54 @@ def test_allergy_block_takes_priority_over_medication_caution():
 
     assert result.status == "avoid"
     assert "Alerji" in result.reason
+
+
+# ── HARD-AVOID METİN EŞLEŞTİRME (kelime sınırı + olumsuzluk eki) ──
+
+def test_avoided_ingredients_still_catch_plain_and_suffixed_mentions():
+    """Eşleştirici gevşemez: ek almış Türkçe biçimler yakalanmaya devam eder."""
+    from src.quality.food_constraints import avoided_ingredients_in_text
+
+    assert avoided_ingredients_in_text("Sütlü tatlı", ["süt"]) == ("süt",)
+    assert avoided_ingredients_in_text("Yumurtalı kek", ["yumurta"]) == ("yumurta",)
+    assert avoided_ingredients_in_text("Buğdaylı ekmek", ["buğday"]) == ("buğday",)
+    assert avoided_ingredients_in_text("İNEK SÜTÜ içerir", ["inek sütü"]) == ("inek sütü",)
+
+
+def test_avoided_ingredients_ignores_negated_and_embedded_forms():
+    """'Glutensiz' gluten değildir; 'karabuğday' buğday değildir; 'koyun' un değildir."""
+    from src.quality.food_constraints import avoided_ingredients_in_text
+
+    assert avoided_ingredients_in_text("Glutensiz yulaf kasesi", ["gluten"]) == ()
+    assert avoided_ingredients_in_text("Yumurtasız kek", ["yumurta"]) == ()
+    assert avoided_ingredients_in_text("Karabuğday lapası", ["buğday"]) == ()
+    assert avoided_ingredients_in_text("Zeytin koyun", ["un"]) == ()
+
+
+def test_negated_form_does_not_hide_a_real_mention_elsewhere():
+    """Aynı metinde gerçek bir kullanım varsa olumsuz biçim onu gizlemez."""
+    from src.quality.food_constraints import avoided_ingredients_in_text
+
+    assert avoided_ingredients_in_text("Glutensiz tost ama buğday unu ile", ["buğday"]) == ("buğday",)
+
+
+def test_safe_breakfast_answer_keeps_options_for_gluten_and_dairy_allergy(monkeypatch):
+    """Çölyak + süt + yumurta profilinde kahvaltı seçenekleri elenmemeli."""
+    from src.chat_intents import _safe_breakfast_answer
+    from src.profile_context import ResolvedProfileSnapshot
+
+    snapshot = ResolvedProfileSnapshot(
+        account_id="acc", target_id="t1", target_name="Test",
+        target_scope="individual", target_key="kendim", source="test",
+        profile_fingerprint="fp",
+        diseases=("çölyak",),
+        allergies=("yumurta", "inek sütü proteini"),
+        medications=(),
+        goals=(), ages=(), genders=(), medical_history=(), notes=(),
+        family_member_id=None, profile_summary="",
+    )
+    answer = _safe_breakfast_answer(snapshot)
+
+    assert "yulaf" in answer.casefold()
+    assert "karabuğday" in answer.casefold()
+    assert "bulunamadı" not in answer.casefold()

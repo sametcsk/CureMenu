@@ -9,10 +9,15 @@ from src.llm import invoke_with_model_fallback, parse_llm_response
 from src.agent_state import AgentState
 from src.logger import get_logger, log_failure
 from src.memory import klinik_bilgi_getir
+from src.messages import GUARDRAIL_UYARI
 from src.prompt_manager import PromptManager
 from src.governance.decision import calculate_confidence, extract_citations_from_rag
 from src.governance.events import event_update, make_event
 from src.medical_knowledge.safety_checker import check_medication_food_safety, medication_safety_events
+from src.quality.food_constraints import (
+    generate_with_safety_repair_sync,
+    resolve_food_constraints,
+)
 from src.quality.policy_engine import PolicyEngine
 from src.quality.rule_engine import RuleEngine
 from src.quality.citation_validator import CitationValidator
@@ -766,61 +771,154 @@ def haftalik_plan_olustur(
 
 def mutfak_sefi_node(state: AgentState) -> dict:
     """
-    Tıbbi denetimden (Guardrail) başarıyla geçen yemeğin en güncel tarifini 
-    ve malzemelerini üretiyoruz. İnternet bağımlılığını kaldırdık, LLM kendi şeflik 
-    becerilerini kullanıyor (Hız ve kararlılık artışı).
+    Tıbbi denetimden (Guardrail) başarıyla geçen yemeğin en güncel tarifini
+    ve malzemelerini üretiyoruz. Üretilen tarif bounded repair (generate_with_safety_repair_sync)
+    süzgecinden geçirilir ve hasta için güvenli olduğundan emin olunur.
     """
     onerilen_yemek = str(state.get("uzman_onerisi", "Sağlıklı Yemek"))[:50]
     logger.info(
         "event=recipe_generation component=kitchen status=started recommendation_chars=%d",
         len(onerilen_yemek),
     )
-    
+
     sohbet_gecmisi_str = _sohbet_gecmisi_metni(state)
-    
-    prompt = f"""
+    snapshot = state.get("resolved_profile_snapshot")
+    quality_profile = _quality_profile_from_snapshot(snapshot)
+    constraints = resolve_food_constraints(quality_profile)
+    ilaclar = state.get("ilaclar") or quality_profile.get("ilaclar") or []
+
+    base_prompt = f"""
     You are an expert Clinical Dietitian and Master Chef. Create a detailed recipe for the meal provided.
     If the meal name looks like a full paragraph instead of a name, extract the main dish idea and write a recipe for it.
-    
+
     MEAL REQUESTED: '{state.get("uzman_onerisi", "Sağlıklı Yemek")}'
-    
+
     CRITICAL INSTRUCTION: If the "MEAL REQUESTED" is just a number (e.g. "2", "3", "option 1"), you MUST look at the RECENT CHAT HISTORY below, find the exact meal name that corresponds to that number from the assistant's previous suggestions, and write the recipe for THAT specific meal. DO NOT invent a random meal.
-    
+
     PATIENT PROFILE (CRITICAL): {state['profil_ozeti']}
     USER'S ORIGINAL CRAVING/REQUEST: {state.get('istek', 'Bilinmiyor')}
-    
+
     RECENT CHAT HISTORY:
     {sohbet_gecmisi_str}
-    
+
     Format the response in markdown:
-    
+
     ### 👨‍🍳 Şefin Mesajı
     (Acknowledge the user's original request here. If they asked for something unhealthy for their profile like "meat" but you are suggesting a vegetable/egg dish instead, kindly explain WHY you changed it for their health. Example: "Canınız et çekmiş ancak Gut hastalığınız olduğu için pürin riskini göze alamayız, bu yüzden size harika bir alternatif hazırladım...")
 
     ### 🛒 Malzemeler
     (Bullet points)
-    
+
     ### 🍳 Yapılışı
     (Numbered list)
-    
+
     ### 📊 Porsiyon, Kalori ve Makro Değerleri
     (Provide a DETAILED estimate per portion: Total Calories, Protein (g), Carbohydrates (g), and Fats (g). This is CRITICAL for the user's fitness/diet goals!)
-    
-    MEDICAL GUARDRAIL: You MUST adjust the recipe based on the patient's profile. 
+
+    MEDICAL GUARDRAIL: You MUST adjust the recipe based on the patient's profile.
     For example, if the patient has "hipertansiyon" (hypertension), you MUST strictly reduce or eliminate salt (tuz) in the recipe and add a "Chef's Medical Note" about it.
     If they have diabetes, remove added sugar.
-    
+
     IMPORTANT: Write the entire recipe in Turkish language.
-    {_central_forbidden_note(state.get("resolved_profile_snapshot"))}
+    {_central_forbidden_note(snapshot)}
     """
 
-    cevap = invoke_with_model_fallback(prompt)
-    tarif = parse_llm_response(cevap)
+    def _generate(feedback: dict | None) -> str:
+        prompt = base_prompt
+        if feedback:
+            blocked = feedback.get("blocked_ingredients") or []
+            findings = feedback.get("safety_findings") or []
+            hard_avoids = feedback.get("hard_avoid_ingredients") or []
+            caution = feedback.get("caution_ingredients") or []
+            notes = []
+            if blocked:
+                notes.append(f"YASAKLI / GÜVENSİZ MALZEMELER: {', '.join(str(b) for b in blocked)}")
+            if findings:
+                notes.append(f"GÜVENLİK BULGULARI: {'; '.join(str(f) for f in findings)}")
+            if hard_avoids:
+                notes.append(f"KESİNLİKLE KULLANILMAYACAKLAR: {', '.join(str(a) for a in hard_avoids)}")
+            if caution:
+                notes.append(f"DİKKAT EDİLMESİ GEREKENLER: {', '.join(str(c) for c in caution)}")
+
+            prompt += (
+                f"\n\nKRİTİK GÜVENLİK DÜZELTME TALİMATI:\n"
+                f"Önceki taslağınız hastanın sağlık profili/kısıtları ile çelişen maddeler içerdiği için REDDEDİLDİ.\n"
+                f"{chr(10).join(notes)}\n"
+                f"Lütfen tarifi derhal yeniden düzenleyin. Bu yasaklı/güvensiz malzemeleri ve türevlerini tariften TAMAMEN ÇIKARIN ve hastaya uygun güvenli alternatifler kullanın."
+            )
+        cevap = invoke_with_model_fallback(prompt)
+        return parse_llm_response(cevap)
+
+    def _check(tarif_text: str) -> dict:
+        reasons: list[str] = []
+        findings: list[str] = []
+
+        # 1. RuleEngine check
+        rule_result = RuleEngine().check_rules(quality_profile, onerilen_yemek, [tarif_text])
+        if rule_result.get("found_risks"):
+            reasons.extend(rule_result["found_risks"])
+            findings.extend(rule_result["found_risks"])
+
+        # 2. Medication-food safety check
+        if ilaclar:
+            med_safety = check_medication_food_safety(ilaclar, tarif_text)
+            for r in med_safety.get("matched_rules", []):
+                if r.get("severity") in {"avoid", "block"}:
+                    expl = str(r.get("explanation") or "").strip()
+                    if expl:
+                        reasons.append(expl)
+                        findings.append(expl)
+
+        # 3. Hard avoid ingredients check
+        tarif_lower = tarif_text.lower()
+        for avoid in constraints.hard_avoid_ingredients:
+            avoid_str = str(avoid).strip().lower()
+            if avoid_str and re.search(r"\b" + re.escape(avoid_str) + r"\b", tarif_lower):
+                reasons.append(f"Tarifte yasaklı malzeme tespit edildi: {avoid}")
+                findings.append(f"Yasaklı malzeme: {avoid}")
+
+        reasons = list(dict.fromkeys(reasons))
+        findings = list(dict.fromkeys(findings))
+        return {
+            "blocked": bool(reasons),
+            "reasons": reasons,
+            "findings": findings,
+        }
+
+    tarif, safety, repair_attempts = generate_with_safety_repair_sync(
+        generate=_generate,
+        check=_check,
+        constraints=constraints,
+        max_repairs=2,
+    )
+
+    if safety.get("blocked"):
+        warning_msg = (
+            "Tarif üretiminde sağlık profilinize uygun olmayan malzemeler tespit edildi "
+            "ve güvenli bir alternatif oluşturulamadı."
+        )
+        if safety.get("reasons"):
+            warning_msg += " Tespit edilen riskler: " + "; ".join(safety["reasons"])
+        blocked_text = GUARDRAIL_UYARI.format(sebep=warning_msg)
+        return _governance_update(
+            state,
+            "FinalAnswerBlocked",
+            "chef_capability",
+            status="blocked",
+            metadata={
+                "reasons": safety.get("reasons"),
+                "repairs": repair_attempts,
+            },
+            guvenli_mi=False,
+            uyari_mesaji=warning_msg,
+            tarif_metni=blocked_text,
+        )
+
     return _governance_update(
         state,
         "FinalAnswerGenerated",
         "chef_capability",
-        metadata={"output_chars": len(tarif)},
+        metadata={"output_chars": len(tarif), "repairs": repair_attempts},
         tarif_metni=tarif,
     )
 

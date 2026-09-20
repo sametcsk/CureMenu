@@ -1,17 +1,26 @@
+"""Konu dışı sorularda CureBot'un kapsam dışı kaldığını doğrular.
+
+Testler `conftest.py` içindeki `client` fixture'ını kullanır. Modül seviyesinde
+kendi `TestClient(app)` örneğini kuran bir sürüm, geliştiricinin gerçek veritabanına
+yazar: sohbet kotası diske kalıcı olarak birikir ve dosya yirmi çalıştırmadan sonra
+konu dışı korumayı değil, 429'u sınamaya başlar.
+"""
 import pytest
 from unittest.mock import patch, MagicMock
-from fastapi.testclient import TestClient
 from api import app
 
-client = TestClient(app)
-
-from src.auth import get_current_user
+from src.auth import get_current_user, get_current_account_id
 
 @pytest.fixture
 def mock_auth():
+    # Söküm yalnızca kendi koyduğu iki anahtarı kaldırır. Sözlüğün tamamını
+    # `{}` ile değiştiren bir sürüm, `app` süreç genelinde tekil olduğu için
+    # dış kapsamdaki başka bir ezmeyi de sessizce siler.
     app.dependency_overrides[get_current_user] = lambda: "05000000000"
+    app.dependency_overrides[get_current_account_id] = lambda: "test-account-id-1234"
     yield
-    app.dependency_overrides = {}
+    app.dependency_overrides.pop(get_current_user, None)
+    app.dependency_overrides.pop(get_current_account_id, None)
 
 @pytest.fixture
 def mock_profile():
@@ -41,7 +50,7 @@ def mock_profile():
     "React JS ile bir butonu nasıl ortalarım?",
     "Türkiye'nin başkenti neresidir?",
 ])
-def test_off_topic_guardrail(mock_auth, mock_profile, off_topic_msg):
+def test_off_topic_guardrail(client, mock_auth, mock_profile, off_topic_msg):
     response = client.post(
         "/api/chat",
         json={"mesaj": off_topic_msg, "kimin_icin": "kendim", "gecmis": []},

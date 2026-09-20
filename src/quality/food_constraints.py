@@ -21,7 +21,9 @@ existing food-constraint registry and ingredient catalog.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
+from functools import lru_cache
 from typing import Any
 
 from src.quality.ingredient_catalog import IngredientCatalog
@@ -54,6 +56,55 @@ class ResolvedFoodConstraints:
 
 def _clean(values: list) -> list[str]:
     return [str(v).strip() for v in (values or []) if str(v or "").strip()]
+
+
+# "İ".lower() is "i" followed by a combining dot, which then fails to equal a
+# catalog term spelled "inek sütü". Fold the two Turkish I letters by hand first.
+_TR_LOWER_MAP = str.maketrans({"İ": "i", "I": "ı"})
+
+# Turkish "-siz/-sız/-suz/-süz" means "without": "glutensiz" is a gluten-free
+# food, the exact opposite of a gluten hit.
+_PRIVATIVE_SUFFIX = r"s[ıiuü]z"
+
+
+def tr_lower(text: object) -> str:
+    return str(text or "").translate(_TR_LOWER_MAP).lower()
+
+
+@lru_cache(maxsize=1024)
+def _avoid_pattern(term: str) -> re.Pattern[str]:
+    # The term has to start a word, so "buğday" does not fire on "karabuğday"
+    # (buckwheat — a different food) and "un" does not fire on "koyun". The
+    # lookbehind rejects only a preceding *letter*: a digit or punctuation still
+    # opens a word ("3yumurta" stays a hit). Suffixes remain open because
+    # Turkish is agglutinative — "sütlü", "yumurtalı" and "buğdaylı" all carry
+    # the ingredient.
+    return re.compile(rf"(?<![^\W\d_]){re.escape(term)}(?!{_PRIVATIVE_SUFFIX})")
+
+
+def avoided_ingredients_in_text(text: object, avoid_terms) -> tuple[str, ...]:
+    """Which hard-avoid ingredients a piece of text actually names.
+
+    Deliberately narrower than a raw `avoid in text` scan, which reads
+    "Glutensiz yulaf" as containing gluten and "Karabuğday" as containing
+    buğday — dropping safe food for *naming what it excludes*, the same
+    inversion invariants #1/#2 forbid. It never matches less than the catalog
+    term itself: only a leading letter or a privative suffix suppresses a hit.
+    """
+    haystack = tr_lower(text)
+    if not haystack:
+        return ()
+    hits: list[str] = []
+    for term in avoid_terms or ():
+        needle = tr_lower(term).strip()
+        if needle and _avoid_pattern(needle).search(haystack):
+            hits.append(needle)
+    return tuple(dict.fromkeys(hits))
+
+
+def text_avoids_ingredients(text: object, avoid_terms) -> bool:
+    """True when the text names none of the hard-avoid ingredients."""
+    return not avoided_ingredients_in_text(text, avoid_terms)
 
 
 def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints:
@@ -105,6 +156,19 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
         else:
             unresolved.append(value)  # free-text -> never invented into a forbidden food
 
+    condition_aliases = registry.get("condition_aliases", {})
+    all_known_conditions: list[str] = []
+    for aliases in condition_aliases.values():
+        all_known_conditions.extend(aliases)
+
+    for value in diseases:
+        if value in matched_values:
+            continue
+        if _contains_profile_alias(value, all_known_conditions):
+            considerations.append(value)
+        else:
+            unresolved.append(value)
+
     def _dedupe(values: list[str]) -> tuple[str, ...]:
         seen: set[str] = set()
         result: list[str] = []
@@ -142,14 +206,29 @@ def resolve_food_constraints_from_snapshot(snapshot) -> ResolvedFoodConstraints:
     })
 
 
-def generate_with_safety_repair(*, generate, check, constraints: ResolvedFoodConstraints, max_repairs: int = 2):
-    """Shared GENERATE -> SAFETY -> bounded REPAIR loop.
+async def generate_with_safety_repair(*, generate, check, constraints: ResolvedFoodConstraints, max_repairs: int = 2):
+    """Shared GENERATE -> SAFETY -> bounded REPAIR loop (async).
 
-    `generate(feedback)` produces an output (feedback is None on the first attempt,
-    else a structured food-only repair dict). `check(output)` returns the
-    deterministic safety dict ({"blocked": bool, "reasons": [...], ...}). Returns
+    `generate(feedback)` is awaited and produces an output (feedback is None on the
+    first attempt, else a structured food-only repair dict). `check(output)` returns
+    the deterministic safety dict ({"blocked": bool, "reasons": [...], ...}). Returns
     (output, safety, repair_attempts). The safety gate itself is untouched; a draft
     that never passes stays blocked for the caller to fail closed.
+    """
+    output = await generate(None)
+    safety = check(output)
+    attempts = 0
+    while safety.get("blocked") and attempts < max_repairs:
+        attempts += 1
+        output = await generate(constraints.as_repair_feedback(safety))
+        safety = check(output)
+    return output, safety, attempts
+
+
+def generate_with_safety_repair_sync(*, generate, check, constraints: ResolvedFoodConstraints, max_repairs: int = 2):
+    """Shared GENERATE -> SAFETY -> bounded REPAIR loop (sync).
+
+    Synchronous equivalent for LangGraph nodes and synchronous pipelines.
     """
     output = generate(None)
     safety = check(output)
@@ -159,3 +238,4 @@ def generate_with_safety_repair(*, generate, check, constraints: ResolvedFoodCon
         output = generate(constraints.as_repair_feedback(safety))
         safety = check(output)
     return output, safety, attempts
+
