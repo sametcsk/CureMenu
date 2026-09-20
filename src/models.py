@@ -163,14 +163,32 @@ class LoginRequest(BaseModel):
         return self.telefon or self.email or ""
 
 class RegisterRequest(BaseModel):
-    telefon: str = Field(..., pattern=r"^(05\d{9}|5\d{9}|\+905\d{9})$", description="Türkiye standartlarında geçerli bir telefon numarası giriniz.")
+    """Kayıt: telefon **veya** e-posta.
+
+    Telefon artık zorunlu değil; ikisinden **biri** zorunludur -- `LoginRequest`
+    ile aynı kural. JWT `sub` telefonu olan hesaplarda telefon olmaya devam eder,
+    telefonu olmayanlarda e-postaya düşer (`login_kimligi_by_account_id`), yani
+    telefonsuz hesap da oturum açabilir.
+
+    Bu doğrulayıcı gevşerse `profil_olustur_db` hiçbir kimliğe çözülemeyen bir
+    hesap açmaya çalışır; orada da ayrıca kırılır (iki kat savunma).
+    """
+
+    telefon: Optional[str] = Field(default=None, pattern=r"^(05\d{9}|5\d{9}|\+905\d{9})$", description="Türkiye standartlarında geçerli bir telefon numarası giriniz.")
     kullanici_adi: str = Field(..., min_length=2, max_length=40, pattern=r"^[A-Za-zÇçĞğİıÖöŞşÜü\s]+$", description="Kullanıcı adı sadece harflerden oluşmalı ve çok uzun olmamalıdır.")
     sifre: str = Field(..., min_length=6, description="Kullanıcı şifresi")
-    # Kayıtta e-posta **opsiyonel**: 0007 sonrası veri anahtarı `account_id` ve
-    # `profiles.telefon` NULL olabiliyor, ama JWT `sub` hâlâ telefon olduğu için
-    # telefonsuz bir hesap oturum açamaz. Telefon bu yüzden kayıtta zorunlu kalır;
-    # e-posta alternatif bir giriş kimliğidir.
-    email: Optional[str] = Field(default=None, max_length=254, pattern=_EMAIL_DESENI, description="İsteğe bağlı: alternatif giriş kimliği")
+    email: Optional[str] = Field(default=None, max_length=254, pattern=_EMAIL_DESENI, description="Telefon yerine ya da onunla birlikte kullanılabilecek e-posta adresi")
+
+    @model_validator(mode="after")
+    def _kimlik_zorunlu(self):
+        if not (self.telefon or self.email):
+            raise ValueError("Kayıt için telefon numarası veya e-posta adresi gereklidir.")
+        return self
+
+    @property
+    def kimlik(self) -> str:
+        """Kimlik çözümüne verilecek tek değer. Telefon gelmişse o önceliklidir."""
+        return self.telefon or self.email or ""
 
 
 class AccountDeletionRequest(BaseModel):

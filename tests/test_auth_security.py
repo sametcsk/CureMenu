@@ -36,12 +36,14 @@ def test_login_enumeration_same_status_and_response(client):
     assert unknown.json() == wrong_password.json() == {"detail": "Telefon veya şifre hatalı."}
 
 
-def test_telefonsuz_hesap_giris_yapamaz_ve_kimliksiz_token_uretilmez(client, test_db_path):
-    """0007 `profiles.telefon`'u NULL edilebilir yaptı -- giriş yolu buna kapalı kalmalı.
+def test_telefonsuz_hesap_eposta_ile_giris_yapabilir(client, test_db_path):
+    """Telefonu olmayan hesap e-postasıyla girer ve token'ın `sub`'ı o e-postadır.
 
-    JWT `sub` hala telefon. Telefonu olmayan bir hesap için `telefon_by_account_id`
-    `None` döner; bu değer sessizce token'a geçerse sahada `sub: null` taşıyan,
-    hiçbir hesaba çözülemeyen bir oturum oluşur. 401 fail-closed davranışıdır.
+    0007 `profiles.telefon`'u NULL edilebilir yaptı; Faz A ise e-postayı telefonla
+    eşdeğer bir kimlik haline getirdi. Bu testin sınadığı şey giriş kolaylığı değil,
+    `login_kimligi_by_account_id`'nin **telefon yoksa e-postaya** düşmesi: aksi halde
+    bu hesap için `sub` `None` olur ve fark edilmeden `sub: null` taşıyan bir token
+    üretilirdi.
     """
     _register(client, telefon="5557000050")
     client.post("/api/logout")
@@ -52,20 +54,52 @@ def test_telefonsuz_hesap_giris_yapamaz_ve_kimliksiz_token_uretilmez(client, tes
             ("telefonsuz@ornek.com", "5557000050"),
         )
 
-    # Kimlik gerçekten çözülüyor olmalı: aksi halde bu test "e-posta bulunamadı"
-    # 401'i ile yanlış yere yeşil kalır ve iddia ettiği şeyi hiç sınamaz.
-    from src.db.profiles import account_id_cozumle, telefon_by_account_id
+    from src.db.profiles import account_id_cozumle, login_kimligi_by_account_id
 
     account_id = account_id_cozumle("telefonsuz@ornek.com")
     assert account_id, "e-posta bir hesaba çözülemedi"
-    assert telefon_by_account_id(account_id) is None
+    # JWT `sub`'ına yazılacak değer: telefon yok, e-posta var.
+    assert login_kimligi_by_account_id(account_id) == "telefonsuz@ornek.com"
 
     response = client.post(
         "/api/login", json={"email": "telefonsuz@ornek.com", "sifre": "123456"}
     )
 
-    assert response.status_code == 401
-    assert "access_token" not in response.headers.get("set-cookie", "")
+    assert response.status_code == 200
+    assert "access_token" in response.headers.get("set-cookie", "")
+
+
+def test_kimliksiz_hesaba_giris_yolu_yok_ve_sub_null_token_uretilmez(client, test_db_path):
+    """Ne telefonu ne e-postası olan bir satıra hiçbir girdiyle girilemez.
+
+    `profil_olustur_db` böyle bir hesabı açtırmaz, ama 0007 öncesinden kalan veya
+    elle bozulmuş bir satır bu duruma düşebilir. Kritik nokta `sub`: kimlik
+    çözülemediğinde token üretimine **hiç girilmemeli**; `sub: null` taşıyan bir
+    oturum hiçbir hesaba geri çözülemez ve yetkilendirmeyi sessizce boşa düşürür.
+    """
+    _register(client, telefon="5557000051")
+    client.post("/api/logout")
+
+    from src.db.profiles import account_id_cozumle, login_kimligi_by_account_id
+
+    account_id = account_id_cozumle("5557000051")
+    assert account_id
+
+    with sqlite3.connect(test_db_path) as connection:
+        connection.execute(
+            "UPDATE profiles SET telefon = NULL, email = NULL WHERE account_id = ?",
+            (account_id,),
+        )
+
+    assert login_kimligi_by_account_id(account_id) is None
+
+    for govde in (
+        {"telefon": "5557000051", "sifre": "123456"},
+        {"email": "telefonsuz@ornek.com", "sifre": "123456"},
+    ):
+        response = client.post("/api/login", json=govde)
+        assert response.status_code == 401
+        assert "access_token" not in response.headers.get("set-cookie", "")
 
 
 def test_successful_login_cookie_security_contract(client):

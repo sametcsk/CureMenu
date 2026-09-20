@@ -3,7 +3,7 @@ from datetime import datetime
 import logging
 import sqlite3
 
-from src.db.core import _ensure_db, account_id_for_telefon, get_connection
+from src.db.core import _ensure_db, kimlik_cozumle, get_connection
 
 logger = logging.getLogger("healmenu.db.media")
 
@@ -22,7 +22,7 @@ def media_kaydet(
         # 0007 sonrası tek anahtar `account_id` ve bu tabloda NOT NULL. Kimliksiz
         # bir BLOB, silme yolu tarafından bulunamayacağı için KVKK açısından
         # kalıcı yetim veri olurdu; bu yüzden yazmak yerine kırılır.
-        account_id = account_id_for_telefon(_conn, telefon)
+        account_id = kimlik_cozumle(_conn, telefon)
         if not account_id:
             raise ValueError("media_kaydet: telefon icin profil bulunamadi")
         _conn.execute(
@@ -60,7 +60,7 @@ def media_getir(
         cursor.execute(
             "SELECT content_type, data, byte_size, created_at FROM media_assets "
             "WHERE account_id = ? AND target_key = ? AND media_type = ?",
-            (account_id_for_telefon(_conn, telefon), target_key, media_type),
+            (kimlik_cozumle(_conn, telefon), target_key, media_type),
         )
         row = cursor.fetchone()
     if not row:

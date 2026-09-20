@@ -3,7 +3,7 @@ from datetime import datetime
 import logging
 import sqlite3
 
-from src.db.core import _ensure_db, account_id_for_telefon, get_connection
+from src.db.core import _ensure_db, kimlik_cozumle, get_connection
 from src.privacy.redaction import redact_json_string, redact_text
 
 logger = logging.getLogger("healmenu.db.logs")
@@ -44,7 +44,7 @@ def etkilesim_logla(
             VALUES (?, ?, ?, ?, ?, ?, ?)
         """,
             (
-                account_id_for_telefon(_conn, telefon),
+                kimlik_cozumle(_conn, telefon),
                 safe_kullanici_adi,
                 sayfa,
                 safe_istek,
@@ -74,7 +74,7 @@ def loglari_getir_db(
             ORDER BY id DESC
             LIMIT ? OFFSET ?
         """,
-            (account_id_for_telefon(_conn, telefon), limit, offset),
+            (kimlik_cozumle(_conn, telefon), limit, offset),
         )
 
         columns = [col[0] for col in cursor.description]
@@ -105,7 +105,7 @@ def son_sayfa_kayitlari(
             ORDER BY id DESC
             LIMIT ?
             """,
-            (account_id_for_telefon(_conn, telefon), sayfa, limit),
+            (kimlik_cozumle(_conn, telefon), sayfa, limit),
         )
         columns = [col[0] for col in cursor.description]
         return [dict(zip(columns, row)) for row in cursor.fetchall()]
@@ -118,7 +118,7 @@ def log_sayisi_getir_db(telefon: str, conn: sqlite3.Connection = None) -> int:
         cursor = _conn.cursor()
         cursor.execute(
             "SELECT COUNT(*) FROM interaction_logs WHERE account_id = ?",
-            (account_id_for_telefon(_conn, telefon),),
+            (kimlik_cozumle(_conn, telefon),),
         )
         row = cursor.fetchone()
         return int(row[0]) if row else 0

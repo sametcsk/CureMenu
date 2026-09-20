@@ -88,12 +88,13 @@ from src.db.privacy import (
 )
 from src.db.profiles import (
     account_id_cozumle,
+    login_kimligi_by_account_id,
     profil_getir_by_account_db,
     profil_getir_db,
     profil_kaydet_db,
+    profil_olustur_db,
     sifre_hash_getir,
     sifre_hash_kaydet,
-    telefon_by_account_id,
 )
 from src.db.telemetry import (
     llm_usage_kaydet,
@@ -119,9 +120,10 @@ __all__ = [
     "sifre_hash_getir",
     "sifre_hash_kaydet",
     "profil_kaydet_db",
+    "profil_olustur_db",
     "account_id_cozumle",
+    "login_kimligi_by_account_id",
     "profil_getir_by_account_db",
-    "telefon_by_account_id",
     # goals (Faz 2)
     "hedef_kaydet_db",
     "hedef_getir_db",

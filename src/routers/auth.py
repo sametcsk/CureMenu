@@ -3,7 +3,11 @@ import sqlite3
 
 from src.models import LoginRequest, RegisterRequest, KullaniciProfili
 from src.database import get_db, profil_getir_db, profil_kaydet_db, etkilesim_logla, sifre_hash_getir, sifre_hash_kaydet
-from src.db.profiles import account_id_cozumle, telefon_by_account_id
+from src.db.profiles import (
+    account_id_cozumle,
+    login_kimligi_by_account_id,
+    profil_olustur_db,
+)
 from src.auth import create_tokens, verify_token, revoke_token_jti
 import hashlib
 import hmac
@@ -101,27 +105,50 @@ def _set_auth_cookies(request: Request, response: Response, access_token: str, r
 @router.post("/api/register")
 @limiter.limit("8/minute")
 async def register(request: Request, response: Response, req: RegisterRequest, bg_tasks: BackgroundTasks, db: sqlite3.Connection = Depends(get_db)):
-    """Yeni kullanıcı kaydı oluştur."""
-    profil = profil_getir_db(req.telefon, conn=db)
-    if profil is not None:
+    """Yeni kullanıcı kaydı oluştur: telefon **veya** e-posta ile.
+
+    Çakışma kontrolü iki kimlik için de `account_id_cozumle` üzerinden yapılır.
+    Eski sürüm telefonu `profil_getir_db` ile arıyordu; telefon `None` olduğunda
+    o sorgu hiçbir zaman eşleşmez (SQLite'ta `telefon = NULL` eşleşmez), yani
+    e-posta-sadece kayıtta koruma sessizce devre dışı kalırdı.
+
+    Kayıt akışında numaralandırma kaygısı yok -- kimliğin alındığını söylemek
+    zaten kaydın çalışması için gerekli bilgi. (Giriş yolu bunun tersidir ve
+    orada tek bir 401 döner.)
+    """
+    if req.telefon and account_id_cozumle(req.telefon, conn=db):
         raise HTTPException(status_code=409, detail="Bu telefon numarası zaten kayıtlı.")
 
-    # E-posta opsiyonel ama benzersiz: `profiles.email` üzerindeki UNIQUE indeks aynı
-    # adresi ikinci kez kabul etmez. Çakışmayı burada yakalamazsak kullanıcı ham bir
-    # IntegrityError (500) görürdü. Kayıt akışında numaralandırma kaygısı yok --
-    # adresin alındığını söylemek zaten kaydın çalışması için gerekli bilgi.
+    # E-posta benzersiz: `profiles.email` üzerindeki UNIQUE indeks aynı adresi
+    # ikinci kez kabul etmez. Çakışmayı burada yakalamazsak kullanıcı ham bir
+    # IntegrityError (500) görürdü.
     if req.email and account_id_cozumle(req.email, conn=db):
         raise HTTPException(status_code=409, detail="Bu e-posta adresi zaten kayıtlı.")
 
     profil = KullaniciProfili()
-    profil_kaydet_db(req.telefon, req.kullanici_adi, profil, conn=db, email=req.email)
-    sifre_hash_kaydet(req.telefon, hash_password(req.sifre), conn=db)
-    
-    access_token, refresh_token = create_tokens(user_id=req.telefon)
+    # Kayıt saf INSERT'tir: upsert olsaydı 409 kontrolüyle yazma arasındaki
+    # yarışta var olan bir profilin üzerine sessizce yazabilirdi.
+    #
+    # Yukarıdaki iki kontrol ile bu INSERT arasında dar bir TOCTOU penceresi var:
+    # aynı kimlikle eşzamanlı iki kayıt isteğinde ikincisi UNIQUE indekse çarpar.
+    # Doğru sonuç yine 409'dur -- kullanıcıya ham bir 500 göstermek, çakışmayı
+    # bir sunucu hatası gibi sunmak olurdu. Veri bütünlüğünü koruyan indeksin
+    # kendisidir; burası yalnızca onun cevabını tercüme ediyor.
+    try:
+        account_id = profil_olustur_db(
+            req.kullanici_adi, profil, telefon=req.telefon, email=req.email, conn=db
+        )
+    except sqlite3.IntegrityError:
+        raise HTTPException(status_code=409, detail="Bu kimlik zaten kayıtlı.")
+    # Kimliğe yazılır, ham telefona değil: telefonsuz hesapta `WHERE telefon = ?`
+    # sıfır satır günceller ve hesap şifresiz kalırdı.
+    sifre_hash_kaydet(account_id, hash_password(req.sifre), conn=db)
+
+    access_token, refresh_token = create_tokens(user_id=req.kimlik)
     _set_auth_cookies(request, response, access_token, refresh_token)
-    
-    bg_tasks.add_task(etkilesim_logla, req.telefon, req.kullanici_adi, "Kayıt", "Register", "Başarılı", None)
-    
+
+    bg_tasks.add_task(etkilesim_logla, req.kimlik, req.kullanici_adi, "Kayıt", "Register", "Başarılı", None)
+
     return {
         "success": True,
         "is_new_user": True,
@@ -134,16 +161,22 @@ async def register(request: Request, response: Response, req: RegisterRequest, b
 async def login(request: Request, response: Response, req: LoginRequest, bg_tasks: BackgroundTasks, db: sqlite3.Connection = Depends(get_db)):
     """Giriş yap: telefon **veya** e-posta ile.
 
-    Kimlik tek bir yerde çözülür (`account_id_cozumle`); gerisi telefonla çalışmaya
-    devam eder çünkü telefon hâlâ fiziksel anahtar ve JWT `sub`'ı odur. Çözülemeyen
-    bir kimlik, yanlış şifreyle **birebir aynı** 401'i alır -- e-postanın kayıtlı
-    olup olmadığı dışarıdan anlaşılamaz (kullanıcı numaralandırma sızıntısı yok).
+    Kimlik tek bir yerde çözülür (`account_id_cozumle`). JWT `sub`'ına yazılacak
+    değer `login_kimligi_by_account_id`'den gelir: telefonu olan hesaplarda telefon
+    (yani sahadaki tüm token'lar ve `src/rate_limit.py` kovaları birebir aynı
+    kalır), telefonu olmayanlarda e-posta.
+
+    Çözülemeyen bir kimlik, yanlış şifreyle **birebir aynı** 401'i alır -- e-postanın
+    kayıtlı olup olmadığı dışarıdan anlaşılamaz (kullanıcı numaralandırma sızıntısı yok).
     """
     account_id = account_id_cozumle(req.kimlik, conn=db)
-    telefon = telefon_by_account_id(account_id, conn=db) if account_id else None
+    # Adı `telefon` değil: telefonu olmayan bir hesapta bu değer e-postadır.
+    # Yanlış ad, sonraki okuyucunun burada bir telefon garantisi olduğunu
+    # sanmasına yol açardı.
+    oturum_kimligi = login_kimligi_by_account_id(account_id, conn=db) if account_id else None
 
-    profil = profil_getir_db(telefon, conn=db) if telefon else None
-    stored_hash = sifre_hash_getir(telefon, conn=db) if telefon else None
+    profil = profil_getir_db(oturum_kimligi, conn=db) if oturum_kimligi else None
+    stored_hash = sifre_hash_getir(oturum_kimligi, conn=db) if oturum_kimligi else None
     if stored_hash is None:
         hash_password(req.sifre)
         password_valid = False
@@ -152,16 +185,16 @@ async def login(request: Request, response: Response, req: LoginRequest, bg_task
     if profil is None or not password_valid:
         raise HTTPException(status_code=401, detail="Telefon veya şifre hatalı.")
     if password_needs_rehash(stored_hash):
-        sifre_hash_kaydet(telefon, hash_password(req.sifre), conn=db)
+        sifre_hash_kaydet(oturum_kimligi, hash_password(req.sifre), conn=db)
 
-    access_token, refresh_token = create_tokens(user_id=telefon)
+    access_token, refresh_token = create_tokens(user_id=oturum_kimligi)
     _set_auth_cookies(request, response, access_token, refresh_token)
-    
-    # Kullanıcı adını interaction logs tablosundan veya başka yerden çekebiliriz, 
+
+    # Kullanıcı adını interaction logs tablosundan veya başka yerden çekebiliriz,
     # Ancak profil.ana_kullanici varsa ondan alalım:
     kullanici_adi = profil.ana_kullanici.ad if profil.ana_kullanici else ""
-    
-    bg_tasks.add_task(etkilesim_logla, telefon, kullanici_adi, "Giriş", "Login", "Başarılı", None)
+
+    bg_tasks.add_task(etkilesim_logla, oturum_kimligi, kullanici_adi, "Giriş", "Login", "Başarılı", None)
     
     return {
         "success": True,

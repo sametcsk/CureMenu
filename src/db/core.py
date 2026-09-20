@@ -93,12 +93,31 @@ def immediate_transaction(conn: sqlite3.Connection = None) -> Generator[sqlite3.
 # Bu çeviriyi router'lara değil veri katmanına koymak bilinçli bir karardır:
 # `account_id`'yi 17 ayrı çağrı noktasından geçirmek, bir tanesinin unutulduğu
 # gün sessizce yetim satır üretir. Buradan geçince unutulması imkânsızdır.
-def account_id_for_telefon(conn: sqlite3.Connection, telefon: str | None) -> str | None:
-    """Telefon -> değişmez `account_id`. Profili yoksa None (uydurulmaz)."""
-    if not telefon:
+def kimlik_cozumle(conn: sqlite3.Connection, kimlik: str | None) -> str | None:
+    """Telefon, e-posta **veya** `account_id` -> değişmez `account_id`.
+
+    0007 `profiles.telefon`'u nullable bir UNIQUE kolona indirdi; artık telefonu
+    olmayan hesaplar var. Yalnızca telefona bakan eski sürüm böyle bir hesapta
+    sessizce `None` döner ve çağıran bunu "profil yok" sanardı -- veri kaybının
+    hata vermeyen türü. Üç kolona birden bakmak bu sınıfı tümden kapatır.
+
+    E-posta `LOWER()` ile eşleşir: adres kullanıcı için büyük/küçük harfe duyarlı
+    değildir, kayıt yolu da aynı kuralı uygular (`_eposta_normalize`).
+
+    Profili yoksa None döner -- kimlik asla uydurulmaz.
+    """
+    if not kimlik:
+        return None
+    aday = str(kimlik).strip()
+    if not aday:
         return None
     row = conn.execute(
-        "SELECT account_id FROM profiles WHERE telefon = ?", (telefon,)
+        """
+        SELECT account_id FROM profiles
+        WHERE account_id = ? OR telefon = ? OR LOWER(email) = LOWER(?)
+        LIMIT 1
+        """,
+        (aday, aday, aday),
     ).fetchone()
     return row[0] if row and row[0] else None
 

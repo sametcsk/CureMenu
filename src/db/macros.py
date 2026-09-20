@@ -3,7 +3,7 @@ from datetime import datetime
 import logging
 import sqlite3
 
-from src.db.core import _ensure_db, account_id_for_telefon, get_connection
+from src.db.core import _ensure_db, kimlik_cozumle, get_connection
 from src.privacy.redaction import redact_text
 
 logger = logging.getLogger("healmenu.db.macros")
@@ -31,7 +31,7 @@ def makro_ekle_db(
         # olmayan bir çağıran için satır yazmak yerine yüksek sesle kırılır:
         # kimliksiz bir makro kaydı hiçbir zaman geri okunamaz, yani sessiz bir
         # veri kaybı olurdu.
-        account_id = account_id_for_telefon(_conn, telefon)
+        account_id = kimlik_cozumle(_conn, telefon)
         if not account_id:
             raise ValueError("makro_ekle_db: telefon icin profil bulunamadi")
         _conn.execute(
@@ -74,13 +74,13 @@ def makro_ozeti_db(
                    COALESCE(SUM(karbonhidrat_g), 0), COALESCE(SUM(yag_g), 0), COUNT(*)
             FROM daily_macros WHERE account_id = ? AND target_key = ? AND tarih = ?
             """,
-            (account_id_for_telefon(_conn, telefon), target_key, tarih),
+            (kimlik_cozumle(_conn, telefon), target_key, tarih),
         )
         totals = cursor.fetchone()
         cursor.execute(
             "SELECT ogun, aciklama, kalori, protein_g, karbonhidrat_g, yag_g FROM daily_macros "
             "WHERE account_id = ? AND target_key = ? AND tarih = ? ORDER BY id",
-            (account_id_for_telefon(_conn, telefon), target_key, tarih),
+            (kimlik_cozumle(_conn, telefon), target_key, tarih),
         )
         rows = cursor.fetchall()
     return {

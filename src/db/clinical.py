@@ -4,7 +4,7 @@ import json
 import logging
 import sqlite3
 
-from src.db.core import _ensure_db, account_id_for_telefon, get_connection
+from src.db.core import _ensure_db, kimlik_cozumle, get_connection
 from src.governance.kpi import calculate_clinical_kpis
 from src.privacy.redaction import dumps_redacted_json, redact_text
 
@@ -43,7 +43,7 @@ def klinik_karar_kaydet(record: dict, conn: sqlite3.Connection = None) -> None:
             """,
             (
                 safe_record["decision_id"],
-                account_id_for_telefon(_conn, safe_record.get("telefon", "")),
+                kimlik_cozumle(_conn, safe_record.get("telefon", "")),
                 safe_record.get("kimin_icin", ""),
                 safe_record.get("request", ""),
                 safe_record.get("final_answer", ""),
@@ -149,7 +149,7 @@ def klinik_kararlari_getir(
             ORDER BY completed_at DESC
             LIMIT ? OFFSET ?
             """,
-            (account_id_for_telefon(_conn, telefon), limit, offset),
+            (kimlik_cozumle(_conn, telefon), limit, offset),
         )
         columns = [col[0] for col in cursor.description]
         return [dict(zip(columns, row)) for row in cursor.fetchall()]
@@ -167,7 +167,7 @@ def klinik_kpi_getir(telefon: str, conn: sqlite3.Connection = None) -> dict:
             FROM clinical_decisions
             WHERE account_id = ?
             """,
-            (account_id_for_telefon(_conn, telefon),),
+            (kimlik_cozumle(_conn, telefon),),
         )
         decision_columns = [col[0] for col in cursor.description]
         decisions = []

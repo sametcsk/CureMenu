@@ -246,19 +246,27 @@ def resolve_profile_snapshot_from_profile(
 
 
 def resolve_profile_snapshot(
-    account_id: str,
+    kimlik: str,
     requested_target: str,
     *,
     db: sqlite3.Connection,
 ) -> ResolvedProfileSnapshot:
-    profile = profil_getir_db(account_id, conn=db)
+    """Snapshot by identity: the caller hands whatever the JWT `sub` carried.
+
+    The first parameter is `kimlik`, not `account_id`: every caller passes the
+    value from `get_current_user()`, which is a phone number today and can be an
+    e-mail address after the identity seam. `profil_getir_db` resolves it; the
+    name now says what is actually passed. The snapshot keeps carrying that same
+    string (memory namespaces are derived from it), so nothing downstream shifts.
+    """
+    profile = profil_getir_db(kimlik, conn=db)
     if profile is None:
         raise HTTPException(status_code=404, detail=PROFIL_BULUNAMADI)
-    return resolve_profile_snapshot_from_profile(account_id, profile, requested_target)
+    return resolve_profile_snapshot_from_profile(kimlik, profile, requested_target)
 
 
 def resolve_target_snapshot(
-    account_id: str,
+    kimlik: str,
     message: str,
     client_hint: str,
     *,
@@ -273,14 +281,17 @@ def resolve_target_snapshot(
     is True, and the caller must ask for clarification instead of falling back to
     any profile. Kept here (not in a router) so personalized flows never read the
     raw profile directly.
+
+    `kimlik` is the JWT `sub` value (phone today, possibly e-mail), not the
+    immutable account id -- see `resolve_profile_snapshot`.
     """
-    profile = profil_getir_db(account_id, conn=db)
+    profile = profil_getir_db(kimlik, conn=db)
     if profile is None:
         raise HTTPException(status_code=404, detail=PROFIL_BULUNAMADI)
     resolution = resolve_target_from_message(profile, message, client_hint, previous_target)
     if resolution.needs_clarification:
         return None, resolution
-    snapshot = resolve_profile_snapshot_from_profile(account_id, profile, resolution.target)
+    snapshot = resolve_profile_snapshot_from_profile(kimlik, profile, resolution.target)
     return snapshot, resolution
 
 

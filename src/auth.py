@@ -100,7 +100,10 @@ def get_current_user(request: Request) -> str:
     """
     FastAPI Dependency (Bağımlılık).
     Cookie içindeki 'access_token' değerini okur ve doğrular.
-    Başarılı olursa kullanıcının ID'sini (telefon) döner.
+    Başarılı olursa `sub` iddiasındaki **giriş kimliğini** döner: telefonu olan
+    hesaplarda telefon, telefonsuz (e-posta ile kayıtlı) hesaplarda e-posta.
+    Bu değer bir telefon numarası olarak varsayılamaz; `account_id_cozumle`'den
+    geçirilir.
     """
     token = request.cookies.get("access_token")
     if not token:
@@ -126,16 +129,18 @@ def get_current_user(request: Request) -> str:
 def get_current_account_id(request: Request) -> str:
     """FastAPI Dependency: doğrulanmış kullanıcının değişmez `account_id`'si.
 
-    JWT'nin `sub` iddiası **telefon olarak kalır** — sahadaki tüm token'lar geçerli
-    kalsın diye. Telefondan `account_id`'ye çeviri tek bir yerde, burada yapılır;
-    Faz 2 tablolarına (hedef, abonelik, kota) dokunan hiçbir uç noktanın iki anahtar
-    uzayını birden bilmesi gerekmez.
+    JWT'nin `sub` iddiası telefonu olan hesaplarda **telefon olarak kalır** —
+    sahadaki tüm token'lar geçerli kalsın ve `src/rate_limit.py` kovaları kaymasın
+    diye. Telefonsuz hesaplarda `sub` e-posta taşır; çözümleme üç kolona birden
+    baktığı için bu yolun geri kalanı değişmez. Kimlikten `account_id`'ye çeviri
+    tek bir yerde, burada yapılır; Faz 2 tablolarına (hedef, abonelik, kota)
+    dokunan hiçbir uç noktanın iki anahtar uzayını birden bilmesi gerekmez.
 
     Profili silinmiş ama token'ı hâlâ elinde olan bir istek burada 401 alır: çözülemeyen
     bir kimlik asla uydurulmaz.
     """
-    telefon = get_current_user(request)
-    account_id = account_id_cozumle(telefon)
+    kimlik = get_current_user(request)
+    account_id = account_id_cozumle(kimlik)
     if not account_id:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

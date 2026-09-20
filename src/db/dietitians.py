@@ -3,7 +3,7 @@ from datetime import datetime
 import logging
 import sqlite3
 
-from src.db.core import _ensure_db, account_id_for_telefon, get_connection
+from src.db.core import _ensure_db, kimlik_cozumle, get_connection
 
 logger = logging.getLogger("healmenu.db.dietitians")
 
@@ -34,7 +34,7 @@ def diyetisyen_kaydet(
             """,
             (
                 dietitian_id,
-                account_id_for_telefon(_conn, telefon),
+                kimlik_cozumle(_conn, telefon),
                 ad_soyad,
                 diploma_hash,
                 dogrulama_durumu,
@@ -91,7 +91,7 @@ def danisan_onami_kaydet(
         # Onam bir kişiye verilir, bir telefon numarasına değil. Kimliksiz bir
         # onam satırı, numarası değişen kullanıcının rızasını sessizce başka
         # birine devrederdi; bu yüzden kimlik yoksa yazılmaz.
-        account_id = account_id_for_telefon(_conn, telefon)
+        account_id = kimlik_cozumle(_conn, telefon)
         if not account_id:
             raise ValueError("danisan_onami_kaydet: telefon icin profil bulunamadi")
         _conn.execute(
@@ -141,7 +141,7 @@ def danisan_onami_geri_al(
             (
                 datetime.now().isoformat(),
                 dietitian_id,
-                account_id_for_telefon(_conn, telefon),
+                kimlik_cozumle(_conn, telefon),
                 target_key,
             ),
         )

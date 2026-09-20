@@ -3,7 +3,7 @@ from datetime import datetime
 import logging
 import sqlite3
 
-from src.db.core import _ensure_db, account_id_for_telefon, get_connection
+from src.db.core import _ensure_db, kimlik_cozumle, get_connection
 
 logger = logging.getLogger("healmenu.db.artifacts")
 
@@ -22,7 +22,7 @@ def artifact_kaydet(
         # 0007 sonrası tek anahtar `account_id` ve bu tabloda NOT NULL. Profilsiz
         # bir çağıran için yazmak yerine kırılır; kimliksiz bir kayıt geri
         # okunamaz. `ON CONFLICT` hedefi 0006'nın adlandırılmış UNIQUE indeksidir.
-        account_id = account_id_for_telefon(_conn, telefon)
+        account_id = kimlik_cozumle(_conn, telefon)
         if not account_id:
             raise ValueError("artifact_kaydet: telefon icin profil bulunamadi")
         _conn.execute(
@@ -58,7 +58,7 @@ def artifact_getir(
         cursor.execute(
             "SELECT ref_id, data_json, updated_at FROM saved_artifacts "
             "WHERE account_id = ? AND target_key = ? AND artifact_type = ?",
-            (account_id_for_telefon(_conn, telefon), target_key, artifact_type),
+            (kimlik_cozumle(_conn, telefon), target_key, artifact_type),
         )
         row = cursor.fetchone()
     if not row:
@@ -76,6 +76,6 @@ def artifact_sil(
     with get_connection(conn) as _conn:
         _conn.execute(
             "DELETE FROM saved_artifacts WHERE account_id = ? AND target_key = ? AND artifact_type = ?",
-            (account_id_for_telefon(_conn, telefon), target_key, artifact_type),
+            (kimlik_cozumle(_conn, telefon), target_key, artifact_type),
         )
         _conn.commit()
