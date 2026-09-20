@@ -41,3 +41,31 @@ data/rag_candidates/
 # Pytest tmp directories
 pytest-of-*/
 .pytest-final-tmp/
+
+# --- Veritabani yedekleri (PHI) ---
+# `*.bak` deseni `.bak-20260919-205853` gibi sonek tasiyan yedeklerle eslesmiyor;
+# o yedek gercek bir SQLite dosyasi ve icinde hasta verisi var.
+*.bak-*
+healmenu.db.bak*
+
+# --- Ham toplama verisi ---
+*.jsonl
+tree.txt
+temp_collect.txt
+
+# --- Gecici calisma alanlari ---
+tmp/
+experiments/
+artifacts/
+output/
+.playwright-mcp/
+
+# --- Harici depolar / vendor ---
+node_modules/
+everything-claude-code/
+curemenu-1812-video/
+curemenu-project-video/
+.agents/skills/
+
+# --- Efemer yerel durum (commit edilmez) ---
+.claude/architecture_gate.json
