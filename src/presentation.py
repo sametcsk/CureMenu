@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 import unicodedata
 
+from src.rules.registry import profile_matches_condition, profile_matches_medication
+
 
 GENERAL_REVIEW_GUIDANCE = (
     "Sağlık profiliniz nedeniyle bu öneri dikkat gerektirebilir. Kişisel porsiyon "
@@ -70,17 +72,17 @@ def _profile_values(profile: dict | None, *keys: str) -> list[str]:
 
 
 def _profile_context(profile: dict | None) -> dict[str, bool]:
-    diseases = _normalize(" ".join(_profile_values(profile, "diseases", "hastaliklar")))
-    allergies = _normalize(" ".join(_profile_values(profile, "allergies", "alerjiler")))
-    medications = _normalize(" ".join(_profile_values(profile, "medications", "ilaclar")))
+    diseases = _profile_values(profile, "diseases", "hastaliklar")
+    allergies = _profile_values(profile, "allergies", "alerjiler")
+    medications = _profile_values(profile, "medications", "ilaclar")
     return {
-        "kidney": any(term in diseases for term in ("bobrek", "renal", "ckd", "diyaliz", "dialysis")),
-        "celiac": any(term in diseases for term in ("colyak", "celiac", "gluten")),
-        "diabetes": any(term in diseases for term in ("diyabet", "diabetes", "insulin")),
+        "kidney": profile_matches_condition(diseases, "kidney"),
+        "celiac": profile_matches_condition(diseases, "celiac"),
+        "diabetes": profile_matches_condition(diseases, "diabetes"),
         "allergies": bool(allergies),
         "medications": bool(medications),
-        "levothyroxine": any(term in medications for term in ("levotiroksin", "levothyroxine", "euthyrox", "tefor")),
-        "warfarin": any(term in medications for term in ("warfarin", "coumadin")),
+        "levothyroxine": profile_matches_medication(medications, "levothyroxine"),
+        "warfarin": profile_matches_medication(medications, "warfarin"),
     }
 
 

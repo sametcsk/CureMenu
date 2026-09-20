@@ -270,6 +270,7 @@ def load_food_constraint_registry() -> dict[str, Any]:
         "version": str(data.get("version", "food_constraints:unknown")),
         "ingredient_groups": validated_groups,
         "profile_rules": validated_rules,
+        "condition_aliases": data.get("condition_aliases", {}),
         "unknown_ingredient_message": str(
             data.get(
                 "unknown_ingredient_message",
@@ -353,3 +354,65 @@ def load_ingredient_catalog() -> dict[str, Any]:
         "version": str(data.get("version", "ingredient_catalog:unknown")),
         "ingredients": validated,
     }
+
+
+def get_condition_aliases(condition_name: str) -> list[str]:
+    """Return all known aliases for a condition from food_constraints.json."""
+    registry = load_food_constraint_registry()
+    aliases: list[str] = []
+    target = condition_name.casefold().strip()
+
+    # 1. Check condition_aliases mapping
+    condition_dict = registry.get("condition_aliases", {})
+    if target in condition_dict:
+        aliases.extend(condition_dict[target])
+    else:
+        for key, val in condition_dict.items():
+            if target == key.casefold() or target in key.casefold() or any(target == str(v).casefold() for v in val):
+                aliases.extend(val)
+
+    # 2. Check profile_rules in food_constraints.json
+    for rule in registry.get("profile_rules", []):
+        rule_id = rule.get("rule_id", "").casefold()
+        rule_aliases = rule.get("profile_aliases", [])
+        if target in rule_id or any(target in alias.casefold() for alias in rule_aliases):
+            aliases.extend(rule_aliases)
+
+    if not aliases:
+        aliases.append(condition_name)
+    return list(dict.fromkeys(aliases))
+
+
+def get_medication_aliases(medication_name: str) -> list[str]:
+    """Return all known aliases for a medication from medication_food.yaml."""
+    registry = load_medication_food_registry()
+    aliases: list[str] = []
+    target = medication_name.casefold().strip()
+    for rule in registry.get("rules", []):
+        med = str(rule.get("medication", "")).casefold()
+        med_aliases = rule.get("aliases", [])
+        if target == med or target in med or any(target in alias.casefold() for alias in med_aliases):
+            aliases.append(str(rule.get("medication", "")))
+            aliases.extend(med_aliases)
+    if not aliases:
+        aliases.append(medication_name)
+    return list(dict.fromkeys(aliases))
+
+
+def profile_matches_condition(diseases: list[str] | tuple[str, ...], condition_name: str) -> bool:
+    """Check if any disease in profile matches condition aliases."""
+    if not diseases:
+        return False
+    aliases = get_condition_aliases(condition_name)
+    from src.quality.rule_engine import _contains_profile_alias
+    return any(_contains_profile_alias(disease, aliases) for disease in diseases)
+
+
+def profile_matches_medication(medications: list[str] | tuple[str, ...], medication_name: str) -> bool:
+    """Check if any medication in profile matches medication aliases."""
+    if not medications:
+        return False
+    aliases = get_medication_aliases(medication_name)
+    from src.quality.rule_engine import _contains_profile_alias
+    return any(_contains_profile_alias(med, aliases) for med in medications)
+

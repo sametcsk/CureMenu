@@ -159,5 +159,87 @@
       "message": "Böbrek hastalığında kişisel porsiyon ve güncel tahliller uzmanla değerlendirilmelidir."
     }
   ],
+  "condition_aliases": {
+    "kidney": [
+      "böbrek",
+      "kronik böbrek hastalığı",
+      "böbrek hastalığı",
+      "renal",
+      "ckd",
+      "diyaliz",
+      "dialysis",
+      "chronic kidney disease"
+    ],
+    "celiac": [
+      "çölyak",
+      "celiac",
+      "gluten",
+      "gluten hassasiyeti"
+    ],
+    "diabetes": [
+      "diyabet",
+      "diabetes",
+      "şeker hastalığı",
+      "seker",
+      "insülin",
+      "insulin",
+      "tip 1 diyabet",
+      "tip 2 diyabet"
+    ],
+    "ibs": [
+      "ibs",
+      "irritabl",
+      "huzursuz bağırsak"
+    ],
+    "gout": [
+      "gut",
+      "gout"
+    ],
+    "hypertension": [
+      "hipertansiyon",
+      "hypertension",
+      "yüksek tansiyon",
+      "tansiyon"
+    ],
+    "reflux": [
+      "reflü",
+      "gastrit",
+      "reflux",
+      "mide ekşimesi",
+      "ülser"
+    ],
+    "hashimoto": [
+      "hashimoto",
+      "haşimato",
+      "tiroid",
+      "hipotiroidi"
+    ],
+    "cholesterol": [
+      "kolesterol",
+      "hiperkolesterolemi",
+      "trigliserid"
+    ],
+    "liver": [
+      "karaciğer",
+      "karaciğer yağlanması",
+      "hepatik"
+    ],
+    "anemia": [
+      "anemi",
+      "kansızlık",
+      "demir eksikliği"
+    ],
+    "heart": [
+      "kalp",
+      "koroner",
+      "kalp yetmezliği",
+      "kardiyovasküler"
+    ],
+    "obesity": [
+      "obezite",
+      "kilo kontrolü",
+      "aşırı kilo"
+    ]
+  },
   "unknown_ingredient_message": "İçeriği katalogda doğrulanamayan bir malzeme bulundu: {ingredient}. Ürün etiketini kontrol edin ve belirsiz durumda sağlık profesyoneline danışın."
 }

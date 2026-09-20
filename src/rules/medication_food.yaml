@@ -39,6 +39,7 @@ rules:
 
   - medication: levotiroksin
     aliases:
+      - levothyroxine
       - euthyrox
       - tefor
     risk_terms:
