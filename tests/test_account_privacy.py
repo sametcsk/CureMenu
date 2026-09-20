@@ -216,6 +216,62 @@ def test_hesap_silinince_kayitli_ciktilar_ve_medya_da_silinir(client):
     assert media_getir(telefon, "self", "menu_photo") is None
 
 
+def _kayit_eposta(client, email: str, password: str = "123456"):
+    response = client.post(
+        "/api/register",
+        json={"email": email, "kullanici_adi": "Eposta Gizlilik", "sifre": password},
+    )
+    assert response.status_code == 200, response.text
+    return response
+
+
+def test_eposta_sadece_hesap_kendi_verisini_ihrac_edebilir(client):
+    """KVKK erişim hakkı telefonu olan hesaplara özel değildir.
+
+    `account_export_db` profili `WHERE telefon = ?` ile arıyordu. Telefonu olmayan
+    bir hesapta `get_current_user` e-posta taşır, o sorgu hiçbir zaman eşleşmez ve
+    uç nokta gerçekten var olan bir hesap için 404 döner -- yani veri sahibi kendi
+    verisine erişemez.
+    """
+    _kayit_eposta(client, "ihrac@ornek.com")
+
+    response = client.get("/api/account/export")
+
+    assert response.status_code == 200, response.text
+    assert "sifre_hash" not in response.text
+
+
+def test_eposta_sadece_hesap_silindiginde_profil_satiri_da_gider(
+    client, monkeypatch, test_db_path
+):
+    """Silme işleminin en kritik satırı profilin kendisidir: `profil_data` PHI taşır.
+
+    `DELETE FROM profiles WHERE telefon = ?` telefonsuz hesapta sıfır satır siler.
+    Diğer yedi tablo `account_id` ile temizlendiği için istek başarılı görünür,
+    ama hastalık/alerji/ilaç verisini taşıyan satır diskte kalır. Yarım silinmiş
+    bir hesap KVKK açısından silinmemiştir.
+    """
+    import sqlite3
+
+    _kayit_eposta(client, "silinecek@ornek.com")
+    monkeypatch.setattr(
+        "src.routers.privacy.delete_account_memory", lambda account_id, namespaces: 0
+    )
+
+    response = client.request(
+        "DELETE", "/api/account", json={"sifre": "123456", "confirmation": "DELETE"}
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json()["deleted"]["profiles"] == 1
+    with sqlite3.connect(test_db_path) as connection:
+        kalan = connection.execute(
+            "SELECT COUNT(*) FROM profiles WHERE LOWER(email) = ?",
+            ("silinecek@ornek.com",),
+        ).fetchone()[0]
+    assert kalan == 0, "hesap silindi ama profil satiri diskte kaldi"
+
+
 def test_delete_account_relational_db_handles_unresolvable_account(test_db_path):
     """Olmayan veya çözülemeyen hesap silindiğinde UnboundLocalError vermez, sıfır döner."""
     from src.db.privacy import delete_account_relational_db

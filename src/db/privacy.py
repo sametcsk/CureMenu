@@ -4,7 +4,7 @@ import json
 import logging
 import sqlite3
 
-from src.db.core import _ensure_db, account_id_for_telefon, get_connection
+from src.db.core import _ensure_db, kimlik_cozumle, get_connection
 from src.db.logs import loglari_getir_db
 
 logger = logging.getLogger("healmenu.db.privacy")
@@ -19,22 +19,30 @@ def _account_id_of(conn: sqlite3.Connection, telefon: str) -> str | None:
     keeps the two key spaces from leaking into every query below.
 
     0006 gave the same translation to every writer, so this is now one thin local
-    name over `account_id_for_telefon`. Two copies of an identity lookup is how the
+    name over `kimlik_cozumle`. Two copies of an identity lookup is how the
     two of them drift apart.
     """
-    return account_id_for_telefon(conn, telefon)
+    return kimlik_cozumle(conn, telefon)
 
 
 def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | None:
     """Return one account's persisted data without password material."""
     _ensure_db()
     with get_connection(conn) as _conn:
+        # Profil de `account_id` ile aranır. `WHERE telefon = ?` bırakmak, telefonu
+        # olmayan (e-posta ile kayıtlı) bir hesapta hiçbir zaman eşleşmez: uç nokta
+        # gerçekten var olan bir hesap için 404 döner ve veri sahibi KVKK erişim
+        # hakkını hiç kullanamaz. Kimlik bir kez çözülür, aşağıdaki tüm sorgular
+        # aynı değeri kullanır.
+        account_id = _account_id_of(_conn, telefon)
+        if not account_id:
+            return None
         profile_row = _conn.execute(
             """
             SELECT telefon, kullanici_adi, profil_data, kayit_tarihi, son_guncelleme
-            FROM profiles WHERE telefon = ?
+            FROM profiles WHERE account_id = ?
             """,
-            (telefon,),
+            (account_id,),
         ).fetchone()
         if not profile_row:
             return None
@@ -62,7 +70,7 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
                    citations, created_at, completed_at
             FROM clinical_decisions WHERE account_id = ? ORDER BY completed_at DESC
             """,
-            (_account_id_of(_conn, telefon),),
+            (account_id,),
         )
         decision_columns = [column[0] for column in decision_cursor.description]
         decisions = [dict(zip(decision_columns, row)) for row in decision_cursor.fetchall()]
@@ -155,7 +163,7 @@ def account_memory_metadata_db(telefon: str, conn: sqlite3.Connection = None) ->
     with get_connection(conn) as _conn:
         rows = _conn.execute(
             "SELECT metadata FROM interaction_logs WHERE account_id = ? AND metadata IS NOT NULL",
-            (account_id_for_telefon(_conn, telefon),),
+            (kimlik_cozumle(_conn, telefon),),
         ).fetchall()
     result: list[dict] = []
     for (raw_metadata,) in rows:
@@ -242,9 +250,18 @@ def delete_account_relational_db(telefon: str, conn: sqlite3.Connection = None) 
                 quota_count = _conn.execute(
                     "DELETE FROM user_quotas WHERE account_id = ?", (account_id,)
                 ).rowcount
-            profile_count = _conn.execute(
-                "DELETE FROM profiles WHERE telefon = ?", (telefon,)
-            ).rowcount
+            # Profil satırı da `account_id` ile silinir. `WHERE telefon = ?`
+            # bırakmak telefonsuz (e-posta ile kayıtlı) bir hesapta sıfır satır
+            # siler: diğer yedi tablo temizlendiği için istek başarılı görünür,
+            # ama `profil_data` -- hastalık, alerji, ilaç, tıbbi geçmiş -- diskte
+            # kalır. Yarım silinmiş hesap KVKK açısından silinmemiştir.
+            profile_count = (
+                _conn.execute(
+                    "DELETE FROM profiles WHERE account_id = ?", (account_id,)
+                ).rowcount
+                if account_id
+                else 0
+            )
             _conn.commit()
         except Exception:
             _conn.rollback()
