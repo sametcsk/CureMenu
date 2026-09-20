@@ -1,0 +1,24 @@
+{
+  "_comment": "VERIFIED official Google Gemini API prices. Source: https://ai.google.dev/gemini-api/docs/pricing (Paid/Standard tier), accessed 2026-08-23. Prices per 1,000,000 tokens, USD. image_price=0.0 because these models bill image input as INPUT TOKENS (already in input_tokens) with no separate per-image fee — 0.0 is not a fabricated fee, it means 'no additional flat charge'. Only models actually used by the app are listed.",
+  "currency": "USD",
+  "models": {
+    "gemini-3.1-flash-lite": {
+      "input_price": 0.25,
+      "output_price": 1.50,
+      "cached_input_price": 0.025,
+      "image_price": 0.0,
+      "currency": "USD",
+      "effective_date": "2026-08-23",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing"
+    },
+    "gemini-3.5-flash": {
+      "input_price": 1.50,
+      "output_price": 9.00,
+      "cached_input_price": 0.15,
+      "image_price": 0.0,
+      "currency": "USD",
+      "effective_date": "2026-08-23",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing"
+    }
+  }
+}

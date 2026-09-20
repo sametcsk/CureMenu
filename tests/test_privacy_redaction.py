@@ -73,6 +73,18 @@ def test_profile_fingerprint_sha256_is_preserved_without_weakening_other_redacti
 
 
 def test_interaction_log_persistence_identifier_redacted(test_db_path):
+    # 0007 sonrasi `interaction_logs` `account_id` ile anahtarli; satiri geri
+    # okuyabilmek icin cagiranin profili olmali.
+    from src.database import profil_kaydet_db
+    from src.db.profiles import account_id_cozumle
+    from src.models import AileUyesi, KullaniciProfili
+
+    profil_kaydet_db(
+        "5557778899",
+        "Gizlilik",
+        KullaniciProfili(ana_kullanici=AileUyesi(ad="Gizlilik", yas=30, cinsiyet="kadın")),
+    )
+
     metadata = json.dumps(
         {
             "nested": {"email": "log@example.com"},
@@ -91,8 +103,8 @@ def test_interaction_log_persistence_identifier_redacted(test_db_path):
     )
 
     row = sqlite3.connect(test_db_path).execute(
-        "SELECT kullanici_adi, istek, cevap, metadata FROM interaction_logs WHERE telefon = ?",
-        ("5557778899",),
+        "SELECT kullanici_adi, istek, cevap, metadata FROM interaction_logs WHERE account_id = ?",
+        (account_id_cozumle("5557778899"),),
     ).fetchone()
 
     persisted = " ".join(value or "" for value in row)

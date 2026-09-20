@@ -57,6 +57,17 @@ class Settings(BaseSettings):
     GEMINI_FAST_MODEL: str = "gemini-3.1-flash-lite"
     GEMINI_EVAL_MODEL: str = "gemini-3.5-flash"
     GEMINI_MODEL_FALLBACKS: str = "gemini-3.5-flash,gemini-2.5-flash,gemini-flash-latest"
+
+    # Sağlayıcı çağrısının üst sınırları. İkisi de istemci kütüphanesinin
+    # varsayılanını (`timeout=None`, `max_retries=6`) bilinçli olarak daraltır.
+    #
+    # Sınırsız zaman aşımı tek bir asılı bağlantıyı donmuş bir sunucuya çevirir:
+    # dağıtım `--workers 1` ile koşuyor ve ölçülen uçlar `async def` içinden
+    # senkron `invoke` çağırıyor, yani asılı çağrı olay döngüsünü bloke eder.
+    # Altı yeniden deneme ise bir sağlayıcı kesintisini altıya katlayıp kesintinin
+    # üzerine yük bindirir; iki deneme geçici bir hatayı toparlamaya yeter.
+    LLM_TIMEOUT_SECONDS: int = 45
+    LLM_MAX_RETRIES: int = 2
     TAVILY_API_KEY: Optional[str] = None
     
     # LangSmith Observability

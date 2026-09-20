@@ -22,11 +22,18 @@ logger = get_logger(__name__)
 
 
 def build_llm(model_name: str, temperature: float = 0.7) -> ChatGoogleGenerativeAI:
-    """Create a Gemini chat model for one role."""
+    """Create a Gemini chat model for one role.
+
+    `timeout` ve `max_retries` açıkça verilir; ikisi de kütüphane varsayılanından
+    (`None` ve `6`) daraltır, yani sessizce doğru olmazlar. Gerekçe alanların
+    yanında, `src/config.py` içinde duruyor.
+    """
     return ChatGoogleGenerativeAI(
         model=model_name,
         temperature=temperature,
         google_api_key=settings.GOOGLE_API_KEY,
+        timeout=settings.LLM_TIMEOUT_SECONDS,
+        max_retries=settings.LLM_MAX_RETRIES,
     )
 
 
@@ -60,10 +67,15 @@ def invoke_with_model_fallback(
     preferred_model: str | None = None,
     fallback_models: Iterable[str] | None = None,
     temperature: float = 0.7,
+    tools: Iterable[Any] | None = None,
 ):
     """
     Invoke Gemini and transparently retry with configured fallbacks when a model
     has been deprecated or disabled by the provider.
+
+    With `tools`, the model is bound to them and the returned AIMessage may carry
+    `.tool_calls` instead of text -- callers running a tool loop must read that
+    attribute rather than `parse_llm_response`, which only reads `.content`.
     """
     models = _dedupe(
         [
@@ -78,7 +90,10 @@ def invoke_with_model_fallback(
     for model_name in models:
         started = time.perf_counter()
         try:
-            response = build_llm(model_name, temperature=temperature).invoke(payload)
+            client = build_llm(model_name, temperature=temperature)
+            if tools:
+                client = client.bind_tools(list(tools))
+            response = client.invoke(payload)
             record_llm_usage(
                 model=model_name,
                 latency_ms=int((time.perf_counter() - started) * 1000),

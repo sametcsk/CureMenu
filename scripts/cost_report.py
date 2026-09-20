@@ -18,8 +18,10 @@ from __future__ import annotations
 import argparse
 import json
 from collections import defaultdict
+from statistics import median, quantiles
 
 from src.database import _ensure_db, get_connection
+from src.pricing import estimate_cost
 
 # Configurable working assumptions — interactions per active user per month.
 DEFAULT_SCENARIOS = {
@@ -27,7 +29,15 @@ DEFAULT_SCENARIOS = {
     "normal": {"curebot": 20, "menu_analysis": 8, "weekly_plan": 4, "fridge_analysis": 10, "shopping_list": 4},
     "heavy": {"curebot": 60, "menu_analysis": 20, "weekly_plan": 8, "fridge_analysis": 25, "shopping_list": 10},
 }
-DEFAULT_USER_COUNTS = [10, 50, 100, 250, 500, 1000]
+DEFAULT_USER_COUNTS = [350, 700, 1000]
+
+
+def _p95(values: list[float]) -> float:
+    if not values:
+        return 0.0
+    if len(values) < 20:
+        return float(max(values))
+    return float(quantiles(values, n=20, method="inclusive")[-1])
 
 
 def per_feature_averages() -> dict[str, dict]:
@@ -36,28 +46,88 @@ def per_feature_averages() -> dict[str, dict]:
     with get_connection(None) as conn:
         rows = conn.execute(
             """
-            SELECT feature, request_id,
-                   SUM(COALESCE(estimated_cost, 0)) AS cost,
-                   SUM(estimated_cost IS NULL) AS unpriced_calls,
-                   SUM(total_tokens) AS tokens,
-                   COUNT(*) AS calls
+            SELECT feature, request_id, model, estimated_cost,
+                   input_tokens, output_tokens, cached_tokens, total_tokens,
+                   image_count, latency_ms
             FROM llm_usage
-            GROUP BY feature, request_id
             """
         ).fetchall()
+    by_interaction: dict[tuple[str, str], dict] = {}
+    for feature, request_id, model, recorded_cost, input_tokens, output_tokens, cached_tokens, total_tokens, image_count, latency_ms in rows:
+        key = (str(feature or "unknown"), str(request_id or ""))
+        item = by_interaction.setdefault(key, {
+            "cost": 0.0,
+            "unpriced": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cached_tokens": 0,
+            "tokens": 0,
+            "latency_sum": 0.0,
+            "calls": 0,
+        })
+        input_tokens = int(input_tokens or 0)
+        output_tokens = int(output_tokens or 0)
+        cached_tokens = int(cached_tokens or 0)
+        image_count = int(image_count or 0)
+        if recorded_cost is None:
+            computed_cost, _currency = estimate_cost(
+                str(model or ""),
+                input_tokens=input_tokens,
+                output_tokens=output_tokens,
+                cached_tokens=cached_tokens,
+                image_count=image_count,
+            )
+        else:
+            computed_cost = float(recorded_cost)
+        if computed_cost is None:
+            item["unpriced"] += 1
+        else:
+            item["cost"] += float(computed_cost)
+        item["input_tokens"] += input_tokens
+        item["output_tokens"] += output_tokens
+        item["cached_tokens"] += cached_tokens
+        item["tokens"] += int(total_tokens or (input_tokens + output_tokens))
+        item["latency_sum"] += float(latency_ms or 0)
+        item["calls"] += 1
+
     per_feature: dict[str, list] = defaultdict(list)
-    for feature, _rid, cost, unpriced, tokens, calls in rows:
-        per_feature[feature].append((cost, unpriced, tokens, calls))
+    for (feature, _request_id), item in by_interaction.items():
+        calls = int(item["calls"] or 0)
+        per_feature[feature].append({
+            "cost": item["cost"],
+            "unpriced": item["unpriced"],
+            "input_tokens": item["input_tokens"],
+            "output_tokens": item["output_tokens"],
+            "cached_tokens": item["cached_tokens"],
+            "tokens": item["tokens"],
+            "latency_ms": item["latency_sum"] / calls if calls else 0,
+            "calls": calls,
+        })
     result: dict[str, dict] = {}
     for feature, interactions in per_feature.items():
         n = len(interactions)
-        any_unpriced = any(u for _c, u, _t, _cl in interactions)
-        avg_cost = None if any_unpriced else round(sum(c for c, _u, _t, _cl in interactions) / n, 8)
+        any_unpriced = any(item["unpriced"] for item in interactions)
+        costs = [item["cost"] for item in interactions]
+        tokens = [item["tokens"] for item in interactions]
+        latencies = [item["latency_ms"] for item in interactions]
+        avg_cost = None if any_unpriced else round(sum(costs) / n, 8)
         result[feature] = {
             "interactions": n,
             "avg_cost": avg_cost,
-            "avg_tokens": round(sum(t for _c, _u, t, _cl in interactions) / n, 1),
-            "avg_model_calls": round(sum(cl for _c, _u, _t, cl in interactions) / n, 2),
+            "min_cost": None if any_unpriced else round(min(costs), 8),
+            "median_cost": None if any_unpriced else round(float(median(costs)), 8),
+            "p95_cost": None if any_unpriced else round(_p95(costs), 8),
+            "avg_input_tokens": round(sum(item["input_tokens"] for item in interactions) / n, 1),
+            "avg_output_tokens": round(sum(item["output_tokens"] for item in interactions) / n, 1),
+            "avg_cached_tokens": round(sum(item["cached_tokens"] for item in interactions) / n, 1),
+            "avg_tokens": round(sum(tokens) / n, 1),
+            "min_tokens": int(min(tokens)),
+            "median_tokens": round(float(median(tokens)), 1),
+            "p95_tokens": round(_p95(tokens), 1),
+            "avg_latency_ms": round(sum(latencies) / n, 1),
+            "median_latency_ms": round(float(median(latencies)), 1),
+            "p95_latency_ms": round(_p95(latencies), 1),
+            "avg_model_calls": round(sum(item["calls"] for item in interactions) / n, 2),
         }
     return result
 
@@ -92,8 +162,19 @@ def main() -> int:
         print("  No llm_usage data yet. Exercise the app, then re-run.")
     for feature, stats in sorted(averages.items()):
         cost = "n/a (pricing not configured)" if stats["avg_cost"] is None else f"{stats['avg_cost']}"
-        print(f"  {feature:16} interactions={stats['interactions']:4} avg_tokens={stats['avg_tokens']:8} "
-              f"avg_model_calls={stats['avg_model_calls']} avg_cost={cost}")
+        print(
+            f"  {feature:16} interactions={stats['interactions']:4} "
+            f"avg_calls={stats['avg_model_calls']:<4} "
+            f"avg_input={stats['avg_input_tokens']:8} avg_output={stats['avg_output_tokens']:8} "
+            f"avg_cached={stats['avg_cached_tokens']:8} avg_total={stats['avg_tokens']:8} "
+            f"avg_latency_ms={stats['avg_latency_ms']:8} avg_cost={cost}"
+        )
+        print(
+            f"  {'':16} min/median/p95 tokens={stats['min_tokens']}/"
+            f"{stats['median_tokens']}/{stats['p95_tokens']} "
+            f"latency_ms={stats['median_latency_ms']}/{stats['p95_latency_ms']} "
+            f"cost={stats['min_cost']}/{stats['median_cost']}/{stats['p95_cost']}"
+        )
 
     print("\n=== Per active user / month (A. VARIABLE AI COST) ===")
     per_user: dict[str, float | None] = {}

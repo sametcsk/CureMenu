@@ -122,3 +122,74 @@ def test_wrapper_records_usage_and_retry(test_db_path, monkeypatch):
     assert resp.usage_metadata["input_tokens"] == 500
     rows = _rows(test_db_path)
     assert len(rows) == 1 and rows[0]["success"] == 1 and rows[0]["retry_count"] == 1
+
+
+def test_cost_report_groups_usage_by_interaction(test_db_path):
+    from scripts.cost_report import per_feature_averages, user_monthly_cost
+
+    _ensure_db()
+    llm_usage_kaydet({
+        "request_id": "turn-1",
+        "anon_user_id": "anon-a",
+        "feature": "curebot",
+        "provider": "google",
+        "model": "priced-model",
+        "input_tokens": 100,
+        "output_tokens": 50,
+        "total_tokens": 150,
+        "cached_tokens": 10,
+        "call_count": 1,
+        "latency_ms": 1000,
+        "success": 1,
+        "retry_count": 0,
+        "estimated_cost": 0.01,
+        "currency": "USD",
+    })
+    llm_usage_kaydet({
+        "request_id": "turn-1",
+        "anon_user_id": "anon-a",
+        "feature": "curebot",
+        "provider": "google",
+        "model": "priced-model",
+        "input_tokens": 300,
+        "output_tokens": 70,
+        "total_tokens": 370,
+        "cached_tokens": 30,
+        "call_count": 1,
+        "latency_ms": 2000,
+        "success": 1,
+        "retry_count": 0,
+        "estimated_cost": 0.03,
+        "currency": "USD",
+    })
+    llm_usage_kaydet({
+        "request_id": "turn-2",
+        "anon_user_id": "anon-b",
+        "feature": "curebot",
+        "provider": "google",
+        "model": "priced-model",
+        "input_tokens": 200,
+        "output_tokens": 40,
+        "total_tokens": 240,
+        "cached_tokens": 0,
+        "call_count": 1,
+        "latency_ms": 500,
+        "success": 1,
+        "retry_count": 0,
+        "estimated_cost": 0.02,
+        "currency": "USD",
+    })
+
+    stats = per_feature_averages()["curebot"]
+    assert stats["interactions"] == 2
+    assert stats["avg_model_calls"] == 1.5
+    assert stats["avg_input_tokens"] == 300.0
+    assert stats["avg_output_tokens"] == 80.0
+    assert stats["avg_cached_tokens"] == 20.0
+    assert stats["avg_tokens"] == 380.0
+    assert stats["avg_latency_ms"] == 1000.0
+    assert stats["avg_cost"] == 0.03
+
+    cost, tokens = user_monthly_cost({"curebot": 10}, {"curebot": stats})
+    assert cost == 0.3
+    assert tokens == 3800
