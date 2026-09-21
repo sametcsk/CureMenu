@@ -1,0 +1,23 @@
+{
+  "kaynak": "USDA FoodData Central -- SR Legacy",
+  "surum": "2018-04 (yayin 2019-04-01)",
+  "adres": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+  "lisans": "Public domain (17 U.S.C. 105) -- ticari kullanim serbest, atif zorunlu degil",
+  "uretildigi_tarih": "2026-09-21",
+  "ureten_arac": "scripts/build_core_foods_dataset.py",
+  "satir_sayisi": 7793,
+  "sha256": "24e5ac6ca05638b0c626bfe4186f7e287fa5d8e981e9834497b2a51534b0737a",
+  "birimler": {
+    "kalori_100g": "kcal / 100 g (USDA nutrient 1008)",
+    "protein_100g": "g / 100 g (1003)",
+    "karbonhidrat_100g": "g / 100 g (1005, by difference)",
+    "yag_100g": "g / 100 g (1004)",
+    "lif_100g": "g / 100 g (1079)",
+    "sodyum_100g": "mg / 100 g (1093) -- kolon adi _100g, birim MG"
+  },
+  "bos_hucre_anlami": "USDA tarafindan olculmemis. SIFIR DEGILDIR; hesaplamada \"hesaplanamadi\" olarak isaretlenir.",
+  "olculmemis_sayilari": {
+    "lif_100g": 562,
+    "sodyum_100g": 84
+  }
+}
