@@ -662,6 +662,8 @@ Kronolojik. Her biri için: *ne / neden / dosya / test*.
 
 ## 10. Bilinen Borç, Riskler ve Önümüzdeki Problemler
 
+Ayrıntılı dört madde: `docs/plan/known-debt.md`
+
 Her satır: **kanıt + neden ertelendiği + tetikleyici koşul.**
 
 ### 10.A Kod borcu
