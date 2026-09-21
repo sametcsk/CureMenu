@@ -74,11 +74,12 @@ def test_concurrent_quota_consumption_cannot_oversell():
 def test_concurrent_quota_refund_cannot_go_negative():
     """Tüketilen 2 birim için aynı anda 10 iade isteği fırlatıldığında en fazla 2 iade geçer ve sayaç eksiye düşmez."""
     account_id = _hesap_olustur("5551110002")
-    tuketim_ani = datetime.now().isoformat()
+    an = datetime.now()
+    tuketim_ani = an.isoformat()
 
     # 2 birim tüket
-    assert kota_tuket_db(account_id, "chat") is True
-    assert kota_tuket_db(account_id, "chat") is True
+    assert kota_tuket_db(account_id, "chat", simdi=an) is True
+    assert kota_tuket_db(account_id, "chat", simdi=an) is True
 
     # 10 eşzamanlı iade isteği
     sonuclar = []
