@@ -2,7 +2,7 @@ import sqlite3
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
-from src.auth import get_current_user
+from src.auth import get_current_account_id, get_current_user
 from src.database import (
     account_export_db,
     account_memory_metadata_db,
@@ -11,6 +11,11 @@ from src.database import (
     profil_getir_db,
     sifre_hash_getir,
     analytics_delete_account_db,
+)
+from src.db.dietitians import (
+    danisan_onami_geri_al_by_consent_id,
+    danisan_onami_ver,
+    danisan_rizalari,
 )
 from src.analytics import analytics_enabled, pseudonymous_account_id
 from src.logger import get_logger, log_failure
@@ -112,3 +117,62 @@ async def delete_account(
             **deleted_relational,
         },
     }
+
+
+# ── KVKK Danışan Rıza Yönetimi (Faz C) ───────────────────────────────────
+
+
+@router.get("/api/me/consents")
+@limiter.limit("60/minute", key_func=authenticated_user_or_ip)
+async def list_client_consents(
+    request: Request,
+    account_id: str = Depends(get_current_account_id),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """Danışanın bekleyen ve onaylanmış KVKK rıza kayıtlarını listeler."""
+    consents = danisan_rizalari(account_id, conn=db)
+    return {
+        "success": True,
+        "consents": consents,
+    }
+
+
+@router.post("/api/me/consents/{consent_id}/accept")
+@limiter.limit("20/hour", key_func=authenticated_user_or_ip)
+async def accept_client_consent(
+    request: Request,
+    consent_id: str,
+    account_id: str = Depends(get_current_account_id),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """Danışan, bekleyen bir KVKK rıza davetini onaylar (pending -> granted)."""
+    ok = danisan_onami_ver(consent_id, account_id, conn=db)
+    if not ok:
+        raise HTTPException(status_code=404, detail="Rıza daveti bulunamadı veya süresi geçmiş.")
+    return {
+        "success": True,
+        "consent_id": consent_id,
+        "riza_durumu": "granted",
+        "mesaj": "Rıza onaylandı.",
+    }
+
+
+@router.post("/api/me/consents/{consent_id}/revoke")
+@limiter.limit("20/hour", key_func=authenticated_user_or_ip)
+async def revoke_client_consent(
+    request: Request,
+    consent_id: str,
+    account_id: str = Depends(get_current_account_id),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """Danışan, daha önce verdiği bir rızayı anında geri alır (granted -> revoked)."""
+    ok = danisan_onami_geri_al_by_consent_id(consent_id, account_id, conn=db)
+    if not ok:
+        raise HTTPException(status_code=404, detail="Aktif rıza bulunamadı.")
+    return {
+        "success": True,
+        "consent_id": consent_id,
+        "riza_durumu": "revoked",
+        "mesaj": "Rıza geri alındı.",
+    }
+

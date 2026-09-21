@@ -23,7 +23,7 @@ from src.messages import (
 from src.db.billing import KotaAsildi
 from src.quota_gate import iade_gerekir_mi, istek_fis_defteri_ac, kota_iade_et
 from src.ilac_etkilesim import YAYGIN_ILACLAR
-from src.routers import analytics, auth, profile, chat, tools, governance, grocery, privacy, beta_admin, media
+from src.routers import analytics, auth, profile, chat, tools, governance, grocery, privacy, beta_admin, media, dietitians
 from src.logger import get_logger, log_failure
 from src.rate_limit import limiter
 from src.readiness import collect_readiness
@@ -214,3 +214,4 @@ app.include_router(privacy.router)
 app.include_router(analytics.router)
 app.include_router(beta_admin.router)
 app.include_router(media.router)
+app.include_router(dietitians.router)

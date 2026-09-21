@@ -110,6 +110,36 @@ HEDEF_ENGEL_METINLERI: dict[str, str] = {
 }
 
 
+# --- Faz 2 B2B: diyetisyen doğrulama ve KVKK rızası ------------------------
+
+DIPLOMA_GECERSIZ = (
+    "Yüklediğiniz belge geçerli bir görsel olarak okunamadı. "
+    "Lütfen diplomanızın net bir JPEG, PNG veya WebP fotoğrafını yükleyin."
+)
+DIPLOMA_COK_BUYUK = (
+    "Belge dosyası çok büyük. Lütfen 2 MB'ın altında bir fotoğraf yükleyin."
+)
+DIPLOMA_KAYDEDILEMEDI = (
+    "Belge şu anda kaydedilemedi. Lütfen daha sonra tekrar deneyin."
+)
+DIPLOMA_ALINDI = (
+    "Diplomanız alındı ve incelemeye gönderildi. "
+    "Onay sürecimiz elle yürütülür; sonuç size bildirilecektir."
+)
+# Yeniden yüklemenin yetkiyi düşürdüğü, kullanıcıya da açıkça söylenir: sessizce
+# yetki kaybettirmek, diyetisyenin nedenini anlamadığı bir 403 üretirdi.
+DIPLOMA_YENIDEN_YUKLEME_UYARISI = (
+    "Yeni belge yüklediğiniz için hesabınız yeniden incelemeye alındı; "
+    "onaylanana kadar danışan verilerine erişemezsiniz."
+)
+DIYETISYEN_DEGIL = "Bu işlem yalnızca diyetisyen hesapları içindir."
+# Tek ve sabit 403 metni: "rıza yok" ile "böyle bir danışan yok" birbirinden
+# ayırt edilememelidir, yoksa cevabın kendisi bir kimlik numaralandırma kanalı olur.
+DANISAN_ERISIMI_YOK = (
+    "Bu danışana erişim yetkiniz yok. Erişim için danışanın açık KVKK onayı gerekir."
+)
+
+
 def hedef_engel_metni(engel_nedenleri: list[str] | tuple[str, ...]) -> str:
     """Engel kodlarını kullanıcıya gösterilecek tek Türkçe metne çevirir.
 

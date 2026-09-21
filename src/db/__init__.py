@@ -51,11 +51,21 @@ from src.db.core import (
     reset_db_state,
 )
 from src.db.dietitians import (
+    danisan_daveti_olustur,
+    danisan_onami_dogrula,
     danisan_onami_geri_al,
+    danisan_onami_geri_al_by_consent_id,
     danisan_onami_kaydet,
+    danisan_onami_ver,
+    danisan_rizalari,
+    diyetisyen_by_account_id,
+    diyetisyen_danisan_sil,
     diyetisyen_danisanlari,
+    diyetisyen_dogrulama_guncelle,
     diyetisyen_getir,
+    diyetisyen_inceleme_bekleyenler,
     diyetisyen_kaydet,
+    yetkili_durum_mu,
 )
 from src.db.goals import (
     hedef_gecersizlestir_db,
@@ -170,9 +180,19 @@ __all__ = [
     # dietitians
     "diyetisyen_kaydet",
     "diyetisyen_getir",
+    "diyetisyen_by_account_id",
+    "diyetisyen_dogrulama_guncelle",
+    "diyetisyen_inceleme_bekleyenler",
     "danisan_onami_kaydet",
     "danisan_onami_geri_al",
+    "danisan_onami_geri_al_by_consent_id",
+    "danisan_onami_ver",
+    "danisan_daveti_olustur",
+    "danisan_onami_dogrula",
+    "danisan_rizalari",
     "diyetisyen_danisanlari",
+    "diyetisyen_danisan_sil",
+    "yetkili_durum_mu",
     # catalog
     "uzman_kurallari_getir",
     "dogrulanmis_tarifleri_getir",
