@@ -656,6 +656,7 @@ Kronolojik. Her biri için: *ne / neden / dosya / test*.
 | 7 | **KVKK cascade yaması** (aynı commit) | `saved_artifacts` + `media_assets` silme listesine eklendi; `UnboundLocalError` kapatıldı | `media_assets.data` BLOB = doğrudan PHI, diskte kalıyordu | `tests/test_account_privacy.py` |
 | 8 | **Operasyon 4 · Adım 4 — Eşzamanlılık kalkanı** | `immediate_transaction` + CAS kota/iade + tek kullanımlık JTI | Çift harcama = doğrudan gelir kaybı ve kota delinmesi | `tests/test_concurrency.py` (4 test) |
 | 9 | **Pre-prod güvenlik & QA denetimi** | 5 boyutta sıfır-mutasyon denetim: SQLi, PHI sızıntısı, event loop blokajı, indeks eksikliği, broad exception, ölü kod | Canlıya çıkmadan önce bilinmeyen bırakmamak | Bulgular §10'a taşındı |
+| 10 | **B2B: diploma doğrulaması + KVKK rıza kapısı** (`7137a31`) | `src/routers/dietitians.py` (7 uç) + `src/routers/privacy.py`'ye 3 danışan ucu; diploma sıkı `scanner` yolundan geçer, `verified` yalnızca `scripts/dietitian_verify.py` ile bir **insan** tarafından yazılabilir; profil okuyan her yol `danisan_onami_dogrula`'dan geçer | Şema hazırdı, HTTP yüzeyi yoktu; PHI'nin ilk kez hesap dışına çıktığı sınır deterministik bir kapı ister | `tests/test_dietitian_diploma.py`, `tests/test_dietitian_consent_gate.py` — **yeni alembic revizyonu yok** |
 
 ---
 
@@ -677,9 +678,8 @@ Her satır: **kanıt + neden ertelendiği + tetikleyici koşul.**
 
 | Borç | Kanıt | Neden ertelendi | Tetikleyici |
 |---|---|---|---|
-| **JWT `sub` hâlâ telefon** | `src/routers/auth.py`, `telefon_by_account_id` yaşıyor | Değiştirmek **sahadaki tüm access token'ları geçersiz kılar** | E-posta ile kayıt veya B2B giriş yapılırken |
+| **JWT `sub` bir giriş kimliği, `account_id` değil** | `src/routers/auth.py:176` → `login_kimligi_by_account_id` (telefon varsa telefon, yoksa e-posta) | Değiştirmek **sahadaki tüm access token'ları geçersiz kılar** ve `src/rate_limit.py` kovalarını kaydırır | Tetiklendi (`385c636`, `7137a31`) — bilinçli açık bırakıldı. Kapanışı: token geçersizleştirme penceresi göze alındığında veya `rate_limit` anahtarı zaten değişecekken |
 | **6 hash namespace'i taşınmadı** | §2.8 tablosu | Girdiyi değiştirmek geçmiş kayıtları yetim bırakır; çift-okuma penceresi gerekir | JWT `sub` göçüyle **birlikte** |
-| **B2B: şema var, endpoint yok** | `dietitians`, `dietitian_clients` tabloları + `src/db/dietitians.py` | Ürün önceliği B2C'de | Faz 2 B2B paneli başladığında |
 | **Ödeme sağlayıcı entegrasyonu yok** | `users_premium.iyzico_*_ref` alanları boş bekliyor | Kapalı beta ücretsiz tier ile başlayacak | Beta'dan ücretli tier'a geçişte |
 | **Eşzamanlılık kalkanı tek-süreç varsayıyor** | §7.7 | Bugünkü ölçekte doğru ve bedava | `CUREMENU_INSTANCE_COUNT > 1` veya Postgres göçü |
 | **Postgres göçü eşiği tanımlı değil** | `docs/plan/` altında makro plan | SQLite bugün yetiyor; erken göç bedava değil | WAL yazma çakışmaları ölçülebilir hale geldiğinde |
