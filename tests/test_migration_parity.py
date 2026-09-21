@@ -129,7 +129,13 @@ def test_curebot_tables_exist_in_both_authorities(schemas):
 
 
 def test_migration_head_is_reversible(tmp_path, monkeypatch):
-    """A migration that cannot be rolled back is not a safe deploy."""
+    """A migration that cannot be rolled back is not a safe deploy.
+
+    Revizyondan bağımsızdır: head ne olursa olsun bir aşağı, bir yukarı gidip
+    aynı şemaya dönmelidir. Belirli bir revizyonun neyi geri vermesi gerektiği
+    aşağıdaki kendi testinde tutulur -- burada iddia edilirse, head ilerlediği
+    anda test sessizce artık head olmayan bir adımı ölçmeye başlar.
+    """
     from alembic import command
 
     db_file = tmp_path / "roundtrip.db"
@@ -139,29 +145,48 @@ def test_migration_head_is_reversible(tmp_path, monkeypatch):
     command.upgrade(config, "head")
     before = _schema(str(db_file))
     command.downgrade(config, "-1")
-    after_downgrade = _schema(str(db_file))
     command.upgrade(config, "head")
     after_upgrade = _schema(str(db_file))
 
-    # Head (0007) is the CONTRACT step, so what it owns and must give back on a
-    # downgrade is the `telefon` column itself -- unlike the EXPAND revisions
-    # before it, which deliberately leave their `account_id` columns behind.
-    # Aimed at what head owns rather than a fixed name, so this does not silently
-    # keep testing an older revision once 0008 lands.
-    for tablo in (
-        "interaction_logs",
-        "clinical_decisions",
-        "daily_macros",
-        "saved_artifacts",
-        "media_assets",
-        "dietitians",
-        "dietitian_clients",
-    ):
-        assert "telefon" not in before[tablo], f"{tablo}.telefon head'de hâlâ var"
-        assert "account_id" in before[tablo], f"{tablo}.account_id head'de yok"
+    assert before == after_upgrade
+
+
+TELEFON_DARALTILAN_TABLOLAR = (
+    "interaction_logs",
+    "clinical_decisions",
+    "daily_macros",
+    "saved_artifacts",
+    "media_assets",
+    "dietitians",
+    "dietitian_clients",
+)
+
+
+def test_0007_contract_geri_alininca_telefonu_iade_eder(tmp_path, monkeypatch):
+    """0007 CONTRACT adımıdır: sahip olduğu ve geri vermesi gereken şey `telefon`.
+
+    Kendisinden önceki EXPAND revizyonlarından farkı budur -- onlar `account_id`
+    kolonlarını geri alışta bilerek yerinde bırakır. Test head'e değil 0007'ye
+    çakılıdır; zincire yeni revizyon eklendiğinde ölçtüğü şey değişmez.
+    """
+    from alembic import command
+
+    db_file = tmp_path / "contract_0007.db"
+    monkeypatch.setenv("CUREMENU_DB_PATH", str(db_file))
+    config = _config()
+
+    command.upgrade(config, "20260920_0007")
+    before = _schema(str(db_file))
+    command.downgrade(config, "20260919_0006")
+    after_downgrade = _schema(str(db_file))
+
+    for tablo in TELEFON_DARALTILAN_TABLOLAR:
+        assert "telefon" not in before[tablo], f"{tablo}.telefon 0007'de hâlâ var"
+        assert "account_id" in before[tablo], f"{tablo}.account_id 0007'de yok"
         assert "telefon" in after_downgrade[tablo], f"{tablo}.telefon geri gelmedi"
 
-    assert before == after_upgrade
+    command.upgrade(config, "20260920_0007")
+    assert _schema(str(db_file)) == before
 
 
 def test_expand_revizyonu_profiles_verisini_kaybetmez(monkeypatch):

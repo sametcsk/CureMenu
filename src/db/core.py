@@ -320,6 +320,78 @@ def _faz0006_kimlik_genisletme(cursor: sqlite3.Cursor) -> None:
             )
 
 
+# --- 0008: deterministik besin motoru ------------------------------------------
+#
+# `core_foods`, USDA SR Legacy'nin 100 g bazlı referans tablosudur. Tarif makroları
+# LLM'e tahmin ettirilmek yerine buradan hesaplanır, bu yüzden tablo salt okunur bir
+# referans gibi davranır: `scripts/seed_core_foods.py` doldurur, ürün akışı yalnızca
+# okur.
+#
+# `food_id` USDA'nın kendi kimliğidir ve birincil anahtardır: aynı gıdayı ikinci kez
+# yüklemek sessizce çoğaltmak yerine çakışmalıdır.
+_CORE_FOODS_DDL = """
+    CREATE TABLE IF NOT EXISTS core_foods (
+        food_id TEXT PRIMARY KEY,
+        name_en TEXT NOT NULL,
+        name_tr TEXT,
+        kategori TEXT,
+        kalori_100g REAL,
+        protein_100g REAL,
+        karbonhidrat_100g REAL,
+        yag_100g REAL,
+        lif_100g REAL,
+        sodyum_100g REAL,
+        aktif INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL
+    )
+"""
+_CORE_FOODS_INDEKSLERI: tuple[str, ...] = (
+    # Her tarif hesabı malzeme adıyla arar; indekssiz arama 8.000 satırlık tam
+    # tarama olurdu.
+    "CREATE INDEX IF NOT EXISTS idx_core_foods_name_tr ON core_foods (name_tr)",
+)
+
+# `verified_recipes`'in 0008 sonrası şekli. 0004'ten iki farkı var ve ikisi de
+# provenansla ilgili:
+#
+# `onaylayan_uzman` artık NOT NULL değil. Eski şema her satıra bir uzman adı
+# yazılmasını zorunlu kılıyordu; hasat script'i bunu sabit bir varsayılanla
+# doldurduğu için alan "bu tarifi bir diyetisyen onayladı" demiyor, yalnızca
+# "bir şey yazılmak zorundaydı" diyordu. Doğrulanmamış sayılara gerçek bir sağlık
+# profesyonelinin adını iliştirmek, şemanın zorlamaması gereken bir şeydi.
+#
+# `icerik_kaynagi` yeni. Tarifin nereden geldiği (atıf) ile makronun nasıl
+# hesaplandığı (`besin_kaynagi`: usda_sr_legacy_v1 / usda_partial_v1) ayrı
+# gerçeklerdir; tek alanda taşınınca ikisinden biri her zaman yanlış oluyordu.
+_VERIFIED_RECIPES_DDL = """
+    CREATE TABLE IF NOT EXISTS verified_recipes (
+        recipe_id TEXT PRIMARY KEY,
+        ad TEXT NOT NULL,
+        kategori TEXT NOT NULL,
+        malzemeler_json TEXT NOT NULL DEFAULT '[]',
+        hazirlanis TEXT NOT NULL DEFAULT '',
+        porsiyon TEXT NOT NULL DEFAULT '',
+        kalori REAL,
+        protein_g REAL,
+        karbonhidrat_g REAL,
+        yag_g REAL,
+        lif_g REAL,
+        sodyum_mg REAL,
+        icerik_kaynagi TEXT NOT NULL DEFAULT '',
+        besin_kaynagi TEXT NOT NULL DEFAULT '',
+        katalog_cozuldu INTEGER NOT NULL DEFAULT 0,
+        cozulmeyen_json TEXT NOT NULL DEFAULT '[]',
+        onaylayan_uzman TEXT,
+        aktif INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL
+    )
+"""
+_VERIFIED_RECIPES_INDEKSLERI: tuple[str, ...] = (
+    "CREATE INDEX IF NOT EXISTS idx_verified_recipes_kategori_aktif "
+    "ON verified_recipes (kategori, aktif)",
+)
+
+
 # Faz 1 tablolarının CONTRACT (0007) sonrası nihai şekli. Bu demet iki işi birden
 # görür: yeni kurulumlarda tablolar doğrudan buradan yaratılır, göç öncesi kurulmuş
 # bir veritabanında ise `_faz0007_kimlik_daraltma()` tabloları bu şekle yeniden
@@ -581,6 +653,36 @@ def _faz0007_kimlik_daraltma(cursor: sqlite3.Cursor) -> None:
         cursor.execute("PRAGMA legacy_alter_table=OFF")
 
 
+def _faz0008_tarif_provenansi(cursor: sqlite3.Cursor) -> None:
+    """`verified_recipes`'i 0008 şekline taşır: uzman adı zorunlu olmaktan çıkar.
+
+    Yeni kurulumlarda hiçbir şey yapmaz -- tablo zaten `_VERIFIED_RECIPES_DDL`
+    şeklinde doğar. Yalnızca 0004 şemasıyla kurulmuş bir veritabanını bugüne
+    getirir.
+
+    `icerik_kaynagi` tek başına `ALTER TABLE ADD COLUMN` ile eklenebilirdi, ama
+    `onaylayan_uzman`'ın NOT NULL kısıtını düşürmek SQLite'ta yeniden inşa
+    gerektiriyor; ikisini tek adımda yapmak tabloyu iki kez yazmaktan ucuz.
+
+    `alembic/versions/20260921_0008_*.py` ile birebir aynı şemayı üretmek
+    zorundadır -- parite `tests/test_migration_parity.py` tarafından zorlanır.
+    """
+    kolonlar = _tablo_kolonlari(cursor, "verified_recipes")
+    if not kolonlar:
+        return
+
+    uzman_not_null = any(
+        row[1] == "onaylayan_uzman" and row[3]
+        for row in cursor.execute("PRAGMA table_info(verified_recipes)")
+    )
+    if "icerik_kaynagi" in kolonlar and not uzman_not_null:
+        return
+
+    _tablo_yeniden_insa(
+        cursor, "verified_recipes", _VERIFIED_RECIPES_DDL, _VERIFIED_RECIPES_INDEKSLERI
+    )
+
+
 def _tablo_yeniden_insa(
     cursor: sqlite3.Cursor, tablo: str, ddl: str, indeksler: tuple[str, ...]
 ) -> None:
@@ -758,32 +860,15 @@ def _ensure_db() -> None:
         ON expert_rules (tetikleyici_alan, aktif)
     """)
 
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS verified_recipes (
-            recipe_id TEXT PRIMARY KEY,
-            ad TEXT NOT NULL,
-            kategori TEXT NOT NULL,
-            malzemeler_json TEXT NOT NULL DEFAULT '[]',
-            hazirlanis TEXT NOT NULL DEFAULT '',
-            porsiyon TEXT NOT NULL DEFAULT '',
-            kalori REAL,
-            protein_g REAL,
-            karbonhidrat_g REAL,
-            yag_g REAL,
-            lif_g REAL,
-            sodyum_mg REAL,
-            besin_kaynagi TEXT NOT NULL DEFAULT '',
-            katalog_cozuldu INTEGER NOT NULL DEFAULT 0,
-            cozulmeyen_json TEXT NOT NULL DEFAULT '[]',
-            onaylayan_uzman TEXT NOT NULL,
-            aktif INTEGER NOT NULL DEFAULT 1,
-            created_at TEXT NOT NULL
-        )
-    """)
+    cursor.execute(_VERIFIED_RECIPES_DDL)
     cursor.execute("""
         CREATE INDEX IF NOT EXISTS idx_verified_recipes_kategori_aktif
         ON verified_recipes (kategori, aktif)
     """)
+
+    cursor.execute(_CORE_FOODS_DDL)
+    for indeks_sql in _CORE_FOODS_INDEKSLERI:
+        cursor.execute(indeks_sql)
 
     _faz2_kimlik_ve_ticarilesme(cursor)
 
@@ -794,6 +879,11 @@ def _ensure_db() -> None:
     # 0007 daraltması 0006'nın geri doldurmasına dayanır: her satırın kimliği
     # olmadan `account_id NOT NULL` uygulanamaz.
     _faz0007_kimlik_daraltma(cursor)
+
+    # 0008 tarif provenansını ayırır. Kimlik göçünden sonra gelir: ikisi farklı
+    # tablolara dokunur, ama sıranın sabit olması şemanın tek bir okunuşu olmasını
+    # sağlar.
+    _faz0008_tarif_provenansi(cursor)
 
     conn.commit()
     conn.close()
