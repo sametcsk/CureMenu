@@ -1,13 +1,132 @@
 """
 CureMenu — QR Menü Analiz Ajanı
 Restoran menüsünü tarayıp, hastanın profiline göre güvenli/riskli sınıflandırma yapar.
-3 aşamalı pipeline: Diyetisyen → Müfettiş (Guardrail) → Doktor (Düzeltme)
+3 aşamalı pipeline: Diyetisyen → Müfettiş (Guardrail) → Doktor (Düzeltme) + İkinci Deterministik Kontrol
 """
 import json
+import re
+
 from src.llm import invoke_with_model_fallback, parse_llm_response
 from src.logger import get_logger
+from src.quality.food_constraints import resolve_food_constraints
+from src.quality.rule_engine import RuleEngine, contains_positive_food_mention
+from src.medical_knowledge.safety_checker import check_medication_food_safety
 
 logger = get_logger(__name__)
+
+
+def _extract_safe_section_lines(analiz_metni: str) -> tuple[str, list[str]]:
+    """Analiz metninden sadece 🟢 (Güvenli) ve 🟡 (Dikkatli) bölümlerini ayıklar.
+
+    🔴 (Kaçınılması gerekenler) bölümü hariç tutulur çünkü bu bölüm zaten
+    riskli yemekleri ve içerdikleri zararlı maddeleri listelemek için vardır.
+    """
+    safe_lines: list[str] = []
+    in_red_section = False
+
+    for raw_line in (analiz_metni or "").splitlines():
+        line = raw_line.strip()
+        lower_line = line.lower()
+
+        # Kırmızı (kaçınılması gerekenler) başlığı tespiti
+        if lower_line.startswith("#") and any(
+            k in lower_line
+            for k in [
+                "kacinilmasi",
+                "kaçınılması",
+                "uyusmayan",
+                "uyuşmayan",
+                "🔴",
+                "kırmızı",
+                "kirmizi",
+            ]
+        ):
+            in_red_section = True
+            continue
+        elif lower_line.startswith("#") and any(
+            k in lower_line
+            for k in [
+                "uygun",
+                "guvenli",
+                "güvenli",
+                "dikkatli",
+                "porsiyon",
+                "🟢",
+                "🟡",
+                "yesil",
+                "yeşil",
+                "sari",
+                "sarı",
+            ]
+        ):
+            in_red_section = False
+            continue
+
+        if not in_red_section and line and not line.startswith("#"):
+            safe_lines.append(line)
+
+    safe_text = "\n".join(safe_lines) if safe_lines else analiz_metni
+    return safe_text, safe_lines
+
+
+def _validate_menu_analysis_safety(
+    analiz_metni: str,
+    profil_ozeti: str,
+) -> tuple[bool, list[str]]:
+    """Menü analiz metninin güvenli/uygun bölümlerini deterministik olarak denetler."""
+    if not analiz_metni or len(analiz_metni.strip()) < 10:
+        return False, ["Analiz çıktısı boş veya yetersiz."]
+
+    safe_text, safe_lines = _extract_safe_section_lines(analiz_metni)
+
+    # 1. Profil kısıtlarını çıkar
+    fc = resolve_food_constraints({
+        "hastaliklar": [profil_ozeti],
+        "alerjiler": [profil_ozeti],
+    })
+
+    violations: list[str] = []
+
+    # 2. Hard avoid kontrolleri (contains_positive_food_mention)
+    for avoid in fc.hard_avoid_ingredients:
+        avoid_str = str(avoid).strip()
+        if avoid_str and contains_positive_food_mention(safe_text, avoid_str):
+            violations.append(f"Güvenli kategorisinde yasaklı malzeme bulundu: {avoid}")
+
+    # 3. RuleEngine kontrolleri
+    quality_profile = {
+        "alerjiler": list(fc.hard_avoid_ingredients),
+        "hastaliklar": list(fc.profile_health_labels),
+    }
+    rule_res = RuleEngine().check_rules(quality_profile, "", safe_lines)
+    if rule_res.get("found_risks"):
+        violations.extend(rule_res["found_risks"])
+
+    # 4. İlaç-besin güvenliği
+    if fc.medication_food_constraints:
+        med_res = check_medication_food_safety(
+            list(fc.medication_food_constraints), safe_text
+        )
+        for r in med_res.get("matched_rules", []):
+            if r.get("severity") in {"avoid", "block"}:
+                violations.append(str(r.get("explanation") or ""))
+
+    violations = list(dict.fromkeys(v for v in violations if v))
+    return len(violations) == 0, violations
+
+
+def _build_safe_menu_fallback(violations: list[str]) -> str:
+    """İkinci kontrol başarısız olduğunda dönülecek güvenli Türkçe uyarı metni."""
+    risk_list = "\n".join(f"- {v}" for v in violations) if violations else "- Sağlık profilinizle uyuşmayan riskli içerikler."
+    return (
+        "### ⚠️ Menü Güvenlik Uyarısı\n"
+        "Sağlık profilinizdeki kısıtlar (alerji/hastalık/ilaç etkileşimi) nedeniyle "
+        "bu menü için güvenli bir otomatik sınıflandırma oluşturulamadı.\n\n"
+        "**Tespit Edilen Riskler:**\n"
+        f"{risk_list}\n\n"
+        "*Lütfen sipariş vermeden önce restoran yetkilisine veya garsona sağlık kısıtlarınızı "
+        "bildirerek içerik hakkında detaylı bilgi alınız.*"
+    )
 
 
 def menu_danismani(ham_metin: str, profil_ozeti: str) -> str:
@@ -50,9 +169,9 @@ def menu_danismani(ham_metin: str, profil_ozeti: str) -> str:
     ### 🔴 Bu Profil İçin Kaçınılması Daha Doğru Olanlar
     - [Yemek Adı]: [Neden zararlı veya riskli olduğu - tek cümle]
     """
-    
+
     ilk_cevap = parse_llm_response(invoke_with_model_fallback(prompt_1))
-    
+
     logger.info("Diyetisyen analizi tamamlandi, mufettise gidiyor.")
 
     # --- 2. ADIM: MÜFETTİŞ (Guardrail) ---
@@ -86,74 +205,109 @@ def menu_danismani(ham_metin: str, profil_ozeti: str) -> str:
     If is_safe is true, corrected_analysis must be an empty string "".
     If is_safe is false, corrected_analysis must contain the full corrected markdown.
     """
-    
+
     mufettis_cevap = parse_llm_response(invoke_with_model_fallback(prompt_2))
-    
+
     temiz_json_metni = mufettis_cevap.replace("```json", "").replace("```", "").strip()
-    
+
     try:
         denetim_sonucu = json.loads(temiz_json_metni)
     except Exception:
-        logger.warning("Mufettis JSON formatini bozdu, kurtarma yapiliyor.")
-        denetim_sonucu = {"is_safe": False, "issues": ["Format hatası veya genel risk."], "corrected_analysis": ""}
+        json_match = re.search(r"\{.*\}", temiz_json_metni, re.DOTALL)
+        if json_match:
+            try:
+                denetim_sonucu = json.loads(json_match.group(0))
+            except Exception:
+                logger.warning("Mufettis JSON formatini bozdu, kurtarma yapiliyor.")
+                denetim_sonucu = {"is_safe": False, "issues": ["Format hatası veya genel risk."], "corrected_analysis": ""}
+        else:
+            logger.warning("Mufettis JSON formatini bozdu, kurtarma yapiliyor.")
+            denetim_sonucu = {"is_safe": False, "issues": ["Format hatası veya genel risk."], "corrected_analysis": ""}
 
-    # --- 3. ADIM: KARAR VE DOKTOR MÜDAHALESİ ---
-    # Handle boolean/string type variations from LLM output / LLM çıktısındaki boolean/string tip farklılıklarını yönet
+    # --- 3. ADIM: KARAR VE İKİNCİ KONTROL KALKANI ---
     is_safe = denetim_sonucu.get("is_safe")
     if is_safe is True or (isinstance(is_safe, str) and is_safe.lower() == "true"):
-        logger.info("Mufettis onayladi! Ilk analiz guvenli.")
-        return ilk_cevap
-    else:
-        issues = denetim_sonucu.get("issues") or []
-        logger.warning(
-            "event=menu_safety_review component=menu_guardrail status=blocked issue_count=%d",
-            len(issues) if isinstance(issues, list) else 1,
-        )
-        
-        # Prefer corrected analysis from guardrail if available / Varsa guardrail'den gelen düzeltilmiş analizi tercih et
-        corrected = denetim_sonucu.get("corrected_analysis", "")
-        if corrected and len(corrected) > 20:
-            logger.info("Mufettis duzeltmeyi kendisi sagladi.")
+        is_valid, violations = _validate_menu_analysis_safety(ilk_cevap, profil_ozeti)
+        if is_valid:
+            logger.info("Mufettis ve ikinci kontrol onayladi! Ilk analiz guvenli.")
+            return ilk_cevap
+        else:
+            logger.warning(
+                "Mufettis onayladi ancak ikinci deterministik kontrol ihlal buldu: %s",
+                violations,
+            )
+            denetim_sonucu["is_safe"] = False
+            denetim_sonucu.setdefault("issues", []).extend(violations)
+
+    issues = denetim_sonucu.get("issues") or []
+    logger.warning(
+        "event=menu_safety_review component=menu_guardrail status=blocked issue_count=%d",
+        len(issues) if isinstance(issues, list) else 1,
+    )
+
+    # Kaçış Yolu A: Müfettişin düzeltmesini dene (İkinci kontrolden geçerse)
+    corrected = denetim_sonucu.get("corrected_analysis", "")
+    if corrected and len(corrected) > 20:
+        is_valid_corr, corr_violations = _validate_menu_analysis_safety(corrected, profil_ozeti)
+        if is_valid_corr:
+            logger.info("Mufettis duzeltmeyi kendisi sagladi ve ikinci kontrolden basariyla gecti.")
             return corrected
-            
-        logger.info("Klinik uzman devreye girip listeyi düzeltiyor.")
-        prompt_3 = f"""
-        You are a medical advisor reviewing a restaurant menu analysis for a patient.
+        else:
+            logger.warning(
+                "Mufettis duzeltmesi ikinci deterministik kontrolu gecemedi (%s), hekime gidiliyor.",
+                corr_violations,
+            )
+            issues.extend(corr_violations)
 
-        PATIENT PROFILE:
-        {profil_ozeti}
+    logger.info("Klinik uzman devreye girip listeyi düzeltiyor.")
+    prompt_3 = f"""
+    You are a medical advisor reviewing a restaurant menu analysis for a patient.
 
-        The safety checker flagged the following issues with the analysis:
-        Issues found: {denetim_sonucu.get('issues')}
+    PATIENT PROFILE:
+    {profil_ozeti}
 
-        Original analysis:
-        ---
-        {ilk_cevap}
-        ---
+    The safety checker flagged the following issues with the analysis:
+    Issues found: {issues}
 
-        YOUR TASK:
-        Fix the flagged issues and rewrite the full analysis safely.
+    Original analysis:
+    ---
+    {ilk_cevap}
+    ---
 
-        RULES:
-        1. Do NOT provide medical diagnosis or treatment advice.
-        2. Do NOT recommend medications or supplements.
-        3. Only classify dishes as safe / portion-controlled / avoid.
-        4. Add a brief disclaimer at the end.
+    YOUR TASK:
+    Fix the flagged issues and rewrite the full analysis safely.
 
-        OUTPUT FORMAT (Markdown only):
+    RULES:
+    1. Do NOT provide medical diagnosis or treatment advice.
+    2. Do NOT recommend medications or supplements.
+    3. Only classify dishes as safe / portion-controlled / avoid.
+    4. Add a brief disclaimer at the end.
 
-        ### 🟢 Sizin İçin Güvenli
-        - [Yemek Adı]: [Sebep]
+    OUTPUT FORMAT (Markdown only):
 
-        ### 🟡 Porsiyon Kontrolüyle Tüketin
-        - [Yemek Adı]: [Sebep]
+    ### 🟢 Sizin İçin Güvenli
+    - [Yemek Adı]: [Sebep]
 
-        ### 🔴 Profilinizle Uyuşmayan Seçenekler
-        - [Yemek Adı]: [Sebep]
+    ### 🟡 Porsiyon Kontrolüyle Tüketin
+    - [Yemek Adı]: [Sebep]
 
-        ---
-        ⚕️ *Bu analiz genel beslenme rehberi niteliğindedir, tıbbi tavsiye yerine geçmez.
-        Köklü diyet değişikliklerinden önce doktorunuza danışın.*
-        """
-        
-        return parse_llm_response(invoke_with_model_fallback(prompt_3))
+    ### 🔴 Profilinizle Uyuşmayan Seçenekler
+    - [Yemek Adı]: [Sebep]
+
+    ---
+    ⚕️ *Bu analiz genel beslenme rehberi niteliğindedir, tıbbi tavsiye yerine geçmez.
+    Köklü diyet değişikliklerinden önce doktorunuza danışın.*
+    """
+
+    doktor_cevap = parse_llm_response(invoke_with_model_fallback(prompt_3))
+    is_valid_doc, doc_violations = _validate_menu_analysis_safety(doktor_cevap, profil_ozeti)
+    if is_valid_doc:
+        logger.info("Hekim duzeltmesi ikinci kontrolden basariyla gecti.")
+        return doktor_cevap
+
+    logger.error(
+        "Hekim duzeltmesi de ikinci deterministik kontrolden gecemedi: %s. Guvenli fallback donuluyor.",
+        doc_violations,
+    )
+    return _build_safe_menu_fallback(doc_violations)
+
