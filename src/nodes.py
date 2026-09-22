@@ -5,6 +5,8 @@ Sistemin beynini oluşturan tüm yapay zeka ajanlarımızı (Yönlendirici, Diye
 import json
 import re
 
+from fastapi import HTTPException
+
 from src.llm import invoke_with_model_fallback, parse_llm_response
 from src.agent_state import AgentState
 from src.logger import get_logger, log_failure
@@ -15,11 +17,13 @@ from src.governance.decision import calculate_confidence, extract_citations_from
 from src.governance.events import event_update, make_event
 from src.medical_knowledge.safety_checker import check_medication_food_safety, medication_safety_events
 from src.quality.food_constraints import (
+    avoided_ingredients_in_text,
     generate_with_safety_repair_sync,
     resolve_food_constraints,
+    ResolvedFoodConstraints,
 )
 from src.quality.policy_engine import PolicyEngine
-from src.quality.rule_engine import RuleEngine
+from src.quality.rule_engine import RuleEngine, contains_positive_food_mention
 from src.quality.citation_validator import CitationValidator
 
 logger = get_logger(__name__)
@@ -922,30 +926,175 @@ def mutfak_sefi_node(state: AgentState) -> dict:
         tarif_metni=tarif,
     )
 
-def aile_ortak_menu_olustur(profil_ozeti_listesi: str) -> str:
+def aile_ortak_menu_olustur(
+    profil_ozeti_listesi: str,
+    family_profiles: list[dict] | None = None,
+) -> str:
     """
     Tüm aile üyelerinin profillerini alıp ortak 5 yemeklik bir menü üretir.
+    Deterministik kural motoru ve sınırlandırılmış onarım döngüsü (max 2) ile korunur.
     """
-    prompt = f"""
-    You are an expert Clinical Dietitian and Family Chef specializing in Turkish cuisine.
-    
-    FAMILY PROFILES (Allergies, Diseases, Needs):
-    {profil_ozeti_listesi}
-    
-    YOUR TASK:
-    Analyze ALL family members' medical restrictions. 
-    You must find the "lowest common denominator" — only suggest foods compatible with every known restriction in the supplied family profiles.
-    If one person has diabetes and another has celiac, the food MUST be BOTH sugar-free and gluten-free.
-    
-    REQUIREMENTS:
-    - Suggest exactly 5 traditional Turkish main courses (Ana Yemek).
-    - For each dish, explain BRIEFLY which recorded profile restrictions it addresses. Do not claim clinical certainty.
-    - Format as a beautiful Markdown list in Turkish. Do not add any extra conversational text.
-    """
-    
-    logger.info("Tüm ailenin güvenle yiyebileceği ortak, sağlıklı bir sofra hazırlıyoruz...")
-    cevap = invoke_with_model_fallback(prompt)
-    return parse_llm_response(cevap)
+    hard_avoid: list[str] = []
+    caution: list[str] = []
+    health_labels: list[str] = []
+    medications: list[str] = []
+    preferences: list[str] = []
+    considerations: list[str] = []
+    unresolved: list[str] = []
+    evidence: list[dict] = []
+
+    if family_profiles:
+        for prof in family_profiles:
+            fc = resolve_food_constraints(prof)
+            hard_avoid.extend(fc.hard_avoid_ingredients)
+            caution.extend(fc.caution_ingredients)
+            health_labels.extend(fc.profile_health_labels)
+            medications.extend(fc.medication_food_constraints)
+            preferences.extend(fc.dietary_preferences)
+            considerations.extend(fc.health_considerations)
+            unresolved.extend(fc.unresolved_profile_items)
+            evidence.extend(fc.evidence)
+
+    if profil_ozeti_listesi:
+        text_fc = resolve_food_constraints({
+            "hastaliklar": [profil_ozeti_listesi],
+            "alerjiler": [profil_ozeti_listesi],
+        })
+        hard_avoid.extend(text_fc.hard_avoid_ingredients)
+        caution.extend(text_fc.caution_ingredients)
+        health_labels.extend(text_fc.profile_health_labels)
+        considerations.extend(text_fc.health_considerations)
+        evidence.extend(text_fc.evidence)
+
+    def _dedupe_list(items: list[str]) -> tuple[str, ...]:
+        seen: set[str] = set()
+        res: list[str] = []
+        for it in items:
+            k = str(it).strip().casefold()
+            if k and k not in seen:
+                seen.add(k)
+                res.append(str(it).strip())
+        return tuple(res)
+
+    combined_constraints = ResolvedFoodConstraints(
+        profile_health_labels=_dedupe_list(health_labels),
+        hard_avoid_ingredients=_dedupe_list(hard_avoid),
+        caution_ingredients=_dedupe_list(caution),
+        dietary_preferences=_dedupe_list(preferences),
+        medication_food_constraints=_dedupe_list(medications),
+        health_considerations=_dedupe_list(considerations),
+        unresolved_profile_items=_dedupe_list(unresolved),
+        evidence=tuple(evidence),
+    )
+
+    forbidden_text = ", ".join(dict.fromkeys(t for t in combined_constraints.hard_avoid_ingredients if str(t or "").strip())) or "yok"
+
+    def _generate(feedback: dict | None) -> str:
+        prompt = f"""
+        You are an expert Clinical Dietitian and Family Chef specializing in Turkish cuisine.
+
+        FAMILY PROFILES (Allergies, Diseases, Needs):
+        {profil_ozeti_listesi}
+
+        ABSOLUTE FORBIDDEN INGREDIENTS (Deterministic Combined Constraints):
+        {forbidden_text}
+
+        YOUR TASK:
+        Analyze ALL family members' medical restrictions.
+        You must find the "lowest common denominator" — only suggest foods compatible with every known restriction in the supplied family profiles.
+        If one person has diabetes and another has celiac, the food MUST be BOTH sugar-free and gluten-free.
+
+        REQUIREMENTS:
+        - Suggest exactly 5 traditional Turkish main courses (Ana Yemek).
+        - For each dish, explain BRIEFLY which recorded profile restrictions it addresses. Do not claim clinical certainty.
+        - Format as a beautiful Markdown list in Turkish. Do not add any extra conversational text.
+        """
+        if feedback and (feedback.get("blocked_ingredients") or feedback.get("hard_avoid_ingredients")):
+            blocked = feedback.get("blocked_ingredients") or []
+            findings = feedback.get("safety_findings") or []
+            hard_avoids = feedback.get("hard_avoid_ingredients") or []
+            notes = []
+            if blocked:
+                notes.append(f"YASAKLI / GÜVENSİZ MALZEMELER: {', '.join(str(b) for b in blocked)}")
+            if findings:
+                notes.append(f"GÜVENLİK BULGULARI: {'; '.join(str(f) for f in findings)}")
+            if hard_avoids:
+                notes.append(f"KESİNLİKLE KULLANILMAYACAKLAR: {', '.join(str(a) for a in hard_avoids)}")
+
+            prompt += (
+                f"\n\nKRİTİK GÜVENLİK DÜZELTME TALİMATI:\n"
+                f"Önceki taslağınız aile üyelerinin sağlık profili/kısıtları ile çelişen maddeler içerdiği için REDDEDİLDİ.\n"
+                f"{chr(10).join(notes)}\n"
+                f"Lütfen menüyü derhal yeniden düzenleyin. Bu yasaklı/güvensiz malzemeleri ve türevlerini menüden TAMAMEN ÇIKARIN ve aileye uygun güvenli alternatifler kullanın."
+            )
+
+        logger.info("Tüm ailenin güvenle yiyebileceği ortak, sağlıklı bir sofra hazırlıyoruz...")
+        cevap = invoke_with_model_fallback(prompt)
+        return parse_llm_response(cevap)
+
+    def _check(menu_text: str) -> dict:
+        reasons: list[str] = []
+        findings: list[str] = []
+
+        # 1. RuleEngine check
+        quality_profile = {
+            "alerjiler": list(combined_constraints.hard_avoid_ingredients),
+            "hastaliklar": list(combined_constraints.profile_health_labels),
+        }
+        rule_result = RuleEngine().check_rules(quality_profile, "", [menu_text])
+        if rule_result.get("found_risks"):
+            reasons.extend(rule_result["found_risks"])
+            findings.extend(rule_result["found_risks"])
+
+        # 2. Medication-food safety check if medications present
+        if combined_constraints.medication_food_constraints:
+            med_safety = check_medication_food_safety(
+                list(combined_constraints.medication_food_constraints),
+                menu_text,
+            )
+            for r in med_safety.get("matched_rules", []):
+                if r.get("severity") in {"avoid", "block"}:
+                    expl = str(r.get("explanation") or "").strip()
+                    if expl:
+                        reasons.append(expl)
+                        findings.append(expl)
+
+        # 3. Hard avoid ingredients check using contains_positive_food_mention
+        for avoid in combined_constraints.hard_avoid_ingredients:
+            avoid_str = str(avoid).strip()
+            if avoid_str and contains_positive_food_mention(menu_text, avoid_str):
+                reasons.append(f"Aile ortak menüsünde yasaklı malzeme tespit edildi: {avoid}")
+                findings.append(f"Yasaklı malzeme: {avoid}")
+
+        reasons = list(dict.fromkeys(reasons))
+        findings = list(dict.fromkeys(findings))
+        return {
+            "blocked": bool(reasons),
+            "reasons": reasons,
+            "findings": findings,
+        }
+
+    menu_text, safety, repair_attempts = generate_with_safety_repair_sync(
+        generate=_generate,
+        check=_check,
+        constraints=combined_constraints,
+        max_repairs=2,
+    )
+
+    if safety.get("blocked"):
+        logger.warning(
+            f"Aile ortak menüsü üretimi güvenlik kontrolünü geçemedi ({repair_attempts} onarım denendi): "
+            f"{safety.get('reasons')}"
+        )
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Aile üyelerinin sağlık ve alerji kısıtlarına uygun güvenli bir ortak menü "
+                f"oluşturulamadı. Tespit edilen riskler: {'; '.join(safety.get('reasons', []))}"
+            ),
+        )
+
+    return menu_text
 
 def mutfak_asistani(profil_ozeti: str, malzemeler: str, hard_avoid_terms: list[str] | None = None) -> str:
     """
