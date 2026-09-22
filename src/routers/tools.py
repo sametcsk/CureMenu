@@ -804,6 +804,8 @@ async def shopping_list(request: Request, req: ShoppingListRequest, telefon: str
         except Exception as persist_error:
             log_failure(logger, "budget_report_persist", persist_error, component="tools")
         return {"success": True, "rapor": rapor}
+    except ValueError as val_err:
+        return JSONResponse(status_code=400, content={"success": False, "detail": str(val_err)})
     except Exception as e:
         log_failure(logger, "shopping_list", e, component="tools")
         return JSONResponse(status_code=503, content={"success": False, "detail": "Alışveriş listesi şu anda oluşturulamadı. Lütfen birazdan tekrar deneyin."})
