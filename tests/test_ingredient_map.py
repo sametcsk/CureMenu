@@ -1,0 +1,125 @@
+"""Malzeme Eşleme Kataloğu ve Provenans Bütünlük Testleri (Faz 3).
+
+Doğrulanan Alanlar:
+1. `data/ingredient_nutrition_map.json` varlığı ve JSON şeması.
+2. `data/ingredient_nutrition_map.provenance.json` SHA256 bütünlük kilidi.
+3. Eşleşen tüm `food_id`'lerin `core_foods_usda_sr_legacy.csv` tablosunda referans bütünlüğü (FK).
+4. Sık kullanılan temel gıdaların (yumurta, muz, yulaf, süt, zeytinyağı vb.) harita bütünlüğü.
+5. Hacim ve parça yoğunluklarının fiziksel geçerlilik sınırları.
+"""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+HARITA_JSON = Path("data/ingredient_nutrition_map.json")
+PROVENANS_JSON = Path("data/ingredient_nutrition_map.provenance.json")
+CORE_FOODS_CSV = Path("data/core_foods_usda_sr_legacy.csv")
+
+
+@pytest.fixture(scope="module")
+def map_data() -> dict:
+    assert HARITA_JSON.exists(), f"Eksik dosya: {HARITA_JSON}"
+    with open(HARITA_JSON, encoding="utf-8") as f:
+        return json.load(f)
+
+
+@pytest.fixture(scope="module")
+def provenance_data() -> dict:
+    assert PROVENANS_JSON.exists(), f"Eksik dosya: {PROVENANS_JSON}"
+    with open(PROVENANS_JSON, encoding="utf-8") as f:
+        return json.load(f)
+
+
+@pytest.fixture(scope="module")
+def core_foods_ids() -> set[str]:
+    assert CORE_FOODS_CSV.exists(), f"Eksik dosya: {CORE_FOODS_CSV}"
+    with open(CORE_FOODS_CSV, encoding="utf-8", newline="") as f:
+        return {row["food_id"] for row in csv.DictReader(f)}
+
+
+class TestIngredientMapIntegrity:
+    """Harita ve provenans dosya bütünlüğü testleri."""
+
+    def test_dosyalar_mevcut(self) -> None:
+        assert HARITA_JSON.is_file()
+        assert PROVENANS_JSON.is_file()
+
+    def test_sha256_provenans_eslesmesi(self, provenance_data: dict) -> None:
+        with open(HARITA_JSON, "rb") as f:
+            hesaplanan_sha = hashlib.sha256(f.read()).hexdigest()
+        assert provenance_data["sha256"] == hesaplanan_sha
+        assert provenance_data["dataset"] == "ingredient_nutrition_map"
+        assert provenance_data["version"] == "usda_sr_legacy_v1"
+
+    def test_toplam_malzeme_sayisi(self, map_data: dict, provenance_data: dict) -> None:
+        assert len(map_data) >= 150
+        assert len(map_data) == provenance_data["total_ingredients"]
+        assert provenance_data["mapped_count"] >= 140
+
+    def test_core_foods_referans_butunlugu(
+        self, map_data: dict, core_foods_ids: set[str]
+    ) -> None:
+        for tr_ad, item in map_data.items():
+            food_id = item.get("food_id")
+            if item.get("status") == "mapped":
+                assert food_id is not None, f"'{tr_ad}' mapped ama food_id None"
+                assert (
+                    food_id in core_foods_ids
+                ), f"'{tr_ad}' food_id ({food_id}) core_foods_usda_sr_legacy.csv içinde YOK!"
+
+
+class TestCoreIngredientsCoverage:
+    """Temel Türk mutfağı malzemelerinin doğru haritalandığının testi."""
+
+    @pytest.mark.parametrize(
+        "malzeme,beklenen_food_id",
+        [
+            ("yumurta", "01123"),
+            ("muz", "09040"),
+            ("elma", "09003"),
+            ("yulaf ezmesi", "08120"),
+            ("süt", "01211"),
+            ("zeytinyağı", "04053"),
+            ("yoğurt", "01116"),
+            ("bal", "19296"),
+            ("ceviz", "12155"),
+            ("domates", "11529"),
+            ("salatalık", "11205"),
+            ("sarımsak", "11215"),
+            ("tavuk göğsü", "05064"),
+        ],
+    )
+    def test_temel_malzemeler_dogru_eslesti(
+        self, map_data: dict, malzeme: str, beklenen_food_id: str
+    ) -> None:
+        assert malzeme in map_data, f"'{malzeme}' haritada bulunamadı"
+        item = map_data[malzeme]
+        assert item["status"] == "mapped"
+        assert item["food_id"] == beklenen_food_id
+
+    def test_fiziksel_yogunluk_araliklari(self, map_data: dict) -> None:
+        for tr_ad, item in map_data.items():
+            if item.get("status") != "mapped":
+                continue
+            cup_g = item.get("density_cup_g")
+            tbsp_g = item.get("density_tbsp_g")
+            tsp_g = item.get("density_tsp_g")
+
+            if cup_g is not None:
+                assert (
+                    5.0 <= cup_g <= 400.0
+                ), f"'{tr_ad}' density_cup_g={cup_g} fiziksel limitlerin dışında"
+            if tbsp_g is not None:
+                assert (
+                    0.5 <= tbsp_g <= 30.0
+                ), f"'{tr_ad}' density_tbsp_g={tbsp_g} fiziksel limitlerin dışında"
+            if tsp_g is not None:
+                assert (
+                    0.1 <= tsp_g <= 10.0
+                ), f"'{tr_ad}' density_tsp_g={tsp_g} fiziksel limitlerin dışında"

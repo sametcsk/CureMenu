@@ -1,0 +1,216 @@
+"""Deterministik Mutfak Ölçü Dönüştürücüsü Birim ve Regresyon Testleri (Faz 3).
+
+Doğrulanan Kritik Alanlar:
+1. Miktar ve Türkçe kesir ayrıştırma (1/2, 1.5, yarım, çeyrek, bir buçuk).
+2. İki adımlı hacim dönüşüm mimarisi (TR Birim -> Hacim Oranı -> USDA Yoğunluk).
+3. Hindistan cevizi benchmark senaryosu (1 sb su vs 1 sb rendelenmiş hindistan cevizi).
+4. Adet / boy / parça gramajları (yumurta, muz, elma, sarımsak vb.).
+5. Fail-closed kuralı ("yeteri kadar", "göz kararı", "1 avuç" için gramaj=None).
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from src.quality.measurements import (
+    MeasurementConverter,
+    MeasurementResult,
+    convert_measurement_to_grams,
+    get_measurement_converter,
+)
+
+
+@pytest.fixture(scope="module")
+def converter() -> MeasurementConverter:
+    return get_measurement_converter()
+
+
+class TestQuantityParsing:
+    """Miktar ve kesir ayrıştırma testleri."""
+
+    def test_duz_sayilar(self, converter: MeasurementConverter) -> None:
+        assert converter.parse_quantity("100 g") == (100.0, "g")
+        assert converter.parse_quantity("2 adet") == (2.0, "adet")
+        assert converter.parse_quantity("1.5 su bardağı") == (1.5, "su bardağı")
+        assert converter.parse_quantity("2,5 yk") == (2.5, "yk")
+
+    def test_sayisal_kesirler(self, converter: MeasurementConverter) -> None:
+        assert converter.parse_quantity("1/2 çay kaşığı") == (0.5, "çay kaşığı")
+        assert converter.parse_quantity("3/4 su bardağı") == (0.75, "su bardağı")
+        assert converter.parse_quantity("1 1/2 yemek kaşığı") == (1.5, "yemek kaşığı")
+        assert converter.parse_quantity("1 tam 1/2 yk") == (1.5, "yk")
+
+    def test_turkce_metin_kesirleri(self, converter: MeasurementConverter) -> None:
+        assert converter.parse_quantity("yarım muz") == (0.5, "muz")
+        assert converter.parse_quantity("yarim elma") == (0.5, "elma")
+        assert converter.parse_quantity("çeyrek limon") == (0.25, "limon")
+        assert converter.parse_quantity("bir buçuk su bardağı") == (1.5, "su bardağı")
+        assert converter.parse_quantity("iki buçuk yk") == (2.5, "yk")
+
+    def test_sayisiz_metinler(self, converter: MeasurementConverter) -> None:
+        assert converter.parse_quantity("yeteri kadar") == (None, "yeteri kadar")
+        assert converter.parse_quantity("göz kararı") == (None, "göz kararı")
+        assert converter.parse_quantity("") == (None, "")
+        assert converter.parse_quantity(None) == (None, "")
+
+
+class TestExactMassConversions:
+    """Doğrudan gram/kilogram ağırlık birimi dönüşüm testleri."""
+
+    def test_gram_dogrudan_cevrilir(self, converter: MeasurementConverter) -> None:
+        res = converter.convert_to_grams("yulaf ezmesi", "100 g")
+        assert res.is_resolved
+        assert res.status == "exact_mass"
+        assert res.gramaj == 100.0
+
+    def test_kilogram_grama_cevrilir(self, converter: MeasurementConverter) -> None:
+        res = converter.convert_to_grams("domates", "0.5 kg")
+        assert res.is_resolved
+        assert res.status == "exact_mass"
+        assert res.gramaj == 500.0
+
+
+class TestTwoStepVolumetricConversions:
+    """İki adımlı hacim dönüşüm mimarisi testleri."""
+
+    def test_su_bardagi_sut_hesabi(self, converter: MeasurementConverter) -> None:
+        # 1 US Cup süt ≈ 244g. 1 su bardağı = 200ml -> (200 / 236.588) * 244 ≈ 206.26g
+        res = converter.convert_to_grams("süt", "1 su bardağı")
+        assert res.is_resolved
+        assert res.status == "density_volume"
+        assert res.food_id == "01211"
+        assert 200.0 <= res.gramaj <= 215.0
+
+    def test_yemek_kasigi_zeytinyagi(self, converter: MeasurementConverter) -> None:
+        # 1 US Tbsp zeytinyağı ≈ 13.5g. 1 yk = 15ml -> (15 / 14.7868) * 13.5 ≈ 13.69g
+        res = converter.convert_to_grams("zeytinyağı", "1 yemek kaşığı")
+        assert res.is_resolved
+        assert res.status == "density_volume"
+        assert res.food_id == "04053"
+        assert 13.0 <= res.gramaj <= 14.5
+
+    def test_cay_kasigi_tarcin(self, converter: MeasurementConverter) -> None:
+        # 1 US Tsp tarçın ≈ 2.6g. 1 çk = 5ml -> (5 / 4.9289) * 2.6 ≈ 2.64g
+        res = converter.convert_to_grams("tarçın", "1 çay kaşığı")
+        assert res.is_resolved
+        assert res.status == "density_volume"
+        assert res.food_id == "02010"
+        assert 2.0 <= res.gramaj <= 3.5
+
+    def test_su_bardagi_un_hesabi(self, converter: MeasurementConverter) -> None:
+        # 1 US Cup un ≈ 120-125g. 1 su bardağı (200ml) ≈ 100-110g olmalıdır. Asla düz 200g olamaz!
+        res = converter.convert_to_grams("tam buğday unu", "1 su bardağı")
+        assert res.is_resolved
+        assert res.status == "density_volume"
+        assert 95.0 <= res.gramaj <= 115.0
+
+
+class TestCoconutBenchmarkScenario:
+    """Hindistan Cevizi Benchmark Senaryosu (Mimari Plan Kanıtı).
+
+    1 su bardağı su (≈200g) ile 1 su bardağı rendelenmiş hindistan cevizi (≈67-80g)
+    aynı hacimde olmasına rağmen yoğunluk farkından dolayı belirgin şekilde
+    farklı kütle üretmelidir. Düz/sabit 200g varsayımı ÇÖKER.
+    """
+
+    def test_hindistan_cevizi_vs_su_yogunluk_farki(
+        self, converter: MeasurementConverter
+    ) -> None:
+        res_hindistan = converter.convert_to_grams(
+            "rendelenmiş hindistancevizi", "1 su bardağı"
+        )
+        assert res_hindistan.is_resolved
+        assert res_hindistan.status == "density_volume"
+        assert res_hindistan.food_id == "12104"
+
+        # 1 US Cup shredded coconut ≈ 80g.
+        # 1 su bardağı = 200 ml -> 200 / 236.588 * 80g ≈ 67.62g
+        assert 60.0 <= res_hindistan.gramaj <= 75.0
+
+        # Düz 200g kabul edilmediğinin kesin ispatı
+        assert abs(res_hindistan.gramaj - 200.0) > 100.0
+
+
+class TestPieceWeights:
+    """Adet / niteleyici parça ağırlığı testleri."""
+
+    def test_yumurta_adet_agirligi(self, converter: MeasurementConverter) -> None:
+        # USDA 01123: 1 large egg = 50.0g
+        res = converter.convert_to_grams("yumurta", "1 adet")
+        assert res.is_resolved
+        assert res.status == "piece_weight"
+        assert res.food_id == "01123"
+        assert res.gramaj == 50.0
+
+    def test_muz_orta_boy_agirligi(self, converter: MeasurementConverter) -> None:
+        # USDA 09040: 1 medium banana = 118.0g
+        res = converter.convert_to_grams("muz", "1 orta boy")
+        assert res.is_resolved
+        assert res.status == "piece_weight"
+        assert res.food_id == "09040"
+        assert res.gramaj == 118.0
+
+    def test_yarim_muz_agirligi(self, converter: MeasurementConverter) -> None:
+        res = converter.convert_to_grams("muz", "yarım muz")
+        assert res.is_resolved
+        assert res.status == "piece_weight"
+        assert res.gramaj == round(118.0 * 0.5, 2)
+
+    def test_elma_adet_agirligi(self, converter: MeasurementConverter) -> None:
+        # USDA 09003: 1 medium apple = 182.0g
+        res = converter.convert_to_grams("elma", "1 adet")
+        assert res.is_resolved
+        assert res.status == "piece_weight"
+        assert res.food_id == "09003"
+        assert res.gramaj == 182.0
+
+    def test_sarimsak_dis_agirligi(self, converter: MeasurementConverter) -> None:
+        # USDA 11215: 1 clove garlic = 3.0g
+        res = converter.convert_to_grams("sarımsak", "2 diş")
+        assert res.is_resolved
+        assert res.status == "piece_weight"
+        assert res.food_id == "11215"
+        assert res.gramaj == 6.0
+
+
+class TestFailClosedUnresolvable:
+    """Ölçülemeyen ve belirsiz mutfak ifadelerinde fail-closed davranışı."""
+
+    @pytest.mark.parametrize(
+        "miktar_str",
+        [
+            "yeteri kadar",
+            "yeterince",
+            "göz kararı",
+            "isteğe bağlı",
+            "1 tutam",
+            "1 avuç",
+            "1 çimdik",
+            "1 ölçek",
+            "servis için",
+        ],
+    )
+    def test_olculemeyen_ifadeler_fail_closed(
+        self, converter: MeasurementConverter, miktar_str: str
+    ) -> None:
+        res = converter.convert_to_grams("tuz", miktar_str)
+        assert not res.is_resolved
+        assert res.gramaj is None
+        assert res.status == "unresolvable"
+        assert res.reason is not None
+
+    def test_bilinmeyen_malzeme_fail_closed(
+        self, converter: MeasurementConverter
+    ) -> None:
+        res = converter.convert_to_grams("uydurma_malzeme_xyz", "100 g")
+        assert not res.is_resolved
+        assert res.gramaj is None
+        assert res.status == "unknown_ingredient"
+
+    def test_usda_karsiligi_olmayan_malzeme(
+        self, converter: MeasurementConverter
+    ) -> None:
+        res = converter.convert_to_grams("sumak", "1 tatlı kaşığı")
+        assert not res.is_resolved
+        assert res.gramaj is None
+        assert res.status == "no_usda_equivalent"
