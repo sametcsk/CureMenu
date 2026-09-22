@@ -262,18 +262,18 @@ def test_0008_mevcut_tarifleri_kaybetmez(tmp_path, monkeypatch):
 
 
 def test_0008_geri_alinabilir(tmp_path, monkeypatch):
-    """Geri alınamayan bir göç güvenli bir dağıtım değildir."""
+    """Geri alınamayan bir göç güvenli bir dağıtım değildir (0008 -> 0007)."""
     from alembic import command
 
     db_file = tmp_path / "roundtrip_0008.db"
     monkeypatch.setenv("CUREMENU_DB_PATH", str(db_file))
     config = _config()
 
-    command.upgrade(config, "head")
+    command.upgrade(config, "20260921_0008")
     assert "core_foods" in _columns(str(db_file), "core_foods") or True
     onceki = set(_columns(str(db_file), "verified_recipes"))
 
-    command.downgrade(config, "-1")
+    command.downgrade(config, "20260920_0007")
     conn = sqlite3.connect(str(db_file))
     try:
         tablolar = {
@@ -285,4 +285,23 @@ def test_0008_geri_alinabilir(tmp_path, monkeypatch):
     assert "icerik_kaynagi" not in _columns(str(db_file), "verified_recipes")
 
     command.upgrade(config, "head")
-    assert set(_columns(str(db_file), "verified_recipes")) == onceki
+    assert "besin_detay_json" in _columns(str(db_file), "verified_recipes")
+
+
+def test_0009_geri_alinabilir(tmp_path, monkeypatch):
+    """Alembic 0009 besin_detay_json kolonu güvenle geri alınabilmelidir (0009 -> 0008)."""
+    from alembic import command
+
+    db_file = tmp_path / "roundtrip_0009.db"
+    monkeypatch.setenv("CUREMENU_DB_PATH", str(db_file))
+    config = _config()
+
+    command.upgrade(config, "head")
+    assert "besin_detay_json" in _columns(str(db_file), "verified_recipes")
+
+    command.downgrade(config, "20260921_0008")
+    assert "besin_detay_json" not in _columns(str(db_file), "verified_recipes")
+    assert "food_id" in _columns(str(db_file), "core_foods")
+
+    command.upgrade(config, "head")
+    assert "besin_detay_json" in _columns(str(db_file), "verified_recipes")

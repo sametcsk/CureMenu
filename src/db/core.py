@@ -383,7 +383,8 @@ _VERIFIED_RECIPES_DDL = """
         cozulmeyen_json TEXT NOT NULL DEFAULT '[]',
         onaylayan_uzman TEXT,
         aktif INTEGER NOT NULL DEFAULT 1,
-        created_at TEXT NOT NULL
+        created_at TEXT NOT NULL,
+        besin_detay_json TEXT NOT NULL DEFAULT '{}'
     )
 """
 _VERIFIED_RECIPES_INDEKSLERI: tuple[str, ...] = (
@@ -683,6 +684,25 @@ def _faz0008_tarif_provenansi(cursor: sqlite3.Cursor) -> None:
     )
 
 
+def _faz0009_besin_detay_json(cursor: sqlite3.Cursor) -> None:
+    """`verified_recipes` tablosuna `besin_detay_json` kolonunu ekler (Faz 3).
+
+    Yeni kurulumlarda tablo zaten `_VERIFIED_RECIPES_DDL` ile bu kolona sahip
+    olarak doğar. Bu fonksiyon 0008 veya öncesinden gelen mevcut bir veritabanına
+    kolonu ekler.
+
+    `alembic/versions/20260922_0009_*.py` ile birebir aynı şemayı üretmek
+    zorundadır -- parite `tests/test_migration_parity.py` tarafından zorlanır.
+    """
+    kolonlar = _tablo_kolonlari(cursor, "verified_recipes")
+    if not kolonlar or "besin_detay_json" in kolonlar:
+        return
+
+    cursor.execute(
+        "ALTER TABLE verified_recipes ADD COLUMN besin_detay_json TEXT NOT NULL DEFAULT '{}'"
+    )
+
+
 def _tablo_yeniden_insa(
     cursor: sqlite3.Cursor, tablo: str, ddl: str, indeksler: tuple[str, ...]
 ) -> None:
@@ -884,6 +904,9 @@ def _ensure_db() -> None:
     # tablolara dokunur, ama sıranın sabit olması şemanın tek bir okunuşu olmasını
     # sağlar.
     _faz0008_tarif_provenansi(cursor)
+
+    # 0009 besin_detay_json kolonunu ekler (Faz 3).
+    _faz0009_besin_detay_json(cursor)
 
     conn.commit()
     conn.close()
