@@ -1,0 +1,262 @@
+"""Tests for deterministic recipe nutrition calculation engine (Faz 4)."""
+import json
+import os
+import sqlite3
+import pytest
+
+from src.quality.measurements import MeasurementConverter
+
+
+@pytest.fixture()
+def seeded_db(test_db_path):
+    """Ensure core_foods table is created and seeded with USDA SR Legacy data in test db."""
+    from src.database import _ensure_db
+    from scripts.build_core_foods_dataset import VARSAYILAN_CIKTI
+    from scripts.seed_core_foods import core_foods_yukle
+
+    _ensure_db()
+    core_foods_yukle(VARSAYILAN_CIKTI, test_db_path)
+    return test_db_path
+
+
+def test_calculate_recipe_nutrition_simple_full(seeded_db):
+    """Test 1: Simple full calculation with clean mass, volume and piece measurements."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    malzemeler = [
+        {"ad": "yulaf ezmesi", "miktar": "100 g"},
+        {"ad": "süt", "miktar": "200 ml"},
+        {"ad": "muz", "miktar": "1 adet"},
+    ]
+    result = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi=1, conn=conn)
+
+    assert result.tam_hesaplandi is True
+    assert result.besin_kaynagi == "usda_sr_legacy_v1"
+    assert result.eksik_malzemeler == []
+    assert result.porsiyon_sayisi == 1
+    assert result.kalori is not None and result.kalori > 0
+    assert result.protein_g is not None and result.protein_g > 0
+    assert result.karbonhidrat_g is not None and result.karbonhidrat_g > 0
+    assert result.yag_g is not None and result.yag_g > 0
+    assert result.lif_g is not None and result.lif_g > 0
+    assert result.sodyum_mg is not None and result.sodyum_mg > 0
+    assert len(result.malzeme_dokumu) == 3
+
+    # Check Alembic 0009 JSON contract
+    detay = result.besin_detay_json
+    assert detay["tam_hesaplandi"] is True
+    assert detay["eksik_malzemeler"] == []
+    assert detay["porsiyon_sayisi"] == 1
+    assert "porsiyon_basina" in detay
+    assert detay["porsiyon_basina"]["kalori"] == result.kalori
+
+    conn.close()
+
+
+def test_calculate_recipe_nutrition_coconut_density_benchmark(seeded_db):
+    """Test 2: Coconut density benchmark (1 su bardağı ~ 67.6g, NOT 200g water density)."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    malzemeler = [{"ad": "rendelenmiş hindistan cevizi", "miktar": "1 su bardağı"}]
+    result = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi=1, conn=conn)
+
+    assert result.tam_hesaplandi is True
+    assert result.besin_kaynagi == "usda_sr_legacy_v1"
+    assert len(result.malzeme_dokumu) == 1
+
+    dokum = result.malzeme_dokumu[0]
+    assert dokum.gramaj is not None
+    # 1 US cup = 80g -> 1 TR su bardağı (200ml) = 80 * (200 / 236.588) = 67.628g
+    assert 65.0 < dokum.gramaj < 70.0
+    # USDA 12104 raw coconut 100g is 354 kcal -> 67.63g should be ~239.4 kcal
+    assert 230.0 < result.kalori < 250.0
+
+    conn.close()
+
+
+def test_calculate_recipe_nutrition_unresolvable_salt_fail_closed(seeded_db):
+    """Test 3: 'Yeteri kadar tuz' must fail closed without setting macros to 0.0."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    malzemeler = [
+        {"ad": "yulaf ezmesi", "miktar": "100 g"},
+        {"ad": "tuz", "miktar": "yeteri kadar"},
+    ]
+    result = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi=1, conn=conn)
+
+    assert result.tam_hesaplandi is False
+    assert result.besin_kaynagi == "usda_partial_v1"
+    # STRICT FAIL-CLOSED NON-ZERO INVARIANT
+    assert result.kalori is None
+    assert result.protein_g is None
+    assert result.karbonhidrat_g is None
+    assert result.yag_g is None
+    assert result.lif_g is None
+    assert result.sodyum_mg is None
+
+    assert any("tuz" in item for item in result.eksik_malzemeler)
+
+    # Partial details must be present in JSON
+    detay = result.besin_detay_json
+    assert detay["tam_hesaplandi"] is False
+    assert len(detay["eksik_malzemeler"]) >= 1
+    assert "kismi_toplam" in detay
+    assert detay["kismi_toplam"]["kalori"] is not None
+
+    conn.close()
+
+
+def test_calculate_recipe_nutrition_unmapped_food_fail_closed(seeded_db):
+    """Test 4: Unmapped food name must fail closed and appear in eksik_malzemeler."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    malzemeler = [
+        {"ad": "yulaf ezmesi", "miktar": "100 g"},
+        {"ad": "mars_meyvesi_bilinmeyen_99", "miktar": "50 g"},
+    ]
+    result = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi=1, conn=conn)
+
+    assert result.tam_hesaplandi is False
+    assert result.besin_kaynagi == "usda_partial_v1"
+    assert result.kalori is None
+    assert result.protein_g is None
+    assert any("mars_meyvesi" in item for item in result.eksik_malzemeler)
+
+    conn.close()
+
+
+def test_calculate_recipe_nutrition_portion_division(seeded_db):
+    """Test 5: 5-portion recipe divides total macros by 5."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    malzemeler = [{"ad": "yulaf ezmesi", "miktar": "500 g"}]
+
+    # Single portion calculation
+    res_1 = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi=1, conn=conn)
+    # 5 portion calculation with string "5 kişilik"
+    res_5 = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi="5 kişilik", conn=conn)
+
+    assert res_5.tam_hesaplandi is True
+    assert res_5.porsiyon_sayisi == 5
+    assert res_5.besin_kaynagi == "usda_sr_legacy_v1"
+
+    # Porsiyon başına kalori tam olarak 1/5 olmalı (yuvarlama toleransı 0.2)
+    assert abs(res_5.kalori - (res_1.kalori / 5.0)) < 0.2
+    assert abs(res_5.protein_g - (res_1.protein_g / 5.0)) < 0.1
+    assert abs(res_5.karbonhidrat_g - (res_1.karbonhidrat_g / 5.0)) < 0.1
+
+    conn.close()
+
+
+def test_calculate_recipe_nutrition_ambiguous_portion_fail_closed(seeded_db):
+    """Test 6: Ambiguous portion strings ('4-6 porsiyon', 'Belirtilmemiş', '2,5 kase') must fail closed."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    malzemeler = [{"ad": "yulaf ezmesi", "miktar": "100 g"}]
+
+    for ambiguous_portion in ["4-6 porsiyon", "Belirtilmemiş", "2,5 kase", "450-550 ml", "Çoklu porsiyon", None]:
+        res = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi=ambiguous_portion, conn=conn)
+        assert res.tam_hesaplandi is False
+        assert res.besin_kaynagi == "usda_partial_v1"
+        assert res.kalori is None
+        assert res.protein_g is None
+        assert any("porsiyon" in item for item in res.eksik_malzemeler)
+        assert res.besin_detay_json["porsiyon_sayisi"] is None
+
+    conn.close()
+
+
+def test_calculate_recipe_nutrition_string_malzemeler_support(seeded_db):
+    """Test 7: Support string format ingredients alongside dict format."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    # List of strings "100 g yulaf ezmesi"
+    malzemeler = ["100 g yulaf ezmesi", "200 ml süt"]
+    res = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi="2 porsiyon", conn=conn)
+
+    assert res.tam_hesaplandi is True
+    assert res.porsiyon_sayisi == 2
+    assert res.kalori is not None and res.kalori > 0
+    assert len(res.malzeme_dokumu) == 2
+
+    conn.close()
+
+
+def test_backfill_script_dry_run_and_apply(seeded_db, tmp_path):
+    """Test 8: Backfill script dry-run leaves DB unchanged, while apply creates backup and updates."""
+    from scripts.backfill_recipe_macros import run_backfill
+
+    # Insert a mock verified recipe with legacy LLM macros
+    conn = sqlite3.connect(seeded_db)
+    conn.execute(
+        "INSERT INTO verified_recipes (recipe_id, ad, kategori, malzemeler_json, porsiyon, kalori, protein_g, karbonhidrat_g, yag_g, lif_g, sodyum_mg, besin_kaynagi, onaylayan_uzman, created_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            "r-backfill-test",
+            "Test Yulaf Kasesi",
+            "kahvaltı",
+            json.dumps([{"ad": "yulaf ezmesi", "miktar": "100 g"}, {"ad": "süt", "miktar": "200 ml"}]),
+            "1 porsiyon",
+            999.0,  # Old bogus LLM estimate
+            50.0,
+            120.0,
+            30.0,
+            15.0,
+            100.0,
+            "",  # Empty legacy provenance
+            "dyt-test",
+            "2026-09-20T00:00:00Z",
+        ),
+    )
+    conn.commit()
+    conn.close()
+
+    # 1. Test dry-run: DB must NOT change
+    report_dry = run_backfill(db_path=seeded_db, dry_run=True)
+    assert report_dry["total"] >= 1
+    assert report_dry["updated"] == 0
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute("SELECT * FROM verified_recipes WHERE recipe_id = 'r-backfill-test'").fetchone()
+    assert row["kalori"] == 999.0  # Unchanged
+    assert row["besin_kaynagi"] == ""
+    conn.close()
+
+    # 2. Test apply: Backup must be created and DB updated
+    backup_dir = str(tmp_path / "backups")
+    report_apply = run_backfill(db_path=seeded_db, dry_run=False, backup_dir=backup_dir)
+    assert report_apply["updated"] >= 1
+    assert report_apply["backup_path"] is not None
+    assert os.path.exists(report_apply["backup_path"])
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute("SELECT * FROM verified_recipes WHERE recipe_id = 'r-backfill-test'").fetchone()
+    assert row["kalori"] != 999.0  # Updated to USDA value
+    assert row["besin_kaynagi"] == "usda_sr_legacy_v1"
+    assert row["besin_detay_json"] != "{}"
+    detay = json.loads(row["besin_detay_json"])
+    assert detay["tam_hesaplandi"] is True
+    conn.close()
