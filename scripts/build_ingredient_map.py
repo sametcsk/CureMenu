@@ -394,9 +394,12 @@ MALZEME_DESENLERI: dict[str, str | None] = {
 RE_CUP = re.compile(r"\bcup\b", re.I)
 RE_TBSP = re.compile(r"\b(tbsp|tablespoon)\b", re.I)
 RE_TSP = re.compile(r"\b(tsp|teaspoon)\b", re.I)
+RE_CONTAINER_VOLUME = re.compile(r"\b(cup|tbsp|tablespoon|tsp|teaspoon|pint|quart|gallon|can|package|bottle|jar|serving|nlea|bar|cake|pat|fl oz|cubic)\b", re.I)
+RE_COUNT_IN_PAREN = re.compile(r"\((\d+)\s+(?:whole\s+)?(?:kernels|halves|nuts|almonds|pieces|units)\)", re.I)
 
 RE_PIECE_MODIFIERS = {
-    "piece": re.compile(r"\b(piece|unit|each|item|whole|fruit|egg)\b", re.I),
+    "piece": re.compile(r"\b(piece|unit|each|item|whole|fruit|egg|almond|hazelnut|walnut|cashew|kernel|cherry|berry|clove|date|olive)\b", re.I),
+    "cherry": re.compile(r"\bcherry\b", re.I),
     "medium": re.compile(r"\bmedium\b", re.I),
     "large": re.compile(r"\blarge\b", re.I),
     "small": re.compile(r"\bsmall\b", re.I),
@@ -410,7 +413,7 @@ RE_PIECE_MODIFIERS = {
     "date": re.compile(r"\bdate\b", re.I),
     "olive": re.compile(r"\bolive\b", re.I),
     "berry": re.compile(r"\bberry\b", re.I),
-    "nut": re.compile(r"\bnut\b", re.I),
+    "nut": re.compile(r"\b(nut|nuts)\b", re.I),
     "kernel": re.compile(r"\bkernel\b", re.I),
 }
 
@@ -572,15 +575,41 @@ def build_ingredient_map(
         piece_weights: dict[str, float] = {}
         for p in portions:
             mod = p["modifier"]
-            for key, rx_mod in RE_PIECE_MODIFIERS.items():
-                if rx_mod.search(mod) and key not in piece_weights:
-                    piece_weights[key] = p["gram_per_unit"]
+            is_volume = bool(RE_CONTAINER_VOLUME.search(mod))
+
+            # Parantez içi çoklu adet hesabı (örn. 'oz (23 whole kernels)' -> 28.35 / 23 = 1.23g)
+            m_count = RE_COUNT_IN_PAREN.search(mod)
+            if m_count:
+                adet_sayisi = int(m_count.group(1))
+                if adet_sayisi > 0:
+                    birim_g = round(p["gram_weight"] / adet_sayisi, 2)
+                    if "piece" not in piece_weights:
+                        piece_weights["piece"] = birim_g
+                    if "kernel" not in piece_weights:
+                        piece_weights["kernel"] = birim_g
+                    if "nut" not in piece_weights:
+                        piece_weights["nut"] = birim_g
+
+            # Eğer hacim/paket ifadesi değilse doğrudan adet modifiyerlerini eşle
+            if not is_volume:
+                for key, rx_mod in RE_PIECE_MODIFIERS.items():
+                    if rx_mod.search(mod) and key not in piece_weights:
+                        piece_weights[key] = p["gram_per_unit"]
 
         # Varsayılan "adet" ağırlığı:
         # Yumurta ve kümes hayvanları için mutfak standardı "large" (50g),
-        # meyve/sebzeler için "medium" (orta boy), diğerleri için "piece"/"whole".
+        # meyve/sebzeler için "medium" (orta boy) veya "piece", çeri domates için "cherry".
         if tr_ad in ("yumurta", "haşlanmış yumurta") or "egg" in gida["name_en"].lower():
             default_piece = piece_weights.get("large") or piece_weights.get("medium")
+        elif tr_ad == "çeri domates":
+            default_piece = piece_weights.get("cherry") or piece_weights.get("small") or 17.0
+        elif tr_ad in ("badem", "fındık", "ceviz", "antep fıstığı", "kaju"):
+            default_piece = (
+                piece_weights.get("piece")
+                or piece_weights.get("kernel")
+                or piece_weights.get("nut")
+                or (list(piece_weights.values())[0] if piece_weights else None)
+            )
         else:
             default_piece = (
                 piece_weights.get("medium")

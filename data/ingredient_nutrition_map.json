@@ -176,8 +176,10 @@
     "density_tbsp_g": 7.6875,
     "density_tsp_g": 2.5625,
     "piece_weights_g": {
-      "kernel": 0.7,
-      "default": 0.7
+      "piece": 0.58,
+      "kernel": 0.58,
+      "nut": 0.58,
+      "default": 0.58
     },
     "portions": [
       {
@@ -382,8 +384,10 @@
     "density_tbsp_g": 8.9375,
     "density_tsp_g": 2.9792,
     "piece_weights_g": {
-      "piece": 143.0,
-      "default": 143.0
+      "piece": 1.23,
+      "kernel": 1.23,
+      "nut": 1.23,
+      "default": 1.23
     },
     "portions": [
       {
@@ -1046,7 +1050,12 @@
     "density_cup_g": 117.0,
     "density_tbsp_g": 7.3125,
     "density_tsp_g": 2.4375,
-    "piece_weights_g": {},
+    "piece_weights_g": {
+      "piece": 4.0,
+      "kernel": 4.0,
+      "nut": 4.0,
+      "default": 4.0
+    },
     "portions": [
       {
         "portion_id": "86201",
@@ -1195,10 +1204,7 @@
     "density_cup_g": 43.2,
     "density_tbsp_g": 2.7,
     "density_tsp_g": 1.0,
-    "piece_weights_g": {
-      "leaf": 1.0,
-      "default": 1.0
-    },
+    "piece_weights_g": {},
     "portions": [
       {
         "portion_id": "87578",
@@ -1335,7 +1341,8 @@
     "density_tbsp_g": 9.3125,
     "density_tsp_g": 3.1042,
     "piece_weights_g": {
-      "piece": 182.0,
+      "piece": 17.0,
+      "cherry": 17.0,
       "large": 182.0,
       "medium": 123.0,
       "slice": 20.0,
@@ -1896,8 +1903,7 @@
     "density_tsp_g": 0.5,
     "piece_weights_g": {
       "leaf": 0.5,
-      "piece": 24.0,
-      "default": 24.0
+      "default": 0.5
     },
     "portions": [
       {
@@ -2042,8 +2048,10 @@
     "density_tbsp_g": 7.1875,
     "density_tsp_g": 2.3958,
     "piece_weights_g": {
-      "piece": 135.0,
-      "default": 135.0
+      "piece": 1.35,
+      "kernel": 1.35,
+      "nut": 1.35,
+      "default": 1.35
     },
     "portions": [
       {
@@ -2093,8 +2101,10 @@
     "density_tbsp_g": 7.1875,
     "density_tsp_g": 2.3958,
     "piece_weights_g": {
-      "piece": 135.0,
-      "default": 135.0
+      "piece": 1.35,
+      "kernel": 1.35,
+      "nut": 1.35,
+      "default": 1.35
     },
     "portions": [
       {
@@ -3001,6 +3011,7 @@
     "density_tbsp_g": 9.1875,
     "density_tsp_g": 3.0625,
     "piece_weights_g": {
+      "piece": 7.1,
       "date": 7.1,
       "default": 7.1
     },
@@ -3031,6 +3042,7 @@
     "density_tbsp_g": 9.1875,
     "density_tsp_g": 3.0625,
     "piece_weights_g": {
+      "piece": 7.1,
       "date": 7.1,
       "default": 7.1
     },
@@ -3061,6 +3073,7 @@
     "density_tbsp_g": 9.1875,
     "density_tsp_g": 3.0625,
     "piece_weights_g": {
+      "piece": 7.1,
       "date": 7.1,
       "default": 7.1
     },
@@ -3091,6 +3104,7 @@
     "density_tbsp_g": 9.1875,
     "density_tsp_g": 3.0625,
     "piece_weights_g": {
+      "piece": 7.1,
       "date": 7.1,
       "default": 7.1
     },
@@ -3552,10 +3566,7 @@
     "density_cup_g": 110.4,
     "density_tbsp_g": 6.9,
     "density_tsp_g": 2.3,
-    "piece_weights_g": {
-      "piece": 2.9,
-      "default": 2.9
-    },
+    "piece_weights_g": {},
     "portions": [
       {
         "portion_id": "87560",
@@ -4239,10 +4250,7 @@
     "density_cup_g": 43.2,
     "density_tbsp_g": 2.7,
     "density_tsp_g": 1.0,
-    "piece_weights_g": {
-      "leaf": 1.0,
-      "default": 1.0
-    },
+    "piece_weights_g": {},
     "portions": [
       {
         "portion_id": "87578",
@@ -4352,8 +4360,8 @@
     "density_tbsp_g": 5.4375,
     "density_tsp_g": 1.8125,
     "piece_weights_g": {
-      "piece": 87.0,
-      "default": 87.0
+      "piece": 20.0,
+      "default": 20.0
     },
     "portions": [
       {
@@ -4388,10 +4396,7 @@
     "density_cup_g": 168.0,
     "density_tbsp_g": 10.3,
     "density_tsp_g": 3.4,
-    "piece_weights_g": {
-      "piece": 10.3,
-      "default": 10.3
-    },
+    "piece_weights_g": {},
     "portions": [
       {
         "portion_id": "84816",
@@ -4493,10 +4498,7 @@
     "density_cup_g": 96.0,
     "density_tbsp_g": 6.0,
     "density_tsp_g": 2.1,
-    "piece_weights_g": {
-      "piece": 2.1,
-      "default": 2.1
-    },
+    "piece_weights_g": {},
     "portions": [
       {
         "portion_id": "87544",
@@ -4543,7 +4545,11 @@
     "density_cup_g": 138.0,
     "density_tbsp_g": 8.625,
     "density_tsp_g": 2.875,
-    "piece_weights_g": {},
+    "piece_weights_g": {
+      "piece": 8.2,
+      "cherry": 8.2,
+      "default": 8.2
+    },
     "portions": [
       {
         "portion_id": "89254",
@@ -5224,7 +5230,6 @@
     "density_tbsp_g": 4.375,
     "density_tsp_g": 1.4583,
     "piece_weights_g": {
-      "piece": 96.0,
       "large": 23.0,
       "medium": 18.0,
       "slice": 6.0,
@@ -5650,10 +5655,7 @@
     "density_cup_g": 232.0,
     "density_tbsp_g": 14.5,
     "density_tsp_g": 4.8333,
-    "piece_weights_g": {
-      "small": 85.0,
-      "default": 85.0
-    },
+    "piece_weights_g": {},
     "portions": [
       {
         "portion_id": "92481",
@@ -6215,7 +6217,6 @@
     "density_tbsp_g": 4.375,
     "density_tsp_g": 1.4583,
     "piece_weights_g": {
-      "piece": 96.0,
       "large": 23.0,
       "medium": 18.0,
       "slice": 6.0,
@@ -7784,6 +7785,7 @@
     "density_tbsp_g": 8.5,
     "density_tsp_g": 2.8,
     "piece_weights_g": {
+      "piece": 3.0,
       "clove": 3.0,
       "default": 3.0
     },
@@ -9019,8 +9021,7 @@
     "density_tsp_g": 0.5,
     "piece_weights_g": {
       "leaf": 0.5,
-      "piece": 24.0,
-      "default": 24.0
+      "default": 0.5
     },
     "portions": [
       {
@@ -9113,6 +9114,7 @@
     "density_tbsp_g": 8.5,
     "density_tsp_g": 2.8,
     "piece_weights_g": {
+      "piece": 3.0,
       "clove": 3.0,
       "default": 3.0
     },
@@ -10228,6 +10230,7 @@
     "density_tbsp_g": null,
     "density_tsp_g": null,
     "piece_weights_g": {
+      "piece": 2.7,
       "olive": 2.7,
       "default": 2.7
     },
@@ -10693,7 +10696,12 @@
     "density_cup_g": 135.0,
     "density_tbsp_g": 8.4375,
     "density_tsp_g": 2.8125,
-    "piece_weights_g": {},
+    "piece_weights_g": {
+      "piece": 0.17,
+      "kernel": 0.17,
+      "nut": 0.17,
+      "default": 0.17
+    },
     "portions": [
       {
         "portion_id": "86915",
@@ -10846,12 +10854,13 @@
     "density_tbsp_g": 9.3125,
     "density_tsp_g": 3.1042,
     "piece_weights_g": {
-      "piece": 182.0,
+      "piece": 17.0,
+      "cherry": 17.0,
       "large": 182.0,
       "medium": 123.0,
       "slice": 20.0,
       "small": 91.0,
-      "default": 123.0
+      "default": 17.0
     },
     "portions": [
       {
@@ -10957,7 +10966,6 @@
     "density_tbsp_g": 9.5,
     "density_tsp_g": 3.1667,
     "piece_weights_g": {
-      "piece": 144.0,
       "large": 27.0,
       "extra_large": 27.0,
       "medium": 12.0,
