@@ -26,10 +26,11 @@ def etkilesim_logla(
     safe_metadata = redact_json_string(metadata)
     with get_connection(conn) as _conn:
         cursor = _conn.cursor()
-        if not safe_kullanici_adi:
+        resolved_account_id = kimlik_cozumle(_conn, telefon)
+        if not safe_kullanici_adi and resolved_account_id:
             cursor.execute(
-                "SELECT kullanici_adi FROM profiles WHERE telefon = ?",
-                (telefon,),
+                "SELECT kullanici_adi FROM profiles WHERE account_id = ?",
+                (resolved_account_id,),
             )
             row = cursor.fetchone()
             if row and row[0]:
@@ -44,7 +45,7 @@ def etkilesim_logla(
             VALUES (?, ?, ?, ?, ?, ?, ?)
         """,
             (
-                kimlik_cozumle(_conn, telefon),
+                resolved_account_id,
                 safe_kullanici_adi,
                 sayfa,
                 safe_istek,
