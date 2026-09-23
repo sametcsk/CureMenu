@@ -208,7 +208,14 @@ async def tarif_oner(
     satirlar = []
     for tarif in tarifler:
         malzeme = ", ".join(tarif["malzemeler"][:8])
-        satirlar.append(f"{tarif['ad']} ({tarif['kalori'] or '?'} kcal) — malzemeler: {malzeme}")
+        kalori = tarif.get("kalori")
+        if kalori is None or kalori == "":
+            kalori_metni = "? kcal"
+        elif tarif.get("besin_kaynagi") == "usda_sr_legacy_v1":
+            kalori_metni = f"{kalori} kcal"
+        else:
+            kalori_metni = f"{kalori} kcal (tahmini)"
+        satirlar.append(f"{tarif['ad']} ({kalori_metni}) — malzemeler: {malzeme}")
         for uyari in tarif["uyarilar"][:2]:
             satirlar.append(f"  uyarı: {uyari}")
     return "\n".join(satirlar)

@@ -84,6 +84,7 @@ def suz_tarifleri(snapshot, *, kategori: str = "", limit: int = 8, conn=None) ->
             "protein_g": recipe["protein_g"],
             "karbonhidrat_g": recipe["karbonhidrat_g"],
             "yag_g": recipe["yag_g"],
+            "besin_kaynagi": recipe.get("besin_kaynagi"),
             "uyarilar": [*uyarilar, *(result.get("found_warnings") or [])],
         })
         if len(uygun) >= limit:
