@@ -1584,6 +1584,7 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
                 answer, used_tools = natural_fallback_answer(intent_plan, snapshot, conversation_context, resolved_turn), []
             for tool_name in used_tools:
                 yield _sse("tool", {"ad": tool_name, "durum": "tamamlandi"})
+            answer = soften_unsourced_clinical_limits(answer)
             yield _sse("message", {"chunk": answer})
             _schedule_turn_commit(
                 bg_tasks, telefon=telefon, snapshot=snapshot, user_message=req.mesaj,
