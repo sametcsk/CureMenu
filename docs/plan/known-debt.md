@@ -8,7 +8,16 @@ maddeler ayrıntılı yazılır.
 Her madde aynı üç soruyu yanıtlar: **ne**, **neden şimdi kapatılmadı**,
 **hangi koşulda ele alınmalı**.
 
-Durum: 21 Eylül 2026 · `7137a31` sonrası · 977 test yeşil.
+Durum: 24 Eylül 2026 · baz commit `b456057` ("fix(nutrition): malzeme adı
+normalizasyonu ve 8 katalog boşluğunu kapat") · tam paket
+(`python -m pytest -q tests --ignore=tests/e2e`) ham son satırı:
+
+```
+1117 passed, 1 skipped, 31 warnings in 155.47s (0:02:35)
+```
+
+(Atlanan modül `tests/test_batch_portion_fix.py`; gerekçesi
+`scripts/oneoff/rejected/fix_batch_portion_anomalies.py` başlığındadır.)
 
 ---
 
@@ -35,12 +44,28 @@ revizyonu (0008 zinciri) + migration parite testi. Faz B/C'nin en değerli
 vardı. `consent_id` uuid4 olduğu için tahmin edilemez; v1 için kabul edilebilir
 bulundu ve buraya yazıldı.
 
-**Hangi koşulda ele alınmalı.** Zaten bir şema değişikliği yapılırken (0008
-açıldığında) aynı revizyona `davet_token TEXT UNIQUE` + `davet_token_bitis_at`
-eklenir. Ondan **önce** tetiklenmesi gereken iki koşul:
+> **Gerekçe bayatladı (24 Eylül 2026).** Yukarıdaki "sıfır şema değişikliği"
+> gerekçesi artık geçerli değildir: `20260921_0008` (`core_foods` +
+> `verified_recipes` provenans kolonları) ve `20260922_0009`
+> (`besin_detay_json`) revizyonları açıldı. Maddenin kendi yazdığı tetik
+> koşulu — "zaten bir şema değişikliği yapılırken" — **gerçekleşti**; madde
+> yalnızca o iki revizyonun kapsamı besin motoru olduğu için beklemektedir.
 
-- davet kanalı ürün içine alınırsa (SMS/e-posta ile otomatik gönderim) — o
-  anda değer bir mesajlaşma sağlayıcısının loglarına düşer;
+**Hangi koşulda ele alınmalı.** **Faz 3'te açılacak `0010` revizyonuna madde 2
+ile birlikte girer** — tek revizyon, dört kolon:
+`davet_token TEXT UNIQUE`, `davet_token_bitis_at TEXT` (bu madde) ve
+`red_gerekcesi TEXT`, `red_gerekcesi_at TEXT`, `inceleyen_operator TEXT`
+(madde 2).
+
+Tetikleyen olay **belirlendi**: davet kanalı ürün içi derin link (deep link)
+kanalına taşınıyor. Bu, maddenin kendi yazdığı birinci tetik koşuludur —
+"davet kanalı ürün içine alınırsa … değer bir mesajlaşma sağlayıcısının
+loglarına düşer". Derin link üretildiği anda `consent_id` hem birincil anahtar
+hem de taşınabilir sır olmaktan çıkmalı; iptal edilebilir ve süresi dolabilen
+ayrı bir `davet_token` zorunlu hale gelir.
+
+Halen bağımsız olarak da öncelik kazandırır:
+
 - destek ekibi rıza davetlerini görebilen bir ekran isterse.
 
 ---
@@ -60,10 +85,19 @@ kapalı betada doğrulanacak diyetisyen sayısı ~10² mertebesinde ve süreci t
 bir insan yürütüyor; bugünkü ölçekte ekran çıktısı + operatörün kendi notu
 yetiyor.
 
-**Hangi koşulda ele alınmalı.** Üçünden biri olduğunda:
+> **Gerekçe bayatladı (24 Eylül 2026).** Madde 1 ile aynı sebep: "Faz B/C'nin
+> sıfır-revizyon iddiası" artık korunmuyor — `20260921_0008` ve
+> `20260922_0009` açıldı. Bu maddenin birinci tetik koşulu ("şema değişikliği
+> zaten açıldığında") da böylece **gerçekleşti**.
 
-- şema değişikliği zaten açıldığında — madde 1 ile **aynı revizyona** girer
-  (`red_gerekcesi TEXT`, `red_gerekcesi_at TEXT`, `inceleyen_operator TEXT`);
+**Hangi koşulda ele alınmalı.** **Madde 1 ile birlikte, Faz 3'te açılacak
+`0010` revizyonunda** — `red_gerekcesi TEXT`, `red_gerekcesi_at TEXT`,
+`inceleyen_operator TEXT`. Tek revizyon, tek migration parite testi, tek
+`_ensure_db()` yansıması; iki maddeyi ayrı revizyonlara bölmek `dietitians`
+tablosunu iki kez yeniden inşa etmek demektir ve gereksizdir.
+
+Halen bağımsız olarak da öncelik kazandırır:
+
 - doğrulamayı birden fazla operatör yürütmeye başladığında;
 - reddedilen diyetisyene ürün içinden bildirim gönderilecekse — bildirimin
   metni kayıttan üretilmek zorundadır, operatörün hafızasından değil.
