@@ -60,6 +60,8 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "beyaz un": r"^wheat flour, white, all-purpose",
     "irmik": r"^semolina, unenriched$",
     "galeta unu": r"^bread, white, commercially prepared \(includes soft bread crumbs\)",
+    # Panko, galeta unu ile aynı USDA ekmek kırıntısı kaydına düşer.
+    "panko": r"^bread, white, commercially prepared \(includes soft bread crumbs\)",
     "mısır nişastası": r"^cornstarch$",
     "pirinç unu": r"^rice flour, white, unenriched$",
     "pirinç": r"^rice, white, long-grain, regular, raw, unenriched$",
@@ -108,6 +110,7 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "süzme peynir": r"^cheese, feta$",
     "feta peyniri": r"^cheese, feta$",
     "kaşar peyniri": r"^cheese, cheddar",
+    "cheddar": r"^cheese, cheddar \(includes",
     "mozzarella": r"^cheese, mozzarella, whole milk$",
     "parmesan": r"^cheese, parmesan, hard$",
     "ricotta": r"^cheese, ricotta, whole milk$",
@@ -171,6 +174,8 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "yer fıstığı": r"^peanuts, all types, raw$",
     "çam fıstığı": r"^nuts, pine nuts, dried$",
     "antep fıstığı": r"^nuts, pistachio nuts, raw$",
+    # USDA kaydı zaten kabuksuz iç fıstıktır; "içi" eki gıdayı değiştirmez.
+    "antep fıstığı içi": r"^nuts, pistachio nuts, raw$",
     "rendelenmiş hindistancevizi": r"^nuts, coconut meat, raw$",
     "hindistan cevizi": r"^nuts, coconut meat, raw$",
     "hindistan cevizi rendesi": r"^nuts, coconut meat, raw$",
@@ -293,6 +298,12 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "hindi füme": r"^turkey breast, sliced, prepackaged$",
     "dana kıyma": r"^beef, ground, 90% lean meat / 10% fat, raw$",
     "yağsız dana kıyma": r"^beef, ground, 95% lean meat / 5% fat, raw$",
+    # Tariflerde geçen kıyma varyantları: yağ oranı belirtilmemişse %90 yağsız
+    # (daha yağlı olan) seçilir; böylece kalori/yağ eksik gösterilmez.
+    "kıyma": r"^beef, ground, 90% lean meat / 10% fat, raw$",
+    "az yağlı kıyma": r"^beef, ground, 90% lean meat / 10% fat, raw$",
+    "az yağlı dana kıyma": r"^beef, ground, 90% lean meat / 10% fat, raw$",
+    "yağsız kıyma": r"^beef, ground, 95% lean meat / 5% fat, raw$",
     "dana biftek": r"^beef, loin, top sirloin cap steak, boneless, separable lean only, trimmed to 1/8\" fat, all grades, raw$",
     "dana kuşbaşı": r"^beef, round, top round roast, boneless, separable lean only, trimmed to 0\" fat, all grades, raw$",
     "somon": r"^fish, salmon, atlantic, wild, raw$",
@@ -364,6 +375,7 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     # --- USDA SR Legacy'de Doğrudan Olmayanlar / Özel Formülasyonlar (None) ---
     "su": None,
     "soğuk su": None,
+    "kaynar su": None,
     "sıcak su": None,
     "ılık su": None,
     "buz": None,

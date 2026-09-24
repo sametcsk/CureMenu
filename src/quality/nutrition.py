@@ -172,6 +172,13 @@ def _clean_and_resolve_ingredient_name(
     if ad in converter.ingredient_map:
         return ad
 
+    # Sondaki açıklayıcı parantez eki gıdanın kimliğini değiştirmez:
+    # "bitter çikolata (%70)" -> mevcut "bitter çikolata" kaydı.
+    # Yalnızca ayıklanmış ad katalogda varsa uygulanır; yoksa fail-closed korunur.
+    parantezsiz = re.sub(r"\s*\([^()]*\)\s*$", "", ad).strip()
+    if parantezsiz and parantezsiz != ad and parantezsiz in converter.ingredient_map:
+        return parantezsiz
+
     # Hazırlık sıfatlarını ayıklamayı dene
     sifatlar = (
         "rendelenmiş ",
@@ -184,6 +191,8 @@ def _clean_and_resolve_ingredient_name(
         "haslanmis ",
         "kavrulmuş ",
         "kavrulmus ",
+        "közlenmiş ",
+        "kozlenmis ",
         "kurutulmuş ",
         "kurutulmus ",
         "taze ",

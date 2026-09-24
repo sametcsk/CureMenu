@@ -103,6 +103,36 @@ class TestCoreIngredientsCoverage:
         assert item["status"] == "mapped"
         assert item["food_id"] == beklenen_food_id
 
+    @pytest.mark.parametrize(
+        "malzeme,beklenen_food_id",
+        [
+            # Kıyma varyantları — canlı tariflerde 13 geçiş
+            ("az yağlı dana kıyma", "23562"),
+            ("az yağlı kıyma", "23562"),
+            ("kıyma", "23562"),
+            ("yağsız kıyma", "23557"),
+            # Diğer Sınıf A katalog boşlukları
+            ("antep fıstığı içi", "12151"),
+            ("panko", "18069"),
+            ("cheddar", "01009"),
+        ],
+    )
+    def test_kapsam_boslugu_yeni_malzemeler_eslesti(
+        self, map_data: dict, malzeme: str, beklenen_food_id: str
+    ) -> None:
+        """Sınıf A katalog boşlukları doğrulanmış USDA kayıtlarına bağlandı."""
+        assert malzeme in map_data, f"'{malzeme}' haritada bulunamadı"
+        item = map_data[malzeme]
+        assert item["status"] == "mapped"
+        assert item["food_id"] == beklenen_food_id
+
+    def test_kaynar_su_kalorisiz_olarak_isaretlendi(self, map_data: dict) -> None:
+        """'kaynar su', 'su' gibi USDA karşılığı olmayan kalorisiz madde olmalıdır."""
+        assert "kaynar su" in map_data
+        item = map_data["kaynar su"]
+        assert item["status"] == "no_usda_equivalent"
+        assert item["food_id"] is None
+
     def test_fiziksel_yogunluk_araliklari(self, map_data: dict) -> None:
         for tr_ad, item in map_data.items():
             if item.get("status") != "mapped":

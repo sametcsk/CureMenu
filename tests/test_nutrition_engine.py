@@ -270,6 +270,70 @@ def test_calculate_recipe_nutrition_dilim_porsiyonu_boler(seeded_db):
     conn.close()
 
 
+def test_malzeme_adindaki_aciklayici_parantez_ayiklanir(seeded_db):
+    """'bitter çikolata (%70)' katalog boşluğu değil, normalizasyon eksiğidir.
+
+    Sondaki açıklayıcı parantez ayıklanınca mevcut 'bitter çikolata' (19904)
+    kaydına düşmelidir; yeni USDA verisi gerekmez.
+    """
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    referans = calculate_recipe_nutrition(
+        [{"ad": "bitter çikolata", "miktar": "20 g"}], porsiyon_sayisi=1, conn=conn
+    )
+    assert referans.tam_hesaplandi is True
+
+    for varyant in ["bitter çikolata (%70)", "bitter çikolata (%80)", "bitter çikolata (%90 kakao)"]:
+        res = calculate_recipe_nutrition(
+            [{"ad": varyant, "miktar": "20 g"}], porsiyon_sayisi=1, conn=conn
+        )
+        assert res.tam_hesaplandi is True, f"{varyant} çözülemedi: {res.eksik_malzemeler}"
+        assert res.besin_kaynagi == "usda_sr_legacy_v1"
+        assert res.malzeme_dokumu[0].food_id == "19904"
+        assert abs(res.kalori - referans.kalori) < 0.01
+
+    conn.close()
+
+
+def test_kozlenmis_hazirlik_sifati_ayiklanir(seeded_db):
+    """'közlenmiş kırmızı biber' mevcut 'kırmızı biber' (11821) kaydına düşer."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    res = calculate_recipe_nutrition(
+        [{"ad": "közlenmiş kırmızı biber", "miktar": "190 g"}], porsiyon_sayisi=1, conn=conn
+    )
+    assert res.tam_hesaplandi is True, res.eksik_malzemeler
+    assert res.malzeme_dokumu[0].food_id == "11821"
+
+    conn.close()
+
+
+def test_parantez_ayiklama_eslesmeyen_adi_bozmaz(seeded_db):
+    """Parantez ayıklama yalnızca katalogda karşılığı olan ada düşerse uygulanır."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    # Parantezsiz hali de katalogda yok -> fail-closed korunmalı
+    res = calculate_recipe_nutrition(
+        [{"ad": "mars_meyvesi_bilinmeyen_99 (taze)", "miktar": "50 g"}],
+        porsiyon_sayisi=1,
+        conn=conn,
+    )
+    assert res.tam_hesaplandi is False
+    assert res.besin_kaynagi == "usda_partial_v1"
+    assert res.kalori is None
+
+    conn.close()
+
+
 def test_calculate_recipe_nutrition_string_malzemeler_support(seeded_db):
     """Test 7: Support string format ingredients alongside dict format."""
     from src.quality.nutrition import calculate_recipe_nutrition

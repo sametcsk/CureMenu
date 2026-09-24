@@ -205,6 +205,45 @@
       }
     ]
   },
+  "antep fıstığı içi": {
+    "ad": "antep fıstığı içi",
+    "food_id": "12151",
+    "food_name_en": "Nuts, pistachio nuts, raw",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 123.0,
+    "density_tbsp_g": 7.6875,
+    "density_tsp_g": 2.5625,
+    "piece_weights_g": {
+      "piece": 0.58,
+      "kernel": 0.58,
+      "nut": 0.58,
+      "default": 0.58
+    },
+    "portions": [
+      {
+        "portion_id": "86192",
+        "amount": 1.0,
+        "modifier": "cup",
+        "gram_weight": 123.0,
+        "gram_per_unit": 123.0
+      },
+      {
+        "portion_id": "86193",
+        "amount": 1.0,
+        "modifier": "oz (49 kernels)",
+        "gram_weight": 28.35,
+        "gram_per_unit": 28.35
+      },
+      {
+        "portion_id": "86194",
+        "amount": 1.0,
+        "modifier": "kernel",
+        "gram_weight": 0.7,
+        "gram_per_unit": 0.7
+      }
+    ]
+  },
   "armut": {
     "ad": "armut",
     "food_id": "09252",
@@ -371,6 +410,46 @@
         "modifier": "tsp",
         "gram_weight": 4.5,
         "gram_per_unit": 4.5
+      }
+    ]
+  },
+  "az yağlı dana kıyma": {
+    "ad": "az yağlı dana kıyma",
+    "food_id": "23562",
+    "food_name_en": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "93663",
+        "amount": 4.0,
+        "modifier": "oz",
+        "gram_weight": 113.0,
+        "gram_per_unit": 28.25
+      }
+    ]
+  },
+  "az yağlı kıyma": {
+    "ad": "az yağlı kıyma",
+    "food_id": "23562",
+    "food_name_en": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "93663",
+        "amount": 4.0,
+        "modifier": "oz",
+        "gram_weight": 113.0,
+        "gram_per_unit": 28.25
       }
     ]
   },
@@ -1098,6 +1177,64 @@
         "modifier": "oz (14 halves)",
         "gram_weight": 28.35,
         "gram_per_unit": 28.35
+      }
+    ]
+  },
+  "cheddar": {
+    "ad": "cheddar",
+    "food_id": "01009",
+    "food_name_en": "Cheese, cheddar (Includes foods for USDA's Food Distribution Program)",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 132.0,
+    "density_tbsp_g": 8.25,
+    "density_tsp_g": 2.75,
+    "piece_weights_g": {
+      "slice": 28.0,
+      "default": 28.0
+    },
+    "portions": [
+      {
+        "portion_id": "92467",
+        "amount": 1.0,
+        "modifier": "cup, diced",
+        "gram_weight": 132.0,
+        "gram_per_unit": 132.0
+      },
+      {
+        "portion_id": "92468",
+        "amount": 1.0,
+        "modifier": "cup, melted",
+        "gram_weight": 244.0,
+        "gram_per_unit": 244.0
+      },
+      {
+        "portion_id": "92469",
+        "amount": 1.0,
+        "modifier": "cup, shredded",
+        "gram_weight": 113.0,
+        "gram_per_unit": 113.0
+      },
+      {
+        "portion_id": "92470",
+        "amount": 1.0,
+        "modifier": "oz",
+        "gram_weight": 28.35,
+        "gram_per_unit": 28.35
+      },
+      {
+        "portion_id": "92471",
+        "amount": 1.0,
+        "modifier": "cubic inch",
+        "gram_weight": 17.0,
+        "gram_per_unit": 17.0
+      },
+      {
+        "portion_id": "92472",
+        "amount": 1.0,
+        "modifier": "slice (1 oz)",
+        "gram_weight": 28.0,
+        "gram_per_unit": 28.0
       }
     ]
   },
@@ -4131,6 +4268,18 @@
       }
     ]
   },
+  "kaynar su": {
+    "ad": "kaynar su",
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
+  },
   "kayısı": {
     "ad": "kayısı",
     "food_id": "09021",
@@ -5646,6 +5795,26 @@
       }
     ]
   },
+  "kıyma": {
+    "ad": "kıyma",
+    "food_id": "23562",
+    "food_name_en": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "93663",
+        "amount": 4.0,
+        "modifier": "oz",
+        "gram_weight": 113.0,
+        "gram_per_unit": 28.25
+      }
+    ]
+  },
   "labne": {
     "ad": "labne",
     "food_id": "01017",
@@ -7099,6 +7268,93 @@
         "modifier": "beet (2\" dia)",
         "gram_weight": 82.0,
         "gram_per_unit": 82.0
+      }
+    ]
+  },
+  "panko": {
+    "ad": "panko",
+    "food_id": "18069",
+    "food_name_en": "Bread, white, commercially prepared (includes soft bread crumbs)",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 45.0,
+    "density_tbsp_g": 2.8125,
+    "density_tsp_g": 0.9375,
+    "piece_weights_g": {
+      "slice": 29.0,
+      "large": 30.0,
+      "default": 30.0
+    },
+    "portions": [
+      {
+        "portion_id": "95169",
+        "amount": 1.0,
+        "modifier": "slice",
+        "gram_weight": 29.0,
+        "gram_per_unit": 29.0
+      },
+      {
+        "portion_id": "95170",
+        "amount": 1.0,
+        "modifier": "oz",
+        "gram_weight": 28.35,
+        "gram_per_unit": 28.35
+      },
+      {
+        "portion_id": "95171",
+        "amount": 1.0,
+        "modifier": "cup, crumbs",
+        "gram_weight": 45.0,
+        "gram_per_unit": 45.0
+      },
+      {
+        "portion_id": "95172",
+        "amount": 1.0,
+        "modifier": "cup, cubes",
+        "gram_weight": 35.0,
+        "gram_per_unit": 35.0
+      },
+      {
+        "portion_id": "95173",
+        "amount": 1.0,
+        "modifier": "slice, large",
+        "gram_weight": 30.0,
+        "gram_per_unit": 30.0
+      },
+      {
+        "portion_id": "95174",
+        "amount": 1.0,
+        "modifier": "slice",
+        "gram_weight": 25.0,
+        "gram_per_unit": 25.0
+      },
+      {
+        "portion_id": "95175",
+        "amount": 1.0,
+        "modifier": "slice crust not eaten",
+        "gram_weight": 12.0,
+        "gram_per_unit": 12.0
+      },
+      {
+        "portion_id": "95176",
+        "amount": 1.0,
+        "modifier": "slice, thin",
+        "gram_weight": 20.0,
+        "gram_per_unit": 20.0
+      },
+      {
+        "portion_id": "95177",
+        "amount": 1.0,
+        "modifier": "slice thin, crust not eaten",
+        "gram_weight": 9.0,
+        "gram_per_unit": 9.0
+      },
+      {
+        "portion_id": "95178",
+        "amount": 1.0,
+        "modifier": "slice, very thin",
+        "gram_weight": 15.0,
+        "gram_per_unit": 15.0
       }
     ]
   },
@@ -9993,6 +10249,26 @@
   },
   "yağsız dana kıyma": {
     "ad": "yağsız dana kıyma",
+    "food_id": "23557",
+    "food_name_en": "Beef, ground, 95% lean meat / 5% fat, raw",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "89374",
+        "amount": 4.0,
+        "modifier": "oz",
+        "gram_weight": 113.0,
+        "gram_per_unit": 28.25
+      }
+    ]
+  },
+  "yağsız kıyma": {
+    "ad": "yağsız kıyma",
     "food_id": "23557",
     "food_name_en": "Beef, ground, 95% lean meat / 5% fat, raw",
     "status": "mapped",
