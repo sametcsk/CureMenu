@@ -262,3 +262,85 @@ class TestYogunlukMirasYok:
         res = converter.convert_to_grams("yulaf ezmesi", "100 ml")
         assert res.is_resolved
         assert res.status == "density_volume"
+
+    def test_findik_ezmesi_hacimde_cozulmez_gramda_cozulur(
+        self, converter: MeasurementConverter
+    ) -> None:
+        """Ezme, bütün fındığın (12120) cup/tbsp yoğunluğunu devralmaz.
+
+        Besin bileşimi aynıdır (aynı gıda, aynı yağ oranı), yalnız fiziksel form
+        farklıdır; bu yüzden eşleme korunur ama hacim porsiyonu devralınmaz.
+        """
+        res = converter.convert_to_grams("fındık ezmesi", "1 yemek kaşığı")
+        assert not res.is_resolved
+        assert res.gramaj is None
+        assert res.status == "unresolvable"
+
+        res_gram = converter.convert_to_grams("fındık ezmesi", "20 g")
+        assert res_gram.is_resolved
+        assert res_gram.status == "exact_mass"
+        assert res_gram.food_id == "12120"
+        assert res_gram.gramaj == 20.0
+
+
+class TestKuruTazeVeFormHatalari:
+    """Mevcut haritadaki kuru/taze ve ürün-formu eşleme hatalarının regresyon kilidi."""
+
+    def test_dut_kurusu_hacimde_taze_dut_kaydina_cozulmez(
+        self, converter: MeasurementConverter
+    ) -> None:
+        """09190 'Mulberries, raw' TAZE duttur; kuru dut ona düşmemelidir."""
+        for ad in ("dut kurusu", "kuru dut", "dut kurusu (öğütülmüş)"):
+            res = converter.convert_to_grams(ad, "1 su bardağı")
+            assert not res.is_resolved, ad
+            assert res.gramaj is None, ad
+            assert res.food_id != "09190", ad
+            assert res.food_id is None, ad
+            assert res.status == "no_usda_equivalent", ad
+
+    def test_dut_kurusu_gramda_da_cozulmez(
+        self, converter: MeasurementConverter
+    ) -> None:
+        """Katalog karşılığı olmadığı için gram ölçüsünde de fail-closed kalır."""
+        res = converter.convert_to_grams("dut kurusu", "50 g")
+        assert not res.is_resolved
+        assert res.gramaj is None
+        assert res.status == "no_usda_equivalent"
+
+    def test_biber_salcasi_hicbir_biber_kaydina_cozulmez(
+        self, converter: MeasurementConverter
+    ) -> None:
+        """Salça yoğunlaştırılmış ve tuzludur; hiçbir çiğ biber kaydına düşemez."""
+        for miktar in ("2 yemek kaşığı", "30 g", "1 çay kaşığı"):
+            res = converter.convert_to_grams("biber salçası", miktar)
+            assert not res.is_resolved, miktar
+            assert res.gramaj is None, miktar
+            assert res.food_id is None, miktar
+            assert res.status == "no_usda_equivalent", miktar
+
+    def test_islenmis_hurma_urunleri_butun_hurma_kaydina_cozulmez(
+        self, converter: MeasurementConverter
+    ) -> None:
+        """Şurup ve su işlenmiş üründür; 09087 (bütün hurma) karşılığı değildir."""
+        for ad in ("hurma şurubu", "hurma suyu"):
+            res = converter.convert_to_grams(ad, "2 yemek kaşığı")
+            assert not res.is_resolved, ad
+            assert res.gramaj is None, ad
+            assert res.food_id is None, ad
+            assert res.food_id != "09087", ad
+            assert res.status == "no_usda_equivalent", ad
+
+    def test_hurma_ezmesi_hacimde_cozulmez_gramda_cozulur(
+        self, converter: MeasurementConverter
+    ) -> None:
+        """Ezme bütün hurmanın kendisidir: eşleme korunur, yoğunluk devralınmaz."""
+        res = converter.convert_to_grams("hurma ezmesi", "1 su bardağı")
+        assert not res.is_resolved
+        assert res.gramaj is None
+        assert res.status == "unresolvable"
+
+        res_gram = converter.convert_to_grams("hurma ezmesi", "40 g")
+        assert res_gram.is_resolved
+        assert res_gram.status == "exact_mass"
+        assert res_gram.food_id == "09087"
+        assert res_gram.gramaj == 40.0

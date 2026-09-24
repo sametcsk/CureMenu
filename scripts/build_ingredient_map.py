@@ -177,7 +177,6 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "salça": r"^tomato products, canned, paste, without salt added",
     "karışık salça": r"^tomato products, canned, paste, without salt added",
     "domates püresi": r"^tomato products, canned, puree, without salt added",
-    "biber salçası": r"^peppers, sweet, red, raw$",
     "light mayonez": r"^salad dressing, mayonnaise, light$",
     "pesto sos": r"^sauce, pesto, ready-to-serve, refrigerated$",
 
@@ -190,8 +189,6 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "akçaağaç şurubu": r"^syrups, maple$",
     "hurma": r"^dates, deglet noor$",
     "hurma ezmesi": r"^dates, deglet noor$",
-    "hurma suyu": r"^dates, deglet noor$",
-    "hurma şurubu": r"^dates, deglet noor$",
     "kuru incir": r"^figs, dried, uncooked$",
     "kuru kayısı": r"^apricots, dried, sulfured, uncooked$",
     "kurutulmuş kayısı": r"^apricots, dried, sulfured, uncooked$",
@@ -200,9 +197,6 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "günkurusu": r"^apricots, dried, sulfured, uncooked$",
     "kuru erik": r"^plums, dried \(prunes\), uncooked$",
     "kuru üzüm": r"^raisins, golden, seedless$",
-    "kuru dut": r"^mulberries, raw$",
-    "dut kurusu": r"^mulberries, raw$",
-    "dut kurusu (öğütülmüş)": r"^mulberries, raw$",
     "kuru yaban mersini": r"^blueberries, dried, sweetened$",
     "kuru kızılcık": r"^cranberries, dried, sweetened",
     "turna yemişi": r"^cranberries, dried, sweetened",
@@ -465,6 +459,21 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "psyllium": None,
     "psyllium husk": None,
     "dut şekeri": None,
+    # Kurutulmuş dut USDA SR Legacy'de YOKTUR; tek dut kaydı 09190 "Mulberries,
+    # raw" yani TAZE duttur. Kurutma suyu uçurur, 100 g kuru dut 100 g taze duta
+    # eşit değildir ("kurutulmuş kayısı -> taze kayısı" hatasının aynısı).
+    "kuru dut": None,
+    "dut kurusu": None,
+    "dut kurusu (öğütülmüş)": None,
+    # Biber salçası yoğunlaştırılmış ve tuzludur; USDA'daki karşılık adayı 11821
+    # "Peppers, sweet, red, raw" ÇİĞ biberdir. Su oranı ve sodyum uyuşmaz.
+    "biber salçası": None,
+    # İşlenmiş ürün ≠ bütün meyve: hurma şurubu ve suyu yoğunlaştırılmış/süzülmüş
+    # şeker çözeltileridir; 09087 (Dates, deglet noor) bütün meyvenin bileşimidir.
+    # "hurma ezmesi" bu kuralın DIŞINDADIR: ezme bütün hurmanın kendisidir,
+    # bileşimi değişmez -> eşleme korunur (bkz. YOGUNLUK_MIRAS_ALMAYANLAR).
+    "hurma şurubu": None,
+    "hurma suyu": None,
     "hibiskus": None,
     "turşu suyu": None,
     "stevia": None,
@@ -511,9 +520,17 @@ MALZEME_DESENLERI: dict[str, str | None] = {
 #   bütün bademin yoğunluğudur; öğütülmüş unun değil.
 # - karabuğday patlağı -> 20009 (roasted groats, dry): USDA "cup" = 164 g,
 #   bütün tanenin yoğunluğudur; patlatılmış ürünün değil.
+# - fındık ezmesi -> 12120 (hazelnuts or filberts): USDA "cup chopped" = 115 g,
+#   bütün/kıyılmış fındığın yoğunluğudur; sürülebilir ezmenin değil. Besin
+#   bileşimi aynı gıda ve aynı yağ oranı olduğu için eşleme KORUNUR.
+# - hurma ezmesi -> 09087 (dates, deglet noor): USDA "cup chopped" = 147 g,
+#   doğranmış bütün hurmanın yoğunluğudur; sıkıştırılmış ezmenin değil. Ezme
+#   bütün hurmanın kendisi olduğu için bileşim değişmez, eşleme KORUNUR.
 YOGUNLUK_MIRAS_ALMAYANLAR: frozenset[str] = frozenset({
     "badem unu",
     "karabuğday patlağı",
+    "fındık ezmesi",
+    "hurma ezmesi",
 })
 
 # Hacim ve adet regex filtreleri

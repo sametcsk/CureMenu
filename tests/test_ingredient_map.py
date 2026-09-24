@@ -140,11 +140,49 @@ class TestCoreIngredientsCoverage:
             assert item["food_id"] == "14429", ad
             assert item["density_cup_g"] is None, ad
 
+    def test_kuru_dut_varyantlari_taze_dut_kaydina_baglanmaz(
+        self, map_data: dict
+    ) -> None:
+        """Kurutulmuş dut USDA SR Legacy'de YOKTUR; tek kayıt 09190 'Mulberries, raw'.
+
+        Kurutma su kaybettirir: 100 g kuru dut, 100 g taze duta eşit değildir.
+        'kurutulmuş kayısı -> taze kayısı' hatasının aynısıdır.
+        """
+        for ad in ("kuru dut", "dut kurusu", "dut kurusu (öğütülmüş)"):
+            assert ad in map_data, ad
+            assert map_data[ad]["status"] == "no_usda_equivalent", ad
+            assert map_data[ad]["food_id"] is None, ad
+            assert map_data[ad]["food_id"] != "09190", ad
+
+    def test_biber_salcasi_cig_biber_kaydina_baglanmaz(self, map_data: dict) -> None:
+        """Salça yoğunlaştırılmış ve tuzludur; çiğ kırmızı biber (11821) değildir."""
+        assert "biber salçası" in map_data
+        item = map_data["biber salçası"]
+        assert item["status"] == "no_usda_equivalent"
+        assert item["food_id"] is None
+
+    def test_islenmis_hurma_urunleri_butun_hurma_kaydina_baglanmaz(
+        self, map_data: dict
+    ) -> None:
+        """İşlenmiş ürün ≠ bütün meyve: şurup ve suyu 09087'ye çözülmez.
+
+        Hurma ezmesi ise BU KURALIN DIŞINDADIR: ezme bütün hurmanın kendisidir,
+        bileşimi değişmez; yalnız fiziksel formu (dolayısıyla yoğunluğu) farklıdır
+        -> eşleme korunur, hacim porsiyonu devralınmaz.
+        """
+        for ad in ("hurma şurubu", "hurma suyu"):
+            assert ad in map_data, ad
+            item = map_data[ad]
+            assert item["status"] == "no_usda_equivalent", ad
+            assert item["food_id"] is None, ad
+
     def test_yogunluk_mirasi_almayanlar_hacim_tasimaz(self, map_data: dict) -> None:
-        """Öğütülmüş/patlatılmış formlar hedef kaydın cup porsiyonunu devralmaz."""
+        """Öğütülmüş/patlatılmış/ezilmiş formlar hedef kaydın cup porsiyonunu devralmaz."""
         for ad, beklenen_food_id in (
             ("badem unu", "12062"),
             ("karabuğday patlağı", "20009"),
+            ("fındık ezmesi", "12120"),
+            ("hurma ezmesi", "09087"),
         ):
             assert ad in map_data, ad
             item = map_data[ad]

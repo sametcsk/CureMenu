@@ -903,70 +903,15 @@
   },
   "biber salçası": {
     "ad": "biber salçası",
-    "food_id": "11821",
-    "food_name_en": "Peppers, sweet, red, raw",
-    "status": "mapped",
-    "unresolvable_reason": null,
-    "density_cup_g": 149.0,
-    "density_tbsp_g": 9.3,
-    "density_tsp_g": 3.1042,
-    "piece_weights_g": {
-      "large": 164.0,
-      "medium": 119.0,
-      "small": 74.0,
-      "default": 119.0
-    },
-    "portions": [
-      {
-        "portion_id": "86062",
-        "amount": 1.0,
-        "modifier": "cup, chopped",
-        "gram_weight": 149.0,
-        "gram_per_unit": 149.0
-      },
-      {
-        "portion_id": "86063",
-        "amount": 1.0,
-        "modifier": "cup, sliced",
-        "gram_weight": 92.0,
-        "gram_per_unit": 92.0
-      },
-      {
-        "portion_id": "86064",
-        "amount": 1.0,
-        "modifier": "tablespoon",
-        "gram_weight": 9.3,
-        "gram_per_unit": 9.3
-      },
-      {
-        "portion_id": "86065",
-        "amount": 1.0,
-        "modifier": "large (2-1/4 per pound, approx 3-3/4\" long, 3\" dia.)",
-        "gram_weight": 164.0,
-        "gram_per_unit": 164.0
-      },
-      {
-        "portion_id": "86066",
-        "amount": 1.0,
-        "modifier": "medium (approx 2-3/4\" long, 2-1/2 dia.)",
-        "gram_weight": 119.0,
-        "gram_per_unit": 119.0
-      },
-      {
-        "portion_id": "86067",
-        "amount": 1.0,
-        "modifier": "small",
-        "gram_weight": 74.0,
-        "gram_per_unit": 74.0
-      },
-      {
-        "portion_id": "86068",
-        "amount": 1.0,
-        "modifier": "ring (3\" dia., 1/4\" thick)",
-        "gram_weight": 10.0,
-        "gram_per_unit": 10.0
-      }
-    ]
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
   },
   "bitter çikolata": {
     "ad": "bitter çikolata",
@@ -2085,63 +2030,27 @@
   },
   "dut kurusu": {
     "ad": "dut kurusu",
-    "food_id": "09190",
-    "food_name_en": "Mulberries, raw",
-    "status": "mapped",
-    "unresolvable_reason": null,
-    "density_cup_g": 140.0,
-    "density_tbsp_g": 8.75,
-    "density_tsp_g": 2.9167,
-    "piece_weights_g": {
-      "piece": 1.5,
-      "default": 1.5
-    },
-    "portions": [
-      {
-        "portion_id": "85662",
-        "amount": 1.0,
-        "modifier": "cup",
-        "gram_weight": 140.0,
-        "gram_per_unit": 140.0
-      },
-      {
-        "portion_id": "85663",
-        "amount": 10.0,
-        "modifier": "fruit",
-        "gram_weight": 15.0,
-        "gram_per_unit": 1.5
-      }
-    ]
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
   },
   "dut kurusu (öğütülmüş)": {
     "ad": "dut kurusu (öğütülmüş)",
-    "food_id": "09190",
-    "food_name_en": "Mulberries, raw",
-    "status": "mapped",
-    "unresolvable_reason": null,
-    "density_cup_g": 140.0,
-    "density_tbsp_g": 8.75,
-    "density_tsp_g": 2.9167,
-    "piece_weights_g": {
-      "piece": 1.5,
-      "default": 1.5
-    },
-    "portions": [
-      {
-        "portion_id": "85662",
-        "amount": 1.0,
-        "modifier": "cup",
-        "gram_weight": 140.0,
-        "gram_per_unit": 140.0
-      },
-      {
-        "portion_id": "85663",
-        "amount": 10.0,
-        "modifier": "fruit",
-        "gram_weight": 15.0,
-        "gram_per_unit": 1.5
-      }
-    ]
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
   },
   "dut şekeri": {
     "ad": "dut şekeri",
@@ -2673,9 +2582,9 @@
     "food_name_en": "Nuts, hazelnuts or filberts",
     "status": "mapped",
     "unresolvable_reason": null,
-    "density_cup_g": 115.0,
-    "density_tbsp_g": 7.1875,
-    "density_tsp_g": 2.3958,
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
     "piece_weights_g": {
       "piece": 1.35,
       "kernel": 1.35,
@@ -3717,9 +3626,9 @@
     "food_name_en": "Dates, deglet noor",
     "status": "mapped",
     "unresolvable_reason": null,
-    "density_cup_g": 147.0,
-    "density_tbsp_g": 9.1875,
-    "density_tsp_g": 3.0625,
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
     "piece_weights_g": {
       "piece": 7.1,
       "date": 7.1,
@@ -3744,65 +3653,27 @@
   },
   "hurma suyu": {
     "ad": "hurma suyu",
-    "food_id": "09087",
-    "food_name_en": "Dates, deglet noor",
-    "status": "mapped",
-    "unresolvable_reason": null,
-    "density_cup_g": 147.0,
-    "density_tbsp_g": 9.1875,
-    "density_tsp_g": 3.0625,
-    "piece_weights_g": {
-      "piece": 7.1,
-      "date": 7.1,
-      "default": 7.1
-    },
-    "portions": [
-      {
-        "portion_id": "89264",
-        "amount": 1.0,
-        "modifier": "cup, chopped",
-        "gram_weight": 147.0,
-        "gram_per_unit": 147.0
-      },
-      {
-        "portion_id": "89265",
-        "amount": 1.0,
-        "modifier": "date, pitted",
-        "gram_weight": 7.1,
-        "gram_per_unit": 7.1
-      }
-    ]
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
   },
   "hurma şurubu": {
     "ad": "hurma şurubu",
-    "food_id": "09087",
-    "food_name_en": "Dates, deglet noor",
-    "status": "mapped",
-    "unresolvable_reason": null,
-    "density_cup_g": 147.0,
-    "density_tbsp_g": 9.1875,
-    "density_tsp_g": 3.0625,
-    "piece_weights_g": {
-      "piece": 7.1,
-      "date": 7.1,
-      "default": 7.1
-    },
-    "portions": [
-      {
-        "portion_id": "89264",
-        "amount": 1.0,
-        "modifier": "cup, chopped",
-        "gram_weight": 147.0,
-        "gram_per_unit": 147.0
-      },
-      {
-        "portion_id": "89265",
-        "amount": 1.0,
-        "modifier": "date, pitted",
-        "gram_weight": 7.1,
-        "gram_per_unit": 7.1
-      }
-    ]
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
   },
   "incir": {
     "ad": "incir",
@@ -5515,33 +5386,15 @@
   },
   "kuru dut": {
     "ad": "kuru dut",
-    "food_id": "09190",
-    "food_name_en": "Mulberries, raw",
-    "status": "mapped",
-    "unresolvable_reason": null,
-    "density_cup_g": 140.0,
-    "density_tbsp_g": 8.75,
-    "density_tsp_g": 2.9167,
-    "piece_weights_g": {
-      "piece": 1.5,
-      "default": 1.5
-    },
-    "portions": [
-      {
-        "portion_id": "85662",
-        "amount": 1.0,
-        "modifier": "cup",
-        "gram_weight": 140.0,
-        "gram_per_unit": 140.0
-      },
-      {
-        "portion_id": "85663",
-        "amount": 10.0,
-        "modifier": "fruit",
-        "gram_weight": 15.0,
-        "gram_per_unit": 1.5
-      }
-    ]
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
   },
   "kuru erik": {
     "ad": "kuru erik",
