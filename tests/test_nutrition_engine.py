@@ -298,8 +298,28 @@ def test_malzeme_adindaki_aciklayici_parantez_ayiklanir(seeded_db):
     conn.close()
 
 
-def test_kozlenmis_hazirlik_sifati_ayiklanir(seeded_db):
-    """'közlenmiş kırmızı biber' mevcut 'kırmızı biber' (11821) kaydına düşer."""
+def test_kavrulmus_sifati_cig_gidaya_dusmez(seeded_db):
+    """'kavrulmuş kıyma' çıplak 'kıyma'ya (23562) düşmez — pişmiş/çiğ bileşim farkı."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    res = calculate_recipe_nutrition(
+        [{"ad": "kavrulmuş kıyma", "miktar": "150 g"}], porsiyon_sayisi=1, conn=conn
+    )
+    assert res.malzeme_dokumu[0].food_id != "23562"
+    assert res.tam_hesaplandi is False
+
+    conn.close()
+
+
+def test_kozlenmis_sifati_cig_gidaya_dusmez(seeded_db):
+    """'közlenmiş kırmızı biber' çıplak 'kırmızı biber'e (11821) düşmez.
+
+    Közleme su kaybettirir; 100g közlenmiş biber 100g çiğ bibere eşit değildir.
+    Harita adımında açık kayıt eklenecek; o zamana kadar fail-closed doğru davranış.
+    """
     from src.quality.nutrition import calculate_recipe_nutrition
 
     conn = sqlite3.connect(seeded_db)
@@ -308,8 +328,8 @@ def test_kozlenmis_hazirlik_sifati_ayiklanir(seeded_db):
     res = calculate_recipe_nutrition(
         [{"ad": "közlenmiş kırmızı biber", "miktar": "190 g"}], porsiyon_sayisi=1, conn=conn
     )
-    assert res.tam_hesaplandi is True, res.eksik_malzemeler
-    assert res.malzeme_dokumu[0].food_id == "11821"
+    assert res.malzeme_dokumu[0].food_id != "11821"
+    assert res.tam_hesaplandi is False
 
     conn.close()
 
