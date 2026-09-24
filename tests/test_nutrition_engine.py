@@ -533,3 +533,197 @@ def test_backfill_script_dry_run_and_apply(seeded_db, tmp_path):
     detay = json.loads(row["besin_detay_json"])
     assert detay["tam_hesaplandi"] is True
     conn.close()
+
+
+# ---------------------------------------------------------------------------
+# "X veya Y" belirsizliği — Founder onaylı deterministik kural (Faz 4).
+#
+# Kural: iki seçeneğin kcal/100g farkı büyük olanın %15'i içindeyse ilk seçenek
+# kullanılır ve döküme "ilk seçenek kullanıldı" notu düşülür. Fark bundan
+# büyükse ya da seçeneklerden biri katalogda yoksa malzeme fail-closed kalır.
+# ---------------------------------------------------------------------------
+
+
+def test_veya_secenekleri_yakinsa_ilk_secenek_kullanilir(seeded_db):
+    """04047 (892 kcal) ile 04053 (884 kcal) farkı %0.9 -> ilk seçenek + not."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    malzemeler = [
+        {
+            "ham_ad": "Hindistan cevizi yağı veya zeytinyağı",
+            "ad": "hindistan cevizi yağı",
+            "miktar": "1 yemek kaşığı",
+        }
+    ]
+    result = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi=1, conn=conn)
+
+    assert result.tam_hesaplandi is True
+    assert result.besin_kaynagi == "usda_sr_legacy_v1"
+    dokum = result.malzeme_dokumu[0]
+    assert dokum.food_id == "04047"
+    assert dokum.reason is not None
+    assert "ilk seçenek kullanıldı" in dokum.reason
+    conn.close()
+
+
+def test_veya_secenekleri_uzaksa_fail_closed(seeded_db):
+    """01293 (97 kcal) ile 01015 (81 kcal) farkı %16.5 -> ölçülemez sayılır."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    malzemeler = [
+        {"ham_ad": "süzme yoğurt veya quark", "ad": "süzme yoğurt", "miktar": "140 g"}
+    ]
+    result = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi=1, conn=conn)
+
+    assert result.tam_hesaplandi is False
+    assert result.kalori is None
+    assert result.besin_kaynagi == "usda_partial_v1"
+    dokum = result.malzeme_dokumu[0]
+    assert dokum.gramaj is None
+    assert dokum.food_id is None
+    assert dokum.reason is not None and "%15" in dokum.reason
+    conn.close()
+
+
+def test_veya_secenegi_katalogda_yoksa_fail_closed(seeded_db):
+    """'gün kurusu' katalogda yokken kural uygulanmaz; sessizce ikinciye geçilmez."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    malzemeler = [
+        {
+            "ham_ad": "gün kurusu veya kuru incir",
+            "ad": "kuru incir",
+            "miktar": "200 g",
+        }
+    ]
+    result = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi=1, conn=conn)
+
+    assert result.tam_hesaplandi is False
+    assert result.kalori is None
+    dokum = result.malzeme_dokumu[0]
+    assert dokum.food_id is None
+    assert dokum.gramaj is None
+    conn.close()
+
+
+# --- "veya" kuralı: üç besinli karşılaştırma (kcal + karbonhidrat + sodyum) ---
+
+
+def test_veya_karbonhidrat_farki_buyukse_fail_closed(seeded_db):
+    """ceviz (12155) / badem (12061): kcal %11.5 geçer ama kh %36.4 ve 7.8 g fark."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    malzemeler = [{"ham_ad": "ceviz veya badem", "ad": "ceviz", "miktar": "30 g"}]
+    result = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi=1, conn=conn)
+
+    assert result.tam_hesaplandi is False
+    assert result.kalori is None
+    dokum = result.malzeme_dokumu[0]
+    assert dokum.food_id is None
+    assert dokum.gramaj is None
+    assert dokum.reason is not None and "karbonhidrat" in dokum.reason.lower()
+    conn.close()
+
+
+def test_veya_sodyum_farki_buyukse_fail_closed(seeded_db):
+    """tahin (12698) / fıstık ezmesi (16398): kcal %0.5, kh %5 geçer; Na 115-17 = 98 mg."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    malzemeler = [
+        {"ham_ad": "tahin veya fıstık ezmesi", "ad": "tahin", "miktar": "20 g"}
+    ]
+    result = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi=1, conn=conn)
+
+    assert result.tam_hesaplandi is False
+    assert result.kalori is None
+    dokum = result.malzeme_dokumu[0]
+    assert dokum.food_id is None
+    assert dokum.reason is not None and "sodyum" in dokum.reason.lower()
+    conn.close()
+
+
+def test_veya_karbonhidrat_mutlak_farki_kucukse_gecer(seeded_db):
+    """ceviz (12155) / fındık (12120): kh oranı %17.9 ama mutlak fark 3.0 g < 5 g."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    malzemeler = [{"ham_ad": "ceviz veya fındık", "ad": "ceviz", "miktar": "30 g"}]
+    result = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi=1, conn=conn)
+
+    assert result.tam_hesaplandi is True
+    dokum = result.malzeme_dokumu[0]
+    assert dokum.food_id == "12155"
+    assert dokum.reason is not None
+    assert "ilk seçenek kullanıldı" in dokum.reason
+    conn.close()
+
+
+def test_veya_notu_uc_besin_degerini_de_icerir(seeded_db):
+    """Döküm notu kcal, karbonhidrat ve sodyum değerlerinin üçünü de yazmalı."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    malzemeler = [
+        {
+            "ham_ad": "Hindistan cevizi yağı veya zeytinyağı",
+            "ad": "hindistan cevizi yağı",
+            "miktar": "1 yemek kaşığı",
+        }
+    ]
+    result = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi=1, conn=conn)
+
+    dokum = result.malzeme_dokumu[0]
+    assert dokum.food_id == "04047"
+    assert dokum.reason is not None
+    for anahtar in ("kcal", "kh", "Na"):
+        assert anahtar in dokum.reason
+    conn.close()
+
+
+def test_veya_besin_degeri_null_ise_fail_closed():
+    """Seçeneklerden birinde besin değeri NULL ise kural uygulanmaz (fail-closed).
+
+    Gerçek katalogda bugün NULL makro yok; kural doğrudan yardımcı üzerinden
+    ve önbellek enjeksiyonuyla sınanır.
+    """
+    from src.quality.nutrition import _resolve_veya_alternatifi
+
+    class _SahteConverter:
+        ingredient_map = {
+            "a gıdası": {"food_id": "99991"},
+            "b gıdası": {"food_id": "99992"},
+        }
+
+        @staticmethod
+        def resolve_ingredient_name(ad: str) -> str:
+            return ad.strip().lower()
+
+    cache = {
+        "99991": {"kalori_100g": 100.0, "karbonhidrat_100g": 10.0, "sodyum_100g": 5.0},
+        "99992": {"kalori_100g": 100.0, "karbonhidrat_100g": 10.0, "sodyum_100g": None},
+    }
+
+    secilen, gerekce = _resolve_veya_alternatifi(
+        "a gıdası veya b gıdası", _SahteConverter(), None, cache
+    )
+    assert secilen is None
+    assert "sodyum" in gerekce.lower()

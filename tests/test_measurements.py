@@ -214,3 +214,36 @@ class TestFailClosedUnresolvable:
         assert not res.is_resolved
         assert res.gramaj is None
         assert res.status == "no_usda_equivalent"
+
+
+class TestYogunlukMirasYok:
+    """Hacim ölçüsünde yoğunluk yalnızca hedef kaydın KENDİ USDA verisinden gelir.
+
+    Founder onaylı GENEL EŞLEME KURALI: hedef kaydın kendi `food_portion` cup
+    satırı yoksa hacimle ölçülen malzeme unresolvable kalır. Bu, ml yolunda da
+    geçerlidir; su yoğunluğu (1 ml = 1 g) varsayımı sessiz bir uydurmadır.
+    """
+
+    def test_ml_hacminde_yogunluk_yoksa_su_varsayimi_yapilmaz(
+        self, converter: MeasurementConverter
+    ) -> None:
+        res = converter.convert_to_grams("hindistan cevizi unu", "100 ml")
+        assert not res.is_resolved
+        assert res.gramaj is None
+        assert res.status == "unresolvable"
+        assert res.reason is not None
+
+    def test_tr_hacminde_yogunluk_yoksa_fail_closed_korunur(
+        self, converter: MeasurementConverter
+    ) -> None:
+        res = converter.convert_to_grams("hindistan cevizi unu", "1 su bardağı")
+        assert not res.is_resolved
+        assert res.gramaj is None
+        assert res.status == "unresolvable"
+
+    def test_kendi_yogunlugu_olan_kayit_hacimde_cozulur(
+        self, converter: MeasurementConverter
+    ) -> None:
+        res = converter.convert_to_grams("yulaf ezmesi", "100 ml")
+        assert res.is_resolved
+        assert res.status == "density_volume"

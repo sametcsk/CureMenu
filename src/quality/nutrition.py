@@ -39,6 +39,31 @@ logger = logging.getLogger(__name__)
 PROVENANCE_FULL = "usda_sr_legacy_v1"
 PROVENANCE_PARTIAL = "usda_partial_v1"
 
+# "X veya Y" yazımında iki seçenek karşılaştırılırken kullanılan oransal üst
+# sınır: fark, iki değerden BÜYÜK olanın bu oranı içindeyse seçenekler denk
+# sayılır. Kalori, karbonhidrat ve sodyum ÜÇÜ birden geçmek zorundadır.
+VEYA_ORAN_TOLERANSI = 0.15
+
+# Oransal fark büyük olsa da mutlak fark bu eşiğin altındaysa geçer sayılır.
+# Küçük taban değerlerde (ör. 2 mg ve 0 mg sodyum) oran %100'e fırlar ama
+# porsiyon ölçeğinde anlamsızdır. Kalorinin mutlak kaçışı yoktur (None).
+VEYA_KARBONHIDRAT_MUTLAK_ESIK_G = 5.0
+VEYA_SODYUM_MUTLAK_ESIK_MG = 50.0
+
+# Karşılaştırılacak besinler: kolon -> Türkçe etiket (gerekçe metni için).
+_VEYA_BESIN_ETIKETLERI: dict[str, str] = {
+    "kalori_100g": "kalori",
+    "karbonhidrat_100g": "karbonhidrat",
+    "sodyum_100g": "sodyum",
+}
+
+# Kolon -> mutlak kaçış eşiği (None ise mutlak kaçış yok).
+_VEYA_MUTLAK_ESIKLER: dict[str, float | None] = {
+    "kalori_100g": None,
+    "karbonhidrat_100g": VEYA_KARBONHIDRAT_MUTLAK_ESIK_G,
+    "sodyum_100g": VEYA_SODYUM_MUTLAK_ESIK_MG,
+}
+
 # Bilinen birim adları (uzunluklarına göre sıralı - string ayrıştırma için)
 _BILINEN_BIRIMLER: list[str] = sorted(
     set(
@@ -202,6 +227,73 @@ def _clean_and_resolve_ingredient_name(
                 return aday
 
     return ad
+
+
+def _resolve_veya_alternatifi(
+    ad: str,
+    converter: MeasurementConverter,
+    conn: sqlite3.Connection | None,
+    cache: dict[str, dict[str, Any]] | None,
+) -> tuple[str | None, str]:
+    """'X veya Y' yazımını deterministik tek bir malzemeye indirger.
+
+    Kural: kalori, karbonhidrat ve sodyum ÜÇÜ birden tolerans içindeyse ilk
+    seçenek kullanılır ve döküme üç değeri de içeren bir not düşülür. Herhangi
+    biri dışarıdaysa, seçenek sayısı ikiden farklıysa, seçeneklerden biri
+    katalogda yoksa ya da bir besin değeri NULL ise malzeme fail-closed kalır —
+    sessizce ikinci seçeneğe geçilmez.
+
+    Döner: (secilen_ad | None, not_veya_gerekce).
+    """
+    secenekler = [p.strip() for p in re.split(r"\s+veya\s+", ad) if p.strip()]
+    if len(secenekler) != 2:
+        return None, f"'{ad}': belirsiz 'veya' yazımı (iki seçenek bekleniyor)"
+
+    degerler: list[dict[str, float]] = []
+    kanonik_adlar: list[str] = []
+    for secenek in secenekler:
+        kanonik = _clean_and_resolve_ingredient_name(secenek, converter)
+        kayit = converter.ingredient_map.get(kanonik)
+        food_id = (kayit or {}).get("food_id")
+        if not food_id:
+            return None, f"'{ad}': '{secenek}' katalogda eşleşmiyor, seçenekler karşılaştırılamadı"
+        core_food = _fetch_core_food(str(food_id), conn=conn, cache=cache)
+        if core_food is None:
+            return None, f"'{ad}': '{secenek}' USDA tablosunda yok, seçenekler karşılaştırılamadı"
+        okunan: dict[str, float] = {}
+        for kolon, etiket in _VEYA_BESIN_ETIKETLERI.items():
+            ham = core_food.get(kolon)
+            if ham is None:
+                return None, f"'{ad}': '{secenek}' için USDA {etiket} verisi yok, karşılaştırma yapılamadı"
+            okunan[kolon] = float(ham)
+        degerler.append(okunan)
+        kanonik_adlar.append(kanonik)
+
+    ilk, ikinci = degerler
+    for kolon, mutlak_esik in _VEYA_MUTLAK_ESIKLER.items():
+        a, b = ilk[kolon], ikinci[kolon]
+        mutlak_fark = abs(a - b)
+        buyuk = max(a, b)
+        oran = mutlak_fark / buyuk if buyuk > 0 else 0.0
+        if oran <= VEYA_ORAN_TOLERANSI:
+            continue
+        if mutlak_esik is not None and mutlak_fark < mutlak_esik:
+            continue
+        etiket = _VEYA_BESIN_ETIKETLERI[kolon]
+        return None, (
+            f"'{ad}': seçenekler arası {etiket} farkı %{oran * 100:.1f} > "
+            f"%{VEYA_ORAN_TOLERANSI * 100:.0f} ({a:g} / {b:g}), "
+            f"hangisi kullanıldığı belirsiz"
+        )
+
+    return kanonik_adlar[0], (
+        f"'{ad}': ilk seçenek kullanıldı — "
+        f"{kanonik_adlar[0]} {ilk['kalori_100g']:g} kcal / "
+        f"{ilk['karbonhidrat_100g']:g} g kh / {ilk['sodyum_100g']:g} mg Na, "
+        f"{kanonik_adlar[1]} {ikinci['kalori_100g']:g} kcal / "
+        f"{ikinci['karbonhidrat_100g']:g} g kh / {ikinci['sodyum_100g']:g} mg Na "
+        f"(her üçü de tolerans içinde)"
+    )
 
 
 def _extract_ingredient_and_amount(
@@ -368,6 +460,36 @@ def calculate_recipe_nutrition(
             )
             continue
 
+        # "X veya Y" belirsizliği: katalogda karşılığı olmayan ve 'veya' içeren
+        # adlar deterministik kuraldan geçirilir (bkz. _resolve_veya_alternatifi).
+        veya_notu: str | None = None
+        if ad not in converter.ingredient_map and re.search(r"\s+veya\s+", ad):
+            secilen, gerekce = _resolve_veya_alternatifi(
+                ad, converter, conn, core_foods_cache
+            )
+            if secilen is None:
+                all_ingredients_resolved = False
+                eksik_malzemeler.append(f"{ad} ({miktar or 'belirtilmemiş'}): {gerekce}")
+                malzeme_dokumu.append(
+                    IngredientNutritionBreakdown(
+                        malzeme=ad,
+                        miktar_metni=miktar,
+                        gramaj=None,
+                        status="unresolvable",
+                        food_id=None,
+                        kalori=None,
+                        protein_g=None,
+                        karbonhidrat_g=None,
+                        yag_g=None,
+                        lif_g=None,
+                        sodyum_mg=None,
+                        reason=gerekce,
+                    )
+                )
+                continue
+            ad = secilen
+            veya_notu = gerekce
+
         # Ölçü ve Gramaj Dönüşümü
         conv_res = converter.convert_to_grams(ad, miktar)
         if not conv_res.is_resolved or conv_res.food_id is None:
@@ -446,7 +568,7 @@ def calculate_recipe_nutrition(
                 yag_g=round(ing_fat, 2),
                 lif_g=round(ing_fiber, 2),
                 sodyum_mg=round(ing_sod, 1),
-                reason=None,
+                reason=veya_notu,
             )
         )
 

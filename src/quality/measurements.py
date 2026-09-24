@@ -390,13 +390,17 @@ class MeasurementConverter:
                         miktar=sayisal_miktar,
                         food_id=food_id,
                     )
-                # Yoğunluk yoksa su varsayımı (1 ml = 1 g)
+                # Yoğunluk mirası yasağı: hedef kaydın KENDİ USDA cup verisi
+                # yoksa hacim çözülemez. Su varsayımı (1 ml = 1 g) sessiz bir
+                # uydurmadır; un, kuru meyve, peynir gibi gıdalarda gramajı
+                # 2-3 katına çıkarır. Fail-closed kalır.
                 return MeasurementResult(
-                    gramaj=round(toplam_ml, 2),
-                    status="density_volume_water_fallback",
+                    gramaj=None,
+                    status="unresolvable",
                     birim=birim,
                     miktar=sayisal_miktar,
                     food_id=food_id,
+                    reason=f"USDA SR Legacy ({food_id}) gıdasında '{birim}' için hacim/yoğunluk verisi yok",
                 )
 
         # 6. Türk Mutfağı Hacim Ölçüleri (İki Adımlı Dönüşüm)
