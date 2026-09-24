@@ -89,8 +89,19 @@ class RecipeNutritionResult:
     porsiyon_sayisi: int | None
 
 
+# Porsiyon metninde adet bildiren servis birimleri. Her biri verified_recipes
+# tablosundaki gerçek porsiyon değerlerinden doğrulanmıştır; tahmin eklenmez.
+_SERVIS_BIRIMLERI = (
+    "porsiyon|kişilik|kisilik|adet|tane|kase|kâse|bardak|tabak"
+    "|dilim|top|taco|dürüm|durum"
+)
+
+
 def parse_portion_count(porsiyon: int | float | str | None) -> int | None:
     """Porsiyon metnini pozitif tamsayıya dönüştürür.
+
+    Sayılabilir servis birimlerini ("12 dilim", "1 top", "1 adet dürüm") ve
+    sondaki açıklayıcı parantezi ("1 porsiyon (tarif tamamı)") çözer.
 
     Belirsiz ("4-6 porsiyon", "Belirtilmemiş", "2,5 kase", "450-550 ml") veya
     geçersiz ifadelerde fail-closed davranarak `None` döner.
@@ -107,6 +118,12 @@ def parse_portion_count(porsiyon: int | float | str | None) -> int | None:
         return None  # "2.5" veya negatif porsiyon fail-closed
 
     metin = str(porsiyon).strip().lower()
+    if not metin:
+        return None
+
+    # Sondaki açıklayıcı parantez adedi değiştirmez: "1 porsiyon (tarif tamamı)",
+    # "1 bardak (250 ml)". Hacim/ağırlık kontrolünden ÖNCE ayıklanmalıdır.
+    metin = re.sub(r"\s*\([^()]*\)\s*$", "", metin).strip()
     if not metin:
         return None
 
@@ -135,9 +152,9 @@ def parse_portion_count(porsiyon: int | float | str | None) -> int | None:
     if any(birim in metin for birim in ["ml", " g", "gram", "litre", "lt", "kg"]):
         return None
 
-    # Düz sayı veya "N porsiyon", "N kişilik", "N adet" vb.
+    # Düz sayı veya "N porsiyon", "N adet", "N dilim", "N adet dürüm" vb.
     m = re.match(
-        r"^\s*(\d+)\s*(?:porsiyon|kişilik|kisilik|adet|tane|kase|kâse|bardak|tabak)?\s*$",
+        rf"^\s*(\d+)\s*(?:adet\s+)?(?:{_SERVIS_BIRIMLERI})?\s*$",
         metin,
     )
     if m:

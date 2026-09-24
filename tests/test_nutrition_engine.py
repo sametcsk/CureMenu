@@ -184,6 +184,92 @@ def test_calculate_recipe_nutrition_ambiguous_portion_fail_closed(seeded_db):
     conn.close()
 
 
+def test_parse_portion_count_sayilabilir_servis_birimleri():
+    """Sayılabilir servis birimleri ('dilim', 'top', 'taco', 'dürüm') porsiyon adedi olarak ayrıştırılır.
+
+    Gerçek verideki karşılıkları: '30 dilim' (baklava), '15 dilim', '8 dilim',
+    '10 dilim', '1 top', '1 taco', '1 adet top', '1 adet dürüm'.
+    """
+    from src.quality.nutrition import parse_portion_count
+
+    # 'dilim' — canlı veride 6 tarif
+    assert parse_portion_count("30 dilim") == 30
+    assert parse_portion_count("15 dilim") == 15
+    assert parse_portion_count("10 dilim") == 10
+    assert parse_portion_count("8 dilim") == 8
+
+    # Tekil sayılabilir servis adları
+    assert parse_portion_count("1 top") == 1
+    assert parse_portion_count("1 taco") == 1
+
+    # "N adet <servis adı>" biçimi
+    assert parse_portion_count("1 adet top") == 1
+    assert parse_portion_count("1 adet dürüm") == 1
+    assert parse_portion_count("2 adet dilim") == 2
+
+    # Mevcut birimler bozulmamalı
+    assert parse_portion_count("1 adet") == 1
+    assert parse_portion_count("5 kişilik") == 5
+    assert parse_portion_count("2 porsiyon") == 2
+    assert parse_portion_count(4) == 4
+
+
+def test_parse_portion_count_aciklayici_parantez_temizlenir():
+    """Sonda yer alan açıklayıcı parantez porsiyon adedini değiştirmez, ayıklanır.
+
+    Gerçek verideki karşılıkları: '1 porsiyon (tarif tamamı)', '1 bardak (250 ml)'.
+    """
+    from src.quality.nutrition import parse_portion_count
+
+    assert parse_portion_count("1 porsiyon (tarif tamamı)") == 1
+    assert parse_portion_count("1 bardak (250 ml)") == 1
+    assert parse_portion_count("12 dilim (küçük boy)") == 12
+
+
+def test_parse_portion_count_belirsiz_ifadeler_fail_closed_kalir():
+    """Gerçekten belirsiz porsiyon ifadeleri parser genişletmesinden sonra da None döner."""
+    from src.quality.nutrition import parse_portion_count
+
+    belirsizler = [
+        "Belirtilmemiş",
+        "Çoklu porsiyon",
+        "4-6 porsiyon",
+        "8-10 porsiyon",
+        "2,5 kase",
+        "450-550 ml",
+        "500 g",
+        "bilinmiyor",
+        "",
+        None,
+        0,
+        -3,
+        2.5,
+    ]
+    for belirsiz in belirsizler:
+        assert parse_portion_count(belirsiz) is None, f"beklenen None: {belirsiz!r}"
+
+
+def test_calculate_recipe_nutrition_dilim_porsiyonu_boler(seeded_db):
+    """'N dilim' porsiyonu toplam makroları N'e bölerek tam hesaplama üretir."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    malzemeler = [{"ad": "yulaf ezmesi", "miktar": "400 g"}]
+
+    res_1 = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi=1, conn=conn)
+    res_4 = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi="4 dilim", conn=conn)
+
+    assert res_4.tam_hesaplandi is True
+    assert res_4.besin_kaynagi == "usda_sr_legacy_v1"
+    assert res_4.porsiyon_sayisi == 4
+    assert res_4.eksik_malzemeler == []
+    assert abs(res_4.kalori - (res_1.kalori / 4.0)) < 0.2
+
+    conn.close()
+
+
 def test_calculate_recipe_nutrition_string_malzemeler_support(seeded_db):
     """Test 7: Support string format ingredients alongside dict format."""
     from src.quality.nutrition import calculate_recipe_nutrition
