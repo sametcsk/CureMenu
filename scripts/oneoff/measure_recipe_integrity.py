@@ -16,6 +16,9 @@ Raporlar:
   E) Oran kontrolü — tam hesaplanan ve DB'de `kalori` dolu olan tariflerde
                      USDA porsiyon kcal / DB kalori; 0.6 dışı veya 1.6 üstü
                      oranlar "<<" ile işaretlenir.
+  F) Mükerrer tarifler — aynı `ad` ile birden fazla **aktif** satır; recipe_id'ler
+                     ve malzeme listelerinin aynı olup olmadığı. Karar (hangisi
+                     kalacak) insana aittir; script hiçbir şey silmez.
 
 Kullanım:
     python scripts/oneoff/measure_recipe_integrity.py
@@ -91,6 +94,80 @@ def _classify_substitutions(
             fallbacks.append((ham_ad, kullanilan))
 
     return fallbacks, ayiklamalar
+
+
+def _malzeme_imzasi(malzemeler_json: str | None) -> tuple[tuple[str, str], ...]:
+    """Malzeme listesini karşılaştırılabilir kanonik bir imzaya indirger.
+
+    Sıra, büyük/küçük harf ve baştaki/sondaki boşluk farkları yok sayılır; amaç
+    "iki kayıt aynı tarifi mi anlatıyor" sorusudur, bayt bayt eşitlik değil.
+    `ham_ad` varsa o kullanılır — LLM'in sadeleştirdiği `ad` iki kayıtta farklı
+    sadeleştirilmiş olabilir.
+    """
+    try:
+        malzemeler = json.loads(malzemeler_json or "[]")
+    except (TypeError, ValueError):
+        return ()
+    if not isinstance(malzemeler, list):
+        return ()
+
+    imza: list[tuple[str, str]] = []
+    for item in malzemeler:
+        if isinstance(item, dict):
+            ad = str(item.get("ham_ad") or item.get("ad") or item.get("name") or "")
+            miktar = str(item.get("miktar") or item.get("amount") or "")
+        else:
+            ad, miktar = str(item), ""
+        imza.append((ad.strip().casefold(), miktar.strip().casefold()))
+    return tuple(sorted(imza))
+
+
+def _mukerrer_tarifler(conn: sqlite3.Connection) -> list[dict[str, Any]]:
+    """Aynı `ad` ile birden fazla aktif satırı olan tarifleri toplar (salt okunur)."""
+    rows = conn.execute(
+        "SELECT recipe_id, ad, kategori, porsiyon, kalori, besin_kaynagi, "
+        "malzemeler_json, created_at "
+        "FROM verified_recipes WHERE aktif = 1 ORDER BY ad, created_at"
+    ).fetchall()
+
+    ada_gore: dict[str, list[sqlite3.Row]] = {}
+    for row in rows:
+        ada_gore.setdefault(str(row["ad"]).strip().casefold(), []).append(row)
+
+    mukerrerler: list[dict[str, Any]] = []
+    for grup in ada_gore.values():
+        if len(grup) < 2:
+            continue
+        ham_json = {str(r["malzemeler_json"] or "") for r in grup}
+        imzalar = {_malzeme_imzasi(r["malzemeler_json"]) for r in grup}
+        if len(ham_json) == 1:
+            karar = "AYNI (bayt bayt)"
+        elif len(imzalar) == 1:
+            karar = "AYNI (normalize)"
+        else:
+            karar = "FARKLI"
+        mukerrerler.append(
+            {
+                "ad": str(grup[0]["ad"]),
+                "adet": len(grup),
+                "malzeme_karari": karar,
+                "kayitlar": [
+                    {
+                        "recipe_id": r["recipe_id"],
+                        "kategori": r["kategori"],
+                        "porsiyon": r["porsiyon"],
+                        "kalori": r["kalori"],
+                        "besin_kaynagi": r["besin_kaynagi"],
+                        "malzeme_sayisi": len(_malzeme_imzasi(r["malzemeler_json"])),
+                        "created_at": r["created_at"],
+                    }
+                    for r in grup
+                ],
+            }
+        )
+
+    mukerrerler.sort(key=lambda m: (-m["adet"], m["ad"]))
+    return mukerrerler
 
 
 def analyze(db_path: str) -> dict[str, Any]:
@@ -186,9 +263,11 @@ def analyze(db_path: str) -> dict[str, Any]:
             }
         )
 
+    mukerrerler = _mukerrer_tarifler(conn)
     conn.close()
 
     return {
+        "mukerrerler": mukerrerler,
         "toplam": toplam,
         "tam": tam,
         "kismi": kismi,
@@ -289,6 +368,26 @@ def rapor_yaz(sonuc: dict[str, Any]) -> None:
             f"{o['ad'][:48]:<48} | {o['usda_kcal']:>9} | {o['db_kcal']:>9} | "
             f"{o['oran']:>7} |{isaret}"
         )
+
+    mk = sonuc["mukerrerler"]
+    toplam_fazla = sum(m["adet"] - 1 for m in mk)
+    print()
+    print("=" * 96)
+    print(f"F) MÜKERRER TARİFLER — aynı ad ile birden fazla AKTİF satır "
+          f"({len(mk)} ad, {toplam_fazla} fazla kayıt)")
+    print("=" * 96)
+    print("Bu bölüm salt bilgilendirmedir; hangi kaydın kalacağına insan karar verir.")
+    for m in mk:
+        print()
+        print(f"- {m['ad']}  |  {m['adet']} aktif kayıt  |  "
+              f"malzeme listeleri: {m['malzeme_karari']}")
+        for k in m["kayitlar"]:
+            print(
+                f"    {k['recipe_id']}  | {str(k['kategori'])[:14]:<14} | "
+                f"porsiyon={str(k['porsiyon'])[:16]:<16} | "
+                f"kalori={k['kalori']} | {k['besin_kaynagi']} | "
+                f"{k['malzeme_sayisi']} malzeme | {k['created_at']}"
+            )
 
     un = sonuc["unmatched_sayaci"]
     print()
