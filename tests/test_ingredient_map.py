@@ -129,16 +129,29 @@ class TestCoreIngredientsCoverage:
     def test_su_varyantlari_musluk_suyu_kaydina_baglandi(self, map_data: dict) -> None:
         """'su' ve sıcaklık varyantları USDA 14429 (tap water) kaydına gider.
 
-        14429 kendi `food_portion` verisinde cup/tbsp/tsp satırı TAŞIMAZ; bu
-        yüzden yoğunluk alanları None kalmalı ve hacimle ölçülen su fail-closed
-        olmayı sürdürmelidir (yoğunluk mirası yasağı).
+        14429 kendi `food_portion` verisinde cup satırı taşımaz ama `fl oz`
+        (29.6 g) ve `liter` (1000 g) satırı taşır. US tanımı gereği
+        1 cup = 8 fl oz olduğundan yoğunluk kaydın KENDİ verisinden türetilir:
+        236.8 g/cup. Bu bir varsayım değil birim çevrimidir.
         """
         for ad in ("su", "soğuk su", "ılık su", "sıcak su", "kaynar su", "buz"):
             assert ad in map_data, ad
             item = map_data[ad]
             assert item["status"] == "mapped", ad
             assert item["food_id"] == "14429", ad
+            assert item["density_cup_g"] is not None, ad
+            assert abs(item["density_cup_g"] - 236.8) < 0.1, ad
+
+    def test_fl_oz_satiri_olmayan_kayit_hacim_kazanmaz(self, map_data: dict) -> None:
+        """12108'in tek porsiyonu ağırlık birimi `oz`; türetme onu açmamalıdır."""
+        for ad in ("rendelenmiş hindistancevizi", "hindistan cevizi unu"):
+            assert ad in map_data, ad
+            item = map_data[ad]
+            assert item["status"] == "mapped", ad
+            assert item["food_id"] == "12108", ad
             assert item["density_cup_g"] is None, ad
+            assert item["density_tbsp_g"] is None, ad
+            assert item["density_tsp_g"] is None, ad
 
     def test_kuru_dut_varyantlari_taze_dut_kaydina_baglanmaz(
         self, map_data: dict

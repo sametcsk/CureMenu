@@ -537,6 +537,17 @@ YOGUNLUK_MIRAS_ALMAYANLAR: frozenset[str] = frozenset({
 RE_CUP = re.compile(r"\bcup\b", re.I)
 RE_TBSP = re.compile(r"\b(tbsp|tablespoon)\b", re.I)
 RE_TSP = re.compile(r"\b(tsp|teaspoon)\b", re.I)
+# Sıvı kayıtlarda birim hacim porsiyonları. Tam eşleşme (fullmatch) şarttır:
+# 'bottle 8 fl oz' bir kap, 'ice cube (3/4 fl oz)' bir parçadır; ikisi de
+# birim hacim değildir ve yoğunluk türetmesinde kullanılamaz.
+RE_FL_OZ_EXACT = re.compile(r"(?:1\s*)?fl\.?\s*oz\.?", re.I)
+RE_LITER_EXACT = re.compile(r"(?:1\s*)?(?:liter|litre|l)", re.I)
+RE_ML_EXACT = re.compile(r"(?:1\s*)?(?:ml|milliliter|millilitre)", re.I)
+
+# US customary: 1 cup = 8 fl oz = 236.5882365 ml (tanım gereği, ölçüm değil)
+FL_OZ_PER_US_CUP = 8.0
+ML_PER_US_CUP = 236.5882365
+
 RE_CONTAINER_VOLUME = re.compile(r"\b(cup|tbsp|tablespoon|tsp|teaspoon|pint|quart|gallon|can|package|bottle|jar|serving|nlea|bar|cake|pat|fl oz|cubic)\b", re.I)
 RE_COUNT_IN_PAREN = re.compile(r"\((\d+)\s+(?:whole\s+)?(?:kernels|halves|nuts|almonds|pieces|units)\)", re.I)
 
@@ -696,6 +707,29 @@ def build_ingredient_map(
                 tbsp_g = p["gram_per_unit"]
             if RE_TSP.search(mod) and tsp_g is None:
                 tsp_g = p["gram_per_unit"]
+
+        # 1b. Sıvı kayıtlarda `fl oz` / `liter` porsiyonundan cup türetmesi.
+        #     USDA bazı sıvı kayıtlarında (14429 musluk suyu, 14210 espresso)
+        #     cup satırı yoktur ama fl oz ve liter satırı vardır. US tanımı
+        #     gereği 1 cup = 8 fl oz olduğundan bu bir varsayım değil birim
+        #     çevrimidir. Kaynak DAİMA kaydın KENDİ porsiyon verisidir; başka
+        #     kayıttan yoğunluk devralınmaz (yoğunluk mirası yasağı).
+        #     Modifier tam eşleşmeli: 'bottle 8 fl oz' ve 'ice cube (3/4 fl oz)'
+        #     gibi kap/parça satırları birim hacim değildir, kullanılmaz.
+        if cup_g is None and tbsp_g is None and tsp_g is None:
+            for p in portions:
+                mod_norm = p["modifier"].strip().lower()
+                if RE_FL_OZ_EXACT.fullmatch(mod_norm):
+                    cup_g = round(p["gram_per_unit"] * FL_OZ_PER_US_CUP, 4)
+                    break
+                if RE_LITER_EXACT.fullmatch(mod_norm):
+                    cup_g = round(
+                        p["gram_per_unit"] * ML_PER_US_CUP / 1000.0, 4
+                    )
+                    break
+                if RE_ML_EXACT.fullmatch(mod_norm):
+                    cup_g = round(p["gram_per_unit"] * ML_PER_US_CUP, 4)
+                    break
 
         # 2. Hacim dönüşüm türetmeleri (US standart: 1 cup = 16 tbsp = 48 tsp)
         if cup_g is not None:

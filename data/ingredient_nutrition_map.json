@@ -1031,9 +1031,9 @@
     "food_name_en": "Beverages, water, tap, municipal",
     "status": "mapped",
     "unresolvable_reason": null,
-    "density_cup_g": null,
-    "density_tbsp_g": null,
-    "density_tsp_g": null,
+    "density_cup_g": 236.8,
+    "density_tbsp_g": 14.8,
+    "density_tsp_g": 4.9333,
     "piece_weights_g": {},
     "portions": [
       {
@@ -2351,9 +2351,9 @@
     "food_name_en": "Beverages, coffee, brewed, espresso, restaurant-prepared",
     "status": "mapped",
     "unresolvable_reason": null,
-    "density_cup_g": null,
-    "density_tbsp_g": null,
-    "density_tsp_g": null,
+    "density_cup_g": 236.8,
+    "density_tbsp_g": 14.8,
+    "density_tsp_g": 4.9333,
     "piece_weights_g": {},
     "portions": [
       {
@@ -4734,9 +4734,9 @@
     "food_name_en": "Beverages, water, tap, municipal",
     "status": "mapped",
     "unresolvable_reason": null,
-    "density_cup_g": null,
-    "density_tbsp_g": null,
-    "density_tsp_g": null,
+    "density_cup_g": 236.8,
+    "density_tbsp_g": 14.8,
+    "density_tsp_g": 4.9333,
     "piece_weights_g": {},
     "portions": [
       {
@@ -9617,9 +9617,9 @@
     "food_name_en": "Beverages, water, tap, municipal",
     "status": "mapped",
     "unresolvable_reason": null,
-    "density_cup_g": null,
-    "density_tbsp_g": null,
-    "density_tsp_g": null,
+    "density_cup_g": 236.8,
+    "density_tbsp_g": 14.8,
+    "density_tsp_g": 4.9333,
     "piece_weights_g": {},
     "portions": [
       {
@@ -9670,9 +9670,9 @@
     "food_name_en": "Beverages, water, tap, municipal",
     "status": "mapped",
     "unresolvable_reason": null,
-    "density_cup_g": null,
-    "density_tbsp_g": null,
-    "density_tsp_g": null,
+    "density_cup_g": 236.8,
+    "density_tbsp_g": 14.8,
+    "density_tsp_g": 4.9333,
     "piece_weights_g": {},
     "portions": [
       {
@@ -9878,9 +9878,9 @@
     "food_name_en": "Beverages, water, tap, municipal",
     "status": "mapped",
     "unresolvable_reason": null,
-    "density_cup_g": null,
-    "density_tbsp_g": null,
-    "density_tsp_g": null,
+    "density_cup_g": 236.8,
+    "density_tbsp_g": 14.8,
+    "density_tsp_g": 4.9333,
     "piece_weights_g": {},
     "portions": [
       {
@@ -13066,9 +13066,9 @@
     "food_name_en": "Beverages, water, tap, municipal",
     "status": "mapped",
     "unresolvable_reason": null,
-    "density_cup_g": null,
-    "density_tbsp_g": null,
-    "density_tsp_g": null,
+    "density_cup_g": 236.8,
+    "density_tbsp_g": 14.8,
+    "density_tsp_g": 4.9333,
     "piece_weights_g": {},
     "portions": [
       {

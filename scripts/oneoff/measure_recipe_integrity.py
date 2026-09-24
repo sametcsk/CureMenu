@@ -188,6 +188,7 @@ def analyze(db_path: str) -> dict[str, Any]:
     fallback_sayaci: Counter[tuple[str, str]] = Counter()
     ayiklama_sayaci: Counter[tuple[str, str]] = Counter()
     unmatched_sayaci: Counter[str] = Counter()
+    olcu_bloker_sayaci: Counter[tuple[str, str]] = Counter()
     etkilenen_tam: list[dict[str, Any]] = []
     oranlar: list[dict[str, Any]] = []
     satirlar: list[dict[str, Any]] = []
@@ -217,6 +218,8 @@ def analyze(db_path: str) -> dict[str, Any]:
         for dokum in sonuc.malzeme_dokumu:
             if dokum.status in ("unknown_ingredient", "unmatched_food", "no_usda_equivalent"):
                 unmatched_sayaci[dokum.malzeme] += 1
+            elif dokum.status == "unresolvable":
+                olcu_bloker_sayaci[(dokum.malzeme, dokum.miktar_metni)] += 1
 
         db_kalori = row["kalori"]
         oran: float | None = None
@@ -275,6 +278,7 @@ def analyze(db_path: str) -> dict[str, Any]:
         "fallback_sayaci": fallback_sayaci,
         "ayiklama_sayaci": ayiklama_sayaci,
         "unmatched_sayaci": unmatched_sayaci,
+        "olcu_bloker_sayaci": olcu_bloker_sayaci,
         "etkilenen_tam": etkilenen_tam,
         "oranlar": oranlar,
         "satirlar": satirlar,
@@ -388,6 +392,17 @@ def rapor_yaz(sonuc: dict[str, Any]) -> None:
                 f"kalori={k['kalori']} | {k['besin_kaynagi']} | "
                 f"{k['malzeme_sayisi']} malzeme | {k['created_at']}"
             )
+
+    hb = sonuc["olcu_bloker_sayaci"]
+    print()
+    print("=" * 96)
+    print(f"H) ÖLÇÜ BLOKERLERİ — katalogda olan/olmayan ama ölçüsü unresolvable kalanlar "
+          f"(toplam {sum(hb.values())} geçiş, {len(hb)} ayrık çift)")
+    print("=" * 96)
+    print(f"{'malzeme':<42} | {'miktar metni':<32} | frek")
+    print("-" * 96)
+    for (malzeme, miktar), adet in hb.most_common():
+        print(f"{malzeme[:42]:<42} | {miktar[:32]:<32} | {adet}")
 
     un = sonuc["unmatched_sayaci"]
     print()

@@ -283,6 +283,67 @@ class TestYogunlukMirasYok:
         assert res_gram.gramaj == 20.0
 
 
+class TestSiviFlOzTuretmesi:
+    """Sıvı kayıtlarda hacim yoğunluğu `fl oz` / `liter` porsiyonundan türetilir.
+
+    USDA bazı sıvı kayıtlarında (14429 musluk suyu, 14210 espresso) `cup`
+    satırı yoktur ama `fl oz` ve `liter` satırı vardır. US tanımı gereği
+    1 cup = 8 fl oz olduğu için bu türetme bir varsayım değil, birim
+    çevrimidir ve kaydın KENDİ verisinden gelir. Başka kayıttan asla.
+    """
+
+    def test_su_bardagi_su_cozulur(self, converter: MeasurementConverter) -> None:
+        """14429 'fl oz' = 29.6 g -> cup = 236.8 g; 1 su bardağı (200 ml) ≈ 200 g."""
+        res = converter.convert_to_grams("su", "1 su bardağı")
+        assert res.is_resolved
+        assert res.status == "density_volume"
+        assert res.food_id == "14429"
+        assert 198.0 <= res.gramaj <= 202.0
+
+    def test_ml_ile_su_cozulur(self, converter: MeasurementConverter) -> None:
+        res = converter.convert_to_grams("su", "200 ml")
+        assert res.is_resolved
+        assert res.status == "density_volume"
+        assert res.food_id == "14429"
+        assert 198.0 <= res.gramaj <= 202.0
+
+    def test_buz_da_ayni_kayittan_cozulur(
+        self, converter: MeasurementConverter
+    ) -> None:
+        res = converter.convert_to_grams("buz", "1 su bardağı")
+        assert res.is_resolved
+        assert res.status == "density_volume"
+        assert res.food_id == "14429"
+        assert 198.0 <= res.gramaj <= 202.0
+
+    def test_yemek_kasigi_su_cozulur(self, converter: MeasurementConverter) -> None:
+        """1 yemek kaşığı = 15 ml -> ≈15 g. Türetme tbsp seviyesine de iner."""
+        res = converter.convert_to_grams("su", "1 yemek kaşığı")
+        assert res.is_resolved
+        assert res.status == "density_volume"
+        assert 14.0 <= res.gramaj <= 16.0
+
+    def test_fl_oz_satiri_olmayan_kayit_hala_cozulmez(
+        self, converter: MeasurementConverter
+    ) -> None:
+        """12108'in tek porsiyonu `oz` (ağırlık); türetme onu AÇMAMALIDIR."""
+        for ad in ("rendelenmiş hindistancevizi", "hindistan cevizi unu"):
+            res = converter.convert_to_grams(ad, "1 su bardağı")
+            assert not res.is_resolved, ad
+            assert res.gramaj is None, ad
+            assert res.status == "unresolvable", ad
+
+    def test_yogunluk_mirasi_almayanlar_turetmeden_etkilenmez(
+        self, converter: MeasurementConverter
+    ) -> None:
+        """Form farkı kuralı türetmeden önce gelir; ezmeler hâlâ hacimde kapalı."""
+        for ad in ("fındık ezmesi", "hurma ezmesi", "badem unu"):
+            res = converter.convert_to_grams(ad, "1 su bardağı")
+            assert not res.is_resolved, ad
+            assert res.gramaj is None, ad
+            assert res.status == "unresolvable", ad
+
+
 class TestKuruTazeVeFormHatalari:
     """Mevcut haritadaki kuru/taze ve ürün-formu eşleme hatalarının regresyon kilidi."""
 
@@ -344,3 +405,4 @@ class TestKuruTazeVeFormHatalari:
         assert res_gram.status == "exact_mass"
         assert res_gram.food_id == "09087"
         assert res_gram.gramaj == 40.0
+
