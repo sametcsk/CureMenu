@@ -187,14 +187,10 @@ def _clean_and_resolve_ingredient_name(
         "kiyilmis ",
         "doğranmış ",
         "dogranmis ",
-        "haşlanmış ",
-        "haslanmis ",
         "kavrulmuş ",
         "kavrulmus ",
         "közlenmiş ",
         "kozlenmis ",
-        "kurutulmuş ",
-        "kurutulmus ",
         "taze ",
         "ezilmiş ",
         "ezilmis ",
@@ -221,16 +217,15 @@ def _extract_ingredient_and_amount(
         ad = str(item.get("ad") or item.get("name") or "").strip()
         miktar = str(item.get("miktar") or item.get("amount") or "").strip()
 
-        # Harita önceliği: ham_ad eşleşiyorsa onu, yoksa ad'ı kullan
-        ad_ham_res = _clean_and_resolve_ingredient_name(ham_ad, converter) if ham_ad else ""
-        ad_res = _clean_and_resolve_ingredient_name(ad, converter) if ad else ""
+        # Sessiz malzeme değiştirme yasağı: ham_ad doluysa YALNIZCA o denenir.
+        # LLM'in sadeleştirdiği `ad` ancak ham_ad boşken kullanılır; aksi halde
+        # "elma suyu konsantresi" sessizce "elma"ya düşer ve hesap yanlış olur.
+        kaynak_ad = ham_ad or ad
+        if not kaynak_ad:
+            return "", miktar
 
-        if ad_ham_res in converter.ingredient_map:
-            malzeme_adi = ad_ham_res
-        elif ad_res in converter.ingredient_map:
-            malzeme_adi = ad_res
-        else:
-            malzeme_adi = ham_ad or ad
+        cozulen = _clean_and_resolve_ingredient_name(kaynak_ad, converter)
+        malzeme_adi = cozulen if cozulen in converter.ingredient_map else kaynak_ad
         return malzeme_adi, miktar
 
     if isinstance(item, str):

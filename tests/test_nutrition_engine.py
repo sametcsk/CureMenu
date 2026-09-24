@@ -334,6 +334,109 @@ def test_parantez_ayiklama_eslesmeyen_adi_bozmaz(seeded_db):
     conn.close()
 
 
+def test_ham_ad_eslesmezse_llm_adina_dusulmez(seeded_db):
+    """(a) 'elma suyu konsantresi' katalogda yok -> sessizce 'elma'ya düşmez, fail-closed kalır.
+
+    Not: motorun eşleşmeyen malzeme için bastığı statü `unknown_ingredient`
+    (bkz. src/quality/measurements.py:344); `unmatched_food` adı yalnızca
+    plan dokümanında geçer, kodda karşılığı yoktur.
+    """
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    res = calculate_recipe_nutrition(
+        [{"ham_ad": "elma suyu konsantresi", "ad": "elma", "miktar": "2 yemek kaşığı"}],
+        porsiyon_sayisi=1,
+        conn=conn,
+    )
+
+    assert res.tam_hesaplandi is False
+    assert res.besin_kaynagi == "usda_partial_v1"
+    assert res.kalori is None
+    assert len(res.malzeme_dokumu) == 1
+    dokum = res.malzeme_dokumu[0]
+    assert dokum.malzeme == "elma suyu konsantresi"
+    assert dokum.status == "unknown_ingredient"
+    assert dokum.food_id is None
+
+    conn.close()
+
+
+def test_yumurta_beyazi_yumurtaya_dusmez(seeded_db):
+    """(b) 'yumurta beyazı' katalogda yok -> tam yumurta (01123) kaydına düşmez."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    res = calculate_recipe_nutrition(
+        [{"ham_ad": "yumurta beyazı", "ad": "yumurta", "miktar": "2 adet"}],
+        porsiyon_sayisi=1,
+        conn=conn,
+    )
+
+    assert res.tam_hesaplandi is False
+    assert res.malzeme_dokumu[0].malzeme == "yumurta beyazı"
+    assert res.malzeme_dokumu[0].food_id != "01123"
+
+    conn.close()
+
+
+def test_kurutulmus_sifati_taze_gidaya_dusmez(seeded_db):
+    """(c) 'kurutulmuş kayısı' taze kayısıya (09021) düşmez — kalori farkı ~5 kat."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    res = calculate_recipe_nutrition(
+        [{"ham_ad": "kurutulmuş kayısı", "ad": "kurutulmuş kayısı", "miktar": "200g"}],
+        porsiyon_sayisi=1,
+        conn=conn,
+    )
+
+    assert res.malzeme_dokumu[0].food_id != "09021"
+    assert res.tam_hesaplandi is False
+
+    conn.close()
+
+
+def test_ham_ad_bossa_ad_kullanilir(seeded_db):
+    """(d) ham_ad boşsa `ad` kullanılır — geriye dönük uyumluluk korunur."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    res = calculate_recipe_nutrition(
+        [{"ham_ad": "", "ad": "yulaf", "miktar": "100 g"}], porsiyon_sayisi=1, conn=conn
+    )
+
+    assert res.tam_hesaplandi is True, res.eksik_malzemeler
+    assert res.malzeme_dokumu[0].food_id == "08120"
+
+    conn.close()
+
+
+def test_ham_ad_buyuk_harfli_olsa_da_cozulur(seeded_db):
+    """(e) ham_ad yalnızca büyük/küçük harf farkıysa normalize edilip çözülür."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    res = calculate_recipe_nutrition(
+        [{"ham_ad": "Yulaf", "ad": "yulaf", "miktar": "100 g"}], porsiyon_sayisi=1, conn=conn
+    )
+
+    assert res.tam_hesaplandi is True, res.eksik_malzemeler
+    assert res.malzeme_dokumu[0].food_id == "08120"
+
+    conn.close()
+
+
 def test_calculate_recipe_nutrition_string_malzemeler_support(seeded_db):
     """Test 7: Support string format ingredients alongside dict format."""
     from src.quality.nutrition import calculate_recipe_nutrition
