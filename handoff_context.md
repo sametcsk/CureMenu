@@ -338,11 +338,42 @@ Her malzeme:
 }
 ```
 
-`status` değerleri: `exact_mass`, `volume_converted`, `portion_multiplied`, `unresolvable`, `unmatched_food`, `missing_core_food`.
+`status` değerleri — kodda **gerçekten üretilen** tam liste (`grep 'status='`,
+doğrulandı 24 Eylül 2026):
 
-### 5.5 Güncel kapsam — canlı veritabanından ölçüldü (24 Eylül)
+| status | Üreten | Anlam |
+|---|---|---|
+| `exact_mass` | `measurements.py:368` | Doğrudan ağırlık birimi ("100 g", "1 kg") |
+| `density_volume` | `measurements.py:388,415,426,438` | Hacim → gıdaya özel USDA yoğunluğuyla gram |
+| `density_volume_water_fallback` | `measurements.py:396` | Hacim → gıdaya özel yoğunluk yok, su yoğunluğu kullanıldı |
+| `piece_weight` | `measurements.py:463` | Adet → USDA parça ağırlığı ("1 adet muz") |
+| `unknown_ingredient` | `measurements.py:344` | Malzeme `ingredient_nutrition_map.json` içinde yok |
+| `no_usda_equivalent` | `measurements.py:354` | Haritada var ama USDA karşılığı bilinçli olarak yok (ör. su) |
+| `unresolvable` | `measurements.py:323,333,447,472` · `nutrition.py:358` | Miktar ayrıştırılamadı ("yeteri kadar"), birim tanınmadı veya malzeme adı boş |
+| `missing_core_food` | `nutrition.py:404` | food_id çözüldü ama `core_foods` tablosunda aktif satır yok |
 
-**146 tarif · 30 tam hesaplandı (%20.5) · 116 kısmi (%79.5) · 313 bloker geçişi.**
+`volume_converted`, `portion_multiplied` ve `unmatched_food` **kodda yoktur** —
+bu adlar yalnızca Faz 4 plan taslağında geçiyordu. Eşleşmeyen malzemenin
+gerçek statüsü `unknown_ingredient`'tır.
+
+### 5.5 Güncel kapsam — canlı veritabanından ölçüldü (24 Eylül, sessiz değiştirme kaldırıldıktan sonra)
+
+**146 tarif · 16 tam hesaplandı (%11.0) · 130 kısmi (%89.0) · 377 bloker geçişi.**
+
+> **Önceki ölçüm yanıltıcıydı.** Aynı veritabanı `134ed34` öncesinde
+> 30 tam / 116 kısmi / 313 bloker geçişi veriyordu. O 30 tamın **14'ü**
+> sessiz malzeme değiştirmeyle yanlış hesaplanıyordu: `ham_ad` katalogda
+> bulunamayınca motor LLM'in sadeleştirdiği `ad` alanına düşüyor,
+> "elma suyu konsantresi" elma, "yumurta beyazı" tam yumurta olarak
+> hesaplanıyordu (85 geçiş / 42 ayrık çift). Değiştirme kaldırıldı;
+> ad fallback artık 0. Düşüş bir gerileme değil, gerçek kapsamın
+> ortaya çıkmasıdır.
+>
+> Bloker sayısı `4a37098` ("kavrulmuş"/"közlenmiş" sıfat ayıklamasının
+> kaldırılması) ile 376'dan 377'ye çıktı: `közlenmiş kırmızı biber` (190 g)
+> artık çiğ `kırmızı biber`e düşmediği için bloker. `kavrulmuş fındık`
+> sayıyı değiştirmedi; miktarı zaten "yeteri kadar" olduğu için
+> `unresolvable` idi — haritaya kayıt eklemek onu tek başına açmaz.
 
 Kategori dağılımı: tatlı 56 · ana yemek 29 · kahvaltı 27 · ara öğün 24 · içecek 6 · salata 3 · çorba 1.
 
