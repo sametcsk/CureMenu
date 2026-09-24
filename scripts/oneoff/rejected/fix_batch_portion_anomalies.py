@@ -1,4 +1,11 @@
-"""Verified recipes tablosundaki parti/adet porsiyon uyumsuzluklarını düzelten script."""
+"""Verified recipes tablosundaki parti/adet porsiyon uyumsuzluklarını düzelten script.
+
+UYGULANMAYACAK — döngüsel: porsiyon sayısını USDA toplamını üreticinin adet
+kalorisine bölerek türetiyor; sonuç tanım gereği üreticinin sayısına eşit çıkar
+ve bağımsız kontrol kaybolur. Ayrıca kısmi (tam_hesaplandi=False) toplamları
+kullanıyor (örn. Fit Kayısı Topları 521.3). Yerine: yol haritası Faz 1.1 verim
+kuralı.
+"""
 from __future__ import annotations
 
 import argparse
