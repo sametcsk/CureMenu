@@ -126,12 +126,40 @@ class TestCoreIngredientsCoverage:
         assert item["status"] == "mapped"
         assert item["food_id"] == beklenen_food_id
 
-    def test_kaynar_su_kalorisiz_olarak_isaretlendi(self, map_data: dict) -> None:
-        """'kaynar su', 'su' gibi USDA karşılığı olmayan kalorisiz madde olmalıdır."""
-        assert "kaynar su" in map_data
-        item = map_data["kaynar su"]
-        assert item["status"] == "no_usda_equivalent"
-        assert item["food_id"] is None
+    def test_su_varyantlari_musluk_suyu_kaydina_baglandi(self, map_data: dict) -> None:
+        """'su' ve sıcaklık varyantları USDA 14429 (tap water) kaydına gider.
+
+        14429 kendi `food_portion` verisinde cup/tbsp/tsp satırı TAŞIMAZ; bu
+        yüzden yoğunluk alanları None kalmalı ve hacimle ölçülen su fail-closed
+        olmayı sürdürmelidir (yoğunluk mirası yasağı).
+        """
+        for ad in ("su", "soğuk su", "ılık su", "sıcak su", "kaynar su", "buz"):
+            assert ad in map_data, ad
+            item = map_data[ad]
+            assert item["status"] == "mapped", ad
+            assert item["food_id"] == "14429", ad
+            assert item["density_cup_g"] is None, ad
+
+    def test_yogunluk_mirasi_almayanlar_hacim_tasimaz(self, map_data: dict) -> None:
+        """Öğütülmüş/patlatılmış formlar hedef kaydın cup porsiyonunu devralmaz."""
+        for ad, beklenen_food_id in (
+            ("badem unu", "12062"),
+            ("karabuğday patlağı", "20009"),
+        ):
+            assert ad in map_data, ad
+            item = map_data[ad]
+            assert item["status"] == "mapped", ad
+            assert item["food_id"] == beklenen_food_id, ad
+            assert item["density_cup_g"] is None, ad
+            assert item["density_tbsp_g"] is None, ad
+            assert item["density_tsp_g"] is None, ad
+
+    def test_kefir_geri_alindi(self, map_data: dict) -> None:
+        """TR sade kefir tam yağlıdır; USDA lowfat kaydı ±%15 bandının dışındadır."""
+        for ad in ("kefir", "sade kefir"):
+            assert ad in map_data, ad
+            assert map_data[ad]["status"] == "no_usda_equivalent", ad
+            assert map_data[ad]["food_id"] is None, ad
 
     def test_fiziksel_yogunluk_araliklari(self, map_data: dict) -> None:
         for tr_ad, item in map_data.items():

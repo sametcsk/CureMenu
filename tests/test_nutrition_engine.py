@@ -56,8 +56,46 @@ def test_calculate_recipe_nutrition_simple_full(seeded_db):
     conn.close()
 
 
-def test_calculate_recipe_nutrition_coconut_density_benchmark(seeded_db):
-    """Test 2: Coconut density benchmark (1 su bardağı ~ 67.6g, NOT 200g water density)."""
+def test_calculate_recipe_nutrition_density_benchmark(seeded_db):
+    """Test 2: Yoğunluk benchmark'ı — 1 su bardağı yulaf ezmesi ~68.5g, ASLA 200g su değil.
+
+    USDA 08120 (Cereals, oats, regular and quick, not fortified, dry) kendi
+    `food_portion` verisinde cup = 81 g taşır. 1 su bardağı = 200 ml olduğuna
+    göre 81 * (200 / 236.588) = 68.47 g; 379 kcal/100g ile ~259.5 kcal.
+    """
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    malzemeler = [{"ad": "yulaf ezmesi", "miktar": "1 su bardağı"}]
+    result = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi=1, conn=conn)
+
+    assert result.tam_hesaplandi is True
+    assert result.besin_kaynagi == "usda_sr_legacy_v1"
+    assert len(result.malzeme_dokumu) == 1
+
+    dokum = result.malzeme_dokumu[0]
+    assert dokum.food_id == "08120"
+    assert dokum.gramaj is not None
+    # Beklenen 68.47 g, tolerans +-%3
+    assert 66.42 < dokum.gramaj < 70.53
+    # Beklenen 259.5 kcal, tolerans +-%3
+    assert 251.73 < result.kalori < 267.31
+    # Düz 200 g su varsayımının kullanılmadığının ispatı
+    assert abs(dokum.gramaj - 200.0) > 100.0
+
+    conn.close()
+
+
+def test_coconut_volume_is_unresolvable_without_own_cup_portion(seeded_db):
+    """Hindistan cevizi (12108) kendi cup porsiyonunu taşımadığı için hacimde fail-closed.
+
+    Genel eşleme kuralı: yoğunluk yalnızca hedef kaydın KENDİ USDA portion
+    verisinden gelir. 12108'in tek porsiyonu `oz` olduğu için "1 su bardağı"
+    çözülemez ve ana makrolar None kalır — asla başka bir kaydın cup değeri
+    ödünç alınmaz.
+    """
     from src.quality.nutrition import calculate_recipe_nutrition
 
     conn = sqlite3.connect(seeded_db)
@@ -66,16 +104,71 @@ def test_calculate_recipe_nutrition_coconut_density_benchmark(seeded_db):
     malzemeler = [{"ad": "rendelenmiş hindistan cevizi", "miktar": "1 su bardağı"}]
     result = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi=1, conn=conn)
 
-    assert result.tam_hesaplandi is True
-    assert result.besin_kaynagi == "usda_sr_legacy_v1"
-    assert len(result.malzeme_dokumu) == 1
+    assert result.tam_hesaplandi is False
+    assert result.besin_kaynagi == "usda_partial_v1"
+    assert result.kalori is None
+    assert result.yag_g is None
+    assert result.eksik_malzemeler != []
 
-    dokum = result.malzeme_dokumu[0]
-    assert dokum.gramaj is not None
-    # 1 US cup = 80g -> 1 TR su bardağı (200ml) = 80 * (200 / 236.588) = 67.628g
-    assert 65.0 < dokum.gramaj < 70.0
-    # USDA 12104 raw coconut 100g is 354 kcal -> 67.63g should be ~239.4 kcal
-    assert 230.0 < result.kalori < 250.0
+    # Gram ile verildiğinde aynı malzeme sorunsuz çözülür (eşleme doğru, ölçü yanlıştı)
+    gram_sonuc = calculate_recipe_nutrition(
+        [{"ad": "rendelenmiş hindistan cevizi", "miktar": "100 g"}],
+        porsiyon_sayisi=1,
+        conn=conn,
+    )
+    assert gram_sonuc.tam_hesaplandi is True
+    assert gram_sonuc.malzeme_dokumu[0].food_id == "12108"
+    assert gram_sonuc.kalori == 660.0
+
+    conn.close()
+
+
+def test_karabugday_patlagi_volume_does_not_inherit_groat_density(seeded_db):
+    """Karabuğday patlağı 20009'a eşlenir ama onun cup=164g yoğunluğunu DEVRALMAZ.
+
+    Patlatılmış ürün bütün taneyle aynı besin bileşimine sahiptir, aynı hacim
+    yoğunluğuna değil. Hacimle ölçüldüğünde fail-closed kalır.
+    """
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    hacim = calculate_recipe_nutrition(
+        [{"ad": "karabuğday patlağı", "miktar": "1 su bardağı"}],
+        porsiyon_sayisi=1,
+        conn=conn,
+    )
+    assert hacim.tam_hesaplandi is False
+    assert hacim.kalori is None
+
+    gram = calculate_recipe_nutrition(
+        [{"ad": "karabuğday patlağı", "miktar": "30 g"}],
+        porsiyon_sayisi=1,
+        conn=conn,
+    )
+    assert gram.tam_hesaplandi is True
+    assert gram.malzeme_dokumu[0].food_id == "20009"
+
+    conn.close()
+
+
+def test_kuru_kayisi_varyantlari_ayni_usda_kaydina_cozulur(seeded_db):
+    """'kurutulmuş kayısı' ve 'gün kurusu' deterministik olarak 09032'ye gider."""
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+
+    for ad in ("kurutulmuş kayısı", "gün kurusu", "günkurusu", "kuru kayısı"):
+        result = calculate_recipe_nutrition(
+            [{"ad": ad, "miktar": "50 g"}], porsiyon_sayisi=1, conn=conn
+        )
+        assert result.tam_hesaplandi is True, ad
+        assert result.besin_kaynagi == "usda_sr_legacy_v1", ad
+        assert result.malzeme_dokumu[0].food_id == "09032", ad
+        # 50 g * 241 kcal/100g = 120.5 kcal
+        assert result.kalori == 120.5, ad
 
     conn.close()
 
@@ -315,21 +408,34 @@ def test_kavrulmus_sifati_cig_gidaya_dusmez(seeded_db):
 
 
 def test_kozlenmis_sifati_cig_gidaya_dusmez(seeded_db):
-    """'közlenmiş kırmızı biber' çıplak 'kırmızı biber'e (11821) düşmez.
+    """'közlenmiş' sıfatı ayıklanıp çiğ gıdaya düşmez.
 
-    Közleme su kaybettirir; 100g közlenmiş biber 100g çiğ bibere eşit değildir.
-    Harita adımında açık kayıt eklenecek; o zamana kadar fail-closed doğru davranış.
+    Közleme su kaybettirir; 100g közlenmiş sebze 100g çiğ sebzeye eşit değildir.
+    Bu testin ilk halinde örnek 'közlenmiş kırmızı biber' idi ve fail-closed
+    bekleniyordu ("harita adımında açık kayıt eklenecek" notuyla). O kayıt
+    artık katalogda (11823, pişmiş biber), dolayısıyla örnek hâlâ katalogda
+    olmayan 'közlenmiş patlıcan'a taşındı; kural değişmedi.
     """
     from src.quality.nutrition import calculate_recipe_nutrition
 
     conn = sqlite3.connect(seeded_db)
     conn.row_factory = sqlite3.Row
 
+    # Katalogda YOK -> çiğ patlıcana (11209) sessizce düşmemeli
     res = calculate_recipe_nutrition(
+        [{"ad": "közlenmiş patlıcan", "miktar": "190 g"}], porsiyon_sayisi=1, conn=conn
+    )
+    assert res.malzeme_dokumu[0].food_id != "11209"
+    assert res.malzeme_dokumu[0].food_id is None
+    assert res.tam_hesaplandi is False
+
+    # Katalogda VAR -> çiğ bibere (11821) değil, pişmiş bibere (11823) çözülür
+    res_biber = calculate_recipe_nutrition(
         [{"ad": "közlenmiş kırmızı biber", "miktar": "190 g"}], porsiyon_sayisi=1, conn=conn
     )
-    assert res.malzeme_dokumu[0].food_id != "11821"
-    assert res.tam_hesaplandi is False
+    assert res_biber.malzeme_dokumu[0].food_id == "11823"
+    assert res_biber.malzeme_dokumu[0].food_id != "11821"
+    assert res_biber.tam_hesaplandi is True
 
     conn.close()
 
@@ -355,37 +461,51 @@ def test_parantez_ayiklama_eslesmeyen_adi_bozmaz(seeded_db):
 
 
 def test_ham_ad_eslesmezse_llm_adina_dusulmez(seeded_db):
-    """(a) 'elma suyu konsantresi' katalogda yok -> sessizce 'elma'ya düşmez, fail-closed kalır.
+    """(a) `ham_ad` çözülemiyorsa sessizce LLM'in sadeleştirdiği `ad`'a düşülmez.
 
-    Not: motorun eşleşmeyen malzeme için bastığı statü `unknown_ingredient`
-    (bkz. src/quality/measurements.py:344); `unmatched_food` adı yalnızca
-    plan dokümanında geçer, kodda karşılığı yoktur.
+    İki ayrı fail-closed yolu vardır ve ikisi de `ad`'a düşmemelidir:
+    - `no_usda_equivalent`: katalogda BİLİNÇLİ olarak "USDA karşılığı yok" işaretli
+      ('elma suyu konsantresi' — Kurucu kararı).
+    - `unknown_ingredient`: katalogda hiç geçmeyen ad
+      (bkz. src/quality/measurements.py:344; `unmatched_food` yalnızca plan
+      dokümanında geçer, kodda karşılığı yoktur).
     """
     from src.quality.nutrition import calculate_recipe_nutrition
 
     conn = sqlite3.connect(seeded_db)
     conn.row_factory = sqlite3.Row
 
-    res = calculate_recipe_nutrition(
-        [{"ham_ad": "elma suyu konsantresi", "ad": "elma", "miktar": "2 yemek kaşığı"}],
-        porsiyon_sayisi=1,
-        conn=conn,
-    )
+    for ham_ad, beklenen_status in (
+        ("elma suyu konsantresi", "no_usda_equivalent"),
+        ("elma suyu konsantresi tozu xyz", "unknown_ingredient"),
+    ):
+        res = calculate_recipe_nutrition(
+            [{"ham_ad": ham_ad, "ad": "elma", "miktar": "2 yemek kaşığı"}],
+            porsiyon_sayisi=1,
+            conn=conn,
+        )
 
-    assert res.tam_hesaplandi is False
-    assert res.besin_kaynagi == "usda_partial_v1"
-    assert res.kalori is None
-    assert len(res.malzeme_dokumu) == 1
-    dokum = res.malzeme_dokumu[0]
-    assert dokum.malzeme == "elma suyu konsantresi"
-    assert dokum.status == "unknown_ingredient"
-    assert dokum.food_id is None
+        assert res.tam_hesaplandi is False, ham_ad
+        assert res.besin_kaynagi == "usda_partial_v1", ham_ad
+        assert res.kalori is None, ham_ad
+        assert len(res.malzeme_dokumu) == 1, ham_ad
+        dokum = res.malzeme_dokumu[0]
+        assert dokum.malzeme == ham_ad
+        assert dokum.status == beklenen_status, ham_ad
+        assert dokum.food_id is None, ham_ad
 
     conn.close()
 
 
 def test_yumurta_beyazi_yumurtaya_dusmez(seeded_db):
-    """(b) 'yumurta beyazı' katalogda yok -> tam yumurta (01123) kaydına düşmez."""
+    """(b) 'yumurta beyazı' tam yumurta (01123) kaydına düşmez.
+
+    İlk halinde 'yumurta beyazı' katalogda yoktu ve fail-closed bekleniyordu.
+    Kurucu onayıyla kendi USDA kaydına (01124, egg white raw) bağlandı; asıl
+    korunan özellik — LLM'in sadeleştirdiği 'yumurta'ya DÜŞMEMESİ — aynen
+    geçerli ve artık pozitif olarak da doğrulanıyor: 52 kcal/100g (01124),
+    143 kcal/100g (01123) değil.
+    """
     from src.quality.nutrition import calculate_recipe_nutrition
 
     conn = sqlite3.connect(seeded_db)
@@ -397,15 +517,24 @@ def test_yumurta_beyazi_yumurtaya_dusmez(seeded_db):
         conn=conn,
     )
 
-    assert res.tam_hesaplandi is False
     assert res.malzeme_dokumu[0].malzeme == "yumurta beyazı"
     assert res.malzeme_dokumu[0].food_id != "01123"
+    assert res.malzeme_dokumu[0].food_id == "01124"
+    assert res.tam_hesaplandi is True
+    # 2 adet yumurta akı = 66 g -> 66/100 * 52 = 34.32 kcal (tam yumurtada 94.4 olurdu)
+    assert res.kalori == 34.3
 
     conn.close()
 
 
 def test_kurutulmus_sifati_taze_gidaya_dusmez(seeded_db):
-    """(c) 'kurutulmuş kayısı' taze kayısıya (09021) düşmez — kalori farkı ~5 kat."""
+    """(c) 'kurutulmuş' sıfatı ayıklanıp taze gıdaya düşmez — kalori farkı ~5 kat.
+
+    'kurutulmuş kayısı' artık kendi kuru kayısı kaydında (09032, 241 kcal/100g);
+    taze kayısıya (09021, 48 kcal/100g) düşmediği pozitif olarak doğrulanıyor.
+    Sıfat ayıklamanın hiç yapılmadığı, katalogda karşılığı olmayan örnek ise
+    'kurutulmuş domates' (taze domates 11529 katalogda VAR).
+    """
     from src.quality.nutrition import calculate_recipe_nutrition
 
     conn = sqlite3.connect(seeded_db)
@@ -416,9 +545,19 @@ def test_kurutulmus_sifati_taze_gidaya_dusmez(seeded_db):
         porsiyon_sayisi=1,
         conn=conn,
     )
-
     assert res.malzeme_dokumu[0].food_id != "09021"
-    assert res.tam_hesaplandi is False
+    assert res.malzeme_dokumu[0].food_id == "09032"
+    assert res.tam_hesaplandi is True
+
+    # Katalogda karşılığı olmayan sıfatlı ad taze gıdaya ayıklanmaz
+    res_domates = calculate_recipe_nutrition(
+        [{"ham_ad": "kurutulmuş domates", "ad": "kurutulmuş domates", "miktar": "200g"}],
+        porsiyon_sayisi=1,
+        conn=conn,
+    )
+    assert res_domates.malzeme_dokumu[0].food_id != "11529"
+    assert res_domates.malzeme_dokumu[0].food_id is None
+    assert res_domates.tam_hesaplandi is False
 
     conn.close()
 
@@ -592,18 +731,20 @@ def test_veya_secenekleri_uzaksa_fail_closed(seeded_db):
 
 
 def test_veya_secenegi_katalogda_yoksa_fail_closed(seeded_db):
-    """'gün kurusu' katalogda yokken kural uygulanmaz; sessizce ikinciye geçilmez."""
+    """İlk seçenek katalogda yokken kural uygulanmaz; sessizce ikinciye geçilmez.
+
+    İlk halinde örnek 'gün kurusu veya kuru incir' idi; 'gün kurusu' artık
+    katalogda (09032) ve iki seçenek üç besinde de ±%15 içinde kaldığı için o
+    çift ARTIK ilk seçeneğe çözülüyor — aşağıda ayrıca doğrulanıyor. Katalogda
+    olmayan ilk seçenek örneği 'kavrulmuş nohut' ('nohut' 16056 katalogda VAR).
+    """
     from src.quality.nutrition import calculate_recipe_nutrition
 
     conn = sqlite3.connect(seeded_db)
     conn.row_factory = sqlite3.Row
 
     malzemeler = [
-        {
-            "ham_ad": "gün kurusu veya kuru incir",
-            "ad": "kuru incir",
-            "miktar": "200 g",
-        }
+        {"ham_ad": "kavrulmuş nohut veya nohut", "ad": "nohut", "miktar": "200 g"}
     ]
     result = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi=1, conn=conn)
 
@@ -611,7 +752,19 @@ def test_veya_secenegi_katalogda_yoksa_fail_closed(seeded_db):
     assert result.kalori is None
     dokum = result.malzeme_dokumu[0]
     assert dokum.food_id is None
+    assert dokum.food_id != "16056"
     assert dokum.gramaj is None
+
+    # Her iki seçeneği de katalogda olan ve üç besinde de ±%15 içinde kalan çift
+    # (09032: 241 kcal / 62.64 kh / 10 Na — 09094: 249 / 63.87 / 10) ilk seçeneğe çözülür.
+    res_kayisi = calculate_recipe_nutrition(
+        [{"ham_ad": "gün kurusu veya kuru incir", "ad": "kuru incir", "miktar": "200 g"}],
+        porsiyon_sayisi=1,
+        conn=conn,
+    )
+    assert res_kayisi.tam_hesaplandi is True
+    assert res_kayisi.malzeme_dokumu[0].food_id == "09032"
+    assert "ilk seçenek kullanıldı" in (res_kayisi.malzeme_dokumu[0].reason or "")
     conn.close()
 
 

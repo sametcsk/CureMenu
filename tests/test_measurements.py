@@ -105,30 +105,45 @@ class TestTwoStepVolumetricConversions:
         assert 95.0 <= res.gramaj <= 115.0
 
 
-class TestCoconutBenchmarkScenario:
-    """Hindistan Cevizi Benchmark Senaryosu (Mimari Plan Kanıtı).
+class TestYogunlukBenchmarkScenario:
+    """Yoğunluk Benchmark Senaryosu (Mimari Plan Kanıtı).
 
-    1 su bardağı su (≈200g) ile 1 su bardağı rendelenmiş hindistan cevizi (≈67-80g)
-    aynı hacimde olmasına rağmen yoğunluk farkından dolayı belirgin şekilde
-    farklı kütle üretmelidir. Düz/sabit 200g varsayımı ÇÖKER.
+    1 su bardağı su (≈200g) ile 1 su bardağı yulaf ezmesi (≈68.5g) aynı hacimde
+    olmasına rağmen yoğunluk farkından dolayı belirgin şekilde farklı kütle
+    üretmelidir. Düz/sabit 200g varsayımı ÇÖKER.
     """
 
-    def test_hindistan_cevizi_vs_su_yogunluk_farki(
+    def test_yulaf_ezmesi_vs_su_yogunluk_farki(
         self, converter: MeasurementConverter
     ) -> None:
-        res_hindistan = converter.convert_to_grams(
-            "rendelenmiş hindistancevizi", "1 su bardağı"
-        )
-        assert res_hindistan.is_resolved
-        assert res_hindistan.status == "density_volume"
-        assert res_hindistan.food_id == "12104"
+        res = converter.convert_to_grams("yulaf ezmesi", "1 su bardağı")
+        assert res.is_resolved
+        assert res.status == "density_volume"
+        assert res.food_id == "08120"
 
-        # 1 US Cup shredded coconut ≈ 80g.
-        # 1 su bardağı = 200 ml -> 200 / 236.588 * 80g ≈ 67.62g
-        assert 60.0 <= res_hindistan.gramaj <= 75.0
+        # USDA 08120 cup = 81g.
+        # 1 su bardağı = 200 ml -> 200 / 236.588 * 81g ≈ 68.47g (tolerans +-%3)
+        assert 66.42 <= res.gramaj <= 70.53
 
         # Düz 200g kabul edilmediğinin kesin ispatı
-        assert abs(res_hindistan.gramaj - 200.0) > 100.0
+        assert abs(res.gramaj - 200.0) > 100.0
+
+    def test_hindistan_cevizi_kendi_cup_porsiyonu_olmadan_cozulmez(
+        self, converter: MeasurementConverter
+    ) -> None:
+        """12108'in tek USDA porsiyonu `oz`; hacim ölçüsü fail-closed kalmalı."""
+        res = converter.convert_to_grams(
+            "rendelenmiş hindistancevizi", "1 su bardağı"
+        )
+        assert not res.is_resolved
+        assert res.gramaj is None
+        assert res.status == "unresolvable"
+
+        # Aynı malzeme gram ile verildiğinde eşleşme doğru çalışır
+        res_gram = converter.convert_to_grams("rendelenmiş hindistancevizi", "50 g")
+        assert res_gram.is_resolved
+        assert res_gram.food_id == "12108"
+        assert res_gram.gramaj == 50.0
 
 
 class TestPieceWeights:

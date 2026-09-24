@@ -453,6 +453,33 @@
       }
     ]
   },
+  "az yağlı lor peyniri": {
+    "ad": "az yağlı lor peyniri",
+    "food_id": "01015",
+    "food_name_en": "Cheese, cottage, lowfat, 2% milkfat",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 226.0,
+    "density_tbsp_g": 14.125,
+    "density_tsp_g": 4.7083,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "90041",
+        "amount": 4.0,
+        "modifier": "oz",
+        "gram_weight": 113.0,
+        "gram_per_unit": 28.25
+      },
+      {
+        "portion_id": "90042",
+        "amount": 1.0,
+        "modifier": "cup (not packed)",
+        "gram_weight": 226.0,
+        "gram_per_unit": 226.0
+      }
+    ]
+  },
   "badem": {
     "ad": "badem",
     "food_id": "12061",
@@ -557,6 +584,40 @@
         "modifier": "cup",
         "gram_weight": 262.0,
         "gram_per_unit": 262.0
+      }
+    ]
+  },
+  "badem unu": {
+    "ad": "badem unu",
+    "food_id": "12062",
+    "food_name_en": "Nuts, almonds, blanched",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "86869",
+        "amount": 1.0,
+        "modifier": "cup whole kernels",
+        "gram_weight": 145.0,
+        "gram_per_unit": 145.0
+      },
+      {
+        "portion_id": "86870",
+        "amount": 1.0,
+        "modifier": "tbsp",
+        "gram_weight": 9.1,
+        "gram_per_unit": 9.1
+      },
+      {
+        "portion_id": "86871",
+        "amount": 1.0,
+        "modifier": "oz",
+        "gram_weight": 28.35,
+        "gram_per_unit": 28.35
       }
     ]
   },
@@ -736,6 +797,26 @@
         "modifier": "package (10 oz)",
         "gram_weight": 284.0,
         "gram_per_unit": 284.0
+      }
+    ]
+  },
+  "beyaz kinoa": {
+    "ad": "beyaz kinoa",
+    "food_id": "20035",
+    "food_name_en": "Quinoa, uncooked",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 170.0,
+    "density_tbsp_g": 10.625,
+    "density_tsp_g": 3.5417,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "83924",
+        "amount": 1.0,
+        "modifier": "cup",
+        "gram_weight": 170.0,
+        "gram_per_unit": 170.0
       }
     ]
   },
@@ -1001,15 +1082,44 @@
   },
   "buz": {
     "ad": "buz",
-    "food_id": null,
-    "food_name_en": null,
-    "status": "no_usda_equivalent",
-    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "food_id": "14429",
+    "food_name_en": "Beverages, water, tap, municipal",
+    "status": "mapped",
+    "unresolvable_reason": null,
     "density_cup_g": null,
     "density_tbsp_g": null,
     "density_tsp_g": null,
     "piece_weights_g": {},
-    "portions": []
+    "portions": [
+      {
+        "portion_id": "95630",
+        "amount": 1.0,
+        "modifier": "fl oz",
+        "gram_weight": 29.6,
+        "gram_per_unit": 29.6
+      },
+      {
+        "portion_id": "95631",
+        "amount": 1.0,
+        "modifier": "bottle 8 fl oz",
+        "gram_weight": 237.0,
+        "gram_per_unit": 237.0
+      },
+      {
+        "portion_id": "95632",
+        "amount": 1.0,
+        "modifier": "liter",
+        "gram_weight": 1000.0,
+        "gram_per_unit": 1000.0
+      },
+      {
+        "portion_id": "95633",
+        "amount": 3.0,
+        "modifier": "ice cube (3/4 fl oz)",
+        "gram_weight": 64.0,
+        "gram_per_unit": 21.3333
+      }
+    ]
   },
   "buğday": {
     "ad": "buğday",
@@ -1180,6 +1290,66 @@
       }
     ]
   },
+  "ceviz içi": {
+    "ad": "ceviz içi",
+    "food_id": "12155",
+    "food_name_en": "Nuts, walnuts, english",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 117.0,
+    "density_tbsp_g": 7.3125,
+    "density_tsp_g": 2.4375,
+    "piece_weights_g": {
+      "piece": 4.0,
+      "kernel": 4.0,
+      "nut": 4.0,
+      "default": 4.0
+    },
+    "portions": [
+      {
+        "portion_id": "86201",
+        "amount": 1.0,
+        "modifier": "cup, chopped",
+        "gram_weight": 117.0,
+        "gram_per_unit": 117.0
+      },
+      {
+        "portion_id": "86202",
+        "amount": 1.0,
+        "modifier": "cup, ground",
+        "gram_weight": 80.0,
+        "gram_per_unit": 80.0
+      },
+      {
+        "portion_id": "86203",
+        "amount": 1.0,
+        "modifier": "cup, in shell, edible yield (7 nuts)",
+        "gram_weight": 28.0,
+        "gram_per_unit": 28.0
+      },
+      {
+        "portion_id": "86204",
+        "amount": 1.0,
+        "modifier": "cup shelled (50 halves)",
+        "gram_weight": 100.0,
+        "gram_per_unit": 100.0
+      },
+      {
+        "portion_id": "86205",
+        "amount": 1.0,
+        "modifier": "cup pieces or chips",
+        "gram_weight": 120.0,
+        "gram_per_unit": 120.0
+      },
+      {
+        "portion_id": "86206",
+        "amount": 1.0,
+        "modifier": "oz (14 halves)",
+        "gram_weight": 28.35,
+        "gram_per_unit": 28.35
+      }
+    ]
+  },
   "cheddar": {
     "ad": "cheddar",
     "food_id": "01009",
@@ -1238,6 +1408,176 @@
       }
     ]
   },
+  "cheddar peyniri": {
+    "ad": "cheddar peyniri",
+    "food_id": "01009",
+    "food_name_en": "Cheese, cheddar (Includes foods for USDA's Food Distribution Program)",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 132.0,
+    "density_tbsp_g": 8.25,
+    "density_tsp_g": 2.75,
+    "piece_weights_g": {
+      "slice": 28.0,
+      "default": 28.0
+    },
+    "portions": [
+      {
+        "portion_id": "92467",
+        "amount": 1.0,
+        "modifier": "cup, diced",
+        "gram_weight": 132.0,
+        "gram_per_unit": 132.0
+      },
+      {
+        "portion_id": "92468",
+        "amount": 1.0,
+        "modifier": "cup, melted",
+        "gram_weight": 244.0,
+        "gram_per_unit": 244.0
+      },
+      {
+        "portion_id": "92469",
+        "amount": 1.0,
+        "modifier": "cup, shredded",
+        "gram_weight": 113.0,
+        "gram_per_unit": 113.0
+      },
+      {
+        "portion_id": "92470",
+        "amount": 1.0,
+        "modifier": "oz",
+        "gram_weight": 28.35,
+        "gram_per_unit": 28.35
+      },
+      {
+        "portion_id": "92471",
+        "amount": 1.0,
+        "modifier": "cubic inch",
+        "gram_weight": 17.0,
+        "gram_per_unit": 17.0
+      },
+      {
+        "portion_id": "92472",
+        "amount": 1.0,
+        "modifier": "slice (1 oz)",
+        "gram_weight": 28.0,
+        "gram_per_unit": 28.0
+      }
+    ]
+  },
+  "cherry domates": {
+    "ad": "cherry domates",
+    "food_id": "11529",
+    "food_name_en": "Tomatoes, red, ripe, raw, year round average",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 149.0,
+    "density_tbsp_g": 9.3125,
+    "density_tsp_g": 3.1042,
+    "piece_weights_g": {
+      "piece": 17.0,
+      "cherry": 17.0,
+      "large": 182.0,
+      "medium": 123.0,
+      "slice": 20.0,
+      "small": 91.0,
+      "default": 123.0
+    },
+    "portions": [
+      {
+        "portion_id": "86681",
+        "amount": 1.0,
+        "modifier": "cup cherry tomatoes",
+        "gram_weight": 149.0,
+        "gram_per_unit": 149.0
+      },
+      {
+        "portion_id": "86682",
+        "amount": 1.0,
+        "modifier": "cup, chopped or sliced",
+        "gram_weight": 180.0,
+        "gram_per_unit": 180.0
+      },
+      {
+        "portion_id": "86683",
+        "amount": 1.0,
+        "modifier": "Italian tomato",
+        "gram_weight": 62.0,
+        "gram_per_unit": 62.0
+      },
+      {
+        "portion_id": "86684",
+        "amount": 1.0,
+        "modifier": "cherry",
+        "gram_weight": 17.0,
+        "gram_per_unit": 17.0
+      },
+      {
+        "portion_id": "86685",
+        "amount": 1.0,
+        "modifier": "large whole (3\" dia)",
+        "gram_weight": 182.0,
+        "gram_per_unit": 182.0
+      },
+      {
+        "portion_id": "86686",
+        "amount": 1.0,
+        "modifier": "medium whole (2-3/5\" dia)",
+        "gram_weight": 123.0,
+        "gram_per_unit": 123.0
+      },
+      {
+        "portion_id": "86687",
+        "amount": 1.0,
+        "modifier": "slice, medium (1/4\" thick)",
+        "gram_weight": 20.0,
+        "gram_per_unit": 20.0
+      },
+      {
+        "portion_id": "86688",
+        "amount": 1.0,
+        "modifier": "plum tomato",
+        "gram_weight": 62.0,
+        "gram_per_unit": 62.0
+      },
+      {
+        "portion_id": "86689",
+        "amount": 1.0,
+        "modifier": "small whole (2-2/5\" dia)",
+        "gram_weight": 91.0,
+        "gram_per_unit": 91.0
+      },
+      {
+        "portion_id": "86690",
+        "amount": 1.0,
+        "modifier": "slice, thick/large (1/2\" thick)",
+        "gram_weight": 27.0,
+        "gram_per_unit": 27.0
+      },
+      {
+        "portion_id": "86691",
+        "amount": 1.0,
+        "modifier": "wedge (1/4 of medium tomato)",
+        "gram_weight": 31.0,
+        "gram_per_unit": 31.0
+      },
+      {
+        "portion_id": "86692",
+        "amount": 1.0,
+        "modifier": "slice, thin/small",
+        "gram_weight": 15.0,
+        "gram_per_unit": 15.0
+      },
+      {
+        "portion_id": "86693",
+        "amount": 1.0,
+        "modifier": "NLEA serving",
+        "gram_weight": 148.0,
+        "gram_per_unit": 148.0
+      }
+    ]
+  },
   "chia tohumu": {
     "ad": "chia tohumu",
     "food_id": "12006",
@@ -1284,6 +1624,42 @@
         "gram_per_unit": 223.0
       }
     ]
+  },
+  "dana füme": {
+    "ad": "dana füme",
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
+  },
+  "dana füme et": {
+    "ad": "dana füme et",
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
+  },
+  "dana jambon": {
+    "ad": "dana jambon",
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
   },
   "dana kuşbaşı": {
     "ad": "dana kuşbaşı",
@@ -1580,6 +1956,33 @@
       }
     ]
   },
+  "domates püresi": {
+    "ad": "domates püresi",
+    "food_id": "11547",
+    "food_name_en": "Tomato products, canned, puree, without salt added",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 250.0,
+    "density_tbsp_g": 15.625,
+    "density_tsp_g": 5.2083,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "86700",
+        "amount": 1.0,
+        "modifier": "cup",
+        "gram_weight": 250.0,
+        "gram_per_unit": 250.0
+      },
+      {
+        "portion_id": "86701",
+        "amount": 1.0,
+        "modifier": "can (29 oz) (401 x 411)",
+        "gram_weight": 822.0,
+        "gram_per_unit": 822.0
+      }
+    ]
+  },
   "domates salçası": {
     "ad": "domates salçası",
     "food_id": "11546",
@@ -1620,6 +2023,18 @@
         "gram_per_unit": 170.0
       }
     ]
+  },
+  "domates sosu": {
+    "ad": "domates sosu",
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
   },
   "dondurulmuş kırmızı orman meyvesi": {
     "ad": "dondurulmuş kırmızı orman meyvesi",
@@ -1921,6 +2336,18 @@
       }
     ]
   },
+  "elma suyu konsantresi": {
+    "ad": "elma suyu konsantresi",
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
+  },
   "enginar": {
     "ad": "enginar",
     "food_id": "11007",
@@ -2028,6 +2455,18 @@
         "gram_per_unit": 29.6
       }
     ]
+  },
+  "eti burçak bisküvi": {
+    "ad": "eti burçak bisküvi",
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
   },
   "fesleğen": {
     "ad": "fesleğen",
@@ -2476,6 +2915,26 @@
       }
     ]
   },
+  "glutensiz yulaf unu": {
+    "ad": "glutensiz yulaf unu",
+    "food_id": "20132",
+    "food_name_en": "Oat flour, partially debranned",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 104.0,
+    "density_tbsp_g": 6.5,
+    "density_tsp_g": 2.1667,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "85438",
+        "amount": 1.0,
+        "modifier": "cup",
+        "gram_weight": 104.0,
+        "gram_per_unit": 104.0
+      }
+    ]
+  },
   "greyfurt": {
     "ad": "greyfurt",
     "food_id": "09112",
@@ -2513,17 +2972,59 @@
       }
     ]
   },
+  "gün kurusu": {
+    "ad": "gün kurusu",
+    "food_id": "09032",
+    "food_name_en": "Apricots, dried, sulfured, uncooked",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 130.0,
+    "density_tbsp_g": 8.125,
+    "density_tsp_g": 2.7083,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "93507",
+        "amount": 1.0,
+        "modifier": "cup, halves",
+        "gram_weight": 130.0,
+        "gram_per_unit": 130.0
+      },
+      {
+        "portion_id": "93508",
+        "amount": 1.0,
+        "modifier": "half",
+        "gram_weight": 3.5,
+        "gram_per_unit": 3.5
+      }
+    ]
+  },
   "günkurusu": {
     "ad": "günkurusu",
-    "food_id": null,
-    "food_name_en": null,
-    "status": "no_usda_equivalent",
-    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
-    "density_cup_g": null,
-    "density_tbsp_g": null,
-    "density_tsp_g": null,
+    "food_id": "09032",
+    "food_name_en": "Apricots, dried, sulfured, uncooked",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 130.0,
+    "density_tbsp_g": 8.125,
+    "density_tsp_g": 2.7083,
     "piece_weights_g": {},
-    "portions": []
+    "portions": [
+      {
+        "portion_id": "93507",
+        "amount": 1.0,
+        "modifier": "cup, halves",
+        "gram_weight": 130.0,
+        "gram_per_unit": 130.0
+      },
+      {
+        "portion_id": "93508",
+        "amount": 1.0,
+        "modifier": "half",
+        "gram_weight": 3.5,
+        "gram_per_unit": 3.5
+      }
+    ]
   },
   "hardal": {
     "ad": "hardal",
@@ -2708,6 +3209,26 @@
       }
     ]
   },
+  "haşlanmış karabuğday": {
+    "ad": "haşlanmış karabuğday",
+    "food_id": "20010",
+    "food_name_en": "Buckwheat groats, roasted, cooked",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 168.0,
+    "density_tbsp_g": 10.5,
+    "density_tsp_g": 3.5,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "87082",
+        "amount": 1.0,
+        "modifier": "cup",
+        "gram_weight": 168.0,
+        "gram_per_unit": 168.0
+      }
+    ]
+  },
   "haşlanmış meksika fasulyesi": {
     "ad": "haşlanmış meksika fasulyesi",
     "food_id": "16043",
@@ -2855,6 +3376,43 @@
       }
     ]
   },
+  "haşlanmış tavuk göğsü": {
+    "ad": "haşlanmış tavuk göğsü",
+    "food_id": "05065",
+    "food_name_en": "Chicken, broilers or fryers, breast, meat only, cooked, stewed",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 140.0,
+    "density_tbsp_g": 8.75,
+    "density_tsp_g": 2.9167,
+    "piece_weights_g": {
+      "piece": 57.0,
+      "default": 57.0
+    },
+    "portions": [
+      {
+        "portion_id": "88820",
+        "amount": 1.0,
+        "modifier": "cup, chopped or diced",
+        "gram_weight": 140.0,
+        "gram_per_unit": 140.0
+      },
+      {
+        "portion_id": "88821",
+        "amount": 1.0,
+        "modifier": "unit (yield from 1 lb ready-to-cook chicken)",
+        "gram_weight": 57.0,
+        "gram_per_unit": 57.0
+      },
+      {
+        "portion_id": "88822",
+        "amount": 0.5,
+        "modifier": "breast, bone and skin removed",
+        "gram_weight": 95.0,
+        "gram_per_unit": 190.0
+      }
+    ]
+  },
   "haşlanmış yumurta": {
     "ad": "haşlanmış yumurta",
     "food_id": "01129",
@@ -2983,77 +3541,41 @@
   },
   "hindistan cevizi": {
     "ad": "hindistan cevizi",
-    "food_id": "12104",
-    "food_name_en": "Nuts, coconut meat, raw",
+    "food_id": "12108",
+    "food_name_en": "Nuts, coconut meat, dried (desiccated), not sweetened",
     "status": "mapped",
     "unresolvable_reason": null,
-    "density_cup_g": 80.0,
-    "density_tbsp_g": 5.0,
-    "density_tsp_g": 1.6667,
-    "piece_weights_g": {
-      "medium": 397.0,
-      "piece": 45.0,
-      "default": 397.0
-    },
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
     "portions": [
       {
-        "portion_id": "86163",
+        "portion_id": "86166",
         "amount": 1.0,
-        "modifier": "cup, shredded",
-        "gram_weight": 80.0,
-        "gram_per_unit": 80.0
-      },
-      {
-        "portion_id": "86164",
-        "amount": 1.0,
-        "modifier": "medium",
-        "gram_weight": 397.0,
-        "gram_per_unit": 397.0
-      },
-      {
-        "portion_id": "86165",
-        "amount": 1.0,
-        "modifier": "piece (2\" x 2\" x 1/2\")",
-        "gram_weight": 45.0,
-        "gram_per_unit": 45.0
+        "modifier": "oz",
+        "gram_weight": 28.35,
+        "gram_per_unit": 28.35
       }
     ]
   },
   "hindistan cevizi rendesi": {
     "ad": "hindistan cevizi rendesi",
-    "food_id": "12104",
-    "food_name_en": "Nuts, coconut meat, raw",
+    "food_id": "12108",
+    "food_name_en": "Nuts, coconut meat, dried (desiccated), not sweetened",
     "status": "mapped",
     "unresolvable_reason": null,
-    "density_cup_g": 80.0,
-    "density_tbsp_g": 5.0,
-    "density_tsp_g": 1.6667,
-    "piece_weights_g": {
-      "medium": 397.0,
-      "piece": 45.0,
-      "default": 397.0
-    },
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
     "portions": [
       {
-        "portion_id": "86163",
+        "portion_id": "86166",
         "amount": 1.0,
-        "modifier": "cup, shredded",
-        "gram_weight": 80.0,
-        "gram_per_unit": 80.0
-      },
-      {
-        "portion_id": "86164",
-        "amount": 1.0,
-        "modifier": "medium",
-        "gram_weight": 397.0,
-        "gram_per_unit": 397.0
-      },
-      {
-        "portion_id": "86165",
-        "amount": 1.0,
-        "modifier": "piece (2\" x 2\" x 1/2\")",
-        "gram_weight": 45.0,
-        "gram_per_unit": 45.0
+        "modifier": "oz",
+        "gram_weight": 28.35,
+        "gram_per_unit": 28.35
       }
     ]
   },
@@ -3081,6 +3603,26 @@
         "modifier": "tbsp",
         "gram_weight": 15.0,
         "gram_per_unit": 15.0
+      }
+    ]
+  },
+  "hindistan cevizi tozu": {
+    "ad": "hindistan cevizi tozu",
+    "food_id": "12108",
+    "food_name_en": "Nuts, coconut meat, dried (desiccated), not sweetened",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "86166",
+        "amount": 1.0,
+        "modifier": "oz",
+        "gram_weight": 28.35,
+        "gram_per_unit": 28.35
       }
     ]
   },
@@ -3440,6 +3982,33 @@
       }
     ]
   },
+  "kabak çekirdeği": {
+    "ad": "kabak çekirdeği",
+    "food_id": "12014",
+    "food_name_en": "Seeds, pumpkin and squash seed kernels, dried",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 129.0,
+    "density_tbsp_g": 8.0625,
+    "density_tsp_g": 2.6875,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "86847",
+        "amount": 1.0,
+        "modifier": "cup",
+        "gram_weight": 129.0,
+        "gram_per_unit": 129.0
+      },
+      {
+        "portion_id": "86848",
+        "amount": 1.0,
+        "modifier": "oz",
+        "gram_weight": 28.35,
+        "gram_per_unit": 28.35
+      }
+    ]
+  },
   "kabak çekirdeği içi": {
     "ad": "kabak çekirdeği içi",
     "food_id": "12014",
@@ -3752,6 +4321,26 @@
         "modifier": "cup",
         "gram_weight": 170.0,
         "gram_per_unit": 170.0
+      }
+    ]
+  },
+  "karabuğday patlağı": {
+    "ad": "karabuğday patlağı",
+    "food_id": "20009",
+    "food_name_en": "Buckwheat groats, roasted, dry",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "87081",
+        "amount": 1.0,
+        "modifier": "cup",
+        "gram_weight": 164.0,
+        "gram_per_unit": 164.0
       }
     ]
   },
@@ -4270,15 +4859,44 @@
   },
   "kaynar su": {
     "ad": "kaynar su",
-    "food_id": null,
-    "food_name_en": null,
-    "status": "no_usda_equivalent",
-    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "food_id": "14429",
+    "food_name_en": "Beverages, water, tap, municipal",
+    "status": "mapped",
+    "unresolvable_reason": null,
     "density_cup_g": null,
     "density_tbsp_g": null,
     "density_tsp_g": null,
     "piece_weights_g": {},
-    "portions": []
+    "portions": [
+      {
+        "portion_id": "95630",
+        "amount": 1.0,
+        "modifier": "fl oz",
+        "gram_weight": 29.6,
+        "gram_per_unit": 29.6
+      },
+      {
+        "portion_id": "95631",
+        "amount": 1.0,
+        "modifier": "bottle 8 fl oz",
+        "gram_weight": 237.0,
+        "gram_per_unit": 237.0
+      },
+      {
+        "portion_id": "95632",
+        "amount": 1.0,
+        "modifier": "liter",
+        "gram_weight": 1000.0,
+        "gram_per_unit": 1000.0
+      },
+      {
+        "portion_id": "95633",
+        "amount": 3.0,
+        "modifier": "ice cube (3/4 fl oz)",
+        "gram_weight": 64.0,
+        "gram_per_unit": 21.3333
+      }
+    ]
   },
   "kayısı": {
     "ad": "kayısı",
@@ -4365,30 +4983,15 @@
   },
   "kefir": {
     "ad": "kefir",
-    "food_id": "01289",
-    "food_name_en": "Kefir, lowfat, plain, LIFEWAY",
-    "status": "mapped",
-    "unresolvable_reason": null,
-    "density_cup_g": 243.0,
-    "density_tbsp_g": 15.1875,
-    "density_tsp_g": 5.0625,
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
     "piece_weights_g": {},
-    "portions": [
-      {
-        "portion_id": "87527",
-        "amount": 1.0,
-        "modifier": "cup",
-        "gram_weight": 243.0,
-        "gram_per_unit": 243.0
-      },
-      {
-        "portion_id": "87528",
-        "amount": 1.0,
-        "modifier": "bottle",
-        "gram_weight": 971.0,
-        "gram_per_unit": 971.0
-      }
-    ]
+    "portions": []
   },
   "kekik": {
     "ad": "kekik",
@@ -5258,6 +5861,33 @@
       }
     ]
   },
+  "kurutulmuş kayısı": {
+    "ad": "kurutulmuş kayısı",
+    "food_id": "09032",
+    "food_name_en": "Apricots, dried, sulfured, uncooked",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 130.0,
+    "density_tbsp_g": 8.125,
+    "density_tsp_g": 2.7083,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "93507",
+        "amount": 1.0,
+        "modifier": "cup, halves",
+        "gram_weight": 130.0,
+        "gram_per_unit": 130.0
+      },
+      {
+        "portion_id": "93508",
+        "amount": 1.0,
+        "modifier": "half",
+        "gram_weight": 3.5,
+        "gram_per_unit": 3.5
+      }
+    ]
+  },
   "kuşkonmaz": {
     "ad": "kuşkonmaz",
     "food_id": "11011",
@@ -5366,6 +5996,40 @@
         "modifier": "slice",
         "gram_weight": 29.0,
         "gram_per_unit": 29.0
+      }
+    ]
+  },
+  "közlenmiş kırmızı biber": {
+    "ad": "közlenmiş kırmızı biber",
+    "food_id": "11823",
+    "food_name_en": "Peppers, sweet, red, cooked, boiled, drained, without salt",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 135.0,
+    "density_tbsp_g": 11.6,
+    "density_tsp_g": 2.8125,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "86072",
+        "amount": 1.0,
+        "modifier": "cup, strips",
+        "gram_weight": 135.0,
+        "gram_per_unit": 135.0
+      },
+      {
+        "portion_id": "86073",
+        "amount": 1.0,
+        "modifier": "tbsp",
+        "gram_weight": 11.6,
+        "gram_per_unit": 11.6
+      },
+      {
+        "portion_id": "86074",
+        "amount": 0.5,
+        "modifier": "cup, chopped",
+        "gram_weight": 68.0,
+        "gram_per_unit": 136.0
       }
     ]
   },
@@ -5501,6 +6165,73 @@
         "modifier": "ring (3\" dia., 1/4\" thick)",
         "gram_weight": 10.0,
         "gram_per_unit": 10.0
+      }
+    ]
+  },
+  "kırmızı elma": {
+    "ad": "kırmızı elma",
+    "food_id": "09003",
+    "food_name_en": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 125.0,
+    "density_tbsp_g": 7.8125,
+    "density_tsp_g": 2.6042,
+    "piece_weights_g": {
+      "large": 223.0,
+      "medium": 182.0,
+      "small": 149.0,
+      "default": 182.0
+    },
+    "portions": [
+      {
+        "portion_id": "89190",
+        "amount": 1.0,
+        "modifier": "cup, quartered or chopped",
+        "gram_weight": 125.0,
+        "gram_per_unit": 125.0
+      },
+      {
+        "portion_id": "89191",
+        "amount": 1.0,
+        "modifier": "cup slices",
+        "gram_weight": 109.0,
+        "gram_per_unit": 109.0
+      },
+      {
+        "portion_id": "89192",
+        "amount": 1.0,
+        "modifier": "large (3-1/4\" dia)",
+        "gram_weight": 223.0,
+        "gram_per_unit": 223.0
+      },
+      {
+        "portion_id": "89193",
+        "amount": 1.0,
+        "modifier": "medium (3\" dia)",
+        "gram_weight": 182.0,
+        "gram_per_unit": 182.0
+      },
+      {
+        "portion_id": "89194",
+        "amount": 1.0,
+        "modifier": "small (2-3/4\" dia)",
+        "gram_weight": 149.0,
+        "gram_per_unit": 149.0
+      },
+      {
+        "portion_id": "89195",
+        "amount": 1.0,
+        "modifier": "extra small (2-1/2\" dia)",
+        "gram_weight": 101.0,
+        "gram_per_unit": 101.0
+      },
+      {
+        "portion_id": "89196",
+        "amount": 1.0,
+        "modifier": "NLEA serving",
+        "gram_weight": 242.0,
+        "gram_per_unit": 242.0
       }
     ]
   },
@@ -5870,6 +6601,61 @@
       }
     ]
   },
+  "labne peyniri": {
+    "ad": "labne peyniri",
+    "food_id": "01017",
+    "food_name_en": "Cheese, cream",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 232.0,
+    "density_tbsp_g": 14.5,
+    "density_tsp_g": 4.8333,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "92481",
+        "amount": 1.0,
+        "modifier": "tbsp",
+        "gram_weight": 14.5,
+        "gram_per_unit": 14.5
+      },
+      {
+        "portion_id": "92482",
+        "amount": 1.0,
+        "modifier": "cup",
+        "gram_weight": 232.0,
+        "gram_per_unit": 232.0
+      },
+      {
+        "portion_id": "92483",
+        "amount": 1.0,
+        "modifier": "tbsp, whipped",
+        "gram_weight": 10.0,
+        "gram_per_unit": 10.0
+      },
+      {
+        "portion_id": "92484",
+        "amount": 1.0,
+        "modifier": "oz",
+        "gram_weight": 28.35,
+        "gram_per_unit": 28.35
+      },
+      {
+        "portion_id": "92485",
+        "amount": 1.0,
+        "modifier": "cubic inch",
+        "gram_weight": 16.0,
+        "gram_per_unit": 16.0
+      },
+      {
+        "portion_id": "92486",
+        "amount": 1.0,
+        "modifier": "package, small (3 oz)",
+        "gram_weight": 85.0,
+        "gram_per_unit": 85.0
+      }
+    ]
+  },
   "lahana": {
     "ad": "lahana",
     "food_id": "11109",
@@ -6065,6 +6851,61 @@
       }
     ]
   },
+  "light cheddar peyniri": {
+    "ad": "light cheddar peyniri",
+    "food_id": "01260",
+    "food_name_en": "Cheese, cheddar, reduced fat (Includes foods for USDA's Food Distribution Program)",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {
+      "slice": 21.0,
+      "default": 21.0
+    },
+    "portions": [
+      {
+        "portion_id": "88394",
+        "amount": 1.0,
+        "modifier": "slice",
+        "gram_weight": 21.0,
+        "gram_per_unit": 21.0
+      }
+    ]
+  },
+  "light ketçap": {
+    "ad": "light ketçap",
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
+  },
+  "light mayonez": {
+    "ad": "light mayonez",
+    "food_id": "04641",
+    "food_name_en": "Salad dressing, mayonnaise, light",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 240.0,
+    "density_tbsp_g": 15.0,
+    "density_tsp_g": 5.0,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "92896",
+        "amount": 1.0,
+        "modifier": "tablespoon",
+        "gram_weight": 15.0,
+        "gram_per_unit": 15.0
+      }
+    ]
+  },
   "limon": {
     "ad": "limon",
     "food_id": "09150",
@@ -6119,6 +6960,33 @@
   },
   "limon kabuğu": {
     "ad": "limon kabuğu",
+    "food_id": "09156",
+    "food_name_en": "Lemon peel, raw",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 96.0,
+    "density_tbsp_g": 6.0,
+    "density_tsp_g": 2.0,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "81895",
+        "amount": 1.0,
+        "modifier": "tbsp",
+        "gram_weight": 6.0,
+        "gram_per_unit": 6.0
+      },
+      {
+        "portion_id": "81896",
+        "amount": 1.0,
+        "modifier": "tsp",
+        "gram_weight": 2.0,
+        "gram_per_unit": 2.0
+      }
+    ]
+  },
+  "limon kabuğu rendesi": {
+    "ad": "limon kabuğu rendesi",
     "food_id": "09156",
     "food_name_en": "Lemon peel, raw",
     "status": "mapped",
@@ -6781,6 +7649,40 @@
       }
     ]
   },
+  "mozzarella peyniri": {
+    "ad": "mozzarella peyniri",
+    "food_id": "01026",
+    "food_name_en": "Cheese, mozzarella, whole milk",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 112.0,
+    "density_tbsp_g": 7.0,
+    "density_tsp_g": 2.3333,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "87381",
+        "amount": 1.0,
+        "modifier": "cup, shredded",
+        "gram_weight": 112.0,
+        "gram_per_unit": 112.0
+      },
+      {
+        "portion_id": "87382",
+        "amount": 1.0,
+        "modifier": "oz",
+        "gram_weight": 28.35,
+        "gram_per_unit": 28.35
+      },
+      {
+        "portion_id": "87383",
+        "amount": 6.0,
+        "modifier": "slices",
+        "gram_weight": 170.0,
+        "gram_per_unit": 28.3333
+      }
+    ]
+  },
   "muskat": {
     "ad": "muskat",
     "food_id": "02025",
@@ -7190,6 +8092,81 @@
       }
     ]
   },
+  "olgun muz": {
+    "ad": "olgun muz",
+    "food_id": "09040",
+    "food_name_en": "Bananas, raw",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 225.0,
+    "density_tbsp_g": 14.0625,
+    "density_tsp_g": 4.6875,
+    "piece_weights_g": {
+      "small": 81.0,
+      "medium": 118.0,
+      "large": 136.0,
+      "extra_large": 152.0,
+      "default": 118.0
+    },
+    "portions": [
+      {
+        "portion_id": "93511",
+        "amount": 1.0,
+        "modifier": "cup, mashed",
+        "gram_weight": 225.0,
+        "gram_per_unit": 225.0
+      },
+      {
+        "portion_id": "93512",
+        "amount": 1.0,
+        "modifier": "cup, sliced",
+        "gram_weight": 150.0,
+        "gram_per_unit": 150.0
+      },
+      {
+        "portion_id": "93513",
+        "amount": 1.0,
+        "modifier": "extra small (less than 6\" long)",
+        "gram_weight": 81.0,
+        "gram_per_unit": 81.0
+      },
+      {
+        "portion_id": "93514",
+        "amount": 1.0,
+        "modifier": "small (6\" to 6-7/8\" long)",
+        "gram_weight": 101.0,
+        "gram_per_unit": 101.0
+      },
+      {
+        "portion_id": "93515",
+        "amount": 1.0,
+        "modifier": "medium (7\" to 7-7/8\" long)",
+        "gram_weight": 118.0,
+        "gram_per_unit": 118.0
+      },
+      {
+        "portion_id": "93516",
+        "amount": 1.0,
+        "modifier": "large (8\" to 8-7/8\" long)",
+        "gram_weight": 136.0,
+        "gram_per_unit": 136.0
+      },
+      {
+        "portion_id": "93517",
+        "amount": 1.0,
+        "modifier": "extra large (9\" or longer)",
+        "gram_weight": 152.0,
+        "gram_per_unit": 152.0
+      },
+      {
+        "portion_id": "93518",
+        "amount": 1.0,
+        "modifier": "NLEA serving",
+        "gram_weight": 126.0,
+        "gram_per_unit": 126.0
+      }
+    ]
+  },
   "orman meyveleri": {
     "ad": "orman meyveleri",
     "food_id": "09050",
@@ -7531,15 +8508,23 @@
   },
   "pesto sos": {
     "ad": "pesto sos",
-    "food_id": null,
-    "food_name_en": null,
-    "status": "no_usda_equivalent",
-    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
-    "density_cup_g": null,
-    "density_tbsp_g": null,
-    "density_tsp_g": null,
+    "food_id": "06626",
+    "food_name_en": "Sauce, pesto, ready-to-serve, refrigerated",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 252.0,
+    "density_tbsp_g": 15.75,
+    "density_tsp_g": 5.25,
     "piece_weights_g": {},
-    "portions": []
+    "portions": [
+      {
+        "portion_id": "89022",
+        "amount": 0.25,
+        "modifier": "cup",
+        "gram_weight": 63.0,
+        "gram_per_unit": 252.0
+      }
+    ]
   },
   "peynir": {
     "ad": "peynir",
@@ -7602,6 +8587,33 @@
       }
     ]
   },
+  "pirinç patlağı": {
+    "ad": "pirinç patlağı",
+    "food_id": "08156",
+    "food_name_en": "Cereals ready-to-eat, rice, puffed, fortified",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 14.0,
+    "density_tbsp_g": 0.875,
+    "density_tsp_g": 0.2917,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "93469",
+        "amount": 1.0,
+        "modifier": "cup",
+        "gram_weight": 14.0,
+        "gram_per_unit": 14.0
+      },
+      {
+        "portion_id": "93470",
+        "amount": 0.5,
+        "modifier": "oz",
+        "gram_weight": 14.2,
+        "gram_per_unit": 28.4
+      }
+    ]
+  },
   "pirinç unu": {
     "ad": "pirinç unu",
     "food_id": "20061",
@@ -7621,6 +8633,18 @@
         "gram_per_unit": 158.0
       }
     ]
+  },
+  "pirinç yufkası": {
+    "ad": "pirinç yufkası",
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
   },
   "portakal": {
     "ad": "portakal",
@@ -7665,6 +8689,138 @@
         "modifier": "fruit (2-5/8\" dia)",
         "gram_weight": 131.0,
         "gram_per_unit": 131.0
+      }
+    ]
+  },
+  "portakal kabuğu rendesi": {
+    "ad": "portakal kabuğu rendesi",
+    "food_id": "09216",
+    "food_name_en": "Orange peel, raw",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 96.0,
+    "density_tbsp_g": 6.0,
+    "density_tsp_g": 2.0,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "84243",
+        "amount": 1.0,
+        "modifier": "tbsp",
+        "gram_weight": 6.0,
+        "gram_per_unit": 6.0
+      },
+      {
+        "portion_id": "84244",
+        "amount": 1.0,
+        "modifier": "tsp",
+        "gram_weight": 2.0,
+        "gram_per_unit": 2.0
+      }
+    ]
+  },
+  "portakal suyu": {
+    "ad": "portakal suyu",
+    "food_id": "09206",
+    "food_name_en": "Orange juice, raw (Includes foods for USDA's Food Distribution Program)",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 248.0,
+    "density_tbsp_g": 15.5,
+    "density_tsp_g": 5.1667,
+    "piece_weights_g": {
+      "piece": 86.0,
+      "default": 86.0
+    },
+    "portions": [
+      {
+        "portion_id": "84231",
+        "amount": 1.0,
+        "modifier": "cup",
+        "gram_weight": 248.0,
+        "gram_per_unit": 248.0
+      },
+      {
+        "portion_id": "84232",
+        "amount": 1.0,
+        "modifier": "fl oz",
+        "gram_weight": 31.0,
+        "gram_per_unit": 31.0
+      },
+      {
+        "portion_id": "84233",
+        "amount": 1.0,
+        "modifier": "fruit yields",
+        "gram_weight": 86.0,
+        "gram_per_unit": 86.0
+      }
+    ]
+  },
+  "probiyotik yoğurt": {
+    "ad": "probiyotik yoğurt",
+    "food_id": "01116",
+    "food_name_en": "Yogurt, plain, whole milk",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 245.0,
+    "density_tbsp_g": 15.3125,
+    "density_tsp_g": 5.1042,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "88362",
+        "amount": 1.0,
+        "modifier": "container (6 oz)",
+        "gram_weight": 170.0,
+        "gram_per_unit": 170.0
+      },
+      {
+        "portion_id": "88363",
+        "amount": 1.0,
+        "modifier": "container (8 oz)",
+        "gram_weight": 227.0,
+        "gram_per_unit": 227.0
+      },
+      {
+        "portion_id": "88364",
+        "amount": 0.5,
+        "modifier": "container (4 oz)",
+        "gram_weight": 113.0,
+        "gram_per_unit": 226.0
+      },
+      {
+        "portion_id": "88365",
+        "amount": 1.0,
+        "modifier": "cup (8 fl oz)",
+        "gram_weight": 245.0,
+        "gram_per_unit": 245.0
+      }
+    ]
+  },
+  "protein quark": {
+    "ad": "protein quark",
+    "food_id": "01016",
+    "food_name_en": "Cheese, cottage, lowfat, 1% milkfat",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 226.0,
+    "density_tbsp_g": 14.125,
+    "density_tsp_g": 4.7083,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "92479",
+        "amount": 4.0,
+        "modifier": "oz",
+        "gram_weight": 113.0,
+        "gram_per_unit": 28.25
+      },
+      {
+        "portion_id": "92480",
+        "amount": 1.0,
+        "modifier": "cup (not packed)",
+        "gram_weight": 226.0,
+        "gram_per_unit": 226.0
       }
     ]
   },
@@ -7770,41 +8926,43 @@
       }
     ]
   },
-  "rendelenmiş hindistancevizi": {
-    "ad": "rendelenmiş hindistancevizi",
-    "food_id": "12104",
-    "food_name_en": "Nuts, coconut meat, raw",
+  "rendelenmiş hindistan cevizi": {
+    "ad": "rendelenmiş hindistan cevizi",
+    "food_id": "12108",
+    "food_name_en": "Nuts, coconut meat, dried (desiccated), not sweetened",
     "status": "mapped",
     "unresolvable_reason": null,
-    "density_cup_g": 80.0,
-    "density_tbsp_g": 5.0,
-    "density_tsp_g": 1.6667,
-    "piece_weights_g": {
-      "medium": 397.0,
-      "piece": 45.0,
-      "default": 397.0
-    },
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
     "portions": [
       {
-        "portion_id": "86163",
+        "portion_id": "86166",
         "amount": 1.0,
-        "modifier": "cup, shredded",
-        "gram_weight": 80.0,
-        "gram_per_unit": 80.0
-      },
+        "modifier": "oz",
+        "gram_weight": 28.35,
+        "gram_per_unit": 28.35
+      }
+    ]
+  },
+  "rendelenmiş hindistancevizi": {
+    "ad": "rendelenmiş hindistancevizi",
+    "food_id": "12108",
+    "food_name_en": "Nuts, coconut meat, dried (desiccated), not sweetened",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": [
       {
-        "portion_id": "86164",
+        "portion_id": "86166",
         "amount": 1.0,
-        "modifier": "medium",
-        "gram_weight": 397.0,
-        "gram_per_unit": 397.0
-      },
-      {
-        "portion_id": "86165",
-        "amount": 1.0,
-        "modifier": "piece (2\" x 2\" x 1/2\")",
-        "gram_weight": 45.0,
-        "gram_per_unit": 45.0
+        "modifier": "oz",
+        "gram_weight": 28.35,
+        "gram_per_unit": 28.35
       }
     ]
   },
@@ -7864,6 +9022,18 @@
         "gram_per_unit": 20.0
       }
     ]
+  },
+  "sade kefir": {
+    "ad": "sade kefir",
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
   },
   "sade quark": {
     "ad": "sade quark",
@@ -8590,15 +9760,44 @@
   },
   "soğuk su": {
     "ad": "soğuk su",
-    "food_id": null,
-    "food_name_en": null,
-    "status": "no_usda_equivalent",
-    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "food_id": "14429",
+    "food_name_en": "Beverages, water, tap, municipal",
+    "status": "mapped",
+    "unresolvable_reason": null,
     "density_cup_g": null,
     "density_tbsp_g": null,
     "density_tsp_g": null,
     "piece_weights_g": {},
-    "portions": []
+    "portions": [
+      {
+        "portion_id": "95630",
+        "amount": 1.0,
+        "modifier": "fl oz",
+        "gram_weight": 29.6,
+        "gram_per_unit": 29.6
+      },
+      {
+        "portion_id": "95631",
+        "amount": 1.0,
+        "modifier": "bottle 8 fl oz",
+        "gram_weight": 237.0,
+        "gram_per_unit": 237.0
+      },
+      {
+        "portion_id": "95632",
+        "amount": 1.0,
+        "modifier": "liter",
+        "gram_weight": 1000.0,
+        "gram_per_unit": 1000.0
+      },
+      {
+        "portion_id": "95633",
+        "amount": 3.0,
+        "modifier": "ice cube (3/4 fl oz)",
+        "gram_weight": 64.0,
+        "gram_per_unit": 21.3333
+      }
+    ]
   },
   "stevia": {
     "ad": "stevia",
@@ -8614,15 +9813,44 @@
   },
   "su": {
     "ad": "su",
-    "food_id": null,
-    "food_name_en": null,
-    "status": "no_usda_equivalent",
-    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "food_id": "14429",
+    "food_name_en": "Beverages, water, tap, municipal",
+    "status": "mapped",
+    "unresolvable_reason": null,
     "density_cup_g": null,
     "density_tbsp_g": null,
     "density_tsp_g": null,
     "piece_weights_g": {},
-    "portions": []
+    "portions": [
+      {
+        "portion_id": "95630",
+        "amount": 1.0,
+        "modifier": "fl oz",
+        "gram_weight": 29.6,
+        "gram_per_unit": 29.6
+      },
+      {
+        "portion_id": "95631",
+        "amount": 1.0,
+        "modifier": "bottle 8 fl oz",
+        "gram_weight": 237.0,
+        "gram_per_unit": 237.0
+      },
+      {
+        "portion_id": "95632",
+        "amount": 1.0,
+        "modifier": "liter",
+        "gram_weight": 1000.0,
+        "gram_per_unit": 1000.0
+      },
+      {
+        "portion_id": "95633",
+        "amount": 3.0,
+        "modifier": "ice cube (3/4 fl oz)",
+        "gram_weight": 64.0,
+        "gram_per_unit": 21.3333
+      }
+    ]
   },
   "sumak": {
     "ad": "sumak",
@@ -8793,15 +10021,44 @@
   },
   "sıcak su": {
     "ad": "sıcak su",
-    "food_id": null,
-    "food_name_en": null,
-    "status": "no_usda_equivalent",
-    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "food_id": "14429",
+    "food_name_en": "Beverages, water, tap, municipal",
+    "status": "mapped",
+    "unresolvable_reason": null,
     "density_cup_g": null,
     "density_tbsp_g": null,
     "density_tsp_g": null,
     "piece_weights_g": {},
-    "portions": []
+    "portions": [
+      {
+        "portion_id": "95630",
+        "amount": 1.0,
+        "modifier": "fl oz",
+        "gram_weight": 29.6,
+        "gram_per_unit": 29.6
+      },
+      {
+        "portion_id": "95631",
+        "amount": 1.0,
+        "modifier": "bottle 8 fl oz",
+        "gram_weight": 237.0,
+        "gram_per_unit": 237.0
+      },
+      {
+        "portion_id": "95632",
+        "amount": 1.0,
+        "modifier": "liter",
+        "gram_weight": 1000.0,
+        "gram_per_unit": 1000.0
+      },
+      {
+        "portion_id": "95633",
+        "amount": 3.0,
+        "modifier": "ice cube (3/4 fl oz)",
+        "gram_weight": 64.0,
+        "gram_per_unit": 21.3333
+      }
+    ]
   },
   "sızma zeytinyağı": {
     "ad": "sızma zeytinyağı",
@@ -8973,6 +10230,26 @@
         "modifier": "cup lasagne",
         "gram_weight": 90.0,
         "gram_per_unit": 90.0
+      }
+    ]
+  },
+  "tam buğday mini tortilla": {
+    "ad": "tam buğday mini tortilla",
+    "food_id": "28295",
+    "food_name_en": "Tortillas, ready-to-bake or -fry, whole wheat",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "93749",
+        "amount": 1.0,
+        "modifier": "tortilla 1 serving",
+        "gram_weight": 41.0,
+        "gram_per_unit": 41.0
       }
     ]
   },
@@ -9165,6 +10442,55 @@
         "modifier": "tbsp",
         "gram_weight": 6.8,
         "gram_per_unit": 6.8
+      }
+    ]
+  },
+  "tavuk": {
+    "ad": "tavuk",
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
+  },
+  "tavuk bonfile": {
+    "ad": "tavuk bonfile",
+    "food_id": "05062",
+    "food_name_en": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {
+      "piece": 272.0,
+      "default": 272.0
+    },
+    "portions": [
+      {
+        "portion_id": "87919",
+        "amount": 4.0,
+        "modifier": "oz",
+        "gram_weight": 113.0,
+        "gram_per_unit": 28.25
+      },
+      {
+        "portion_id": "87920",
+        "amount": 1.0,
+        "modifier": "piece",
+        "gram_weight": 272.0,
+        "gram_per_unit": 272.0
+      },
+      {
+        "portion_id": "87921",
+        "amount": 1.0,
+        "modifier": "package",
+        "gram_weight": 926.0,
+        "gram_per_unit": 926.0
       }
     ]
   },
@@ -9846,6 +11172,26 @@
       }
     ]
   },
+  "turna yemişi": {
+    "ad": "turna yemişi",
+    "food_id": "09079",
+    "food_name_en": "Cranberries, dried, sweetened (Includes foods for USDA's Food Distribution Program)",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 160.0,
+    "density_tbsp_g": 10.0,
+    "density_tsp_g": 3.3333,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "89262",
+        "amount": 0.25,
+        "modifier": "cup",
+        "gram_weight": 40.0,
+        "gram_per_unit": 160.0
+      }
+    ]
+  },
   "turşu": {
     "ad": "turşu",
     "food_id": "11941",
@@ -10164,15 +11510,72 @@
   },
   "wasa": {
     "ad": "wasa",
-    "food_id": null,
-    "food_name_en": null,
-    "status": "no_usda_equivalent",
-    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
-    "density_cup_g": null,
-    "density_tbsp_g": null,
-    "density_tsp_g": null,
+    "food_id": "18216",
+    "food_name_en": "Crackers, crispbread, rye",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 55.0,
+    "density_tbsp_g": 3.4375,
+    "density_tsp_g": 1.1458,
     "piece_weights_g": {},
-    "portions": []
+    "portions": [
+      {
+        "portion_id": "91236",
+        "amount": 0.5,
+        "modifier": "oz",
+        "gram_weight": 14.2,
+        "gram_per_unit": 28.4
+      },
+      {
+        "portion_id": "91237",
+        "amount": 1.0,
+        "modifier": "cup, crushed",
+        "gram_weight": 55.0,
+        "gram_per_unit": 55.0
+      },
+      {
+        "portion_id": "91238",
+        "amount": 1.0,
+        "modifier": "crispbread",
+        "gram_weight": 10.0,
+        "gram_per_unit": 10.0
+      },
+      {
+        "portion_id": "91239",
+        "amount": 1.0,
+        "modifier": "wafer, thin",
+        "gram_weight": 2.0,
+        "gram_per_unit": 2.0
+      },
+      {
+        "portion_id": "91240",
+        "amount": 1.0,
+        "modifier": "wafer",
+        "gram_weight": 10.0,
+        "gram_per_unit": 10.0
+      },
+      {
+        "portion_id": "91241",
+        "amount": 1.0,
+        "modifier": "cracker, Norwegian flatbread (4-3/4\" x 2-3/4\" x 1/16\")",
+        "gram_weight": 5.8,
+        "gram_per_unit": 5.8
+      },
+      {
+        "portion_id": "91242",
+        "amount": 1.0,
+        "modifier": "wafer, Rye Krisp (triple cracker)",
+        "gram_weight": 25.0,
+        "gram_per_unit": 25.0
+      },
+      {
+        "portion_id": "91243",
+        "amount": 1.0,
+        "modifier": "crispbread, Wasa rye",
+        "gram_weight": 10.0,
+        "gram_per_unit": 10.0
+      }
+    ]
   },
   "whey proteini": {
     "ad": "whey proteini",
@@ -10213,6 +11616,33 @@
       }
     ]
   },
+  "yarım yağlı lor peyniri": {
+    "ad": "yarım yağlı lor peyniri",
+    "food_id": "01015",
+    "food_name_en": "Cheese, cottage, lowfat, 2% milkfat",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 226.0,
+    "density_tbsp_g": 14.125,
+    "density_tsp_g": 4.7083,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "90041",
+        "amount": 4.0,
+        "modifier": "oz",
+        "gram_weight": 113.0,
+        "gram_per_unit": 28.25
+      },
+      {
+        "portion_id": "90042",
+        "amount": 1.0,
+        "modifier": "cup (not packed)",
+        "gram_weight": 226.0,
+        "gram_per_unit": 226.0
+      }
+    ]
+  },
   "yarım yağlı süt": {
     "ad": "yarım yağlı süt",
     "food_id": "01079",
@@ -10244,6 +11674,47 @@
         "modifier": "quart",
         "gram_weight": 976.0,
         "gram_per_unit": 976.0
+      }
+    ]
+  },
+  "yarım yağlı yoğurt": {
+    "ad": "yarım yağlı yoğurt",
+    "food_id": "01117",
+    "food_name_en": "Yogurt, plain, low fat",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 245.0,
+    "density_tbsp_g": 15.3125,
+    "density_tsp_g": 5.1042,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "87494",
+        "amount": 1.0,
+        "modifier": "container (6 oz)",
+        "gram_weight": 170.0,
+        "gram_per_unit": 170.0
+      },
+      {
+        "portion_id": "87495",
+        "amount": 1.0,
+        "modifier": "container (8 oz)",
+        "gram_weight": 227.0,
+        "gram_per_unit": 227.0
+      },
+      {
+        "portion_id": "87496",
+        "amount": 0.5,
+        "modifier": "container (4 oz)",
+        "gram_weight": 113.0,
+        "gram_per_unit": 226.0
+      },
+      {
+        "portion_id": "87497",
+        "amount": 1.0,
+        "modifier": "cup (8 fl oz)",
+        "gram_weight": 245.0,
+        "gram_per_unit": 245.0
       }
     ]
   },
@@ -10287,6 +11758,33 @@
       }
     ]
   },
+  "yağsız lor peyniri": {
+    "ad": "yağsız lor peyniri",
+    "food_id": "01014",
+    "food_name_en": "Cheese, cottage, nonfat, uncreamed, dry, large or small curd",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 145.0,
+    "density_tbsp_g": 9.0625,
+    "density_tsp_g": 3.0208,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "90039",
+        "amount": 1.0,
+        "modifier": "cup (not packed)",
+        "gram_weight": 145.0,
+        "gram_per_unit": 145.0
+      },
+      {
+        "portion_id": "90040",
+        "amount": 4.0,
+        "modifier": "oz",
+        "gram_weight": 113.0,
+        "gram_per_unit": 28.25
+      }
+    ]
+  },
   "yağsız süt": {
     "ad": "yağsız süt",
     "food_id": "01085",
@@ -10318,6 +11816,40 @@
         "modifier": "quart",
         "gram_weight": 980.0,
         "gram_per_unit": 980.0
+      }
+    ]
+  },
+  "yağsız taze ricotta peyniri": {
+    "ad": "yağsız taze ricotta peyniri",
+    "food_id": "01037",
+    "food_name_en": "Cheese, ricotta, part skim milk",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 248.0,
+    "density_tbsp_g": 15.5,
+    "density_tsp_g": 5.1667,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "88264",
+        "amount": 0.5,
+        "modifier": "cup",
+        "gram_weight": 124.0,
+        "gram_per_unit": 248.0
+      },
+      {
+        "portion_id": "88265",
+        "amount": 1.0,
+        "modifier": "oz",
+        "gram_weight": 28.35,
+        "gram_per_unit": 28.35
+      },
+      {
+        "portion_id": "88266",
+        "amount": 1.0,
+        "modifier": "cup",
+        "gram_weight": 246.0,
+        "gram_per_unit": 246.0
       }
     ]
   },
@@ -10466,6 +11998,73 @@
         "modifier": "strips",
         "gram_weight": 27.0,
         "gram_per_unit": 2.7
+      }
+    ]
+  },
+  "yeşil elma": {
+    "ad": "yeşil elma",
+    "food_id": "09003",
+    "food_name_en": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 125.0,
+    "density_tbsp_g": 7.8125,
+    "density_tsp_g": 2.6042,
+    "piece_weights_g": {
+      "large": 223.0,
+      "medium": 182.0,
+      "small": 149.0,
+      "default": 182.0
+    },
+    "portions": [
+      {
+        "portion_id": "89190",
+        "amount": 1.0,
+        "modifier": "cup, quartered or chopped",
+        "gram_weight": 125.0,
+        "gram_per_unit": 125.0
+      },
+      {
+        "portion_id": "89191",
+        "amount": 1.0,
+        "modifier": "cup slices",
+        "gram_weight": 109.0,
+        "gram_per_unit": 109.0
+      },
+      {
+        "portion_id": "89192",
+        "amount": 1.0,
+        "modifier": "large (3-1/4\" dia)",
+        "gram_weight": 223.0,
+        "gram_per_unit": 223.0
+      },
+      {
+        "portion_id": "89193",
+        "amount": 1.0,
+        "modifier": "medium (3\" dia)",
+        "gram_weight": 182.0,
+        "gram_per_unit": 182.0
+      },
+      {
+        "portion_id": "89194",
+        "amount": 1.0,
+        "modifier": "small (2-3/4\" dia)",
+        "gram_weight": 149.0,
+        "gram_per_unit": 149.0
+      },
+      {
+        "portion_id": "89195",
+        "amount": 1.0,
+        "modifier": "extra small (2-1/2\" dia)",
+        "gram_weight": 101.0,
+        "gram_per_unit": 101.0
+      },
+      {
+        "portion_id": "89196",
+        "amount": 1.0,
+        "modifier": "NLEA serving",
+        "gram_weight": 242.0,
+        "gram_per_unit": 242.0
       }
     ]
   },
@@ -10745,6 +12344,36 @@
   },
   "yumurta akı": {
     "ad": "yumurta akı",
+    "food_id": "01124",
+    "food_name_en": "Egg, white, raw, fresh",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 243.0,
+    "density_tbsp_g": 15.1875,
+    "density_tsp_g": 5.0625,
+    "piece_weights_g": {
+      "large": 33.0,
+      "default": 33.0
+    },
+    "portions": [
+      {
+        "portion_id": "90043",
+        "amount": 1.0,
+        "modifier": "large",
+        "gram_weight": 33.0,
+        "gram_per_unit": 33.0
+      },
+      {
+        "portion_id": "90044",
+        "amount": 1.0,
+        "modifier": "cup",
+        "gram_weight": 243.0,
+        "gram_per_unit": 243.0
+      }
+    ]
+  },
+  "yumurta beyazı": {
+    "ad": "yumurta beyazı",
     "food_id": "01124",
     "food_name_en": "Egg, white, raw, fresh",
     "status": "mapped",
@@ -11321,6 +12950,119 @@
       }
     ]
   },
+  "çiğ badem": {
+    "ad": "çiğ badem",
+    "food_id": "12061",
+    "food_name_en": "Nuts, almonds",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 143.0,
+    "density_tbsp_g": 8.9375,
+    "density_tsp_g": 2.9792,
+    "piece_weights_g": {
+      "piece": 1.23,
+      "kernel": 1.23,
+      "nut": 1.23,
+      "default": 1.23
+    },
+    "portions": [
+      {
+        "portion_id": "86863",
+        "amount": 1.0,
+        "modifier": "cup, whole",
+        "gram_weight": 143.0,
+        "gram_per_unit": 143.0
+      },
+      {
+        "portion_id": "86864",
+        "amount": 1.0,
+        "modifier": "cup, sliced",
+        "gram_weight": 92.0,
+        "gram_per_unit": 92.0
+      },
+      {
+        "portion_id": "86865",
+        "amount": 1.0,
+        "modifier": "cup, slivered",
+        "gram_weight": 108.0,
+        "gram_per_unit": 108.0
+      },
+      {
+        "portion_id": "86866",
+        "amount": 1.0,
+        "modifier": "cup, ground",
+        "gram_weight": 95.0,
+        "gram_per_unit": 95.0
+      },
+      {
+        "portion_id": "86867",
+        "amount": 1.0,
+        "modifier": "oz (23 whole kernels)",
+        "gram_weight": 28.35,
+        "gram_per_unit": 28.35
+      },
+      {
+        "portion_id": "86868",
+        "amount": 1.0,
+        "modifier": "almond",
+        "gram_weight": 1.2,
+        "gram_per_unit": 1.2
+      }
+    ]
+  },
+  "çiğ fındık": {
+    "ad": "çiğ fındık",
+    "food_id": "12120",
+    "food_name_en": "Nuts, hazelnuts or filberts",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 115.0,
+    "density_tbsp_g": 7.1875,
+    "density_tsp_g": 2.3958,
+    "piece_weights_g": {
+      "piece": 1.35,
+      "kernel": 1.35,
+      "nut": 1.35,
+      "default": 1.35
+    },
+    "portions": [
+      {
+        "portion_id": "86896",
+        "amount": 1.0,
+        "modifier": "cup, chopped",
+        "gram_weight": 115.0,
+        "gram_per_unit": 115.0
+      },
+      {
+        "portion_id": "86897",
+        "amount": 1.0,
+        "modifier": "cup, ground",
+        "gram_weight": 75.0,
+        "gram_per_unit": 75.0
+      },
+      {
+        "portion_id": "86898",
+        "amount": 1.0,
+        "modifier": "cup, whole",
+        "gram_weight": 135.0,
+        "gram_per_unit": 135.0
+      },
+      {
+        "portion_id": "86899",
+        "amount": 1.0,
+        "modifier": "oz (21 whole kernels)",
+        "gram_weight": 28.35,
+        "gram_per_unit": 28.35
+      },
+      {
+        "portion_id": "86900",
+        "amount": 10.0,
+        "modifier": "nuts",
+        "gram_weight": 14.0,
+        "gram_per_unit": 1.4
+      }
+    ]
+  },
   "çiğ tavuk göğsü": {
     "ad": "çiğ tavuk göğsü",
     "food_id": "05062",
@@ -11384,6 +13126,18 @@
         "gram_per_unit": 7.8
       }
     ]
+  },
+  "örgü peynir": {
+    "ad": "örgü peynir",
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
   },
   "üzüm": {
     "ad": "üzüm",
@@ -11455,15 +13209,44 @@
   },
   "ılık su": {
     "ad": "ılık su",
-    "food_id": null,
-    "food_name_en": null,
-    "status": "no_usda_equivalent",
-    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "food_id": "14429",
+    "food_name_en": "Beverages, water, tap, municipal",
+    "status": "mapped",
+    "unresolvable_reason": null,
     "density_cup_g": null,
     "density_tbsp_g": null,
     "density_tsp_g": null,
     "piece_weights_g": {},
-    "portions": []
+    "portions": [
+      {
+        "portion_id": "95630",
+        "amount": 1.0,
+        "modifier": "fl oz",
+        "gram_weight": 29.6,
+        "gram_per_unit": 29.6
+      },
+      {
+        "portion_id": "95631",
+        "amount": 1.0,
+        "modifier": "bottle 8 fl oz",
+        "gram_weight": 237.0,
+        "gram_per_unit": 237.0
+      },
+      {
+        "portion_id": "95632",
+        "amount": 1.0,
+        "modifier": "liter",
+        "gram_weight": 1000.0,
+        "gram_per_unit": 1000.0
+      },
+      {
+        "portion_id": "95633",
+        "amount": 3.0,
+        "modifier": "ice cube (3/4 fl oz)",
+        "gram_weight": 64.0,
+        "gram_per_unit": 21.3333
+      }
+    ]
   },
   "ıspanak": {
     "ad": "ıspanak",
@@ -11570,6 +13353,81 @@
       }
     ]
   },
+  "şeker ilavesiz bitter çikolata": {
+    "ad": "şeker ilavesiz bitter çikolata",
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
+  },
+  "şeker ilavesiz proteinli çikolata": {
+    "ad": "şeker ilavesiz proteinli çikolata",
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
+  },
+  "şekersiz beyaz çikolata": {
+    "ad": "şekersiz beyaz çikolata",
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
+  },
+  "şekersiz bitter çikolata": {
+    "ad": "şekersiz bitter çikolata",
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
+  },
+  "şekersiz fıstık ezmesi": {
+    "ad": "şekersiz fıstık ezmesi",
+    "food_id": "16398",
+    "food_name_en": "Peanut butter, smooth style, without salt",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 258.0,
+    "density_tbsp_g": 16.0,
+    "density_tsp_g": 5.375,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "90673",
+        "amount": 2.0,
+        "modifier": "tbsp",
+        "gram_weight": 32.0,
+        "gram_per_unit": 16.0
+      },
+      {
+        "portion_id": "90674",
+        "amount": 1.0,
+        "modifier": "cup",
+        "gram_weight": 258.0,
+        "gram_per_unit": 258.0
+      }
+    ]
+  },
   "şekersiz granola": {
     "ad": "şekersiz granola",
     "food_id": "08037",
@@ -11596,6 +13454,18 @@
         "gram_per_unit": 28.35
       }
     ]
+  },
+  "şekersiz hindistan cevizi sütü": {
+    "ad": "şekersiz hindistan cevizi sütü",
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
   },
   "şekersiz kakao": {
     "ad": "şekersiz kakao",
@@ -11657,5 +13527,51 @@
         "gram_per_unit": 208.0
       }
     ]
+  },
+  "şekersiz vanilya": {
+    "ad": "şekersiz vanilya",
+    "food_id": "02050",
+    "food_name_en": "Vanilla extract",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 208.0,
+    "density_tbsp_g": 13.0,
+    "density_tsp_g": 4.2,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "92603",
+        "amount": 1.0,
+        "modifier": "tsp",
+        "gram_weight": 4.2,
+        "gram_per_unit": 4.2
+      },
+      {
+        "portion_id": "92604",
+        "amount": 1.0,
+        "modifier": "tbsp",
+        "gram_weight": 13.0,
+        "gram_per_unit": 13.0
+      },
+      {
+        "portion_id": "92605",
+        "amount": 1.0,
+        "modifier": "cup",
+        "gram_weight": 208.0,
+        "gram_per_unit": 208.0
+      }
+    ]
+  },
+  "şekersiz çikolata": {
+    "ad": "şekersiz çikolata",
+    "food_id": null,
+    "food_name_en": null,
+    "status": "no_usda_equivalent",
+    "unresolvable_reason": "USDA SR Legacy veri tabanında doğrudan kimyasal eşdeğeri yok veya su/buz gibi kalorisiz madde",
+    "density_cup_g": null,
+    "density_tbsp_g": null,
+    "density_tsp_g": null,
+    "piece_weights_g": {},
+    "portions": []
   }
 }

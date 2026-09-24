@@ -38,6 +38,20 @@ VARSAYILAN_PROVENANS = "data/ingredient_nutrition_map.provenance.json"
 CORE_FOODS_CSV = "data/core_foods_usda_sr_legacy.csv"
 
 # ============================================================================
+# GENEL EŞLEME KURALI (Kurucu onayı — bu dosyaya eklenen her satır için bağlayıcı)
+# ============================================================================
+# - Alias yalnızca aynı gıda + aynı durum (çiğ/kuru/pişmiş) + benzer yağ oranıysa.
+# - Hacim ölçüsünde yoğunluk hedef kaydın kendi USDA portion verisinden gelir;
+#   yoksa hacimle ölçülen malzeme unresolvable kalır.
+# - Et/tavuk: tarif gramajı çiğ ağırlıktır -> çiğ kayıt; yalnızca "haşlanmış/
+#   pişmiş" açıkça yazıyorsa pişmiş kayıt.
+# - "X veya Y": iki seçeneğin kalori, karbonhidrat ve sodyum değerleri birbirinin
+#   ±%15'i içindeyse ilk seçenek kullanılır ve besin_detay_json dökümüne "ilk
+#   seçenek kullanıldı" notu düşülür; değilse malzeme unresolvable kalır.
+#   (Bu karşılaştırma `src/quality/nutrition.py` içinde çalışır, katalogda değil.)
+# ============================================================================
+
+# ============================================================================
 # TÜRKÇE MALZEME -> USDA SR LEGACY EŞLEŞTİRME KATALOĞU (KANONİK LİSTE)
 # ============================================================================
 # None: Bilinçli olarak USDA SR Legacy'de doğrudan biyokimyasal karşılığı olmayanlar
@@ -50,9 +64,16 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "yulaf ezmesi": r"^cereals, oats, regular and quick, not fortified, dry$",
     "yulaf kepeği": r"^oat bran, raw$",
     "yulaf unu": r"^oat flour, partially debranned$",
+    "glutensiz yulaf unu": r"^oat flour, partially debranned$",
     "karabuğday": r"^buckwheat$",
     "karabuğday unu": r"^buckwheat flour, whole-groat$",
+    # Kavrulmuş karabuğday (greçka) tanesi; "patlak" TR pazarında kuru kavrulmuş
+    # taneyi ifade eder, pişmiş kaydı değil.
+    "karabuğday patlağı": r"^buckwheat groats, roasted, dry$",
+    "haşlanmış karabuğday": r"^buckwheat groats, roasted, cooked$",
+    "pirinç patlağı": r"^cereals ready-to-eat, rice, puffed, fortified$",
     "kinoa": r"^quinoa, uncooked$",
+    "beyaz kinoa": r"^quinoa, uncooked$",
     "buğday": r"^wheat, hard red winter$",
     "tambuğday unu": r"^wheat flour, whole-grain \(includes",
     "tam buğday unu": r"^wheat flour, whole-grain \(includes",
@@ -84,10 +105,12 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "haşhaş": r"^spices, poppy seed$",
     "ay çekirdeği içi": r"^seeds, sunflower seed kernels, dried$",
     "kabak çekirdeği içi": r"^seeds, pumpkin and squash seed kernels, dried$",
+    "kabak çekirdeği": r"^seeds, pumpkin and squash seed kernels, dried$",
 
     # --- Süt, Peynir ve Yumurta Ürünleri ---
     "yumurta": r"^egg, whole, raw, fresh$",
     "yumurta akı": r"^egg, white, raw, fresh$",
+    "yumurta beyazı": r"^egg, white, raw, fresh$",
     "yumurta sarısı": r"^egg, yolk, raw, fresh$",
     "haşlanmış yumurta": r"^egg, whole, cooked, hard-boiled$",
     "süt": r"^milk, whole, 3.25% milkfat, without added vitamin a and vitamin d$",
@@ -97,23 +120,33 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "soya sütü": r"^soymilk, original and vanilla, unfortified$",
     "hindistan cevizi sütü": r"^nuts, coconut milk, raw \(liquid expressed from grated meat and water\)$",
     "yoğurt": r"^yogurt, plain, whole milk$",
+    "probiyotik yoğurt": r"^yogurt, plain, whole milk$",
+    "yarım yağlı yoğurt": r"^yogurt, plain, low fat$",
     "süzme yoğurt": r"^yogurt, greek, plain, whole milk$",
     "sade yoğurt": r"^yogurt, plain, whole milk$",
     "quark": r"^cheese, cottage, lowfat, 2% milkfat$",
     "sade quark": r"^cheese, cottage, lowfat, 2% milkfat$",
     "yüksek proteinli quark": r"^cheese, cottage, lowfat, 1% milkfat$",
-    "kefir": r"^kefir, lowfat, plain, lifeway$",
+    "protein quark": r"^cheese, cottage, lowfat, 1% milkfat$",
     "labne": r"^cheese, cream$",
+    "labne peyniri": r"^cheese, cream$",
     "lor peyniri": r"^cheese, cottage, nonfat, uncreamed, dry, large or small curd$",
+    "yağsız lor peyniri": r"^cheese, cottage, nonfat, uncreamed, dry, large or small curd$",
+    "yarım yağlı lor peyniri": r"^cheese, cottage, lowfat, 2% milkfat$",
+    "az yağlı lor peyniri": r"^cheese, cottage, lowfat, 2% milkfat$",
     "peynir": r"^cheese, feta$",
     "beyaz peynir": r"^cheese, feta$",
     "süzme peynir": r"^cheese, feta$",
     "feta peyniri": r"^cheese, feta$",
     "kaşar peyniri": r"^cheese, cheddar",
     "cheddar": r"^cheese, cheddar \(includes",
+    "cheddar peyniri": r"^cheese, cheddar \(includes",
+    "light cheddar peyniri": r"^cheese, cheddar, reduced fat \(includes",
     "mozzarella": r"^cheese, mozzarella, whole milk$",
+    "mozzarella peyniri": r"^cheese, mozzarella, whole milk$",
     "parmesan": r"^cheese, parmesan, hard$",
     "ricotta": r"^cheese, ricotta, whole milk$",
+    "yağsız taze ricotta peyniri": r"^cheese, ricotta, part skim milk$",
     "tereyağı": r"^butter, salted$",
     "tuzsuz tereyağı": r"^butter, without salt$",
     "kaymak": r"^cream, fluid, heavy whipping$",
@@ -127,6 +160,7 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "tahin": r"^seeds, sesame butter, tahini, from roasted and toasted kernels",
     "yer fıstığı ezmesi": r"^peanut butter, smooth style, without salt$",
     "fıstık ezmesi": r"^peanut butter, smooth style, without salt$",
+    "şekersiz fıstık ezmesi": r"^peanut butter, smooth style, without salt$",
     "badem ezmesi": r"^nuts, almond butter, plain, without salt added$",
     "fındık ezmesi": r"^nuts, hazelnuts or filberts$",
     "hardal": r"^mustard, prepared, yellow$",
@@ -142,7 +176,10 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "domates salçası": r"^tomato products, canned, paste, without salt added",
     "salça": r"^tomato products, canned, paste, without salt added",
     "karışık salça": r"^tomato products, canned, paste, without salt added",
+    "domates püresi": r"^tomato products, canned, puree, without salt added",
     "biber salçası": r"^peppers, sweet, red, raw$",
+    "light mayonez": r"^salad dressing, mayonnaise, light$",
+    "pesto sos": r"^sauce, pesto, ready-to-serve, refrigerated$",
 
     # --- Tatlandırıcılar ve Kuru Meyveler ---
     "bal": r"^honey$",
@@ -157,6 +194,10 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "hurma şurubu": r"^dates, deglet noor$",
     "kuru incir": r"^figs, dried, uncooked$",
     "kuru kayısı": r"^apricots, dried, sulfured, uncooked$",
+    "kurutulmuş kayısı": r"^apricots, dried, sulfured, uncooked$",
+    # "gün kurusu" TR'de çekirdeği çıkarılmamış kuru kayısıdır.
+    "gün kurusu": r"^apricots, dried, sulfured, uncooked$",
+    "günkurusu": r"^apricots, dried, sulfured, uncooked$",
     "kuru erik": r"^plums, dried \(prunes\), uncooked$",
     "kuru üzüm": r"^raisins, golden, seedless$",
     "kuru dut": r"^mulberries, raw$",
@@ -164,11 +205,19 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "dut kurusu (öğütülmüş)": r"^mulberries, raw$",
     "kuru yaban mersini": r"^blueberries, dried, sweetened$",
     "kuru kızılcık": r"^cranberries, dried, sweetened",
+    "turna yemişi": r"^cranberries, dried, sweetened",
 
     # --- Kuruyemişler ve Çerezler ---
     "ceviz": r"^nuts, walnuts, english$",
+    # USDA kaydı zaten kabuksuz içtir; "içi" eki gıdayı değiştirmez.
+    "ceviz içi": r"^nuts, walnuts, english$",
     "badem": r"^nuts, almonds$",
+    "çiğ badem": r"^nuts, almonds$",
+    # Badem unu = kabuğu soyulmuş öğütülmüş badem. Öğütme yoğunluğu değiştirdiği
+    # için 12062'nin cup/tbsp porsiyonu MİRAS ALINMAZ (bkz. YOGUNLUK_MIRAS_ALMAYANLAR).
+    "badem unu": r"^nuts, almonds, blanched$",
     "fındık": r"^nuts, hazelnuts or filberts$",
+    "çiğ fındık": r"^nuts, hazelnuts or filberts$",
     "kaju": r"^nuts, cashew nuts, raw$",
     "fıstık": r"^peanuts, all types, raw$",
     "yer fıstığı": r"^peanuts, all types, raw$",
@@ -176,19 +225,29 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "antep fıstığı": r"^nuts, pistachio nuts, raw$",
     # USDA kaydı zaten kabuksuz iç fıstıktır; "içi" eki gıdayı değiştirmez.
     "antep fıstığı içi": r"^nuts, pistachio nuts, raw$",
-    "rendelenmiş hindistancevizi": r"^nuts, coconut meat, raw$",
-    "hindistan cevizi": r"^nuts, coconut meat, raw$",
-    "hindistan cevizi rendesi": r"^nuts, coconut meat, raw$",
+    # TR tariflerinde "hindistan cevizi" kuru/rendelenmiş üründür (raw taze et
+    # değil); hepsi 12108 "dried (desiccated), not sweetened" kaydına gider.
+    "rendelenmiş hindistancevizi": r"^nuts, coconut meat, dried \(desiccated\), not sweetened$",
+    "rendelenmiş hindistan cevizi": r"^nuts, coconut meat, dried \(desiccated\), not sweetened$",
+    "hindistan cevizi": r"^nuts, coconut meat, dried \(desiccated\), not sweetened$",
+    "hindistan cevizi rendesi": r"^nuts, coconut meat, dried \(desiccated\), not sweetened$",
+    "hindistan cevizi tozu": r"^nuts, coconut meat, dried \(desiccated\), not sweetened$",
     "hindistan cevizi unu": r"^nuts, coconut meat, dried \(desiccated\), not sweetened$",
 
     # --- Meyveler ---
     "muz": r"^bananas, raw$",
+    "olgun muz": r"^bananas, raw$",
     "elma": r"^apples, raw, with skin",
+    "kırmızı elma": r"^apples, raw, with skin",
+    "yeşil elma": r"^apples, raw, with skin",
     "armut": r"^pears, raw",
     "portakal": r"^oranges, raw, all commercial varieties$",
+    "portakal suyu": r"^orange juice, raw \(includes",
+    "portakal kabuğu rendesi": r"^orange peel, raw$",
     "mandalina": r"^tangerines, \(mandarin oranges\), raw$",
     "limon": r"^lemons, raw, without peel$",
     "limon kabuğu": r"^lemon peel, raw$",
+    "limon kabuğu rendesi": r"^lemon peel, raw$",
     "greyfurt": r"^grapefruit, raw, pink and red, all areas$",
     "çilek": r"^strawberries, raw$",
     "yaban mersini": r"^blueberries, raw$",
@@ -222,6 +281,7 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     # --- Sebzeler ve Yeşillikler ---
     "domates": r"^tomatoes, red, ripe, raw, year round average$",
     "çeri domates": r"^tomatoes, red, ripe, raw, year round average$",
+    "cherry domates": r"^tomatoes, red, ripe, raw, year round average$",
     "salatalık": r"^cucumber, with peel, raw$",
     "havuç": r"^carrots, raw$",
     "kabak": r"^squash, summer, all varieties, raw$",
@@ -274,6 +334,7 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "sivri biber": r"^peppers, sweet, green, raw$",
     "kapya biber": r"^peppers, sweet, red, raw$",
     "kırmızı biber": r"^peppers, sweet, red, raw$",
+    "közlenmiş kırmızı biber": r"^peppers, sweet, red, cooked, boiled, drained, without salt$",
     "sarı biber": r"^peppers, sweet, yellow, raw$",
     "acı biber": r"^peppers, hot chili, green, raw$",
     "jalapeno": r"^peppers, jalapeno, raw$",
@@ -292,6 +353,10 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     # --- Et, Tavuk, Balık ve Deniz Ürünleri ---
     "tavuk göğsü": r"^chicken, broilers or fryers, breast, meat only, cooked, roasted$",
     "çiğ tavuk göğsü": r"^chicken, broiler or fryers, breast, (?:skinless, boneless, )?meat only, raw$",
+    # Tarif gramajı çiğ ağırlıktır -> çiğ kayıt (genel eşleme kuralı).
+    "tavuk bonfile": r"^chicken, broiler or fryers, breast, (?:skinless, boneless, )?meat only, raw$",
+    # "Haşlanmış" açıkça yazdığı için pişmiş (stewed) kayıt.
+    "haşlanmış tavuk göğsü": r"^chicken, broilers or fryers, breast, meat only, cooked, stewed$",
     "tavuk but": r"^chicken, broilers or fryers, thigh, meat only, cooked, roasted$",
     "hindi": r"^turkey, whole, meat only, raw$",
     "hindi göğsü": r"^turkey, whole, breast, meat only, cooked, roasted$",
@@ -324,6 +389,8 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "tortilla lavaş": r"^tortillas, ready-to-bake or -fry, flour",
     "lavaş": r"^tortillas, ready-to-bake or -fry, flour",
     "tam buğday lavaş": r"^tortillas, ready-to-bake or -fry, whole wheat",
+    "tam buğday mini tortilla": r"^tortillas, ready-to-bake or -fry, whole wheat",
+    "wasa": r"^crackers, crispbread, rye$",
     "makarna": r"^pasta, dry, unenriched$",
     "tam buğday makarna": r"^pasta, whole-wheat, dry",
     "şekersiz granola": r"^cereals ready-to-eat, granola, homemade$",
@@ -356,6 +423,7 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "kakule": r"^spices, cardamom$",
     "vanilya": r"^vanilla extract$",
     "vanilya özütü": r"^vanilla extract$",
+    "şekersiz vanilya": r"^vanilla extract$",
     "şekersiz vanilin": r"^vanilla extract$",
     "karbonat": r"^leavening agents, baking soda$",
     "kabartma tozu": r"^leavening agents, baking powder, double-acting, sodium aluminum sulfate$",
@@ -371,14 +439,17 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "espresso": r"^beverages, coffee, brewed, espresso, restaurant-prepared$",
     "yeşil çay": r"^beverages, tea, green, brewed, regular$",
     "siyah çay": r"^beverages, tea, black, brewed, prepared with tap water$",
+    # Musluk suyu: 0 kcal, 0 makro. USDA porsiyon verisinde cup/tbsp/tsp satırı
+    # YOKTUR; hacimle ölçülen su bu yüzden hâlâ çözülemez kalır (yoğunluk mirası
+    # yasağı). Gram ile verilen su ise artık hesaplanabilir.
+    "su": r"^beverages, water, tap, municipal$",
+    "soğuk su": r"^beverages, water, tap, municipal$",
+    "kaynar su": r"^beverages, water, tap, municipal$",
+    "sıcak su": r"^beverages, water, tap, municipal$",
+    "ılık su": r"^beverages, water, tap, municipal$",
+    "buz": r"^beverages, water, tap, municipal$",
 
     # --- USDA SR Legacy'de Doğrudan Olmayanlar / Özel Formülasyonlar (None) ---
-    "su": None,
-    "soğuk su": None,
-    "kaynar su": None,
-    "sıcak su": None,
-    "ılık su": None,
-    "buz": None,
     "maden suyu": None,
     "soda": None,
     "sumak": None,
@@ -394,13 +465,56 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "psyllium": None,
     "psyllium husk": None,
     "dut şekeri": None,
-    "günkurusu": None,
     "hibiskus": None,
-    "pesto sos": None,
     "turşu suyu": None,
-    "wasa": None,
     "stevia": None,
+    # TR sade kefir çoğunlukla tam yağlıdır; USDA'daki tek kayıt (01289) lowfat
+    # 43 kcal/100g olduğu için ±%15 bandının dışında kalır -> eşleme yapılmaz.
+    "kefir": None,
+    "sade kefir": None,
+    # Şeker ilavesiz / tatlandırıcılı çikolatalar: USDA SR Legacy'de karşılığı yok
+    # (maltitol-eritritol formülasyonları kakao yüzdesinden bağımsız kalori verir).
+    "şekersiz bitter çikolata": None,
+    "şeker ilavesiz bitter çikolata": None,
+    "şekersiz beyaz çikolata": None,
+    "şekersiz çikolata": None,
+    "şeker ilavesiz proteinli çikolata": None,
+    # TR pazarına özgü marka/formülasyon ürünleri.
+    "eti burçak bisküvi": None,
+    "örgü peynir": None,
+    "light ketçap": None,
+    "pirinç yufkası": None,
+    "şekersiz hindistan cevizi sütü": None,
+    # Şeker oranı üretici bazlı değişir; USDA elma suyu (09410) ile ±%15 bandı
+    # doğrulanmadan eşlenmez.
+    "elma suyu konsantresi": None,
+    # Sodyum oranı TR üreticilerinde çok değişken; per-nutrient "sodyum bilinmiyor"
+    # mekanizması kurulana kadar fail-closed.
+    "domates sosu": None,
+    "dana jambon": None,
+    "dana füme": None,
+    "dana füme et": None,
+    # Hangi parça olduğu belirsiz (göğüs/but/kanat yağ oranı 3 kata kadar değişir).
+    "tavuk": None,
 }
+
+# ============================================================================
+# YOĞUNLUK MİRASI ALMAYAN MALZEMELER
+# ============================================================================
+# Genel eşleme kuralı: "Hacim ölçüsünde yoğunluk hedef kaydın kendi USDA portion
+# verisinden gelir." Aşağıdaki TR malzemeler besin bileşimi açısından hedef USDA
+# kaydıyla aynı, ancak FİZİKSEL FORMU farklıdır (öğütülmüş / patlatılmış). Hedefin
+# cup/tbsp/tsp porsiyonu bu forma ait olmadığı için devralınmaz; bu malzemeler
+# hacimle ölçüldüğünde fail-closed olarak çözülemez kalır.
+#
+# - badem unu -> 12062 (blanched almonds): USDA "cup whole kernels" = 145 g,
+#   bütün bademin yoğunluğudur; öğütülmüş unun değil.
+# - karabuğday patlağı -> 20009 (roasted groats, dry): USDA "cup" = 164 g,
+#   bütün tanenin yoğunluğudur; patlatılmış ürünün değil.
+YOGUNLUK_MIRAS_ALMAYANLAR: frozenset[str] = frozenset({
+    "badem unu",
+    "karabuğday patlağı",
+})
 
 # Hacim ve adet regex filtreleri
 RE_CUP = re.compile(r"\bcup\b", re.I)
@@ -582,6 +696,14 @@ def build_ingredient_map(
                 tbsp_g = round(tsp_g * 3.0, 4)
             if cup_g is None:
                 cup_g = round(tsp_g * 48.0, 4)
+
+        # 3. Yoğunluk mirası yasağı: TR malzemesi hedef USDA kaydından fiziksel
+        #    olarak farklı bir formdaysa (öğütülmüş / patlatılmış), hedefin hacim
+        #    porsiyonu bu malzemeye ait DEĞİLDİR ve devralınmaz.
+        if tr_ad in YOGUNLUK_MIRAS_ALMAYANLAR:
+            cup_g = None
+            tbsp_g = None
+            tsp_g = None
 
         # Adet ağırlıkları
         piece_weights: dict[str, float] = {}
