@@ -1,0 +1,76 @@
+"""Tek profil alerji çözücüsü: `check_rules` ve `resolve_food_constraints` aynı çözümü kullanır.
+
+`resolve_food_constraints` katalog yolunda kullanıcının ham metnini yasak terim
+yapıyordu: "fındık alerjisi" -> ['fındık alerjisi'], "fındık, ceviz" -> tek terim.
+Ham terimle metin taraması "Fındıklı kek"i yakalamıyordu. İki çağıran da artık
+`cozumle_profil` üzerinden aynı iğneleri, aynı registry eşleşmesini ve katalog
+kanonik adını kullanır.
+"""
+
+import pytest
+
+from src.quality.food_constraints import resolve_food_constraints, text_avoids_ingredients
+from src.quality.ingredient_catalog import IngredientCatalog
+from src.quality.rule_engine import RuleEngine
+from src.rules.registry import load_food_constraint_registry
+
+
+def _hard_avoid(alerji: str) -> list[str]:
+    return list(resolve_food_constraints({"alerjiler": [alerji], "hastaliklar": []}).hard_avoid_ingredients)
+
+
+def test_katalog_alerjisi_ham_metin_degil_kanonik_terim_uretir():
+    terimler = _hard_avoid("fındık alerjisi")
+    assert "fındık" in terimler
+    assert "fındık alerjisi" not in terimler
+    assert not text_avoids_ingredients("Fındıklı kek", terimler)
+
+
+def test_virgullu_liste_iki_ayri_terim_uretir():
+    terimler = _hard_avoid("fındık, ceviz")
+    assert "fındık" in terimler and "ceviz" in terimler
+    assert "fındık, ceviz" not in terimler
+
+
+def test_registry_esli_deger_listedeki_katalog_alerjenini_kaybetmez():
+    # "süt, fındık" süt kuralına doğrudan eşleşir; fındık yine yasak terim olmalı.
+    assert "fındık" in _hard_avoid("süt, fındık")
+
+
+def test_cozumsuz_deger_yine_unresolved_kalir():
+    fc = resolve_food_constraints({"alerjiler": ["susam alerjisi"], "hastaliklar": []})
+    assert fc.unresolved_profile_items == ("susam alerjisi",)
+    assert not fc.hard_avoid_ingredients
+
+
+def _check_rules_kural_idleri(profil: dict) -> set[str]:
+    """Her grup alias'ını ve katalog girdisini içeren içerik: profille eşleşen her kural tetiklenir."""
+    registry = load_food_constraint_registry()
+    malzemeler = [a for g in registry["ingredient_groups"].values() for a in g.get("aliases") or []]
+    malzemeler += [i["canonical_name"] for i in IngredientCatalog().ingredients]
+    return set(RuleEngine().check_rules(profil, "", malzemeler)["matched_rules"])
+
+
+def _resolve_kural_idleri(profil: dict) -> set[str]:
+    return {e["rule_id"] for e in resolve_food_constraints(profil).evidence if e.get("rule_id")}
+
+
+YAZIMLAR = [
+    "süt", "süt alerjisi", "inek sütü alerjisi", "laktoz intoleransı", "laktoz hassasiyeti",
+    "yumurta", "yumurta alerjisi", "fıstık alerjisi", "yer fıstığı alerjisi", "balık alerjisi",
+    "kabuklu deniz ürünü alerjisi", "midye alerjisi", "fındık ve ceviz", "fındık, ceviz",
+    "fındık-ceviz", "fındık ceviz alerjim var", "Fındık Alerjisi", "  fındık  ", "süt, fındık",
+    "yumurta-balık", "inek sütü proteini", "kabuklu deniz ürünü", "susam alerjisi", "gluten",
+]
+
+
+@pytest.mark.parametrize("alerji", YAZIMLAR)
+def test_iki_cagiran_ayni_kural_idlerini_uretir(alerji):
+    profil = {"alerjiler": [alerji], "hastaliklar": []}
+    assert _check_rules_kural_idleri(profil) == _resolve_kural_idleri(profil)
+
+
+@pytest.mark.parametrize("hastalik", ["çölyak", "gut", "kronik böbrek hastalığı", "diyabet"])
+def test_iki_cagiran_hastalikta_ayni_kural_idlerini_uretir(hastalik):
+    profil = {"alerjiler": [], "hastaliklar": [hastalik]}
+    assert _check_rules_kural_idleri(profil) == _resolve_kural_idleri(profil)

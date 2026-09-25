@@ -1,5 +1,6 @@
 import re
 import unicodedata
+from dataclasses import dataclass
 from typing import Any, Dict, List
 
 from src.quality.ingredient_catalog import (
@@ -147,6 +148,87 @@ def _alerji_igneleri(value: str, catalog: IngredientCatalog) -> list[str]:
     return list(tekil.values())
 
 
+@dataclass(frozen=True)
+class KuralEslesmesi:
+    """Profilin eşleştiği registry kuralı; değerler mesajda gösterilen yazımdır."""
+    kural: dict[str, Any]
+    profil_degerleri: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class IgneCozumu:
+    """Alerji değerinden çıkan iğne. Kurala bağlı değilse katalog karşılığı taşır."""
+    metin: str
+    kaynak: str
+    kurala_bagli: bool
+    katalog: tuple[IngredientMatch, ...]
+
+
+@dataclass(frozen=True)
+class ProfilCozumu:
+    kurallar: tuple[KuralEslesmesi, ...]
+    igneler: tuple[IgneCozumu, ...]
+    eslesen_degerler: frozenset[str]  # doğrudan ya da iğnesiyle bir kurala eşleşen profil değerleri
+
+
+def cozumle_profil(
+    profile: Dict[str, Any],
+    *,
+    registry: dict[str, Any] | None = None,
+    catalog: IngredientCatalog | None = None,
+) -> ProfilCozumu:
+    """Profil -> registry kural eşleşmeleri + alerji iğneleri (tek çözücü).
+
+    `check_rules` ve `resolve_food_constraints` aynı eşleşmeyi buradan alır. Alerji
+    kuralları özgün metin ile normalize iğnelerin birleşimiyle eşleşir; iğne yalnız
+    özgün metin kurala eşleşmediğinde eklenir, böylece mevcut eşleşme ve mesaj değişmez.
+    """
+    registry = registry or load_food_constraint_registry()
+    catalog = catalog or IngredientCatalog()
+    alerji_igneleri = {
+        str(value): _alerji_igneleri(str(value), catalog) for value in profile.get("alerjiler") or []
+    }
+    kurallar: list[KuralEslesmesi] = []
+    eslesen: set[str] = set()
+    for rule in registry["profile_rules"]:
+        aliases = rule["profile_aliases"]
+        degerler = [
+            str(value) for value in profile.get(rule["profile_field"]) or []
+            if _contains_profile_alias(str(value), aliases)
+        ]
+        eslesen.update(degerler)
+        if rule["profile_field"] == "alerjiler":
+            ek: list[str] = []
+            for value, igneler in alerji_igneleri.items():
+                if _contains_profile_alias(value, aliases):
+                    continue
+                bulunan = [igne for igne in igneler if _contains_profile_alias(igne, aliases)]
+                if bulunan:
+                    eslesen.add(value)
+                    ek.extend(bulunan)
+            degerler.extend(dict.fromkeys(ek))
+        if degerler:
+            kurallar.append(KuralEslesmesi(rule, tuple(degerler)))
+
+    configured = {
+        _normalize(deger) for eslesme in kurallar if eslesme.kural["profile_field"] == "alerjiler"
+        for deger in eslesme.profil_degerleri
+    }
+    alerji_aliaslari = [
+        rule["profile_aliases"] for rule in registry["profile_rules"] if rule["profile_field"] == "alerjiler"
+    ]
+    igne_cozumleri: list[IgneCozumu] = []
+    for value, igneler in alerji_igneleri.items():
+        for igne in igneler:
+            bagli = _normalize(igne) in configured or any(
+                _contains_profile_alias(igne, aliases) for aliases in alerji_aliaslari
+            )
+            igne_cozumleri.append(
+                IgneCozumu(igne, value, bagli, () if bagli else tuple(catalog.resolve_all(igne)))
+            )
+    return ProfilCozumu(tuple(kurallar), tuple(igne_cozumleri), frozenset(eslesen))
+
+
 def _group_matches(texts: list[str], group: dict[str, list[str]]) -> bool:
     safe_prefixes = tuple(group.get("allowed_prefixes") or [])
     return any(
@@ -247,14 +329,7 @@ class RuleEngine:
         catalog = IngredientCatalog()
         catalog_matches = _positive_catalog_matches(catalog, texts)
         groups = registry["ingredient_groups"]
-        configured_allergies: set[str] = set()
-        alerji_igneleri = {
-            str(value): _alerji_igneleri(str(value), catalog) for value in profile.get("alerjiler", [])
-        }
-        alerji_kural_aliaslari = [
-            rule["profile_aliases"] for rule in registry["profile_rules"]
-            if rule["profile_field"] == "alerjiler"
-        ]
+        cozum = cozumle_profil(profile, registry=registry, catalog=catalog)
 
         unknown_ingredients: list[str] = []
         if structured_ingredients:
@@ -272,26 +347,9 @@ class RuleEngine:
                 )
                 risk_score = max(risk_score, 0.2)
 
-        for rule in registry["profile_rules"]:
-            matching_profiles = [
-                str(value)
-                for value in profile.get(rule["profile_field"], [])
-                if _contains_profile_alias(str(value), rule["profile_aliases"])
-            ]
-            if rule["profile_field"] == "alerjiler":
-                # Birleşim: normalize parça yalnız özgün metin eşleşmediğinde eklenir,
-                # böylece mevcut eşleşme ve mesajı değişmez.
-                matching_profiles.extend(dict.fromkeys(
-                    igne
-                    for value, igneler in alerji_igneleri.items()
-                    if not _contains_profile_alias(value, rule["profile_aliases"])
-                    for igne in igneler
-                    if _contains_profile_alias(igne, rule["profile_aliases"])
-                ))
-            if not matching_profiles:
-                continue
-            if rule["profile_field"] == "alerjiler":
-                configured_allergies.update(_normalize(item) for item in matching_profiles)
+        for eslesme in cozum.kurallar:
+            rule = eslesme.kural
+            matching_profiles = list(eslesme.profil_degerleri)
             ingredient_group = rule.get("ingredient_group")
             catalog_conditions = rule.get("catalog_conditions") or []
             # Katalog yolu da grubun `allowed_prefixes` muafiyetine tabidir: "mısır ekmeği"
@@ -370,12 +428,7 @@ class RuleEngine:
                 found_warnings.append(message)
                 risk_score = max(risk_score, 0.4)
 
-        for allergy_text in dict.fromkeys(igne for igneler in alerji_igneleri.values() for igne in igneler):
-            allergy_key = _normalize(allergy_text)
-            if allergy_key in configured_allergies or any(
-                _contains_profile_alias(allergy_text, aliases) for aliases in alerji_kural_aliaslari
-            ):
-                continue
+        for allergy_text in dict.fromkeys(igne.metin for igne in cozum.igneler if not igne.kurala_bagli):
             matches = [text for text in texts if contains_positive_food_mention(text, allergy_text)]
             if matches:
                 found_risks.append(f"Alerji riski (Kesin İhlal): {allergy_text}")
@@ -429,8 +482,8 @@ def profile_hard_avoid_ingredients(profile: Dict[str, Any]) -> List[str]:
     """Deterministic hard-avoid FOOD/ingredient terms for a profile.
 
     Thin wrapper over the central food-constraint layer so there is a single source
-    of truth. Raw disease names are never returned; raw allergy strings become
-    hard-avoid only when the registry/catalog resolves them to a real food.
+    of truth. Raw disease names are never returned; allergy strings yield only the
+    registry/catalog terms they resolve to, never the raw text itself.
     """
     from src.quality.food_constraints import resolve_food_constraints  # lazy: avoid import cycle
 

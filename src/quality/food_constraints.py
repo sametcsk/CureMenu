@@ -7,9 +7,9 @@ invariants:
 - A raw disease/condition name (e.g. "Diyabet", "Hipertansiyon", "Laktoz
   intoleransı") is NEVER, by itself, a forbidden ingredient. It is a health label
   / personalization context.
-- A raw allergy/intolerance string becomes a hard-avoid ingredient ONLY when the
-  deterministic registry (a matched block rule's ingredient group) or the
-  ingredient catalog actually resolves it to a food/allergen.
+- An allergy/intolerance string yields hard-avoid terms ONLY when the deterministic
+  registry (a matched block rule's ingredient group) or the ingredient catalog
+  resolves it; the terms are theirs, never the user's raw text.
 - A value that resolves to nothing is NOT invented into a forbidden food; it is
   carried as an unresolved profile item.
 - Every resolved constraint keeps provenance (rule id / ingredient group /
@@ -27,7 +27,7 @@ from functools import lru_cache
 from typing import Any
 
 from src.quality.ingredient_catalog import IngredientCatalog
-from src.quality.rule_engine import _contains_profile_alias
+from src.quality.rule_engine import _contains_profile_alias, cozumle_profil
 from src.rules.registry import load_food_constraint_registry
 
 
@@ -122,22 +122,18 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
     caution: list[str] = []
     considerations: list[str] = []
     evidence: list[dict[str, Any]] = []
-    matched_values: set[str] = set()
+    cozum = cozumle_profil({"alerjiler": allergies, "hastaliklar": diseases}, registry=registry, catalog=catalog)
 
-    for rule in registry["profile_rules"]:
+    for eslesme in cozum.kurallar:
+        rule = eslesme.kural
         field_name = rule.get("profile_field")
-        source_values = allergies if field_name == "alerjiler" else diseases
-        matched = [value for value in source_values if _contains_profile_alias(value, rule["profile_aliases"])]
-        if not matched:
-            continue
-        matched_values.update(matched)
         group = groups.get(rule.get("ingredient_group")) if rule.get("ingredient_group") else None
         terms = _clean(group.get("aliases")) if group else []
         outcome = rule.get("outcome")
         target = hard_avoid if outcome == "block" else caution
         target.extend(terms)
         if field_name == "hastaliklar":
-            considerations.extend(matched)  # condition -> context, never a food itself
+            considerations.extend(eslesme.profil_degerleri)  # condition -> context, never a food itself
         evidence.append({
             "rule_id": rule.get("rule_id"),
             "ingredient_group": rule.get("ingredient_group"),
@@ -148,13 +144,17 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
 
     unresolved: list[str] = []
     for value in allergies:
-        if value in matched_values:
-            continue  # already resolved via a registry rule -> its group terms are used
-        if catalog.resolve_all(value):
-            hard_avoid.append(value)  # a real, catalog-verified ingredient/allergen
-            evidence.append({"term": value, "level": "BLOCK", "source_type": "ingredient_catalog"})
-        else:
-            unresolved.append(value)  # free-text -> never invented into a forbidden food
+        # Rule-bound needles already carry their group terms; the rest resolve through
+        # the catalog to its own terms, never the user's raw text ("fındık alerjisi").
+        matches = [m for igne in cozum.igneler if igne.kaynak == value for m in igne.katalog]
+        if value not in cozum.eslesen_degerler:
+            matches += catalog.resolve_all(value)
+            if not matches:
+                unresolved.append(value)  # free-text -> never invented into a forbidden food
+                continue
+        for canonical, alias in dict.fromkeys((m.canonical_name, m.matched_alias) for m in matches):
+            hard_avoid.extend((canonical, alias))
+            evidence.append({"term": canonical, "level": "BLOCK", "source_type": "ingredient_catalog"})
 
     condition_aliases = registry.get("condition_aliases", {})
     all_known_conditions: list[str] = []
@@ -162,7 +162,7 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
         all_known_conditions.extend(aliases)
 
     for value in diseases:
-        if value in matched_values:
+        if value in cozum.eslesen_degerler:
             continue
         if _contains_profile_alias(value, all_known_conditions):
             considerations.append(value)
