@@ -555,7 +555,30 @@ budur. İki ayrı sonuç doğurur:
    yapılmıştır ve bu ayrım commit mesajında açıkça belirtilmiştir.
 2. **46 aktif tarif hiçbir zaman kullanıcıya sunulmuyor.** `limit=100`
    tavanının bilinçli bir sayfalama mı yoksa sessiz bir kesinti mi olduğu ayrı
-   bir açık maddedir (bkz. §11.4).
+   bir açık maddedir (bkz. §11.4). → **`096bd00` ile kapandı.**
+
+### 6.2 Commit mesajı düzeltmesi — `8d19dea` (ölçüm yolu hatası)
+
+`8d19dea` ("süt/gluten/yumurta alias boşluklarını kapat") commit mesajı etkiyi
+**"146 aktif tarif üzerinde ölçüm — süt/laktoz 57→47, çölyak 105→101,
+yumurta 103→102"** olarak kaydeder. **Bu rakamlar yanlıştır.**
+
+**Doğru ölçüm (146 aktif tarifin tamamı, ürün yolunun gördüğü havuz):**
+
+| Profil | Commit mesajındaki (yanlış) | Doğrusu |
+|---|---|---|
+| süt / laktoz | 57 → 47 | **62 → 50** |
+| çölyak | 105 → 101 | **110 → 105** |
+| yumurta | 103 → 102 | **111 → 110** |
+
+Değişiklik sonrası değerler bağımsız olarak doğrulanabilir: `096bd00` sonrası
+tam havuz üzerinde yapılan 9 profilli ölçüm süt 50, yumurta 110 verir; çölyak
+105 değeri `00aba55` öncesine aittir (`00aba55` "köy ekmeği" içeren iki tarifi
+ayrıca eler, 105 → 103).
+
+`--amend` yasağı nedeniyle commit mesajı düzeltilmemiştir; **bağlayıcı kayıt
+budur.** Yön (hiçbir profilde yeni geçen tarif yok) doğruydu; hatalı olan
+mutlak sayılardır.
 
 ---
 
@@ -732,7 +755,111 @@ Bu dört dosya tavanı **zaten** aşıyor; yalnızca onları **daha uzun** yapan
 9. **iyzico ödeme entegrasyonu** — şema alanları hazır, kod yok.
 10. **Prod dağıtımı** — Railway checklist'i var, işletilmedi.
 11. **Yulaf / çölyak klinik kararı bekliyor** — düz `yulaf`, `yulaf ezmesi`, `yulaf kepeği` çölyak profilinde şu an **tamamen serbest** (gluten alias listesinde yok). Kurucu önerisi: "glutensiz" etiketi yoksa **CAUTION** (uyarı, blok değil — tarif görünür, "sertifikalı glutensiz yulaf kullanın" uyarısı eklenir); diyetisyen onayı bekleniyor. Ölçüm (25 Eylül 2026, 146 aktif tarif): **42 tarif yulaf içeriyor, bunların 30'u çölyak filtresinden geçiyor, yalnızca 2'si "glutensiz yulaf" etiketi kullanıyor.** `yulaf unu` bilinçli olarak bloke (çapraz bulaşma + avenin), düz yulaf değil — bu asimetri karar verilene kadar sürecek.
-12. **`dogrulanmis_tarifleri_getir` `limit=100` tavanı** — `suz_tarifleri` bu varsayılanı hiç geçersiz kılmıyor; 146 aktif tarifin alfabetik ilk 100'ü dışındaki **46 tarif kullanıcıya hiç sunulmuyor**. Bilinçli sayfalama mı, sessiz kesinti mi — karara bağlanmadı. Bkz. §6.1.
+12. ~~**`dogrulanmis_tarifleri_getir` `limit=100` tavanı**~~ — **KAPANDI: `096bd00`.** `limit: int | None = 100` oldu; `None` geçildiğinde `LIMIT` cümlesi hiç kurulmuyor, `suz_tarifleri` de `limit=None` geçiyor. Ürün yolundan erişilebilir havuz 100 → 146. 9 kural profilinde erişilebilir tarif: süt 37→50, laktoz 37→50, yumurta 82→110, yer fıstığı 87→131, kabuklu 100→146, balık 100→144, çölyak 71→103, gut 100→146, böbrek 100→146. **Hiçbir profilde kaybolan tarif yok.** Kilit testi: `tests/test_verified_recipes_limit.py` (4 test). Bkz. §6.1.
+13. **Sıralama / çeşitlilik borcu** — `suz_tarifleri` (`src/verified_recipes.py:103`) `ad ASC` sırasında **ilk `limit` uygun tarifte** `break` ediyor (`if len(uygun) >= limit: break`). Havuz artık 146 olsa da kullanıcı her seferinde **aynı alfabetik ilk 8 tarifi** görüyor; yeni erişilebilir olan tarifler pratikte yalnızca alfabetik olarak öne geçtiklerinde görünür.
+    > **`limit=None` düzeltmesinin kullanıcıya görünen etkisi, bu borç çözülene kadar sınırlıdır; Beta 0 öncesi önceliğidir.**
+
+    Hedef: deterministik ama profil/oturum bazında değişen bir sıralama (ör. `recipe_id` üzerinden tohumlanmış karıştırma veya kategori dengeleme). Rastgelelik testleri kırmamalı; tohum profil anahtarından türetilmeli.
+14. **Ölçek notu — `suz_tarifleri` tüm aktif havuzu belleğe çekiyor.** `limit=None` ile `dogrulanmis_tarifleri_getir` aktif tariflerin tamamını tek listede döndürüyor; eleme Python tarafında yapılıyor. **146 tarifte sorun değil.** Havuz binlere çıktığında sayfalı/iteratif okumaya (cursor veya `LIMIT/OFFSET` döngüsü) geçilmelidir. Tetikleyici: aktif tarif sayısı ~1000'i geçtiğinde veya `suz_tarifleri` gecikmesi ölçülebilir hale geldiğinde.
+15. **Mükerrer tarifler — 8 tarif adı iki kez kayıtlı.** 146 aktif satır, **138 farklı `ad`**, yani **8 fazlalık satır**. `recipe_id`'lerin tamamı farklı; çifte kayıt ad düzeyindedir. Çiftler: "10 Dakikada Fırında Lahmacun", "Banana Bread Balls (Muzlu Yulaf Topları)", "Fit Japon Cheesecake", "Fit Limon Topları", "Kuru Kayısılı Sütlü Karışım", "Protein Bar", "Tavuk Wrap", "Ton Balıklı Quark Salatası" — her biri ×2.
+
+    **Ölçüm sonucu:** profil karşılaştırmalarında satır sayısı farkı (`fark`) ile ada göre küme farkı (`yeni`) arasında görülen **±1 sapmaların kaynağı budur** — aynı ad iki satırda olduğu için liste uzunluğu artarken ad kümesi artmaz. Bir ölçüm ada göre tekilleştiriyorsa, ayrıntılı sayımı `recipe_id` üzerinden yapmak gerekir.
+
+    **Not:** Bu maddeden önce `handoff_context.md` ve `docs/plan/known-debt.md` içinde **mükerrer/dedupe başlığında kayıtlı bir borç yoktu** (grep: `mükerrer|dedupe|duplicate|tekrar eden tarif` → 0 sonuç). Atıf yapılacak mevcut bir madde bulunmadığı için burada **yeni** kaydedilmiştir.
+16. **KLİNİK KURAL KAPSAMI — yüksek öncelik, diyetisyen işi. Kod tarafından çözülmeyecek.** Ayrıntı: §11.5.
+
+### 11.5 KLİNİK KURAL KAPSAMI (yüksek öncelik — diyetisyen kararı, kod kararı değil)
+
+**Kural yazılmayacaktır.** Aşağıdaki boşlukların her biri klinik içerik gerektirir ve
+uzman onayı olmadan registry'ye kural eklenmesi yasaktır. Bu bölüm bir **görev listesi
+değil, bir kapsam beyanıdır**: ürünün bugün ne yaptığını ve **ne yapmadığını** kayda
+geçirir.
+
+#### 11.5.1 Registry v3'te ne var, ne yok
+
+`src/rules/food_constraints.json` (`food_constraints:v3`) **9 kural** içerir:
+6 alerji/hassasiyet (inek sütü, laktoz, yumurta, yer fıstığı, kabuklu deniz ürünleri,
+balık) + 3 hastalık (çölyak/gluten, gut/sakatat, kronik böbrek/inceleme).
+
+**Kural bulunmayan hastalıklar:**
+
+| Alan | Durum |
+|---|---|
+| Varfarin / K vitamini | Registry'de **kural yok** (ilaç katmanında var — bkz. 11.5.3) |
+| Diyabet | **Hiçbir deterministik katmanda kural yok** |
+| Hipertansiyon / sodyum | **Hiçbir deterministik katmanda kural yok** |
+| Gut | Yalnızca **sakatat** kapsanıyor; deniz ürünü/pürin yükü kapsanmıyor |
+
+Programatik doğrulama: hiçbir kuralın `profile_aliases` listesinde `diyabet`,
+`diabetes`, `hipertansiyon`, `tansiyon`, `varfarin` veya `warfarin` **geçmiyor**.
+`condition_aliases` içinde `diabetes` ve `hypertension` girdileri vardır; bunlar
+yalnızca profil metnini normalize eder, **hiçbir kuralı tetiklemez**.
+
+#### 11.5.2 Katalogda okunmayan alanlar
+
+`ingredient_catalog:v1` (76 girdi) kuralların okuduğu alanlar yalnızca:
+`allergens`, `gluten_status`, `purine_level`, `tags`.
+
+**Hiçbir kural tarafından okunmayan alanlar:** `vitamin_k_level`, `ckd_caution_tags`,
+`milk_product`. Yani katalogda veri var, onu kullanan kural yok — alan varlığı
+kapsam sanılmamalıdır.
+
+#### 11.5.3 Varfarin: deterministik kapsam ilaç katmanındadır, gıda registry'sinde değil
+
+Varfarin **kapsanıyor**, ama ayrı bir katmanda:
+`src/medical_knowledge/data/high_risk_medications.json:5-10`
+(`warfarin-vitamin-k-consistency:v2`), `check_medication_food_safety` üzerinden.
+Çağrı noktaları: `src/nodes.py:19` (import), `src/nodes.py:316`, `src/nodes.py:419`,
+`src/grocery/health.py:26`, `src/ilac_etkilesim.py:104`.
+Kural metni `src/rules/medication_food.yaml:27,37`'de de yankılanır.
+
+**Diyabet ve hipertansiyonun böyle bir karşılığı yoktur — hiçbir deterministik
+katmanda kural yok.**
+
+#### 11.5.4 Doğrulama görevi: kullanıcı diyabet / hipertansiyon / varfarin seçerse ne görüyor?
+
+Bu bölüm **salt rapordur; bu tur hiçbir düzeltme yapılmamıştır.**
+
+**(a) LLM'e hastalığa uygunluk üretmesi söyleniyor, üretileni doğrulayan bir katman yok.**
+
+| Dosya:satır | İçerik |
+|---|---|
+| `src/nodes.py:734` | "sugar-free alternatives for diabetics" |
+| `src/nodes.py:823-824` | "if the patient has 'hipertansiyon' … you MUST strictly reduce or eliminate salt (tuz) … add a 'Chef's Medical Note'" / "If they have diabetes, remove added sugar" |
+| `src/nodes.py:1005` | çıktının "MUST be BOTH sugar-free and gluten-free" olması isteniyor |
+| `src/nodes.py:1122` | "sugar for a diabetic" |
+
+Bu talimatların çıktısını doğrulayan **deterministik bir kontrol yoktur**: menü/tarif/plan
+grafiği yalnızca `RuleEngine.check_rules` üzerinden geçer ve o motorda diyabet veya
+hipertansiyon kuralı bulunmaz (11.5.1). Yani "şekersiz" veya "tuzu azaltılmış" iddiası
+**üretim anında LLM'e bırakılmıştır.**
+
+Aynı prompt'ların içindeki kısmi hafifletme: `src/nodes.py:1009` ve `src/nodes.py:1124`
+"do not claim clinical certainty" der.
+
+**(b) İddia yumuşatma katmanı yalnızca sohbet yolunda çalışıyor.**
+
+`soften_generated_guidance` (`src/presentation.py:146`; temizleme `src/presentation.py:165-183`)
+yalnızca iki yerden çağrılıyor: `src/chat_response.py:85` ve `src/curebot_intent.py:847`.
+**`src/nodes.py` (menü/tarif/plan grafiği) ve `src/routers/tools.py` bu fonksiyonu hiç
+çağırmıyor** — `src/routers/tools.py:50` yalnızca `format_rule_risks_for_user` ve
+`user_facing_safety_guidance` import eder. Asimetri budur: aynı iddia sohbette
+yumuşatılır, menüde yumuşatılmaz.
+
+**(c) Deterministik metinler uygun şekilde temkinlidir.**
+
+| Dosya:satır | İçerik |
+|---|---|
+| `src/presentation.py:30-31` | `DIABETES_GUIDANCE` — "… tercih etmek daha uygun olur." (öneri dili, garanti değil) |
+| `src/presentation.py:43-44` | `WARFARIN_GUIDANCE` — "… tamamen kesmek yerine …" (tutarlılık mesajı) |
+| `src/presentation.py:174-175` | "warfarin etkileşimi yaratmayacak şekilde" → "Warfarin kullanımı açısından uzmanla değerlendirilmek üzere" olarak **aktif olarak yeniden yazılıyor** |
+| `src/curebot_intent.py:829-841` | sayısal sodyum/potasyum limitleri niteliksel yönlendirmeyle değiştiriliyor |
+| `src/chat_intents.py:23,29,153,155` | diyabet/varfarin niyet eşleşmesi → yukarıdaki temkinli metinlere yönlendirir |
+| `src/messages.py:63` | "Diyabetime uygun akşam yemeği öner" — **kullanıcı tarafı öneri çipi**, ürün iddiası değil |
+
+**Özet bulgu:** Arayüzdeki sabit metinlerde "bu hastalığa uygun/güvenli" iddiası
+üretilmiyor; risk **LLM üretimi menü/tarif/plan yolundadır** ve orada hem doğrulayıcı
+kural hem yumuşatma katmanı yoktur. Kapatma kararı klinik onaya bağlıdır.
 
 ---
 
@@ -780,6 +907,7 @@ Bu bölüm kod hakkında değil, **bu projede nasıl çalışıldığı** hakkı
 - **Yeni bağımlılık eklemeden önce gerekçelendirilir.**
 - **Tek seferlik script'ler silinmez, `scripts/oneoff/` altına taşınır.**
 - **Hiçbir "kod kanıtı" uydurulmaz** — her iddia gerçek dosya okumasına dayanır.
+- **Etki ölçümü kod çalışma ağacındayken yapılır; stash'teki kod ölçülmüş sayılmaz.** Bir `git stash` içindeki değişiklik import edilmez, dolayısıyla ölçüm onu görmez. Karşılaştırma yapılacaksa her iki taraf da sırayla çalışma ağacına yazılır (ör. `git show HEAD:<yol>` ile geçici takas + `finally` ile geri yazma) ve ölçüm iki kez koşulur.
 
 ---
 
