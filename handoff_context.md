@@ -534,6 +534,29 @@ Bir dış denetim turunda bulunan 6 açığın her biri **ayrı TDD döngüsü +
 | 5 | `c902a75` | `src/db/logs.py` | E-posta ile kayıtlı kullanıcılarda etkileşim loglarında kullanıcı adı `account_id` üzerinden çözülmüyordu → yanlış kimlik ilişkilendirmesi. Düzeltildi. | `test_db_logs_identity.py` |
 | 6 | `2700039` | `src/curebot_tools.py`, `verified_recipes` | `tarif_oner` aracı, `besin_kaynagi` USDA değilken bile kaloriyi kesin bir sayı gibi sunuyordu. **Tahmini kalori artık açıkça etiketleniyor.** | `test_curebot_tools_provenance.py` |
 
+### 6.1 Commit mesajı düzeltmesi — `cdc7035` (ölçüm hatası)
+
+`cdc7035` ("tarif filtresini ham_ad üzerinden kontrol et") commit mesajında etki
+**"146 aktif tarif · 121 → 110"** olarak yazılmıştır. **Bu rakam yanlıştır.**
+
+Ölçüm doğrudan `sqlite` ile veritabanının tamamı üzerinde yapılmış, oysa
+`suz_tarifleri` tariflere `dogrulanmis_tarifleri_getir` üzerinden erişir ve bu
+fonksiyonun `limit` varsayılanı **100**'dür. Yani filtrenin fiilen gördüğü
+popülasyon 146 değil, alfabetik ilk 100 tariftir.
+
+**Gerçek ölçüm: erişilebilir 100 tarif üzerinde 85 → 76.**
+
+Commit mesajı `--amend` yasağı nedeniyle düzeltilmemiştir; bağlayıcı kayıt
+budur. İki ayrı sonuç doğurur:
+
+1. Bir filtre değişikliğinin etkisi ölçülürken **ölçüm yolu ürün yoluyla aynı
+   olmalıdır** — doğrudan SQL ile ölçmek yanıltır. Sonraki ölçümler
+   (`8d19dea`, registry v3) `limit=10000` ile 146 tarifin tamamı üzerinde
+   yapılmıştır ve bu ayrım commit mesajında açıkça belirtilmiştir.
+2. **46 aktif tarif hiçbir zaman kullanıcıya sunulmuyor.** `limit=100`
+   tavanının bilinçli bir sayfalama mı yoksa sessiz bir kesinti mi olduğu ayrı
+   bir açık maddedir (bkz. §11.4).
+
 ---
 
 ## 7. Gizlilik, Sıfır-PHI Telemetri ve Eşzamanlılık
@@ -709,6 +732,7 @@ Bu dört dosya tavanı **zaten** aşıyor; yalnızca onları **daha uzun** yapan
 9. **iyzico ödeme entegrasyonu** — şema alanları hazır, kod yok.
 10. **Prod dağıtımı** — Railway checklist'i var, işletilmedi.
 11. **Yulaf / çölyak klinik kararı bekliyor** — düz `yulaf`, `yulaf ezmesi`, `yulaf kepeği` çölyak profilinde şu an **tamamen serbest** (gluten alias listesinde yok). Kurucu önerisi: "glutensiz" etiketi yoksa **CAUTION** (uyarı, blok değil — tarif görünür, "sertifikalı glutensiz yulaf kullanın" uyarısı eklenir); diyetisyen onayı bekleniyor. Ölçüm (25 Eylül 2026, 146 aktif tarif): **42 tarif yulaf içeriyor, bunların 30'u çölyak filtresinden geçiyor, yalnızca 2'si "glutensiz yulaf" etiketi kullanıyor.** `yulaf unu` bilinçli olarak bloke (çapraz bulaşma + avenin), düz yulaf değil — bu asimetri karar verilene kadar sürecek.
+12. **`dogrulanmis_tarifleri_getir` `limit=100` tavanı** — `suz_tarifleri` bu varsayılanı hiç geçersiz kılmıyor; 146 aktif tarifin alfabetik ilk 100'ü dışındaki **46 tarif kullanıcıya hiç sunulmuyor**. Bilinçli sayfalama mı, sessiz kesinti mi — karara bağlanmadı. Bkz. §6.1.
 
 ---
 
