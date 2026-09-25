@@ -8,12 +8,12 @@ maddeler ayrıntılı yazılır.
 Her madde aynı üç soruyu yanıtlar: **ne**, **neden şimdi kapatılmadı**,
 **hangi koşulda ele alınmalı**.
 
-Durum: 24 Eylül 2026 · baz commit `b456057` ("fix(nutrition): malzeme adı
-normalizasyonu ve 8 katalog boşluğunu kapat") · tam paket
+Durum: 25 Eylül 2026 · baz commit `980f91f` ("docs(handoff): statü listesini,
+kapsam sayılarını ve genel eşleme kuralını gerçekle hizala") · tam paket
 (`python -m pytest -q tests --ignore=tests/e2e`) ham son satırı:
 
 ```
-1117 passed, 1 skipped, 31 warnings in 155.47s (0:02:35)
+1156 passed, 1 skipped, 31 warnings in 150.39s (0:02:30)
 ```
 
 (Atlanan modül `tests/test_batch_portion_fix.py`; gerekçesi
@@ -162,3 +162,60 @@ uygulama detayı değil. Bugünkü ölçekte 200 MB SQLite için sorun değil ve
 - yedekleme penceresi veya yedek boyutu operasyonel sınırı zorladığında.
 
 Karar verilirken `mentor-architect` akışı işletilir: bu bir yapı kararıdır.
+
+---
+
+## 5. Kanarya teardown'u `healmenu.db-shm` yüzünden kırılabiliyor (flaky)
+
+**Ne.** `tests/conftest.py:165` içindeki `_gercek_depolar_kanaryasi` oturum
+sonunda gerçek `healmenu.db` ve `chroma_db/` parmak izini karşılaştırır;
+değişmişse oturumu kırmızıya çevirir. Kaydedilmiş bir tam paket koşumunda
+(`.tmp/reports/suite_F.txt`) kanarya **yalnızca WAL yan dosyası** değiştiği
+için patladı:
+
+```
+____________ ERROR at teardown of test_kategori_filtresi_uygulanir ____________
+KANARYA: testler gercek veri depolarina dokundu.
+  - healmenu.db-shm
+```
+
+O koşumun ham son satırı:
+
+```
+1123 passed, 1 skipped, 31 warnings, 1 error in 241.73s (0:04:01)
+```
+
+Yani **hiçbir test başarısız olmadı**; hata yalnızca teardown'da, tek bir
+dosya (`healmenu.db-shm`) için üretildi ve `healmenu.db`'nin kendisi
+değişmedi. Rapor edilen test (`tests/test_verified_recipes.py::
+test_kategori_filtresi_uygulanir`) yalnızca kanaryanın iliştiği son testtir,
+suçlu değildir.
+
+**Görülme sıklığı.** `.tmp/reports/` altındaki kayıtlı paket çıktılarında
+**1 koşumda 1 kez**. Aynı olay iki anlatı günlüğünde (`d_sira.txt`,
+`d_step_msgs.txt`) daha geçiyor ama ikisi de bu aynı koşuma atıf yapıyor —
+yani bağımsız tekrar yok. 25 Eylül'de aynı paket dört kez arka arkaya
+koşturuldu, dördü de temiz: `327.21s`, `211.25s`, `151.19s`, `150.39s`.
+
+**Neden şimdi kapatılmadı.** Kök neden araştırması bilinçli olarak
+yapılmadı. İki makul açıklama var ve ayırt etmek için tekrar üretilebilir bir
+vaka gerekiyor: (a) kanaryanın kendi mesajının söylediği yanlış alarm —
+`python run.py` veya başka bir süreç aynı anda DB'ye dokunmuştu; (b) bir
+testin yalıtım zarfını atlayıp gerçek DB'yi WAL modunda açması, ki bu yalnız
+`-shm`'yi tazeler, veriyi değiştirmez. (a) ise düzeltilecek bir şey yoktur;
+(b) ise gerçek bir yalıtım kaçağıdır. Tek bir gözlemle ikisi arasında karar
+vermek, kanaryayı gevşetme riski taşır — ve kanaryanın işi tam olarak bu
+sınıfı yakalamaktır. Gevşetmek (yan dosyaları parmak izinden çıkarmak)
+kolaydır ama koruma değerini düşürür.
+
+**Hangi koşulda ele alınmalı.** Aşağıdakilerden biri olursa:
+
+- aynı hata **ikinci kez** görülürse (o an hangi süreçlerin çalıştığı
+  not edilerek) — o zaman (a)/(b) ayrımı yapılabilir;
+- CI kurulup paket temiz bir makinede, `run.py` çalışmadan koşmaya
+  başladığında — orada çıkarsa (b)'dir ve gerçek kaçak aranır;
+- kanarya parmak izi kodu herhangi bir sebeple değiştirildiğinde, aynı
+  commit'te yan dosya (`-shm`, `-wal`) politikası açıkça kararlaştırılır.
+
+Bu madde **bir test hatası değil, bir belirsizliktir**: kaydı tutulur ki
+ikinci görülüşünde "ilk defa oluyor" denmesin.

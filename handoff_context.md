@@ -678,14 +678,16 @@ Bu dört dosya tavanı **zaten** aşıyor; yalnızca onları **daha uzun** yapan
 
 `src/database.py` **artık borç değildir** — 18 modüllük `src/db/` paketi üzerinde 130 satırlık bir façade'dır. Asla doğrudan düzenlenmez.
 
-### 11.2 `docs/plan/known-debt.md` içindeki dört madde
+### 11.2 `docs/plan/known-debt.md` içindeki beş madde
 
 1. **`consent_id` aynı anda birincil anahtar ve taşıyıcı davet sırrı** (`src/routers/dietitians.py::danisan_daveti`). Hafifletici: `danisan_onami_ver(consent_id, account_id)` kurbanın kendi oturumunu gerektirir. Hedef çözüm: `davet_token TEXT UNIQUE` + `davet_token_bitis_at`.
 2. **Diploma ret gerekçesi kalıcı değil** — `scripts/dietitian_verify.py --reject --reason` ekrana basar, hiçbir kolona yazmaz. Hedef: `red_gerekcesi`, `red_gerekcesi_at`, `inceleyen_operator`.
 3. **`src/routers/media.py::_decode`, `data:` URL'sindeki istemci beyanlı `content_type`'ı allowlist ve byte/MIME doğrulaması olmadan kabul ediyor.** Diploma yolu **etkilenmez** (o yol `scanner.py::_validate_base64_image`'den geçer). Kural: **`media.py`'ye herhangi bir sebeple dokunulduğunda aynı commit'te kapatılır.**
 4. **Diploma BLOB'ları `media_assets.data` içinde** — diploma başına 2 MB (`MAX_DIPLOMA_BYTES`), ~10² diyetisyen → ~200 MB tavan. Nesne depolamaya geçiş ayrı bir mimari karardır (yeni bağımlılık + imzalı URL/proxy erişim modeli + iki sistemli KVKK silme + yeni yedekleme stratejisi). Tetikleyici: Postgres göçü.
 
-> **Not:** 1 ve 2. maddelerin "Faz B/C sıfır şema değişikliği yaptı" gerekçesi **artık bayattır** — 0008 ve 0009 revizyonları açıldı, ki bu tam olarak o maddelerin belirttiği tetikleme koşuludur. `known-debt.md` ayrı bir commit'te güncellenecektir.
+5. **Kanarya teardown'u `healmenu.db-shm` yüzünden kırılabiliyor (flaky).** `tests/conftest.py:165` içindeki `_gercek_depolar_kanaryasi`, kayıtlı bir paket koşumunda (`.tmp/reports/suite_F.txt`) yalnızca WAL yan dosyası değiştiği için hata verdi; hiçbir test başarısız olmadı. Kayıtlı çıktılarda **1 koşumda 1 kez**; 25 Eylül'de üç temiz koşum. Kök neden araştırılmadı: (a) eşzamanlı `run.py` yanlış alarmı ile (b) gerçek yalıtım kaçağı tek gözlemle ayırt edilemiyor, kanaryayı gevşetmek koruma değerini düşürür. Tetikleyici: ikinci görülüş, CI, veya parmak izi kodunun değişmesi.
+
+> **Not:** 1 ve 2. maddelerin "Faz B/C sıfır şema değişikliği yaptı" gerekçesi **artık bayattır** — 0008 ve 0009 revizyonları açıldı, ki bu tam olarak o maddelerin belirttiği tetikleme koşuludur. Bu bayatlama `known-debt.md` içinde de kayıtlıdır.
 
 ### 11.3 Mimari borç
 
