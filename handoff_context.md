@@ -775,6 +775,27 @@ Bu dört dosya tavanı **zaten** aşıyor; yalnızca onları **daha uzun** yapan
     - **F2: Menü taramanın "Güvenli" listesi deterministik kontrolden geçmiyor.** `src/menu_agent.py:84-85` profil özetinin tamamını hem alerji hem hastalık olarak veriyor. Sağlık etiketi süzgeci (`src/quality/food_constraints.py:183-185`) bunu siliyor ve hard_avoid boş kalıyor. Katalog-yalnız alerjenler (fındık, ceviz, badem, midye, karides, buğday) **yazımdan bağımsız** uygulanmıyor. Ölçümde "Fındıklı baklava" düz "fındık" profilinde bile Güvenli bölümünden geçti. Yalnız ham menü metninin uyarıları başa ekleniyor (`src/routers/tools.py:865/926`, `src/curebot_tools.py:552`). Çağrı noktaları: `src/routers/tools.py:864/925`, `src/curebot_tools.py:545`.
     - **Çözülemeyen alerjide 422 ile ürün kilidi.** fıstık (tek başına), antep fıstığı, susam, soya, hardal, kereviz, gluten ve alerji alanındaki "çölyak" `unresolved_profile_items`'a düşüyor. Haftalık plan, menü tarama, buzdolabı, plan-aksiyon ve CureBot araçları 422 dönüyor (`src/routers/tools.py:631/847/908/1001/1251`, `src/curebot_tools.py:134`). Güvenli tarafta ama kullanıcı bu özellikleri hiç kullanamıyor.
     - **F4: Katalog boşluğu: "Sütlaç".** `IngredientCatalog().resolve_all("Sütlaç")` → `[]`. Süt alerjisinde `check_rules` sütlacı geçiriyor. Benzer tatlı/yemek adları için katalog taraması gerekiyor.
+21. **İki paralel ilaç ad sözlüğü (25 Eylül 2026, M1 ölçümü: `.tmp/measure_m1_ilac.py`).** İlaç adı iki bağımsız yerde tanınıyor:
+    - **A:** `src/medical_knowledge/normalizer.py` `LOCAL_MEDICATION_ALIASES`. Kullanan: `check_medication_food_safety` (menü, plan, buzdolabı, araçlar, `src/nodes.py`).
+    - **B:** `src/rules/medication_food.yaml`. Kullanan: `profile_matches_medication` (`src/chat_intents.py:26/28/67/145/152`, `src/presentation.py:84-85`).
+
+    B'de **siprofloksasin ve linezolid kuralı yok**. Bu ilaçları kullanan kişi için sohbet/hazır yanıt yolunda ilaç uyarısı çıkmıyor. Aynı Türkçe yazımın iki yere ayrı ayrı eklenmesi gerekiyor (M1'de varfarin/levotiron iki yere de eklendi). **Çözüm sırası:** Alerji için tek çözücü (T1) bittikten sonra ilaç için de tek çözücü kurulsun, A ve B tek kaynaktan beslensin.
+
+    **Kullanıcıya dönük metin sorunu (M1'de bulundu, düzeltilmedi):** "fenelzin", "MAO inhibitörleri" veya "Zyvoxid" yazan kullanıcı linezolid kuralına eşleniyor. İki yerde "linezolid" adını görüyor:
+    - `src/ilac_etkilesim.py:102-108` (`yemekte_riskli_ilac_etkilesimi`) şunu üretiyor: `"linezolid: Linezolid/MAOI ile tiramin yüksek gıdalar…"`.
+    - Profil özetindeki prompt kuralı (`src/ilac_etkilesim.py` `ilac_etkilesim_ozeti` → `src/profil_utils.py:109/141`) LLM'e `"- linezolid: …"` veriyor. LLM kullanıcıya "linezolid kullandığınız için" diyebilir.
+
+    Metin, kullanıcının yazdığı ilaç adını veya sınıf adını göstermeli. T2-b'de ya da ayrı bir işte düzeltilecek.
+22. **Klinik eczacı için kural adayları. Kural yazılmayacak; bu bir soru listesidir.** M1'de bu ilaçlar `unknown` bırakıldı (farklı etken maddeyi mevcut kurala bağlamak klinik karar). Eczacıya sorulacaklar:
+    - spironolakton, ACE inhibitörleri (ramipril, enalapril) → potasyum
+    - lityum → sodyum/tuz alımındaki değişim
+    - siklosporin, takrolimus → greyfurt
+    - metotreksat → alkol
+    - simvastatin → greyfurt (mevcut atorvastatin kuralıyla tutarlılık)
+    - klaritromisin → besin etkileşimi var mı?
+    - digoksin → besin etkileşimi var mı?
+
+    Onaylanan her aday `data/catalog_decisions.provenance.json`'a `gerekli_uzman=klinik_eczaci`, `uzman_onayi=onaylandi` ile girer.
 
 ### 11.5 KLİNİK KURAL KAPSAMI (yüksek öncelik — diyetisyen kararı, kod kararı değil)
 
