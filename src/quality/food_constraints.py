@@ -146,12 +146,15 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
     for value in allergies:
         # Rule-bound needles already carry their group terms; the rest resolve through
         # the catalog to its own terms, never the user's raw text ("fındık alerjisi").
-        matches = [m for igne in cozum.igneler if igne.kaynak == value for m in igne.katalog]
+        igneler = [igne for igne in cozum.igneler if igne.kaynak == value]
+        matches = [m for igne in igneler for m in igne.katalog]
         if value not in cozum.eslesen_degerler:
             matches += catalog.resolve_all(value)
             if not matches:
                 unresolved.append(value)  # free-text -> never invented into a forbidden food
                 continue
+        # One resolved part never silently drops another: "susam, fındık" -> susam unresolved.
+        unresolved.extend(igne.metin for igne in igneler if not igne.kurala_bagli and not igne.katalog)
         for canonical, alias in dict.fromkeys((m.canonical_name, m.matched_alias) for m in matches):
             hard_avoid.extend((canonical, alias))
             evidence.append({"term": canonical, "level": "BLOCK", "source_type": "ingredient_catalog"})

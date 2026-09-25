@@ -141,3 +141,14 @@ class TestAileOrtakMenuSafety:
 
         assert mock_invoke.call_count == 2
         assert "Fırında Levrek" in sonuc
+
+    @patch("src.nodes.invoke_with_model_fallback")
+    def test_karisik_alerji_degerinde_cozulemeyen_parca_menuyu_bloke_eder(self, mock_invoke) -> None:
+        """"susam, fındık": denetim yalnız çözülen terimleri değil, üyenin yazdığı alerjiyi de görür (T1-c)."""
+        mock_invoke.return_value = SimpleNamespace(content="1. Susamlı kraker ve mevsim salatası")
+        family_profiles = [{"ad": "Mehmet", "hastaliklar": [], "alerjiler": ["susam, fındık"]}]
+
+        with pytest.raises(HTTPException) as exc_info:
+            aile_ortak_menu_olustur("Mehmet: susam, fındık alerjisi", family_profiles=family_profiles)
+
+        assert exc_info.value.status_code == 422

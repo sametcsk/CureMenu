@@ -54,6 +54,9 @@ def _guvenlide(sonuc: str, yemek: str) -> bool:
         ("yumurta alerjisi", "Menemen (yumurtalı)"),
         # Eski özet yolu bunu yakalıyordu; hotfix gerilememeli (T1-b'ye kadar birleşim).
         ("çölyak", "Bulgur pilavı"),
+        # Karışık değer: fındık çözülür diye çözülemeyen susam düşmez (T1-c).
+        ("susam, fındık", "Susamlı kraker"),
+        ("susam, fındık", "Fındıklı baklava"),
     ],
 )
 def test_alerjen_iceren_yemek_guvenli_listede_kalmaz(alerji, yemek):

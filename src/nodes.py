@@ -1038,7 +1038,7 @@ def aile_ortak_menu_olustur(
 
         # 1. RuleEngine check
         quality_profile = {
-            "alerjiler": list(combined_constraints.hard_avoid_ingredients),
+            "alerjiler": [*(a for p in family_profiles or () for a in p.get("alerjiler") or ()), *combined_constraints.hard_avoid_ingredients],
             "hastaliklar": list(combined_constraints.profile_health_labels),
         }
         rule_result = RuleEngine().check_rules(quality_profile, "", [menu_text])

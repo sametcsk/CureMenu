@@ -74,6 +74,18 @@ def test_profil_alerjisi_ham_ad_metninde_geciyorsa_tarif_elenir(hazir_db):
     assert "Fit cheesecake" not in adlar
 
 
+def test_karisik_alerji_degerinde_cozulemeyen_parca_tarifi_eler(hazir_db):
+    """Kilit (T1-c): tarif yolu "susam, fındık"ta susamı ham iğneyle zaten yakalıyordu."""
+    _tarif_ekle(hazir_db, "r-susam", "Susamlı kraker",
+                [{"ham_ad": "susam", "ad": "susam"}, {"ham_ad": "un", "ad": "un"}])
+    _tarif_ekle(hazir_db, "r-findik", "Fındıklı kek", [{"ham_ad": "fındık", "ad": "fındık"}])
+
+    adlar = {tarif["ad"] for tarif in suz_tarifleri(_snapshot(alerjiler=["susam, fındık"]))}
+
+    assert "Susamlı kraker" not in adlar
+    assert "Fındıklı kek" not in adlar
+
+
 def test_glutensiz_etiketli_ham_ad_yanlislikla_elenmez(hazir_db):
     """Olumsuzlama eki korunur: "glutensiz yulaf unu" çölyakta elenmemeli."""
     _tarif_ekle(hazir_db, "r-glutensiz", "Tahinli kurabiye",

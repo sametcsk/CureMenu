@@ -43,6 +43,19 @@ def test_cozumsuz_deger_yine_unresolved_kalir():
     assert not fc.hard_avoid_ingredients
 
 
+def test_karisik_degerde_cozulemeyen_parca_unresolved_kalir():
+    # Fındık katalogdan çözülür diye susam sessizce düşmez: 422 kapısı çalışmalı (T1-c).
+    fc = resolve_food_constraints({"alerjiler": ["susam, fındık"], "hastaliklar": []})
+    assert "fındık" in fc.hard_avoid_ingredients
+    assert "susam" in fc.unresolved_profile_items
+
+
+def test_registry_esli_karisik_degerde_cozulemeyen_parca_unresolved_kalir():
+    fc = resolve_food_constraints({"alerjiler": ["süt alerjisi, susam"], "hastaliklar": []})
+    assert "süt" in fc.hard_avoid_ingredients
+    assert "susam" in fc.unresolved_profile_items
+
+
 def _check_rules_kural_idleri(profil: dict) -> set[str]:
     """Her grup alias'ını ve katalog girdisini içeren içerik: profille eşleşen her kural tetiklenir."""
     registry = load_food_constraint_registry()
