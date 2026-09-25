@@ -797,6 +797,7 @@ Bu dört dosya tavanı **zaten** aşıyor; yalnızca onları **daha uzun** yapan
     - digoksin → besin etkileşimi var mı?
 
     Onaylanan her aday `data/catalog_decisions.provenance.json`'a `gerekli_uzman=klinik_eczaci`, `uzman_onayi=onaylandi` ile girer.
+23. **`aile_ortak_menu_olustur` (`src/nodes.py:929`) `src/` içinde hiçbir yerden çağrılmıyor. Kurucu kararı gerekiyor.** Yalnız `tests/test_nodes_family_safety.py` kullanıyor. T1-c'de (`610dcf3`) güvenlik deseni burada da düzeltildi (`:1041`, denetime üye alerjileri eklendi), ama ürün yolunda bu kodun bir etkisi yok. Karar: **ölü kod** mu (silinir, testleriyle birlikte; `src/nodes.py` known-debt'ten ~170 satır düşer, `:929-1098`), yoksa **bağlanmamış özellik** mi (router'a bağlanacaksa önce `mentor-architect`, ayrıca `family_profiles` için 422 unresolved kapısı gerekir; bugün `unresolved` toplanıyor (`:955`) ama hiçbir yerde kullanılmıyor).
 
 ### 11.5 KLİNİK KURAL KAPSAMI (yüksek öncelik — diyetisyen kararı, kod kararı değil)
 
