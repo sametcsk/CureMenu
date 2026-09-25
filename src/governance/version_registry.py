@@ -14,7 +14,7 @@ COMPONENT_VERSIONS = {
     "rule_engine": "v1",
     "policy_engine": "v1",
     "medication_safety": "hybrid_rules_rag:v1",
-    "medication_food_rules": "medication_food_rules:v1",
+    "medication_food_rules": "medication_food_rules:v2",
     "medical_knowledge_normalizer": "bioportal_local_fallback:v1",
     "high_risk_medications": "high_risk_medications:v2",
     "medication_rule_provenance": "medication_rule_provenance:v1",

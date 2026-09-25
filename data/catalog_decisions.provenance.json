@@ -1,0 +1,198 @@
+{
+  "dataset": "catalog_decisions",
+  "schema_version": "catalog_decisions:v1",
+  "policy": "handoff_context.md §11.5 onay politikası: kısıtlama yönündeki eşlemeler kurucu geçici onayıyla merge edilir; Açık Beta öncesi uzman onayından geçer. Gevşeten değişiklikler ve hastalık kuralları uzman onayı olmadan merge edilmez.",
+  "governance": "docs/research/clinical_knowledge_governance.md",
+  "alan_degerleri": {
+    "uzman_onayi": [
+      "bekliyor",
+      "onaylandi",
+      "reddedildi"
+    ],
+    "gerekli_uzman": [
+      "klinik_eczaci",
+      "diyetisyen"
+    ],
+    "tur": [
+      "ilac_ad_eslemesi",
+      "ilac_sinif_eslemesi"
+    ]
+  },
+  "decisions": [
+    {
+      "decision_id": "ilac-alias-varfarin",
+      "tur": "ilac_ad_eslemesi",
+      "alias": "varfarin",
+      "kanonik": "warfarin",
+      "hedefler": [
+        "src/medical_knowledge/normalizer.py:LOCAL_MEDICATION_ALIASES",
+        "src/rules/medication_food.yaml:warfarin.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "warfarin-vitamin-k-consistency:v2",
+        "medication_food_rules:v2#warfarin"
+      ],
+      "yon": "kisitlama",
+      "gerekce": "aynı etken maddenin Türkçe yazımı",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "klinik_eczaci",
+      "tarih": "2026-09-25",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "test_ids": [
+        "tests/test_ilac_turkce_yazim.py::test_turkce_yazim_ilac_besin_kurallarini_tetikler",
+        "tests/test_ilac_turkce_yazim.py::test_turkce_yazim_hazir_yanit_eslesmesini_tetikler"
+      ]
+    },
+    {
+      "decision_id": "ilac-alias-levotiron",
+      "tur": "ilac_ad_eslemesi",
+      "alias": "levotiron",
+      "kanonik": "levothyroxine",
+      "hedefler": [
+        "src/medical_knowledge/normalizer.py:LOCAL_MEDICATION_ALIASES",
+        "src/rules/medication_food.yaml:levotiroksin.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "levothyroxine-absorption-timing:v2",
+        "medication_food_rules:v2#levotiroksin"
+      ],
+      "yon": "kisitlama",
+      "gerekce": "aynı etken maddenin TR markası (levotiroksin sodyum)",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "klinik_eczaci",
+      "tarih": "2026-09-25",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "test_ids": [
+        "tests/test_ilac_turkce_yazim.py::test_turkce_yazim_ilac_besin_kurallarini_tetikler",
+        "tests/test_ilac_turkce_yazim.py::test_turkce_yazim_hazir_yanit_eslesmesini_tetikler"
+      ]
+    },
+    {
+      "decision_id": "ilac-alias-ciproxin",
+      "tur": "ilac_ad_eslemesi",
+      "alias": "ciproxin",
+      "kanonik": "ciprofloxacin",
+      "hedefler": [
+        "src/medical_knowledge/normalizer.py:LOCAL_MEDICATION_ALIASES"
+      ],
+      "etkilenen_kurallar": [
+        "ciprofloxacin-dairy-alone-timing:v2"
+      ],
+      "yon": "kisitlama",
+      "gerekce": "aynı etken maddenin TR markası (siprofloksasin)",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "klinik_eczaci",
+      "tarih": "2026-09-25",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "test_ids": [
+        "tests/test_ilac_turkce_yazim.py::test_turkce_yazim_ilac_besin_kurallarini_tetikler"
+      ]
+    },
+    {
+      "decision_id": "ilac-alias-zyvoxid",
+      "tur": "ilac_ad_eslemesi",
+      "alias": "zyvoxid",
+      "kanonik": "linezolid",
+      "hedefler": [
+        "src/medical_knowledge/normalizer.py:LOCAL_MEDICATION_ALIASES"
+      ],
+      "etkilenen_kurallar": [
+        "linezolid-high-tyramine:v2"
+      ],
+      "yon": "kisitlama",
+      "gerekce": "aynı etken maddenin TR/AB markası (linezolid)",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "klinik_eczaci",
+      "tarih": "2026-09-25",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "test_ids": [
+        "tests/test_ilac_turkce_yazim.py::test_turkce_yazim_ilac_besin_kurallarini_tetikler"
+      ]
+    },
+    {
+      "decision_id": "ilac-alias-mao-inhibitorleri",
+      "tur": "ilac_sinif_eslemesi",
+      "alias": "mao inhibitörleri",
+      "kanonik": "linezolid",
+      "hedefler": [
+        "src/medical_knowledge/normalizer.py:LOCAL_MEDICATION_ALIASES"
+      ],
+      "etkilenen_kurallar": [
+        "linezolid-high-tyramine:v2"
+      ],
+      "yon": "kisitlama",
+      "gerekce": "mevcut 'mao inhibitörü' alias'ının Türkçe çoğul yazımı",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "klinik_eczaci",
+      "tarih": "2026-09-25",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "test_ids": [
+        "tests/test_ilac_turkce_yazim.py::test_turkce_yazim_ilac_besin_kurallarini_tetikler"
+      ]
+    },
+    {
+      "decision_id": "ilac-alias-monoamin-oksidaz-inhibitorleri",
+      "tur": "ilac_sinif_eslemesi",
+      "alias": "monoamin oksidaz inhibitörleri",
+      "kanonik": "linezolid",
+      "hedefler": [
+        "src/medical_knowledge/normalizer.py:LOCAL_MEDICATION_ALIASES"
+      ],
+      "etkilenen_kurallar": [
+        "linezolid-high-tyramine:v2"
+      ],
+      "yon": "kisitlama",
+      "gerekce": "mevcut 'monoamin oksidaz inhibitörü' alias'ının Türkçe çoğul yazımı",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "klinik_eczaci",
+      "tarih": "2026-09-25",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "test_ids": [
+        "tests/test_ilac_turkce_yazim.py::test_turkce_yazim_ilac_besin_kurallarini_tetikler"
+      ]
+    },
+    {
+      "decision_id": "ilac-sinif-fenelzin",
+      "tur": "ilac_sinif_eslemesi",
+      "alias": "fenelzin",
+      "kanonik": "linezolid",
+      "hedefler": [
+        "src/medical_knowledge/normalizer.py:LOCAL_MEDICATION_ALIASES"
+      ],
+      "etkilenen_kurallar": [
+        "linezolid-high-tyramine:v2"
+      ],
+      "yon": "kisitlama",
+      "gerekce": "fenelzin bir MAO inhibitörüdür; kural mevcut 'Linezolid/MAOI' tiramin kuralıdır (sınıf eşlemesi, farklı etken madde)",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "klinik_eczaci",
+      "tarih": "2026-09-25",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "test_ids": [
+        "tests/test_ilac_turkce_yazim.py::test_turkce_yazim_ilac_besin_kurallarini_tetikler",
+        "tests/test_ilac_turkce_yazim.py::test_farkli_etken_madde_mevcut_kurala_eslenmez"
+      ]
+    }
+  ]
+}

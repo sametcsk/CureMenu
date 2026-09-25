@@ -28,6 +28,16 @@ LOCAL_MEDICATION_ALIASES = {
     "coumadin": "warfarin",
     "jantoven": "warfarin",
     "kumadin": "warfarin",
+    # Türkçe yazımlar ve TR markaları: yalnız aynı etken madde. Provenans:
+    # data/catalog_decisions.provenance.json (gecici_kisitlama, uzman onayı bekliyor).
+    "varfarin": "warfarin",
+    "levotiron": "levothyroxine",
+    "ciproxin": "ciprofloxacin",
+    "zyvoxid": "linezolid",
+    "mao inhibitorleri": "linezolid",
+    "monoamin oksidaz inhibitorleri": "linezolid",
+    # Sınıf eşlemesi (farklı etken madde): MAO inhibitörü -> Linezolid/MAOI tiramin kuralı.
+    "fenelzin": "linezolid",
     "metformin": "metformin",
     "glucophage": "metformin",
     "glifor": "metformin",

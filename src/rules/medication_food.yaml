@@ -1,4 +1,4 @@
-version: medication_food_rules:v1
+version: medication_food_rules:v2
 description: Deterministic high-risk medication-food safety rules.
 rules:
   - medication: metformin
@@ -28,6 +28,7 @@ rules:
     aliases:
       - coumadin
       - kumadin
+      - varfarin
     risk_terms:
       - ispanak
       - brokoli
@@ -42,6 +43,7 @@ rules:
       - levothyroxine
       - euthyrox
       - tefor
+      - levotiron
     risk_terms:
       - soya
       - kalsiyum
