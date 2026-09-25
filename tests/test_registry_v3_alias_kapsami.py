@@ -32,9 +32,9 @@ def _bloke(profile: dict, malzeme: str) -> bool:
     return bool(result["found_risks"])
 
 
-def test_registry_surumu_v3():
+def test_registry_surumu():
     """Kural içeriği değişti: provenans kayıtları eski karardan ayrılabilmeli."""
-    assert load_food_constraint_registry()["version"] == "food_constraints:v3"
+    assert load_food_constraint_registry()["version"] == "food_constraints:v4"
 
 
 # ── SÜT ──

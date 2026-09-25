@@ -88,4 +88,6 @@ def test_provenans_kayitlari_eslemeyle_tutarli():
         # Sınıf eşlemesi (farklı etken madde) ilaç-besin konusudur: eczacı onayı gerekir.
         if karar["tur"] == "ilac_sinif_eslemesi":
             assert karar["gerekli_uzman"] == "klinik_eczaci"
-        assert canonical_medication_name(karar["alias"]) == karar["kanonik"], karar["alias"]
+        # Alan eşlemeleri (tur=alan_eslemesi) tests/test_capraz_alan_gluten.py'de doğrulanır.
+        if karar["tur"].startswith("ilac_"):
+            assert canonical_medication_name(karar["alias"]) == karar["kanonik"], karar["alias"]

@@ -150,9 +150,23 @@ def _alerji_igneleri(value: str, catalog: IngredientCatalog) -> list[str]:
 
 @dataclass(frozen=True)
 class KuralEslesmesi:
-    """Profilin eşleştiği registry kuralı; değerler mesajda gösterilen yazımdır."""
+    """Profilin eşleştiği registry kuralı; değerler mesajda gösterilen yazımdır.
+
+    `alan` değerlerin geldiği profil alanıdır; kuralın kendi alanından farklıysa eşleşme
+    `cross_field_aliases` üzerindendir ve `cross_field_message` ile konuşur.
+    """
     kural: dict[str, Any]
     profil_degerleri: tuple[str, ...]
+    alan: str
+
+    @property
+    def capraz(self) -> bool:
+        return self.alan != self.kural["profile_field"]
+
+    @property
+    def mesaj(self) -> str:
+        sablon = self.kural["cross_field_message"] if self.capraz else self.kural["message"]
+        return sablon.format(profile=self.profil_degerleri[0])
 
 
 @dataclass(frozen=True)
@@ -190,33 +204,33 @@ def cozumle_profil(
     }
     kurallar: list[KuralEslesmesi] = []
     eslesen: set[str] = set()
+    alerji_aliaslari: list[list[str]] = []
     for rule in registry["profile_rules"]:
-        aliases = rule["profile_aliases"]
-        degerler = [
-            str(value) for value in profile.get(rule["profile_field"]) or []
-            if _contains_profile_alias(str(value), aliases)
-        ]
-        eslesen.update(degerler)
-        if rule["profile_field"] == "alerjiler":
-            ek: list[str] = []
-            for value, igneler in alerji_igneleri.items():
-                if _contains_profile_alias(value, aliases):
-                    continue
-                bulunan = [igne for igne in igneler if _contains_profile_alias(igne, aliases)]
-                if bulunan:
-                    eslesen.add(value)
-                    ek.extend(bulunan)
-            degerler.extend(dict.fromkeys(ek))
-        if degerler:
-            kurallar.append(KuralEslesmesi(rule, tuple(degerler)))
+        hedefler = [(rule["profile_field"], rule["profile_aliases"]), *rule["cross_field_aliases"].items()]
+        for alan, aliases in hedefler:
+            degerler = [
+                str(value) for value in profile.get(alan) or []
+                if _contains_profile_alias(str(value), aliases)
+            ]
+            eslesen.update(degerler)
+            if alan == "alerjiler":
+                alerji_aliaslari.append(aliases)
+                ek: list[str] = []
+                for value, igneler in alerji_igneleri.items():
+                    if _contains_profile_alias(value, aliases):
+                        continue
+                    bulunan = [igne for igne in igneler if _contains_profile_alias(igne, aliases)]
+                    if bulunan:
+                        eslesen.add(value)
+                        ek.extend(bulunan)
+                degerler.extend(dict.fromkeys(ek))
+            if degerler:
+                kurallar.append(KuralEslesmesi(rule, tuple(degerler), alan))
 
     configured = {
-        _normalize(deger) for eslesme in kurallar if eslesme.kural["profile_field"] == "alerjiler"
+        _normalize(deger) for eslesme in kurallar if eslesme.alan == "alerjiler"
         for deger in eslesme.profil_degerleri
     }
-    alerji_aliaslari = [
-        rule["profile_aliases"] for rule in registry["profile_rules"] if rule["profile_field"] == "alerjiler"
-    ]
     igne_cozumleri: list[IgneCozumu] = []
     for value, igneler in alerji_igneleri.items():
         for igne in igneler:
@@ -371,7 +385,7 @@ class RuleEngine:
                 evidence_level = "CLEAR" if structured_ingredients and not unknown_ingredients else "UNKNOWN"
                 evidence_findings.extend(
                     _finding(
-                        restriction_type="allergy" if rule["profile_field"] == "alerjiler" else "disease",
+                        restriction_type="allergy" if eslesme.alan == "alerjiler" else "disease",
                         restriction_identifier=profile_value,
                         evidence_level=evidence_level,
                         evidence_source="structured_ingredients" if evidence_level == "CLEAR" else "missing_or_unverified_ingredients",
@@ -386,7 +400,7 @@ class RuleEngine:
                 )
                 continue
 
-            message = rule["message"].format(profile=matching_profiles[0])
+            message = eslesme.mesaj
             matched_rules.append(rule["rule_id"])
             if catalog_rule_matches:
                 matched_ingredient = catalog_rule_matches[0].canonical_name
@@ -409,7 +423,7 @@ class RuleEngine:
                 confidence = 0.25
             evidence_findings.extend(
                 _finding(
-                    restriction_type="allergy" if rule["profile_field"] == "alerjiler" else "disease",
+                    restriction_type="allergy" if eslesme.alan == "alerjiler" else "disease",
                     restriction_identifier=profile_value,
                     evidence_level=evidence_level,
                     evidence_source=evidence_source,

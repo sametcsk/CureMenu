@@ -11,7 +11,7 @@ from unittest.mock import patch
 import pytest
 
 from src.medical_knowledge.safety_checker import check_medication_food_safety
-from src.menu_agent import _extract_safe_section_lines, menu_danismani
+from src.menu_agent import _extract_safe_section_lines, _validate_menu_analysis_safety, menu_danismani
 from src.models import AileUyesi, Cinsiyet, KullaniciProfili
 from src.profile_context import resolve_profile_snapshot_from_profile
 
@@ -52,8 +52,11 @@ def _guvenlide(sonuc: str, yemek: str) -> bool:
         ("fındık, ceviz", "Cevizli sucuk"),
         ("ceviz alerjisi", "Cevizli sucuk"),
         ("yumurta alerjisi", "Menemen (yumurtalı)"),
-        # Eski özet yolu bunu yakalıyordu; hotfix gerilememeli (T1-b'ye kadar birleşim).
+        # Alerji alanındaki gluten yazımları çölyak kuralına bağlanır (T1-b, cross_field_aliases).
         ("çölyak", "Bulgur pilavı"),
+        ("gluten", "Bulgur pilavı"),
+        ("buğday alerjisi", "Bulgur pilavı"),
+        ("Gluten alerjim var", "Bulgur pilavı"),
         # Karışık değer: fındık çözülür diye çözülemeyen susam düşmez (T1-c).
         ("susam, fındık", "Susamlı kraker"),
         ("susam, fındık", "Fındıklı baklava"),
@@ -62,6 +65,16 @@ def _guvenlide(sonuc: str, yemek: str) -> bool:
 def test_alerjen_iceren_yemek_guvenli_listede_kalmaz(alerji, yemek):
     sonuc = _tara(_snapshot(alerjiler=[alerji]), yemek)
     assert not _guvenlide(sonuc, yemek)
+
+
+def test_denetim_profil_ozetine_dayanmaz():
+    # Geçici özet birleşimi kalktı (T1-b): denetim yalnız yapılandırılmış listelerden kurulur.
+    snapshot = _snapshot(alerjiler=["çölyak"])
+    ok, ihlal = _validate_menu_analysis_safety(
+        "### 🟢 Sizin İçin Güvenli\n- Bulgur pilavı\n",
+        SimpleNamespace(diseases=[], allergies=snapshot.allergies, medications=[], profile_summary=""),
+    )
+    assert not ok and ihlal
 
 
 def test_ilac_besin_kacinma_kurali_guvenli_listeyi_denetler():

@@ -252,6 +252,22 @@ def load_food_constraint_registry() -> dict[str, Any]:
             catalog_conditions.append(
                 {"field": field, "operator": operator, "value": value}
             )
+        # Kural başka bir profil alanındaki yazımları da okuyabilir (ör. alerji alanına
+        # yazılan "gluten" -> çölyak kuralı); o alandan gelen eşleşme kendi mesajını taşır.
+        raw_cross = raw_rule.get("cross_field_aliases") or {}
+        if not isinstance(raw_cross, dict):
+            raise RuleRegistryError(f"Food constraint rule {rule_id} has invalid cross_field_aliases")
+        cross_field_aliases: dict[str, list[str]] = {}
+        for cross_field, raw_aliases in raw_cross.items():
+            if cross_field not in {"alerjiler", "hastaliklar"} - {profile_field}:
+                raise RuleRegistryError(f"Food constraint rule {rule_id} has invalid cross field")
+            cross_aliases = _as_str_list(raw_aliases, field_name=f"{rule_id}.cross_field_aliases")
+            if not cross_aliases:
+                raise RuleRegistryError(f"Food constraint rule {rule_id} has empty cross_field_aliases")
+            cross_field_aliases[cross_field] = cross_aliases
+        cross_field_message = str(raw_rule.get("cross_field_message", "")).strip()
+        if cross_field_aliases and not cross_field_message:
+            raise RuleRegistryError(f"Food constraint rule {rule_id} needs cross_field_message")
 
         validated_rules.append(
             {
@@ -263,6 +279,8 @@ def load_food_constraint_registry() -> dict[str, Any]:
                 "always_review": always_review,
                 "catalog_conditions": catalog_conditions,
                 "message": message,
+                "cross_field_aliases": cross_field_aliases,
+                "cross_field_message": cross_field_message,
             }
         )
 

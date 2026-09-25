@@ -1,5 +1,5 @@
 {
-  "version": "food_constraints:v3",
+  "version": "food_constraints:v4",
   "ingredient_groups": {
     "cow_milk": {
       "aliases": [
@@ -185,7 +185,11 @@
       "ingredient_group": "gluten",
       "catalog_conditions": [{"field": "gluten_status", "operator": "equals", "value": "contains"}],
       "outcome": "block",
-      "message": "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu."
+      "message": "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu.",
+      "cross_field_aliases": {
+        "alerjiler": ["gluten", "gluten alerjisi", "gluten hassasiyeti", "gluten intoleransı", "çölyak", "buğday", "buğday alerjisi"]
+      },
+      "cross_field_message": "Alerji riski (Kesin İhlal): {profile}"
     },
     {
       "rule_id": "disease-gout-offal:v1",

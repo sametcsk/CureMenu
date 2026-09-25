@@ -126,13 +126,12 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
 
     for eslesme in cozum.kurallar:
         rule = eslesme.kural
-        field_name = rule.get("profile_field")
         group = groups.get(rule.get("ingredient_group")) if rule.get("ingredient_group") else None
         terms = _clean(group.get("aliases")) if group else []
         outcome = rule.get("outcome")
         target = hard_avoid if outcome == "block" else caution
         target.extend(terms)
-        if field_name == "hastaliklar":
+        if eslesme.alan == "hastaliklar":
             considerations.extend(eslesme.profil_degerleri)  # condition -> context, never a food itself
         evidence.append({
             "rule_id": rule.get("rule_id"),
@@ -140,6 +139,8 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
             "level": "BLOCK" if outcome == "block" else "CAUTION",
             "source_type": "deterministic_registry",
             "terms": terms,
+            # Alan eşlemesi provenansı: data/catalog_decisions.provenance.json (tur=alan_eslemesi).
+            **({"cross_field": eslesme.alan} if eslesme.capraz else {}),
         })
 
     unresolved: list[str] = []

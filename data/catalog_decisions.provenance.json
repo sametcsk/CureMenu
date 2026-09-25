@@ -15,7 +15,8 @@
     ],
     "tur": [
       "ilac_ad_eslemesi",
-      "ilac_sinif_eslemesi"
+      "ilac_sinif_eslemesi",
+      "alan_eslemesi"
     ]
   },
   "decisions": [
@@ -192,6 +193,188 @@
       "test_ids": [
         "tests/test_ilac_turkce_yazim.py::test_turkce_yazim_ilac_besin_kurallarini_tetikler",
         "tests/test_ilac_turkce_yazim.py::test_farkli_etken_madde_mevcut_kurala_eslenmez"
+      ]
+    },
+    {
+      "decision_id": "alan-alerji-gluten",
+      "tur": "alan_eslemesi",
+      "alias": "gluten",
+      "kaynak_alan": "alerjiler",
+      "kanonik": "gluten",
+      "hedefler": [
+        "src/rules/food_constraints.json:disease-celiac-gluten:v1.cross_field_aliases.alerjiler"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "gerekce": "alerji alanına yazılan gluten/buğday ifadesi çölyak kuralının gluten grubuna yönlendirilir; buğday alerjisinde arpa/çavdar/malt fazla bloklaması kabul edilmiştir",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-25",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "test_ids": [
+        "tests/test_capraz_alan_gluten.py::test_alerji_alanindaki_yazim_colyakla_ayni_kumeyi_bloke_eder",
+        "tests/test_capraz_alan_gluten.py::test_resolve_gluten_grubunu_hard_avoida_koyar"
+      ]
+    },
+    {
+      "decision_id": "alan-alerji-gluten-alerjisi",
+      "tur": "alan_eslemesi",
+      "alias": "gluten alerjisi",
+      "kaynak_alan": "alerjiler",
+      "kanonik": "gluten",
+      "hedefler": [
+        "src/rules/food_constraints.json:disease-celiac-gluten:v1.cross_field_aliases.alerjiler"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "gerekce": "alerji alanına yazılan gluten/buğday ifadesi çölyak kuralının gluten grubuna yönlendirilir; buğday alerjisinde arpa/çavdar/malt fazla bloklaması kabul edilmiştir",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-25",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "test_ids": [
+        "tests/test_capraz_alan_gluten.py::test_alerji_alanindaki_yazim_colyakla_ayni_kumeyi_bloke_eder",
+        "tests/test_capraz_alan_gluten.py::test_resolve_gluten_grubunu_hard_avoida_koyar"
+      ]
+    },
+    {
+      "decision_id": "alan-alerji-gluten-hassasiyeti",
+      "tur": "alan_eslemesi",
+      "alias": "gluten hassasiyeti",
+      "kaynak_alan": "alerjiler",
+      "kanonik": "gluten",
+      "hedefler": [
+        "src/rules/food_constraints.json:disease-celiac-gluten:v1.cross_field_aliases.alerjiler"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "gerekce": "alerji alanına yazılan gluten/buğday ifadesi çölyak kuralının gluten grubuna yönlendirilir; buğday alerjisinde arpa/çavdar/malt fazla bloklaması kabul edilmiştir",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-25",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "test_ids": [
+        "tests/test_capraz_alan_gluten.py::test_alerji_alanindaki_yazim_colyakla_ayni_kumeyi_bloke_eder",
+        "tests/test_capraz_alan_gluten.py::test_resolve_gluten_grubunu_hard_avoida_koyar"
+      ]
+    },
+    {
+      "decision_id": "alan-alerji-gluten-intoleransi",
+      "tur": "alan_eslemesi",
+      "alias": "gluten intoleransı",
+      "kaynak_alan": "alerjiler",
+      "kanonik": "gluten",
+      "hedefler": [
+        "src/rules/food_constraints.json:disease-celiac-gluten:v1.cross_field_aliases.alerjiler"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "gerekce": "alerji alanına yazılan gluten/buğday ifadesi çölyak kuralının gluten grubuna yönlendirilir; buğday alerjisinde arpa/çavdar/malt fazla bloklaması kabul edilmiştir",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-25",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "test_ids": [
+        "tests/test_capraz_alan_gluten.py::test_alerji_alanindaki_yazim_colyakla_ayni_kumeyi_bloke_eder",
+        "tests/test_capraz_alan_gluten.py::test_resolve_gluten_grubunu_hard_avoida_koyar"
+      ]
+    },
+    {
+      "decision_id": "alan-alerji-colyak",
+      "tur": "alan_eslemesi",
+      "alias": "çölyak",
+      "kaynak_alan": "alerjiler",
+      "kanonik": "gluten",
+      "hedefler": [
+        "src/rules/food_constraints.json:disease-celiac-gluten:v1.cross_field_aliases.alerjiler"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "gerekce": "alerji alanına yazılan gluten/buğday ifadesi çölyak kuralının gluten grubuna yönlendirilir; buğday alerjisinde arpa/çavdar/malt fazla bloklaması kabul edilmiştir",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-25",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "test_ids": [
+        "tests/test_capraz_alan_gluten.py::test_alerji_alanindaki_yazim_colyakla_ayni_kumeyi_bloke_eder",
+        "tests/test_capraz_alan_gluten.py::test_resolve_gluten_grubunu_hard_avoida_koyar"
+      ]
+    },
+    {
+      "decision_id": "alan-alerji-bugday",
+      "tur": "alan_eslemesi",
+      "alias": "buğday",
+      "kaynak_alan": "alerjiler",
+      "kanonik": "gluten",
+      "hedefler": [
+        "src/rules/food_constraints.json:disease-celiac-gluten:v1.cross_field_aliases.alerjiler"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "gerekce": "alerji alanına yazılan gluten/buğday ifadesi çölyak kuralının gluten grubuna yönlendirilir; buğday alerjisinde arpa/çavdar/malt fazla bloklaması kabul edilmiştir",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-25",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "test_ids": [
+        "tests/test_capraz_alan_gluten.py::test_alerji_alanindaki_yazim_colyakla_ayni_kumeyi_bloke_eder",
+        "tests/test_capraz_alan_gluten.py::test_resolve_gluten_grubunu_hard_avoida_koyar"
+      ]
+    },
+    {
+      "decision_id": "alan-alerji-bugday-alerjisi",
+      "tur": "alan_eslemesi",
+      "alias": "buğday alerjisi",
+      "kaynak_alan": "alerjiler",
+      "kanonik": "gluten",
+      "hedefler": [
+        "src/rules/food_constraints.json:disease-celiac-gluten:v1.cross_field_aliases.alerjiler"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "gerekce": "alerji alanına yazılan gluten/buğday ifadesi çölyak kuralının gluten grubuna yönlendirilir; buğday alerjisinde arpa/çavdar/malt fazla bloklaması kabul edilmiştir",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-25",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "test_ids": [
+        "tests/test_capraz_alan_gluten.py::test_alerji_alanindaki_yazim_colyakla_ayni_kumeyi_bloke_eder",
+        "tests/test_capraz_alan_gluten.py::test_resolve_gluten_grubunu_hard_avoida_koyar"
       ]
     }
   ]

@@ -90,12 +90,7 @@ def _validate_menu_analysis_safety(
         "alerjiler": list(snapshot.allergies),
         "ilaclar": list(snapshot.medications),
     })
-    # Geçiş birleşimi: eski özet yolu, alerji alanındaki "çölyak"ı özetin içinden
-    # hastalık kuralına eşliyordu; yapılandırılmış yol bunu henüz çözemiyor. Birleşim
-    # denetimin eskisinden gevşek olmamasını sağlar. T1-b (cross_field_aliases) ile kalkar.
-    ozet = snapshot.profile_summary
-    ozet_fc = resolve_food_constraints({"hastaliklar": [ozet], "alerjiler": [ozet]})
-    hard_avoid = list(dict.fromkeys([*fc.hard_avoid_ingredients, *ozet_fc.hard_avoid_ingredients]))
+    hard_avoid = list(fc.hard_avoid_ingredients)
 
     violations: list[str] = []
 
@@ -109,7 +104,7 @@ def _validate_menu_analysis_safety(
     # karşılığı olmayan parça ("susam, fındık" -> susam) yalnız ham iğne yolunda görülür.
     quality_profile = {
         "alerjiler": [*snapshot.allergies, *hard_avoid],
-        "hastaliklar": [*fc.profile_health_labels, ozet],
+        "hastaliklar": list(fc.profile_health_labels),
     }
     rule_res = RuleEngine().check_rules(quality_profile, "", safe_lines)
     if rule_res.get("found_risks"):
