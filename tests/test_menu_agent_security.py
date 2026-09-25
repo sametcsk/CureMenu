@@ -17,6 +17,16 @@ import pytest
 
 from src.menu_agent import menu_danismani
 
+# Profil özeti metninin yapılandırılmış karşılıkları (deterministik kalkanın girdisi).
+COLYAK = SimpleNamespace(
+    diseases=("Çölyak",), allergies=("Gluten",), medications=(),
+    profile_summary="Ahmet: Çölyak hastası, Gluten alerjisi",
+)
+YER_FISTIGI = SimpleNamespace(
+    diseases=(), allergies=("Yer fıstığı",), medications=(),
+    profile_summary="Ayşe: Yer fıstığı alerjisi",
+)
+
 
 class TestMenuAgentSecurity:
     """Restoran menü analizi çok aşamalı güvenlik ve ikinci kontrol testleri."""
@@ -44,7 +54,7 @@ class TestMenuAgentSecurity:
         profil = "Ahmet: Çölyak hastası, Gluten alerjisi"
         menu = "Izgara Somon, Zeytinyağlı Enginar, Fıstıklı Baklava"
 
-        sonuc = menu_danismani(menu, profil)
+        sonuc = menu_danismani(menu, profil, COLYAK)
 
         assert "Izgara Somon" in sonuc
         assert mock_invoke.call_count == 2
@@ -77,7 +87,7 @@ class TestMenuAgentSecurity:
         profil = "Ahmet: Çölyak hastası, Gluten alerjisi"
         menu = "Buğday Ekmeği, Izgara Tavuk"
 
-        sonuc = menu_danismani(menu, profil)
+        sonuc = menu_danismani(menu, profil, COLYAK)
 
         assert "Izgara Tavuk" in sonuc
         assert "Buğday Ekmeği" in sonuc
@@ -119,7 +129,7 @@ class TestMenuAgentSecurity:
         profil = "Ayşe: Yer fıstığı alerjisi var"
         menu = "Yer Fıstıklı Revani, Yer Fıstıklı Kurabiye, Meyve Tabağı"
 
-        sonuc = menu_danismani(menu, profil)
+        sonuc = menu_danismani(menu, profil, YER_FISTIGI)
 
         # 3 çağrı yapılmış olmalı (müfettişin güvensiz düzeltmesi reddedildi ve doktora gidildi)
         assert mock_invoke.call_count == 3
@@ -144,7 +154,7 @@ class TestMenuAgentSecurity:
         profil = "Ayşe: Yer fıstığı alerjisi"
         menu = "Yer Fıstığı Ezmesi, Kavrulmuş Yer Fıstığı"
 
-        sonuc = menu_danismani(menu, profil)
+        sonuc = menu_danismani(menu, profil, YER_FISTIGI)
 
         assert mock_invoke.call_count == 3
         # Güvensiz yemek önerisi dönmemeli, güvenlik uyarısı ve teyit uyarısı dönmeli
@@ -178,7 +188,7 @@ class TestMenuAgentSecurity:
         profil = "Ayşe: Yer fıstığı alerjisi"
         menu = "Yer Fıstıklı Baklava, Fırın Elma Tatlısı"
 
-        sonuc = menu_danismani(menu, profil)
+        sonuc = menu_danismani(menu, profil, YER_FISTIGI)
 
         assert mock_invoke.call_count == 3
         assert "Fırın Elma Tatlısı" in sonuc

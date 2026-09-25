@@ -1,6 +1,7 @@
 import json
 import logging
 from pathlib import Path
+from types import SimpleNamespace
 
 from src.agent_state import create_initial_state
 from src.logger import log_failure
@@ -107,7 +108,8 @@ def test_menu_guardrail_does_not_log_model_generated_issue_content(monkeypatch, 
     monkeypatch.setattr(menu_agent, "parse_llm_response", lambda response: response)
 
     caplog.set_level(logging.INFO, logger="src.menu_agent")
-    result = menu_agent.menu_danismani(sensitive, sensitive)
+    snapshot = SimpleNamespace(diseases=(), allergies=(), medications=(), profile_summary=sensitive)
+    result = menu_agent.menu_danismani(sensitive, sensitive, snapshot)
 
     assert result == "Corrected menu analysis with no private markers."
     _assert_private_markers_absent(caplog.text)

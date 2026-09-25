@@ -861,7 +861,7 @@ async def scan_menu(request: Request, req: ScanMenuRequest, bg_tasks: Background
         if not ham_metin or len(ham_metin) < 10:
             return {"success": False, "detail": MENU_BOS}
         
-        analiz_sonucu = await run_in_threadpool(menu_danismani, ham_metin, profil_ozeti)
+        analiz_sonucu = await run_in_threadpool(menu_danismani, ham_metin, profil_ozeti, snapshot)
         safety = _check_tool_output_safety(snapshot, ham_metin)
         analiz_sonucu = _normalize_menu_language(_prepend_menu_safety_alerts(analiz_sonucu, safety))
         history_metadata = _menu_history_metadata(
@@ -922,7 +922,7 @@ async def scan_menu_image(request: Request, req: ScanMenuImageRequest, bg_tasks:
         if not ham_metin or len(ham_metin) < 5:
             return {"success": False, "detail": MENU_FOTO_OKUNAMADI}
             
-        analiz_sonucu = await run_in_threadpool(menu_danismani, ham_metin, profil_ozeti)
+        analiz_sonucu = await run_in_threadpool(menu_danismani, ham_metin, profil_ozeti, snapshot)
         safety = _check_tool_output_safety(snapshot, ham_metin)
         analiz_sonucu = _normalize_menu_language(_prepend_menu_safety_alerts(analiz_sonucu, safety))
         history_metadata = _menu_history_metadata(

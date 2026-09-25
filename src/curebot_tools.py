@@ -542,7 +542,7 @@ async def menu_fotografi_tara(
         return MENU_FOTO_OKUNAMADI
 
     try:
-        analiz = await run_in_threadpool(menu_danismani, ham_metin, snapshot.profile_summary)
+        analiz = await run_in_threadpool(menu_danismani, ham_metin, snapshot.profile_summary, snapshot)
     except Exception as error:
         log_failure(logger, "curebot_menu_tara", error, component="curebot_tools")
         return "Menü fotoğrafı şu anda değerlendirilemedi. Lütfen birazdan tekrar deneyin."

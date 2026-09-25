@@ -71,9 +71,14 @@ def _extract_safe_section_lines(analiz_metni: str) -> tuple[str, list[str]]:
 
 def _validate_menu_analysis_safety(
     analiz_metni: str,
-    profil_ozeti: str,
+    snapshot,
 ) -> tuple[bool, list[str]]:
-    """Menü analiz metninin güvenli/uygun bölümlerini deterministik olarak denetler."""
+    """Menü analiz metninin güvenli/uygun bölümlerini deterministik olarak denetler.
+
+    Profil, snapshot'ın yapılandırılmış listelerinden kurulur. Özet metin hem alerji
+    hem hastalık olarak verildiğinde sağlık etiketi süzgeci onu sildiği için
+    katalog-yalnız alerjenler ve ilaçlar hiç denetlenmiyordu.
+    """
     if not analiz_metni or len(analiz_metni.strip()) < 10:
         return False, ["Analiz çıktısı boş veya yetersiz."]
 
@@ -81,22 +86,29 @@ def _validate_menu_analysis_safety(
 
     # 1. Profil kısıtlarını çıkar
     fc = resolve_food_constraints({
-        "hastaliklar": [profil_ozeti],
-        "alerjiler": [profil_ozeti],
+        "hastaliklar": list(snapshot.diseases),
+        "alerjiler": list(snapshot.allergies),
+        "ilaclar": list(snapshot.medications),
     })
+    # Geçiş birleşimi: eski özet yolu, alerji alanındaki "çölyak"ı özetin içinden
+    # hastalık kuralına eşliyordu; yapılandırılmış yol bunu henüz çözemiyor. Birleşim
+    # denetimin eskisinden gevşek olmamasını sağlar. T1-b (cross_field_aliases) ile kalkar.
+    ozet = snapshot.profile_summary
+    ozet_fc = resolve_food_constraints({"hastaliklar": [ozet], "alerjiler": [ozet]})
+    hard_avoid = list(dict.fromkeys([*fc.hard_avoid_ingredients, *ozet_fc.hard_avoid_ingredients]))
 
     violations: list[str] = []
 
     # 2. Hard avoid kontrolleri (contains_positive_food_mention)
-    for avoid in fc.hard_avoid_ingredients:
+    for avoid in hard_avoid:
         avoid_str = str(avoid).strip()
         if avoid_str and contains_positive_food_mention(safe_text, avoid_str):
             violations.append(f"Güvenli kategorisinde yasaklı malzeme bulundu: {avoid}")
 
     # 3. RuleEngine kontrolleri
     quality_profile = {
-        "alerjiler": list(fc.hard_avoid_ingredients),
-        "hastaliklar": list(fc.profile_health_labels),
+        "alerjiler": hard_avoid,
+        "hastaliklar": [*fc.profile_health_labels, ozet],
     }
     rule_res = RuleEngine().check_rules(quality_profile, "", safe_lines)
     if rule_res.get("found_risks"):
@@ -129,7 +141,7 @@ def _build_safe_menu_fallback(violations: list[str]) -> str:
     )
 
 
-def menu_danismani(ham_metin: str, profil_ozeti: str) -> str:
+def menu_danismani(ham_metin: str, profil_ozeti: str, snapshot) -> str:
     # --- 1. ADIM: İLK ANALİZ (Diyetisyen) ---
     prompt_1 = f"""
     You are a clinical dietitian and a smart restaurant assistant helping a patient navigate a menu safely.
@@ -227,7 +239,7 @@ def menu_danismani(ham_metin: str, profil_ozeti: str) -> str:
     # --- 3. ADIM: KARAR VE İKİNCİ KONTROL KALKANI ---
     is_safe = denetim_sonucu.get("is_safe")
     if is_safe is True or (isinstance(is_safe, str) and is_safe.lower() == "true"):
-        is_valid, violations = _validate_menu_analysis_safety(ilk_cevap, profil_ozeti)
+        is_valid, violations = _validate_menu_analysis_safety(ilk_cevap, snapshot)
         if is_valid:
             logger.info("Mufettis ve ikinci kontrol onayladi! Ilk analiz guvenli.")
             return ilk_cevap
@@ -248,7 +260,7 @@ def menu_danismani(ham_metin: str, profil_ozeti: str) -> str:
     # Kaçış Yolu A: Müfettişin düzeltmesini dene (İkinci kontrolden geçerse)
     corrected = denetim_sonucu.get("corrected_analysis", "")
     if corrected and len(corrected) > 20:
-        is_valid_corr, corr_violations = _validate_menu_analysis_safety(corrected, profil_ozeti)
+        is_valid_corr, corr_violations = _validate_menu_analysis_safety(corrected, snapshot)
         if is_valid_corr:
             logger.info("Mufettis duzeltmeyi kendisi sagladi ve ikinci kontrolden basariyla gecti.")
             return corrected
@@ -300,7 +312,7 @@ def menu_danismani(ham_metin: str, profil_ozeti: str) -> str:
     """
 
     doktor_cevap = parse_llm_response(invoke_with_model_fallback(prompt_3))
-    is_valid_doc, doc_violations = _validate_menu_analysis_safety(doktor_cevap, profil_ozeti)
+    is_valid_doc, doc_violations = _validate_menu_analysis_safety(doktor_cevap, snapshot)
     if is_valid_doc:
         logger.info("Hekim duzeltmesi ikinci kontrolden basariyla gecti.")
         return doktor_cevap
