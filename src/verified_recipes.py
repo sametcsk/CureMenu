@@ -18,22 +18,33 @@ from src.quality.rule_engine import RuleEngine, _contains_profile_alias
 logger = get_logger(__name__)
 
 
-def _malzeme_listesi(malzemeler_json: str) -> list[str]:
-    """Normalise the stored ingredient JSON into a flat list of ingredient names."""
+def _malzeme_listesi(malzemeler_json: str) -> tuple[list[str], list[str]]:
+    """Return (terms to check, names to display) from the stored ingredient JSON.
+
+    Checking uses `ham_ad` *and* `ad`: the simplified `ad` can hide a restriction
+    ("bal veya elma konsantresi" -> "elma"), so dropping the raw text would make the
+    filter blind to it. Display prefers `ham_ad` -- the wording the recipe actually
+    uses -- mirroring the no-silent-substitution rule in `src/quality/nutrition.py`.
+    """
     try:
         items = json.loads(malzemeler_json or "[]")
     except (TypeError, ValueError):
-        return []
+        return [], []
     if not isinstance(items, list):
-        return []
-    names: list[str] = []
+        return [], []
+    kontrol: list[str] = []
+    gosterim: list[str] = []
     for item in items:
-        # Recipes may store plain names or {"ad"/"name": ..., "miktar": ...} entries.
-        name = item.get("ad") or item.get("name") or "" if isinstance(item, dict) else item
-        text = str(name or "").strip()
-        if text:
-            names.append(text)
-    return names
+        # Recipes may store plain names or {"ham_ad"/"ad"/"name": ..., "miktar": ...} entries.
+        if isinstance(item, dict):
+            ham_ad = str(item.get("ham_ad") or "").strip()
+            ad = str(item.get("ad") or item.get("name") or "").strip()
+        else:
+            ham_ad, ad = "", str(item or "").strip()
+        kontrol.extend(text for text in (ham_ad, ad) if text)
+        if ham_ad or ad:
+            gosterim.append(ham_ad or ad)
+    return list(dict.fromkeys(kontrol)), gosterim
 
 
 def _uzman_uyarilari(diseases: list[str], allergies: list[str], conn=None) -> list[str]:
@@ -68,10 +79,10 @@ def suz_tarifleri(snapshot, *, kategori: str = "", limit: int = 8, conn=None) ->
 
     uygun: list[dict] = []
     for recipe in dogrulanmis_tarifleri_getir(kategori or None, conn=conn):
-        malzemeler = _malzeme_listesi(recipe.get("malzemeler_json"))
-        if not malzemeler:
+        kontrol_terimleri, malzemeler = _malzeme_listesi(recipe.get("malzemeler_json"))
+        if not kontrol_terimleri:
             continue  # no ingredient contract -> nothing to verify against -> not offered
-        result = engine.check_rules(profile, "", malzemeler, structured_ingredients=True)
+        result = engine.check_rules(profile, "", kontrol_terimleri, structured_ingredients=True)
         if result.get("found_risks"):
             continue  # conflicts with a registered allergy or restriction
         uygun.append({

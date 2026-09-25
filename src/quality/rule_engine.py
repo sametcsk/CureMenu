@@ -29,6 +29,25 @@ _POSITIVE_INGREDIENT_CLAIM = re.compile(
 )
 
 
+_ETIKET_ONEKLERI = ("glutensiz",)  # "glütensiz" normalizasyonda buraya düşer
+_ETIKET_KESICI = re.compile(r"\b(?:ve|veya|ile|ayrica)\b|[,;+/&]")
+
+
+def _etiket_muafiyeti(before: str, safe_prefixes: tuple[str, ...]) -> bool:
+    """Ürün etiketi ("glutensiz yulaf unu") alias'a bitişik olmasa da muaf tutulur.
+
+    Muafiyet yalnızca etiketi `allowed_prefixes` içinde tanımlayan gruba açıktır ve
+    etiket ile alias arasında ayraç bulunmamalıdır: "glutensiz makarna ve buğday unu"
+    muaf sayılmaz. Gerekçe malzemenin kendisi değil, ürünün glutensiz etiketidir.
+    """
+    tanimli = {_normalize(prefix) for prefix in safe_prefixes}
+    for etiket in _ETIKET_ONEKLERI:
+        konum = before.rfind(etiket) if etiket in tanimli else -1
+        if konum != -1 and not _ETIKET_KESICI.search(before[konum + len(etiket):]):
+            return True
+    return False
+
+
 def _belongs_to_shared_absence_list(after_match: str) -> bool:
     """Handle lists such as 'sut, yumurta ve fistik icermeyen' safely."""
     clause = re.split(r"[.;:!?\n]", after_match, maxsplit=1)[0][:160]
@@ -58,6 +77,8 @@ def contains_positive_food_mention(
         if re.search(r"(?:^|\s)\S*(?:sız|siz|suz|süz)\s*$", before):
             continue
         if any(before.rstrip().endswith(f"{_normalize(prefix)} ".rstrip()) for prefix in safe_prefixes):
+            continue
+        if _etiket_muafiyeti(before, safe_prefixes):
             continue
         after = value[match.end():match.end() + 60]
         if not _NON_INGREDIENT_SUFFIX.match(after):

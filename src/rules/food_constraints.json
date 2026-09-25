@@ -1,5 +1,5 @@
 {
-  "version": "food_constraints:v1",
+  "version": "food_constraints:v2",
   "ingredient_groups": {
     "cow_milk": {
       "aliases": [
@@ -57,7 +57,17 @@
     },
     "gluten": {
       "aliases": ["gluten", "buğday", "ekmek", "makarna", "bulgur", "un", "irmik", "şehriye"],
-      "allowed_prefixes": ["glutensiz"]
+      "allowed_prefixes": [
+        "glutensiz",
+        "badem",
+        "mısır",
+        "pirinç",
+        "nohut",
+        "karabuğday",
+        "hindistan cevizi",
+        "kestane",
+        "soya"
+      ]
     },
     "offal": {
       "aliases": ["sakatat", "ciğer", "böbrek eti", "dana böbrek", "kuzu böbrek", "işkembe"],

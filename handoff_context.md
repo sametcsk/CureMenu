@@ -694,6 +694,7 @@ Bu dört dosya tavanı **zaten** aşıyor; yalnızca onları **daha uzun** yapan
 - **Router'lar sınırlı onarım döngüsünü satır içi yeniden kuruyor** — merkezî `generate_with_safety_repair`'i çağırmak yerine. `menu_agent.py` ve `economist_agent.py` de aynı durumda. O koda dokunulduğunda yakınsatılır; kalıp kopyalanmaz.
 - **İki imzalı onarım sözleşmesi** — `generate_with_safety_repair` (async) ve `generate_with_safety_repair_sync` (klasik senkron graph). Birini değiştirmek diğerini zorunlu kılar.
 - **JWT `sub` = login kimliği**, `account_id` değil. Çift-okuma penceresine ertelendi.
+- **Tarif filtresinin merkezî çözücüye yakınsatılması** — `mentor-architect`, Faz 0 sonrası. `verified_recipes.suz_tarifleri` merkezî çözücüyü (`resolve_food_constraints` + `avoided_ingredients_in_text`) değil `RuleEngine.check_rules`'u çağırıyor. `RuleEngine` ayrıca `rule_engine.py:295-313`'te registry'de karşılığı olmayan profil alerjisini **ham string** olarak metinde arayıp bloke ediyor; bu, değişmez #2 ("ham string asla yasaklanmaz") ve #6 ("paralel çözümleme yolu yok") ile çelişir. "yulaf unu" yanlış pozitifinin kökü de bu iki farklı eşleştirme mantığıdır. Güvenli yöne hata yapıyor (fazla eliyor), bu yüzden acil değil. Ham-string yolunu kullanan `check_rules` çağrı noktaları: `menu_agent.py:101`, `nodes.py:289`, `nodes.py:861`, `nodes.py:1044`, `verified_recipes.py:74`, `grocery/health.py:45`, `routers/chat.py:505`, `routers/chat.py:697`, `routers/tools.py:278`. `contains_positive_food_mention`'ı doğrudan çağıran iki yer daha var: `menu_agent.py:93`, `nodes.py:1065`.
 
 ### 11.4 Kodlanmamış, bekleyen işler
 
@@ -707,6 +708,7 @@ Bu dört dosya tavanı **zaten** aşıyor; yalnızca onları **daha uzun** yapan
 8. **`scripts/inspect_portion_anomalies.py` → `scripts/oneoff/`'a taşınacak** (taşınacak, **silinmeyecek**).
 9. **iyzico ödeme entegrasyonu** — şema alanları hazır, kod yok.
 10. **Prod dağıtımı** — Railway checklist'i var, işletilmedi.
+11. **Yulaf / çölyak klinik kararı bekliyor** — düz `yulaf`, `yulaf ezmesi`, `yulaf kepeği` çölyak profilinde şu an **tamamen serbest** (gluten alias listesinde yok). Kurucu önerisi: "glutensiz" etiketi yoksa **CAUTION** (uyarı, blok değil — tarif görünür, "sertifikalı glutensiz yulaf kullanın" uyarısı eklenir); diyetisyen onayı bekleniyor. Ölçüm (25 Eylül 2026, 146 aktif tarif): **42 tarif yulaf içeriyor, bunların 30'u çölyak filtresinden geçiyor, yalnızca 2'si "glutensiz yulaf" etiketi kullanıyor.** `yulaf unu` bilinçli olarak bloke (çapraz bulaşma + avenin), düz yulaf değil — bu asimetri karar verilene kadar sürecek.
 
 ---
 
