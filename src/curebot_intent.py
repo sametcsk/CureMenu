@@ -733,18 +733,18 @@ def natural_fallback_answer(
     ):
         meal_context = context.last_meal_context
 
-    hard_avoids: set[str] = set()
+    hard_avoids: set[str] | None = set()
     if snapshot is not None:
         try:
             constraints = resolve_food_constraints_from_snapshot(snapshot)
             hard_avoids = {str(x).lower() for x in constraints.hard_avoid_ingredients}
         except Exception:
-            hard_avoids = set()
+            hard_avoids = None  # fail-closed: kısıt bilinmiyorsa hiçbir hazır seçenek güvenli değil
 
     def _is_safe(text: str) -> bool:
-        if not hard_avoids:
-            return True
-        return text_avoids_ingredients(text, hard_avoids)
+        if hard_avoids is None:
+            return False
+        return not hard_avoids or text_avoids_ingredients(text, hard_avoids)
 
     # Breakfast is checked first: the dinner branch below is also the default for
     # a bare `meal_recommendation`, so leaving it ahead would answer every

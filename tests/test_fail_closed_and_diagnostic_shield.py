@@ -271,6 +271,25 @@ def test_natural_fallback_filters_hard_avoid_allergens():
     assert len(ans) > 20
 
 
+@pytest.mark.parametrize("mesaj, secenek", [
+    ("Bana pratik bir kahvaltı öner", "omlet"),
+    ("Bugün ne yesem?", "balık"),
+    ("Canım tatlı çekti", "chia"),
+])
+def test_natural_fallback_fails_closed_when_constraints_unavailable(mesaj, secenek):
+    """Kısıt çözücü hata verirse hazır seçenekler kısıtsız listelenmez; ret mesajı döner."""
+    snapshot = ResolvedProfileSnapshot(
+        account_id="acc_1", target_id="kendim", target_name="Test", target_scope="individual",
+        target_key="kendim", source="test", profile_fingerprint="fp1", diseases=(),
+        allergies=("yumurta", "balık"), medications=(), goals=(), ages=(30,), genders=("kadin",),
+        medical_history=(), notes=(), family_member_id=None, profile_summary="Alerjiler: yumurta, balık",
+    )
+    with patch("src.curebot_intent.resolve_food_constraints_from_snapshot", side_effect=RuntimeError("x")):
+        ans = natural_fallback_answer(mesaj, snapshot=snapshot)
+    assert "filtrelendi" in ans
+    assert secenek not in ans.lower()
+
+
 def test_intent_fast_answer_filters_allergens_in_breakfast_and_dinner():
     """intent_fast_answer, yumurta alerjisi olan kullanıcıya omlet/haşlanmış yumurta önermez."""
     snapshot_egg = ResolvedProfileSnapshot(
