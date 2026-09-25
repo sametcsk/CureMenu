@@ -1,11 +1,11 @@
 # CureMenu (HealMenu) — Handoff Context
 
-**Sürüm:** v4 (Master) · **Son doğrulama:** 24 Eylül 2026
-**Baz commit:** `b456057` (+ commit'lenmemiş çalışma ağacı: `scripts/fix_batch_portion_anomalies.py`, `scripts/inspect_portion_anomalies.py`, `tests/test_batch_portion_fix.py`)
+**Sürüm:** v4 (Master) · **Son doğrulama:** 25 Eylül 2026
+**Baz commit:** `c33f959`
 **Test paketi — pytest'in bastığı ham son satır:**
 
 ```
-1119 passed, 31 warnings in 167.29s (0:02:47)
+1156 passed, 1 skipped, 31 warnings in 327.21s (0:05:27)
 ```
 
 **Amaç:** Projeye sıfırdan giren bir akıl hocası modelin (Claude Opus 5.5 / Gemini), kıdemli bir yazılım mimarının veya devralan bir mühendisin; mimariyi, klinik güvenlik doktrinini, besin hesaplama motorunu, geliştirme cephaneliğini, tamamlanmış operasyonları, **açık kalan yalanları** ve önümüzdeki problemleri **tek okumada** eksiksiz kavraması.
@@ -24,9 +24,9 @@
 
 | v3'teki durum (20 Eylül) | v4'teki gerçek (24 Eylül, doğrulandı) |
 |---|---|
-| 927 test toplanıyor | **1119 passed** (87 test dosyası, 0 failed, 31 warning) |
+| 927 test toplanıyor | **1156 passed, 1 skipped** (87 test dosyası, 0 failed, 31 warning — 25 Eylül) |
 | 18 tablo, 7 migration | **19 ürün tablosu + `alembic_version`, 9 migration** (0008 `core_foods` & provenans şeması, 0009 `besin_detay_json`) |
-| Tarif makroları LLM tahmini (deterministik motor yok) | **Deterministik USDA SR Legacy Besin Motoru (Faz 1-4) kodu TAMAM:** `core_foods` tablosu (7793 gıda), `measurements.py` (499 satır) iki adımlı ölçü dönüştürücü, `ingredient_nutrition_map.json` (**331 malzeme**), `src/quality/nutrition.py` (534 satır), `scripts/backfill_recipe_macros.py` |
+| Tarif makroları LLM tahmini (deterministik motor yok) | **Deterministik USDA SR Legacy Besin Motoru (Faz 1-4) kodu TAMAM:** `core_foods` tablosu (7793 gıda), `measurements.py` (503 satır) iki adımlı ölçü dönüştürücü, `ingredient_nutrition_map.json` (**390 malzeme**), `src/quality/nutrition.py` (647 satır), `scripts/backfill_recipe_macros.py` |
 | Tariflerde fail-closed besin garantisi yok | **Sıfır Tahmin / Fail-Closed Kuralı CANLI:** ölçülemeyen ("yeteri kadar tuz") veya belirsiz porsiyonlu ("4-6 porsiyon", `None`) tariflerde asla 0/1 varsayılmaz |
 | Atıf (`icerik_kaynagi`) ile onay (`onaylayan_uzman`) karışıktı | **[ŞEMA VAR, VERİ YOK]** — 0008 kolonları açtı, **veri hiç taşınmadı.** 146/146 tarifte TikTok URL'si hâlâ `besin_kaynagi` içinde, `icerik_kaynagi = ''`, `onaylayan_uzman = 'Dyt. Emin Ölçekçi'`. Ayrıntı: §5.6 |
 | 6 Güvenlik/Mimari Açığı (denetim bulguları) | **6 sorun TDD ile düzeltildi ve commit'lendi** — commit hash'leriyle birlikte §6 |
@@ -45,9 +45,14 @@ CureMenu, Türkçe konuşan kullanıcılar için **yapay zekâ destekli kişisel
 
 ### 1.2 Kim yapıyor
 
-- **Kurucu (Founder):** Samet — tek kişilik kurucu (solo founder).
-- **Akademik bağlam:** Ankara Hacı Bayram Veli Üniversitesi, Ekonometri, bitirme projesi.
+- **Kurucu (Founder):** Samet — tek kişilik kurucu; ekonometri öğrencisi. CureMenu ticari bir girişimdir.
 - **Çalışma modeli:** Kurucu + Claude Code (uygulama) + dış danışman model (mimari akıl hocalığı).
+
+> **Düzeltme (25 Eylül 2026):** Bu belgenin önceki sürümü projeyi "Ankara Hacı Bayram
+> Veli Üniversitesi, Ekonometri, bitirme projesi" olarak tanımlıyordu. Bu **yanlıştır**.
+> Kurucunun öğrencilik durumu bir bağlamdır, projenin kimliği değil: CureMenu bir
+> ödev/bitirme çalışması değil, ticari bir girişimdir. Mimari kararlar buna göre
+> okunmalıdır — "teslim tarihi" değil, "altı ay sonra tek kişinin bakabilmesi" ölçüttür.
 
 Bu tek kişilik olma durumu bir kısıt değil, **mimari bir girdi**dir: her karar, altı ay sonra tek bir insanın bakımını sürdürebileceği kadar basit olmak zorundadır. `karpathy-minimalism` kuralı tam olarak bunu korur.
 
@@ -163,8 +168,8 @@ src/
   scanner.py                         Görüntü doğrulama (magic bytes, MIME, piksel/boyut limitleri)
   quality/
     food_constraints.py        241   KLİNİK GÜVENLİK KALBİ — 6 değişmez + merkezi onarım
-    nutrition.py               534   FAZ 4: Deterministik USDA besin hesaplama motoru
-    measurements.py            499   İki adımlı TR hacim/adet → USDA gramaj dönüştürücü
+    nutrition.py               647   FAZ 4: Deterministik USDA besin hesaplama motoru
+    measurements.py            503   İki adımlı TR hacim/adet → USDA gramaj dönüştürücü
     rule_engine.py                   Kural motoru
     recommendation_contract.py
     metabolic.py                     BMR/TDEE/makro
@@ -182,14 +187,18 @@ src/
 alembic/versions/              9 revizyon (0001 → 0009)
 data/
   core_foods_usda_sr_legacy.csv      USDA SR Legacy 100g referans gıdaları — 7793 satır
-  ingredient_nutrition_map.json      331 Türkçe malzeme → USDA food_id eşleşmesi
+  ingredient_nutrition_map.json      390 Türkçe malzeme (348 eşlenmiş · 42 no_usda_equivalent)
   *.provenance.json                  SHA-256 bütünlük kilitleri
 frontend/                            Faz 1 — DONDURULMUŞ (vanilla ES6, build step yok)
-tests/                               87 test dosyası · 1119 test passed
+tests/                               87 test dosyası · 1156 passed, 1 skipped (25 Eylül)
 scripts/
   backfill_recipe_macros.py          Faz 4: deterministik makro backfill CLI & yedekleme
-  fix_batch_portion_anomalies.py     [COMMIT'LENMEMİŞ] Batch/tek-porsiyon anomali düzeltici
-  inspect_portion_anomalies.py       [COMMIT'LENMEMİŞ] Tek seferlik analiz — scripts/oneoff/'a taşınacak
+  oneoff/
+    measure_recipe_integrity.py      Salt-okunur kapsam ölçümü (A–H bölümleri + CSV)
+    map_candidates.py                USDA aday eşleme üreticisi (karar için tablo basar)
+    inspect_portion_anomalies.py     Tek seferlik porsiyon anomali analizi
+    rejected/
+      fix_batch_portion_anomalies.py Batch/tek-porsiyon düzeltici — UYGULANMADI (bkz. §13.1/3)
   seed_core_foods.py                 USDA core_foods tohumlama scripti
   build_ingredient_map.py            Malzeme haritası derleyici & provenans kilitleyici
   build_core_foods_dataset.py        USDA SR Legacy veri seti derleyici
@@ -338,29 +347,51 @@ Her malzeme:
 }
 ```
 
-`status` değerleri — kodda **gerçekten üretilen** tam liste (`grep 'status='`,
-doğrulandı 24 Eylül 2026):
+`status` değerleri — kodda **gerçekten üretilen** tam liste
+(`grep -n 'status="' src/quality/measurements.py src/quality/nutrition.py`,
+yeniden doğrulandı 25 Eylül 2026):
 
 | status | Üreten | Anlam |
 |---|---|---|
 | `exact_mass` | `measurements.py:368` | Doğrudan ağırlık birimi ("100 g", "1 kg") |
-| `density_volume` | `measurements.py:388,415,426,438` | Hacim → gıdaya özel USDA yoğunluğuyla gram |
-| `density_volume_water_fallback` | `measurements.py:396` | Hacim → gıdaya özel yoğunluk yok, su yoğunluğu kullanıldı |
-| `piece_weight` | `measurements.py:463` | Adet → USDA parça ağırlığı ("1 adet muz") |
+| `density_volume` | `measurements.py:388,419,430,442` | Hacim → gıdaya özel USDA yoğunluğuyla gram |
+| `piece_weight` | `measurements.py:467` | Adet → USDA parça ağırlığı ("1 adet muz") |
 | `unknown_ingredient` | `measurements.py:344` | Malzeme `ingredient_nutrition_map.json` içinde yok |
-| `no_usda_equivalent` | `measurements.py:354` | Haritada var ama USDA karşılığı bilinçli olarak yok (ör. su) |
-| `unresolvable` | `measurements.py:323,333,447,472` · `nutrition.py:358` | Miktar ayrıştırılamadı ("yeteri kadar"), birim tanınmadı veya malzeme adı boş |
-| `missing_core_food` | `nutrition.py:404` | food_id çözüldü ama `core_foods` tablosunda aktif satır yok |
+| `no_usda_equivalent` | `measurements.py:354` | Haritada var ama USDA karşılığı bilinçli olarak yok (ör. su, sumak, kefir) |
+| `unresolvable` | `measurements.py:323,333,399,451,476` · `nutrition.py:450,478` | Miktar ayrıştırılamadı ("yeteri kadar"), birim tanınmadı, hacimde gıdaya özel yoğunluk yok veya malzeme adı boş |
+| `missing_core_food` | `nutrition.py:526` | food_id çözüldü ama `core_foods` tablosunda aktif satır yok |
+
+**`density_volume_water_fallback` artık yoktur.** Hacimle ölçülen bir malzemenin
+gıdaya özel yoğunluğu bulunamadığında motor eskiden su yoğunluğuna (1 g/ml)
+düşüyordu; bu sessiz bir tahmindi ve `abef5a9` ile kaldırıldı. Aynı durum bugün
+`unresolvable` üretir — yani tarif fail-closed olur.
 
 `volume_converted`, `portion_multiplied` ve `unmatched_food` **kodda yoktur** —
 bu adlar yalnızca Faz 4 plan taslağında geçiyordu. Eşleşmeyen malzemenin
 gerçek statüsü `unknown_ingredient`'tır.
 
-### 5.5 Güncel kapsam — canlı veritabanından ölçüldü (24 Eylül, sessiz değiştirme kaldırıldıktan sonra)
+### 5.5 Güncel kapsam — canlı veritabanından ölçüldü (25 Eylül 2026, `c33f959` sonrası)
 
-**146 tarif · 16 tam hesaplandı (%11.0) · 130 kısmi (%89.0) · 377 bloker geçişi.**
+**146 tarif · 27 tam hesaplandı (%18.5) · 119 kısmi (%81.5) · 323 bloker geçişi.**
 
-> **Önceki ölçüm yanıltıcıydı.** Aynı veritabanı `134ed34` öncesinde
+Ölçüm komutu: `python scripts/oneoff/measure_recipe_integrity.py` (salt-okunur;
+DB'ye yazmaz, CSV'yi `.tmp/reports/` altına döker).
+
+**Bu sayılara nasıl gelindi — dürüst tarihçe:**
+
+| Aşama | Tam | Kısmi | Bloker | Ne oldu |
+|---|---|---|---|---|
+| `134ed34` öncesi | 30 | 116 | 313 | **Yanıltıcı** — 30 tamın 14'ü sessiz malzeme değiştirmesiyle yanlış hesaplanıyordu |
+| Sessiz değiştirme kaldırıldı | 16 | 130 | 377 | Gerçek kapsam ortaya çıktı (düşüş bir gerileme değil) |
+| `b456057` + `4269165` (katalog genişletme) | 26 | 120 | ~330 | 59 yeni USDA eşlemesi |
+| `36df857` (d2 — kuru/taze ve form hataları) | 24 | 122 | 329 | Kuru dut, biber salçası, hurma şurubu/suyu, kefir `no_usda_equivalent` oldu → **2 tarif kapandı** |
+| `c33f959` (d3 — fl oz / liter hacim türetmesi) | **27** | **119** | **323** | Su/buz hacmi kendi USDA kaydından çözüldü → **3 tarif açıldı** (Fit Yağlama, Hurmalı Mousse, Elmadan Marshmallow) |
+
+**d2'nin sayıyı geriye götürmesi beklenen ve doğru davranıştır:** yanlış eşlenmiş
+bir malzemeyle "tam hesaplandı" demek, hiç hesaplamamaktan daha tehlikelidir.
+Kapanan 2 tarif, açık bir eşleme hatasıyla hesaplanıyordu.
+
+> **Önceki ölçüm neden yanıltıcıydı?** Aynı veritabanı `134ed34` öncesinde
 > 30 tam / 116 kısmi / 313 bloker geçişi veriyordu. O 30 tamın **14'ü**
 > sessiz malzeme değiştirmeyle yanlış hesaplanıyordu: `ham_ad` katalogda
 > bulunamayınca motor LLM'in sadeleştirdiği `ad` alanına düşüyor,
@@ -377,26 +408,31 @@ gerçek statüsü `unknown_ingredient`'tır.
 
 Kategori dağılımı: tatlı 56 · ana yemek 29 · kahvaltı 27 · ara öğün 24 · içecek 6 · salata 3 · çorba 1.
 
-**En sık blokerler (frekansa göre):**
+**En sık ölçü blokerleri** (ölçüm script'i H bölümü — 259 geçiş, 180 ayrık
+`(malzeme, miktar_metni)` çifti; statüsü `unresolvable` olanlar):
 
-| Bloker | Geçiş |
-|---|---|
-| tuz (ölçülemeyen) | 12 |
-| porsiyon (belirsiz) | 9 |
-| karabiber (ölçülemeyen) | 8 |
-| maydanoz "1 avuç" | 6 |
-| tam buğday lavaş "1 adet" | 4 |
-| tam buğday lavaş "2 adet" | 4 |
-| protein tozu "1 ölçek" | 4 |
-| süzme yoğurt "3 yemek kaşığı" | 4 |
-| tarçın | 4 |
-| peynir "2 dilim" | 4 |
-| chia tohumu "1 yemek kaşığı" | 4 |
-| salatalık "2 adet" | 3 |
+| Malzeme | Miktar metni | Geçiş |
+|---|---|---|
+| tuz | yeteri kadar | 12 |
+| karabiber | yeteri kadar | 8 |
+| maydanoz | 1 avuç | 6 |
+| protein tozu | 1 ölçek | 4 |
+| tarçın | yeteri kadar | 4 |
+| tam buğday lavaş | 1 adet | 4 |
+| tam buğday lavaş | 2 adet | 4 |
+| süzme yoğurt | 3 yemek kaşığı | 4 |
+| chia tohumu | 1 yemek kaşığı | 4 |
+| limon suyu | birkaç damla | 3 |
+| salatalık | 1 adet / 2 adet | 3 + 3 |
+| acı sos | isteğe bağlı | 3 |
+
+Buna ek olarak **30 ayrık malzeme adı** hiç çözülemiyor (`unknown_ingredient`
+veya `no_usda_equivalent`): en sık `elma suyu konsantresi` (9), `pirinç yufkası`
+(5), `sumak` (4), `şekersiz bitter çikolata` (3), `domates sosu` (3).
 
 **Blokerlerin sınıflandırması ve tedavisi:**
 
-- **Sınıf A — katalog boşluğu:** Malzeme haritada yok. Tedavi: `build_ingredient_map.py` ile yeni USDA eşlemesi. 8 boşluk `b456057` ile kapatıldı (kıyma varyantları, antep fıstığı içi, panko, cheddar).
+- **Sınıf A — katalog boşluğu:** Malzeme haritada yok. Tedavi: `build_ingredient_map.py` ile yeni USDA eşlemesi. 8 boşluk `b456057`, 59 boşluk `4269165` ile kapatıldı. Kapatılamayanlar bilinçli olarak `no_usda_equivalent` yapılır (§5.9 Genel Eşleme Kuralı) — bu tarifi **açmaz**, yalnızca katalog tutarlılığını sağlar.
 - **Sınıf B — parça/hacim gram ağırlığı yok:** "1 adet lavaş", "2 dilim peynir", "1 ölçek protein tozu" gibi ~97 bloker. Tedavi: USDA `food_portion.csv` parça/dilim ağırlıklarının haritaya eklenmesi. **[SIRADAKİ İŞ]**
 - **Sınıf C — gerçekten ölçülemez:** "yeteri kadar tuz", "1 avuç maydanoz". Tedavi **yok ve olmamalı** — fail-closed doğru davranıştır. Açık soru: bu malzemelerin "isteğe bağlı / ihmal edilebilir" olarak işaretlenip işaretlenmeyeceği **[KARAR VERİLMEDİ, AYRI KONU]**.
 - **Sınıf D — belirsiz porsiyon:** 9 tarif. Bir kısmı `2437792` ile çözüldü (sayılabilir servis birimleri: `dilim`, `top`, `taco`, `dürüm`, "N adet <servis adı>"; açıklayıcı parantez ayıklama: "1 porsiyon (tarif tamamı)").
@@ -438,7 +474,50 @@ Alembic `0008`, `verified_recipes` tablosuna `icerik_kaynagi` kolonunu ekledi ve
 
 `data/ingredient_nutrition_map.provenance.json` ve `data/core_foods_usda_sr_legacy.provenance.json` SHA-256 tutar; `tests/test_ingredient_map.py` her koşuda dosyanın hash'ini yeniden hesaplayıp karşılaştırır. Veri dosyası elle değiştirilirse test kırmızıya döner. Ayrıca harita → `core_foods` referans bütünlüğü (FK benzeri) ve fiziksel yoğunluk sınırları (cup 5–400 g, tbsp 0.5–30 g, tsp 0.1–10 g) makine ile denetlenir.
 
-**Güncel harita istatistiği:** 331 malzeme · 304 `mapped` · 27 `no_usda_equivalent` · 0 çözümsüz. Provenans `generated_at: 2026-09-24T12:21:21`.
+**Güncel harita istatistiği (25 Eylül 2026):** 390 malzeme · 348 `mapped` ·
+42 `no_usda_equivalent` · 0 çözümsüz. Provenans `generated_at: 2026-09-24T21:49:33Z`,
+`sha256: 56eb7ef7…`.
+
+### 5.9 Genel Eşleme Kuralı — kataloğa eklenen her satır için bağlayıcı
+
+Bu kural `scripts/build_ingredient_map.py` başında kodun içinde de yazılıdır;
+burada özeti ve gerekçesi durur. **Kurucu onayıyla bağlayıcıdır:** kataloğa
+yeni satır ekleyen herkes önce bu altı maddeyi geçmek zorundadır.
+
+1. **Alias yalnızca aynı gıda + aynı durum + benzer yağ oranıysa.** "Çiğ" ile
+   "haşlanmış", "taze" ile "kuru", "tam yağlı" ile "light" aynı kayda
+   bağlanamaz. Bağlanamayan malzeme eşlenmez — `no_usda_equivalent` olur.
+   Örnek uygulamalar: `dut kurusu`, `biber salçası`, `hurma şurubu`,
+   `hurma suyu`, `kefir` / `sade kefir` (USDA'da yalnızca lowfat kayıt var,
+   43 kcal/100 g, ±%15 bandının dışında).
+2. **Hacim yoğunluğu yalnızca hedef kaydın KENDİ USDA porsiyon verisinden gelir.**
+   Başka bir gıdanın cup/tbsp gramajı miras alınmaz, su yoğunluğu varsayılmaz.
+   Kendi verisi yoksa hacimle ölçülen malzeme `unresolvable` kalır.
+3. **`YOGUNLUK_MIRAS_ALMAYANLAR`** (`build_ingredient_map.py`): kimyasal bileşimi
+   bütün gıdayla aynı ama fiziksel formu (dolayısıyla yoğunluğu) farklı olanlar —
+   `badem unu`, `karabuğday patlağı`, `fındık ezmesi`, `hurma ezmesi`. Bunlar
+   **kütlede (gram) çözülür, hacimde fail-closed olur.** Bileşim eşleşmesi
+   eşlemeyi korur; form farkı hacmi kapatır.
+4. **`fl oz` / `liter` porsiyonundan hacim türetmesi** (`c33f959`): USDA'nın bazı
+   sıvı kayıtlarında (`14429` musluk suyu, `14210` espresso) `cup` satırı yoktur
+   ama `fl oz` (29.6 g) ve `liter` (1000 g) satırı vardır. `1 US cup ≡ 8 fl oz ≡
+   236.5882 ml` bir **birim özdeşliğidir, varsayım değildir** — bu yüzden cup
+   gramajı kaydın kendi `fl oz`/`liter` satırından türetilebilir. Türetme
+   2. ve 3. maddeyi **delmez**: başka kayıttan asla miras alınmaz ve
+   `YOGUNLUK_MIRAS_ALMAYANLAR` türetmeden önce uygulanır. Yalnız `oz` (ağırlık)
+   satırı olan kayıtlar (ör. `12108` kuru hindistan cevizi) hâlâ açılmaz.
+5. **Et/tavuk çiğ varsayılır.** Tarif gramajı çiğ ağırlıktır → çiğ kayıt;
+   yalnızca "haşlanmış/pişmiş" açıkça yazıyorsa pişmiş kayıt kullanılır.
+6. **"X veya Y" seçenekleri** (`nutrition.py` içinde, katalogda değil): iki
+   seçeneğin kalori, karbonhidrat **ve** sodyum değerleri birbirinin ±%15'i
+   içindeyse ilk seçenek kullanılır ve dökümüne "ilk seçenek kullanıldı" notu
+   düşülür; değilse malzeme `unresolvable` kalır.
+
+**Neden bu kadar katı:** bir malzemeyi yanlış eşlemek, hiç eşlememekten daha
+tehlikelidir. Eşlenmeyen malzeme tarifi fail-closed yapar ve kullanıcı sayı
+görmez; yanlış eşlenen malzeme kullanıcıya **güvenilir görünen yanlış bir sayı**
+gösterir. Bu yüzden katalog genişletmeleri kapsamı bazen **düşürür** (§5.5) ve
+bu beklenen davranıştır.
 
 ---
 
@@ -590,7 +669,7 @@ Vanilla ES6 modülleri, **build step yok ve eklenmeyecek.** Pinned-CDN sürümle
 
 Bu dört dosya tavanı **zaten** aşıyor; yalnızca onları **daha uzun** yapan değişiklikler raporlanır:
 
-| Dosya | Satır (24 Eylül) |
+| Dosya | Satır (`wc -l`, 25 Eylül) |
 |---|---|
 | `src/routers/chat.py` | 1646 |
 | `src/routers/tools.py` | 1457 |
@@ -689,6 +768,16 @@ Bu bölüm kod hakkında değil, **bu projede nasıl çalışıldığı** hakkı
 | 5 | Haftalık plan üretiminin deterministik motora bağlanması | Kodlanmadı |
 | 6 | CureBot kategori hatası | Kök neden tespit edilmedi |
 | 7 | Kapalı beta + Railway dağıtımı + gerçek birim ekonomi ölçümü | Checklist var |
+| 8 | Unicode kesir ayrıştırması (`¼`, `½`, `⅓`, `¾`) | Kodlanmadı — aşağıdaki nota bakınız |
+
+**Unicode kesirler (Faz 1.x ölçü işi kapsamında, borç değil eksik özellik):**
+`MeasurementConverter` bugün `1/4 su bardağı` ifadesini çözer (50.0 g) ama
+`¼ su bardağı` ifadesini çözemez — `unresolvable` döner. Bu bir hata değil,
+ayrıştırıcının hiç görmediği bir gösterimdir: tek karakterlik kesir glifleri
+(`U+00BC`, `U+00BD`, `U+2153`, `U+00BE` …) sayı desenine uymaz. Tedavi, Sınıf B
+bloker kapatmasıyla aynı turda yapılacak bir normalizasyon adımıdır
+(glif → `1/4` eşlemesi, ayrıştırmadan önce). `docs/plan/known-debt.md`'ye
+**yazılmadı**: bekleyen iş, taşınan borç değil.
 
 ### 13.2 Faz 2 — B2B diyetisyen paneli (özellik listesi, önceliklendirilmiş)
 
@@ -718,7 +807,7 @@ Backend özellikleri hazır; iş tamamen istemci tarafındadır: ekran envanteri
 
 | Ölçü | Değer | Nasıl ölçüldü |
 |---|---|---|
-| Test paketi | `1119 passed, 31 warnings in 167.29s (0:02:47)` | `python -m pytest -q tests --ignore=tests/e2e` ham çıktısı |
+| Test paketi | `1156 passed, 1 skipped, 31 warnings in 327.21s (0:05:27)` | `python -m pytest -q tests --ignore=tests/e2e` ham çıktısı (25 Eylül) |
 | Test dosyası | **87** | `ls tests/test_*.py \| wc -l` |
 | Alembic revizyonu | **9** (0001 → 0009) | `ls alembic/versions/*.py \| wc -l` |
 | Ürün tablosu | **19** (+ `alembic_version`) | canlı `sqlite_master` sorgusu |
@@ -769,4 +858,4 @@ Backend özellikleri hazır; iş tamamen istemci tarafındadır: ekran envanteri
 > **CureMenu, deterministik klinik güvenlik çekirdeği (6 değişmez) ve USDA SR Legacy deterministik besin hesaplama motoruyla desteklenen, sınırlı-onarımlı ve fail-closed bir üretken karar destek sistemidir; değişmez `account_id` kimliği, atomik eşzamanlılık kalkanı ve sıfır-PHI telemetrisiyle bootstrapping disiplinini koruyarak B2C mobil aboneliğe ve B2B diyetisyen SaaS'ına ilerler — motorun kodu bitti, ancak tarif verisi henüz motora taşınmadı ve atıf/onay ayrımı hâlâ açık bir klinik borçtur.**
 
 ---
-*Doküman sonu · v4 · 24 Eylül 2026. Her teknik iddia diskteki dosya okunarak, canlı veritabanı sorgulanarak veya `git log` ile doğrulanmıştır. Test iddiası pytest'in bastığı ham satırın birebir kopyasıdır: `1119 passed, 31 warnings in 167.29s (0:02:47)`.*
+*Doküman sonu · v4 · 25 Eylül 2026. Her teknik iddia diskteki dosya okunarak, canlı veritabanı sorgulanarak veya `git log` ile doğrulanmıştır. Test iddiası pytest'in bastığı ham satırın birebir kopyasıdır: `1156 passed, 1 skipped, 31 warnings in 327.21s (0:05:27)`.*
