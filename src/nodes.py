@@ -4,6 +4,7 @@ Sistemin beynini oluşturan tüm yapay zeka ajanlarımızı (Yönlendirici, Diye
 """
 import json
 import re
+from datetime import date
 
 from fastapi import HTTPException
 
@@ -142,7 +143,6 @@ def _central_hard_avoid_terms(snapshot: dict | None) -> list[str]:
     """Deterministic hard-avoid FOOD terms for the graph generators, from the
     same central resolver used by weekly plan / fridge / plan actions. Returns
     verified food terms only — never raw disease/allergy names."""
-    from src.quality.food_constraints import resolve_food_constraints
     profile = _quality_profile_from_snapshot(snapshot)
     return list(resolve_food_constraints(profile).hard_avoid_ingredients)
 
@@ -669,6 +669,23 @@ def denetleyici_node(state: AgentState) -> dict:
         citations=citations,
     )
 
+_ENERJI_SAYISI = re.compile(r"[\s,;:\-–—]*\d+\s*(?:kcal|kkal|kalori)", re.IGNORECASE)
+
+def makro_ifadelerini_temizle(metin: str) -> str:
+    """Parantezli kalori/makro ifadelerini siler; porsiyon gramajına ("30 g peynir") dokunmaz."""
+    return re.sub(r"\s*\([^()\"]*\d+\s*(?:kcal|kkal|kalori|g\s*[PKY](?![A-Za-zÇĞİÖŞÜçğıöşü]))[^()\"]*\)", "", metin, flags=re.IGNORECASE)
+
+def _enerji_degerlerini_ele(plan: dict) -> dict:
+    """Parantezsiz kalan enerji değerlerini siler: sayı içeren madde/cümle düşer, öğün adı korunur."""
+    for gun in plan.get("days") or []:
+        for alan in ("notes", "snacks"):
+            gun[alan] = [m for m in gun.get(alan) or [] if not _ENERJI_SAYISI.search(str(m))]
+        for ogun in ("breakfast", "lunch", "dinner"):
+            gun[ogun] = _ENERJI_SAYISI.sub("", gun[ogun]).strip() if isinstance(gun.get(ogun), str) else gun.get(ogun)
+    plan["warnings"] = [u for u in plan.get("warnings") or [] if not _ENERJI_SAYISI.search(str(u))]
+    plan["summary"] = "".join(c for c in re.findall(r"[^.!?]+[.!?]?", str(plan.get("summary") or "")) if not _ENERJI_SAYISI.search(c)).strip()
+    return plan
+
 def haftalik_plan_olustur(
     profil_ozeti: str,
     hafiza_metni: str,
@@ -681,14 +698,8 @@ def haftalik_plan_olustur(
     Tıbbi profil ve hafızadaki negatif geri bildirimleri (sevmediklerini) birleştirip,
     kullanıcıya özel 7 günlük (3 öğün) bir haftalık diyet planı hazırlıyoruz.
     """
-    from datetime import date
-
-    season_by_month = {
-        12: "kış", 1: "kış", 2: "kış",
-        3: "ilkbahar", 4: "ilkbahar", 5: "ilkbahar",
-        6: "yaz", 7: "yaz", 8: "yaz",
-        9: "sonbahar", 10: "sonbahar", 11: "sonbahar",
-    }
+    season_by_month = {12: "kış", 1: "kış", 2: "kış", 3: "ilkbahar", 4: "ilkbahar", 5: "ilkbahar",
+                       6: "yaz", 7: "yaz", 8: "yaz", 9: "sonbahar", 10: "sonbahar", 11: "sonbahar"}
     current_season = season_by_month[date.today().month]
     preference_text = ", ".join(plan_preferences or []) or "none"
     forbidden_text = ", ".join(dict.fromkeys(t for t in (hard_avoid_terms or []) if str(t or "").strip())) or "none"
@@ -728,26 +739,20 @@ def haftalik_plan_olustur(
       "days": [
         {{
           "day": "Pazartesi",
-          "breakfast": "Meal Name (320 kcal, 15g P, 10g K, 20g Y)",
+          "breakfast": "Meal Name",
           "lunch": "...",
           "dinner": "...",
           "snacks": ["..."],
           "notes": ["..."],
-          "meal_details": {{
-            "breakfast": {{"name": "Kahvaltı adı", "ingredients": ["kullanılan gerçek malzeme"]}},
-            "lunch": {{"name": "Öğle öğünü adı", "ingredients": ["kullanılan gerçek malzeme"]}},
-            "dinner": {{"name": "Akşam öğünü adı", "ingredients": ["kullanılan gerçek malzeme"]}}
-          }},
-          "snack_details": [
-            {{"name": "Atıştırmalık adı", "ingredients": ["kullanılan gerçek malzeme"]}}
-          ]
+          "meal_details": {{"breakfast": {{"name": "Kahvaltı adı", "ingredients": ["kullanılan gerçek malzeme"]}}, "lunch": {{"name": "Öğle öğünü adı", "ingredients": ["kullanılan gerçek malzeme"]}}, "dinner": {{"name": "Akşam öğünü adı", "ingredients": ["kullanılan gerçek malzeme"]}}}},
+          "snack_details": [{{"name": "Atıştırmalık adı", "ingredients": ["kullanılan gerçek malzeme"]}}]
         }}
       ],
       "summary": "A short motivational summary in Turkish",
       "warnings": ["Important medical warnings or dietary notes in Turkish"],
       "confidence": {{"medical_risk": 0.1}}
     }}
-    - CRITICAL: Inside each meal field, you MUST include the estimated Calories and Macros (Protein, Carbs, Fats) in parentheses. Example: "Menemen (320 kcal, 15g P, 10g K, 20g Y)".
+    - CRITICAL: Meal fields contain the meal name only. Do not write calories, macros or any numeric energy values anywhere in the plan, including notes, summary and warnings.
     - Every displayed breakfast, lunch, dinner, and snack MUST have a matching structured detail with every ingredient actually used. Include sauces, oils, dairy, bread, garnishes, and optional additions.
     - Do NOT output markdown, ONLY pure JSON. No markdown code blocks like ```json.
     """
@@ -759,16 +764,11 @@ def haftalik_plan_olustur(
     logger.info("Sizin için özenle 7 günlük, sağlıklı ve lezzetli bir beslenme planı hazırlıyoruz...")
     cevap = invoke_with_model_fallback(prompt, temperature=0.9 if is_regeneration else 0.7)
     raw_response = parse_llm_response(cevap)
-    import json
     try:
-        if raw_response.startswith('```json'):
-            raw_response = raw_response[7:-3].strip()
-        elif raw_response.startswith('```'):
-            raw_response = raw_response[3:-3].strip()
+        raw_response = raw_response.strip('`').removeprefix('json').strip() if raw_response.startswith('```') else raw_response
         from src.models import WeeklyPlan
-        plan_data = json.loads(raw_response)
-        plan = WeeklyPlan(**plan_data)
-        return plan.model_dump()
+        plan_data = _enerji_degerlerini_ele(json.loads(makro_ifadelerini_temizle(raw_response)))
+        return WeeklyPlan(**plan_data).model_dump()
     except Exception as e:
         log_failure(logger, "weekly_plan_response_parse", e, component="weekly_plan")
         raise RuntimeError("Plan format validation failed") from e

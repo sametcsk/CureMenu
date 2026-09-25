@@ -25,7 +25,7 @@ from src.messages import (
     PROFIL_BULUNAMADI,
     unresolved_profil_hatasi,
 )
-from src.nodes import haftalik_plan_olustur, mutfak_asistani
+from src.nodes import haftalik_plan_olustur, makro_ifadelerini_temizle, mutfak_asistani
 from src.scanner import ImageValidationError, _validate_base64_image, scrape_menu_from_url, extract_text_from_image_base64, extract_ingredients_from_image_base64
 from src.menu_agent import menu_danismani
 from src.economist_agent import alisveris_ve_butce_hesapla
@@ -1328,15 +1328,15 @@ The relevant section of the current weekly plan is also provided in the untruste
 
 TASK:
 1. Find a COMPLETELY DIFFERENT alternative meal instead of the meal to replace. The user explicitly wants a change, do not suggest the same meal.
-2. If the calories or macros (Protein, Carbs, Fats) of this new meal differ from the old one, analyze the OTHER meals for THAT SAME DAY (Breakfast, Lunch, Dinner, etc.). Adjust the portions or ingredients of those other meals to maintain the daily macro and calorie balance. (e.g., if breakfast has less protein now, add chicken to dinner).
+2. If this new meal is nutritionally heavier or lighter than the old one, analyze the OTHER meals for THAT SAME DAY (Breakfast, Lunch, Dinner, etc.). Adjust the portions or ingredients of those other meals to keep the day balanced, without writing any numbers. (e.g., if breakfast has less protein now, add chicken to dinner).
 3. Add both the originally replaced meal AND any other meals you modified for balance to the `degisen_ogunler` JSON array. If no other meals needed changing, just add the replaced meal.
-4. For the "eski" (old) field, write the EXACT string of the meal from the Current Weekly Plan text (including calorie values) so the system can find and replace it. For the "yeni" (new) field, write your new suggested meal in the exact same format.
+4. For the "eski" (old) field, copy the meal string EXACTLY as it appears in the Current Weekly Plan text (it contains no numbers) so the system can find and replace it. For the "yeni" (new) field, write the meal name only — no calories, macros or any numbers.
 5. For every replacement, list every ingredient that will actually be used. Do not omit sauces, dairy, bread, garnishes, or optional additions.
 
 WARNING: Provide your response ONLY in the following JSON format. Do not use markdown code blocks (` ```json `). All meal names and text inside the JSON must be in Turkish:
 {{
   "degisen_ogunler": [
-    {{"eski": "Mercimek Çorbası (300 kcal...)", "yeni": "Ezogelin Çorbası (300 kcal...)", "ingredients": ["kırmızı mercimek", "bulgur", "zeytinyağı"]}}
+    {{"eski": "Mercimek Çorbası", "yeni": "Ezogelin Çorbası", "ingredients": ["kırmızı mercimek", "bulgur", "zeytinyağı"]}}
   ]
 }}"""
         async def _generate_alt_action(feedback):
@@ -1348,7 +1348,7 @@ WARNING: Provide your response ONLY in the following JSON format. Do not use mar
             )
             cevap_obj = await _run_model_with_timeout(messages)
             cevap = parse_llm_response(cevap_obj)
-            return _parse_json_model(cevap, AlternativeMealsPayload)
+            return _parse_json_model(makro_ifadelerini_temizle(cevap), AlternativeMealsPayload)
 
         try:
             payload, safety, _ = await generate_with_safety_repair(
