@@ -1,5 +1,5 @@
 {
-  "version": "food_constraints:v2",
+  "version": "food_constraints:v3",
   "ingredient_groups": {
     "cow_milk": {
       "aliases": [
@@ -11,7 +11,13 @@
         "kefir",
         "tereyağı",
         "kaymak",
+        "krema",
+        "quark",
+        "labne",
+        "lor",
+        "kaşar",
         "whey",
+        "peynir altı suyu tozu",
         "kazein"
       ],
       "allowed_prefixes": [
@@ -35,7 +41,14 @@
         "kefir",
         "tereyağı",
         "kaymak",
-        "whey"
+        "krema",
+        "quark",
+        "labne",
+        "lor",
+        "kaşar",
+        "whey",
+        "peynir altı suyu tozu",
+        "kazein"
       ],
       "allowed_prefixes": [
         "laktozsuz",
@@ -48,15 +61,43 @@
       ]
     },
     "egg": {
-      "aliases": ["yumurta", "egg"],
-      "allowed_prefixes": []
+      "aliases": ["yumurta", "egg", "mayonez"],
+      "allowed_prefixes": ["vegan"]
     },
     "peanut": {
       "aliases": ["yer fıstığı", "yer fıstığı ezmesi", "yer fıstık", "peanut"],
       "allowed_prefixes": []
     },
     "gluten": {
-      "aliases": ["gluten", "buğday", "ekmek", "makarna", "bulgur", "un", "irmik", "şehriye"],
+      "aliases": [
+        "gluten",
+        "buğday",
+        "arpa",
+        "çavdar",
+        "malt",
+        "ekmek",
+        "makarna",
+        "erişte",
+        "bulgur",
+        "un",
+        "irmik",
+        "şehriye",
+        "hamur",
+        "lavaş",
+        "yufka",
+        "pide",
+        "simit",
+        "tortilla",
+        "kraker",
+        "grissini",
+        "bisküvi",
+        "wasa",
+        "tarhana",
+        "frik",
+        "seitan",
+        "soya sosu",
+        "bira"
+      ],
       "allowed_prefixes": [
         "glutensiz",
         "badem",
