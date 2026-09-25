@@ -2,7 +2,11 @@ import re
 import unicodedata
 from typing import Any, Dict, List
 
-from src.quality.ingredient_catalog import IngredientCatalog, IngredientMatch
+from src.quality.ingredient_catalog import (
+    IngredientCatalog,
+    IngredientMatch,
+    build_turkish_stem_pattern,
+)
 from src.quality.evidence import SafetyFinding
 from src.rules.registry import load_food_constraint_registry
 
@@ -70,7 +74,7 @@ def contains_positive_food_mention(
         return False
 
     pattern = re.compile(
-        rf"(?<![a-z0-9]){re.escape(needle)}(?:i|u|li|lu|lik|luk)?(?![a-z0-9])"
+        rf"(?<![a-z0-9]){build_turkish_stem_pattern(needle)}(?![a-z0-9])"
     )
     for match in pattern.finditer(value):
         before = value[max(0, match.start() - 40):match.start()]
@@ -226,9 +230,18 @@ class RuleEngine:
                 configured_allergies.update(_normalize(item) for item in matching_profiles)
             ingredient_group = rule.get("ingredient_group")
             catalog_conditions = rule.get("catalog_conditions") or []
+            # Katalog yolu da grubun `allowed_prefixes` muafiyetine tabidir: "mısır ekmeği"
+            # serbest metin yolunda muafken katalog yolunda tetiklerse iki yol ayrışır.
+            group_safe_prefixes = (
+                tuple(groups[ingredient_group].get("allowed_prefixes") or [])
+                if ingredient_group else ()
+            )
             catalog_rule_matches = [
                 match for match in catalog_matches
                 if _catalog_condition_matches(match.ingredient, catalog_conditions)
+                and contains_positive_food_mention(
+                    match.raw_value, match.matched_alias, safe_prefixes=group_safe_prefixes
+                )
             ] if catalog_conditions else []
             group_matches = _group_evidence(texts, groups[ingredient_group]) if ingredient_group else []
             triggered = bool(rule.get("always_review") or catalog_rule_matches or group_matches)

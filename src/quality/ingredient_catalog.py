@@ -12,6 +12,37 @@ def normalize_catalog_text(value: str) -> str:
     return without_marks.translate(str.maketrans({"ı": "i"})).strip()
 
 
+# Normalizasyon sonrası kalan ünlüler: ö→o, ü→u, ı→i dönüşmüş olur.
+_UNLULER = re.compile(r"[aeiou]")
+# Ünsüz yumuşaması: k→ğ normalizasyonda g'ye düşer, bu yüzden hedef "g".
+_YUMUSAMA = {"k": "g", "t": "d", "p": "b"}
+# İyelik ve türetme ekleri: -ı/-i/-u/-ü, -sı/-si/-su/-sü, -lı/-li, -lık/-lik.
+_EKLER = "(?:i|u|si|su|li|lu|lik|luk)?"
+# Yumuşamış kökten sonra yalnızca ünlüyle başlayan ek gelebilir ("ekmeğ" + "i").
+_YUMUSAK_EKLER = "(?:i|u|e|a)"
+
+
+def build_turkish_stem_pattern(normalized_alias: str) -> str:
+    """Normalize edilmiş bir alias için Türkçe ek + ünsüz yumuşaması desenini üret.
+
+    Tek kaynak: hem serbest metin yolu (`rule_engine.contains_positive_food_mention`)
+    hem katalog yolu (`IngredientCatalog.resolve_all`) bu deseni kullanır; iki yolun
+    ayrışması klinik olarak bir sızıntı yolu açar.
+
+    Yumuşamış kök YALNIZCA alias'ın son kelimesi en az iki ünlü içeriyorsa üretilir.
+    Tek heceli kökler ("süt", "malt", "frik") yumuşatılırsa gündelik kelimeler gıda
+    sanılır: "sut" → "sud" + "-a" = "suda", yani "suda haşlanmış brokoli" süt
+    alerjisini tetiklerdi. Yumuşamamış dal her koşulda aktif kalır.
+    """
+    duz = rf"{re.escape(normalized_alias)}{_EKLER}"
+    son_kelime = normalized_alias.rsplit(" ", 1)[-1]
+    son_harf = son_kelime[-1:]
+    if son_harf not in _YUMUSAMA or len(_UNLULER.findall(son_kelime)) < 2:
+        return duz
+    yumusak = normalized_alias[:-1] + _YUMUSAMA[son_harf]
+    return rf"(?:{duz}|{re.escape(yumusak)}{_YUMUSAK_EKLER})"
+
+
 @dataclass(frozen=True)
 class IngredientMatch:
     raw_value: str
@@ -46,7 +77,7 @@ class IngredientCatalog:
         candidates: list[tuple[int, int, str, dict[str, Any]]] = []
         for normalized_alias, display_alias, ingredient in self._aliases:
             pattern = re.compile(
-                rf"(?<![a-z0-9]){re.escape(normalized_alias)}(?:i|u|li|lu|lik|luk)?(?![a-z0-9])"
+                rf"(?<![a-z0-9]){build_turkish_stem_pattern(normalized_alias)}(?![a-z0-9])"
             )
             for match in pattern.finditer(normalized):
                 candidates.append((match.start(), match.end(), display_alias, ingredient))
