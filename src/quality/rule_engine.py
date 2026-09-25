@@ -6,6 +6,7 @@ from src.quality.ingredient_catalog import (
     IngredientCatalog,
     IngredientMatch,
     build_turkish_stem_pattern,
+    normalize_catalog_text,
 )
 from src.quality.evidence import SafetyFinding
 from src.rules.registry import load_food_constraint_registry
@@ -98,6 +99,52 @@ def _contains_profile_alias(value: str, aliases: list[str]) -> bool:
         for alias in aliases
         if _normalize(alias)
     )
+
+
+_ALERJI_DOLGU = frozenset({
+    "alerjisi", "alerjim", "alerji", "alerjik", "hassasiyeti", "hassasiyetim",
+    "intoleransi", "intoleransim", "var", "yok",
+})
+_ALERJI_BAGLAC = frozenset({"ve", "ile"})
+_ALERJI_AYRAC = re.compile(r"[,;/\-]")
+
+
+def _katalog_tam_alias(kelime: str, catalog: IngredientCatalog) -> bool:
+    hedef = normalize_catalog_text(kelime)
+    return any(normalize_catalog_text(m.matched_alias) == hedef for m in catalog.resolve_all(kelime))
+
+
+def _alerji_igneleri(value: str, catalog: IngredientCatalog) -> list[str]:
+    """Profil alerji metnini aranacak iğnelere ayırır: "Fındık ve ceviz alerjim var" -> ["Fındık", "ceviz"].
+
+    Dolgu kelimeleri soyulur, liste ayraçlarında bölünür; kalan kelimelerin özgün
+    yazımı korunur ki mesaj kullanıcının kelimesini göstersin. Boşlukla yan yana
+    yazılmış kelimeler ("fındık ceviz") yalnızca her biri katalogda tam bir alias ise
+    ayrıca aranır; öbeğin kendisi her durumda iğne kalır ("antep fıstığı" bölünmez).
+    """
+    igneler: list[str] = []
+
+    def ekle(kelimeler: list[str]) -> None:
+        if not kelimeler:
+            return
+        igneler.append(" ".join(kelimeler))
+        if len(kelimeler) > 1 and all(_katalog_tam_alias(k, catalog) for k in kelimeler):
+            igneler.extend(kelimeler)
+
+    for kisim in _ALERJI_AYRAC.split(str(value or "")):
+        kelimeler: list[str] = []
+        for kelime in kisim.split():
+            anahtar = _normalize(kelime)
+            if anahtar in _ALERJI_BAGLAC:
+                ekle(kelimeler)
+                kelimeler = []
+            elif anahtar not in _ALERJI_DOLGU:
+                kelimeler.append(kelime)
+        ekle(kelimeler)
+    tekil: dict[str, str] = {}
+    for igne in igneler:
+        tekil.setdefault(_normalize(igne), igne)
+    return list(tekil.values())
 
 
 def _group_matches(texts: list[str], group: dict[str, list[str]]) -> bool:
@@ -201,6 +248,13 @@ class RuleEngine:
         catalog_matches = _positive_catalog_matches(catalog, texts)
         groups = registry["ingredient_groups"]
         configured_allergies: set[str] = set()
+        alerji_igneleri = {
+            str(value): _alerji_igneleri(str(value), catalog) for value in profile.get("alerjiler", [])
+        }
+        alerji_kural_aliaslari = [
+            rule["profile_aliases"] for rule in registry["profile_rules"]
+            if rule["profile_field"] == "alerjiler"
+        ]
 
         unknown_ingredients: list[str] = []
         if structured_ingredients:
@@ -224,6 +278,16 @@ class RuleEngine:
                 for value in profile.get(rule["profile_field"], [])
                 if _contains_profile_alias(str(value), rule["profile_aliases"])
             ]
+            if rule["profile_field"] == "alerjiler":
+                # Birleşim: normalize parça yalnız özgün metin eşleşmediğinde eklenir,
+                # böylece mevcut eşleşme ve mesajı değişmez.
+                matching_profiles.extend(dict.fromkeys(
+                    igne
+                    for value, igneler in alerji_igneleri.items()
+                    if not _contains_profile_alias(value, rule["profile_aliases"])
+                    for igne in igneler
+                    if _contains_profile_alias(igne, rule["profile_aliases"])
+                ))
             if not matching_profiles:
                 continue
             if rule["profile_field"] == "alerjiler":
@@ -306,10 +370,11 @@ class RuleEngine:
                 found_warnings.append(message)
                 risk_score = max(risk_score, 0.4)
 
-        for allergy in profile.get("alerjiler", []):
-            allergy_text = str(allergy).strip()
+        for allergy_text in dict.fromkeys(igne for igneler in alerji_igneleri.values() for igne in igneler):
             allergy_key = _normalize(allergy_text)
-            if not allergy_text or allergy_key in configured_allergies:
+            if allergy_key in configured_allergies or any(
+                _contains_profile_alias(allergy_text, aliases) for aliases in alerji_kural_aliaslari
+            ):
                 continue
             matches = [text for text in texts if contains_positive_food_mention(text, allergy_text)]
             if matches:
