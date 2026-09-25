@@ -775,6 +775,9 @@ Bu dört dosya tavanı **zaten** aşıyor; yalnızca onları **daha uzun** yapan
     - **F1: `resolve_food_constraints` paralel bir çözücü.** Registry/katalog eşleşmesini `RuleEngine.check_rules`'tan (`src/quality/rule_engine.py:278-290`) bağımsız yapıyor (`src/quality/food_constraints.py:127-157`) ve P0-1 normalizasyonunu kullanmıyor. Katalog yolunda kullanıcının **ham metni** yasak terim oluyor (`:154`): "fındık alerjisi" → `['fındık alerjisi']`, "fındık, ceviz" → tek terim `['fındık, ceviz']`. Ham terimle metin taraması "Fındıklı kek"i yakalamıyor (`text_avoids_ingredients` → True). Üretim yollarının son `check_rules` kontrolü yakalıyor. Hazır yanıt yollarında (`src/chat_intents.py:78/109/183`, `src/curebot_intent.py`) şu an aday metinlerde bu alerjenler olmadığı için gizli risk olarak duruyor.
     - **F2: Menü taramanın "Güvenli" listesi deterministik kontrolden geçmiyor.** `src/menu_agent.py:84-85` profil özetinin tamamını hem alerji hem hastalık olarak veriyor. Sağlık etiketi süzgeci (`src/quality/food_constraints.py:183-185`) bunu siliyor ve hard_avoid boş kalıyor. Katalog-yalnız alerjenler (fındık, ceviz, badem, midye, karides, buğday) **yazımdan bağımsız** uygulanmıyor. Ölçümde "Fındıklı baklava" düz "fındık" profilinde bile Güvenli bölümünden geçti. Yalnız ham menü metninin uyarıları başa ekleniyor (`src/routers/tools.py:865/926`, `src/curebot_tools.py:552`). Çağrı noktaları: `src/routers/tools.py:864/925`, `src/curebot_tools.py:545`.
     - **Çözülemeyen alerjide 422 ile ürün kilidi.** fıstık (tek başına), antep fıstığı, susam, soya, hardal, kereviz, gluten ve alerji alanındaki "çölyak" `unresolved_profile_items`'a düşüyor. Haftalık plan, menü tarama, buzdolabı, plan-aksiyon ve CureBot araçları 422 dönüyor (`src/routers/tools.py:631/847/908/1001/1251`, `src/curebot_tools.py:134`). Güvenli tarafta ama kullanıcı bu özellikleri hiç kullanamıyor.
+      **T1-b (25 Eylül 2026) sonrası:** alerji alanındaki gluten / gluten alerjisi / gluten hassasiyeti / gluten intoleransı / çölyak / buğday / buğday alerjisi artık çölyak kuralına bağlanıyor (`cross_field_aliases`, registry v4), 422 kalktı. "gluten, süt" ve "çölyak, fındık" çözülüyor. Kalan çözülemeyenler: fıstık (tek başına), antep fıstığı, susam, soya, hardal, kereviz → P0-3.
+      Ölçüm (`.tmp/measure_t1b_gluten.py`, 146 tarif): alerji alanındaki "gluten" önce **146/146** tarifi geçiriyordu (tarif filtresi hiçbirini elemiyordu), şimdi 103 (hastalık alanındaki "çölyak" ile küme eşit). "buğday" 125 → 103: arpa/çavdar/malt fazla bloklaması kabul edildi (provenans gerekçesi).
+      `src/menu_agent.py` içindeki geçici özet birleşimi (T2-a `b75d31f`) kaldırıldı; menü denetimi artık yalnız yapılandırılmış profil listelerinden kuruluyor. Menü ölçümü (`.tmp/measure_t2a_menu.py`) Güvenli'de kalan 5/14 → 3/14. Kalan 3: "süt" ve "süt alerjisi" → Sütlaç (F4 katalog boşluğu), Warfarin → Ispanaklı börek (kural şiddeti "avoid" değil, tutarlılık uyarısı).
     - **F4: Katalog boşluğu: "Sütlaç".** `IngredientCatalog().resolve_all("Sütlaç")` → `[]`. Süt alerjisinde `check_rules` sütlacı geçiriyor. Benzer tatlı/yemek adları için katalog taraması gerekiyor.
 21. **İki paralel ilaç ad sözlüğü (25 Eylül 2026, M1 ölçümü: `.tmp/measure_m1_ilac.py`).** İlaç adı iki bağımsız yerde tanınıyor:
     - **A:** `src/medical_knowledge/normalizer.py` `LOCAL_MEDICATION_ALIASES`. Kullanan: `check_medication_food_safety` (menü, plan, buzdolabı, araçlar, `src/nodes.py`).
@@ -797,7 +800,11 @@ Bu dört dosya tavanı **zaten** aşıyor; yalnızca onları **daha uzun** yapan
     - digoksin → besin etkileşimi var mı?
 
     Onaylanan her aday `data/catalog_decisions.provenance.json`'a `gerekli_uzman=klinik_eczaci`, `uzman_onayi=onaylandi` ile girer.
-23. **`aile_ortak_menu_olustur` (`src/nodes.py:929`) `src/` içinde hiçbir yerden çağrılmıyor. Kurucu kararı gerekiyor.** Yalnız `tests/test_nodes_family_safety.py` kullanıyor. T1-c'de (`610dcf3`) güvenlik deseni burada da düzeltildi (`:1041`, denetime üye alerjileri eklendi), ama ürün yolunda bu kodun bir etkisi yok. Karar: **ölü kod** mu (silinir, testleriyle birlikte; `src/nodes.py` known-debt'ten ~170 satır düşer, `:929-1098`), yoksa **bağlanmamış özellik** mi (router'a bağlanacaksa önce `mentor-architect`, ayrıca `family_profiles` için 422 unresolved kapısı gerekir; bugün `unresolved` toplanıyor (`:955`) ama hiçbir yerde kullanılmıyor).
+23. **`aile_ortak_menu_olustur` (`src/nodes.py:929`) `src/` içinde hiçbir yerden çağrılmıyor.** Yalnız `tests/test_nodes_family_safety.py` kullanıyor. T1-c'de (`610dcf3`) güvenlik deseni burada da düzeltildi (`:1041`, denetime üye alerjileri eklendi), ama ürün yolunda bu kodun bir etkisi yok. Bugün `unresolved` toplanıyor (`:955`) ama hiçbir yerde kullanılmıyor.
+    **Kurucu kararı (25 Eylül 2026): SİLİNMEZ, bağlanmamış özelliktir.** Router'a bağlanmadan önce üç şart:
+    - `mentor-architect` tasarımı (diyagram + onay; yeni router/uç nokta mimari birimdir).
+    - `family_profiles` için `unresolved_profile_items` doluysa **422 kapısı** (diğer üretim yollarıyla aynı fail-closed davranış).
+    - **Aile üyesi başına KVKK açık rızası.** Rıza veri sahibinden alınır; hesap sahibinin üye adına (temsilen) verdiği rıza yeterli değildir.
 
 ### 11.5 KLİNİK KURAL KAPSAMI (yüksek öncelik — diyetisyen kararı, kod kararı değil)
 
@@ -806,11 +813,28 @@ uzman onayı olmadan registry'ye kural eklenmesi yasaktır. Bu bölüm bir **gö
 değil, bir kapsam beyanıdır**: ürünün bugün ne yaptığını ve **ne yapmadığını** kayda
 geçirir.
 
-#### 11.5.1 Registry v3'te ne var, ne yok
+#### 11.5.0 Onay politikası
 
-`src/rules/food_constraints.json` (`food_constraints:v3`) **9 kural** içerir:
+`data/catalog_decisions.provenance.json` içindeki her karar bu tabloya göre onaylanır:
+
+| Değişiklik türü | Merge için | Açık Beta öncesi |
+|---|---|---|
+| Kısıtlama yönü (daha çok bloklar: ad/alan eşlemesi, alias ekleme) | Kurucu geçici onayı (`onay_turu=gecici_kisitlama`) | Uzman onayı (`uzman_onayi=onaylandi`) |
+| Gevşetme (bloklamayı kaldıran/daraltan) ve hastalık kuralları (yeni kural veya kural içeriği) | **Uzman onayı şart**, kurucu onayı yetmez | — |
+| İlaç ad / sınıf eşlemeleri | Kurucu geçici onayı (kısıtlama yönündeyse) | **Klinik eczacı** onayı (`gerekli_uzman=klinik_eczaci`) |
+
+Alan eşlemeleri (`tur=alan_eslemesi`, ör. T1-b'de alerji alanındaki gluten/buğday →
+çölyak kuralı) mevcut bir kuralın içeriğini değiştirmez, yalnız başka bir alandaki
+yazımı ona yönlendirir. Bu yüzden kısıtlama yönü sayılır; onaylayan
+`gerekli_uzman=diyetisyen`'dir.
+
+#### 11.5.1 Registry v4'te ne var, ne yok
+
+`src/rules/food_constraints.json` (`food_constraints:v4`) **9 kural** içerir:
 6 alerji/hassasiyet (inek sütü, laktoz, yumurta, yer fıstığı, kabuklu deniz ürünleri,
 balık) + 3 hastalık (çölyak/gluten, gut/sakatat, kronik böbrek/inceleme).
+v3 → v4 farkı yalnız çölyak kuralındadır: `cross_field_aliases.alerjiler` (7 yazım) ve
+alerji dilinde `cross_field_message`. Kural sayısı ve kural içeriği aynıdır.
 
 **Kural bulunmayan hastalıklar:**
 
