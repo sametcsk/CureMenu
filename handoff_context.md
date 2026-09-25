@@ -963,6 +963,7 @@ Bu bölüm kod hakkında değil, **bu projede nasıl çalışıldığı** hakkı
 - **Tek seferlik script'ler silinmez, `scripts/oneoff/` altına taşınır.**
 - **Hiçbir "kod kanıtı" uydurulmaz** — her iddia gerçek dosya okumasına dayanır.
 - **Etki ölçümü kod çalışma ağacındayken yapılır; stash'teki kod ölçülmüş sayılmaz.** Bir `git stash` içindeki değişiklik import edilmez, dolayısıyla ölçüm onu görmez. Karşılaştırma yapılacaksa her iki taraf da sırayla çalışma ağacına yazılır (ör. `git show HEAD:<yol>` ile geçici takas + `finally` ile geri yazma) ve ölçüm iki kez koşulur.
+- **Yerel ve push edilmemiş commit'te yanlış gruplama olursa kurucu onayıyla `reset --soft` yapılabilir; ağaç hash eşitliği doğrulanır. `--amend` yasağı sürer.** Önce ve sonra `git rev-parse HEAD^{tree}` alınır; iki hash aynı olmalıdır. İlk uygulama 25 Eylül 2026, T1-b: PowerShell'de satır içi commit mesajı reddedildi, stage'deki kod docs commit'ine girdi (`52abafb`). Soft reset ile `f5a1ebb` (kod) ve `12bde36` (docs) olarak ayrıldı, ağaç `f897034d1af890c29e33d4f2668fd4ebcf69f453` iki durumda da aynı. Çok satırlı commit mesajı PowerShell'de dosyadan verilir: `git commit -F .tmp/msg.txt`.
 
 ---
 
