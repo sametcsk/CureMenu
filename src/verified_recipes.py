@@ -78,7 +78,9 @@ def suz_tarifleri(snapshot, *, kategori: str = "", limit: int = 8, conn=None) ->
     uyarilar = _uzman_uyarilari(facts.diseases, facts.allergies, conn=conn)
 
     uygun: list[dict] = []
-    for recipe in dogrulanmis_tarifleri_getir(kategori or None, conn=conn):
+    # limit=None: eleme kısıt katmanında yapılır, SQL tavanında değil. Varsayılan 100
+    # ile aktif tariflerin alfabetik ilk 100'ü dışındaki tarifler hiç değerlendirilmiyordu.
+    for recipe in dogrulanmis_tarifleri_getir(kategori or None, limit=None, conn=conn):
         kontrol_terimleri, malzemeler = _malzeme_listesi(recipe.get("malzemeler_json"))
         if not kontrol_terimleri:
             continue  # no ingredient contract -> nothing to verify against -> not offered

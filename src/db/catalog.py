@@ -41,10 +41,15 @@ def uzman_kurallari_getir(tetikleyici_alan: str = None, conn: sqlite3.Connection
 
 def dogrulanmis_tarifleri_getir(
     kategori: str = None,
-    limit: int = 100,
+    limit: int | None = 100,
     conn: sqlite3.Connection = None,
 ) -> list[dict]:
-    """Return active verified recipes, optionally filtered by category."""
+    """Return active verified recipes, optionally filtered by category.
+
+    `limit=None` tüm aktif tarifleri döndürür (LIMIT cümlesi kurulmaz). Varsayılan
+    100, sessiz kesinti yaratmaması gereken çağıranların bilinçli olarak `None`
+    geçmesi için korunuyor.
+    """
     _ensure_db()
     sql = (
         "SELECT recipe_id, ad, kategori, malzemeler_json, hazirlanis, porsiyon, kalori, protein_g, "
@@ -54,8 +59,10 @@ def dogrulanmis_tarifleri_getir(
     if kategori:
         sql += " AND kategori = ?"
         params.append(kategori)
-    sql += " ORDER BY ad LIMIT ?"
-    params.append(limit)
+    sql += " ORDER BY ad"
+    if limit is not None:
+        sql += " LIMIT ?"
+        params.append(limit)
     with get_connection(conn) as _conn:
         cursor = _conn.cursor()
         cursor.execute(sql, params)
