@@ -66,3 +66,12 @@ These files already exceed the 800-line ceiling (verified 25 Sep 2026 with `wc -
 `src/database.py` is **no longer debt** — it is a 130-line façade over the `src/db/` package (18 modules). Never edit it directly; change the module under `src/db/` and re-export from `src/db/__init__.py` if needed.
 
 Also known: routers re-implement the bounded repair loop inline instead of calling `generate_with_safety_repair`. Converge it when touching that code; do not copy the pattern further. Note there are now **two** signatures of that contract — `generate_with_safety_repair` (async) and `generate_with_safety_repair_sync` (for the synchronous classic graph in `src/nodes.py`). Changing one obliges changing the other.
+
+## Token ekonomisi
+
+- 300 satırdan büyük dosyayı bütün okuma: önce Grep ile yeri bul, sonra Read ile `offset`/`limit` kullan.
+- Aynı dosyayı aynı oturumda ikinci kez okuma; değişmediyse önceki okumaya güven.
+- Ölçüm script'leri ekrana yalnız özet ve farkları basar; tam liste `.tmp/reports/` altına dosya olarak yazılır.
+- Komut çıktısını `| tail` / `| Select-Object -Last` ile sınırla; tam pytest çıktısı yalnız hata varsa.
+- Her commit sonrası kullanıcıya "bu noktada /clear önerilir" notu düş.
+- Rapor kısa olabilir ama ham son satırlar, `dosya:satır` ve sayılar ASLA kısaltılmaz.
