@@ -165,7 +165,8 @@ def test_apply_registry_bicimini_korur_yalniz_ekler(tmp_path, tarifler, registry
     yumurta_satiri = next(s for s in once if '"aliases"' in s and '"mayonez"' in s)
     # Yalnız sürüm satırı ve alias eklenen liste satırı değişir; o satır yalnız yeni öğeyi alır.
     assert silinen == [f'-  "version": "{eski_surum}",', f"-{yumurta_satiri}"], silinen
-    assert f"+{yumurta_satiri.replace('\"mayonez\"]', '\"mayonez\", \"ev yapımı mayonez\"]')}" in eklenen
+    beklenen = yumurta_satiri.replace('"mayonez"]', '"mayonez", "ev yapımı mayonez"]')
+    assert f"+{beklenen}" in eklenen
     assert "ev yapımı mayonez" in json.loads(sonra)["ingredient_groups"]["egg"]["aliases"]
 
 
