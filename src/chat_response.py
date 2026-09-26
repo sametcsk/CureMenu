@@ -1,4 +1,4 @@
-from src.presentation import format_rule_risks_for_user, soften_generated_guidance, user_facing_safety_guidance
+from src.presentation import format_rule_risks_for_user, klinik_sayilari_temizle, soften_generated_guidance, user_facing_safety_guidance
 from src.chat_intents import normalized_message
 
 _GENERIC_REVIEW_GUIDANCE = (
@@ -82,13 +82,17 @@ def _food_specific_block_answer(result: dict) -> str:
 def final_response_text(result: dict, streamed_text: str = "") -> str:
     warning = str(result.get("uyari_mesaji") or "").strip()
     profile = result.get("resolved_profile_snapshot")
-    base_answer = soften_generated_guidance(str(
+    from src.curebot_intent import soften_unsourced_clinical_limits
+
+    # Model metnindeki kalori/makro/doz sayıları kullanıcıya geçmez (deterministik uyarılar ayrı: warning).
+    # Kaynaksız sodyum sınırı önce niteliksel yönlendirmeye çevrilir, kalan sayılar sonra temizlenir.
+    base_answer = klinik_sayilari_temizle(soften_unsourced_clinical_limits(soften_generated_guidance(str(
         result.get("tarif_metni")
         or result.get("uzman_onerisi")
         or result.get("adime_raporu")
         or streamed_text
         or ""
-    ).strip())
+    ).strip())))
     if _warning_free_intent(str(result.get("istek") or result.get("mesaj") or "")):
         return base_answer or "Rica ederim. Ba\u015fka bir konuda yard\u0131mc\u0131 olmam\u0131 ister misin?"
     blocked, review_required = safety_outcome(result)

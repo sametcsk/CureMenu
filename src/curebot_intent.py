@@ -1044,7 +1044,7 @@ Use a short safety note only at the end when clearly necessary. Do not invent un
 For meal_followup, answer the current follow-up using only the local labels and current message. If those labels are insufficient, ask one short clarifying question instead of inventing the previous meal.
 For meal_followup, preserve last_meal_context exactly. If the user dislikes or rejects an ingredient, exclude it and suggest alternatives for the same meal; never turn a breakfast follow-up into lunch or dinner.
 For emotional_support, acknowledge that food decisions can feel tiring, reduce the task to one manageable next meal, and avoid diagnosis, alarmist language, or a long restriction list.
-Never claim that a food supports a medicine's effect, treats a disease, improves liver function, or balances cholesterol. Do not invent calories or macro values unless the user explicitly asks for estimates.
+Never claim that a food supports a medicine's effect, treats a disease, improves liver function, or balances cholesterol. Do not write calorie, macro or dose numbers; nutrition values are calculated by the system, not by you.
 """
     try:
         response = invoke_with_model_fallback(prompt, temperature=0.65)

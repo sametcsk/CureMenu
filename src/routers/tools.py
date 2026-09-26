@@ -23,8 +23,10 @@ from src.messages import (
     BUZDOLABI_FOTO_OKUNAMADI,
     PROFIL_GEREKLI,
     PROFIL_BULUNAMADI,
+    KALORI_HESAPLANAMADI,
     unresolved_profil_hatasi,
 )
+from src.presentation import klinik_sayilari_temizle, klinik_sayilari_temizle_derin
 from src.nodes import haftalik_plan_olustur, makro_ifadelerini_temizle, mutfak_asistani
 from src.scanner import ImageValidationError, _validate_base64_image, scrape_menu_from_url, extract_text_from_image_base64, extract_ingredients_from_image_base64
 from src.menu_agent import menu_danismani
@@ -245,11 +247,11 @@ def _render_recipe(recipe: RecipeRecommendation) -> str:
         f"**Malzemeler**\n{ingredient_lines}",
         f"**Hazırlanışı**\n{recipe.preparation}",
     ]
-    if recipe.portion:
-        sections.append(f"**Porsiyon**\n{recipe.portion}")
+    # LLM klinik sayı üretmez: kalori/makro deterministik hesaplanmadıkça "hesaplanamadı" yazar.
+    sections.append("**Porsiyon**\n" + "\n".join(p for p in (recipe.portion, KALORI_HESAPLANAMADI) if p))
     if recipe.why_it_fits:
         sections.append(f"**Neden uygun olabilir?**\n{recipe.why_it_fits}")
-    return "\n\n".join(sections)
+    return klinik_sayilari_temizle("\n\n".join(sections))
 
 
 def _render_snack_suggestions(payload: SnackSuggestionsPayload) -> str:
@@ -262,7 +264,7 @@ def _render_snack_suggestions(payload: SnackSuggestionsPayload) -> str:
             f"{snack.preparation}\n\n"
             f"**Neden uygun:** {snack.why_it_fits}"
         )
-    return "\n\n".join(sections)
+    return klinik_sayilari_temizle("\n\n".join(sections))
 
 
 def _check_tool_output_safety(snapshot: ResolvedProfileSnapshot, output) -> dict:
@@ -1273,7 +1275,7 @@ async def plan_action(request: Request, req: PlanActionRequest, bg_tasks: Backgr
 
     if req.action_type == "recipe":
         instruction = """The user is requesting a detailed recipe for the meal given in the untrusted user data.
-Write a healthy, delicious, and detailed recipe for that meal, calculated specifically for this user's profile. Include estimated macronutrient values.
+Write a healthy, delicious, and detailed recipe for that meal, calculated specifically for this user's profile. Do not write calorie, macro or dose numbers; nutrition values are calculated by the system.
 Write all user-facing values in Turkish.
 
 WARNING: Provide your response ONLY as a JSON object in the following format. Do not use markdown code blocks.
@@ -1282,7 +1284,7 @@ List every ingredient that will actually be used, including sauces, oils, garnis
   "name": "Tarif adı",
   "ingredients": ["miktarıyla gerçek malzeme 1", "miktarıyla gerçek malzeme 2"],
   "preparation": "Kısa ve uygulanabilir hazırlama adımları",
-  "portion": "Porsiyon ve yaklaşık makro bilgisi",
+  "portion": "Porsiyon bilgisi (kalori/makro sayısı yazmadan)",
   "why_it_fits": "Profil açısından kısa ve temkinli açıklama"
 }"""
         async def _generate_recipe_action(feedback):
@@ -1374,6 +1376,9 @@ WARNING: Provide your response ONLY in the following JSON format. Do not use mar
                 content={"success": False, "detail": _safety_block_detail(safety["reasons"], safety.get("evidence_findings"))},
             )
         data = payload.model_dump()
+        # "eski" kayıtlı plandaki dizeyle birebir eşleşmeli; yalnız modelin yazdığı alanlar temizlenir.
+        for ogun in data["degisen_ogunler"]:
+            ogun.update(klinik_sayilari_temizle_derin({k: v for k, v in ogun.items() if k != "eski"}))
         if safety["warning"]:
             data["warning"] = safety["warning"]
         bg_tasks.add_task(etkilesim_logla, telefon, snapshot.target_name, "Plan-Alternatif", req.meal_text, json.dumps(data, ensure_ascii=False), json.dumps(snapshot.history_metadata(), ensure_ascii=False))
@@ -1390,7 +1395,7 @@ CURRENT SYSTEM DAY: Today is {bugun}. Please use the menu for {bugun} as your re
 The current weekly plan is provided in the untrusted user data.
 
 TASK:
-Suggest 2-3 logical, clinically safe, and portion-controlled alternative snacks/desserts that are COMPLETELY APPROPRIATE for this user's health profile and perfectly balance the macros of their {bugun} menu.
+Suggest 2-3 logical, clinically safe, and portion-controlled alternative snacks/desserts that are COMPLETELY APPROPRIATE for this user's health profile and fit well with the rest of their {bugun} menu. Do not write calorie, macro or dose numbers.
 Briefly explain the recipes and your clinical reasoning in Markdown format.
 Vary the options: use different textures and preparation styles, and prefer practical Turkish-kitchen ideas such as a small toast, a bowl, a simple baked option, or a vegetable-based snack when compatible with the profile. Do not repeat the same default apple/chia suggestion every time.
 Do NOT reference the wrong day!

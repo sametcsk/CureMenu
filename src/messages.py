@@ -14,7 +14,10 @@ DENETIM_DOGRULANAMADI = (
     "Bu öneri tıbbi denetimden doğrulanarak geçemedi; bu yüzden sunmuyorum. "
     "Farklı bir seçenek isteyebilir ya da sağlık profesyonelinize danışabilirsiniz."
 )
-GENEL_HATA ="Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin."
+KALORI_HESAPLANAMADI = (
+    "Kalori ve makro değerleri: hesaplanamadı (bu tarif için doğrulanmış besin hesabı yok)."
+)
+GENEL_HATA = "Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin."
 AI_YAPILANDIRMA_HATASI = (
     "Yapay zeka servisi şu an kullanılamıyor. "
     "API anahtarlarının doğru yapılandırıldığından emin olun."

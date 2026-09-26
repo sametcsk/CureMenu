@@ -190,6 +190,29 @@ def test_guvenli_taslakta_gosterim_ve_malzeme_sozlesmesi_birlikte_yazilir(hazir_
     assert gun["meal_details"]["dinner"]["ingredients"] == ["mercimek", "havuç"]
 
 
+def test_ogun_degistir_model_kalori_sayisini_plana_yazmaz(hazir_db, monkeypatch):
+    """Görev 2.5 madde 3: model öğün adına kcal/makro yazsa bile kayıtlı plana sayı girmez."""
+    import src.routers.tools as tools_module
+    from src.database import artifact_getir
+
+    _hesap_hazirla()
+    _plan_kaydet(HESAP, "kendim")
+    _sahte_model(monkeypatch, name="Fırında levrek (420 kcal, Protein: 35 g)")
+    monkeypatch.setattr(
+        tools_module, "_check_tool_output_safety",
+        lambda snapshot, output: {"blocked": False, "reasons": [], "warning": ""},
+    )
+
+    _araci_calistir(
+        "ogun_degistir", {"gun": "Pazartesi", "ogun": "akşam"},
+        CureBotContext(telefon=HESAP, target_key="kendim"),
+    )
+
+    gun = json.loads(artifact_getir(HESAP, "kendim", "weekly_plan")["data_json"])["plan"]["days"][0]
+    assert gun["dinner"] == "Fırında levrek"
+    assert "kcal" not in json.dumps(gun, ensure_ascii=False)
+
+
 def test_bilinmeyen_ogun_adi_plani_degistirmez(hazir_db):
     from src.database import artifact_getir
 

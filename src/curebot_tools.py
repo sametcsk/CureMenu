@@ -42,6 +42,7 @@ from src.quality.food_constraints import (
     resolve_food_constraints_from_snapshot,
 )
 from src.verified_recipes import suz_tarifleri
+from src.presentation import klinik_sayilari_temizle_derin
 
 logger = get_logger(__name__)
 
@@ -209,12 +210,11 @@ async def tarif_oner(
     for tarif in tarifler:
         malzeme = ", ".join(tarif["malzemeler"][:8])
         kalori = tarif.get("kalori")
-        if kalori is None or kalori == "":
-            kalori_metni = "? kcal"
-        elif tarif.get("besin_kaynagi") == "usda_sr_legacy_v1":
+        # Yalnız deterministik USDA değeri gösterilir; LLM tahmini ya da kısmi hesap gösterilmez.
+        if tarif.get("besin_kaynagi") == "usda_sr_legacy_v1" and kalori not in (None, ""):
             kalori_metni = f"{kalori} kcal"
         else:
-            kalori_metni = f"{kalori} kcal (tahmini)"
+            kalori_metni = "kalori hesaplanamadı"
         satirlar.append(f"{tarif['ad']} ({kalori_metni}) — malzemeler: {malzeme}")
         for uyari in tarif["uyarilar"][:2]:
             satirlar.append(f"  uyarı: {uyari}")
@@ -330,17 +330,18 @@ async def ogun_degistir(
     eski_ogun = days[index].get(anahtar, "")
 
     instruction = """The user wants to replace one meal in their saved weekly plan.
-Suggest ONE completely different replacement meal that fits their profile and keeps the day's
-calorie and macro balance close to the original. Do not suggest the same meal again.
+Suggest ONE completely different replacement meal that fits their profile and keeps the day
+balanced with the rest of the plan. Do not suggest the same meal again.
+Do not write calorie, macro or dose numbers; nutrition values are calculated by the system.
 List every ingredient that will actually be used, including sauces, oils and garnishes.
 Write all user-facing text in Turkish.
 
 WARNING: Respond ONLY with a JSON object in this format, without markdown code blocks:
 {
-  "name": "Yeni öğün adı (yaklaşık kcal)",
+  "name": "Yeni öğün adı",
   "ingredients": ["miktarıyla malzeme 1", "miktarıyla malzeme 2"],
   "preparation": "Kısa hazırlanış",
-  "portion": "Porsiyon ve yaklaşık makro bilgisi",
+  "portion": "Porsiyon bilgisi (kalori/makro sayısı yazmadan)",
   "why_it_fits": "Profil açısından kısa ve temkinli açıklama"
 }"""
 
@@ -360,7 +361,9 @@ WARNING: Respond ONLY with a JSON object in this format, without markdown code b
         cevap = await _run_model_with_timeout(messages)
         from src.llm import parse_llm_response
 
-        return _parse_json_model(parse_llm_response(cevap), StructuredMealRecommendation)
+        taslak = _parse_json_model(parse_llm_response(cevap), StructuredMealRecommendation)
+        # Kaydedilen plana model kalori/makro sayısı girmez (güvenlik denetiminden önce temizlenir).
+        return StructuredMealRecommendation.model_validate(klinik_sayilari_temizle_derin(taslak.model_dump()))
 
     try:
         yeni, safety, _ = await generate_with_safety_repair(

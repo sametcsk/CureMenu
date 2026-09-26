@@ -12,7 +12,8 @@ from src.llm import invoke_with_model_fallback, parse_llm_response
 from src.agent_state import AgentState
 from src.logger import get_logger, log_failure
 from src.memory import klinik_bilgi_getir
-from src.messages import DENETIM_DOGRULANAMADI, GUARDRAIL_UYARI
+from src.messages import DENETIM_DOGRULANAMADI, GUARDRAIL_UYARI, KALORI_HESAPLANAMADI
+from src.presentation import klinik_sayilari_temizle, klinik_sayilari_temizle_derin
 from src.prompt_manager import PromptManager
 from src.governance.decision import calculate_confidence, extract_citations_from_rag
 from src.governance.events import event_update, make_event
@@ -781,7 +782,7 @@ def haftalik_plan_olustur(
     try:
         raw_response = raw_response.strip('`').removeprefix('json').strip() if raw_response.startswith('```') else raw_response
         from src.models import WeeklyPlan
-        plan_data = _enerji_degerlerini_ele(json.loads(makro_ifadelerini_temizle(raw_response)))
+        plan_data = klinik_sayilari_temizle_derin(_enerji_degerlerini_ele(json.loads(makro_ifadelerini_temizle(raw_response))))
         return WeeklyPlan(**plan_data).model_dump()
     except Exception as e:
         log_failure(logger, "weekly_plan_response_parse", e, component="weekly_plan")
@@ -830,8 +831,7 @@ def mutfak_sefi_node(state: AgentState) -> dict:
     ### 🍳 Yapılışı
     (Numbered list)
 
-    ### 📊 Porsiyon, Kalori ve Makro Değerleri
-    (Provide a DETAILED estimate per portion: Total Calories, Protein (g), Carbohydrates (g), and Fats (g). This is CRITICAL for the user's fitness/diet goals!)
+    Do not write calorie, macro or dose numbers; nutrition values are calculated by the system, not by you.
 
     MEDICAL GUARDRAIL: You MUST adjust the recipe based on the patient's profile.
     For example, if the patient has "hipertansiyon" (hypertension), you MUST strictly reduce or eliminate salt (tuz) in the recipe and add a "Chef's Medical Note" about it.
@@ -937,7 +937,7 @@ def mutfak_sefi_node(state: AgentState) -> dict:
         "FinalAnswerGenerated",
         "chef_capability",
         metadata={"output_chars": len(tarif), "repairs": repair_attempts},
-        tarif_metni=tarif,
+        tarif_metni=f"{klinik_sayilari_temizle(tarif).rstrip()}\n\n{KALORI_HESAPLANAMADI}",
     )
 
 def aile_ortak_menu_olustur(
@@ -1168,9 +1168,9 @@ def adime_raporlayici_node(state: AgentState) -> dict:
     Convert this into a valid JSON block exactly following this schema:
     {{
         "assessment": "Summary of patient profile and current state",
-        "diagnosis": "The primary nutritional diagnosis and risks",
-        "intervention": "The final selected meal and its estimated macros",
-        "monitoring_evaluation": "What the patient should monitor (e.g. blood sugar after 2 hours)"
+        "diagnosis": "Nutrition-related considerations from the supplied profile (not a medical diagnosis)",
+        "intervention": "The final selected meal (no calorie, macro or dose numbers)",
+        "monitoring_evaluation": "What the patient may discuss with their clinician (no numeric targets or timings)"
     }}
     
     RETURN ONLY JSON.

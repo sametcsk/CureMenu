@@ -99,8 +99,8 @@ def test_tarif_oner_usda_provenance_returns_exact_kalori(hazir_db):
     assert "(tahmini)" not in cevap
 
 
-def test_tarif_oner_none_provenance_returns_estimated_kalori(hazir_db):
-    """besin_kaynagi == '' / None displays '(450.0 kcal (tahmini))'."""
+def test_tarif_oner_none_provenance_kalori_gostermez(hazir_db):
+    """besin_kaynagi == '' (eski LLM tahmini): sayı gösterilmez, 'kalori hesaplanamadı' yazar."""
     _hesap_hazirla()
     _tarif_ekle(
         hazir_db,
@@ -113,11 +113,12 @@ def test_tarif_oner_none_provenance_returns_estimated_kalori(hazir_db):
     ctx = CureBotContext(telefon=HESAP, target_key="kendim", kimin_icin="kendim")
     cevap = _araci_calistir("tarif_oner", {"kategori": "kahvaltı"}, ctx)
 
-    assert "Eski Tahmin Menemen (450.0 kcal (tahmini)) — malzemeler: yumurta, domates, biber" in cevap
+    assert "Eski Tahmin Menemen (kalori hesaplanamadı) — malzemeler: yumurta, domates, biber" in cevap
+    assert "450" not in cevap
 
 
-def test_tarif_oner_partial_provenance_returns_estimated_kalori(hazir_db):
-    """besin_kaynagi == 'usda_partial_v1' displays '(450.0 kcal (tahmini))'."""
+def test_tarif_oner_partial_provenance_kalori_gostermez(hazir_db):
+    """besin_kaynagi == 'usda_partial_v1' (kısmi hesap): sayı gösterilmez, 'kalori hesaplanamadı' yazar."""
     _hesap_hazirla()
     _tarif_ekle(
         hazir_db,
@@ -130,11 +131,12 @@ def test_tarif_oner_partial_provenance_returns_estimated_kalori(hazir_db):
     ctx = CureBotContext(telefon=HESAP, target_key="kendim", kimin_icin="kendim")
     cevap = _araci_calistir("tarif_oner", {"kategori": "kahvaltı"}, ctx)
 
-    assert "Kısmi USDA Menemen (450.0 kcal (tahmini)) — malzemeler: yumurta, domates, biber" in cevap
+    assert "Kısmi USDA Menemen (kalori hesaplanamadı) — malzemeler: yumurta, domates, biber" in cevap
+    assert "450" not in cevap
 
 
-def test_tarif_oner_missing_kalori_returns_question_mark(hazir_db):
-    """kalori == None displays '(? kcal)' without '(tahmini)'."""
+def test_tarif_oner_missing_kalori_hesaplanamadi_yazar(hazir_db):
+    """kalori == None: 'kalori hesaplanamadı' yazar."""
     _hesap_hazirla()
     _tarif_ekle(
         hazir_db,
@@ -147,5 +149,5 @@ def test_tarif_oner_missing_kalori_returns_question_mark(hazir_db):
     ctx = CureBotContext(telefon=HESAP, target_key="kendim", kimin_icin="kendim")
     cevap = _araci_calistir("tarif_oner", {"kategori": "kahvaltı"}, ctx)
 
-    assert "Kalorisiz Menemen (? kcal) — malzemeler: yumurta, domates, biber" in cevap
+    assert "Kalorisiz Menemen (kalori hesaplanamadı) — malzemeler: yumurta, domates, biber" in cevap
     assert "(tahmini)" not in cevap

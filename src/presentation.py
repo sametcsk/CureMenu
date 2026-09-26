@@ -143,6 +143,71 @@ def user_facing_safety_guidance(raw_warning: str, *, blocked: bool = False, prof
     return "\n\n".join(dict.fromkeys(messages))
 
 
+_SAYI = r"~?\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?"
+_MAKRO = r"(?:protein|karbonhidrat(?:lar)?|lif|fat|fats|carbs?|carbohydrates?|fiber|sodyum|sodium)"
+# LLM klinik sayı üretmez: enerji, makro-gram ve doz ifadeleri. Tarif miktarı ("30 g peynir",
+# "200 ml süt") eşleşmez; "yağ" yalnız etiket biçiminde ("Yağ: 12 g") sayılır, "sıvı yağ: 10 g" değil.
+# Makro etiketi bir adın parçası değilse sayılır: "Protein: 25 g" evet, "Whey protein 30 g" hayır;
+# "12 g protein" evet, "30 g protein tozu" hayır (ardından ad gelir).
+_MAKRO_SONU = r"(?=\s*(?:$|[^\w\s]|ve\b|içer|sağla|var\b|bulun))"
+_KLINIK_SAYI = re.compile(
+    rf"{_SAYI}\s*(?:kcal|kkal|kilokalori|kalori|calories|cal)\b"
+    rf"|\b(?:kalori|enerji|calories)\b\s*(?:\(kcal\))?\s*[:=]\s*{_SAYI}"
+    rf"|(?<!\w\s)\b{_MAKRO}\b\s*(?:\((?:g|gr|mg)\))?\s*[:=]?\s*{_SAYI}\s*(?:g|gr|gram|mg)\b"
+    rf"|(?<!\w\s)\b{_MAKRO}\b\s*\((?:g|gr|mg)\)\s*[:=]?\s*{_SAYI}"
+    rf"|{_SAYI}\s*(?:g|gr|gram|mg)\s+{_MAKRO}\b{_MAKRO_SONU}"
+    rf"|(?<!\w\s)\byağ\b\s*(?:\(g\))?\s*[:=]\s*{_SAYI}\s*(?:g|gr|gram)?\b"
+    rf"|{_SAYI}\s*(?:mg|mcg|µg|μg|iu|ünite|unite)\b",
+    re.IGNORECASE,
+)
+_SARKAN_ETIKET = re.compile(
+    r"(?:[\s,;:\-–—]+(?:porsiyon başına|başına|yaklaşık|toplam|tahmini))*[\s,;:\-–—]*([.!?]?)\s*$", re.IGNORECASE
+)
+_KLINIK_ETIKET = re.compile(
+    r"\b(?:toplam|porsiyon|başına|basina|yaklaşık|yaklasik|tahmini|kalori|enerji|protein|karbonhidrat(?:lar)?"
+    r"|yağ|lif|sodyum|makro|değerleri|degerleri|kcal|calories|fat|carbs?|fiber)\b|[\W\d_]",
+    re.IGNORECASE,
+)
+
+
+def klinik_sayilari_temizle(metin):
+    """Model metnindeki kalori/makro/doz sayılarını kullanıcı çıktısından çıkarır.
+
+    Sayı içeren parantez düşer; sayı hâlâ kalan cümle düşer; satırın bütün cümleleri düşerse
+    ve geriye etiket dışında cümle olmayan bir ad kalıyorsa (ör. öğün adı) yalnız sayı silinir.
+    """
+    if not isinstance(metin, str) or not _KLINIK_SAYI.search(metin):
+        return metin
+    metin = re.sub(r"\s*\([^()]*\)", lambda m: "" if _KLINIK_SAYI.search(m.group(0)) else m.group(0), metin)
+    satirlar: list[str] = []
+    for satir in metin.split("\n"):
+        if not _KLINIK_SAYI.search(satir):
+            satirlar.append(satir)
+            continue
+        cumleler = re.split(r"(?<=[.!?])(?<!\d\.)\s+", satir)
+        kalan = [c for c in cumleler if not _KLINIK_SAYI.search(c)]
+        if kalan:
+            satirlar.append(" ".join(kalan))
+            continue
+        # Liste öğesi (tarif adımı) düşmez, yalnız sayı ve sarkan etiketi silinir.
+        artik = _SARKAN_ETIKET.sub(r"\1", _KLINIK_SAYI.sub("", satir))
+        liste_ogesi = re.match(r"\s*(?:[-*•]|\d+[.)])\s", satir)
+        if _KLINIK_ETIKET.sub("", artik) and (liste_ogesi or not re.search(r"[.!?]\s*$", artik)):
+            satirlar.append(artik.rstrip())
+    return "\n".join(satirlar)
+
+
+def klinik_sayilari_temizle_derin(deger):
+    """Sözlük/liste içindeki bütün metin alanlarına `klinik_sayilari_temizle` uygular."""
+    if isinstance(deger, dict):
+        return {k: klinik_sayilari_temizle_derin(v) for k, v in deger.items()}
+    if isinstance(deger, list):
+        temiz = [klinik_sayilari_temizle_derin(v) for v in deger]
+        # Yalnız sayıdan ibaret öğe ("Yağ: 12 g") boş dize olarak kalıp şema doğrulamasını bozmaz.
+        return [v for v, eski in zip(temiz, deger) if not (isinstance(eski, str) and eski.strip() and not v.strip())]
+    return klinik_sayilari_temizle(deger)
+
+
 def soften_generated_guidance(raw_text: str) -> str:
     """Remove authoritative clinical wording from model-generated user copy."""
     paragraphs = [part.strip() for part in re.split(r"\n\s*\n", str(raw_text or "")) if part.strip()]
