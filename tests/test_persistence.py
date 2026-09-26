@@ -247,9 +247,54 @@ def test_media_by_uid_roundtrip_and_owner_isolation(client):
     assert client.get("/api/media?media_type=fridge&media_uid=uid-abc").json()["media"] is None
 
 
+@pytest.fixture
+def medya_izi(monkeypatch):
+    """Önizleme yazma/okuma anındaki DB yolunu kaydeder (§11.4-18 kararsız testleri).
+
+    Düşüşte assertion mesajı iki tarafın DB yolunu, media_assets durumunu ve hesap
+    kimliğini taşır: "yazma başarılı, okuma bulamadı" hipotezinin kanıtı için.
+    """
+    import src.routers.media as media_router
+    import src.routers.tools as tools
+    from src.config import settings
+
+    iz = {"yazma_db": None, "okuma_db": None}
+    asil_kaydet, asil_getir = tools.media_kaydet, media_router.media_getir
+
+    def kaydet(*args, **kwargs):
+        iz["yazma_db"] = settings.CUREMENU_DB_PATH
+        return asil_kaydet(*args, **kwargs)
+
+    def getir(*args, **kwargs):
+        iz["okuma_db"] = settings.CUREMENU_DB_PATH
+        return asil_getir(*args, **kwargs)
+
+    monkeypatch.setattr(tools, "media_kaydet", kaydet)
+    monkeypatch.setattr(media_router, "media_getir", getir)
+    return iz
+
+
+def _medya_teshisi(iz: dict, telefon: str, media_uid: str) -> str:
+    import sqlite3
+
+    satirlar, uid_satiri, hesap = "?", "?", "?"
+    if iz["okuma_db"]:
+        conn = sqlite3.connect(iz["okuma_db"])
+        try:
+            satirlar = conn.execute("SELECT COUNT(*) FROM media_assets").fetchone()[0]
+            uid_satiri = conn.execute(
+                "SELECT account_id, media_type, byte_size FROM media_assets WHERE target_key = ?", (media_uid,)
+            ).fetchall()
+            hesap = conn.execute("SELECT account_id FROM profiles WHERE telefon = ?", (telefon,)).fetchall()
+        finally:
+            conn.close()
+    return (f"yazma_db={iz['yazma_db']} okuma_db={iz['okuma_db']} ayni={iz['yazma_db'] == iz['okuma_db']} "
+            f"media_assets_satir={satirlar} uid_satiri={uid_satiri} hesap={hesap}")
+
+
 @patch("src.routers.tools.mutfak_asistani", return_value='{"name":"Salata","ingredients":["marul","domates"],"preparation":"Karıştır."}')
 @patch("src.routers.tools.extract_ingredients_from_image_base64", return_value="marul, domates")
-def test_fridge_scan_stores_preview_by_uid_not_base64_in_log(mock_scan, mock_recipe, client):
+def test_fridge_scan_stores_preview_by_uid_not_base64_in_log(mock_scan, mock_recipe, client, medya_izi):
     from io import BytesIO
     from PIL import Image
     login_with_profile(client, "5557000019", "Fridge Media")
@@ -264,12 +309,12 @@ def test_fridge_scan_stores_preview_by_uid_not_base64_in_log(mock_scan, mock_rec
     assert metadata.get("media_uid") and metadata.get("media_type") == "fridge"
     assert "image_preview_base64" not in metadata
     got = client.get(f"/api/media?media_type=fridge&media_uid={metadata['media_uid']}").json()["media"]
-    assert got and got["image_base64"].startswith("data:image/")
+    assert got and got["image_base64"].startswith("data:image/"), _medya_teshisi(medya_izi, "5557000019", metadata["media_uid"])
 
 
 @patch("src.routers.tools.menu_danismani", return_value="🟢 Daha uygun: Salata\n🔴 Kaçın: -")
 @patch("src.routers.tools.extract_text_from_image_base64", return_value="Menu: Salata, Corba, Izgara Tavuk")
-def test_menu_scan_stores_preview_by_uid_not_base64(mock_extract, mock_advisor, client):
+def test_menu_scan_stores_preview_by_uid_not_base64(mock_extract, mock_advisor, client, medya_izi):
     from io import BytesIO
     from PIL import Image
     login_with_profile(client, "5557000040", "Menu Media")
@@ -283,7 +328,7 @@ def test_menu_scan_stores_preview_by_uid_not_base64(mock_extract, mock_advisor, 
     assert metadata.get("media_uid") and metadata.get("media_type") == "menu"
     assert "image_preview_base64" not in metadata  # no truncated base64 in the log
     got = client.get(f"/api/media?media_type=menu&media_uid={metadata['media_uid']}").json()["media"]
-    assert got and got["image_base64"].startswith("data:image/")
+    assert got and got["image_base64"].startswith("data:image/"), _medya_teshisi(medya_izi, "5557000040", metadata["media_uid"])
 
 
 @patch("src.routers.tools.menu_danismani", return_value="Metin menü analizi")
@@ -349,3 +394,34 @@ def test_member_with_minimal_fields_resolves_without_crash(client):
         snap = resolve_profile_snapshot("5557000022", minimal, db=db)
     assert snap.target_scope == "member" and snap.target_key == minimal
     assert snap.allergies == () and snap.diseases == ()
+
+
+def _gecerli_onizleme() -> str:
+    from io import BytesIO
+    from PIL import Image
+    buf = BytesIO(); Image.new("RGB", (8, 8), (1, 2, 3)).save(buf, "JPEG")
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def test_persist_preview_beklenen_db_hatasini_loglar_ve_devam_eder(monkeypatch):
+    import sqlite3
+    import src.routers.tools as tools
+
+    def kilitli(*args, **kwargs):
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(tools, "media_kaydet", kilitli)
+    media_uid, data_url = tools._persist_preview_media("5550000000", "menu", _gecerli_onizleme())
+    assert media_uid is None and data_url.startswith("data:image/jpeg;base64,")
+
+
+def test_persist_preview_beklenmeyen_istisnayi_yutmaz(monkeypatch):
+    # Fail-closed (ilke 10): programlama hatası sessizce "önizleme yok"a dönüşmez.
+    import src.routers.tools as tools
+
+    def bozuk(*args, **kwargs):
+        raise RuntimeError("beklenmeyen")
+
+    monkeypatch.setattr(tools, "media_kaydet", bozuk)
+    with pytest.raises(RuntimeError):
+        tools._persist_preview_media("5550000000", "menu", _gecerli_onizleme())

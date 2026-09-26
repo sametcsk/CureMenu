@@ -987,7 +987,7 @@ def _persist_preview_media(telefon: str, media_type: str, preview_base64: str) -
         media_uid = uuid.uuid4().hex
         media_kaydet(telefon, media_uid, media_type, data, content_type=mime)
         return media_uid, data_url
-    except Exception as exc:
+    except (sqlite3.Error, ValueError) as exc:  # ValueError, binascii.Error'ı da kapsar
         log_failure(logger, "preview_media_persist", exc, component="tools")
         return None, data_url
 
