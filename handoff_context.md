@@ -965,6 +965,24 @@ Bu bölüm kod hakkında değil, **bu projede nasıl çalışıldığı** hakkı
 - **Etki ölçümü kod çalışma ağacındayken yapılır; stash'teki kod ölçülmüş sayılmaz.** Bir `git stash` içindeki değişiklik import edilmez, dolayısıyla ölçüm onu görmez. Karşılaştırma yapılacaksa her iki taraf da sırayla çalışma ağacına yazılır (ör. `git show HEAD:<yol>` ile geçici takas + `finally` ile geri yazma) ve ölçüm iki kez koşulur.
 - **Yerel ve push edilmemiş commit'te yanlış gruplama olursa kurucu onayıyla `reset --soft` yapılabilir; ağaç hash eşitliği doğrulanır. `--amend` yasağı sürer.** Önce ve sonra `git rev-parse HEAD^{tree}` alınır; iki hash aynı olmalıdır. İlk uygulama 25 Eylül 2026, T1-b: PowerShell'de satır içi commit mesajı reddedildi, stage'deki kod docs commit'ine girdi (`52abafb`). Soft reset ile `f5a1ebb` (kod) ve `12bde36` (docs) olarak ayrıldı, ağaç `f897034d1af890c29e33d4f2668fd4ebcf69f453` iki durumda da aynı. Çok satırlı commit mesajı PowerShell'de dosyadan verilir: `git commit -F .tmp/msg.txt`.
 
+### 12.5 Kalıcı güvenlik kapısı (`tests/safety_gate/`)
+
+**Kural: safety_gate kırmızıysa commit yok; taban yalnız `update_baseline` ile güncellenir.**
+
+```bash
+python -m pytest -q -m safety_gate tests/safety_gate
+python -m tests.safety_gate.update_baseline --reason "<neden>"            # yalnız sıkılaşma
+python -m tests.safety_gate.update_baseline --reason "..." --allow-release --provenance <decision_id>
+```
+
+- **Neden var:** P0 serisinin etki ölçümleri `.tmp/measure_*.py` ile elle yapıldı. Kapı bu ölçümleri kalıcı teste çevirir. Bir değişiklik tek bir tarifi, çözücü sonucunu, menü vakasını veya ilaç eşleşmesini **gevşetirse** paket kırmızı olur. Sıkılaşma yeşil kalır, terminalde `safety_gate: tabandan fark` bölümünde raporlanır (tam liste `.tmp/reports/safety_gate_rapor.txt`).
+- **Kapsam, kilitlenen yollar:** (1) tarif yolu `suz_tarifleri`, 146 tarifin donmuş fikstürüyle geçici SQLite üzerinden; (2) `resolve_food_constraints_from_snapshot` (`hard_avoid ⊇`, kural id `⊇`, `unresolved ⊆`); (3) menü doğrulayıcı `menu_danismani`, LLM mock'lu en kötü senaryo (tabanda 3/14 Güvenli'de kalıyor); (4) iki ilaç yolu: A `check_medication_food_safety`, B `profile_matches_medication` (§11.4-21). Profil seti tek dosyada: `tests/safety_gate/profiles.py` (67 tarif/çözücü profili, 14 menü vakası, 38 ilaç yazımı).
+- **Kapsam dışı:** LLM üretim yolları (haftalık plan, CureBot cevapları, `src/routers/tools.py` üretimleri). Kapı bunların çıktısını denetlemez. Onlar promptfoo ile ayrı bir adımda ele alınacak.
+- **Taban bugünkü açıkları da içerir** (Sütlaç F4, Warfarin → Ispanaklı börek, susam/soya çözülemiyor). Kapı "doğru" demez, "HEAD'den kötü değil" der.
+- **Gevşeme** yalnız `data/catalog_decisions.provenance.json` içinde `yon=gevsetme` **ve** `uzman_onayi=onaylandi` olan bir kararla tabana alınır (§11.5.0). Kısıtlama kararı serbest bırakma yetkisi değildir.
+- **Fikstür yenileme:** `--refresh-fixture` canlı DB'yi salt okuma kipinde okur. Tarif kıyası `recipe_id` kesişimi üzerinden yapılır. Yeni tarif ve çıkarılan tarif ayrı raporlanır, ikisi de gevşeme sayılmaz. Her güncelleme `tests/safety_gate/BASELINE_LOG.md`'ye yazılır.
+- **Kapı ısırıyor mu:** `test_kapi_isiriyor_registry_alias_cikarilinca` gluten grubundan `un` alias'ını geçici çıkarır ve gevşemenin yakalandığını doğrular. Not: süt/laktoz/yumurta alias'ları tek başına çıkarıldığında katalog yolu aynı alerjeni yine yakaladığı için kapıda iz bırakmaz (26 Eylül 2026 taraması).
+
 ---
 
 ## 13. Ürün / Vizyon Yol Haritası

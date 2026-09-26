@@ -8,3 +8,4 @@ requires-python = ">=3.11,<3.14"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 pythonpath = ["."]
+markers = ["safety_gate: kalıcı güvenlik kapısı (tests/safety_gate); taban yalnız update_baseline ile güncellenir"]

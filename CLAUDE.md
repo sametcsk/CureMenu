@@ -59,6 +59,8 @@ python -m pytest -q tests/test_llm_telemetry.py tests/test_privacy_redaction.py
 python scripts/cost_report.py                    # LLM unit economics
 ```
 
+**Safety gate** (`tests/safety_gate/`, `handoff_context.md` §12.5): if it is red, no commit; the baseline changes only through `python -m tests.safety_gate.update_baseline --reason "..."`.
+
 ## Known debt — do not re-report
 
 These files already exceed the 800-line ceiling (verified 25 Sep 2026 with `wc -l`): `src/routers/chat.py` (1646), `src/routers/tools.py` (1457), `src/nodes.py` (1175 — was 1026 on 20 Sep; grew with security fix `5dd5859`), `src/curebot_intent.py` (1058). Flag only changes that make them **longer**.

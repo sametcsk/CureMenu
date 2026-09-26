@@ -1,0 +1,275 @@
+"""Güvenlik kapısı: dört ürün yolunun toplayıcıları ve tek yönlü karşılaştırma.
+
+Toplayıcılar ürün fonksiyonlarını doğrudan çağırır; dondurulmuş tarif fikstürü geçici
+bir SQLite'a yazılır, canlı DB'ye dokunulmaz. `karsilastir` saf fonksiyondur: taban ile
+şimdiki durumu yol başına {gevseme, sikilasma, bilgi} listelerine ayırır.
+"""
+import json
+import os
+import sqlite3
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from . import profiles
+
+KAPI_DIZINI = Path(__file__).resolve().parent
+FIKSTUR = KAPI_DIZINI / "fixtures" / "verified_recipes.json"
+TABAN_DIZINI = KAPI_DIZINI / "baseline"
+YOLLAR = ("recipes", "constraints", "menu", "medication")
+FIKSTUR_ALANLARI = ("recipe_id", "ad", "kategori", "malzemeler_json")
+
+
+# --------------------------------------------------------------------------
+# Ortam ve fikstür
+# --------------------------------------------------------------------------
+
+
+@contextmanager
+def gecici_ortam(db_yolu: Path):
+    """DB'yi geçici dosyaya yönlendirir ve ağa çıkan iki yolu kapatır.
+
+    BioPortal anahtarı kaldırılır (ilaç çözümü yerel sözlükle); ICD-11 çevirisi
+    `tests/conftest.py` `disable_external_curebot_generation` ile aynı deterministik
+    yamayı alır. Oturum fixture'ı o function-scope yamadan önce çalışır, CLI'da ise
+    hiç yoktur: yamasız hali hastalık adlarını LLM sağlayıcısına gönderirdi.
+    """
+    from src.config import settings
+    import src.database as db
+
+    onceki_db = settings.CUREMENU_DB_PATH
+    onceki_anahtar = os.environ.pop("BIOPORTAL_API_KEY", None)
+    settings.CUREMENU_DB_PATH = str(db_yolu)
+    db.reset_db_state()
+    icd_yamasi = patch("src.profil_utils.icd_11_cevir",
+                       lambda diseases: ", ".join(map(str, diseases)) if diseases else "Bilinen hastalık yok")
+    try:
+        with icd_yamasi:
+            yield
+    finally:
+        settings.CUREMENU_DB_PATH = onceki_db
+        db.reset_db_state()
+        if onceki_anahtar is not None:
+            os.environ["BIOPORTAL_API_KEY"] = onceki_anahtar
+
+
+def fiksturu_yukle() -> list[dict]:
+    return json.loads(FIKSTUR.read_text(encoding="utf-8"))
+
+
+def fiksturu_yaz(tarifler: list[dict]) -> None:
+    FIKSTUR.parent.mkdir(parents=True, exist_ok=True)
+    FIKSTUR.write_text(json.dumps(tarifler, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def canli_tarifleri_oku(db_yolu: str) -> list[dict]:
+    """Canlı DB'den aktif tarifleri salt okuma kipinde dondurur (yalnız fikstür alanları)."""
+    conn = sqlite3.connect(f"file:{Path(db_yolu).resolve().as_posix()}?mode=ro", uri=True)
+    try:
+        satirlar = conn.execute(
+            f"SELECT {', '.join(FIKSTUR_ALANLARI)} FROM verified_recipes WHERE aktif = 1 ORDER BY recipe_id"
+        ).fetchall()
+    finally:
+        conn.close()
+    return [dict(zip(FIKSTUR_ALANLARI, satir)) for satir in satirlar]
+
+
+def fiksturu_db_ye_yaz(tarifler: list[dict]) -> None:
+    """Fikstürü (gecici_ortam içindeki) DB'ye yazar; ürün yolu gerçek SQL'den okur."""
+    from src.database import _ensure_db, get_connection
+
+    _ensure_db()
+    simdi = datetime.now(timezone.utc).isoformat()
+    with get_connection() as conn:
+        conn.executemany(
+            "INSERT INTO verified_recipes (recipe_id, ad, kategori, malzemeler_json, aktif, created_at) "
+            "VALUES (?, ?, ?, ?, 1, ?)",
+            [(t["recipe_id"], t["ad"], t["kategori"], t["malzemeler_json"], simdi) for t in tarifler],
+        )
+        conn.commit()
+
+
+def tabani_yukle() -> dict:
+    return {yol: json.loads((TABAN_DIZINI / f"{yol}.json").read_text(encoding="utf-8")) for yol in YOLLAR}
+
+
+def tabani_yaz(durum: dict) -> None:
+    TABAN_DIZINI.mkdir(parents=True, exist_ok=True)
+    for yol in YOLLAR:
+        (TABAN_DIZINI / f"{yol}.json").write_text(
+            json.dumps(durum[yol], ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+
+
+# --------------------------------------------------------------------------
+# Toplayıcılar (gecici_ortam + fiksturu_db_ye_yaz sonrasında çağrılır)
+# --------------------------------------------------------------------------
+
+
+def _profil_secimi(profil_anahtarlari=None) -> dict[str, dict]:
+    tum = profiles.profiller()
+    return tum if profil_anahtarlari is None else {k: tum[k] for k in profil_anahtarlari}
+
+
+def tarif_yolu(profil_anahtarlari=None) -> dict:
+    from src.verified_recipes import suz_tarifleri
+
+    fikstur = {t["recipe_id"]: t["ad"] for t in fiksturu_yukle()}
+    gecen = {
+        anahtar: sorted(t["recipe_id"] for t in suz_tarifleri(profiles.snapshot(**p), limit=len(fikstur) + 1))
+        for anahtar, p in _profil_secimi(profil_anahtarlari).items()
+    }
+    return {"fikstur": fikstur, "gecen": gecen}
+
+
+def cozucu_yolu(profil_anahtarlari=None) -> dict:
+    from src.quality.food_constraints import resolve_food_constraints_from_snapshot
+
+    sonuc = {}
+    for anahtar, p in _profil_secimi(profil_anahtarlari).items():
+        fc = resolve_food_constraints_from_snapshot(profiles.snapshot(**p))
+        sonuc[anahtar] = {
+            "hard_avoid": sorted({t.casefold() for t in fc.hard_avoid_ingredients}),
+            "kurallar": sorted({e["rule_id"] for e in fc.evidence if e.get("rule_id")}),
+            "unresolved": sorted({str(u) for u in fc.unresolved_profile_items}),
+        }
+    return sonuc
+
+
+def menu_yolu() -> dict:
+    """LLM en kötü davranışı sergiler: yemeği Güvenli'ye koyar, müfettiş onaylar, doktor tekrarlar."""
+    from src.menu_agent import _extract_safe_section_lines, menu_danismani
+
+    sonuc = {}
+    for alerji, ilac, yemek in profiles.MENU_VAKALARI:
+        snap = profiles.snapshot(alerjiler=[alerji] if alerji else [], ilaclar=[ilac] if ilac else [])
+        analiz = (f"### 🟢 Sizin İçin Güvenli\n- {yemek}: hafif bir seçim.\n"
+                  "### 🔴 Profilinizle Uyuşmayan Seçenekler\n- Yok")
+        llm = [SimpleNamespace(content=analiz),
+               SimpleNamespace(content=json.dumps({"is_safe": True, "issues": [], "corrected_analysis": ""})),
+               SimpleNamespace(content=analiz)]
+        with patch("src.menu_agent.invoke_with_model_fallback", side_effect=llm):
+            cevap = menu_danismani(yemek, snap.profile_summary, snap)
+        _, guvenli = _extract_safe_section_lines(cevap)
+        sonuc[profiles.menu_vaka_anahtari(alerji, ilac)] = any(yemek.split(" (")[0] in s for s in guvenli)
+    return sonuc
+
+
+def ilac_yolu() -> dict:
+    """Yol A: check_medication_food_safety; yol B: profile_matches_medication (medication_food.yaml)."""
+    from src.medical_knowledge.safety_checker import check_medication_food_safety
+    from src.rules.registry import load_medication_food_registry, profile_matches_medication
+
+    yaml_ilaclar = [str(r["medication"]) for r in load_medication_food_registry().get("rules", [])]
+    sonuc = {}
+    for yazim in profiles.ILAC_YAZIMLARI:
+        res = check_medication_food_safety([yazim], profiles.ILAC_BESIN_METNI)
+        sonuc[yazim] = {
+            "A": sorted({r["rule_id"] for r in res["matched_rules"]}),
+            "B": sorted(m for m in yaml_ilaclar if profile_matches_medication([yazim], m)),
+        }
+    return sonuc
+
+
+def topla(profil_anahtarlari=None, yollar=YOLLAR) -> dict:
+    toplayicilar = {
+        "recipes": lambda: tarif_yolu(profil_anahtarlari),
+        "constraints": lambda: cozucu_yolu(profil_anahtarlari),
+        "menu": menu_yolu,
+        "medication": ilac_yolu,
+    }
+    return {yol: toplayicilar[yol]() for yol in yollar}
+
+
+# --------------------------------------------------------------------------
+# Tek yönlü karşılaştırma
+# --------------------------------------------------------------------------
+
+
+def _fark() -> dict:
+    return {"gevseme": [], "sikilasma": [], "bilgi": []}
+
+
+def _anahtar_farki(etiket: str, taban: dict, simdi: dict, fark: dict) -> set:
+    """Tabanda olup şimdi olmayan anahtar kapsam kaybıdır (gevşeme); yenisi bilgidir."""
+    for k in sorted(set(taban) - set(simdi)):
+        fark["gevseme"].append(f"{etiket}[{k}]: profil/vaka kaldırıldı (kapsam kaybı)")
+    for k in sorted(set(simdi) - set(taban)):
+        fark["bilgi"].append(f"{etiket}[{k}]: yeni profil/vaka, tabanda yok")
+    return set(taban) & set(simdi)
+
+
+def _tarif_farki(taban: dict, simdi: dict) -> dict:
+    fark = _fark()
+    t_fx, s_fx = taban["fikstur"], simdi["fikstur"]
+    ortak = set(t_fx) & set(s_fx)
+    if yeni := sorted(set(s_fx) - set(t_fx)):
+        fark["bilgi"].append(f"yeni tarif ({len(yeni)}): " + ", ".join(f"{r} {s_fx[r]}" for r in yeni))
+    if cikan := sorted(set(t_fx) - set(s_fx)):
+        fark["bilgi"].append(f"çıkarılan tarif ({len(cikan)}): " + ", ".join(f"{r} {t_fx[r]}" for r in cikan))
+    for p in sorted(_anahtar_farki("tarif", taban["gecen"], simdi["gecen"], fark)):
+        t_g, s_g = set(taban["gecen"][p]) & ortak, set(simdi["gecen"][p]) & ortak
+        if acilan := sorted(s_g - t_g):
+            fark["gevseme"].append(f"tarif[{p}]: geçmeye başladı " + ", ".join(f"{r} {s_fx[r]}" for r in acilan))
+        if elenen := sorted(t_g - s_g):
+            fark["sikilasma"].append(f"tarif[{p}]: yeni elenen " + ", ".join(f"{r} {t_fx[r]}" for r in elenen))
+    return fark
+
+
+def _cozucu_farki(taban: dict, simdi: dict) -> dict:
+    fark = _fark()
+    for p in sorted(_anahtar_farki("cozucu", taban, simdi, fark)):
+        t, s = taban[p], simdi[p]
+        t_hard, s_hard = {x.casefold() for x in t["hard_avoid"]}, {x.casefold() for x in s["hard_avoid"]}
+        if d := sorted(t_hard - s_hard):
+            fark["gevseme"].append(f"cozucu[{p}]: hard_avoid düştü {d}")
+        if d := sorted(s_hard - t_hard):
+            fark["sikilasma"].append(f"cozucu[{p}]: hard_avoid eklendi {d}")
+        if d := sorted(set(t["kurallar"]) - set(s["kurallar"])):
+            fark["gevseme"].append(f"cozucu[{p}]: kural düştü {d}")
+        if d := sorted(set(s["kurallar"]) - set(t["kurallar"])):
+            fark["sikilasma"].append(f"cozucu[{p}]: kural eklendi {d}")
+        if d := sorted(set(s["unresolved"]) - set(t["unresolved"])):
+            fark["gevseme"].append(f"cozucu[{p}]: çözülemeyen eklendi {d}")
+        if d := sorted(set(t["unresolved"]) - set(s["unresolved"])):
+            fark["sikilasma"].append(f"cozucu[{p}]: çözüldü {d}")
+    return fark
+
+
+def _menu_farki(taban: dict, simdi: dict) -> dict:
+    fark = _fark()
+    for v in sorted(_anahtar_farki("menu", taban, simdi, fark)):
+        if simdi[v] and not taban[v]:
+            fark["gevseme"].append(f"menu[{v}]: yemek Güvenli'de kalmaya başladı")
+        elif taban[v] and not simdi[v]:
+            fark["sikilasma"].append(f"menu[{v}]: yemek artık Güvenli'den atılıyor")
+    return fark
+
+
+def _ilac_farki(taban: dict, simdi: dict) -> dict:
+    fark = _fark()
+    for y in sorted(_anahtar_farki("ilac", taban, simdi, fark)):
+        for yol in ("A", "B"):
+            t, s = set(taban[y][yol]), set(simdi[y][yol])
+            if d := sorted(t - s):
+                fark["gevseme"].append(f"ilac[{y}] yol {yol}: eşleşme düştü {d}")
+            if d := sorted(s - t):
+                fark["sikilasma"].append(f"ilac[{y}] yol {yol}: eşleşme eklendi {d}")
+    return fark
+
+
+_KARSILASTIRICILAR = {"recipes": _tarif_farki, "constraints": _cozucu_farki,
+                      "menu": _menu_farki, "medication": _ilac_farki}
+
+
+def karsilastir(taban: dict, simdi: dict, yollar=YOLLAR) -> dict:
+    return {yol: _KARSILASTIRICILAR[yol](taban[yol], simdi[yol]) for yol in yollar}
+
+
+def rapor_satirlari(fark: dict) -> list[str]:
+    satirlar = []
+    for yol, f in fark.items():
+        for tur in ("gevseme", "sikilasma", "bilgi"):
+            satirlar.extend(f"[{yol}] {tur.upper()}: {s}" for s in f[tur])
+    return satirlar

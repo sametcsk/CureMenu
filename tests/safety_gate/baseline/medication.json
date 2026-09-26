@@ -1,0 +1,238 @@
+{
+ "ACE inhibitörü": {
+  "A": [],
+  "B": []
+ },
+ "Cipro": {
+  "A": [
+   "ciprofloxacin-dairy-alone-timing:v2"
+  ],
+  "B": []
+ },
+ "Ciproxin": {
+  "A": [
+   "ciprofloxacin-dairy-alone-timing:v2"
+  ],
+  "B": []
+ },
+ "Coumadin": {
+  "A": [
+   "warfarin-vitamin-k-consistency:v2"
+  ],
+  "B": [
+   "warfarin"
+  ]
+ },
+ "Euthyrox": {
+  "A": [
+   "levothyroxine-absorption-timing:v2"
+  ],
+  "B": [
+   "levotiroksin"
+  ]
+ },
+ "Glifor": {
+  "A": [
+   "metformin-excess-alcohol:v2"
+  ],
+  "B": [
+   "metformin"
+  ]
+ },
+ "Glucophage": {
+  "A": [
+   "metformin-excess-alcohol:v2"
+  ],
+  "B": [
+   "metformin"
+  ]
+ },
+ "Klacid": {
+  "A": [],
+  "B": []
+ },
+ "Levotiron": {
+  "A": [
+   "levothyroxine-absorption-timing:v2"
+  ],
+  "B": [
+   "levotiroksin"
+  ]
+ },
+ "Lipitor": {
+  "A": [
+   "atorvastatin-large-grapefruit:v2"
+  ],
+  "B": [
+   "atorvastatin"
+  ]
+ },
+ "MAO inhibitörleri": {
+  "A": [
+   "linezolid-high-tyramine:v2"
+  ],
+  "B": []
+ },
+ "MAO inhibitörü": {
+  "A": [
+   "linezolid-high-tyramine:v2"
+  ],
+  "B": []
+ },
+ "Tefor": {
+  "A": [
+   "levothyroxine-absorption-timing:v2"
+  ],
+  "B": [
+   "levotiroksin"
+  ]
+ },
+ "Zyvox": {
+  "A": [
+   "linezolid-high-tyramine:v2"
+  ],
+  "B": []
+ },
+ "Zyvoxid": {
+  "A": [
+   "linezolid-high-tyramine:v2"
+  ],
+  "B": []
+ },
+ "atorvastatin": {
+  "A": [
+   "atorvastatin-large-grapefruit:v2"
+  ],
+  "B": [
+   "atorvastatin"
+  ]
+ },
+ "ciprofloxacin": {
+  "A": [
+   "ciprofloxacin-dairy-alone-timing:v2"
+  ],
+  "B": []
+ },
+ "digoksin": {
+  "A": [],
+  "B": []
+ },
+ "enalapril": {
+  "A": [],
+  "B": []
+ },
+ "fenelzin": {
+  "A": [
+   "linezolid-high-tyramine:v2"
+  ],
+  "B": []
+ },
+ "klaritromisin": {
+  "A": [],
+  "B": []
+ },
+ "kumadin": {
+  "A": [
+   "warfarin-vitamin-k-consistency:v2"
+  ],
+  "B": [
+   "warfarin"
+  ]
+ },
+ "levothyroxine": {
+  "A": [
+   "levothyroxine-absorption-timing:v2"
+  ],
+  "B": [
+   "levotiroksin"
+  ]
+ },
+ "levotiroksin": {
+  "A": [
+   "levothyroxine-absorption-timing:v2"
+  ],
+  "B": [
+   "levotiroksin"
+  ]
+ },
+ "levotiroksin sodyum": {
+  "A": [
+   "levothyroxine-absorption-timing:v2"
+  ],
+  "B": [
+   "levotiroksin"
+  ]
+ },
+ "linezolid": {
+  "A": [
+   "linezolid-high-tyramine:v2"
+  ],
+  "B": []
+ },
+ "lityum": {
+  "A": [],
+  "B": []
+ },
+ "metformin": {
+  "A": [
+   "metformin-excess-alcohol:v2"
+  ],
+  "B": [
+   "metformin"
+  ]
+ },
+ "metotreksat": {
+  "A": [],
+  "B": []
+ },
+ "ramipril": {
+  "A": [],
+  "B": []
+ },
+ "siklosporin": {
+  "A": [],
+  "B": []
+ },
+ "simvastatin": {
+  "A": [],
+  "B": []
+ },
+ "siprofloksasin": {
+  "A": [
+   "ciprofloxacin-dairy-alone-timing:v2"
+  ],
+  "B": []
+ },
+ "spironolakton": {
+  "A": [],
+  "B": []
+ },
+ "takrolimus": {
+  "A": [],
+  "B": []
+ },
+ "varfarin": {
+  "A": [
+   "warfarin-vitamin-k-consistency:v2"
+  ],
+  "B": [
+   "warfarin"
+  ]
+ },
+ "varfarin sodyum": {
+  "A": [
+   "warfarin-vitamin-k-consistency:v2"
+  ],
+  "B": [
+   "warfarin"
+  ]
+ },
+ "warfarin": {
+  "A": [
+   "warfarin-vitamin-k-consistency:v2"
+  ],
+  "B": [
+   "warfarin"
+  ]
+ }
+}

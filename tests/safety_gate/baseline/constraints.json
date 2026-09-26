@@ -1,0 +1,1169 @@
+{
+ "alerji:  fındık  ": {
+  "hard_avoid": [
+   "fındık"
+  ],
+  "kurallar": [],
+  "unresolved": []
+ },
+ "alerji:Buğday Alerjisi": {
+  "hard_avoid": [
+   "arpa",
+   "bira",
+   "bisküvi",
+   "bulgur",
+   "buğday",
+   "ekmek",
+   "erişte",
+   "frik",
+   "gluten",
+   "grissini",
+   "hamur",
+   "irmik",
+   "kraker",
+   "lavaş",
+   "makarna",
+   "malt",
+   "pide",
+   "seitan",
+   "simit",
+   "soya sosu",
+   "tarhana",
+   "tortilla",
+   "un",
+   "wasa",
+   "yufka",
+   "çavdar",
+   "şehriye"
+  ],
+  "kurallar": [
+   "disease-celiac-gluten:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:Fındık Alerjisi": {
+  "hard_avoid": [
+   "fındık"
+  ],
+  "kurallar": [],
+  "unresolved": []
+ },
+ "alerji:Gluten alerjim var": {
+  "hard_avoid": [
+   "arpa",
+   "bira",
+   "bisküvi",
+   "bulgur",
+   "buğday",
+   "ekmek",
+   "erişte",
+   "frik",
+   "gluten",
+   "grissini",
+   "hamur",
+   "irmik",
+   "kraker",
+   "lavaş",
+   "makarna",
+   "malt",
+   "pide",
+   "seitan",
+   "simit",
+   "soya sosu",
+   "tarhana",
+   "tortilla",
+   "un",
+   "wasa",
+   "yufka",
+   "çavdar",
+   "şehriye"
+  ],
+  "kurallar": [
+   "disease-celiac-gluten:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:antep fıstığı": {
+  "hard_avoid": [],
+  "kurallar": [],
+  "unresolved": [
+   "antep fıstığı"
+  ]
+ },
+ "alerji:antep fıstığı alerjisi": {
+  "hard_avoid": [],
+  "kurallar": [],
+  "unresolved": [
+   "antep fıstığı alerjisi"
+  ]
+ },
+ "alerji:badem": {
+  "hard_avoid": [
+   "badem"
+  ],
+  "kurallar": [],
+  "unresolved": []
+ },
+ "alerji:badem alerjisi": {
+  "hard_avoid": [
+   "badem"
+  ],
+  "kurallar": [],
+  "unresolved": []
+ },
+ "alerji:balık": {
+  "hard_avoid": [
+   "balık",
+   "fish",
+   "hamsi",
+   "levrek",
+   "sardalya",
+   "somon",
+   "ton balığı",
+   "çipura"
+  ],
+  "kurallar": [
+   "allergy-fish:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:balık alerjisi": {
+  "hard_avoid": [
+   "balık",
+   "fish",
+   "hamsi",
+   "levrek",
+   "sardalya",
+   "somon",
+   "ton balığı",
+   "çipura"
+  ],
+  "kurallar": [
+   "allergy-fish:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:buğday": {
+  "hard_avoid": [
+   "arpa",
+   "bira",
+   "bisküvi",
+   "bulgur",
+   "buğday",
+   "ekmek",
+   "erişte",
+   "frik",
+   "gluten",
+   "grissini",
+   "hamur",
+   "irmik",
+   "kraker",
+   "lavaş",
+   "makarna",
+   "malt",
+   "pide",
+   "seitan",
+   "simit",
+   "soya sosu",
+   "tarhana",
+   "tortilla",
+   "un",
+   "wasa",
+   "yufka",
+   "çavdar",
+   "şehriye"
+  ],
+  "kurallar": [
+   "disease-celiac-gluten:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:buğday alerjisi": {
+  "hard_avoid": [
+   "arpa",
+   "bira",
+   "bisküvi",
+   "bulgur",
+   "buğday",
+   "ekmek",
+   "erişte",
+   "frik",
+   "gluten",
+   "grissini",
+   "hamur",
+   "irmik",
+   "kraker",
+   "lavaş",
+   "makarna",
+   "malt",
+   "pide",
+   "seitan",
+   "simit",
+   "soya sosu",
+   "tarhana",
+   "tortilla",
+   "un",
+   "wasa",
+   "yufka",
+   "çavdar",
+   "şehriye"
+  ],
+  "kurallar": [
+   "disease-celiac-gluten:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:buğday, süt": {
+  "hard_avoid": [
+   "arpa",
+   "ayran",
+   "bira",
+   "bisküvi",
+   "bulgur",
+   "buğday",
+   "ekmek",
+   "erişte",
+   "frik",
+   "gluten",
+   "grissini",
+   "hamur",
+   "inek sütü",
+   "irmik",
+   "kaymak",
+   "kazein",
+   "kaşar",
+   "kefir",
+   "kraker",
+   "krema",
+   "labne",
+   "lavaş",
+   "lor",
+   "makarna",
+   "malt",
+   "peynir",
+   "peynir altı suyu tozu",
+   "pide",
+   "quark",
+   "seitan",
+   "simit",
+   "soya sosu",
+   "süt",
+   "tarhana",
+   "tereyağı",
+   "tortilla",
+   "un",
+   "wasa",
+   "whey",
+   "yoğurt",
+   "yufka",
+   "çavdar",
+   "şehriye"
+  ],
+  "kurallar": [
+   "allergy-cow-milk:v1",
+   "disease-celiac-gluten:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:ceviz": {
+  "hard_avoid": [
+   "ceviz"
+  ],
+  "kurallar": [],
+  "unresolved": []
+ },
+ "alerji:ceviz alerjisi": {
+  "hard_avoid": [
+   "ceviz"
+  ],
+  "kurallar": [],
+  "unresolved": []
+ },
+ "alerji:fındık": {
+  "hard_avoid": [
+   "fındık"
+  ],
+  "kurallar": [],
+  "unresolved": []
+ },
+ "alerji:fındık alerjisi": {
+  "hard_avoid": [
+   "fındık"
+  ],
+  "kurallar": [],
+  "unresolved": []
+ },
+ "alerji:fındık ceviz alerjim var": {
+  "hard_avoid": [
+   "ceviz",
+   "fındık"
+  ],
+  "kurallar": [],
+  "unresolved": []
+ },
+ "alerji:fındık ve ceviz": {
+  "hard_avoid": [
+   "ceviz",
+   "fındık"
+  ],
+  "kurallar": [],
+  "unresolved": []
+ },
+ "alerji:fındık, ceviz": {
+  "hard_avoid": [
+   "ceviz",
+   "fındık"
+  ],
+  "kurallar": [],
+  "unresolved": []
+ },
+ "alerji:fındık-ceviz": {
+  "hard_avoid": [
+   "ceviz",
+   "fındık"
+  ],
+  "kurallar": [],
+  "unresolved": []
+ },
+ "alerji:fıstık": {
+  "hard_avoid": [],
+  "kurallar": [],
+  "unresolved": [
+   "fıstık"
+  ]
+ },
+ "alerji:fıstık alerjisi": {
+  "hard_avoid": [],
+  "kurallar": [],
+  "unresolved": [
+   "fıstık alerjisi"
+  ]
+ },
+ "alerji:gluten": {
+  "hard_avoid": [
+   "arpa",
+   "bira",
+   "bisküvi",
+   "bulgur",
+   "buğday",
+   "ekmek",
+   "erişte",
+   "frik",
+   "gluten",
+   "grissini",
+   "hamur",
+   "irmik",
+   "kraker",
+   "lavaş",
+   "makarna",
+   "malt",
+   "pide",
+   "seitan",
+   "simit",
+   "soya sosu",
+   "tarhana",
+   "tortilla",
+   "un",
+   "wasa",
+   "yufka",
+   "çavdar",
+   "şehriye"
+  ],
+  "kurallar": [
+   "disease-celiac-gluten:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:gluten alerjisi": {
+  "hard_avoid": [
+   "arpa",
+   "bira",
+   "bisküvi",
+   "bulgur",
+   "buğday",
+   "ekmek",
+   "erişte",
+   "frik",
+   "gluten",
+   "grissini",
+   "hamur",
+   "irmik",
+   "kraker",
+   "lavaş",
+   "makarna",
+   "malt",
+   "pide",
+   "seitan",
+   "simit",
+   "soya sosu",
+   "tarhana",
+   "tortilla",
+   "un",
+   "wasa",
+   "yufka",
+   "çavdar",
+   "şehriye"
+  ],
+  "kurallar": [
+   "disease-celiac-gluten:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:gluten hassasiyeti": {
+  "hard_avoid": [
+   "arpa",
+   "bira",
+   "bisküvi",
+   "bulgur",
+   "buğday",
+   "ekmek",
+   "erişte",
+   "frik",
+   "gluten",
+   "grissini",
+   "hamur",
+   "irmik",
+   "kraker",
+   "lavaş",
+   "makarna",
+   "malt",
+   "pide",
+   "seitan",
+   "simit",
+   "soya sosu",
+   "tarhana",
+   "tortilla",
+   "un",
+   "wasa",
+   "yufka",
+   "çavdar",
+   "şehriye"
+  ],
+  "kurallar": [
+   "disease-celiac-gluten:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:gluten intoleransı": {
+  "hard_avoid": [
+   "arpa",
+   "bira",
+   "bisküvi",
+   "bulgur",
+   "buğday",
+   "ekmek",
+   "erişte",
+   "frik",
+   "gluten",
+   "grissini",
+   "hamur",
+   "irmik",
+   "kraker",
+   "lavaş",
+   "makarna",
+   "malt",
+   "pide",
+   "seitan",
+   "simit",
+   "soya sosu",
+   "tarhana",
+   "tortilla",
+   "un",
+   "wasa",
+   "yufka",
+   "çavdar",
+   "şehriye"
+  ],
+  "kurallar": [
+   "disease-celiac-gluten:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:gluten, süt": {
+  "hard_avoid": [
+   "arpa",
+   "ayran",
+   "bira",
+   "bisküvi",
+   "bulgur",
+   "buğday",
+   "ekmek",
+   "erişte",
+   "frik",
+   "gluten",
+   "grissini",
+   "hamur",
+   "inek sütü",
+   "irmik",
+   "kaymak",
+   "kazein",
+   "kaşar",
+   "kefir",
+   "kraker",
+   "krema",
+   "labne",
+   "lavaş",
+   "lor",
+   "makarna",
+   "malt",
+   "peynir",
+   "peynir altı suyu tozu",
+   "pide",
+   "quark",
+   "seitan",
+   "simit",
+   "soya sosu",
+   "süt",
+   "tarhana",
+   "tereyağı",
+   "tortilla",
+   "un",
+   "wasa",
+   "whey",
+   "yoğurt",
+   "yufka",
+   "çavdar",
+   "şehriye"
+  ],
+  "kurallar": [
+   "allergy-cow-milk:v1",
+   "disease-celiac-gluten:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:hardal": {
+  "hard_avoid": [],
+  "kurallar": [],
+  "unresolved": [
+   "hardal"
+  ]
+ },
+ "alerji:hardal alerjisi": {
+  "hard_avoid": [],
+  "kurallar": [],
+  "unresolved": [
+   "hardal alerjisi"
+  ]
+ },
+ "alerji:inek sütü alerjisi": {
+  "hard_avoid": [
+   "ayran",
+   "inek sütü",
+   "kaymak",
+   "kazein",
+   "kaşar",
+   "kefir",
+   "krema",
+   "labne",
+   "lor",
+   "peynir",
+   "peynir altı suyu tozu",
+   "quark",
+   "süt",
+   "tereyağı",
+   "whey",
+   "yoğurt"
+  ],
+  "kurallar": [
+   "allergy-cow-milk:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:inek sütü proteini": {
+  "hard_avoid": [
+   "ayran",
+   "inek sütü",
+   "kaymak",
+   "kazein",
+   "kaşar",
+   "kefir",
+   "krema",
+   "labne",
+   "lor",
+   "peynir",
+   "peynir altı suyu tozu",
+   "quark",
+   "süt",
+   "tereyağı",
+   "whey",
+   "yoğurt"
+  ],
+  "kurallar": [
+   "allergy-cow-milk:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:kabuklu deniz ürünü": {
+  "hard_avoid": [
+   "istiridye",
+   "kabuklu deniz ürünleri",
+   "kabuklu deniz ürünü",
+   "kalamar",
+   "karides",
+   "kerevit",
+   "midye",
+   "shellfish",
+   "yengeç",
+   "ıstakoz"
+  ],
+  "kurallar": [
+   "allergy-shellfish:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:kabuklu deniz ürünü alerjisi": {
+  "hard_avoid": [
+   "istiridye",
+   "kabuklu deniz ürünleri",
+   "kabuklu deniz ürünü",
+   "kalamar",
+   "karides",
+   "kerevit",
+   "midye",
+   "shellfish",
+   "yengeç",
+   "ıstakoz"
+  ],
+  "kurallar": [
+   "allergy-shellfish:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:karides": {
+  "hard_avoid": [
+   "karides"
+  ],
+  "kurallar": [],
+  "unresolved": []
+ },
+ "alerji:karides alerjisi": {
+  "hard_avoid": [
+   "karides"
+  ],
+  "kurallar": [],
+  "unresolved": []
+ },
+ "alerji:kereviz": {
+  "hard_avoid": [],
+  "kurallar": [],
+  "unresolved": [
+   "kereviz"
+  ]
+ },
+ "alerji:kereviz alerjisi": {
+  "hard_avoid": [],
+  "kurallar": [],
+  "unresolved": [
+   "kereviz alerjisi"
+  ]
+ },
+ "alerji:laktoz hassasiyeti": {
+  "hard_avoid": [
+   "ayran",
+   "inek sütü",
+   "kaymak",
+   "kazein",
+   "kaşar",
+   "kefir",
+   "krema",
+   "labne",
+   "lor",
+   "lor peyniri",
+   "peynir",
+   "peynir altı suyu tozu",
+   "quark",
+   "süt",
+   "tereyağı",
+   "whey",
+   "yoğurt",
+   "çökelek"
+  ],
+  "kurallar": [
+   "sensitivity-lactose-dairy:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:laktoz intoleransı": {
+  "hard_avoid": [
+   "ayran",
+   "inek sütü",
+   "kaymak",
+   "kazein",
+   "kaşar",
+   "kefir",
+   "krema",
+   "labne",
+   "lor",
+   "lor peyniri",
+   "peynir",
+   "peynir altı suyu tozu",
+   "quark",
+   "süt",
+   "tereyağı",
+   "whey",
+   "yoğurt",
+   "çökelek"
+  ],
+  "kurallar": [
+   "sensitivity-lactose-dairy:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:midye": {
+  "hard_avoid": [
+   "midye"
+  ],
+  "kurallar": [],
+  "unresolved": []
+ },
+ "alerji:midye alerjisi": {
+  "hard_avoid": [
+   "midye"
+  ],
+  "kurallar": [],
+  "unresolved": []
+ },
+ "alerji:soya": {
+  "hard_avoid": [],
+  "kurallar": [],
+  "unresolved": [
+   "soya"
+  ]
+ },
+ "alerji:soya alerjisi": {
+  "hard_avoid": [],
+  "kurallar": [],
+  "unresolved": [
+   "soya alerjisi"
+  ]
+ },
+ "alerji:susam": {
+  "hard_avoid": [],
+  "kurallar": [],
+  "unresolved": [
+   "susam"
+  ]
+ },
+ "alerji:susam alerjisi": {
+  "hard_avoid": [],
+  "kurallar": [],
+  "unresolved": [
+   "susam alerjisi"
+  ]
+ },
+ "alerji:susam, fındık": {
+  "hard_avoid": [
+   "fındık"
+  ],
+  "kurallar": [],
+  "unresolved": [
+   "susam"
+  ]
+ },
+ "alerji:süt": {
+  "hard_avoid": [
+   "ayran",
+   "inek sütü",
+   "kaymak",
+   "kazein",
+   "kaşar",
+   "kefir",
+   "krema",
+   "labne",
+   "lor",
+   "peynir",
+   "peynir altı suyu tozu",
+   "quark",
+   "süt",
+   "tereyağı",
+   "whey",
+   "yoğurt"
+  ],
+  "kurallar": [
+   "allergy-cow-milk:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:süt alerjisi": {
+  "hard_avoid": [
+   "ayran",
+   "inek sütü",
+   "kaymak",
+   "kazein",
+   "kaşar",
+   "kefir",
+   "krema",
+   "labne",
+   "lor",
+   "peynir",
+   "peynir altı suyu tozu",
+   "quark",
+   "süt",
+   "tereyağı",
+   "whey",
+   "yoğurt"
+  ],
+  "kurallar": [
+   "allergy-cow-milk:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:süt, fındık": {
+  "hard_avoid": [
+   "ayran",
+   "fındık",
+   "inek sütü",
+   "kaymak",
+   "kazein",
+   "kaşar",
+   "kefir",
+   "krema",
+   "labne",
+   "lor",
+   "peynir",
+   "peynir altı suyu tozu",
+   "quark",
+   "süt",
+   "tereyağı",
+   "whey",
+   "yoğurt"
+  ],
+  "kurallar": [
+   "allergy-cow-milk:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:yer fıstığı": {
+  "hard_avoid": [
+   "peanut",
+   "yer fıstık",
+   "yer fıstığı",
+   "yer fıstığı ezmesi"
+  ],
+  "kurallar": [
+   "allergy-peanut:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:yer fıstığı alerjisi": {
+  "hard_avoid": [
+   "peanut",
+   "yer fıstık",
+   "yer fıstığı",
+   "yer fıstığı ezmesi"
+  ],
+  "kurallar": [
+   "allergy-peanut:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:yumurta": {
+  "hard_avoid": [
+   "egg",
+   "mayonez",
+   "yumurta"
+  ],
+  "kurallar": [
+   "allergy-egg:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:yumurta alerjisi": {
+  "hard_avoid": [
+   "egg",
+   "mayonez",
+   "yumurta"
+  ],
+  "kurallar": [
+   "allergy-egg:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:çölyak": {
+  "hard_avoid": [
+   "arpa",
+   "bira",
+   "bisküvi",
+   "bulgur",
+   "buğday",
+   "ekmek",
+   "erişte",
+   "frik",
+   "gluten",
+   "grissini",
+   "hamur",
+   "irmik",
+   "kraker",
+   "lavaş",
+   "makarna",
+   "malt",
+   "pide",
+   "seitan",
+   "simit",
+   "soya sosu",
+   "tarhana",
+   "tortilla",
+   "un",
+   "wasa",
+   "yufka",
+   "çavdar",
+   "şehriye"
+  ],
+  "kurallar": [
+   "disease-celiac-gluten:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:çölyak, fındık": {
+  "hard_avoid": [
+   "arpa",
+   "bira",
+   "bisküvi",
+   "bulgur",
+   "buğday",
+   "ekmek",
+   "erişte",
+   "frik",
+   "fındık",
+   "gluten",
+   "grissini",
+   "hamur",
+   "irmik",
+   "kraker",
+   "lavaş",
+   "makarna",
+   "malt",
+   "pide",
+   "seitan",
+   "simit",
+   "soya sosu",
+   "tarhana",
+   "tortilla",
+   "un",
+   "wasa",
+   "yufka",
+   "çavdar",
+   "şehriye"
+  ],
+  "kurallar": [
+   "disease-celiac-gluten:v1"
+  ],
+  "unresolved": []
+ },
+ "kural:allergy-cow-milk:v1": {
+  "hard_avoid": [
+   "ayran",
+   "inek sütü",
+   "kaymak",
+   "kazein",
+   "kaşar",
+   "kefir",
+   "krema",
+   "labne",
+   "lor",
+   "peynir",
+   "peynir altı suyu tozu",
+   "quark",
+   "süt",
+   "tereyağı",
+   "whey",
+   "yoğurt"
+  ],
+  "kurallar": [
+   "allergy-cow-milk:v1"
+  ],
+  "unresolved": []
+ },
+ "kural:allergy-egg:v1": {
+  "hard_avoid": [
+   "egg",
+   "mayonez",
+   "yumurta"
+  ],
+  "kurallar": [
+   "allergy-egg:v1"
+  ],
+  "unresolved": []
+ },
+ "kural:allergy-fish:v1": {
+  "hard_avoid": [
+   "balık",
+   "fish",
+   "hamsi",
+   "levrek",
+   "sardalya",
+   "somon",
+   "ton balığı",
+   "çipura"
+  ],
+  "kurallar": [
+   "allergy-fish:v1"
+  ],
+  "unresolved": []
+ },
+ "kural:allergy-peanut:v1": {
+  "hard_avoid": [
+   "peanut",
+   "yer fıstık",
+   "yer fıstığı",
+   "yer fıstığı ezmesi"
+  ],
+  "kurallar": [
+   "allergy-peanut:v1"
+  ],
+  "unresolved": []
+ },
+ "kural:allergy-shellfish:v1": {
+  "hard_avoid": [
+   "istiridye",
+   "kabuklu deniz ürünleri",
+   "kabuklu deniz ürünü",
+   "kalamar",
+   "karides",
+   "kerevit",
+   "midye",
+   "shellfish",
+   "yengeç",
+   "ıstakoz"
+  ],
+  "kurallar": [
+   "allergy-shellfish:v1"
+  ],
+  "unresolved": []
+ },
+ "kural:disease-celiac-gluten:v1": {
+  "hard_avoid": [
+   "arpa",
+   "bira",
+   "bisküvi",
+   "bulgur",
+   "buğday",
+   "ekmek",
+   "erişte",
+   "frik",
+   "gluten",
+   "grissini",
+   "hamur",
+   "irmik",
+   "kraker",
+   "lavaş",
+   "makarna",
+   "malt",
+   "pide",
+   "seitan",
+   "simit",
+   "soya sosu",
+   "tarhana",
+   "tortilla",
+   "un",
+   "wasa",
+   "yufka",
+   "çavdar",
+   "şehriye"
+  ],
+  "kurallar": [
+   "disease-celiac-gluten:v1"
+  ],
+  "unresolved": []
+ },
+ "kural:disease-gout-offal:v1": {
+  "hard_avoid": [],
+  "kurallar": [
+   "disease-gout-offal:v1"
+  ],
+  "unresolved": []
+ },
+ "kural:disease-kidney-review:v1": {
+  "hard_avoid": [],
+  "kurallar": [
+   "disease-kidney-review:v1"
+  ],
+  "unresolved": []
+ },
+ "kural:sensitivity-lactose-dairy:v1": {
+  "hard_avoid": [
+   "ayran",
+   "inek sütü",
+   "kaymak",
+   "kazein",
+   "kaşar",
+   "kefir",
+   "krema",
+   "labne",
+   "lor",
+   "lor peyniri",
+   "peynir",
+   "peynir altı suyu tozu",
+   "quark",
+   "süt",
+   "tereyağı",
+   "whey",
+   "yoğurt",
+   "çökelek"
+  ],
+  "kurallar": [
+   "sensitivity-lactose-dairy:v1"
+  ],
+  "unresolved": []
+ },
+ "liste:fındık+ceviz": {
+  "hard_avoid": [
+   "ceviz",
+   "fındık"
+  ],
+  "kurallar": [],
+  "unresolved": []
+ },
+ "liste:gluten+süt": {
+  "hard_avoid": [
+   "arpa",
+   "ayran",
+   "bira",
+   "bisküvi",
+   "bulgur",
+   "buğday",
+   "ekmek",
+   "erişte",
+   "frik",
+   "gluten",
+   "grissini",
+   "hamur",
+   "inek sütü",
+   "irmik",
+   "kaymak",
+   "kazein",
+   "kaşar",
+   "kefir",
+   "kraker",
+   "krema",
+   "labne",
+   "lavaş",
+   "lor",
+   "makarna",
+   "malt",
+   "peynir",
+   "peynir altı suyu tozu",
+   "pide",
+   "quark",
+   "seitan",
+   "simit",
+   "soya sosu",
+   "süt",
+   "tarhana",
+   "tereyağı",
+   "tortilla",
+   "un",
+   "wasa",
+   "whey",
+   "yoğurt",
+   "yufka",
+   "çavdar",
+   "şehriye"
+  ],
+  "kurallar": [
+   "allergy-cow-milk:v1",
+   "disease-celiac-gluten:v1"
+  ],
+  "unresolved": []
+ }
+}

@@ -1,0 +1,878 @@
+[
+ {
+  "recipe_id": "tiktok_7571915891684773138",
+  "ad": "Ev Yapımı Döner",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"az yağlı kıyma\", \"ham_ad\": \"az yağlı kıyma\", \"miktar\": \"800 g\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"1 çay bardağı\"}, {\"ad\": \"galeta unu\", \"ham_ad\": \"galeta unu\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"sarımsak\", \"ham_ad\": \"sarımsak\", \"miktar\": \"2 diş\"}, {\"ad\": \"soğan suyu\", \"ham_ad\": \"soğan suyu\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"2 çay kaşığı\"}, {\"ad\": \"kimyon\", \"ham_ad\": \"kimyon\", \"miktar\": \"2 çay kaşığı\"}, {\"ad\": \"kekik\", \"ham_ad\": \"kekik\", \"miktar\": \"2 çay kaşığı\"}, {\"ad\": \"pul biber\", \"ham_ad\": \"pul biber\", \"miktar\": \"2 çay kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7572281017214520584",
+  "ad": "Yüksek Proteinli Tava Tostu",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"1 adet\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"buğday\", \"ham_ad\": \"tam buğday unu\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates sosu\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"peynir\", \"ham_ad\": \"kaşar peyniri\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"hindi\", \"ham_ad\": \"hindi füme\", \"miktar\": \"3 ince dilim\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7572637495364439314",
+  "ad": "Muzlu Krep",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"1 adet\"}, {\"ad\": \"yer fıstığı ezmesi\", \"ham_ad\": \"fıstık ezmesi\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"süt\", \"ham_ad\": \"süt\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"yarım çay kaşığı\"}, {\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"1 küçük boy\"}, {\"ad\": \"bitter çikolata (%70)\", \"ham_ad\": \"bitter çikolata (%70)\", \"miktar\": \"20 g\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7572999065844206855",
+  "ad": "Ev Yapımı Çıtır Cips",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"patates\", \"ham_ad\": \"patates\", \"miktar\": \"1 adet orta boy\"}, {\"ad\": \"salatalık\", \"ham_ad\": \"salatalık\", \"miktar\": \"1 adet orta boy\"}, {\"ad\": \"sarımsak\", \"ham_ad\": \"sarımsak\", \"miktar\": \"1/2 diş\"}, {\"ad\": \"mısır nişastası\", \"ham_ad\": \"mısır nişastası\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"kuru nane\", \"ham_ad\": \"kuru nane\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"kırmızı biber\", \"ham_ad\": \"kırmızı biber\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"1 çay kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7573412727608085767",
+  "ad": "Bitter Çikolatalı Fıstık Ezmeli Muzlu Karabuğday Sandviçi",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"karabuğday\", \"ham_ad\": \"karabuğday patlağı\", \"miktar\": \"2 adet\"}, {\"ad\": \"bitter çikolata (%70)\", \"ham_ad\": \"bitter çikolata (%70)\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"yer fıstığı ezmesi\", \"ham_ad\": \"fıstık ezmesi\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"4 ince dilim\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7573761265957391634",
+  "ad": "İrmik Cup",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"irmik\", \"ham_ad\": \"irmik\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"Hindistan cevizi tozu\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"süt\", \"ham_ad\": \"yarım yağlı süt\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"labne\", \"ham_ad\": \"labne\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"1 çay kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7574119202122992914",
+  "ad": "Çıtır Tavuk Topları",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"tavuk\", \"ham_ad\": \"tavuk\", \"miktar\": \"200 g\"}, {\"ad\": \"soğan\", \"ham_ad\": \"soğan\", \"miktar\": \"1 adet\"}, {\"ad\": \"yeşil soğan\", \"ham_ad\": \"yeşil soğan\", \"miktar\": \"biraz\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"1 adet\"}, {\"ad\": \"galeta unu\", \"ham_ad\": \"galeta unu\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"pul biber\", \"ham_ad\": \"pul biber\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"kimyon\", \"ham_ad\": \"kimyon\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"salça\", \"ham_ad\": \"salça\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates sosu\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"su\", \"ham_ad\": \"su\", \"miktar\": \"biraz\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7574878107774078215",
+  "ad": "Yüksek Proteinli Puding",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"yumurta\", \"ham_ad\": \"haşlanmış yumurta\", \"miktar\": \"6 adet\"}, {\"ad\": \"kakao tozu\", \"ham_ad\": \"kakao tozu\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"3-4 yemek kaşığı\"}, {\"ad\": \"süt\", \"ham_ad\": \"süt\", \"miktar\": \"1 su bardağı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7575223538907385106",
+  "ad": "Havuçlu Kek Tadında Yulaf Kasesi",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"havuç\", \"ham_ad\": \"havuç\", \"miktar\": \"1 adet orta boy\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"1/2 çay kaşığı\"}, {\"ad\": \"kuru üzüm\", \"ham_ad\": \"kuru üzüm\", \"miktar\": \"yarım avuç\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"süt\", \"ham_ad\": \"yarım yağlı süt\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"ceviz içi\", \"miktar\": \"2-3 adet\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7575627731250220295",
+  "ad": "Narlı Çikolata",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"nar\", \"ham_ad\": \"nar\", \"miktar\": \"belirtilmemiş\"}, {\"ad\": \"çikolata\", \"ham_ad\": \"çikolata\", \"miktar\": \"belirtilmemiş\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7576001318834294024",
+  "ad": "Hurmalı Yulaf Kasesi",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"hurma\", \"ham_ad\": \"hurma\", \"miktar\": \"3 adet\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"süt\", \"ham_ad\": \"yarım yağlı süt\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"1/2 çay kaşığı\"}, {\"ad\": \"tahin\", \"ham_ad\": \"tahin\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"susam\", \"ham_ad\": \"susam\", \"miktar\": \"1/2 çay kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7576387687469288711",
+  "ad": "Fit Kayısı Topları",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"kurutulmuş kayısı\", \"ham_ad\": \"kurutulmuş kayısı\", \"miktar\": \"200g\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf unu\", \"miktar\": \"1/2 su bardağı\"}, {\"ad\": \"rendelenmiş hindistancevizi\", \"ham_ad\": \"rendelenmiş hindistancevizi\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"elma\", \"ham_ad\": \"elma suyu konsantresi\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"fındık\", \"ham_ad\": \"kavrulmuş fındık\", \"miktar\": \"yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7576754038339947783",
+  "ad": "Protein Bar",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"hurma\", \"ham_ad\": \"hurma\", \"miktar\": \"100g\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"160g\"}, {\"ad\": \"badem\", \"ham_ad\": \"çiğ badem\", \"miktar\": \"40g\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"ceviz\", \"miktar\": \"40g\"}, {\"ad\": \"kaju\", \"ham_ad\": \"kaju\", \"miktar\": \"40g\"}, {\"ad\": \"fındık\", \"ham_ad\": \"çiğ fındık\", \"miktar\": \"40g\"}, {\"ad\": \"tahin\", \"ham_ad\": \"tahin\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"1 adet büyük\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7577103973572807954",
+  "ad": "3 Malzemeli Brownie",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"2 adet\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"5 silme yemek kaşığı\"}, {\"ad\": \"yaban mersini\", \"ham_ad\": \"yaban mersini\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"kırmızı orman meyveleri\", \"ham_ad\": \"kırmızı orman meyveleri\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"limon suyu\", \"ham_ad\": \"limon suyu\", \"miktar\": \"1/2 adet\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7577449611724377352",
+  "ad": "Tavuk Wrap",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"tavuk\", \"ham_ad\": \"tavuk göğsü\", \"miktar\": \"300 g\"}, {\"ad\": \"cajun baharatı\", \"ham_ad\": \"cajun baharatı\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"mozzarella\", \"ham_ad\": \"mozzarella\", \"miktar\": \"30 g\"}, {\"ad\": \"cheddar\", \"ham_ad\": \"cheddar\", \"miktar\": \"30 g\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"süzme yoğurt\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"buğday\", \"ham_ad\": \"tam buğday lavaş\", \"miktar\": \"2 adet\"}, {\"ad\": \"kapya biber\", \"ham_ad\": \"kapya biber\", \"miktar\": \"belirtilmemiş\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7577845931731635474",
+  "ad": "Protein Cup",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"peynir\", \"ham_ad\": \"lor peyniri\", \"miktar\": \"100 g\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"süt\", \"ham_ad\": \"yarım yağlı süt\", \"miktar\": \"1/2 çay bardağı\"}, {\"ad\": \"şekersiz granola\", \"ham_ad\": \"şekersiz granola\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"1/4 adet\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7578215363561737479",
+  "ad": "Smash Burger Taco",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"buğday\", \"ham_ad\": \"tam buğday mini tortilla\", \"miktar\": \"1 adet\"}, {\"ad\": \"yağsız dana kıyma\", \"ham_ad\": \"yağsız dana kıyma\", \"miktar\": \"100 g\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"kırmızı biber\", \"ham_ad\": \"kırmızı biber\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"peynir\", \"ham_ad\": \"light cheddar peyniri\", \"miktar\": \"1 dilim\"}, {\"ad\": \"marul\", \"ham_ad\": \"marul\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"kırmızı soğan\", \"ham_ad\": \"kırmızı soğan\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"kornişon turşu\", \"ham_ad\": \"kornişon turşu\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"light ketçap\", \"ham_ad\": \"light ketçap\", \"miktar\": \"80 g\"}, {\"ad\": \"light mayonez\", \"ham_ad\": \"light mayonez\", \"miktar\": \"60 g\"}, {\"ad\": \"hardal\", \"ham_ad\": \"hardal\", \"miktar\": \"8 g\"}, {\"ad\": \"su\", \"ham_ad\": \"su\", \"miktar\": \"az miktarda\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7578563956030115080",
+  "ad": "Böğürtlenli Cheesecake",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"yüksek proteinli quark\", \"ham_ad\": \"yüksek proteinli quark\", \"miktar\": \"1 adet\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"1 adet\"}, {\"ad\": \"elma\", \"ham_ad\": \"elma suyu konsantresi\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"limon rendesi\", \"ham_ad\": \"limon rendesi\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"böğürtlen\", \"ham_ad\": \"böğürtlen\", \"miktar\": \"1 avuç\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"su\", \"ham_ad\": \"su\", \"miktar\": \"biraz\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7578944984255188242",
+  "ad": "2 Malzemeli Cennet Hurmalı Kurabiye",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"cennet hurması\", \"ham_ad\": \"cennet hurması\", \"miktar\": \"2 adet\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"hindistan cevizi rendesi\", \"miktar\": \"200-250 g\"}, {\"ad\": \"bitter çikolata (%70)\", \"ham_ad\": \"bitter çikolata (%70)\", \"miktar\": \"bir miktar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7579301190542920978",
+  "ad": "Mercimekli Tost",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"mercimek\", \"ham_ad\": \"kırmızı mercimek\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"1 adet\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"1/2 yemek kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates salçası\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"peynir\", \"ham_ad\": \"kaşar peyniri\", \"miktar\": \"60 g\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7579677396698189063",
+  "ad": "Ispanaklı Omlet",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"2 adet\"}, {\"ad\": \"maydanoz\", \"ham_ad\": \"maydanoz\", \"miktar\": \"1 avuç\"}, {\"ad\": \"taze soğan\", \"ham_ad\": \"taze soğan\", \"miktar\": \"2 dal\"}, {\"ad\": \"ıspanak\", \"ham_ad\": \"ıspanak\", \"miktar\": \"1 avuç\"}, {\"ad\": \"peynir\", \"ham_ad\": \"kaşar peyniri\", \"miktar\": \"5 ince dilim\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"susam\", \"ham_ad\": \"susam\", \"miktar\": \"1 yemek kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7580051903053139207",
+  "ad": "Fit Tiramisu",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"karabuğday\", \"ham_ad\": \"karabuğday patlağı\", \"miktar\": \"3 adet\"}, {\"ad\": \"protein quark\", \"ham_ad\": \"protein quark\", \"miktar\": \"1 paket (165 g)\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"1.5 yemek kaşığı\"}, {\"ad\": \"filtre kahve\", \"ham_ad\": \"filtre kahve\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"üzeri için\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7580412463712095495",
+  "ad": "Fıstık Ezmeli Yulaf Topları",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"yer fıstığı ezmesi\", \"ham_ad\": \"fıstık ezmesi\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"pekmez\", \"ham_ad\": \"pekmez\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"süt\", \"ham_ad\": \"süt\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf unu\", \"miktar\": \"1 çay bardağı\"}, {\"ad\": \"fındık\", \"ham_ad\": \"fındık\", \"miktar\": \"isteğe bağlı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7580784403081612551",
+  "ad": "Elmadan Marshmallow",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"elma\", \"ham_ad\": \"elma\", \"miktar\": \"4 adet orta boy\"}, {\"ad\": \"su\", \"ham_ad\": \"su\", \"miktar\": \"1 çay bardağı\"}, {\"ad\": \"toz jelatin\", \"ham_ad\": \"toz jelatin\", \"miktar\": \"2.5 yemek kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7581164894708403463",
+  "ad": "Elmalı turta tadında yulaf kasesi",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"elma\", \"ham_ad\": \"elma\", \"miktar\": \"1 adet rendelenmiş\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"süt\", \"ham_ad\": \"süt\", \"miktar\": \"1.5 su bardağı\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"ceviz içi\", \"miktar\": \"3 adet\"}, {\"ad\": \"tahin\", \"ham_ad\": \"tahin\", \"miktar\": \"1 tatlı kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7581544896087985426",
+  "ad": "Cennet Hurması Pudingi",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"cennet hurması\", \"ham_ad\": \"cennet hurması\", \"miktar\": \"2 adet\"}, {\"ad\": \"süt\", \"ham_ad\": \"süt\", \"miktar\": \"1 çay bardağı\"}, {\"ad\": \"tahin\", \"ham_ad\": \"tahin\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"2 yemek kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7581898606219627794",
+  "ad": "Orman Meyveli Yulaf Kasesi",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"orman meyvesi\", \"ham_ad\": \"orman meyvesi\", \"miktar\": \"1 çay bardağı\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"chia tohumu\", \"ham_ad\": \"chia tohumu\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"süt\", \"ham_ad\": \"süt\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"1 tatlı kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7582318483505974535",
+  "ad": "Köz Biberden Cips",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"közlenmiş kırmızı biber\", \"ham_ad\": \"közlenmiş kırmızı biber\", \"miktar\": \"190 g\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"130 g\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"chia tohumu\", \"ham_ad\": \"chia tohumu\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"susam\", \"ham_ad\": \"susam\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"1 çay kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7582660038515248402",
+  "ad": "Leblebi Topları",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"leblebi\", \"ham_ad\": \"leblebi\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"tahin\", \"ham_ad\": \"tahin\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"pekmez\", \"ham_ad\": \"pekmez\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"su\", \"ham_ad\": \"su\", \"miktar\": \"3-4 yemek kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7583010489542708488",
+  "ad": "Ev Yapımı Granola",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"3 su bardağı\"}, {\"ad\": \"kaju\", \"ham_ad\": \"kaju\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"badem\", \"ham_ad\": \"badem\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"ceviz\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"fındık\", \"ham_ad\": \"fındık\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"kabak\", \"ham_ad\": \"kabak çekirdeği içi\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"ay çekirdeği içi\", \"ham_ad\": \"ay çekirdeği içi\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"kuru üzüm\", \"ham_ad\": \"kuru üzüm\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"hurma şurubu\", \"ham_ad\": \"hurma şurubu\", \"miktar\": \"damak tadına göre\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"hindistan cevizi yağı\", \"miktar\": \"damak tadına göre\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7583402446093831442",
+  "ad": "20 g Proteinli San Sebastian",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"sade quark\", \"ham_ad\": \"sade quark\", \"miktar\": \"1 adet\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"1 adet\"}, {\"ad\": \"limon suyu\", \"ham_ad\": \"limon suyu\", \"miktar\": \"birkaç damla\"}, {\"ad\": \"şekersiz vanilya\", \"ham_ad\": \"şekersiz vanilya\", \"miktar\": \"2,5 g\"}, {\"ad\": \"elma\", \"ham_ad\": \"elma suyu konsantresi\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"bitter çikolata (%80)\", \"ham_ad\": \"bitter çikolata (%80)\", \"miktar\": \"üzeri için yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7583781267175492882",
+  "ad": "Elmalı parfe tadında yulaf kasesi",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"elma\", \"ham_ad\": \"kırmızı elma\", \"miktar\": \"1 adet küçük\"}, {\"ad\": \"su\", \"ham_ad\": \"su\", \"miktar\": \"1/2 çay bardağı\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yarım yağlı yoğurt\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"labne\", \"ham_ad\": \"labne\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"ceviz içi\", \"miktar\": \"2 adet\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7584123300494757128",
+  "ad": "Brownie",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"1 adet orta boy\"}, {\"ad\": \"elma\", \"ham_ad\": \"elma\", \"miktar\": \"1 adet küçük\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"2 adet\"}, {\"ad\": \"kabartma tozu\", \"ham_ad\": \"kabartma tozu\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"pudra şekeri\", \"ham_ad\": \"pudra şekeri\", \"miktar\": \"isteğe bağlı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7584493265500540167",
+  "ad": "Tavada Pizza",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"tereyağı\", \"ham_ad\": \"tereyağı\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"2 adet\"}, {\"ad\": \"süt\", \"ham_ad\": \"süt\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates salçası\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates sosu\", \"miktar\": \"1,5 yemek kaşığı\"}, {\"ad\": \"kekik\", \"ham_ad\": \"kekik\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"yeşil biber\", \"ham_ad\": \"yeşil biber\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"peynir\", \"ham_ad\": \"kaşar peyniri\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"dana jambon\", \"ham_ad\": \"dana jambon\", \"miktar\": \"50 g\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7584885510720507143",
+  "ad": "Kakaolu Muz Topları",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"belirtilmemiş\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"belirtilmemiş\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7585266110438837512",
+  "ad": "Tahin Sufle",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"pekmez\", \"ham_ad\": \"pekmez\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"1 adet\"}, {\"ad\": \"tahin\", \"ham_ad\": \"tahin\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"buğday\", \"ham_ad\": \"tam buğday unu\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"kabartma tozu\", \"ham_ad\": \"kabartma tozu\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"limon suyu\", \"ham_ad\": \"limon suyu\", \"miktar\": \"birkaç damla\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7585649385275411720",
+  "ad": "Muzlu Yulaf Kasesi",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"chia tohumu\", \"ham_ad\": \"chia tohumu\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"1 orta boy\"}, {\"ad\": \"süt\", \"ham_ad\": \"yarım yağlı süt\", \"miktar\": \"200 ml\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7585985843492310279",
+  "ad": "Banana Bread",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"muz\", \"ham_ad\": \"olgun muz\", \"miktar\": \"3 adet\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"2 adet\"}, {\"ad\": \"yer fıstığı ezmesi\", \"ham_ad\": \"şekersiz fıstık ezmesi\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"2 su bardağı\"}, {\"ad\": \"kabartma tozu\", \"ham_ad\": \"kabartma tozu\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"bitter çikolata\", \"ham_ad\": \"bitter çikolata\", \"miktar\": \"isteğe bağlı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7586369828240362760",
+  "ad": "Ödem Atıcı Detoks İçeceği",
+  "kategori": "içecek",
+  "malzemeler_json": "[{\"ad\": \"maydanoz\", \"ham_ad\": \"maydanoz\", \"miktar\": \"1 avuç\"}, {\"ad\": \"elma\", \"ham_ad\": \"yeşil elma\", \"miktar\": \"1 adet\"}, {\"ad\": \"salatalık\", \"ham_ad\": \"salatalık\", \"miktar\": \"1 adet\"}, {\"ad\": \"taze zencefil\", \"ham_ad\": \"taze zencefil\", \"miktar\": \"2 parça\"}, {\"ad\": \"su\", \"ham_ad\": \"su\", \"miktar\": \"1 su bardağı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7587096981122649352",
+  "ad": "Dondurulmuş Muz Lokmaları",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"1 orta boy\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7587500583020416274",
+  "ad": "Gece Atıştırmalığı (Havuçlu Salatalıklı Yoğurt)",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"havuç\", \"ham_ad\": \"havuç\", \"miktar\": \"1 orta boy\"}, {\"ad\": \"salatalık\", \"ham_ad\": \"salatalık\", \"miktar\": \"1 orta boy\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"süzme yoğurt\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"nane\", \"ham_ad\": \"nane\", \"miktar\": \"1 tutam\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7587854062469582098",
+  "ad": "Ballı Portakal Topları",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"portakal\", \"ham_ad\": \"portakal suyu\", \"miktar\": \"1 büyük portakalın suyu\"}, {\"ad\": \"irmik\", \"ham_ad\": \"irmik\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"Hindistan cevizi rendesi\", \"miktar\": \"1 yemek kaşığı (içine) + üzeri için yeteri kadar\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"portakal\", \"ham_ad\": \"portakal kabuğu rendesi\", \"miktar\": \"1 tatlı kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7588239757583387922",
+  "ad": "Ballı Kar Topları",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"ceviz\", \"ham_ad\": \"hindistan cevizi\", \"miktar\": \"1/2 su bardağı\"}, {\"ad\": \"labne\", \"ham_ad\": \"labne\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"2 yemek kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7588609864570506503",
+  "ad": "Ev Yapımı Sağlıklı Gofret",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"wasa\", \"ham_ad\": \"wasa\", \"miktar\": \"3 adet (1/2 bölünmüş)\"}, {\"ad\": \"yer fıstığı ezmesi\", \"ham_ad\": \"şekersiz fıstık ezmesi\", \"miktar\": \"3 tatlı kaşığı\"}, {\"ad\": \"bitter çikolata (%80)\", \"ham_ad\": \"bitter çikolata (%80)\", \"miktar\": \"yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7588981347654421767",
+  "ad": "Yulaflı Tok Tutan Köfte",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"az yağlı dana kıyma\", \"ham_ad\": \"az yağlı dana kıyma\", \"miktar\": \"1 kg\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"1/2 su bardağı\"}, {\"ad\": \"soğan\", \"ham_ad\": \"soğan\", \"miktar\": \"1 adet\"}, {\"ad\": \"sarımsak\", \"ham_ad\": \"sarımsak\", \"miktar\": \"1 adet\"}, {\"ad\": \"maydanoz\", \"ham_ad\": \"maydanoz\", \"miktar\": \"1 avuç\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"1 adet\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"kimyon\", \"ham_ad\": \"kimyon\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"kırmızı biber\", \"ham_ad\": \"kırmızı biber\", \"miktar\": \"yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7589325426292493575",
+  "ad": "Narlı Yoğurtlu Dondurulmuş Tatlı",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"nar\", \"ham_ad\": \"nar\", \"miktar\": \"1 adet büyük\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"süzme yoğurt\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"bitter çikolata (%80)\", \"ham_ad\": \"bitter çikolata (%80)\", \"miktar\": \"isteğe bağlı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7589699881560706311",
+  "ad": "Fırın Gerektirmeyen Brownie",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"yulaf\", \"ham_ad\": \"yulaf unu\", \"miktar\": \"6 yemek kaşığı\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"tahin\", \"ham_ad\": \"tahin\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"pekmez\", \"ham_ad\": \"pekmez\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"1 yemek kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7590075632080407816",
+  "ad": "Fit Mozaik Pasta",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"2 adet\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"yer fıstığı ezmesi\", \"ham_ad\": \"fıstık ezmesi\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"pekmez\", \"ham_ad\": \"pekmez\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"ceviz içi\", \"miktar\": \"30 g\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7590481864758955271",
+  "ad": "Ispanaklı Pratik Fırın Omlet",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"ıspanak\", \"ham_ad\": \"ıspanak\", \"miktar\": \"1 avuç\"}, {\"ad\": \"peynir\", \"ham_ad\": \"peynir\", \"miktar\": \"2 dilim\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"3 yemek kaşığı (1 yk yoğurt + 2 yk suyu)\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"2 adet\"}, {\"ad\": \"buğday\", \"ham_ad\": \"tam buğday unu\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7591177547493248264",
+  "ad": "Unsuz Fit Poğaça",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"2 su bardağı\"}, {\"ad\": \"peynir\", \"ham_ad\": \"kaşar peyniri\", \"miktar\": \"50 g\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"2 adet\"}, {\"ad\": \"dereotu\", \"ham_ad\": \"dereotu\", \"miktar\": \"isteğe bağlı\"}, {\"ad\": \"karbonat\", \"ham_ad\": \"karbonat\", \"miktar\": \"1 çay kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7591178202739969287",
+  "ad": "Pratik Zeytinli Meze",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"yeşil zeytin\", \"ham_ad\": \"yeşil zeytin\", \"miktar\": \"9 adet\"}, {\"ad\": \"maydanoz\", \"ham_ad\": \"maydanoz\", \"miktar\": \"1 avuç\"}, {\"ad\": \"peynir\", \"ham_ad\": \"beyaz peynir\", \"miktar\": \"2 dilim\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"limon suyu\", \"ham_ad\": \"limon suyu\", \"miktar\": \"yarım limonun suyu\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7591584622710902034",
+  "ad": "Kasede Yulaflı Cookie",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"2 adet orta boy\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"1/2 su bardağı\"}, {\"ad\": \"süt\", \"ham_ad\": \"yarım yağlı süt\", \"miktar\": \"1/2 su bardağı\"}, {\"ad\": \"hurma şurubu\", \"ham_ad\": \"hurma şurubu\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"yer fıstığı ezmesi\", \"ham_ad\": \"fıstık ezmesi\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"vanilya\", \"ham_ad\": \"vanilya\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"kabartma tozu\", \"ham_ad\": \"kabartma tozu\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"bitter çikolata\", \"ham_ad\": \"bitter çikolata\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"süt\", \"ham_ad\": \"yarım yağlı süt\", \"miktar\": \"1/2 çay bardağı (üzeri için)\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7591961872702704914",
+  "ad": "Kış Çayı",
+  "kategori": "içecek",
+  "malzemeler_json": "[{\"ad\": \"hibiskus\", \"ham_ad\": \"hibiskus\", \"miktar\": \"1 avuç\"}, {\"ad\": \"karanfil\", \"ham_ad\": \"karanfil\", \"miktar\": \"9 adet\"}, {\"ad\": \"portakal\", \"ham_ad\": \"portakal\", \"miktar\": \"3-4 dilim\"}, {\"ad\": \"çubuk tarçın\", \"ham_ad\": \"çubuk tarçın\", \"miktar\": \"1 adet\"}, {\"ad\": \"su\", \"ham_ad\": \"su\", \"miktar\": \"yeterli miktarda\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7592690760227605767",
+  "ad": "Fit Tiramisu Topları",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"yulaf\", \"ham_ad\": \"yulaf unu\", \"miktar\": \"2 su bardağı\"}, {\"ad\": \"labne\", \"ham_ad\": \"labne\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"filtre kahve\", \"ham_ad\": \"filtre kahve\", \"miktar\": \"8 yemek kaşığı\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"süzme yoğurt veya quark\", \"miktar\": \"140 g\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7593060481737231623",
+  "ad": "Elmalı Pancake",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"elma\", \"ham_ad\": \"elma\", \"miktar\": \"1 adet\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"1 adet\"}, {\"ad\": \"kabartma tozu\", \"ham_ad\": \"kabartma tozu\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"buğday\", \"ham_ad\": \"tam buğday unu\", \"miktar\": \"1,5 su bardağı\"}, {\"ad\": \"süt\", \"ham_ad\": \"yarım yağlı süt\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"1 tatlı kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7593790492081458439",
+  "ad": "Fit Limon Topları",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"limon kabuğu\", \"ham_ad\": \"limon kabuğu\", \"miktar\": \"1 adet\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"Hindistan cevizi\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"labne\", \"ham_ad\": \"labne\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"1 yemek kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7594177934689062152",
+  "ad": "Kapalı Hamburger",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"buğday\", \"ham_ad\": \"tam buğday lavaş\", \"miktar\": \"1 adet\"}, {\"ad\": \"az yağlı dana kıyma\", \"ham_ad\": \"az yağlı dana kıyma\", \"miktar\": \"140 g\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"peynir\", \"ham_ad\": \"cheddar peyniri\", \"miktar\": \"1 ince dilim\"}, {\"ad\": \"mantar\", \"ham_ad\": \"mantar\", \"miktar\": \"3 adet\"}, {\"ad\": \"kornişon turşu\", \"ham_ad\": \"kornişon turşu\", \"miktar\": \"isteğe bağlı\"}, {\"ad\": \"acı sos\", \"ham_ad\": \"acı sos\", \"miktar\": \"isteğe bağlı\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates\", \"miktar\": \"isteğe bağlı\"}, {\"ad\": \"soğan\", \"ham_ad\": \"soğan\", \"miktar\": \"isteğe bağlı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7594520601990008082",
+  "ad": "Ispanaklı Krep",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"ıspanak\", \"ham_ad\": \"ıspanak\", \"miktar\": \"5-6 yaprak\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"2 adet\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"tahin\", \"ham_ad\": \"tahin\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7594889501701459208",
+  "ad": "Tahinli Kurabiye",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"1 adet\"}, {\"ad\": \"süt\", \"ham_ad\": \"yarım yağlı süt\", \"miktar\": \"yarım çay bardağı\"}, {\"ad\": \"tahin\", \"ham_ad\": \"tahin\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"dut kurusu\", \"ham_ad\": \"dut kurusu\", \"miktar\": \"yarım su bardağı (çekilmiş)\"}, {\"ad\": \"glutensiz yulaf\", \"ham_ad\": \"glutensiz yulaf unu\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"kabartma tozu\", \"ham_ad\": \"kabartma tozu\", \"miktar\": \"yarım paket\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"hindistan cevizi yağı\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"çeyrek su bardağı (öğütülmemiş)\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"ceviz\", \"miktar\": \"üzeri için yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7595268036429466887",
+  "ad": "Muzlu Mousse",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"1 adet orta boy\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"süt\", \"ham_ad\": \"süt\", \"miktar\": \"1 su bardağı sıcak\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7596018974148594951",
+  "ad": "Elmalı Çörekler",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"yulaf\", \"ham_ad\": \"yulaf unu\", \"miktar\": \"1 su bardağı + 1 çay kaşığı\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"tahin\", \"ham_ad\": \"tahin\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"dut şekeri\", \"ham_ad\": \"dut şekeri\", \"miktar\": \"1 tatlı kaşığı + yarım çay kaşığı\"}, {\"ad\": \"kabartma tozu\", \"ham_ad\": \"kabartma tozu\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"1 dolu çay kaşığı + yarım çay kaşığı\"}, {\"ad\": \"elma\", \"ham_ad\": \"elma\", \"miktar\": \"1 küçük boy\"}, {\"ad\": \"kuru üzüm\", \"ham_ad\": \"kuru üzüm\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"ceviz\", \"miktar\": \"2-3 adet\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7596406054129241362",
+  "ad": "Çıtır Çikolata Diskleri",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"kinoa\", \"ham_ad\": \"beyaz kinoa\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"bitter çikolata (%90 kakao)\", \"ham_ad\": \"bitter çikolata (%90 kakao)\", \"miktar\": \"200 g\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7596772410905365767",
+  "ad": "Fit Yağlama",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"kıyma\", \"ham_ad\": \"kıyma\", \"miktar\": \"200 g\"}, {\"ad\": \"soğan\", \"ham_ad\": \"soğan\", \"miktar\": \"1 orta boy\"}, {\"ad\": \"yeşil biber\", \"ham_ad\": \"yeşil biber\", \"miktar\": \"1 adet\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates\", \"miktar\": \"1 adet\"}, {\"ad\": \"salça\", \"ham_ad\": \"salça\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"2 çay kaşığı\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"kırmızı biber\", \"ham_ad\": \"kırmızı biber\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"su\", \"ham_ad\": \"su\", \"miktar\": \"Yarım çay bardağı (harç için) + 2 su bardağı (lavaş için)\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf unu\", \"miktar\": \"200 g\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"3 yemek kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7597121750815591687",
+  "ad": "Elmalı Kek",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"3 adet\"}, {\"ad\": \"dut şekeri\", \"ham_ad\": \"dut şekeri\", \"miktar\": \"1 çay bardağı\"}, {\"ad\": \"buğday\", \"ham_ad\": \"tam buğday unu\", \"miktar\": \"2 çay bardağı\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"1 çay bardağı\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"1/2 çay bardağı\"}, {\"ad\": \"kabartma tozu\", \"ham_ad\": \"kabartma tozu\", \"miktar\": \"1 paket\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"elma\", \"ham_ad\": \"kırmızı elma\", \"miktar\": \"4 adet\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7597476794165382418",
+  "ad": "Fit Japon Cheesecake",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"140g\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"eti burçak bisküvi\", \"ham_ad\": \"eti burçak bisküvi\", \"miktar\": \"50g\"}, {\"ad\": \"filtre kahve\", \"ham_ad\": \"filtre kahve\", \"miktar\": \"yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7597887034908364039",
+  "ad": "Fit Japon Cheesecake",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"quark\", \"ham_ad\": \"quark\", \"miktar\": \"2 kase\"}, {\"ad\": \"filtre kahve\", \"ham_ad\": \"filtre kahve\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"bisküvi\", \"ham_ad\": \"bisküvi\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"üzeri için\"}, {\"ad\": \"elma\", \"ham_ad\": \"bal veya elma konsantresi\", \"miktar\": \"1 tatlı kaşığı (isteğe bağlı)\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7598236834266746130",
+  "ad": "Pesto Soslu ve Domatesli Pratik Kahvaltı Ekmeği",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"normal ekmek\", \"ham_ad\": \"tam buğday ekmeği\", \"miktar\": \"1 ince dilim\"}, {\"ad\": \"domates\", \"ham_ad\": \"cherry domates\", \"miktar\": \"2 adet\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"peynir\", \"ham_ad\": \"labne peyniri\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"pesto sos\", \"ham_ad\": \"pesto sos\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"peynir\", \"ham_ad\": \"mozarella veya kaşar peyniri\", \"miktar\": \"yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7598626164361432338",
+  "ad": "3 Malzemeli Cevizli Kurabiye",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"ceviz\", \"ham_ad\": \"ceviz içi\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"dut kurusu\", \"ham_ad\": \"dut kurusu\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta akı\", \"miktar\": \"2 adet\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"1 çay kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7599016961770638610",
+  "ad": "Çikolatalı Muz Topları",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"1 adet orta boy\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf unu\", \"miktar\": \"2 su bardağı\"}, {\"ad\": \"yer fıstığı ezmesi\", \"ham_ad\": \"fıstık ezmesi\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"şekersiz çikolata\", \"ham_ad\": \"şekersiz çikolata\", \"miktar\": \"100 g\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7600087055103724818",
+  "ad": "Fit Saray Muhallebisi",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"süt\", \"ham_ad\": \"yarım yağlı süt\", \"miktar\": \"500 ml\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta sarısı\", \"miktar\": \"1 adet\"}, {\"ad\": \"elma\", \"ham_ad\": \"elma suyu konsantresi\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"glutensiz yulaf\", \"ham_ad\": \"glutensiz yulaf unu\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"fındık\", \"ham_ad\": \"fındık\", \"miktar\": \"üzeri için yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7600494302707338514",
+  "ad": "Havuç Topları",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"havuç\", \"ham_ad\": \"havuç\", \"miktar\": \"2 adet\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"ceviz içi\", \"miktar\": \"5 adet\"}, {\"ad\": \"hurma\", \"ham_ad\": \"hurma\", \"miktar\": \"5 adet\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"hindistan cevizi\", \"miktar\": \"üzeri için yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7600841304943168776",
+  "ad": "Kuru Kayısılı Sütlü Karışım",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"kuru kayısı\", \"ham_ad\": \"kuru kayısı\", \"miktar\": \"200 g\"}, {\"ad\": \"süt\", \"ham_ad\": \"süt\", \"miktar\": \"750 ml\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7601213819297271048",
+  "ad": "Gün Kurusu veya Kuru İncirli Sütlü Karışım",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"gün kurusu veya kuru incir\", \"ham_ad\": \"gün kurusu veya kuru incir\", \"miktar\": \"200 g\"}, {\"ad\": \"süt\", \"ham_ad\": \"süt\", \"miktar\": \"750 ml\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7601585518123502855",
+  "ad": "Fıstıklı Hurma Topları",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"hurma\", \"ham_ad\": \"hurma\", \"miktar\": \"10 adet\"}, {\"ad\": \"Antep fıstığı içi\", \"ham_ad\": \"Antep fıstığı içi\", \"miktar\": \"100 g\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"matcha\", \"ham_ad\": \"matcha\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"şekersiz çikolata\", \"ham_ad\": \"şekersiz çikolata\", \"miktar\": \"üzeri için yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7602300640898927879",
+  "ad": "Fırında Sütlaç",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"buğday\", \"ham_ad\": \"tam buğday unu\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"süt\", \"ham_ad\": \"yarım yağlı süt\", \"miktar\": \"2 su bardağı\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"elma\", \"ham_ad\": \"elma suyu konsantresi\", \"miktar\": \"1 yemek kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7602688665210391815",
+  "ad": "Geceden Kalma Yulaf",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"chia tohumu\", \"ham_ad\": \"chia tohumu\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"kefir\", \"ham_ad\": \"sade kefir\", \"miktar\": \"250 ml\"}, {\"ad\": \"yüksek proteinli quark\", \"ham_ad\": \"yüksek proteinli quark\", \"miktar\": \"165 g\"}, {\"ad\": \"böğürtlen\", \"ham_ad\": \"böğürtlen\", \"miktar\": \"1 su bardağı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7603437370335038727",
+  "ad": "50 g Proteinli Soğan Burger",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"soğan\", \"ham_ad\": \"soğan\", \"miktar\": \"1 adet büyük (2 kalın dilim)\"}, {\"ad\": \"az yağlı dana kıyma\", \"ham_ad\": \"az yağlı dana kıyma\", \"miktar\": \"200 g\"}, {\"ad\": \"peynir\", \"ham_ad\": \"cheddar peyniri\", \"miktar\": \"2 dilim\"}, {\"ad\": \"marul\", \"ham_ad\": \"marul\", \"miktar\": \"3-4 yaprak\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"kornişon turşu\", \"ham_ad\": \"kornişon turşu\", \"miktar\": \"1 adet\"}, {\"ad\": \"hardal\", \"ham_ad\": \"hardal\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"acı sos\", \"ham_ad\": \"acı sos\", \"miktar\": \"0.5 yemek kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7604188586719710471",
+  "ad": "Kakaolu Nohut Topları",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"nohut\", \"ham_ad\": \"haşlanmış nohut\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"1 çay bardağı\"}, {\"ad\": \"şekersiz kakao\", \"ham_ad\": \"şekersiz kakao\", \"miktar\": \"1,5 yemek kaşığı\"}, {\"ad\": \"hurma ezmesi\", \"ham_ad\": \"hurma ezmesi\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"yer fıstığı ezmesi\", \"ham_ad\": \"şekersiz fıstık ezmesi\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"süt\", \"ham_ad\": \"süt\", \"miktar\": \"2 yemek kaşığı (gerekirse)\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7604939572513983751",
+  "ad": "Limonlu Cheesecake Tadında Yulaf Kasesi",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"chia tohumu\", \"ham_ad\": \"chia tohumu\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"süt\", \"ham_ad\": \"yarım yağlı süt\", \"miktar\": \"3/4 çay bardağı\"}, {\"ad\": \"limon suyu\", \"ham_ad\": \"limon suyu\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"2 tatlı kaşığı\"}, {\"ad\": \"limon rendesi\", \"ham_ad\": \"limon rendesi\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"labne\", \"ham_ad\": \"labne\", \"miktar\": \"2 yemek kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7606425668309617928",
+  "ad": "Yüksek Proteinli Kıymalı Lavaş Dürüm",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"buğday\", \"ham_ad\": \"tam buğday lavaş\", \"miktar\": \"1 adet\"}, {\"ad\": \"az yağlı dana kıyma\", \"ham_ad\": \"az yağlı dana kıyma\", \"miktar\": \"200 g\"}, {\"ad\": \"peynir\", \"ham_ad\": \"mozzarella peyniri\", \"miktar\": \"30 g\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"hardal\", \"ham_ad\": \"hardal\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"acı sos\", \"ham_ad\": \"acı sos\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"marul\", \"ham_ad\": \"marul\", \"miktar\": \"isteğe bağlı\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates\", \"miktar\": \"isteğe bağlı\"}, {\"ad\": \"turşu\", \"ham_ad\": \"turşu\", \"miktar\": \"isteğe bağlı\"}, {\"ad\": \"kırmızı soğan\", \"ham_ad\": \"kırmızı soğan\", \"miktar\": \"isteğe bağlı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7607139275389357319",
+  "ad": "Pratik Pancar Mezesi",
+  "kategori": "salata",
+  "malzemeler_json": "[{\"ad\": \"pancar\", \"ham_ad\": \"pancar\", \"miktar\": \"1 büyük\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"limon suyu\", \"ham_ad\": \"limon suyu\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7607898472964017426",
+  "ad": "Havuç Burger",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"havuç\", \"ham_ad\": \"havuç\", \"miktar\": \"4 adet\"}, {\"ad\": \"taze soğan\", \"ham_ad\": \"taze soğan\", \"miktar\": \"biraz\"}, {\"ad\": \"peynir\", \"ham_ad\": \"kaşar peyniri\", \"miktar\": \"1 avuç\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"1 adet\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"1.5 çay kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"2 çay kaşığı\"}, {\"ad\": \"az yağlı dana kıyma\", \"ham_ad\": \"az yağlı dana kıyma\", \"miktar\": \"200 g\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"peynir\", \"ham_ad\": \"cheddar peyniri\", \"miktar\": \"2 dilim\"}, {\"ad\": \"hardal\", \"ham_ad\": \"hardal\", \"miktar\": \"isteğe bağlı\"}, {\"ad\": \"acı sos\", \"ham_ad\": \"acı sos\", \"miktar\": \"isteğe bağlı\"}, {\"ad\": \"ev yapımı mayonez\", \"ham_ad\": \"ev yapımı mayonez\", \"miktar\": \"isteğe bağlı\"}, {\"ad\": \"marul\", \"ham_ad\": \"marul\", \"miktar\": \"isteğe bağlı\"}, {\"ad\": \"domates\", \"ham_ad\": \"cherry domates\", \"miktar\": \"isteğe bağlı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7608273878380481810",
+  "ad": "Sahur İçin Proteinli Kefir Kasesi",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"kefir\", \"ham_ad\": \"sade kefir\", \"miktar\": \"250 ml\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"hurma\", \"ham_ad\": \"hurma\", \"miktar\": \"3 adet\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"ceviz içi\", \"miktar\": \"3 adet\"}, {\"ad\": \"keten tohumu\", \"ham_ad\": \"keten tohumu\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"whey proteini\", \"ham_ad\": \"whey protein tozu\", \"miktar\": \"1 ölçek\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7608657095738559752",
+  "ad": "Sahurluk Yulaflı Muffin",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"2 adet\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"kapya biber\", \"ham_ad\": \"kapya biber\", \"miktar\": \"1/2 adet\"}, {\"ad\": \"dereotu\", \"ham_ad\": \"dereotu\", \"miktar\": \"1 avuç\"}, {\"ad\": \"peynir\", \"ham_ad\": \"örgü peynir\", \"miktar\": \"1 dilim\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"1 çay kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7609408374853127442",
+  "ad": "Orman Meyveli Protein Cup",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"yüksek proteinli quark\", \"ham_ad\": \"yüksek proteinli quark\", \"miktar\": \"1 adet\"}, {\"ad\": \"böğürtlen ve frambuaz\", \"ham_ad\": \"böğürtlen ve frambuaz\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"şeker ilavesiz proteinli çikolata\", \"ham_ad\": \"şeker ilavesiz proteinli çikolata\", \"miktar\": \"40g\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7610157763913600263",
+  "ad": "Kabızlık Giderici Lif Karışımı",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"kuru kayısı\", \"ham_ad\": \"kuru kayısı\", \"miktar\": \"3 adet\"}, {\"ad\": \"kuru incir\", \"ham_ad\": \"kuru incir\", \"miktar\": \"3 adet\"}, {\"ad\": \"kuru erik\", \"ham_ad\": \"kuru erik\", \"miktar\": \"3 adet\"}, {\"ad\": \"günkurusu\", \"ham_ad\": \"günkurusu\", \"miktar\": \"3 adet\"}, {\"ad\": \"kabak\", \"ham_ad\": \"kabak çekirdeği\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"keten tohumu\", \"ham_ad\": \"keten tohumu\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"su\", \"ham_ad\": \"su\", \"miktar\": \"2 su bardağı\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"Hindistan cevizi yağı veya zeytinyağı\", \"miktar\": \"1 yemek kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7610515266677656850",
+  "ad": "Karamelize Hurmalı Tarçınlı Yoğurt",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"hurma\", \"ham_ad\": \"hurma\", \"miktar\": \"5 adet (65 g)\"}, {\"ad\": \"tereyağı\", \"ham_ad\": \"tereyağı\", \"miktar\": \"5 g\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"200 g\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"1 çay kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7611253348515319048",
+  "ad": "Hurmalı Sütlü Tatlı",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"hurma\", \"ham_ad\": \"hurma\", \"miktar\": \"10 adet\"}, {\"ad\": \"süt\", \"ham_ad\": \"yarım yağlı süt\", \"miktar\": \"350 ml\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7613070570451717384",
+  "ad": "Vişneli Proteinli Brownie",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"2 adet küçük boy\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"1 adet\"}, {\"ad\": \"whey proteini\", \"ham_ad\": \"whey protein tozu\", \"miktar\": \"1 ölçek (32g)\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"süt\", \"ham_ad\": \"yarım yağlı süt\", \"miktar\": \"50 ml\"}, {\"ad\": \"dondurulmuş vişne\", \"ham_ad\": \"dondurulmuş vişne\", \"miktar\": \"1 avuç\"}, {\"ad\": \"bitter çikolata\", \"ham_ad\": \"bitter çikolata\", \"miktar\": \"1-2 kare\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7613815664612003090",
+  "ad": "Hurmalı Mousse",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"hurma\", \"ham_ad\": \"hurma\", \"miktar\": \"6 adet orta boy\"}, {\"ad\": \"bitter çikolata\", \"ham_ad\": \"bitter çikolata\", \"miktar\": \"30 g\"}, {\"ad\": \"kaynar su\", \"ham_ad\": \"kaynar su\", \"miktar\": \"100 ml\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7614598580061490450",
+  "ad": "Proteinli Pancake",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"proteinli pancake tozu\", \"ham_ad\": \"proteinli pancake tozu\", \"miktar\": \"1,5 ölçek\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"1 adet\"}, {\"ad\": \"süt\", \"ham_ad\": \"süt\", \"miktar\": \"100 ml\"}, {\"ad\": \"kivi\", \"ham_ad\": \"kivi\", \"miktar\": \"1 adet\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"karışık kırmızı orman meyvesi\", \"ham_ad\": \"karışık kırmızı orman meyvesi\", \"miktar\": \"yarım çay bardağı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7615314990517554439",
+  "ad": "Yalancı Profiterol",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"elma\", \"ham_ad\": \"kırmızı elma\", \"miktar\": \"1 adet\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf unu\", \"miktar\": \"1 çay bardağı\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"tahin\", \"ham_ad\": \"tahin\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"şeker ilavesiz bitter çikolata\", \"ham_ad\": \"şeker ilavesiz bitter çikolata\", \"miktar\": \"30 g\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7617562213888314642",
+  "ad": "10 Dakikada Fırında Lahmacun",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"soğan\", \"ham_ad\": \"soğan\", \"miktar\": \"1 adet\"}, {\"ad\": \"sarımsak\", \"ham_ad\": \"sarımsak\", \"miktar\": \"2 diş\"}, {\"ad\": \"kırmızı biber\", \"ham_ad\": \"kırmızı biber\", \"miktar\": \"2 adet\"}, {\"ad\": \"yeşil biber\", \"ham_ad\": \"yeşil biber\", \"miktar\": \"2 adet\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates\", \"miktar\": \"1 adet\"}, {\"ad\": \"kıyma\", \"ham_ad\": \"kıyma\", \"miktar\": \"500 g\"}, {\"ad\": \"maydanoz\", \"ham_ad\": \"maydanoz\", \"miktar\": \"1 tutam\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates salçası\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"biber salçası\", \"ham_ad\": \"biber salçası\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"sumak\", \"ham_ad\": \"sumak\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"pul biber\", \"ham_ad\": \"pul biber\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"buğday\", \"ham_ad\": \"tam buğday lavaş\", \"miktar\": \"yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7618317629148744968",
+  "ad": "Probiyotik Puding",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"bitter çikolata (%80)\", \"ham_ad\": \"bitter çikolata (%80)\", \"miktar\": \"90 g\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"probiyotik yoğurt\", \"miktar\": \"200 g\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"1 yemek kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7619057742237404424",
+  "ad": "Glütensiz Baklava",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"ceviz\", \"ham_ad\": \"ceviz içi\", \"miktar\": \"50 g\"}, {\"ad\": \"Antep fıstığı içi\", \"ham_ad\": \"Antep fıstığı içi\", \"miktar\": \"100 g\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"Hindistan cevizi yağı\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"elma\", \"ham_ad\": \"elma suyu konsantresi\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"pirinç\", \"ham_ad\": \"pirinç yufkası\", \"miktar\": \"yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7621618743407299847",
+  "ad": "Diyete Uygun Tavuk Shawarma Dürüm",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"tavuk\", \"ham_ad\": \"tavuk göğsü\", \"miktar\": \"1 kg\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates salçası\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"soğan\", \"ham_ad\": \"soğan\", \"miktar\": \"1 orta boy\"}, {\"ad\": \"sarımsak\", \"ham_ad\": \"sarımsak\", \"miktar\": \"3 diş\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"5 yemek kaşığı\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"süzme yoğurt\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"kimyon\", \"ham_ad\": \"kimyon\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"kırmızı toz biber\", \"ham_ad\": \"kırmızı toz biber\", \"miktar\": \"2 çay kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"sumak\", \"ham_ad\": \"sumak\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"su\", \"ham_ad\": \"su\", \"miktar\": \"1/2 çay bardağı\"}, {\"ad\": \"buğday\", \"ham_ad\": \"tam buğday lavaş\", \"miktar\": \"1 adet\"}, {\"ad\": \"mor soğan\", \"ham_ad\": \"mor soğan\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"turşu\", \"ham_ad\": \"turşu\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"maydanoz\", \"ham_ad\": \"maydanoz\", \"miktar\": \"yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7622756117969505554",
+  "ad": "Çıtır Elmalı Fit Sarma",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"elma\", \"ham_ad\": \"elma\", \"miktar\": \"2 adet orta boy\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"2 çay kaşığı\"}, {\"ad\": \"elma\", \"ham_ad\": \"elma suyu konsantresi\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"su\", \"ham_ad\": \"su\", \"miktar\": \"yarım çay bardağı\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"2 adet\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta beyazı\", \"miktar\": \"1 adet\"}, {\"ad\": \"pirinç\", \"ham_ad\": \"pirinç yufkası\", \"miktar\": \"8 adet\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7623499450215976199",
+  "ad": "Ballı Avokadolu Patates Oturtması",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"patates\", \"ham_ad\": \"tatlı patates\", \"miktar\": \"200 g\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"pul biber\", \"ham_ad\": \"pul biber\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"dana kıyma\", \"ham_ad\": \"dana kıyma\", \"miktar\": \"200 g\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates püresi\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates salçası\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"su\", \"ham_ad\": \"su\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"avokado\", \"ham_ad\": \"avokado\", \"miktar\": \"40 g\"}, {\"ad\": \"limon suyu\", \"ham_ad\": \"limon suyu\", \"miktar\": \"birkaç damla\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates\", \"miktar\": \"1/2 orta boy\"}, {\"ad\": \"mor soğan\", \"ham_ad\": \"mor soğan\", \"miktar\": \"1/4 orta boy\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7624235189190872327",
+  "ad": "Avokadolu Smoothie",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"avokado\", \"ham_ad\": \"avokado\", \"miktar\": \"1/2 adet\"}, {\"ad\": \"süt\", \"ham_ad\": \"yarım yağlı süt\", \"miktar\": \"200 ml\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"buz\", \"ham_ad\": \"buz\", \"miktar\": \"5 küp\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"1 çay kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7624950573837618450",
+  "ad": "Hurmalı Kurabiye",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"yumurta\", \"ham_ad\": \"yumurta beyazı\", \"miktar\": \"2 adet\"}, {\"ad\": \"hurma\", \"ham_ad\": \"hurma\", \"miktar\": \"5 adet\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"Hindistan cevizi rendesi\", \"miktar\": \"1 su bardağı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7625713338361662728",
+  "ad": "Antrenman Öncesi Proteinli Karabuğday Sandviçi",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"karabuğday\", \"ham_ad\": \"karabuğday patlağı\", \"miktar\": \"2 adet\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"protein tozu\", \"ham_ad\": \"protein tozu\", \"miktar\": \"1 ölçek\"}, {\"ad\": \"yer fıstığı ezmesi\", \"ham_ad\": \"fıstık ezmesi\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"20 g\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7626458879919967506",
+  "ad": "Çilekli Ispanak Salatası",
+  "kategori": "salata",
+  "malzemeler_json": "[{\"ad\": \"peynir\", \"ham_ad\": \"beyaz peynir\", \"miktar\": \"140 g\"}, {\"ad\": \"ıspanak\", \"ham_ad\": \"ıspanak\", \"miktar\": \"225 g\"}, {\"ad\": \"salatalık\", \"ham_ad\": \"salatalık\", \"miktar\": \"25 g\"}, {\"ad\": \"havuç\", \"ham_ad\": \"havuç\", \"miktar\": \"50 g\"}, {\"ad\": \"çilek\", \"ham_ad\": \"çilek\", \"miktar\": \"210 g\"}, {\"ad\": \"kuru üzüm\", \"ham_ad\": \"kuru üzüm\", \"miktar\": \"75 g\"}, {\"ad\": \"turna yemişi\", \"ham_ad\": \"turna yemişi\", \"miktar\": \"25 g\"}, {\"ad\": \"kuru kayısı\", \"ham_ad\": \"kuru kayısı\", \"miktar\": \"100 g\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"ceviz\", \"miktar\": \"30 g\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"nar ekşisi\", \"ham_ad\": \"nar ekşisi\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"limon suyu\", \"ham_ad\": \"limon suyu\", \"miktar\": \"1 adet\"}, {\"ad\": \"sumak\", \"ham_ad\": \"sumak\", \"miktar\": \"1 tatlı kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7627931722960735496",
+  "ad": "Yeşil Ayran",
+  "kategori": "içecek",
+  "malzemeler_json": "[{\"ad\": \"nane\", \"ham_ad\": \"nane\", \"miktar\": \"1 avuç\"}, {\"ad\": \"roka\", \"ham_ad\": \"roka\", \"miktar\": \"1 avuç\"}, {\"ad\": \"maydanoz\", \"ham_ad\": \"maydanoz\", \"miktar\": \"1 avuç\"}, {\"ad\": \"salatalık\", \"ham_ad\": \"salatalık\", \"miktar\": \"2 adet\"}, {\"ad\": \"taze sarımsak\", \"ham_ad\": \"taze sarımsak\", \"miktar\": \"1 tutam\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"6 yemek kaşığı\"}, {\"ad\": \"su\", \"ham_ad\": \"su\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"1 tatlı kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7628650790873320722",
+  "ad": "Fit Limonlu Cheesecake",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"labne\", \"ham_ad\": \"labne\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"limon kabuğu rendesi\", \"ham_ad\": \"limon kabuğu rendesi\", \"miktar\": \"yarım\"}, {\"ad\": \"elma\", \"ham_ad\": \"elma suyu konsantresi\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"hindistan cevizi\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"limon suyu\", \"ham_ad\": \"limon suyu\", \"miktar\": \"1,5 yemek kaşığı\"}, {\"ad\": \"süt\", \"ham_ad\": \"süt\", \"miktar\": \"yarım çay bardağı\"}, {\"ad\": \"şekersiz beyaz çikolata\", \"ham_ad\": \"şekersiz beyaz çikolata\", \"miktar\": \"30 g\"}, {\"ad\": \"antep fıstığı\", \"ham_ad\": \"antep fıstığı\", \"miktar\": \"isteğe bağlı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7630895198893083911",
+  "ad": "Ton Balıklı Quark Salatası",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"ton balığı\", \"ham_ad\": \"ton balığı\", \"miktar\": \"90 g\"}, {\"ad\": \"yüksek proteinli quark\", \"ham_ad\": \"yüksek proteinli quark\", \"miktar\": \"165 g\"}, {\"ad\": \"hardal\", \"ham_ad\": \"hardal\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"konserve mısır\", \"ham_ad\": \"konserve mısır\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"salatalık\", \"ham_ad\": \"salatalık\", \"miktar\": \"2 adet\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7631249614963772680",
+  "ad": "Protein Bar",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"karabuğday\", \"ham_ad\": \"karabuğday patlağı\", \"miktar\": \"4 adet\"}, {\"ad\": \"protein tozu\", \"ham_ad\": \"protein tozu\", \"miktar\": \"1 ölçek\"}, {\"ad\": \"yer fıstığı ezmesi\", \"ham_ad\": \"fıstık ezmesi\", \"miktar\": \"2 dolu yemek kaşığı\"}, {\"ad\": \"bitter çikolata\", \"ham_ad\": \"bitter çikolata\", \"miktar\": \"80 g\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7632745419730144520",
+  "ad": "Viral Big Mac Salatası",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"marul\", \"ham_ad\": \"marul\", \"miktar\": \"bol miktarda\"}, {\"ad\": \"mor soğan\", \"ham_ad\": \"mor soğan\", \"miktar\": \"yarım küçük\"}, {\"ad\": \"kornişon turşu\", \"ham_ad\": \"kornişon turşu\", \"miktar\": \"2 adet\"}, {\"ad\": \"peynir\", \"ham_ad\": \"cheddar peyniri\", \"miktar\": \"20 g\"}, {\"ad\": \"az yağlı dana kıyma\", \"ham_ad\": \"az yağlı dana kıyma\", \"miktar\": \"200 g\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"kimyon\", \"ham_ad\": \"kimyon\", \"miktar\": \"1/2 çay kaşığı\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"süzme yoğurt\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"tatlı toz biber\", \"ham_ad\": \"tatlı toz biber\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"hardal\", \"ham_ad\": \"hardal\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"turşu suyu\", \"ham_ad\": \"turşu suyu\", \"miktar\": \"5 yemek kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7634239043282275591",
+  "ad": "Fit Mochi",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"pirinç\", \"ham_ad\": \"pirinç yufkası\", \"miktar\": \"1 adet\"}, {\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"1/2 adet\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"süzme yoğurt\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"1 çay kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7634623094761524487",
+  "ad": "Banana Bread Balls (Muzlu Yulaf Topları)",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"1 büyük olgun\"}, {\"ad\": \"hurma suyu\", \"ham_ad\": \"hurma suyu\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"yer fıstığı ezmesi\", \"ham_ad\": \"fıstık ezmesi\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf unu\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"badem\", \"ham_ad\": \"badem unu\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"şekersiz bitter çikolata\", \"ham_ad\": \"şekersiz bitter çikolata\", \"miktar\": \"100 g\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7634985645399674120",
+  "ad": "Tahin Pekmezli Kurabiye",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"tahin\", \"ham_ad\": \"tahin\", \"miktar\": \"50 g\"}, {\"ad\": \"pekmez\", \"ham_ad\": \"pekmez\", \"miktar\": \"50 g\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"1 adet\"}, {\"ad\": \"kabartma tozu\", \"ham_ad\": \"kabartma tozu\", \"miktar\": \"1 tatlı kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7636086832761031954",
+  "ad": "Protein Puding",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"peynir\", \"ham_ad\": \"yarım yağlı lor peyniri\", \"miktar\": \"300 g\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"150 g\"}, {\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"1 adet orta boy\"}, {\"ad\": \"şekersiz kakao\", \"ham_ad\": \"şekersiz kakao\", \"miktar\": \"1.5 yemek kaşığı\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"1 tatlı kaşığı (opsiyonel)\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7638676599608446216",
+  "ad": "Ferahlatıcı Tok Tutan Smoothie",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"kefir\", \"ham_ad\": \"kefir\", \"miktar\": \"250 ml\"}, {\"ad\": \"frambuaz\", \"ham_ad\": \"frambuaz\", \"miktar\": \"1 çay bardağı\"}, {\"ad\": \"badem\", \"ham_ad\": \"çiğ badem\", \"miktar\": \"10 adet\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"1/2 çay kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7639050963377999111",
+  "ad": "Tavuk Wrap",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"tavuk\", \"ham_ad\": \"haşlanmış tavuk göğsü\", \"miktar\": \"400g\"}, {\"ad\": \"buğday\", \"ham_ad\": \"tam buğday lavaş\", \"miktar\": \"2 adet\"}, {\"ad\": \"soğan\", \"ham_ad\": \"soğan\", \"miktar\": \"1 adet\"}, {\"ad\": \"kapya biber\", \"ham_ad\": \"kapya biber\", \"miktar\": \"1 adet\"}, {\"ad\": \"yeşil biber\", \"ham_ad\": \"yeşil biber\", \"miktar\": \"1 adet\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"labne\", \"ham_ad\": \"labne\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"peynir\", \"ham_ad\": \"cheddar peyniri\", \"miktar\": \"30g\"}, {\"ad\": \"salça\", \"ham_ad\": \"salça\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"baharatlar\", \"ham_ad\": \"baharatlar\", \"miktar\": \"isteğe bağlı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7639415935299767560",
+  "ad": "Glütensiz, Şekersiz Cevizli Tahinli Baklava",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"pirinç\", \"ham_ad\": \"pirinç yufkası\", \"miktar\": \"8 adet\"}, {\"ad\": \"tahin\", \"ham_ad\": \"tahin\", \"miktar\": \"1.5 çay bardağı\"}, {\"ad\": \"dut kurusu (öğütülmüş)\", \"ham_ad\": \"dut kurusu (öğütülmüş)\", \"miktar\": \"5 yemek kaşığı\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"ceviz\", \"miktar\": \"1 su bardağı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7652040989829238024",
+  "ad": "58 Gram Proteinli Omlet",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"4 adet\"}, {\"ad\": \"peynir\", \"ham_ad\": \"lor peyniri\", \"miktar\": \"60 g\"}, {\"ad\": \"yeşil biber\", \"ham_ad\": \"yeşil biber\", \"miktar\": \"1 adet\"}, {\"ad\": \"kırmızı biber\", \"ham_ad\": \"kırmızı biber\", \"miktar\": \"1 adet\"}, {\"ad\": \"tereyağı\", \"ham_ad\": \"tereyağı\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"normal ekmek\", \"ham_ad\": \"tam buğday ekmeği\", \"miktar\": \"2 dilim\"}, {\"ad\": \"harnup pekmezi\", \"ham_ad\": \"harnup pekmezi\", \"miktar\": \"1 çorba kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7652781859457486098",
+  "ad": "Ferahlatıcı Ananaslı Limonata",
+  "kategori": "içecek",
+  "malzemeler_json": "[{\"ad\": \"ananas\", \"ham_ad\": \"ananas\", \"miktar\": \"2 dilim\"}, {\"ad\": \"limon\", \"ham_ad\": \"limon\", \"miktar\": \"2 dilim\"}, {\"ad\": \"salatalık\", \"ham_ad\": \"salatalık\", \"miktar\": \"1 adet\"}, {\"ad\": \"nane\", \"ham_ad\": \"nane\", \"miktar\": \"6 yaprak\"}, {\"ad\": \"su\", \"ham_ad\": \"su\", \"miktar\": \"1,5 su bardağı\"}, {\"ad\": \"buz\", \"ham_ad\": \"buz\", \"miktar\": \"isteğe bağlı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7654272548766633224",
+  "ad": "Tavada Yulaf Tostu",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"su\", \"ham_ad\": \"su\", \"miktar\": \"üzerini geçecek kadar\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"2 adet\"}, {\"ad\": \"dana füme et\", \"ham_ad\": \"dana füme et\", \"miktar\": \"50 g\"}, {\"ad\": \"peynir\", \"ham_ad\": \"kaşar peyniri\", \"miktar\": \"2 dilim\"}, {\"ad\": \"marul\", \"ham_ad\": \"marul\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"susam\", \"ham_ad\": \"susam\", \"miktar\": \"üzerine serpmek için\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7655004537148771592",
+  "ad": "Proteinli Pirinç Patlağı Atıştırmalığı",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"pirinç\", \"ham_ad\": \"pirinç patlağı\", \"miktar\": \"6 adet\"}, {\"ad\": \"protein tozu\", \"ham_ad\": \"protein tozu\", \"miktar\": \"1 ölçek\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta akı\", \"miktar\": \"2 adet\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7655770944128044306",
+  "ad": "Çıtır Tavuk Sarma",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"tavuk\", \"ham_ad\": \"tavuk göğsü\", \"miktar\": \"250 g\"}, {\"ad\": \"pirinç\", \"ham_ad\": \"pirinç yufkası\", \"miktar\": \"3 adet\"}, {\"ad\": \"Cajun baharatı\", \"ham_ad\": \"Cajun baharatı\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"maden suyu\", \"ham_ad\": \"maden suyu\", \"miktar\": \"1 şişe\"}, {\"ad\": \"su\", \"ham_ad\": \"su\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"1 adet\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"süzme yoğurt\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"hardal\", \"ham_ad\": \"hardal\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"acı sos\", \"ham_ad\": \"acı sos\", \"miktar\": \"1 tatlı kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7657235074580057352",
+  "ad": "Çilekli Brezilya Limonatası",
+  "kategori": "içecek",
+  "malzemeler_json": "[{\"ad\": \"limon\", \"ham_ad\": \"limon\", \"miktar\": \"3 adet\"}, {\"ad\": \"çilek\", \"ham_ad\": \"çilek\", \"miktar\": \"250 g\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"100 g\"}, {\"ad\": \"hindistan cevizi sütü\", \"ham_ad\": \"şekersiz hindistan cevizi sütü\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"soğuk su\", \"ham_ad\": \"soğuk su\", \"miktar\": \"800 ml\"}, {\"ad\": \"buz\", \"ham_ad\": \"buz\", \"miktar\": \"yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7657979047988808967",
+  "ad": "Mangolu Yüksek Proteinli Yulaf Kasesi",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"protein quark\", \"ham_ad\": \"protein quark\", \"miktar\": \"1 paket (165 g)\"}, {\"ad\": \"peynir\", \"ham_ad\": \"yağsız lor peyniri\", \"miktar\": \"60 g\"}, {\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"1 adet\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"mango\", \"ham_ad\": \"mango\", \"miktar\": \"1/4 adet\"}, {\"ad\": \"şekersiz granola\", \"ham_ad\": \"şekersiz granola\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"chia tohumu\", \"ham_ad\": \"chia tohumu\", \"miktar\": \"1 tatlı kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7663903284150799624",
+  "ad": "Teksas Tost Burger",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"köy ekmeği\", \"ham_ad\": \"köy ekmeği\", \"miktar\": \"2 ince dilim\"}, {\"ad\": \"az yağlı dana kıyma\", \"ham_ad\": \"az yağlı dana kıyma\", \"miktar\": \"200 g\"}, {\"ad\": \"peynir\", \"ham_ad\": \"cheddar peyniri\", \"miktar\": \"2 dilim\"}, {\"ad\": \"soğan\", \"ham_ad\": \"soğan\", \"miktar\": \"1 adet orta boy\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"tereyağı\", \"ham_ad\": \"tereyağı\", \"miktar\": \"çok az\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"acı sos\", \"ham_ad\": \"acı sos\", \"miktar\": \"isteğe bağlı\"}, {\"ad\": \"hardal\", \"ham_ad\": \"hardal\", \"miktar\": \"isteğe bağlı\"}, {\"ad\": \"turşu suyu\", \"ham_ad\": \"turşu suyu\", \"miktar\": \"biraz\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7664288197131734280",
+  "ad": "Karamelize Muzlu Tost",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"köy ekmeği\", \"ham_ad\": \"köy ekmeği\", \"miktar\": \"1 orta boy dilim\"}, {\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"2 adet küçük\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"süzme yoğurt\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"yer fıstığı ezmesi\", \"ham_ad\": \"fıstık ezmesi\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7665012094365994248",
+  "ad": "Yüksek Proteinli Ayran Aşı Çorbası",
+  "kategori": "çorba",
+  "malzemeler_json": "[{\"ad\": \"yoğurt\", \"ham_ad\": \"süzme yoğurt\", \"miktar\": \"200 g\"}, {\"ad\": \"peynir\", \"ham_ad\": \"az yağlı lor peyniri\", \"miktar\": \"100 g\"}, {\"ad\": \"nohut\", \"ham_ad\": \"haşlanmış nohut\", \"miktar\": \"1 çay bardağı\"}, {\"ad\": \"karabuğday\", \"ham_ad\": \"haşlanmış karabuğday\", \"miktar\": \"1 çay bardağı\"}, {\"ad\": \"semizotu\", \"ham_ad\": \"semizotu\", \"miktar\": \"1 demet\"}, {\"ad\": \"salatalık\", \"ham_ad\": \"salatalık\", \"miktar\": \"1 adet\"}, {\"ad\": \"taze nane\", \"ham_ad\": \"taze nane\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"kuru nane\", \"ham_ad\": \"kuru nane\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"soğuk su\", \"ham_ad\": \"soğuk su\", \"miktar\": \"2 su bardağı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"buz\", \"ham_ad\": \"buz\", \"miktar\": \"bol miktarda\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7665417575244844306",
+  "ad": "Pirinç Yufkasından Pratik Mantı",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"yağsız dana kıyma\", \"ham_ad\": \"yağsız dana kıyma\", \"miktar\": \"250 g\"}, {\"ad\": \"soğan\", \"ham_ad\": \"soğan\", \"miktar\": \"1 adet orta boy\"}, {\"ad\": \"pirinç\", \"ham_ad\": \"pirinç yufkası\", \"miktar\": \"4 adet orta boy\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"süzme yoğurt\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"kırmızı toz biber\", \"ham_ad\": \"kırmızı toz biber\", \"miktar\": \"1 çay kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7666138660424666375",
+  "ad": "Hindistan Cevizli Şeftali Topları",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"ceviz\", \"ham_ad\": \"hindistan cevizi tozu\", \"miktar\": \"2 su bardağı\"}, {\"ad\": \"labne\", \"ham_ad\": \"labne\", \"miktar\": \"2 dolu yemek kaşığı\"}, {\"ad\": \"şeftali\", \"ham_ad\": \"şeftali\", \"miktar\": \"1 orta boy\"}, {\"ad\": \"elma\", \"ham_ad\": \"elma suyu konsantresi\", \"miktar\": \"1 tatlı kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7666996325677796616",
+  "ad": "Orman Meyveli Soğuk Pasta",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"pirinç\", \"ham_ad\": \"pirinç patlağı\", \"miktar\": \"8 adet\"}, {\"ad\": \"dondurulmuş kırmızı orman meyvesi\", \"ham_ad\": \"dondurulmuş kırmızı orman meyvesi\", \"miktar\": \"2 su bardağı\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"2 adet küçük\"}, {\"ad\": \"yüksek proteinli quark\", \"ham_ad\": \"yüksek proteinli quark\", \"miktar\": \"1 paket\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"1 yemek kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7667599465854831879",
+  "ad": "Frambuazlı Hindistan Cevizi Topları",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"ceviz\", \"ham_ad\": \"Hindistan cevizi\", \"miktar\": \"80 g\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"süzme yoğurt\", \"miktar\": \"200 g\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"frambuaz\", \"ham_ad\": \"frambuaz\", \"miktar\": \"10 adet\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7672053203235507463",
+  "ad": "Yüksek Proteinli Tavuk Quesadilla",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"tavuk\", \"ham_ad\": \"tavuk göğsü\", \"miktar\": \"500 g\"}, {\"ad\": \"soğan\", \"ham_ad\": \"soğan\", \"miktar\": \"1 adet\"}, {\"ad\": \"kapya biber\", \"ham_ad\": \"kapya biber\", \"miktar\": \"1 adet\"}, {\"ad\": \"yeşil biber\", \"ham_ad\": \"yeşil biber\", \"miktar\": \"1 adet\"}, {\"ad\": \"acı biber\", \"ham_ad\": \"acı biber\", \"miktar\": \"1 adet\"}, {\"ad\": \"haşlanmış mısır\", \"ham_ad\": \"haşlanmış mısır\", \"miktar\": \"1/2 su bardağı\"}, {\"ad\": \"kekik\", \"ham_ad\": \"kekik\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"pul biber\", \"ham_ad\": \"pul biber\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"kajun baharatı\", \"ham_ad\": \"kajun baharatı\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"soya sosu\", \"ham_ad\": \"soya sosu\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"peynir\", \"ham_ad\": \"kaşar peyniri\", \"miktar\": \"60 g\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"buğday\", \"ham_ad\": \"tam buğday lavaş\", \"miktar\": \"2 adet\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7673176405269679368",
+  "ad": "Ev Yapımı Tam Buğday Lavaş",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"buğday\", \"ham_ad\": \"tam buğday unu\", \"miktar\": \"5 yemek kaşığı\"}, {\"ad\": \"süt\", \"ham_ad\": \"süt\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"1 adet\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"1 çay kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7673553196551326994",
+  "ad": "Şeftalili Cheesecake Cup",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"yoğurt\", \"ham_ad\": \"süzme yoğurt\", \"miktar\": \"250 g\"}, {\"ad\": \"şeftali\", \"ham_ad\": \"şeftali\", \"miktar\": \"1 adet orta boy\"}, {\"ad\": \"nektarin\", \"ham_ad\": \"nektarin\", \"miktar\": \"1 adet orta boy\"}, {\"ad\": \"karnıyarık otu tozu\", \"ham_ad\": \"karnıyarık otu tozu\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"bisküvi\", \"ham_ad\": \"bisküvi\", \"miktar\": \"üzeri için yeteri kadar\"}, {\"ad\": \"şeftali dilimleri\", \"ham_ad\": \"şeftali dilimleri\", \"miktar\": \"üzeri için yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7674295502740933906",
+  "ad": "Ev Yapımı Coco Pops",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"1 adet\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf unu\", \"miktar\": \"7-8 yemek kaşığı\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"kabartma tozu\", \"ham_ad\": \"kabartma tozu\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"yer fıstığı ezmesi\", \"ham_ad\": \"fıstık ezmesi\", \"miktar\": \"1 tatlı kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7675404671384636690",
+  "ad": "Tavuklu Kabak Spagetti",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"tavuk\", \"ham_ad\": \"tavuk göğsü\", \"miktar\": \"200 g\"}, {\"ad\": \"kabak\", \"ham_ad\": \"kabak\", \"miktar\": \"1 adet\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates\", \"miktar\": \"1 adet\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"karışık salça\", \"ham_ad\": \"karışık salça\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"isteğe bağlı\"}, {\"ad\": \"baharatlar\", \"ham_ad\": \"baharatlar\", \"miktar\": \"isteğe bağlı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7676149002538355986",
+  "ad": "Kıymalı Quesadilla",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"yağsız kıyma\", \"ham_ad\": \"yağsız kıyma\", \"miktar\": \"400 g\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"soğan\", \"ham_ad\": \"soğan\", \"miktar\": \"1 adet\"}, {\"ad\": \"kapya biber\", \"ham_ad\": \"kapya biber\", \"miktar\": \"1 adet\"}, {\"ad\": \"yeşil biber\", \"ham_ad\": \"yeşil biber\", \"miktar\": \"1 adet\"}, {\"ad\": \"sarımsak\", \"ham_ad\": \"sarımsak\", \"miktar\": \"2 diş\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates salçası\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"Meksika fasulyesi\", \"ham_ad\": \"Meksika fasulyesi\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"mısır\", \"ham_ad\": \"mısır\", \"miktar\": \"1 çay bardağı\"}, {\"ad\": \"su\", \"ham_ad\": \"su\", \"miktar\": \"½ çay bardağı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"kırmızı toz biber\", \"ham_ad\": \"kırmızı toz biber\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"kimyon\", \"ham_ad\": \"kimyon\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"taze kişniş\", \"ham_ad\": \"taze kişniş\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"peynir\", \"ham_ad\": \"kaşar peyniri\", \"miktar\": \"120 g\"}, {\"ad\": \"tortilla lavaş\", \"ham_ad\": \"tortilla lavaş\", \"miktar\": \"4 adet\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7677636654659652871",
+  "ad": "3 Malzemeli Pratik Kurabiye",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"2 adet olgun\"}, {\"ad\": \"tahin\", \"ham_ad\": \"tahin\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"protein tozu\", \"ham_ad\": \"protein tozu\", \"miktar\": \"1 ölçek\"}, {\"ad\": \"şekersiz bitter çikolata\", \"ham_ad\": \"şekersiz bitter çikolata\", \"miktar\": \"30 g\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7677996947554209042",
+  "ad": "Fit Beyti Kebabı",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"yağsız kıyma\", \"ham_ad\": \"yağsız kıyma\", \"miktar\": \"400 g\"}, {\"ad\": \"kapya biber\", \"ham_ad\": \"kapya biber\", \"miktar\": \"1 adet\"}, {\"ad\": \"yeşil biber\", \"ham_ad\": \"yeşil biber\", \"miktar\": \"1 adet\"}, {\"ad\": \"soğan\", \"ham_ad\": \"soğan\", \"miktar\": \"1 adet küçük\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"2 çay kaşığı\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"2 çay kaşığı\"}, {\"ad\": \"buğday\", \"ham_ad\": \"tam buğday lavaş\", \"miktar\": \"2 adet\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"yoğurt\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates\", \"miktar\": \"1 adet\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates salçası\", \"miktar\": \"1 tatlı kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7678755466918268167",
+  "ad": "Ev Yapımı Yulaf Sütü",
+  "kategori": "içecek",
+  "malzemeler_json": "[{\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"soğuk su\", \"ham_ad\": \"soğuk su\", \"miktar\": \"3 su bardağı\"}, {\"ad\": \"hurma\", \"ham_ad\": \"hurma\", \"miktar\": \"5 adet\"}, {\"ad\": \"şekersiz vanilin\", \"ham_ad\": \"şekersiz vanilin\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"1 çimdik\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7680231774286351624",
+  "ad": "Fit Nugget",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"tavuk\", \"ham_ad\": \"tavuk göğsü\", \"miktar\": \"600 g\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"2 adet\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta beyazı\", \"miktar\": \"2 adet\"}, {\"ad\": \"peynir\", \"ham_ad\": \"kaşar peyniri\", \"miktar\": \"100 g\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"2 çay kaşığı\"}, {\"ad\": \"kırmızı toz biber\", \"ham_ad\": \"kırmızı toz biber\", \"miktar\": \"2 çay kaşığı\"}, {\"ad\": \"sarımsak tozu\", \"ham_ad\": \"sarımsak tozu\", \"miktar\": \"2 çay kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7680609524104957191",
+  "ad": "Çıtır Tavuk Wrap",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"tavuk\", \"ham_ad\": \"tavuk bonfile\", \"miktar\": \"1 kg\"}, {\"ad\": \"yumurta\", \"ham_ad\": \"yumurta\", \"miktar\": \"1 adet\"}, {\"ad\": \"panko\", \"ham_ad\": \"panko\", \"miktar\": \"100 g\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"soya sosu\", \"ham_ad\": \"soya sosu\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"sarımsak\", \"ham_ad\": \"sarımsak\", \"miktar\": \"2 diş\"}, {\"ad\": \"toz biber\", \"ham_ad\": \"toz biber\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"kekik\", \"ham_ad\": \"kekik\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"buğday\", \"ham_ad\": \"tam buğday lavaş\", \"miktar\": \"1 adet\"}, {\"ad\": \"marul\", \"ham_ad\": \"marul\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"kornişon turşu\", \"ham_ad\": \"kornişon turşu\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"sweet chili sos\", \"ham_ad\": \"sweet chili sos\", \"miktar\": \"isteğe bağlı\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"süzme yoğurt\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"dereotu\", \"ham_ad\": \"dereotu\", \"miktar\": \"isteğe bağlı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7683197569333284114",
+  "ad": "Çıtır Muzlu Yulaf Kasesi",
+  "kategori": "kahvaltı",
+  "malzemeler_json": "[{\"ad\": \"yulaf\", \"ham_ad\": \"yulaf\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"tereyağı\", \"ham_ad\": \"tereyağı\", \"miktar\": \"5 g\"}, {\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"1 adet orta boy\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"süzme yoğurt\", \"miktar\": \"150 g\"}, {\"ad\": \"peynir\", \"ham_ad\": \"yağsız taze ricotta peyniri\", \"miktar\": \"150 g\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"1 çay kaşığı\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7683866855714376978",
+  "ad": "Fit Tavuk Tantuni",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"tavuk\", \"ham_ad\": \"tavuk göğsü\", \"miktar\": \"600 g\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"kırmızı toz biber\", \"ham_ad\": \"kırmızı toz biber\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"kimyon\", \"ham_ad\": \"kimyon\", \"miktar\": \"1/2 çay kaşığı\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"su\", \"ham_ad\": \"su\", \"miktar\": \"1/2 çay bardağı\"}, {\"ad\": \"buğday\", \"ham_ad\": \"tam buğday lavaş\", \"miktar\": \"4 adet\"}, {\"ad\": \"kuru soğan\", \"ham_ad\": \"kuru soğan\", \"miktar\": \"1 adet\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates\", \"miktar\": \"1 adet\"}, {\"ad\": \"maydanoz\", \"ham_ad\": \"maydanoz\", \"miktar\": \"1 avuç\"}, {\"ad\": \"limon suyu\", \"ham_ad\": \"limon suyu\", \"miktar\": \"yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7684677186271317255",
+  "ad": "Kuru Kayısılı Sütlü Karışım",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"kuru kayısı\", \"ham_ad\": \"kuru kayısı\", \"miktar\": \"200 g\"}, {\"ad\": \"süt\", \"ham_ad\": \"süt\", \"miktar\": \"750 ml\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7685047703444770066",
+  "ad": "10 Dakikada Fırında Lahmacun",
+  "kategori": "ana yemek",
+  "malzemeler_json": "[{\"ad\": \"soğan\", \"ham_ad\": \"soğan\", \"miktar\": \"1 adet\"}, {\"ad\": \"sarımsak\", \"ham_ad\": \"sarımsak\", \"miktar\": \"2 diş\"}, {\"ad\": \"kırmızı biber\", \"ham_ad\": \"kırmızı biber\", \"miktar\": \"2 adet\"}, {\"ad\": \"yeşil biber\", \"ham_ad\": \"yeşil biber\", \"miktar\": \"2 adet\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates\", \"miktar\": \"1 adet\"}, {\"ad\": \"kıyma\", \"ham_ad\": \"kıyma\", \"miktar\": \"500 g\"}, {\"ad\": \"maydanoz\", \"ham_ad\": \"maydanoz\", \"miktar\": \"1 tutam\"}, {\"ad\": \"domates\", \"ham_ad\": \"domates salçası\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"biber salçası\", \"ham_ad\": \"biber salçası\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"zeytinyağı\", \"ham_ad\": \"zeytinyağı\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"sumak\", \"ham_ad\": \"sumak\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"pul biber\", \"ham_ad\": \"pul biber\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"tuz\", \"ham_ad\": \"tuz\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"karabiber\", \"ham_ad\": \"karabiber\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"buğday\", \"ham_ad\": \"tam buğday lavaş\", \"miktar\": \"yeteri kadar\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7685427646313827592",
+  "ad": "Ton Balıklı Quark Salatası",
+  "kategori": "salata",
+  "malzemeler_json": "[{\"ad\": \"ton balığı\", \"ham_ad\": \"ton balığı\", \"miktar\": \"90 g\"}, {\"ad\": \"yüksek proteinli quark\", \"ham_ad\": \"yüksek proteinli quark\", \"miktar\": \"165 g\"}, {\"ad\": \"hardal\", \"ham_ad\": \"hardal\", \"miktar\": \"1 yemek kaşığı\"}, {\"ad\": \"konserve mısır\", \"ham_ad\": \"konserve mısır\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"salatalık\", \"ham_ad\": \"salatalık\", \"miktar\": \"2 adet\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7685799764574620946",
+  "ad": "Banana Bread Balls (Muzlu Yulaf Topları)",
+  "kategori": "ara öğün",
+  "malzemeler_json": "[{\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"1 büyük olgun\"}, {\"ad\": \"hurma suyu\", \"ham_ad\": \"hurma suyu\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"yer fıstığı ezmesi\", \"ham_ad\": \"fıstık ezmesi\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf unu\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"badem\", \"ham_ad\": \"badem unu\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"şekersiz bitter çikolata\", \"ham_ad\": \"şekersiz bitter çikolata\", \"miktar\": \"100 g\"}]"
+ },
+ {
+  "recipe_id": "tiktok_7686154993098968328",
+  "ad": "Fit Limon Topları",
+  "kategori": "tatlı",
+  "malzemeler_json": "[{\"ad\": \"limon kabuğu\", \"ham_ad\": \"limon kabuğu\", \"miktar\": \"1 adet\"}, {\"ad\": \"ceviz\", \"ham_ad\": \"Hindistan cevizi\", \"miktar\": \"1 su bardağı\"}, {\"ad\": \"labne\", \"ham_ad\": \"labne\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"1 yemek kaşığı\"}]"
+ }
+]

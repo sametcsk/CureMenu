@@ -1,0 +1,16 @@
+{
+ "Fındık Alerjisi": false,
+ "buğday alerjisi": false,
+ "ceviz alerjisi": false,
+ "fındık": false,
+ "fındık alerjisi": false,
+ "fındık, ceviz": false,
+ "fıstık alerjisi": false,
+ "gluten": false,
+ "ilac:Linezolid": false,
+ "ilac:Warfarin": true,
+ "süt": true,
+ "süt alerjisi": true,
+ "yumurta alerjisi": false,
+ "çölyak": false
+}
