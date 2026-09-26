@@ -10,6 +10,7 @@ from fastapi import HTTPException
 
 from src.llm import invoke_with_model_fallback, parse_llm_response
 from src.agent_state import AgentState
+from src.chat_response import denetim_turu_no as _denetim_turu_no
 from src.logger import get_logger, log_failure
 from src.memory import klinik_bilgi_getir
 from src.messages import DENETIM_DOGRULANAMADI, GUARDRAIL_UYARI, KALORI_HESAPLANAMADI
@@ -284,6 +285,22 @@ def _denetim_karari(icerik: str) -> bool | None:
 
 
 def denetleyici_node(state: AgentState) -> dict:
+    """Bir denetim turu çalıştırır; bu turun olayları `denetim_turu` ile etiketlenir (kurucu kararı 27.09 B5).
+
+    Sonuç son turdan belirlenir; önceki turların olayları iz olarak kalır (`chat_response.karar_olaylari`).
+    Deterministik kontroller (RuleEngine, alerjen, ilaç-besin) her turda onarılmış öneri üzerinde yeniden çalışır.
+    """
+    onceki = list(state.get("governance_events") or [])
+    tur = 1 + max((_denetim_turu_no(e) for e in onceki), default=0)
+    guncelleme = _denetim_turu(state)
+    olaylar = list(guncelleme.get("governance_events") or [])
+    guncelleme["governance_events"] = olaylar[: len(onceki)] + [
+        {**e, "metadata": {**(e.get("metadata") or {}), "denetim_turu": tur}} for e in olaylar[len(onceki):]
+    ]
+    return guncelleme
+
+
+def _denetim_turu(state: AgentState) -> dict:
     """
     Sistemin en kritik katmanı olan Tıbbi Denetim Kurulu (Guardrail) burada kuruyoruz.
     Diyetisyenin önerdiği yemeği, kullanıcının tıbbi profiliyle çapraz kontrole (audit) sokuyoruz.

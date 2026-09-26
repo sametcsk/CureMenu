@@ -14,6 +14,22 @@ def _warning_free_intent(message: str) -> bool:
     )
 
 
+def denetim_turu_no(event: dict) -> int:
+    """Olayın denetim turu; denetmen dışı (etiketsiz) olaylar için 0."""
+    return int((event.get("metadata") or {}).get("denetim_turu") or 0)
+
+
+def karar_olaylari(result: dict) -> list[dict]:
+    """Kararı veren olaylar (kurucu kararı 27.09 B5).
+
+    Önceki denetim turlarının olayları iz olarak kayıtta kalır ama karar vermez; etiketsiz
+    (denetmen dışı) olaylar ve son turun olayları her zaman sayılır.
+    """
+    olaylar = list(result.get("governance_events") or [])
+    son_tur = max((denetim_turu_no(e) for e in olaylar), default=0)
+    return [e for e in olaylar if denetim_turu_no(e) in {0, son_tur}]
+
+
 def safety_outcome(result: dict) -> tuple[bool, bool]:
     risk_score = float(result.get("risk_score") or 0.0)
     blocked = result.get("guvenli_mi") is False
@@ -25,7 +41,7 @@ def safety_outcome(result: dict) -> tuple[bool, bool]:
         "RuleChecked",
         "RiskClassified",
     }
-    for event in result.get("governance_events") or []:
+    for event in karar_olaylari(result):
         if event.get("event_type") not in relevant_events:
             continue
         metadata = event.get("metadata") or {}
@@ -37,7 +53,7 @@ def safety_outcome(result: dict) -> tuple[bool, bool]:
 
 
 def _has_specific_review_signal(result: dict) -> bool:
-    for event in result.get("governance_events") or []:
+    for event in karar_olaylari(result):
         event_type = event.get("event_type")
         status = event.get("status")
         metadata = event.get("metadata") or {}
@@ -61,7 +77,7 @@ def _has_specific_review_signal(result: dict) -> bool:
 def _food_specific_block_answer(result: dict) -> str:
     """Render deterministic blocked food findings without exposing rule labels."""
     risks: list[str] = []
-    for event in result.get("governance_events") or []:
+    for event in karar_olaylari(result):
         if event.get("event_type") != "RuleTriggered" or event.get("status") != "blocked":
             continue
         metadata = event.get("metadata") or {}
