@@ -385,6 +385,16 @@ def test_kapsam_denetimi_llm_listesi_yoksa_kosmadi_sayilir():
     assert _kapsam({"alerji:susam, soya": []}, kayit=[]) is None
 
 
+def test_cikolatali_muz_toplari_ceviz_boyut_deyimi_supheli_bloke_degil(tarifler):
+    """Görev 4 ölçümü: "ceviz büyüklüğünde parçalar" bir boyut deyimidir, malzeme değil. Hazırlanıştaki bu
+    geçiş şüpheli işaretlenir (insan incelemesi) ama tarif içerik olarak ceviz içermez."""
+    tarif = next(t for t in tarifler if t["ad"] == "Çikolatalı Muz Topları")
+    assert "ceviz buyuklugunde" in hat._norm(tarif["hazirlanis"])  # normalize: ü->u, ğ->g
+    assert not any(hat._desen("ceviz").search(hat._norm(m)) for m in hat._malzemeler(tarif))
+    sonuc = hat.yanlis_pozitif("ceviz", tarifler)
+    assert sonuc["supheli"] and "Çikolatalı Muz Topları" in sonuc["supheli_ornek"]
+
+
 def test_ciktilari_yaz_yamalanan_cikti_dizinine_yazar(tmp_path, monkeypatch):
     """Varsayılan dizin çağrı anında çözülür: testler gerçek .tmp/catalog_proposals'ı ezemez."""
     monkeypatch.setattr(hat, "CIKTI", tmp_path)

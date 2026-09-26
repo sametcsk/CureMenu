@@ -32,13 +32,27 @@ ALERJENLER = {
     "yumusakca": {"ad": "yumuşakçalar", "grup": None, "kokler": ["midye", "kalamar", "ahtapot", "istiridye"]},
 }
 
+_K = "kurucu kararı 26.09 (bileşik gıda kapsamı, P0-3b incelemesi)"
 TOHUM = [
     {"urun": "susam", "alerjen": "susam", "gerekce": "alerjenin kendisi (grup kökü)"},
     {"urun": "tahin", "alerjen": "susam", "gerekce": "tahin öğütülmüş susamdır; 13 fikstür tarifi (P0-3 ölçümü)"},
+    {"urun": "humus", "alerjen": "susam", "gerekce": f"tahin içerir; {_K}"},
+    {"urun": "helva", "alerjen": "susam", "gerekce": f"tahin helvası; {_K}"},
+    {"urun": "tahin helvası", "alerjen": "susam", "gerekce": _K},
+    {"urun": "simit", "alerjen": "susam", "gerekce": f"susamla kaplanır; {_K}"},
+    {"urun": "susam yağı", "alerjen": "susam", "gerekce": _K},
     {"urun": "soya", "alerjen": "soya", "gerekce": "alerjenin kendisi (grup kökü)"},
     {"urun": "soya sosu", "alerjen": "soya", "gerekce": "soya fasulyesinden fermente sos"},
+    {"urun": "miso", "alerjen": "soya", "gerekce": f"fermente soya ezmesi; {_K}"},
+    {"urun": "edamame", "alerjen": "soya", "gerekce": f"taze soya fasulyesi; {_K}"},
+    {"urun": "tempeh", "alerjen": "soya", "gerekce": f"fermente soya; {_K}"},
+    {"urun": "soya fasulyesi", "alerjen": "soya", "gerekce": _K},
+    {"urun": "tofu", "alerjen": "soya", "gerekce": f"soya peyniri; {_K}"},
+    {"urun": "soya sütü", "alerjen": "soya", "gerekce": _K},
     {"urun": "hardal", "alerjen": "hardal", "gerekce": "alerjenin kendisi (grup kökü)"},
+    {"urun": "hardallı sos", "alerjen": "hardal", "gerekce": _K},
     {"urun": "kereviz", "alerjen": "kereviz", "gerekce": "alerjenin kendisi (grup kökü)"},
     {"urun": "kereviz sapı", "alerjen": "kereviz", "gerekce": "kerevizin sapı"},
+    {"urun": "kereviz kökü", "alerjen": "kereviz", "gerekce": _K},
     {"urun": "mayonez", "alerjen": "yumurta", "gerekce": "yumurta sarısı emülsiyonu"},
 ]

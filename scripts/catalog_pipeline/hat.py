@@ -28,7 +28,7 @@ KATALOG = REPO / "src" / "rules" / "ingredient_catalog.json"
 PROVENANS = REPO / "data" / "catalog_decisions.provenance.json"
 CIKTI = REPO / ".tmp" / "catalog_proposals"
 KONSENSUS_ESIGI = 4  # tek aile yedeği: 5 örnekten en az 4
-LLM_PARTI = 40
+LLM_PARTI = 20  # 40 adlık partilerde yanıt kesiliyor, ayrıştırılamayan oranı artıyordu (26.09 ölçümü)
 
 
 # --------------------------------------------------------------------------
@@ -687,6 +687,10 @@ def main(argv=None) -> int:
         print(f"uygulandı: {sonuc['uygulandi']}, öneri: {len(idler)}, gevşeme: {len(sonuc['gevseme'])}")
         for satir in sonuc["gevseme"][:20]:
             print(f"  GEVŞEME: {satir}")
+        if sonuc["gevseme"]:
+            ihlal_dosyasi = CIKTI / "apply_ihlaller.txt"
+            ihlal_dosyasi.write_text("\n".join(sonuc["gevseme"]) + "\n", encoding="utf-8")
+            print(f"  tam liste ({len(sonuc['gevseme'])}): {ihlal_dosyasi}")
         for satir in _cozulen_uyarisi(sonuc):
             print(satir)
         return 0 if sonuc["uygulandi"] else 1
