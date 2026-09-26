@@ -1,5 +1,6 @@
 """P0-3b alias öneri hattı: onay kriteri, konsensüs, --apply geri alma, girdi sınırı (ağsız)."""
 import builtins
+import copy
 import json
 import pathlib
 import shutil
@@ -195,6 +196,109 @@ def test_her_registry_eklemesi_icin_provenans_kaydi_var(tmp_path, tarifler):
     assert {"tofu", "soya sütü", "soya sosu", "soya"} <= set(grup)
     assert set(grup) <= kayitli, sorted(set(grup) - kayitli)
     assert any(k["tur"] == "alerji_kurali_olusturma" and k["alias"] == "allergy-soy:v1" for k in kararlar)
+
+
+def test_grup_oneri_kaydindan_degil_tanim_tablosundan_gelir(tmp_path):
+    """Bayat ya da elle düzenlenmiş kayıttaki `grup` alanı hedef grubu değiştiremez."""
+    reg, _ = _kopyala(tmp_path)
+    oneri = hat._oneri("susam", "tahin", "tohum", konsensus="tohum", gerekce="test")
+    oneri["grup"] = "fish"
+    yeni, _ = hat.registry_uygula_ayrintili(json.loads(reg.read_text(encoding="utf-8")), [oneri])
+    assert "tahin" in yeni["ingredient_groups"]["sesame"]["aliases"]
+    assert "tahin" not in yeni["ingredient_groups"]["fish"]["aliases"]
+    with pytest.raises(ValueError, match="bilinmeyen alerjen"):
+        hat.registry_uygula_ayrintili(yeni, [{**oneri, "alerjen": "uydurma"}])
+
+
+def test_yeni_kural_katalog_alerjen_kosulunu_tasir(tmp_path):
+    """Katalog kodu olan alerjen (soya) mevcut alerji kuralları gibi katalog yolundan da tetiklenir."""
+    from src.rules import registry as reg_mod
+
+    reg, _ = _kopyala(tmp_path)
+    ham = json.loads(reg.read_text(encoding="utf-8"))
+    ham["ingredient_groups"].pop("soy", None)
+    ham["profile_rules"] = [r for r in ham["profile_rules"] if r.get("ingredient_group") != "soy"]
+    oneriler = [hat._oneri("soya", "soya sosu", "tohum", konsensus="tohum", gerekce="test"),
+                hat._oneri("susam", "tahin", "tohum", konsensus="tohum", gerekce="test")]
+    yeni = hat._surum_artir(hat.registry_uygula(ham, oneriler))
+    kurallar = {r["rule_id"]: r for r in yeni["profile_rules"]}
+    assert kurallar["allergy-soy:v1"]["catalog_conditions"] == [
+        {"field": "allergens", "operator": "contains", "value": "soy"}]
+    assert kurallar["allergy-sesame:v1"]["catalog_conditions"] == []  # katalogda susam kodu yok
+    reg.write_text(json.dumps(yeni, ensure_ascii=False, indent=2), encoding="utf-8")
+    asil = reg_mod.FOOD_CONSTRAINT_RULE_PATH
+    try:
+        reg_mod.FOOD_CONSTRAINT_RULE_PATH = reg
+        reg_mod.load_food_constraint_registry.cache_clear()
+        yuklenen = {r["rule_id"]: r for r in reg_mod.load_food_constraint_registry()["profile_rules"]}
+        assert yuklenen["allergy-soy:v1"]["catalog_conditions"][0]["value"] == "soy"
+    finally:
+        reg_mod.FOOD_CONSTRAINT_RULE_PATH = asil
+        reg_mod.load_food_constraint_registry.cache_clear()
+
+
+@pytest.fixture
+def apply_ortami(tmp_path, monkeypatch):
+    """--apply için: susamsız registry kopyası, geçici çıktı dizini, uygula() yakalanır (dosya yazmaz)."""
+    reg, _ = _kopyala(tmp_path)
+    cikti = tmp_path / "cikti"
+    cikti.mkdir()
+    monkeypatch.setattr(hat, "REGISTRY", reg)
+    monkeypatch.setattr(hat, "CIKTI", cikti)
+    yakalanan: dict = {}
+
+    def sahte_uygula(idler, oneriler, **_k):
+        yakalanan.update(idler=list(idler), oneriler=copy.deepcopy(oneriler))
+        secili = [o for o in oneriler if o["oneri_id"] in idler]
+        if len(secili) != len(set(idler)):
+            raise ValueError(f"bilinmeyen öneri: {sorted(set(idler) - {o['oneri_id'] for o in secili})}")
+        return {"uygulandi": True, "gevseme": [], "kapi": {"cozulen_422": ["alerji:susam"], "gevseme": []}}
+
+    monkeypatch.setattr(hat, "uygula", sahte_uygula)
+    return cikti, yakalanan
+
+
+def _kayit_yaz(cikti, oneriler):
+    (cikti / "oneriler.json").write_text(json.dumps({"istatistik": {}, "simulasyon": None, "oneriler": oneriler},
+                                                    ensure_ascii=False), encoding="utf-8")
+
+
+def test_apply_onerileri_bayat_kayittan_degil_yeniden_uretir(apply_ortami, capsys):
+    cikti, yakalanan = apply_ortami
+    bayat = hat._oneri("susam", "tahin", "tohum", konsensus="tohum", gerekce="bayat")
+    bayat.update(grup="fish", supheli=False, otomatik_uygun=True, etkilenen_tarif=999)
+    _kayit_yaz(cikti, [bayat])
+    assert hat.main(["--apply", "susam:tahin"]) == 0
+    tahin = next(o for o in yakalanan["oneriler"] if o["oneri_id"] == "susam:tahin")
+    assert tahin["grup"] == "sesame" and tahin["yeni_kural"]
+    assert tahin["etkilenen_tarif"] != 999 and "bayat" not in tahin["gerekce"]
+    cikis = capsys.readouterr().out
+    assert "UYARI: 1 fikstür profili artık 422 değil" in cikis and "422 KALKTI: alerji:susam" in cikis
+
+
+def test_apply_guncel_setta_olmayan_idyi_reddeder(apply_ortami, capsys):
+    cikti, _ = apply_ortami
+    _kayit_yaz(cikti, [hat._oneri("susam", "fikstürde olmayan helva", "llm", konsensus="tek_aile 5/5",
+                                  aile_sayisi=1)])
+    assert hat.main(["--apply", "susam:fiksturde-olmayan-helva"]) == 2
+    assert "bilinmeyen öneri" in capsys.readouterr().out
+
+
+def test_apply_kayitli_llm_onerisini_saglayiciya_gitmeden_yeniden_kurar(apply_ortami, tarifler):
+    cikti, yakalanan = apply_ortami
+    ad = next(a for a in hat.malzeme_adlari(tarifler) if a == "domates")
+    kayitli = hat._oneri("hardal", ad, "llm", konsensus="tek_aile 4/5", aile_sayisi=1)
+    kayitli["grup"] = "fish"
+    _kayit_yaz(cikti, [kayitli])
+    assert hat.main(["--apply", kayitli["oneri_id"]]) == 0
+    o = next(o for o in yakalanan["oneriler"] if o["oneri_id"] == kayitli["oneri_id"])
+    assert o["kaynak"] == ["llm"] and o["grup"] == "mustard" and not o["otomatik_uygun"]
+
+
+def test_cozulen_uyarisi_yalniz_uygulanan_ve_422_kaldiran_sonucta():
+    assert hat._cozulen_uyarisi({"uygulandi": False, "kapi": {"cozulen_422": ["x"]}}) == []
+    assert hat._cozulen_uyarisi({"uygulandi": True, "kapi": {"cozulen_422": []}}) == []
+    assert hat._cozulen_uyarisi({"uygulandi": True, "gevseme": []}) == []
 
 
 def test_girdi_fikstur_disindan_veri_okumaz(monkeypatch, registry_ham):

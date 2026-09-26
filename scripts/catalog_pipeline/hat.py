@@ -250,7 +250,11 @@ def registry_uygula_ayrintili(registry_ham: dict, oneriler: list[dict],
             eklemeler.append({"tur": "alias", "grup": grup, "alias": alias, "alerjen": alerjen, "gerekce": gerekce})
 
     for o in oneriler:
-        tanim, grup = ALERJENLER[o["alerjen"]], o["grup"]
+        if o["alerjen"] not in ALERJENLER:
+            raise ValueError(f"{o['oneri_id']}: bilinmeyen alerjen")
+        # Grup öneri kaydından değil tanım tablosundan: bayat/elle düzenlenmiş kayıt hedefi değiştiremez.
+        tanim = ALERJENLER[o["alerjen"]]
+        grup = tanim.get("grup")
         if not grup:
             raise ValueError(f"{o['oneri_id']}: registry grubu yok, uygulanamaz")
         if grup not in gruplar:
@@ -258,15 +262,18 @@ def registry_uygula_ayrintili(registry_ham: dict, oneriler: list[dict],
                 raise ValueError(f"{o['oneri_id']}: {grup} grubu yok ve oluşturulamaz")
             gruplar[grup] = {"aliases": [], "allowed_prefixes": []}
             rule_id = f"allergy-{grup}:v1"
+            kod = tanim.get("katalog_kodu")
+            # Mevcut alerji kuralları gibi katalog yolu da tetiklesin: alias listesi katalogdan
+            # sonra eklenen aynı kodlu girdiyi kaçırmasın.
+            kosullar = [{"field": "allergens", "operator": "contains", "value": kod}] if kod else []
             kurallar.append({"rule_id": rule_id, "profile_field": "alerjiler",
                              "profile_aliases": list(tanim["profil_aliaslari"]), "ingredient_group": grup,
-                             "catalog_conditions": [], "outcome": "block",
+                             "catalog_conditions": kosullar, "outcome": "block",
                              "message": "Alerji riski (Kesin İhlal): {profile}"})
             eklemeler.append({"tur": "kural", "grup": grup, "rule_id": rule_id, "alerjen": o["alerjen"],
                               "gerekce": f"yeni alerji kuralı; profil yazımları {tanim['profil_aliaslari']}"})
             for kok in tanim["kokler"]:
                 alias_ekle(grup, kok, o["alerjen"], "grup kökü")
-            kod = tanim.get("katalog_kodu")
             for g in katalog_ham["ingredients"]:
                 if kod and kod in g["allergens"]:
                     for a in [g["canonical_name"], *g["aliases"]]:
@@ -507,6 +514,48 @@ def _oner(args) -> tuple[list[dict], dict | None, dict]:
     return oneriler, sim, istatistik
 
 
+def _cozulen_uyarisi(sonuc: dict) -> list[str]:
+    """Uygulama bir 422'yi kaldırdıysa açık uyarı: kapı bunu sıkılaşma sayar, ürün için kapsam sorusudur."""
+    cozulen = (sonuc.get("kapi") or {}).get("cozulen_422") or []
+    if not sonuc.get("uygulandi") or not cozulen:
+        return []
+    return [f"UYARI: {len(cozulen)} fikstür profili artık 422 değil; yeni kuralın bileşik gıda kapsamını "
+            "(ör. humus, miso, helva) diyetisyenle doğrula:"] + [f"  422 KALKTI: {p}" for p in cozulen[:20]]
+
+
+def _kayitli_llm_tekrari(kayitli: list[dict]):
+    """Kayıttaki LLM önerilerini sağlayıcıya gitmeden yeniden kurar (oneri_uret'in llm_oner imzası).
+
+    Kayıttan yalnız (alerjen, alias, konsensüs) alınır; grup, şüphe ve etki güncel fikstür/registry'den
+    yeniden hesaplanır. Fikstürde artık olmayan ya da grubun zaten kapsadığı ad düşer.
+    """
+    def llm_oner(adlar: list[str], registry_ham: dict) -> tuple[list[dict], dict]:
+        oneriler = []
+        for o in kayitli:
+            alerjen, alias = o.get("alerjen"), str(o.get("alias", "")).casefold()
+            if "llm" not in (o.get("kaynak") or []) or alerjen not in ALERJENLER or alias not in adlar:
+                continue
+            if _kapsaniyor(alias, _grup_aliaslari(registry_ham, ALERJENLER[alerjen].get("grup"))):
+                continue
+            oneriler.append(_oneri(alerjen, alias, "llm", konsensus=str(o.get("konsensus", "yok")),
+                                   aile_sayisi=int(o.get("aile_sayisi", 0)), gerekce="LLM önerisi (kayıttan)"))
+        return oneriler, {"kayittan": len(oneriler)}
+
+    return llm_oner
+
+
+def _guncel_oneriler() -> tuple[list[dict], dict, dict]:
+    """--apply için: öneriler güncel fikstür + registry'den baştan üretilir, LLM satırları kayıttan."""
+    yol = CIKTI / "oneriler.json"
+    kayit = json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else {}
+    registry_ham = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    oneriler, istatistik = oneri_uret(fikstur_oku(), registry_ham,
+                                      llm_oner=_kayitli_llm_tekrari(kayit.get("oneriler", [])))
+    for o in oneriler:
+        o["durum"] = "kurucu onayı bekler"
+    return oneriler, istatistik, kayit
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m scripts.catalog_pipeline.hat")
     ap.add_argument("--oner", action="store_true")
@@ -525,19 +574,28 @@ def main(argv=None) -> int:
         if not idler:
             print("otomatik uygulanacak öneri yok.")
             return 0
+        sim_ozet = sim
     else:
         idler = args.apply or []
+        if idler:
+            # Bayat oneriler.json'a güvenilmez: registry o dosyadan sonra değişmiş olabilir.
+            oneriler, istatistik, kayit = _guncel_oneriler()
+            sim_ozet = kayit.get("simulasyon")
     if idler:
-        kayit = json.loads((CIKTI / "oneriler.json").read_text(encoding="utf-8"))
-        oneriler = kayit["oneriler"]
-        sonuc = uygula(idler, oneriler)
+        try:
+            sonuc = uygula(idler, oneriler)
+        except ValueError as hata:
+            print(f"uygulanmadı: {hata}")
+            return 2
         for o in oneriler:
             if o["oneri_id"] in idler and sonuc["uygulandi"]:
                 o["durum"] = "otomatik uygulandı" if args.otomatik else "uygulandı (--apply)"
-        ciktilari_yaz(oneriler, kayit.get("simulasyon"), kayit.get("istatistik", {}))
+        ciktilari_yaz(oneriler, sim_ozet, istatistik)
         print(f"uygulandı: {sonuc['uygulandi']}, öneri: {len(idler)}, gevşeme: {len(sonuc['gevseme'])}")
         for satir in sonuc["gevseme"][:20]:
             print(f"  GEVŞEME: {satir}")
+        for satir in _cozulen_uyarisi(sonuc):
+            print(satir)
         return 0 if sonuc["uygulandi"] else 1
     ap.print_help()
     return 2
