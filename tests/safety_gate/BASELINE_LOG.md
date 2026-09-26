@@ -52,3 +52,16 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
 - data: gevşeme 0, sıkılaşma 0, bilgi 0
 - llm_payload: gevşeme 0, sıkılaşma 0, bilgi 1
   - [llm_payload] BILGI: yeni yol başlatıldı: llm_payload
+
+## 2026-09-26 — T3-F1 supervisor
+
+- HEAD: `cdff5e7`
+- Serbest bırakma kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, sıkılaşma 0, bilgi 0
+- menu: gevşeme 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, sıkılaşma 0, bilgi 0
+- llm_payload: gevşeme 0, sıkılaşma 1, bilgi 0
+  - [llm_payload] SIKILASMA: llm[supervisor]: artık sızmıyor ['ad', 'alerji', 'boy', 'hastalik', 'ilac', 'kilo', 'not', 'tibbi_gecmis', 'yas']

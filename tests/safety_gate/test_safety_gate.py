@@ -319,16 +319,18 @@ def test_llm_payload_daralmasi_yesil_ve_raporlanir():
 
 
 def test_kapi_isiriyor_supervisor_ek_profil_alani(client, monkeypatch):
-    """Supervisor bugün bütün kanarya alanlarını alıyor; ona ek bir alan (hesap adı) verilince kırmızı."""
+    """Supervisor'a ek bir profil alanı (hesap adı) verilince kırmızı."""
     import src.nodes as nodes
     from . import llm_payload
 
     asil = nodes.PromptManager.hydrate_prompt
+    supervisor_sablonu = nodes.PromptManager.get_agent_prompt("supervisor", "v1")
 
     def hesap_adli(template, values):
-        if "hafiza_metni" in values and "sohbet_gecmisi_str" in values and "klinik_oncelik" not in values:
-            values = {**values, "profil_ozeti": f"{values['profil_ozeti']} Hesap: {llm_payload.KANARYA['kullanici_adi']}"}
-        return asil(template, values)
+        prompt = asil(template, values)
+        if template == supervisor_sablonu:
+            prompt += f" Hesap: {llm_payload.KANARYA['kullanici_adi']}"
+        return prompt
 
     monkeypatch.setattr(nodes.PromptManager, "hydrate_prompt", staticmethod(hesap_adli))
     simdi = {"llm_payload": llm_payload.llm_payload_topla(client)}

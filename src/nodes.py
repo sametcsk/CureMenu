@@ -164,14 +164,14 @@ def supervisor_node(state: AgentState) -> dict:
     (Örn: Basit sohbet ise diğer ajanları yormadan doğrudan yanıt döner).
     """
     istek = _canonical_response_request(state)
-    
-    hafiza_metni = _hafiza_metni_olustur(state)
     sohbet_gecmisi_str = _sohbet_gecmisi_metni(state)
-    
+    # T3-F1: yönlendirme teşhis istemez; LLM'e yalnız boolean bayrak gider (profil/hafıza yok).
+    profil = _quality_profile_from_snapshot(state.get("resolved_profile_snapshot"))
+    bayraklar = {"allergy_present": bool(profil["alerjiler"]), "disease_present": bool(profil["hastaliklar"]),
+                 "medication_present": bool(profil["ilaclar"]), "has_hard_avoid": bool(resolve_food_constraints(profil).hard_avoid_ingredients)}
     template = PromptManager.get_agent_prompt("supervisor", "v1")
     prompt = PromptManager.hydrate_prompt(template, {
-        "profil_ozeti": state['profil_ozeti'],
-        "hafiza_metni": hafiza_metni,
+        "saglik_bayraklari": json.dumps(bayraklar),
         "sohbet_gecmisi_str": sohbet_gecmisi_str,
         "istek": istek
     })

@@ -113,17 +113,7 @@
    "tibbi_gecmis",
    "yas"
   ],
-  "supervisor": [
-   "ad",
-   "alerji",
-   "boy",
-   "hastalik",
-   "ilac",
-   "kilo",
-   "not",
-   "tibbi_gecmis",
-   "yas"
-  ],
+  "supervisor": [],
   "tarayici_buzdolabi": [],
   "tarayici_menu": [],
   "triyaj": [
