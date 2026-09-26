@@ -408,6 +408,23 @@ def test_kurucu_karari_27_09_b1_tohum_satirlari(urun, alerjen, registry_ham):
         or urun in hat._grup_aliaslari(registry_ham, hat.ALERJENLER[alerjen]["grup"])
 
 
+# Hazırlanış ölçümünün (.tmp/reports/hazirlanis_olcum.json) yanlış pozitifleri: hazırlanıştaki geçiş
+# malzeme değildir ("hamur kıvamına", "un haline getirin", "lavaş için yulaf unu", "yulaf sütü").
+# Şüpheli işaretlenir (insan incelemesi) ama tarif içerik olarak o malzemeyi içermez: engelleme yok.
+# Kurucu kararı 27.09 B3 yalnız iki gerçek servis vakasını (tiramisu kreması, Coco Pops sütü) düzeltir.
+@pytest.mark.parametrize("tarif_adi,alias", [
+    ("2 Malzemeli Cennet Hurmalı Kurabiye", "hamur"), ("Leblebi Topları", "un"),
+    ("Kakaolu Muz Topları", "hamur"), ("Tahinli Kurabiye", "hamur"), ("Elmalı Çörekler", "hamur"),
+    ("Fit Yağlama", "lavaş"), ("Ev Yapımı Coco Pops", "hamur"), ("Ev Yapımı Yulaf Sütü", "süt"),
+])
+def test_hazirlanis_yanlis_pozitifleri_supheli_bloke_degil(tarifler, tarif_adi, alias):
+    tarif = next(t for t in tarifler if t["ad"] == tarif_adi)
+    desen = hat._desen(alias)
+    assert desen.search(hat._norm(tarif["hazirlanis"])), "hazırlanışta geçiş var (şüpheli)"
+    assert not any(desen.search(hat._norm(m)) for m in hat._malzemeler(tarif)), "malzeme listesinde yok"
+    assert tarif["ad"] in hat.yanlis_pozitif(alias, [tarif])["supheli_ornek"]
+
+
 @pytest.mark.parametrize("urun,alerjen", [("baharat", "hardal"), ("baharat", "kereviz"), ("hummus", "susam")])
 def test_b1_inceleme_tohum_satirlari(urun, alerjen):
     satir = next(s for s in hat.TOHUM if s["urun"] == urun and s["alerjen"] == alerjen)
