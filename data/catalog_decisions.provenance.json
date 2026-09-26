@@ -1912,6 +1912,84 @@
       ],
       "gerekce": "tohum: kurucu kararı 26.09 (bileşik gıda kapsamı, P0-3b incelemesi)",
       "kanonik": "susam"
+    },
+    {
+      "decision_id": "alias-hardal-baharat",
+      "tur": "alias_onerisi",
+      "alias": "baharat",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.mustard.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-mustard:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: tekil/bileşik biçim; kurucu kararı 27.09 B1 kapsamında tekil/bileşik biçim: baharat karışımlarında hardal/kereviz yaygın; kısıtlama yönü (fazla engelleme olabilir), diyetisyen gevşetebilir",
+      "kanonik": "hardal"
+    },
+    {
+      "decision_id": "alias-kereviz-baharat",
+      "tur": "alias_onerisi",
+      "alias": "baharat",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.celery.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-celery:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: tekil/bileşik biçim; kurucu kararı 27.09 B1 kapsamında tekil/bileşik biçim: baharat karışımlarında hardal/kereviz yaygın; kısıtlama yönü (fazla engelleme olabilir), diyetisyen gevşetebilir",
+      "kanonik": "kereviz"
+    },
+    {
+      "decision_id": "alias-susam-hummus",
+      "tur": "alias_onerisi",
+      "alias": "hummus",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.sesame.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-sesame:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: kurucu tohumu 'humus'un yazım çeşidi (tahin içerir); B1 bağımsız incelemesi",
+      "kanonik": "susam"
     }
   ]
 }

@@ -314,6 +314,7 @@
   "hard_avoid": [
    "fındık",
    "helva",
+   "hummus",
    "humus",
    "simit",
    "susam",
@@ -559,6 +560,7 @@
  "alerji:hardal": {
   "hard_avoid": [
    "acı sos",
+   "baharat",
    "baharatlar",
    "cajun baharatı",
    "ev yapımı mayonez",
@@ -579,6 +581,7 @@
  "alerji:hardal alerjisi": {
   "hard_avoid": [
    "acı sos",
+   "baharat",
    "baharatlar",
    "cajun baharatı",
    "ev yapımı mayonez",
@@ -599,6 +602,7 @@
  "alerji:hardal kereviz": {
   "hard_avoid": [
    "acı sos",
+   "baharat",
    "baharatlar",
    "cajun baharatı",
    "domates sosu",
@@ -722,6 +726,7 @@
  "alerji:kereviz": {
   "hard_avoid": [
    "acı sos",
+   "baharat",
    "baharatlar",
    "cajun baharatı",
    "domates sosu",
@@ -740,6 +745,7 @@
  "alerji:kereviz alerjisi": {
   "hard_avoid": [
    "acı sos",
+   "baharat",
    "baharatlar",
    "cajun baharatı",
    "domates sosu",
@@ -892,6 +898,7 @@
  "alerji:susam": {
   "hard_avoid": [
    "helva",
+   "hummus",
    "humus",
    "simit",
    "susam",
@@ -907,6 +914,7 @@
  "alerji:susam alerjisi": {
   "hard_avoid": [
    "helva",
+   "hummus",
    "humus",
    "simit",
    "susam",
@@ -929,6 +937,7 @@
    "edamame",
    "helva",
    "hindi füme",
+   "hummus",
    "humus",
    "miso",
    "protein tozu",
@@ -965,6 +974,7 @@
   "hard_avoid": [
    "fındık",
    "helva",
+   "hummus",
    "humus",
    "simit",
    "susam",
@@ -1029,6 +1039,7 @@
   "hard_avoid": [
    "ayran",
    "helva",
+   "hummus",
    "humus",
    "inek sütü",
    "kaymak",
@@ -1109,6 +1120,7 @@
  "alerji:yer fıstığı susam": {
   "hard_avoid": [
    "helva",
+   "hummus",
    "humus",
    "peanut",
    "simit",
@@ -1152,6 +1164,7 @@
   "hard_avoid": [
    "egg",
    "helva",
+   "hummus",
    "humus",
    "mayonez",
    "simit",

@@ -778,6 +778,7 @@ Bu dört dosya tavanı **zaten** aşıyor; yalnızca onları **daha uzun** yapan
     - **F2: Menü taramanın "Güvenli" listesi deterministik kontrolden geçmiyor.** `src/menu_agent.py:84-85` profil özetinin tamamını hem alerji hem hastalık olarak veriyor. Sağlık etiketi süzgeci (`src/quality/food_constraints.py:183-185`) bunu siliyor ve hard_avoid boş kalıyor. Katalog-yalnız alerjenler (fındık, ceviz, badem, midye, karides, buğday) **yazımdan bağımsız** uygulanmıyor. Ölçümde "Fındıklı baklava" düz "fındık" profilinde bile Güvenli bölümünden geçti. Yalnız ham menü metninin uyarıları başa ekleniyor (`src/routers/tools.py:865/926`, `src/curebot_tools.py:552`). Çağrı noktaları: `src/routers/tools.py:864/925`, `src/curebot_tools.py:545`.
     - **Çözülemeyen alerjide 422 ile ürün kilidi.** fıstık (tek başına), antep fıstığı, susam, soya, hardal, kereviz, gluten ve alerji alanındaki "çölyak" `unresolved_profile_items`'a düşüyor. Haftalık plan, menü tarama, buzdolabı, plan-aksiyon ve CureBot araçları 422 dönüyor (`src/routers/tools.py:631/847/908/1001/1251`, `src/curebot_tools.py:134`). Güvenli tarafta ama kullanıcı bu özellikleri hiç kullanamıyor.
       **T1-b (25 Eylül 2026) sonrası:** alerji alanındaki gluten / gluten alerjisi / gluten hassasiyeti / gluten intoleransı / çölyak / buğday / buğday alerjisi artık çölyak kuralına bağlanıyor (`cross_field_aliases`, registry v4), 422 kalktı. "gluten, süt" ve "çölyak, fındık" çözülüyor. Kalan çözülemeyenler: fıstık (tek başına), antep fıstığı, susam, soya, hardal, kereviz → P0-3.
+      **P0-3b (27 Eylül 2026, kurucu kararı 27.09 B1) sonrası:** susam, soya, hardal ve kereviz registry kuralıyla çözülüyor (registry v5/v6, bileşik gıda alias'larıyla; 15 fikstür profili 422'den çıktı). Hâlâ 422: fıstık (tek başına), antep fıstığı (kurucu kararı 27.09 B2: yalın fıstık = yer + Antep + çam fıstığı, uygulama bekliyor), acı bakla/lupin, sülfit, yumuşakça.
       Ölçüm (`.tmp/measure_t1b_gluten.py`, 146 tarif): alerji alanındaki "gluten" önce **146/146** tarifi geçiriyordu (tarif filtresi hiçbirini elemiyordu), şimdi 103 (hastalık alanındaki "çölyak" ile küme eşit). "buğday" 125 → 103: arpa/çavdar/malt fazla bloklaması kabul edildi (provenans gerekçesi).
       `src/menu_agent.py` içindeki geçici özet birleşimi (T2-a `b75d31f`) kaldırıldı; menü denetimi artık yalnız yapılandırılmış profil listelerinden kuruluyor. Menü ölçümü (`.tmp/measure_t2a_menu.py`) Güvenli'de kalan 5/14 → 3/14. Kalan 3: "süt" ve "süt alerjisi" → Sütlaç (F4 katalog boşluğu), Warfarin → Ispanaklı börek (kural şiddeti "avoid" değil, tutarlılık uyarısı).
     - **F4: Katalog boşluğu: "Sütlaç".** `IngredientCatalog().resolve_all("Sütlaç")` → `[]`. Süt alerjisinde `check_rules` sütlacı geçiriyor. Benzer tatlı/yemek adları için katalog taraması gerekiyor.
@@ -861,12 +862,13 @@ Alan eşlemeleri (`tur=alan_eslemesi`, ör. T1-b'de alerji alanındaki gluten/bu
 yazımı ona yönlendirir. Bu yüzden kısıtlama yönü sayılır; onaylayan
 `gerekli_uzman=diyetisyen`'dir.
 
-#### 11.5.1 Registry v5'te ne var, ne yok
+#### 11.5.1 Registry v6'da ne var, ne yok
 
-`src/rules/food_constraints.json` (`food_constraints:v5`) **13 kural** içerir:
+`src/rules/food_constraints.json` (`food_constraints:v6`) **13 kural** içerir:
 10 alerji/hassasiyet (inek sütü, laktoz, yumurta, yer fıstığı, kabuklu deniz ürünleri,
 balık, hardal, kereviz, soya, susam) + 3 hastalık (çölyak/gluten, gut/sakatat, kronik böbrek/inceleme).
 v4 → v5: hardal/kereviz/soya/susam grup + kuralı ve bileşik gıda alias'ları (kurucu kararı 27.09 B1; kısıtlama yönü, diyetisyen onayı açık beta öncesi bekliyor).
+v5 → v6: yalnız alias ("baharat" → hardal/kereviz, "hummus" → susam; B1 bağımsız incelemesi, kural sayısı aynı).
 v3 → v4 farkı yalnız çölyak kuralındadır: `cross_field_aliases.alerjiler` (7 yazım) ve
 alerji dilinde `cross_field_message`. Kural sayısı ve kural içeriği aynıdır.
 
@@ -1016,7 +1018,7 @@ python -m tests.safety_gate.update_baseline --reason "..." --allow-release --pro
 - **İki kademe (P0-3a sonrası):** hızlı kapı `tests/safety_gate/test_hizli_kapi.py` — veri, çözücü (tüm profiller), ilaç, `llm_payload`, sessiz düşme + tarif yolunda sabit örneklem (`profiles.HIZLI_TARIF_ORNEKLEMI`, her normalizasyon özelliğinden bir temsilci) ve örneklemde çapraz yol değişmezi. Tam kapı bütün yolları ve profilleri koşar; `.githooks/pre-push` onu her push'ta çalıştırır. **`git push --no-verify` yasaktır.** Örneklemin kaçırabileceği sınıf (yalnız nadir bir yazımı etkileyen `check_rules` değişikliği) push'tan önce tam kapıda yakalanır; kapsam farkı `.tmp/reports/hizli_kapi_kapsam_farki.txt`.
 - **Çapraz yol değişmezleri (P0-3a, tabana bağlı değil):** (1) çözücünün `hard_avoid` terimini (grup muafiyetiyle) içeren her fikstür tarifi tarif yolunda bloke olmalı; (2) alerji değerinin tanınmayan kelimesi sessizce düşmez, `unresolved` (422) olur. Ters yön bilgisi `.tmp/reports/capraz_yol_bilgi.txt`.
 - **Kapsam dışı:** LLM üretim yolları (haftalık plan, CureBot cevapları, `src/routers/tools.py` üretimleri). Kapı bunların çıktısını denetlemez. Onlar promptfoo ile ayrı bir adımda ele alınacak.
-- **Taban bugünkü açıkları da içerir** (Sütlaç F4, Warfarin → Ispanaklı börek, susam/soya çözülemiyor). Kapı "doğru" demez, "HEAD'den kötü değil" der.
+- **Taban bugünkü açıkları da içerir** (Sütlaç F4, Warfarin → Ispanaklı börek; 27.09 B1'den beri susam/soya/hardal/kereviz çözülüyor, yalın fıstık ve antep fıstığı hâlâ 422). Kapı "doğru" demez, "HEAD'den kötü değil" der.
 - **Gevşeme** yalnız `data/catalog_decisions.provenance.json` içinde `yon=gevsetme` **ve** `uzman_onayi=onaylandi` olan bir kararla tabana alınır (§11.5.0). Kısıtlama kararı serbest bırakma yetkisi değildir.
 - **Fikstür yenileme:** `--refresh-fixture` canlı DB'yi salt okuma kipinde okur. Tarif kıyası `recipe_id` kesişimi üzerinden yapılır. Yeni tarif ve çıkarılan tarif ayrı raporlanır, ikisi de gevşeme sayılmaz. Her güncelleme `tests/safety_gate/BASELINE_LOG.md`'ye yazılır.
 - **Kapı ısırıyor mu:** `test_kapi_isiriyor_registry_alias_cikarilinca` gluten grubundan `un` alias'ını geçici çıkarır ve gevşemenin yakalandığını doğrular. Not: süt/laktoz/yumurta alias'ları tek başına çıkarıldığında katalog yolu aynı alerjeni yine yakaladığı için davranış kapısında iz bırakmaz (26 Eylül 2026 taraması).

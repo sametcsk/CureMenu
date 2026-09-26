@@ -130,6 +130,27 @@ def test_tek_bolucu_tarif_yolu_taninan_parcayi_bloke_eder():
     assert sonuc["found_risks"], "fındık lupin profilinde fındık tarif yolunda bloke olmalı"
 
 
+# B1 bağımsız incelemesi: yeni kuralların tarif yolu (yapılandırılmış malzeme listesi) doğrudan sınanır.
+@pytest.mark.parametrize(("alerji", "malzeme"), [
+    ("susam", "tahin"), ("soya", "soya sosu"), ("hardal", "baharatlar"), ("kereviz", "kereviz sapı"),
+    ("hardal", "karışık baharat"), ("hardal", "köfte baharatı"), ("hardal", "tavuk baharatı"),
+    ("hardal", "baharat karışımı"), ("kereviz", "karışık baharat"), ("kereviz", "köfte baharatı"),
+    ("kereviz", "tavuk baharatı"), ("kereviz", "baharat karışımı"), ("susam", "hummus"),
+])
+def test_yeni_alerji_kurali_tarif_yolunda_bloke_eder(alerji, malzeme):
+    for yapilandirilmis in (True, False):
+        sonuc = RuleEngine().check_rules({"alerjiler": [alerji], "hastaliklar": []}, "", [malzeme],
+                                         structured_ingredients=yapilandirilmis)
+        assert sonuc["found_risks"], (alerji, malzeme, yapilandirilmis)
+
+
+@pytest.mark.parametrize("alerji", ["hardal", "kereviz"])
+def test_baharatsiz_bloke_edilmez(alerji):
+    sonuc = RuleEngine().check_rules({"alerjiler": [alerji], "hastaliklar": []}, "", ["baharatsız"],
+                                     structured_ingredients=True)
+    assert not sonuc["found_risks"]
+
+
 def test_findik_lupin_haftalik_planda_422(client):
     from test_api import login_with_profile
 

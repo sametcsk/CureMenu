@@ -408,6 +408,12 @@ def test_kurucu_karari_27_09_b1_tohum_satirlari(urun, alerjen, registry_ham):
         or urun in hat._grup_aliaslari(registry_ham, hat.ALERJENLER[alerjen]["grup"])
 
 
+@pytest.mark.parametrize("urun,alerjen", [("baharat", "hardal"), ("baharat", "kereviz"), ("hummus", "susam")])
+def test_b1_inceleme_tohum_satirlari(urun, alerjen):
+    satir = next(s for s in hat.TOHUM if s["urun"] == urun and s["alerjen"] == alerjen)
+    assert "B1" in satir["gerekce"]
+
+
 def test_ciktilari_yaz_yamalanan_cikti_dizinine_yazar(tmp_path, monkeypatch):
     """Varsayılan dizin çağrı anında çözülür: testler gerçek .tmp/catalog_proposals'ı ezemez."""
     monkeypatch.setattr(hat, "CIKTI", tmp_path)

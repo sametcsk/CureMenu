@@ -1281,6 +1281,7 @@
   ],
   "registry/grup/celery/aliases": [
    "acı sos",
+   "baharat",
    "baharatlar",
    "cajun baharatı",
    "domates sosu",
@@ -1375,6 +1376,7 @@
   ],
   "registry/grup/mustard/aliases": [
    "acı sos",
+   "baharat",
    "baharatlar",
    "cajun baharatı",
    "ev yapımı mayonez",
@@ -1403,6 +1405,7 @@
   ],
   "registry/grup/sesame/aliases": [
    "helva",
+   "hummus",
    "humus",
    "simit",
    "susam",

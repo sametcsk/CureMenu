@@ -1,5 +1,5 @@
 {
-  "version": "food_constraints:v5",
+  "version": "food_constraints:v6",
   "ingredient_groups": {
     "cow_milk": {
       "aliases": [
@@ -123,11 +123,11 @@
       "allowed_prefixes": []
     },
     "mustard": {
-      "aliases": ["hardal", "acı sos", "baharatlar", "cajun baharatı", "ev yapımı mayonez", "hardallı sos", "kajun baharatı", "kornişon turşu", "light ketçap", "light mayonez", "turşu", "turşu suyu"],
+      "aliases": ["hardal", "acı sos", "baharatlar", "cajun baharatı", "ev yapımı mayonez", "hardallı sos", "kajun baharatı", "kornişon turşu", "light ketçap", "light mayonez", "turşu", "turşu suyu", "baharat"],
       "allowed_prefixes": []
     },
     "celery": {
-      "aliases": ["kereviz", "acı sos", "baharatlar", "cajun baharatı", "domates sosu", "kereviz kökü", "kereviz sapı", "light ketçap", "turşu", "turşu suyu"],
+      "aliases": ["kereviz", "acı sos", "baharatlar", "cajun baharatı", "domates sosu", "kereviz kökü", "kereviz sapı", "light ketçap", "turşu", "turşu suyu", "baharat"],
       "allowed_prefixes": []
     },
     "soy": {
@@ -135,7 +135,7 @@
       "allowed_prefixes": []
     },
     "sesame": {
-      "aliases": ["susam", "helva", "humus", "simit", "susam yağı", "tahin", "tahin helvası"],
+      "aliases": ["susam", "helva", "humus", "simit", "susam yağı", "tahin", "tahin helvası", "hummus"],
       "allowed_prefixes": []
     }
   },

@@ -141,3 +141,33 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
   - [recipes] SIKILASMA: tarif[alerji:hardal alerjisi]: yeni elenen tiktok_7577449611724377352 Tavuk Wrap, tiktok_7594177934689062152 Kapalı Hamburger, tiktok_7621618743407299847 Diyete Uygun Tavuk Shawarma Dürüm, tiktok_7639050963377999111 Tavuk Wrap, tiktok_7672053203235507463 Yüksek Proteinli Tavuk Quesadilla, tiktok_7675404671384636690 Tavuklu Kabak Spagetti, tiktok_7680609524104957191 Çıtır Tavuk Wrap
   - [recipes] SIKILASMA: tarif[alerji:hardal kereviz]: yeni elenen tiktok_7572281017214520584 Yüksek Proteinli Tava Tostu, tiktok_7574119202122992914 Çıtır Tavuk Topları, tiktok_7577449611724377352 Tavuk Wrap, tiktok_7584493265500540167 Tavada Pizza, tiktok_7594177934689062152 Kapalı Hamburger, tiktok_7621618743407299847 Diyete Uygun Tavuk Shawarma Dürüm, tiktok_7639050963377999111 Tavuk Wrap, tiktok_7672053203235507463 Yüksek Proteinli Tavuk Quesadilla, tiktok_7675404671384636690 Tavuklu Kabak Spagetti, tiktok_7680609524104957191 Çıtır Tavuk Wrap
   - [recipes] SIKILASMA: tarif[alerji:kereviz]: yeni elenen tiktok_7572281017214520584 Yüksek Proteinli Tava Tostu, tiktok_7574119202122992914 Çıtır Tavuk Topları, tiktok_7577449611724377352 Tavuk Wrap, tiktok_7578215363561737479 Smash Burger Taco, tiktok_7584493265500540167 Tavada Pizza, tiktok_7594177934689062152 Kapalı Hamburger, tiktok_7603437370335038727 50 g Proteinli Soğan Burger, tiktok_7606425668309617928 Yüksek Proteinli Kıymalı Lavaş Dürüm, tiktok_7607898472964017426 Havuç Burger, tiktok_7621618743407299847 Diyete Uygun Tavuk Shawarma Dürüm, tiktok_7632745419730144520 Viral Big Mac Salatası, tiktok_7639050963377999111 Tavuk Wrap, tiktok_7655770944128044306 Çıtır Tavuk Sarma, tiktok_7663903284150799624 Teksas Tost Burger, tiktok_7675404671384636690 Tavuklu Kabak Spagetti, tiktok_7680609524104957191 Çıtır Tavuk Wrap
+
+## 2026-09-27 — B1 bağımsız incelemesi (kurucu kararı 27.09 B1 kapsamında): baharat tekil/bileşik biçimi -> hardal/kereviz, hummus -> susam; yalnız sıkılaşma
+
+- HEAD: `f7ed2be`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 2, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 13, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 3, bilgi 0
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [recipes] SIKILASMA: tarif[alerji:kereviz]: yeni elenen tiktok_7672053203235507463 Yüksek Proteinli Tavuk Quesadilla
+  - [recipes] SIKILASMA: tarif[alerji:kereviz alerjisi]: yeni elenen tiktok_7672053203235507463 Yüksek Proteinli Tavuk Quesadilla
+  - [constraints] SIKILASMA: cozucu[alerji:fındık susam]: hard_avoid eklendi ['hummus']
+  - [constraints] SIKILASMA: cozucu[alerji:hardal]: hard_avoid eklendi ['baharat']
+  - [constraints] SIKILASMA: cozucu[alerji:hardal alerjisi]: hard_avoid eklendi ['baharat']
+  - [constraints] SIKILASMA: cozucu[alerji:hardal kereviz]: hard_avoid eklendi ['baharat']
+  - [constraints] SIKILASMA: cozucu[alerji:kereviz]: hard_avoid eklendi ['baharat']
+  - [constraints] SIKILASMA: cozucu[alerji:kereviz alerjisi]: hard_avoid eklendi ['baharat']
+  - [constraints] SIKILASMA: cozucu[alerji:susam]: hard_avoid eklendi ['hummus']
+  - [constraints] SIKILASMA: cozucu[alerji:susam alerjisi]: hard_avoid eklendi ['hummus']
+  - [constraints] SIKILASMA: cozucu[alerji:susam soya]: hard_avoid eklendi ['hummus']
+  - [constraints] SIKILASMA: cozucu[alerji:susam, fındık]: hard_avoid eklendi ['hummus']
+  - [constraints] SIKILASMA: cozucu[alerji:süt susam]: hard_avoid eklendi ['hummus']
+  - [constraints] SIKILASMA: cozucu[alerji:yer fıstığı susam]: hard_avoid eklendi ['hummus']
+  - [constraints] SIKILASMA: cozucu[alerji:yumurta susam]: hard_avoid eklendi ['hummus']
+  - [data] SIKILASMA: veri[registry/grup/celery/aliases]: eklendi ['baharat']
+  - [data] SIKILASMA: veri[registry/grup/mustard/aliases]: eklendi ['baharat']
+  - [data] SIKILASMA: veri[registry/grup/sesame/aliases]: eklendi ['hummus']

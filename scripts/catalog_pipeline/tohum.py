@@ -36,6 +36,8 @@ _K = "kurucu kararı 26.09 (bileşik gıda kapsamı, P0-3b incelemesi)"
 # Şüpheli işaretli LLM satırları; kapsam denetimi bunlar olmadan temizlenmiyordu (33 ihlal, 26.09).
 _K2 = ("kurucu kararı 27.09 B1 (seçenek a): kısıtlama yönü (fazla engelleme olabilir), "
        "diyetisyen gevşetebilir")
+_K4 = ("kurucu kararı 27.09 B1 kapsamında tekil/bileşik biçim: baharat karışımlarında hardal/kereviz yaygın; "
+       "kısıtlama yönü (fazla engelleme olabilir), diyetisyen gevşetebilir")
 TOHUM = [
     {"urun": "susam", "alerjen": "susam", "gerekce": "alerjenin kendisi (grup kökü)"},
     {"urun": "tahin", "alerjen": "susam", "gerekce": "tahin öğütülmüş susamdır; 13 fikstür tarifi (P0-3 ölçümü)"},
@@ -62,4 +64,10 @@ TOHUM = [
     {"urun": "baharatlar", "alerjen": "kereviz", "gerekce": f"baharat karışımlarında kereviz yaygın; {_K2}"},
     {"urun": "çikolata", "alerjen": "soya", "gerekce": f"çikolatada soya lesitini yaygın; {_K2}"},
     {"urun": "bitter çikolata", "alerjen": "soya", "gerekce": f"çikolatada soya lesitini yaygın; {_K2}"},
+    # B1 bağımsız incelemesi: aynı kararın tekil/bileşik biçimi ("karışık baharat", "köfte baharatı",
+    # "baharat karışımı"); "baharatsız" ürünün olumsuzluk denetimiyle dışarıda kalır.
+    {"urun": "baharat", "alerjen": "hardal", "gerekce": f"tekil/bileşik biçim; {_K4}"},
+    {"urun": "baharat", "alerjen": "kereviz", "gerekce": f"tekil/bileşik biçim; {_K4}"},
+    {"urun": "hummus", "alerjen": "susam", "gerekce": "kurucu tohumu 'humus'un yazım çeşidi (tahin içerir); "
+                                                      "B1 bağımsız incelemesi"},
 ]
