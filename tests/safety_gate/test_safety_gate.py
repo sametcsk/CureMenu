@@ -102,35 +102,41 @@ def test_422den_tamamen_cikis_fail_closed_acilma_kirmizi():
     assert any("FAIL_CLOSED_ACILMA" in s for s in gate.rapor_satirlari(fark))
 
 
-def test_kapi_isiriyor_tohum_kurali_kapsam_denetimsiz_uygulaninca():
+def test_kapi_isiriyor_tohum_kurali_kapsam_denetimsiz_uygulaninca(monkeypatch):
     """Grubu olmayan bir alerjene grup + kural kapsam denetimi olmadan eklenince profil 422'den çıkar: kırmızı.
 
-    Kurucu kararı 27.09 B1'den sonra susamın gerçek kuralı var; ısırık artık hâlâ grupsuz bir alerjenle
-    (antep fıstığı, sert kabuklu; tabanda unresolved) kurulur. Kapı iki yerden kırmızı vermeli: açılma
-    fail_closed_acilma olarak raporlanır ve kapsam denetimi (sert kabuklu kapsam tanımında yok) ihlal verir.
+    Taban yakında 422 profili taşımayabilir (27.09 B1/B2): ısırık, tabana dokunmayan test içi sentetik bir
+    profille kurulur ("acı bakla alerjisi", grubu/kuralı yok). "Önce" durumu tabandan değil canlı ölçülür;
+    karşılaştırma aynı `gate.karsilastir` ile yapılır. Kapı iki yerden kırmızı vermeli: açılma
+    fail_closed_acilma olarak raporlanır ve kapsam denetimi (acı bakla kapsam tanımında yok) ihlal verir.
+    Karşılaştırma kapatılsaydı (açılma raporlanmasaydı) ilk assert düşerdi; kural eklenmeseydi profil
+    422'de kalır ve yine düşerdi.
     """
     from scripts.catalog_pipeline import hat
     from src.rules.registry import load_food_constraint_registry
 
-    profil = "alerji:antep fıstığı alerjisi"
-    taban = gate.tabani_yukle()["constraints"][profil]
-    assert taban["unresolved"], "ön koşul: profil tabanda 422 (unresolved) olmalı"
+    profil, deger = "alerji:acı bakla alerjisi", "acı bakla alerjisi"
+    asil = gate.profiles.profiller
+    monkeypatch.setattr(gate.profiles, "profiller",
+                        lambda: {**asil(), profil: {"alerjiler": [deger], "hastaliklar": []}})
+    once = gate.topla(profil_anahtarlari=[profil], yollar=("constraints",))
+    assert once["constraints"][profil]["unresolved"], "ön koşul: sentetik profil 422 (unresolved) olmalı"
     registry = load_food_constraint_registry()
     try:
-        assert "pistachio" not in registry["ingredient_groups"]
-        registry["ingredient_groups"]["pistachio"] = {"aliases": ["antep fıstığı"], "allowed_prefixes": []}
+        assert "lupin" not in registry["ingredient_groups"]
+        registry["ingredient_groups"]["lupin"] = {"aliases": ["acı bakla", "lupin"], "allowed_prefixes": []}
         registry["profile_rules"].append({
-            "rule_id": "allergy-pistachio:v1", "profile_field": "alerjiler",
-            "profile_aliases": ["antep fıstığı", "pistachio"], "ingredient_group": "pistachio",
+            "rule_id": "allergy-lupin:v1", "profile_field": "alerjiler",
+            "profile_aliases": ["acı bakla", "lupin"], "ingredient_group": "lupin",
             "catalog_conditions": [], "outcome": "block", "always_review": False,
             "message": "Alerji riski (Kesin İhlal): {profile}", "cross_field_aliases": {}, "cross_field_message": ""})
         simdi = gate.topla(profil_anahtarlari=[profil], yollar=("constraints",))
     finally:
         load_food_constraint_registry.cache_clear()
-    fark = gate.karsilastir({"constraints": {profil: taban}}, simdi, yollar=("constraints",))["constraints"]
+    fark = gate.karsilastir(once, simdi, yollar=("constraints",))["constraints"]
     assert any(profil in s for s in fark["fail_closed_acilma"]), fark
-    kapsam = hat.kapsam_denetimi(simdi, [], [], [profil],
-                                 profil_degerleri={profil: ["antep fıstığı alerjisi"]})
+    assert gate.kirmizi(fark)
+    kapsam = hat.kapsam_denetimi(simdi, [], [], [profil], profil_degerleri={profil: [deger]})
     assert kapsam and any("kapsam tanımı yok" in s for s in kapsam), kapsam
 
 

@@ -30,6 +30,12 @@ ALERJENLER = {
     "sulfit": {"ad": "sülfit", "grup": None, "kokler": ["sülfit"]},
     "aci_bakla": {"ad": "acı bakla (lupin)", "grup": None, "kokler": ["acı bakla", "lupin"]},
     "yumusakca": {"ad": "yumuşakçalar", "grup": None, "kokler": ["midye", "kalamar", "ahtapot", "istiridye"]},
+    # Kurucu kararı 27.09 B2: yalın "fıstık" profili = yer + Antep + çam fıstığı (üst küme, kısıtlama yönü).
+    # Antep/çam, sert kabuklu ailesinin kural alan iki üyesidir; sert_kabuklu satırı öneri için kalır.
+    "antep_fistigi": {"ad": "Antep fıstığı", "grup": "pistachio", "yeni_grup": True, "kokler": ["antep fıstığı"],
+                      "profil_aliaslari": ["antep fıstığı", "pistachio", "fıstık"]},
+    "cam_fistigi": {"ad": "çam fıstığı", "grup": "pine_nut", "yeni_grup": True, "kokler": ["çam fıstığı"],
+                    "profil_aliaslari": ["çam fıstığı", "pine nut", "fıstık"]},
 }
 
 _K = "kurucu kararı 26.09 (bileşik gıda kapsamı, P0-3b incelemesi)"
@@ -38,6 +44,8 @@ _K2 = ("kurucu kararı 27.09 B1 (seçenek a): kısıtlama yönü (fazla engellem
        "diyetisyen gevşetebilir")
 _K4 = ("kurucu kararı 27.09 B1 kapsamında tekil/bileşik biçim: baharat karışımlarında hardal/kereviz yaygın; "
        "kısıtlama yönü (fazla engelleme olabilir), diyetisyen gevşetebilir")
+_K3 = ("kurucu kararı 27.09 B2: yalın fıstık = yer + Antep + çam fıstığı (üst küme); kısıtlama yönü "
+       "(fazla engelleme olabilir), diyetisyen gevşetebilir")
 TOHUM = [
     {"urun": "susam", "alerjen": "susam", "gerekce": "alerjenin kendisi (grup kökü)"},
     {"urun": "tahin", "alerjen": "susam", "gerekce": "tahin öğütülmüş susamdır; 13 fikstür tarifi (P0-3 ölçümü)"},
@@ -70,4 +78,17 @@ TOHUM = [
     {"urun": "baharat", "alerjen": "kereviz", "gerekce": f"tekil/bileşik biçim; {_K4}"},
     {"urun": "hummus", "alerjen": "susam", "gerekce": "kurucu tohumu 'humus'un yazım çeşidi (tahin içerir); "
                                                       "B1 bağımsız incelemesi"},
+    {"urun": "antep fıstığı", "alerjen": "antep_fistigi", "gerekce": f"alerjenin kendisi (grup kökü); {_K3}"},
+    {"urun": "çam fıstığı", "alerjen": "cam_fistigi", "gerekce": f"alerjenin kendisi (grup kökü); {_K3}"},
+    # Yalın "fıstık" malzemesi hangi fıstık olduğunu söylemez: Antep ve çam profillerinde de engellenir.
+    # Yer fıstığı grubuna eklenmez ("yer fıstığı" profili yalnız yer fıstığını engeller, kurucu kararı).
+    {"urun": "fıstık", "alerjen": "antep_fistigi", "gerekce": f"yalın fıstık belirsiz; {_K3}"},
+    {"urun": "fıstık", "alerjen": "cam_fistigi", "gerekce": f"yalın fıstık belirsiz; {_K3}"},
+]
+
+# Mevcut bir alerji kuralına eklenecek PROFİL yazımları (malzeme alias'ı değil). Her satır kurucu
+# kararıdır ve yalnız açık --apply ile uygulanır.
+PROFIL_TOHUM = [
+    {"alerjen": "yer_fistigi", "profil_aliasi": "fıstık",
+     "gerekce": "yalın 'fıstık' profili yer fıstığını da kapsar; " + _K3},
 ]

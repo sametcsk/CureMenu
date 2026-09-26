@@ -19,7 +19,7 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
-from scripts.catalog_pipeline.tohum import ALERJENLER, TOHUM
+from scripts.catalog_pipeline.tohum import ALERJENLER, PROFIL_TOHUM, TOHUM
 
 REPO = Path(__file__).resolve().parents[2]
 FIKSTUR = REPO / "tests" / "safety_gate" / "fixtures" / "verified_recipes.json"
@@ -115,6 +115,24 @@ def tohum_oneriler(registry_ham: dict) -> list[dict]:
             if _norm(s["urun"]) not in {_norm(a) for a in _grup_aliaslari(registry_ham, ALERJENLER[s["alerjen"]]["grup"])}]
 
 
+def _alerji_kurali(kurallar: list[dict], grup: str | None) -> dict | None:
+    return next((r for r in kurallar if grup and r.get("ingredient_group") == grup
+                 and r.get("profile_field") == "alerjiler"), None)
+
+
+def profil_tohum_oneriler(registry_ham: dict) -> list[dict]:
+    """(iii) Mevcut alerji kuralına PROFİL yazımı (kurucu kararı); kural yazımı zaten taşıyorsa atlanır."""
+    oneriler = []
+    for s in PROFIL_TOHUM:
+        kural = _alerji_kurali(registry_ham["profile_rules"], ALERJENLER[s["alerjen"]]["grup"])
+        if kural is None or _norm(s["profil_aliasi"]) in {_norm(a) for a in kural["profile_aliases"]}:
+            continue
+        o = _oneri(s["alerjen"], s["profil_aliasi"], "kurucu_profil", konsensus="tohum", gerekce=s["gerekce"])
+        o.update(oneri_id=f"{s['alerjen']}:profil:{_slug(s['profil_aliasi'])}", hedef="profil_aliasi")
+        oneriler.append(o)
+    return oneriler
+
+
 def _llm_istemi(parti: list[str]) -> str:
     kodlar = ", ".join(f'"{k}" ({v["ad"]})' for k, v in ALERJENLER.items())
     return ("Aşağıdaki JSON listesindeki her malzeme adı için, içerebileceği büyük alerjenleri yalnız şu "
@@ -123,7 +141,8 @@ def _llm_istemi(parti: list[str]) -> str:
             f"Malzemeler: {json.dumps(parti, ensure_ascii=False)}")
 
 
-def llm_oneriler(adlar: list[str], registry_ham: dict, *, ornek: int = 5, invoke=None) -> tuple[list[dict], dict]:
+def llm_oneriler(adlar: list[str], registry_ham: dict, *, ornek: int = 5, invoke=None,
+                parti_boyu: int = LLM_PARTI) -> tuple[list[dict], dict]:
     """(b) Her ad için ornek kez sorulur; yalnız ekleme yönü. Tek aile: ≥KONSENSUS_ESIGI/ornek."""
     if invoke is None:
         from src.llm import invoke_with_model_fallback as invoke
@@ -132,8 +151,8 @@ def llm_oneriler(adlar: list[str], registry_ham: dict, *, ornek: int = 5, invoke
     sayac: dict[tuple[str, str], int] = {}
     istatistik = {"istek": 0, "ayristirilamayan": 0, "ad": len(adlar), "ornek": ornek}
     for tur in range(ornek):
-        for i in range(0, len(adlar), LLM_PARTI):
-            parti = adlar[i:i + LLM_PARTI]
+        for i in range(0, len(adlar), parti_boyu):
+            parti = adlar[i:i + parti_boyu]
             istatistik["istek"] += 1
             try:
                 metin = parse_llm_response(invoke(_llm_istemi(parti), temperature=0.8))
@@ -212,6 +231,11 @@ def oneri_uret(tarifler: list[dict], registry_ham: dict, *, llm_oner=None) -> tu
         o["otomatik_uygun"] = bool(o["grup"]) and not o["yeni_kural"] \
             and ("tohum" in o["kaynak"] or o["aile_sayisi"] >= 2) and not o["supheli"]
         o["neden"] = _neden(o)
+    # Profil yazımı malzeme taraması değildir: şüphe/etki hesaplanmaz, hiçbir zaman otomatik uygulanmaz.
+    for o in profil_tohum_oneriler(registry_ham):
+        o.update(supheli=False, supheli_ornek=[], kisa_kok=False, etkilenen_tarif=0, yeni_kural=False,
+                 otomatik_uygun=False, neden="mevcut kurala profil yazımı: kurucu kararı, yalnız --apply")
+        oneriler.append(o)
     return sorted(oneriler, key=lambda o: o["oneri_id"]), istatistik
 
 
@@ -257,6 +281,15 @@ def registry_uygula_ayrintili(registry_ham: dict, oneriler: list[dict],
         grup = tanim.get("grup")
         if not grup:
             raise ValueError(f"{o['oneri_id']}: registry grubu yok, uygulanamaz")
+        if o.get("hedef") == "profil_aliasi":
+            kural = _alerji_kurali(kurallar, grup)
+            if kural is None:
+                raise ValueError(f"{o['oneri_id']}: {grup} için alerji kuralı yok")
+            if _norm(o["alias"]) not in {_norm(a) for a in kural["profile_aliases"]}:
+                kural["profile_aliases"].append(o["alias"])
+                eklemeler.append({"tur": "profil_aliasi", "grup": grup, "alias": o["alias"],
+                                  "rule_id": kural["rule_id"], "alerjen": o["alerjen"], "gerekce": o["gerekce"]})
+            continue
         if grup not in gruplar:
             if not tanim.get("yeni_grup"):
                 raise ValueError(f"{o['oneri_id']}: {grup} grubu yok ve oluşturulamaz")
@@ -335,7 +368,19 @@ def _registry_metni(orijinal: str, eski: dict, yeni: dict) -> str:
         blok = (f',\n    {json.dumps(grup)}: {{\n      "aliases": {json.dumps(tanim["aliases"], ensure_ascii=False)},\n'
                 f'      "allowed_prefixes": {json.dumps(tanim["allowed_prefixes"], ensure_ascii=False)}\n    }}\n  ')
         metin = metin[:g_son].rstrip() + blok + metin[g_son:]
-    eski_idler = {r["rule_id"] for r in eski["profile_rules"]}
+    eski_kurallar = {r["rule_id"]: r for r in eski["profile_rules"]}
+    for kural in [r for r in yeni["profile_rules"] if r["rule_id"] in eski_kurallar]:
+        eklenen = [a for a in kural["profile_aliases"] if a not in eski_kurallar[kural["rule_id"]]["profile_aliases"]]
+        if eklenen:
+            p_bas, p_son = _alan_blogu(metin, "profile_rules")
+            r_bas = metin.index(f'"rule_id": {json.dumps(kural["rule_id"])}', p_bas, p_son)
+            sonraki = metin.find('"rule_id":', r_bas + 1, p_son)
+            l_bas, l_son = _alan_blogu(metin, "profile_aliases", r_bas, sonraki if sonraki != -1 else p_son)
+            icerik = metin[l_bas + 1:l_son]
+            konum = l_bas + 1 + len(icerik.rstrip())
+            ek = ", ".join(json.dumps(a, ensure_ascii=False) for a in eklenen)
+            metin = metin[:konum] + ("" if not icerik.strip() else ", ") + ek + metin[konum:]
+    eski_idler = set(eski_kurallar)
     for kural in [r for r in yeni["profile_rules"] if r["rule_id"] not in eski_idler]:
         _, k_son = _alan_blogu(metin, "profile_rules")
         alanlar = ",\n".join(f"      {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in kural.items())
@@ -363,9 +408,9 @@ def _kural_id(registry_ham: dict, grup: str) -> str:
 # Kapsam denetimi (kurucu kararı 26.09, madde 2b): LLM'in ya da tohumun bu alerjenlerden birini
 # "içerebilir" dediği her malzemeyi içeren fikstür tarifi, o alerjenin profilinde tarif yolunda BLOKE
 # olmalı; bileşik gıdalı sentetik menü vakaları Güvenli'de kalmamalı. Tek istisna = uygulama durur.
-KAPSAM_ALERJENLERI = ("susam", "soya", "hardal", "kereviz")
+KAPSAM_ALERJENLERI = ("susam", "soya", "hardal", "kereviz", "antep_fistigi", "cam_fistigi")
 KAPSAM_MENU_VAKALARI = {"susam alerjisi": "susam", "susam": "susam", "Susam alerjim var": "susam",
-                        "soya alerjisi": "soya"}
+                        "soya alerjisi": "soya", "fıstık alerjisi": "antep_fistigi"}
 
 
 def _profil_alerjenleri(degerler: list[str]) -> set[str]:
@@ -419,9 +464,27 @@ def kapsam_denetimi(simdi: dict, tarifler: list[dict], kayit_oneriler: list[dict
     return ihlaller
 
 
+def _llm_kaydi(kayit: dict) -> list[dict]:
+    """Birikimli LLM kaydı: `llm_kaydi` alanı (yoksa eski biçim: önerilerdeki LLM satırları).
+
+    Öneri listesi grubun artık kapsadığı adları düşürür; kayıt düşürmez. Böylece uygulanan satırlar
+    sonraki koşularda da kapsam denetiminin "içerebilir" listesinde kalır (--llm silmez, birleştirir).
+    """
+    satirlar = kayit.get("llm_kaydi")
+    if satirlar is None:
+        satirlar = [o for o in kayit.get("oneriler", []) if "llm" in (o.get("kaynak") or [])]
+    return [{"oneri_id": o["oneri_id"], "alerjen": o.get("alerjen"), "alias": o.get("alias"), "kaynak": ["llm"],
+             "konsensus": o.get("konsensus", "yok"), "aile_sayisi": o.get("aile_sayisi", 0)} for o in satirlar]
+
+
+def _kayit_oku(cikti: Path | None = None) -> dict | None:
+    yol = (cikti if cikti is not None else CIKTI) / "oneriler.json"
+    return json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else None
+
+
 def _kayitli_oneriler() -> list[dict] | None:
-    yol = CIKTI / "oneriler.json"
-    return json.loads(yol.read_text(encoding="utf-8")).get("oneriler", []) if yol.exists() else None
+    kayit = _kayit_oku()
+    return _llm_kaydi(kayit) if kayit is not None else None
 
 
 def kapi_calistir(registry_yolu: Path | None = None, *, kapsam: bool = False) -> dict:
@@ -471,7 +534,7 @@ def simulasyon(oneriler: list[dict]) -> dict:
 # --------------------------------------------------------------------------
 
 
-PROVENANS_TURLERI = ("alias_onerisi", "alerji_kurali_olusturma")
+PROVENANS_TURLERI = ("alias_onerisi", "alerji_kurali_olusturma", "profil_aliasi_ekleme")
 
 
 def _provenans_kaydi(ekleme: dict, registry_ham: dict) -> dict:
@@ -484,6 +547,11 @@ def _provenans_kaydi(ekleme: dict, registry_ham: dict) -> dict:
     if ekleme["tur"] == "kural":
         return {"decision_id": f"kural-{ekleme['rule_id']}", "tur": "alerji_kurali_olusturma",
                 "alias": ekleme["rule_id"], "hedefler": ["src/rules/food_constraints.json:profile_rules"],
+                "etkilenen_kurallar": [ekleme["rule_id"]], **ortak}
+    if ekleme["tur"] == "profil_aliasi":
+        return {"decision_id": f"profil-{ekleme['alerjen']}-{_slug(ekleme['alias'])}", "tur": "profil_aliasi_ekleme",
+                "alias": ekleme["alias"],
+                "hedefler": [f"src/rules/food_constraints.json:profile_rules.{ekleme['rule_id']}.profile_aliases"],
                 "etkilenen_kurallar": [ekleme["rule_id"]], **ortak}
     return {"decision_id": f"alias-{ekleme['alerjen']}-{_slug(ekleme['alias'])}", "tur": "alias_onerisi",
             "alias": ekleme["alias"],
@@ -564,11 +632,15 @@ def ciktilari_yaz(oneriler: list[dict], sim: dict | None, istatistik: dict, cikt
     cikti = cikti if cikti is not None else CIKTI
     cikti.mkdir(parents=True, exist_ok=True)
     llm = istatistik.get("llm") or {}
+    onceki = _kayit_oku(cikti) or {}
+    kayit = {o["oneri_id"]: o for o in _llm_kaydi(onceki)}
+    kayit.update((o["oneri_id"], o) for o in _llm_kaydi({"oneriler": oneriler}))
     uretim = {"tarih": date.today().isoformat(), "llm_kosuldu": "istek" in llm,
               "llm_satiri": sum("llm" in (o.get("kaynak") or []) for o in oneriler),
+              "llm_kaydi_satiri": len(kayit),
               "registry_surumu": json.loads(REGISTRY.read_text(encoding="utf-8")).get("version")}
     (cikti / "oneriler.json").write_text(json.dumps(
-        {"uretim": uretim, "istatistik": istatistik,
+        {"uretim": uretim, "istatistik": istatistik, "llm_kaydi": sorted(kayit.values(), key=lambda o: o["oneri_id"]),
          "simulasyon": sim and {k: v for k, v in sim.items() if k != "fark"},
          "oneriler": oneriler}, ensure_ascii=False, indent=1), encoding="utf-8")
     _csv_yaz(cikti / "diyetisyen_paketi.csv", oneriler)
@@ -584,7 +656,11 @@ def _oner(args) -> tuple[list[dict], dict | None, dict]:
     """
     tarifler = fikstur_oku()
     registry_ham = json.loads(REGISTRY.read_text(encoding="utf-8"))
-    llm = (lambda adlar, reg: llm_oneriler(adlar, reg, ornek=args.ornek)) if args.llm else None
+    llm = None
+    if args.llm:
+        llm = llm_kayitla_birlestir(lambda adlar, reg: llm_oneriler(adlar, reg, ornek=args.ornek,
+                                                                         parti_boyu=args.llm_parti),
+                                    _llm_kaydi(_kayit_oku() or {}), args.llm_alerjen)
     oneriler, istatistik = oneri_uret(tarifler, registry_ham, llm_oner=llm)
     adaylar = [o for o in oneriler if o["otomatik_uygun"]]
     sim = simulasyon(adaylar) if adaylar else None
@@ -633,13 +709,30 @@ def _kayitli_llm_tekrari(kayitli: list[dict]):
     return llm_oner
 
 
+def llm_kayitla_birlestir(llm_oner, kayitli: list[dict], hedef_kodlar: list[str] | None = None):
+    """Gerçek LLM önerisini kayıtla birleştirir (oneri_uret'in llm_oner imzası).
+
+    Hedef kodlar (verilmezse kayıtta hiç LLM satırı olmayan alerjenler) yeni koşudan, diğer bütün
+    alerjenler kayıttan gelir: yeni koşu önceki satırları silemez ve ezemez.
+    """
+    def birlesik(adlar: list[str], registry_ham: dict) -> tuple[list[dict], dict]:
+        eski, _ = _kayitli_llm_tekrari(kayitli)(adlar, registry_ham)
+        kayitli_kodlar = {o.get("alerjen") for o in kayitli if "llm" in (o.get("kaynak") or [])}
+        hedef = set(hedef_kodlar) if hedef_kodlar else set(ALERJENLER) - kayitli_kodlar
+        yeni, istatistik = llm_oner(adlar, registry_ham)
+        korunan = [o for o in eski if o["alerjen"] not in hedef]
+        return korunan + [o for o in yeni if o["alerjen"] in hedef], \
+            {**istatistik, "kayittan": len(korunan), "yeni_kodlar": sorted(hedef)}
+
+    return birlesik
+
+
 def _guncel_oneriler() -> tuple[list[dict], dict, dict]:
     """--apply için: öneriler güncel fikstür + registry'den baştan üretilir, LLM satırları kayıttan."""
-    yol = CIKTI / "oneriler.json"
-    kayit = json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else {}
+    kayit = _kayit_oku() or {}
     registry_ham = json.loads(REGISTRY.read_text(encoding="utf-8"))
     oneriler, istatistik = oneri_uret(fikstur_oku(), registry_ham,
-                                      llm_oner=_kayitli_llm_tekrari(kayit.get("oneriler", [])))
+                                      llm_oner=_kayitli_llm_tekrari(_llm_kaydi(kayit)))
     for o in oneriler:
         o["durum"] = "kurucu onayı bekler"
     return oneriler, istatistik, kayit
@@ -650,6 +743,10 @@ def main(argv=None) -> int:
     ap.add_argument("--oner", action="store_true")
     ap.add_argument("--llm", action="store_true", help="çevrimdışı LLM önerisi (gerçek sağlayıcı çağrısı)")
     ap.add_argument("--ornek", type=int, default=5)
+    ap.add_argument("--llm-alerjen", nargs="+", choices=sorted(ALERJENLER), metavar="KOD",
+                    help="--llm ile: yalnız bu kodların LLM satırları yenilenir, diğerleri kayıttan korunur")
+    ap.add_argument("--llm-parti", type=int, default=LLM_PARTI, metavar="N",
+                    help="--llm ile: istek başına malzeme adı (ayrıştırılamayan oranı yüksekse küçült)")
     ap.add_argument("--otomatik", action="store_true",
                     help="önerileri baştan üretip simüle eder, otomatik kriteri sağlayanları uygular")
     ap.add_argument("--apply", nargs="+", metavar="ONERI_ID", help="kurucunun açıkça seçtiği öneriler")
@@ -658,6 +755,8 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     if args.allow_fail_closed_open and (args.otomatik or not args.apply):
         ap.error("--allow-fail-closed-open yalnız kurucunun açık --apply seçimiyle kullanılır")
+    if (args.llm_alerjen or args.llm_parti != LLM_PARTI) and not args.llm:
+        ap.error("--llm-alerjen / --llm-parti yalnız --llm ile kullanılır")
 
     if args.oner or args.otomatik:
         oneriler, sim, istatistik = _oner(args)

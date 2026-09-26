@@ -414,6 +414,174 @@ def test_b1_inceleme_tohum_satirlari(urun, alerjen):
     assert "B1" in satir["gerekce"]
 
 
+# --------------------------------------------------------------------------
+# Kurucu kararı 27.09 B2: yalın "fıstık" = yer fıstığı + Antep fıstığı + çam fıstığı (üst küme)
+# --------------------------------------------------------------------------
+
+def _fistiksiz_registry() -> dict:
+    """Canlı registry'den pistachio/pine_nut ve peanut kuralındaki "fıstık" yazımı çıkarılmış kopya."""
+    ham = json.loads(hat.REGISTRY.read_text(encoding="utf-8"))
+    for grup in ("pistachio", "pine_nut"):
+        ham["ingredient_groups"].pop(grup, None)
+    ham["profile_rules"] = [r for r in ham["profile_rules"] if r.get("ingredient_group") not in ("pistachio", "pine_nut")]
+    for r in ham["profile_rules"]:
+        if r["rule_id"] == "allergy-peanut:v1":
+            r["profile_aliases"] = [a for a in r["profile_aliases"] if a != "fıstık"]
+    return ham
+
+
+def _b2_onerileri(ham: dict) -> list[dict]:
+    return [hat._oneri("antep_fistigi", "antep fıstığı", "tohum", konsensus="tohum", gerekce="test"),
+            hat._oneri("cam_fistigi", "çam fıstığı", "tohum", konsensus="tohum", gerekce="test"),
+            *hat.profil_tohum_oneriler(ham)]
+
+
+@pytest.mark.parametrize("kod,grup", [("antep_fistigi", "pistachio"), ("cam_fistigi", "pine_nut")])
+def test_b2_yeni_alerjen_kodlari_yeni_grup_ve_kapsamda(kod, grup):
+    tanim = hat.ALERJENLER[kod]
+    assert tanim["grup"] == grup and tanim["yeni_grup"] is True
+    assert "fıstık" in tanim["profil_aliaslari"]
+    assert kod in hat.KAPSAM_ALERJENLERI
+    assert hat.KAPSAM_MENU_VAKALARI.get("fıstık alerjisi") == "antep_fistigi"
+
+
+@pytest.mark.parametrize("urun,alerjen", [("fıstık", "antep_fistigi"), ("fıstık", "cam_fistigi"),
+                                          ("antep fıstığı", "antep_fistigi"), ("çam fıstığı", "cam_fistigi")])
+def test_b2_tohum_satirlari(urun, alerjen):
+    satir = next(s for s in hat.TOHUM if s["urun"] == urun and s["alerjen"] == alerjen)
+    assert "27.09 B2" in satir["gerekce"]
+
+
+def test_b2_yer_fistigi_kuralina_profil_yazimi_onerilir_ve_uygulanir():
+    ham = _fistiksiz_registry()
+    oneriler = hat.profil_tohum_oneriler(ham)
+    assert [(o["oneri_id"], o["hedef"]) for o in oneriler] == [("yer_fistigi:profil:fistik", "profil_aliasi")]
+    assert "27.09 B2" in oneriler[0]["gerekce"]
+    yeni, eklemeler = hat.registry_uygula_ayrintili(ham, oneriler)
+    peanut = next(r for r in yeni["profile_rules"] if r["rule_id"] == "allergy-peanut:v1")
+    assert "fıstık" in peanut["profile_aliases"]
+    assert "fıstık" not in yeni["ingredient_groups"]["peanut"]["aliases"]  # yalnız profil tarafı
+    assert eklemeler == [{"tur": "profil_aliasi", "grup": "peanut", "alias": "fıstık", "rule_id": "allergy-peanut:v1",
+                          "alerjen": "yer_fistigi", "gerekce": oneriler[0]["gerekce"]}]
+    kayit = hat._provenans_kaydi(eklemeler[0], yeni)
+    assert (kayit["decision_id"], kayit["tur"], kayit["etkilenen_kurallar"]) == \
+        ("profil-yer_fistigi-fistik", "profil_aliasi_ekleme", ["allergy-peanut:v1"])
+    # Kural zaten yazımı taşıyorsa öneri üretilmez.
+    assert hat.profil_tohum_oneriler(yeni) == []
+
+
+def test_b2_registry_metni_mevcut_kurala_profil_yazimini_bicim_koruyarak_ekler():
+    import difflib
+
+    ham = _fistiksiz_registry()
+    metin = json.dumps(ham, ensure_ascii=False, indent=2)
+    yeni = hat._surum_artir(hat.registry_uygula(ham, hat.profil_tohum_oneriler(ham)))
+    sonra = hat._registry_metni(metin, ham, yeni)
+    assert json.loads(sonra) == yeni
+    fark = [s for s in difflib.unified_diff(metin.splitlines(), sonra.splitlines(), lineterm="")
+            if s[:1] in "+-" and s[:3] not in ("+++", "---")]
+    assert len([s for s in fark if s.startswith("-")]) == 2  # sürüm + peanut profile_aliases satırı
+
+
+def test_b2_fistik_ust_kume_cozumu(tmp_path, monkeypatch):
+    """Yalın fıstık üç kuralı da tetikler; Antep/çam/yer yalnız kendi kuralını. Antep daraltması yok."""
+    from src.quality.food_constraints import resolve_food_constraints
+    from src.rules import registry as reg_mod
+
+    ham = _fistiksiz_registry()
+    yeni = hat._surum_artir(hat.registry_uygula(ham, _b2_onerileri(ham)))
+    yol = tmp_path / "food_constraints.json"
+    yol.write_text(json.dumps(yeni, ensure_ascii=False, indent=2), encoding="utf-8")
+    monkeypatch.setattr(reg_mod, "FOOD_CONSTRAINT_RULE_PATH", yol)
+    reg_mod.load_food_constraint_registry.cache_clear()
+    try:
+        def kurallar(deger):
+            fc = resolve_food_constraints({"alerjiler": [deger], "hastaliklar": []})
+            assert fc.unresolved_profile_items == (), deger
+            return {e["rule_id"] for e in fc.evidence if e.get("rule_id")}
+
+        ucu = {"allergy-peanut:v1", "allergy-pistachio:v1", "allergy-pine_nut:v1"}
+        assert kurallar("fıstık") == ucu
+        assert kurallar("fıstık alerjisi") == ucu
+        assert kurallar("antep fıstığı") == {"allergy-pistachio:v1"}
+        assert kurallar("antep fıstığı alerjisi") == {"allergy-pistachio:v1"}
+        assert kurallar("çam fıstığı") == {"allergy-pine_nut:v1"}
+        assert kurallar("yer fıstığı") == {"allergy-peanut:v1"}
+    finally:
+        monkeypatch.undo()
+        reg_mod.load_food_constraint_registry.cache_clear()
+
+
+def test_llm_kayitla_birlestir_diger_alerjenlerin_kayitli_satirlarini_korur():
+    """--llm yeni kodlar için koşar; diğer alerjenlerin kayıttaki LLM satırları silinmez ve ezilmez."""
+    kayitli = [hat._oneri("soya", "bisküvi", "llm", konsensus="tek_aile 5/5", aile_sayisi=1),
+               hat._oneri("hardal", "turşu", "llm", konsensus="tek_aile 4/5", aile_sayisi=1)]
+    yeni = [hat._oneri("antep_fistigi", "baklava", "llm", konsensus="tek_aile 5/5", aile_sayisi=1),
+            hat._oneri("soya", "kraker", "llm", konsensus="tek_aile 5/5", aile_sayisi=1)]
+    cagri = []
+
+    def sahte_llm(adlar, reg):
+        cagri.append(len(adlar))
+        return copy.deepcopy(yeni), {"istek": 1}
+
+    birlesik = hat.llm_kayitla_birlestir(sahte_llm, kayitli, ["antep_fistigi", "cam_fistigi"])
+    oneriler, ist = birlesik(["bisküvi", "turşu", "baklava", "kraker"], {"ingredient_groups": {}})
+    assert cagri == [4]
+    assert sorted(o["oneri_id"] for o in oneriler) == ["antep_fistigi:baklava", "hardal:tursu", "soya:biskuvi"]
+    assert ist["kayittan"] == 2 and ist["yeni_kodlar"] == ["antep_fistigi", "cam_fistigi"] and ist["istek"] == 1
+
+
+def test_oner_llm_kayitli_satirlari_silmez(tmp_path, monkeypatch, tarifler):
+    """--oner --llm çıktısı eski oneriler.json'daki diğer alerjenlerin LLM satırlarını korur (ağsız)."""
+    monkeypatch.setattr(hat, "CIKTI", tmp_path)
+    ad = next(a for a in hat.malzeme_adlari(tarifler) if a == "domates")
+    _kayit_yaz(tmp_path, [hat._oneri("hardal", ad, "llm", konsensus="tek_aile 4/5", aile_sayisi=1)])
+    monkeypatch.setattr(hat, "llm_oneriler", lambda adlar, reg, **_k: (
+        [hat._oneri("antep_fistigi", ad, "llm", konsensus="tek_aile 5/5", aile_sayisi=1)], {"istek": 1}))
+    monkeypatch.setattr(hat, "simulasyon", lambda adaylar: None)
+    assert hat.main(["--oner", "--llm", "--llm-alerjen", "antep_fistigi", "cam_fistigi"]) == 0
+    kayit = json.loads((tmp_path / "oneriler.json").read_text(encoding="utf-8"))
+    llm_idleri = {o["oneri_id"] for o in kayit["oneriler"] if "llm" in o["kaynak"]}
+    assert {f"hardal:{hat._slug(ad)}", f"antep_fistigi:{hat._slug(ad)}"} <= llm_idleri
+
+
+def test_ciktilari_yaz_llm_kaydini_biriktirir(tmp_path, monkeypatch):
+    """Grubun artık kapsadığı (uygulanmış) LLM satırı öneri listesinden düşse de kayıttan silinmez."""
+    monkeypatch.setattr(hat, "CIKTI", tmp_path)
+    eski = hat._oneri("soya", "bisküvi", "llm", konsensus="tek_aile 5/5", aile_sayisi=1)
+    _kayit_yaz(tmp_path, [eski])
+    yeni = hat._oneri("antep_fistigi", "baklava", "llm", konsensus="tek_aile 5/5", aile_sayisi=1)
+    hat.ciktilari_yaz([yeni], None, {})
+    kayit = json.loads((tmp_path / "oneriler.json").read_text(encoding="utf-8"))
+    assert [o["oneri_id"] for o in kayit["llm_kaydi"]] == ["antep_fistigi:baklava", "soya:biskuvi"]
+    assert {o["oneri_id"] for o in hat._kayitli_oneriler()} == {"antep_fistigi:baklava", "soya:biskuvi"}
+    hat.ciktilari_yaz([], None, {})  # ikinci yazım da korur
+    assert len(json.loads((tmp_path / "oneriler.json").read_text(encoding="utf-8"))["llm_kaydi"]) == 2
+
+
+def test_llm_alerjen_bayragi_yalniz_llm_ile():
+    with pytest.raises(SystemExit):
+        hat.main(["--oner", "--llm-alerjen", "antep_fistigi"])
+    with pytest.raises(SystemExit):
+        hat.main(["--oner", "--llm-parti", "10"])
+
+
+def test_llm_parti_boyu_istek_sayisini_belirler(registry_ham):
+    invoke, kayit = _sahte_llm(lambda _n, _istem: {})
+    adlar = [f"ad{i}" for i in range(25)]
+    _, ist = hat.llm_oneriler(adlar, registry_ham, ornek=2, invoke=invoke, parti_boyu=10)
+    assert ist["istek"] == 6 and len(kayit["istemler"]) == 6  # 3 parti x 2 tur
+
+
+def test_oner_llm_parti_bayragi_iletilir(tmp_path, monkeypatch):
+    monkeypatch.setattr(hat, "CIKTI", tmp_path)
+    gorulen = {}
+    monkeypatch.setattr(hat, "llm_oneriler", lambda adlar, reg, **k: (gorulen.update(k) or [], {"istek": 0}))
+    monkeypatch.setattr(hat, "simulasyon", lambda adaylar: None)
+    assert hat.main(["--oner", "--llm", "--llm-alerjen", "antep_fistigi", "--llm-parti", "10"]) == 0
+    assert gorulen["parti_boyu"] == 10
+
+
 def test_ciktilari_yaz_yamalanan_cikti_dizinine_yazar(tmp_path, monkeypatch):
     """Varsayılan dizin çağrı anında çözülür: testler gerçek .tmp/catalog_proposals'ı ezemez."""
     monkeypatch.setattr(hat, "CIKTI", tmp_path)
