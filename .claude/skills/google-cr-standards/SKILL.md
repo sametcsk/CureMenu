@@ -45,11 +45,11 @@ Four checks that no general review guide will catch. Each is CRITICAL when viola
 1. **Invariant gate.** Health conditions must never become forbidden ingredients; allergies resolve through the deterministic catalog rather than raw strings; health-label and hard-avoid sets stay disjoint; every constraint carries provenance; unresolved text stays in `unresolved_profile_items`; `profile_hard_avoid_ingredients` goes through `resolve_food_constraints`. Any diff touching `src/quality/food_constraints.py` is reviewed line by line against `handoff_context.md` §3.
 2. **Zero-PHI gate.** `src/llm_telemetry.py` writes a fixed allowlist of scalar fields. No prompt text, chat content, disease, medication, allergy, lab value, image content, or raw account identifier may be added to telemetry, analytics, logs, or beta-admin payloads. Account identifiers are HMAC-hashed before use.
 3. **Fail-closed gate.** Generative food paths must keep GENERATE → CHECK → REPAIR (≤2) → fail closed. Removing a `422` guard, widening a repair bound, or letting an unchecked draft reach the client is a block, regardless of how much simpler it makes the code.
-4. **Migration gate.** Tables created by raw SQL in `_ensure_db()` (`src/database.py:76`) must have a matching Alembic revision in `alembic/versions/`. A schema change in only one of the two places is drift — a database built from Alembic alone will be missing tables.
+4. **Migration gate.** Tables created by raw SQL in `_ensure_db()` (`src/db/core.py`) must have a matching Alembic revision in `alembic/versions/`. A schema change in only one of the two places is drift — a database built from Alembic alone will be missing tables.
 
 ## File-size ratchet
 
-Five files already exceed the 800-line maintainability ceiling: `src/routers/chat.py` (1519), `src/routers/tools.py` (1374), `src/database.py` (1114), `src/nodes.py` (928), `src/curebot_intent.py` (910).
+Several files already exceed the 800-line maintainability ceiling; the current list with measured line counts lives in `CLAUDE.md` → "Known debt".
 
 This is **known, accepted debt**. Do not re-open it on every review — that is noise, and it trains the author to ignore the reviewer. Instead apply a ratchet: flag as HIGH any change that adds *new logic* to one of these files, and ask whether it could land in a new module instead.
 

@@ -5,10 +5,6 @@ owner: "medical_team"
 created_at: "2026-07-03"
 clinical_review_status: "pending"
 status: "active"
-model: "gemini-3.1-flash"
-temperature: 0.3
-top_p: 0.85
-max_tokens: 1024
 experiment: "none"
 notes: "Initial modular extraction of dietitian prompt"
 

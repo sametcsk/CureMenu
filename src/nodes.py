@@ -758,8 +758,7 @@ def haftalik_plan_olustur(
     """
     
     if is_regeneration:
-        import uuid
-        prompt += f"\n\nCRITICAL REGENERATION REQUEST: The user has REJECTED the previous plan. You MUST generate a COMPLETELY DIFFERENT meal plan. Avoid repeating the same meals or structure. Use different protein sources and vegetable combinations. (Random Seed: {uuid.uuid4()})"
+        prompt += "\n\nCRITICAL REGENERATION REQUEST: The user has REJECTED the previous plan. You MUST generate a COMPLETELY DIFFERENT meal plan. Avoid repeating the same meals or structure. Use different protein sources and vegetable combinations."
     
     logger.info("Sizin için özenle 7 günlük, sağlıklı ve lezzetli bir beslenme planı hazırlıyoruz...")
     cevap = invoke_with_model_fallback(prompt, temperature=0.9 if is_regeneration else 0.7)

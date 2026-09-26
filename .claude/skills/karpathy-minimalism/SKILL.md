@@ -13,10 +13,9 @@ These guidelines bias toward caution over speed. For trivial edits, use judgment
 
 Do not assume. Do not hide confusion. Surface tradeoffs.
 
-- State assumptions explicitly. If uncertain, ask.
-- If the request has multiple readings, present them — do not silently pick one.
+- State assumptions explicitly.
+- If the request has multiple readings, name them. Ask only when choosing between them is a Founder decision; otherwise take the most defensible reading, say which, and proceed. A conflict with `docs/architecture/principles.md` or a clinical-safety ambiguity is always a stop-and-ask.
 - If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop, name what is confusing, and ask.
 
 ## 2. Simplicity first
 
@@ -49,13 +48,13 @@ Define success criteria, then loop until verified.
 - "Fix the bug" → "write a test that reproduces it, then make it pass"
 - "Refactor X" → "tests pass before and after"
 
-For multi-step work, state the plan as `step → verify` pairs before starting. Strong criteria let you work independently; weak criteria ("make it work") force constant clarification.
+For multi-step work, know how each step will be verified. Strong criteria let you work independently; weak criteria ("make it work") force constant clarification.
 
 ## CureMenu stack constraints
 
 These are settled decisions, not preferences. Do not relitigate them inside an unrelated task.
 
-**No ORM.** `src/database.py` uses raw `sqlite3` with `PRAGMA journal_mode=WAL`. `SQLAlchemy==2.0.51` appears in `requirements.txt` only because Alembic depends on it — it is never imported under `src/`. Keep it that way: no declarative models, no query builder, no session layer. Alembic stays for schema versioning only. Always use parameterized `?` placeholders; never build SQL by string concatenation. The data layer is deliberately isolated so a future PostgreSQL move stays cheap.
+**No ORM.** The `src/db/` package (behind the `src/database.py` façade) uses raw `sqlite3` with `PRAGMA journal_mode=WAL`. `SQLAlchemy` appears in `requirements.txt` only because Alembic depends on it — it is never imported under `src/`. Keep it that way: no declarative models, no query builder, no session layer. Alembic stays for schema versioning only. Always use parameterized `?` placeholders; never build SQL by string concatenation. The data layer is deliberately isolated so a future PostgreSQL move stays cheap.
 
 **Legacy web surface — frozen (Faz 1).** `frontend/` is 7 HTML pages plus 16 ES6 modules under `frontend/modules/`, loaded directly by the browser. It has no `package.json`, no bundler and no build step, and it never will — do not add one, and do not port it to a framework in place. This surface is in maintenance mode: bug fixes and security patches yes, **new screens and new features no**. Those go to the Faz 2 apps below.
 

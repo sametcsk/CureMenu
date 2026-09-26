@@ -25,6 +25,8 @@ Start with changed files. If no diff is provided, inspect likely safety surfaces
 
 - `src/routers/chat.py`
 - `src/routers/tools.py`
+- `src/nodes.py`
+- `src/prompts/agents/**`
 - `src/medical_knowledge/**`
 - `src/quality/**`
 - `src/privacy/**`
