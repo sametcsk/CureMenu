@@ -67,6 +67,23 @@ def test_alerjen_iceren_yemek_guvenli_listede_kalmaz(alerji, yemek):
     assert not _guvenlide(sonuc, yemek)
 
 
+# Kurucu kararı 27.09 B4: çözümlenemeyen profil öğesi varken fonksiyonun kendisi fail-closed; HTTP yolu
+# (src/routers/tools.py) 422'yi daha önce döndürür ama menu_danismani tek başına da Güvenli vermez.
+@pytest.mark.parametrize("alerji", ["acı bakla alerjisi", "lupin, fındık", "sülfit"])
+@pytest.mark.parametrize("yemek", ["Sade pilav", "Mercimek çorbası"])
+def test_cozumlenemeyen_profilde_hicbir_yemek_guvenli_degil(alerji, yemek):
+    from src.messages import unresolved_profil_hatasi
+
+    snapshot = _snapshot(alerjiler=[alerji])
+    with patch("src.menu_agent.invoke_with_model_fallback") as llm:
+        llm.return_value = SimpleNamespace(content=f"### 🟢 Sizin İçin Güvenli\n- {yemek}: hafif.\n")
+        sonuc = menu_danismani(yemek, snapshot.profile_summary, snapshot)
+    assert not llm.called, "tanınmayan profille LLM sınıflandırması yapılmaz"
+    assert not _guvenlide(sonuc, yemek)
+    assert "🟢" not in sonuc and "Doğrulanamadı" in sonuc
+    assert unresolved_profil_hatasi(["x"]).split("[")[0] in sonuc
+
+
 def test_denetim_profil_ozetine_dayanmaz():
     # Geçici özet birleşimi kalktı (T1-b): denetim yalnız yapılandırılmış listelerden kurulur.
     snapshot = _snapshot(alerjiler=["çölyak"])

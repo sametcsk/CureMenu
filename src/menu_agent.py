@@ -8,6 +8,7 @@ import re
 
 from src.llm import invoke_with_model_fallback, parse_llm_response
 from src.logger import get_logger
+from src.messages import unresolved_profil_hatasi
 from src.quality.food_constraints import resolve_food_constraints
 from src.quality.rule_engine import RuleEngine, contains_positive_food_mention
 from src.medical_knowledge.safety_checker import check_medication_food_safety
@@ -137,7 +138,27 @@ def _build_safe_menu_fallback(violations: list[str]) -> str:
     )
 
 
+def _dogrulanamadi_metni(unresolved: tuple[str, ...]) -> str:
+    """Tanınmayan profil öğesi varken dönülen metin: hiçbir yemek Güvenli sınıfına girmez."""
+    return (
+        "### ⚠️ Doğrulanamadı\n"
+        f"{unresolved_profil_hatasi(unresolved)}\n\n"
+        "Profiliniz tam doğrulanamadığı için bu menüdeki hiçbir yemek güvenli olarak sınıflandırılmadı."
+    )
+
+
 def menu_danismani(ham_metin: str, profil_ozeti: str, snapshot) -> str:
+    # Fail-closed (kurucu kararı 27.09 B4): tanınmayan profil öğesiyle LLM sınıflandırması yapılmaz.
+    unresolved = resolve_food_constraints({
+        "hastaliklar": list(snapshot.diseases),
+        "alerjiler": list(snapshot.allergies),
+        "ilaclar": list(snapshot.medications),
+    }).unresolved_profile_items
+    if unresolved:
+        logger.warning("event=menu_safety_review component=menu_guardrail status=unresolved_profile "
+                       "item_count=%d", len(unresolved))
+        return _dogrulanamadi_metni(unresolved)
+
     # --- 1. ADIM: İLK ANALİZ (Diyetisyen) ---
     prompt_1 = f"""
     You are a clinical dietitian and a smart restaurant assistant helping a patient navigate a menu safely.
