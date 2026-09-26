@@ -21,10 +21,16 @@ while read -r yerel_ref yerel_sha uzak_ref uzak_sha; do
         exit 1
     fi
 done
+# Yalnız repo venv'i: sistem python'una sessizce düşmek, bağımlılıkları farklı bir yorumlayıcıda
+# kapıyı "yeşil" gösterebilir. venv yoksa fail-closed.
+PY=""
 for aday in .venv/Scripts/python.exe .venv/bin/python; do
     if [ -x "$aday" ]; then PY="$aday"; break; fi
 done
-PY="${PY:-python}"
+if [ -z "$PY" ]; then
+    echo "pre-push: repo venv'i bulunamadı (.venv/Scripts/python.exe ya da .venv/bin/python); kapı çalıştırılamadı, push iptal (fail-closed)." >&2
+    exit 1
+fi
 echo "pre-push: tam güvenlik kapısı çalışıyor ($PY -m pytest -m safety_gate tests/safety_gate)"
 if ! "$PY" -m pytest -q -p no:cacheprovider -m safety_gate tests/safety_gate; then
     echo "pre-push: güvenlik kapısı KIRMIZI, push iptal edildi." >&2

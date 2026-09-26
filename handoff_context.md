@@ -830,12 +830,13 @@ Bu dört dosya tavanı **zaten** aşıyor; yalnızca onları **daha uzun** yapan
     Kapsam dışı: `nodes.py:1032` (bağlı değil), `scanner.py:309,340` ve `economist_agent.py:53,102` (sağlık verisi yok). Serbest metin 3 akış ailesinde kaçınılmaz (CureBot mesajı, klasik graf sohbet geçmişi, plan aksiyonu `sebep`). `resolve_food_constraints` çıktısı 6 prompt ailesine zaten gidiyor, ama ham özetin **yanında**.
     **İlke: LLM'e teşhis değil, kısıt gider.** Hastalık/ilaç adı gerekiyorsa takma ad (‹KOŞUL_A›) gider, yanıtta yerelde geri yazılır. Tasarım taslağı: `docs/design/t3_veri_azaltma.md` (onay bekliyor).
     **İlke 1 çelişkileri (ürün kararı bekliyor):** `nodes.py:224` triyaj (LLM klinik çelişki çözüyor), `nodes.py:1164` raporlayıcı (LLM ADIME 'Diagnosis' yazıyor; tıbbi cihaz yazılımı riski, avukat listesine). **Öneri:** triyaj LLM kararı kaldırılır, raporlayıcı deterministik şablon + tanıyı diyetisyen yazar.
-27. **Harici LLM sağlayıcı politikası — DERLENMİŞ TASLAK (26 Eylül 2026).** ⚠ Kurucunun özgün metni bu oturuma ulaşmadı; aşağıdaki maddeler yalnız daha önce verilmiş kararların derlemesidir ve kurucu metniyle değiştirilecektir.
-    - Canlı akışta sağlayıcıya teşhis değil kısıt gider; hastalık/ilaç adı gerekiyorsa takma ad (§11.4-26, `docs/design/t3_veri_azaltma.md`).
-    - Kullanıcı verisi hiçbir çevrimdışı hatta (alias öneri, değerlendirme) girdi olmaz; çevrimdışı hatlara yalnız sentetik vaka ve tarif malzeme adı gider (P0-3b, promptfoo).
-    - Sağlayıcı/model değişikliği yalnız kendi Türkçe değerlendirme setimizde ölçülerek, kayıt ve onayla yapılır (§11.4-25, ilke 12). Tıbbi fine-tune modeller karar yoluna girmez; LLM klinik sayı üretmez.
-    - Çevrimdışı öneri hatlarında "konsensüs" en az iki farklı model ailesidir; ikinci aile anahtarı yoksa Gemini 5 örnek / ≥4 ve öneri `tek_aile` işaretlenir (otomatik onaylı sayılmaz).
-    - Yurt dışı aktarımın hukuki dayanağı açık: avukat sorusu #1 (açık rıza yeterli mi?); cevaba göre yerel/açık model değerlendirilir.
+27. **Harici LLM sağlayıcı politikası (kurucu metni, 26 Eylül 2026).**
+    - Canlı kullanıcı akışı: yalnız Gemini (ücretli katman doğrulanacak, kurucu kontrol ediyor); yeni sağlayıcı canlı akışa girmez.
+    - Verisiz işler (promptfoo, çevrimdışı alias hattı; girdi yalnız malzeme adı / sentetik vaka): NVIDIA API katalog, EVREN vb. kullanılabilir; her sağlayıcı için kullanım koşulları özeti, veri saklama/eğitim maddesi ve kullanım yeri buraya yazılır.
+    - Alias hattında konsensüs en az 2 model ailesi; yoksa `tek_aile` işaretli, otomatik değil.
+    - DeepSeek'in kendi API'si hiçbir iş için kullanılmaz.
+    - API anahtarları yalnız `.env`'de.
+    - **Kayıtlı sağlayıcılar (verisiz işler):** henüz yok. Bugün yalnız Gemini (`GOOGLE_API_KEY`) tanımlı; P0-3b hattı tek aile modunda çalışıyor.
     - Test ağ kilidi (`tests/conftest.py` `_test_ag_kilidi`): pytest süreci içindeki yerel olmayan senkron socket bağlantısı, yerel olmayan host adı çözümlemesi (Windows asyncio bağlantıları dahil) ve `src.llm.build_llm` ile gerçek LLM istemcisi kurulumu engellenir; ürün kodu hatayı yutsa bile test teardown'da kırmızı olur. **Kapsam dışı (bilinen açıklar):** E2E'nin ayrı süreçte başlattığı sunucu ve tarayıcı, sayısal dış IP'ye asyncio bağlantısı, UDP, doğrudan `_socket` kullanımı, oturum kapsamlı fixture'ların kurulumu ve `src/llm.py` içindeki import anında kurulan (şu an kullanılmayan) `llm`/`fast_llm` nesneleri.
 
 ### 11.5 KLİNİK KURAL KAPSAMI (yüksek öncelik — diyetisyen kararı, kod kararı değil)
