@@ -1,5 +1,6 @@
 from src.presentation import format_rule_risks_for_user, klinik_sayilari_temizle, soften_generated_guidance, user_facing_safety_guidance
 from src.chat_intents import normalized_message
+from src.governance.events import karar_olaylari as _karar_olaylari
 
 _GENERIC_REVIEW_GUIDANCE = (
     "Sa\u011fl\u0131k profiliniz nedeniyle bu \u00f6neri dikkat gerektirebilir. "
@@ -14,20 +15,9 @@ def _warning_free_intent(message: str) -> bool:
     )
 
 
-def denetim_turu_no(event: dict) -> int:
-    """Olayın denetim turu; denetmen dışı (etiketsiz) olaylar için 0."""
-    return int((event.get("metadata") or {}).get("denetim_turu") or 0)
-
-
 def karar_olaylari(result: dict) -> list[dict]:
-    """Kararı veren olaylar (kurucu kararı 27.09 B5).
-
-    Önceki denetim turlarının olayları iz olarak kayıtta kalır ama karar vermez; etiketsiz
-    (denetmen dışı) olaylar ve son turun olayları her zaman sayılır.
-    """
-    olaylar = list(result.get("governance_events") or [])
-    son_tur = max((denetim_turu_no(e) for e in olaylar), default=0)
-    return [e for e in olaylar if denetim_turu_no(e) in {0, son_tur}]
+    """Kararı veren olaylar; önceki denetim turları iz olarak kalır, karar vermez (kurucu kararı 27.09 B5)."""
+    return _karar_olaylari(list(result.get("governance_events") or []))
 
 
 def safety_outcome(result: dict) -> tuple[bool, bool]:

@@ -1,8 +1,9 @@
 """Event-sourcing primitives for clinical decision traces."""
 
 from datetime import datetime, timezone
+from functools import wraps
 from uuid import uuid4
-from typing import Any
+from typing import Any, Callable
 
 
 SCHEMA_VERSION = "governance_event.v1"
@@ -199,3 +200,31 @@ def apply_event(
     updated = dict(state)
     updated.update(event_update(updated, event_type, component, status=status, metadata=metadata))
     return updated
+
+
+def denetim_turu_no(event: dict[str, Any]) -> int:
+    """Olayın denetim turu; denetmen dışı (etiketsiz) olaylar için 0 (kurucu kararı 27.09 B5)."""
+    return int((event.get("metadata") or {}).get("denetim_turu") or 0)
+
+
+def karar_olaylari(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Kararı veren olaylar: etiketsiz olaylar + son denetim turu; önceki turlar yalnız iz olarak kalır."""
+    son_tur = max((denetim_turu_no(e) for e in events), default=0)
+    return [e for e in events if denetim_turu_no(e) in {0, son_tur}]
+
+
+def denetim_turu_etiketli(dugum: Callable[[dict[str, Any]], dict[str, Any]]):
+    """Denetim düğümü sarmalayıcısı: düğümün bu turda eklediği olaylara `denetim_turu` yazar."""
+
+    @wraps(dugum)
+    def _sarmal(state: dict[str, Any]) -> dict[str, Any]:
+        onceki = list(state.get("governance_events") or [])
+        tur = 1 + max((denetim_turu_no(e) for e in onceki), default=0)
+        guncelleme = dugum(state)
+        olaylar = list(guncelleme.get("governance_events") or [])
+        guncelleme["governance_events"] = olaylar[: len(onceki)] + [
+            {**e, "metadata": {**(e.get("metadata") or {}), "denetim_turu": tur}} for e in olaylar[len(onceki):]
+        ]
+        return guncelleme
+
+    return _sarmal

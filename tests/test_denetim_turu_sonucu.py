@@ -145,6 +145,51 @@ def test_denetmen_disi_bloklu_olay_her_zaman_sayilir(monkeypatch, konum):
     assert safety_outcome(sonuc)[0] is True
 
 
+def _numarali_secim_durumu(liste: str, secim: str) -> dict:
+    state = _durum(snapshot=FISTIK_PROFILI)
+    state["sohbet_gecmisi"] = [
+        {"role": "user", "content": "Aksam ne yesem?"},
+        {"role": "assistant", "content": liste},
+    ]
+    state.update({"istek": secim, "uzman_onerisi": secim})
+    return state
+
+
+def test_numarali_secim_cozulunce_alerjen_kontrolu_calisir_tek_tur(monkeypatch):
+    _denetmen_yanitlari(monkeypatch, ["SAFE: YES\nREASON:"])
+    state = _numarali_secim_durumu("1. Mercimek corbasi\n2. Yer fıstığı ezmeli tost", "2")
+
+    sonuc = {**state, **denetleyici_node(state)}
+
+    assert sonuc["guvenli_mi"] is False
+    assert safety_outcome(sonuc)[0] is True
+    assert "ezmeli tost" not in final_response_text(sonuc)
+
+
+def test_numarali_secim_ikinci_turda_da_alerjen_kontrolunden_gecer(monkeypatch):
+    _denetmen_yanitlari(monkeypatch, ["SAFE: NO\nREASON: Emin değilim.", "SAFE: YES\nREASON:"])
+    state = _numarali_secim_durumu("1. Yer fıstığı ezmeli tost\n2. Mercimek corbasi", "Ezogelin corbasi")
+    state["uzman_onerisi"] = "Ezogelin corbasi"
+
+    sonuc = _iki_tur(state, "1")
+
+    assert sonuc["guvenli_mi"] is False
+    assert safety_outcome(sonuc)[0] is True
+    assert "ezmeli tost" not in final_response_text(sonuc)
+
+
+def test_kpi_onceki_tur_izini_bloklu_saymaz(monkeypatch):
+    from src.governance.kpi import calculate_clinical_kpis
+
+    _denetmen_yanitlari(monkeypatch, ["SAFE: NO\nREASON: Emin değilim.", "SAFE: YES\nREASON:"])
+    sonuc = _iki_tur(_durum(), "Ezogelin corbasi")
+    olaylar = [{**e, "decision_id": "dec_1"} for e in sonuc["governance_events"]]
+
+    assert calculate_clinical_kpis([], olaylar)["blocked_decision_events"] == 0
+    tek_red = [{**e, "decision_id": "dec_2"} for e in olaylar if e["metadata"].get("denetim_turu") == 1]
+    assert calculate_clinical_kpis([], tek_red)["blocked_decision_events"] >= 1
+
+
 def test_denetim_turu_etiketi_her_turda_artar(monkeypatch):
     _denetmen_yanitlari(monkeypatch, ["SAFE: NO\nREASON: Emin değilim.", "SAFE: YES\nREASON:"])
 

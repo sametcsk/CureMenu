@@ -10,14 +10,13 @@ from fastapi import HTTPException
 
 from src.llm import invoke_with_model_fallback, parse_llm_response
 from src.agent_state import AgentState
-from src.chat_response import denetim_turu_no as _denetim_turu_no
 from src.logger import get_logger, log_failure
 from src.memory import klinik_bilgi_getir
 from src.messages import DENETIM_DOGRULANAMADI, GUARDRAIL_UYARI, KALORI_HESAPLANAMADI
 from src.presentation import klinik_sayilari_temizle, klinik_sayilari_temizle_derin
 from src.prompt_manager import PromptManager
 from src.governance.decision import calculate_confidence, extract_citations_from_rag
-from src.governance.events import event_update, make_event
+from src.governance.events import denetim_turu_etiketli, event_update, make_event
 from src.medical_knowledge.safety_checker import check_medication_food_safety, medication_safety_events
 from src.quality.food_constraints import (
     avoided_ingredients_in_text,
@@ -284,29 +283,53 @@ def _denetim_karari(icerik: str) -> bool | None:
     return kararlar == {"YES"} if len(kararlar) == 1 else None
 
 
+@denetim_turu_etiketli
 def denetleyici_node(state: AgentState) -> dict:
-    """Bir denetim turu çalıştırır; bu turun olayları `denetim_turu` ile etiketlenir (kurucu kararı 27.09 B5).
-
-    Sonuç son turdan belirlenir; önceki turların olayları iz olarak kalır (`chat_response.karar_olaylari`).
-    Deterministik kontroller (RuleEngine, alerjen, ilaç-besin) her turda onarılmış öneri üzerinde yeniden çalışır.
-    """
-    onceki = list(state.get("governance_events") or [])
-    tur = 1 + max((_denetim_turu_no(e) for e in onceki), default=0)
-    guncelleme = _denetim_turu(state)
-    olaylar = list(guncelleme.get("governance_events") or [])
-    guncelleme["governance_events"] = olaylar[: len(onceki)] + [
-        {**e, "metadata": {**(e.get("metadata") or {}), "denetim_turu": tur}} for e in olaylar[len(onceki):]
-    ]
-    return guncelleme
-
-
-def _denetim_turu(state: AgentState) -> dict:
-    """
-    Sistemin en kritik katmanı olan Tıbbi Denetim Kurulu (Guardrail) burada kuruyoruz.
-    Diyetisyenin önerdiği yemeği, kullanıcının tıbbi profiliyle çapraz kontrole (audit) sokuyoruz.
-    """
+    """Tıbbi Denetim Kurulu turu; olaylar tur etiketli, sonuç son turdan (kurucu kararı 27.09 B5).
+    Numaralı seçim önce çözülür; RuleEngine/alerjen ve ilaç-besin kontrolleri her turda çözülmüş öneride çalışır."""
     onerilen_yemek = str(state.get("uzman_onerisi") or "").strip()
     istek_metni = str(state.get("istek") or "").strip()
+    # Sayısal seçim deterministik kontrollerden ÖNCE çözülür; kontroller gerçek yemek adında çalışır.
+    if onerilen_yemek.isdigit():
+        resolved_meal = _resolve_numeric_meal_selection(onerilen_yemek, state)
+        if resolved_meal:
+            state = dict(state)
+            selected_index = int(onerilen_yemek)
+            state["uzman_onerisi"] = resolved_meal
+            onerilen_yemek = resolved_meal
+            state["governance_events"] = list(state.get("governance_events") or []) + [
+                make_event(
+                    "MealSelectionResolved",
+                    "conversation_context",
+                    metadata={"selected_index": selected_index},
+                )
+            ]
+        else:
+            warning = (
+                "Seçtiğin numarayı önceki seçeneklerle güvenli biçimde eşleştiremedim. "
+                "İlaç-besin etkileşimini doğrulayabilmem için yemek adını açıkça yazar mısın? "
+                "Emin olmadığın durumda doktoruna veya eczacına danış."
+            )
+            confidence = calculate_confidence(
+                safe=True,
+                evidence_found=False,
+                citations=[],
+            )
+            confidence["medical_risk"] = max(float(confidence.get("medical_risk", 0.0)), 0.5)
+            return _governance_update(
+                state,
+                "MedicationSafetyChecked",
+                "medical_knowledge.safety_checker",
+                status="review",
+                metadata={"severity": "unknown", "reason": "numeric_selection_unresolved"},
+                hedef_islem="SOHBET",
+                guvenli_mi=True,
+                uyari_mesaji=warning,
+                tarif_metni=warning,
+                uzman_onerisi=None,
+                risk_score=confidence["medical_risk"],
+                confidence=confidence,
+            )
     quality_profile = _quality_profile_from_snapshot(state.get("resolved_profile_snapshot"))
     policy_result = PolicyEngine().check_policy(quality_profile, state.get("hedef_islem", "meal_recommendation"))
     policy_warning = " ".join(policy_result.get("applied_policies") or [])
@@ -374,48 +397,6 @@ def _denetim_turu(state: AgentState) -> dict:
             confidence=confidence,
         )
     
-    # Pass-through numeric selections directly to historical resolver to prevent guardrail blocking / Sayısal seçimleri tarihi çözümleyiciye aktararak guardrail engellemelerini önle
-    if onerilen_yemek.strip().isdigit():
-        resolved_meal = _resolve_numeric_meal_selection(onerilen_yemek, state)
-        if resolved_meal:
-            state = dict(state)
-            selected_index = int(onerilen_yemek.strip())
-            state["uzman_onerisi"] = resolved_meal
-            onerilen_yemek = resolved_meal
-            state["governance_events"] = list(state.get("governance_events") or []) + [
-                make_event(
-                    "MealSelectionResolved",
-                    "conversation_context",
-                    metadata={"selected_index": selected_index},
-                )
-            ]
-        else:
-            warning = (
-                "Seçtiğin numarayı önceki seçeneklerle güvenli biçimde eşleştiremedim. "
-                "İlaç-besin etkileşimini doğrulayabilmem için yemek adını açıkça yazar mısın? "
-                "Emin olmadığın durumda doktoruna veya eczacına danış."
-            )
-            confidence = calculate_confidence(
-                safe=True,
-                evidence_found=False,
-                citations=[],
-            )
-            confidence["medical_risk"] = max(float(confidence.get("medical_risk", 0.0)), 0.5)
-            return _governance_update(
-                state,
-                "MedicationSafetyChecked",
-                "medical_knowledge.safety_checker",
-                status="review",
-                metadata={"severity": "unknown", "reason": "numeric_selection_unresolved"},
-                hedef_islem="SOHBET",
-                guvenli_mi=True,
-                uyari_mesaji=warning,
-                tarif_metni=warning,
-                uzman_onerisi=None,
-                risk_score=confidence["medical_risk"],
-                confidence=confidence,
-            )
-
     if not onerilen_yemek.strip().isdigit() and len(onerilen_yemek.strip()) <= 3:
         warning = (
             "Yemek adını net anlayamadığım için ilaç-besin etkileşimini doğrulayamadım. "

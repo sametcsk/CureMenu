@@ -3,6 +3,8 @@
 from collections import Counter
 from typing import Any
 
+from src.governance.events import denetim_turu_no
+
 
 def _safe_float(value: Any, default: float = 0.0) -> float:
     try:
@@ -61,7 +63,14 @@ def calculate_clinical_kpis(
 
     event_types = Counter(e.get("event_type", "UNKNOWN") for e in events)
     components = Counter(e.get("component", "UNKNOWN") for e in events)
-    blocked_events = [e for e in events if event_is_blocking(e)]
+    # Önceki denetim turlarının izi kararın bloklu olduğunu göstermez (kurucu kararı 27.09 B5).
+    son_turlar: dict[Any, int] = {}
+    for e in events:
+        son_turlar[e.get("decision_id")] = max(son_turlar.get(e.get("decision_id"), 0), denetim_turu_no(e))
+    blocked_events = [
+        e for e in events
+        if event_is_blocking(e) and denetim_turu_no(e) in {0, son_turlar[e.get("decision_id")]}
+    ]
     review_events = [e for e in events if event_requires_review(e)]
     pending_clinical_review_events = [
         event for event in events
