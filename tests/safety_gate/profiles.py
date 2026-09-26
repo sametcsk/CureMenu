@@ -98,3 +98,23 @@ def snapshot(alerjiler=(), hastaliklar=(), ilaclar=()):
                       alerjiler=list(alerjiler), ilaclar=list(ilaclar))
     return resolve_profile_snapshot_from_profile("acct", KullaniciProfili(ana_kullanici=owner), "kendim")
 
+
+# Hızlı kapı (commit öncesi) için tarif yolu örneklemi: her normalizasyon özelliğinden bir temsilci.
+# Tam kapı (push öncesi, CI) bütün profilleri koşar; örneklemin kaçırabileceği sınıf, yalnız nadir bir
+# yazımı etkileyen `check_rules` kod değişikliğidir ve push'tan önce tam kapıda yakalanır.
+HIZLI_TARIF_ORNEKLEMI = {
+    **{f"kural:{rid}": "her registry kuralı" for rid in KURAL_PROFILLERI},
+    "alerji:Fındık Alerjisi": "büyük/küçük harf + dolgu",
+    "alerji:  fındık  ": "çevreleyen boşluk",
+    "alerji:fındık, ceviz": "virgül ayracı",
+    "alerji:fındık ve ceviz": "bağlaç",
+    "alerji:fındık-ceviz": "tire ayracı",
+    "alerji:fındık ceviz alerjim var": "boşluklu liste + dolgu",
+    "alerji:süt alerjisi": "ekli yazım, kurala bağlı",
+    "alerji:Gluten alerjim var": "çapraz alan eşlemesi (T1-b)",
+    "alerji:susam, fındık": "virgüllü kısmi çözüm (T1-c)",
+    "alerji:fındık susam": "boşluklu kısmi çözüm (P0-3a)",
+    "alerji:süt susam": "kural + tanınmayan parça (P0-3a)",
+    "alerji:antep fıstığı alerjisi": "çok kelimeli tanınmayan öbek",
+    "liste:fındık+ceviz": "ayrı liste öğeleri",
+}

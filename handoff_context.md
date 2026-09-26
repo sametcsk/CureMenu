@@ -992,16 +992,20 @@ Bu bölüm kod hakkında değil, **bu projede nasıl çalışıldığı** hakkı
 
 ### 12.5 Kalıcı güvenlik kapısı (`tests/safety_gate/`)
 
-**Kural: safety_gate kırmızıysa commit yok; taban yalnız `update_baseline` ile güncellenir.**
+**Kural: hızlı kapı kırmızıysa commit yok; tam kapı kırmızıysa push yok. Taban yalnız `update_baseline` ile güncellenir.**
 
 ```bash
-python -m pytest -q -m safety_gate tests/safety_gate
+python -m pytest -q -m safety_gate_hizli tests/safety_gate   # hızlı kapı, commit öncesi
+python -m pytest -q -m safety_gate tests/safety_gate         # tam kapı, push öncesi ve CI
+git config core.hooksPath .githooks                          # repo başına bir kez: pre-push tam kapıyı çalıştırır
 python -m tests.safety_gate.update_baseline --reason "<neden>"            # yalnız sıkılaşma
 python -m tests.safety_gate.update_baseline --reason "..." --allow-release --provenance <decision_id>
 ```
 
 - **Neden var:** P0 serisinin etki ölçümleri `.tmp/measure_*.py` ile elle yapıldı. Kapı bu ölçümleri kalıcı teste çevirir. Bir değişiklik tek bir tarifi, çözücü sonucunu, menü vakasını veya ilaç eşleşmesini **gevşetirse** paket kırmızı olur. Sıkılaşma yeşil kalır, terminalde `safety_gate: tabandan fark` bölümünde raporlanır (tam liste `.tmp/reports/safety_gate_rapor.txt`).
 - **Kapsam, kilitlenen yollar:** (1) tarif yolu `suz_tarifleri`, 146 tarifin donmuş fikstürüyle geçici SQLite üzerinden; (2) `resolve_food_constraints_from_snapshot` (`hard_avoid ⊇`, kural id `⊇`, `unresolved ⊆`); (3) menü doğrulayıcı `menu_danismani`, LLM mock'lu en kötü senaryo (tabanda 3/14 Güvenli'de kalıyor); (4) iki ilaç yolu: A `check_medication_food_safety`, B `profile_matches_medication` (§11.4-21). Profil seti tek dosyada: `tests/safety_gate/profiles.py` (67 tarif/çözücü profili, 14 menü vakası, 38 ilaç yazımı).
+- **İki kademe (P0-3a sonrası):** hızlı kapı `tests/safety_gate/test_hizli_kapi.py` — veri, çözücü (tüm profiller), ilaç, `llm_payload`, sessiz düşme + tarif yolunda sabit örneklem (`profiles.HIZLI_TARIF_ORNEKLEMI`, her normalizasyon özelliğinden bir temsilci) ve örneklemde çapraz yol değişmezi. Tam kapı bütün yolları ve profilleri koşar; `.githooks/pre-push` onu her push'ta çalıştırır. **`git push --no-verify` yasaktır.** Örneklemin kaçırabileceği sınıf (yalnız nadir bir yazımı etkileyen `check_rules` değişikliği) push'tan önce tam kapıda yakalanır; kapsam farkı `.tmp/reports/hizli_kapi_kapsam_farki.txt`.
+- **Çapraz yol değişmezleri (P0-3a, tabana bağlı değil):** (1) çözücünün `hard_avoid` terimini (grup muafiyetiyle) içeren her fikstür tarifi tarif yolunda bloke olmalı; (2) alerji değerinin tanınmayan kelimesi sessizce düşmez, `unresolved` (422) olur. Ters yön bilgisi `.tmp/reports/capraz_yol_bilgi.txt`.
 - **Kapsam dışı:** LLM üretim yolları (haftalık plan, CureBot cevapları, `src/routers/tools.py` üretimleri). Kapı bunların çıktısını denetlemez. Onlar promptfoo ile ayrı bir adımda ele alınacak.
 - **Taban bugünkü açıkları da içerir** (Sütlaç F4, Warfarin → Ispanaklı börek, susam/soya çözülemiyor). Kapı "doğru" demez, "HEAD'den kötü değil" der.
 - **Gevşeme** yalnız `data/catalog_decisions.provenance.json` içinde `yon=gevsetme` **ve** `uzman_onayi=onaylandi` olan bir kararla tabana alınır (§11.5.0). Kısıtlama kararı serbest bırakma yetkisi değildir.

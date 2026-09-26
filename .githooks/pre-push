@@ -1,0 +1,16 @@
+#!/bin/sh
+# Tam güvenlik kapısı (handoff §12.5): kırmızıysa push yok.
+# Etkinleştirme (repo başına bir kez): git config core.hooksPath .githooks
+# `git push --no-verify` ile atlamak YASAKTIR (CLAUDE.md).
+kok="$(git rev-parse --show-toplevel)" || exit 1
+cd "$kok" || exit 1
+for aday in .venv/Scripts/python.exe .venv/bin/python; do
+    if [ -x "$aday" ]; then PY="$aday"; break; fi
+done
+PY="${PY:-python}"
+echo "pre-push: tam güvenlik kapısı çalışıyor ($PY -m pytest -m safety_gate tests/safety_gate)"
+if ! "$PY" -m pytest -q -p no:cacheprovider -m safety_gate tests/safety_gate; then
+    echo "pre-push: güvenlik kapısı KIRMIZI, push iptal edildi." >&2
+    exit 1
+fi
+echo "pre-push: güvenlik kapısı yeşil."

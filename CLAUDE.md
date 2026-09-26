@@ -59,7 +59,7 @@ python -m pytest -q tests/test_llm_telemetry.py tests/test_privacy_redaction.py
 python scripts/cost_report.py                    # LLM unit economics
 ```
 
-**Safety gate** (`tests/safety_gate/`, `handoff_context.md` §12.5): if it is red, no commit; the baseline changes only through `python -m tests.safety_gate.update_baseline --reason "..."`.
+**Safety gate** (`tests/safety_gate/`, `handoff_context.md` §12.5): hızlı kapı kırmızıysa commit yok (`python -m pytest -q -m safety_gate_hizli tests/safety_gate`); tam kapı kırmızıysa push yok (`python -m pytest -q -m safety_gate tests/safety_gate`, `.githooks/pre-push` çalıştırır; `git config core.hooksPath .githooks`). `git push --no-verify` ile hook'u atlamak YASAK. The baseline changes only through `python -m tests.safety_gate.update_baseline --reason "..."`.
 
 Mimari kararlar `docs/architecture/principles.md`'ye uyar; çelişki varsa dur ve sor.
 
