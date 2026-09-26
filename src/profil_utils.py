@@ -5,7 +5,6 @@ chatbot_ui, haftalık plan ve aile sayfaları bu fonksiyonları kullanır.
 """
 from src.models import AileUyesi, KullaniciProfili
 from src.ilac_etkilesim import ilac_etkilesim_ozeti
-from src.database import icd11_cache_get, icd11_cache_set
 from src.privacy.redaction import redact_text
 
 
@@ -29,22 +28,16 @@ def icd_11_cevir(hastaliklar_listesi: list[str]) -> str:
     Haritada olan ad `[kod] (ad)` olur, olmayan ad kodsuz ve olduğu gibi kalır. Canlı
     akışta LLM çağrısı yoktur: sağlık verisi dışarı gitmez, uydurma kod üretilmez
     (§11.4-24; ilke 1, 7, 10, 12). Çıktı yalnız LLM bağlam metnine girer, karar vermez.
+    Önbellek yok: eşleme ucuz, `icd11_cache` kullanımdan kaldırıldı.
     """
     if not hastaliklar_listesi:
         return "Bilinen hastalık yok"
-
-    cache_key = ",".join(sorted(h.lower().strip() for h in hastaliklar_listesi))
-    cached = icd11_cache_get(cache_key)
-    if cached:
-        return cached
 
     parcalar = []
     for hastalik in hastaliklar_listesi:
         mapped = _ICD11_COMMON_MAP.get(hastalik.lower().strip())
         parcalar.append(f"[{mapped}] ({hastalik})" if mapped else hastalik)
-    sonuc = ", ".join(parcalar)
-    icd11_cache_set(cache_key, sonuc)
-    return sonuc
+    return ", ".join(parcalar)
 
 
 

@@ -29,12 +29,14 @@ FIKSTUR_ALANLARI = ("recipe_id", "ad", "kategori", "malzemeler_json")
 
 @contextmanager
 def gecici_ortam(db_yolu: Path):
-    """DB'yi geçici dosyaya yönlendirir ve ağa çıkan iki yolu kapatır.
+    """DB'yi geçici dosyaya yönlendirir ve ağa çıkabilecek yolları kapatır.
 
-    BioPortal anahtarı kaldırılır (ilaç çözümü yerel sözlükle); ICD-11 çevirisi
-    `tests/conftest.py` `disable_external_curebot_generation` ile aynı deterministik
-    yamayı alır. Oturum fixture'ı o function-scope yamadan önce çalışır, CLI'da ise
-    hiç yoktur: yamasız hali hastalık adlarını LLM sağlayıcısına gönderirdi.
+    BioPortal anahtarı kaldırılır (ilaç çözümü yerel sözlükle). ICD-11 çevirisi
+    `tests/conftest.py` `disable_external_curebot_generation` ile aynı yamayı alır.
+    Bu yama artık savunma amaçlıdır: `icd_11_cevir` `207d311`'den beri yalnız
+    deterministik, LLM çağrısı yok. Oturum fixture'ı function-scope yamadan önce
+    çalışır ve CLI'da o yama hiç yoktur; ileride bir gerileme olursa bu yama
+    hastalık adlarının dışarı gitmesini yine engeller.
     """
     from src.config import settings
     import src.database as db

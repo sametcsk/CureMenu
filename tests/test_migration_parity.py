@@ -334,3 +334,27 @@ def test_0006_cocuk_tablolari_geri_doldurur_ve_0007_tasir(monkeypatch):
         assert makro_sayisi == 1, "daily_macros satırı yeniden inşada kayboldu"
         assert kimliksiz == 1, "kimliksiz satır 0007'de silinmiş -- CONTRACT veri silmez"
         assert toplam_log == 2, "yeniden inşa satır sayısını değiştirdi"
+
+
+def test_0010_icd11_cache_satirlarini_siler_tabloyu_birakir(tmp_path, monkeypatch):
+    """0010: LLM dönemi ICD-11 önbelleği boşaltılır; tablo DROP edilmez (§11.4-24)."""
+    from alembic import command
+
+    db_file = tmp_path / "icd11_0010.db"
+    monkeypatch.setenv("CUREMENU_DB_PATH", str(db_file))
+    config = _config()
+
+    command.upgrade(config, "20260922_0009")
+    conn = sqlite3.connect(db_file)
+    conn.execute("INSERT INTO icd11_cache (cache_key, sonuc) VALUES (?, ?)",
+                 ("kronik böbrek hastalığı", "[GB61.Z Chronic kidney disease] (kronik böbrek hastalığı)"))
+    conn.commit()
+    conn.close()
+
+    command.upgrade(config, "20260926_0010")
+    conn = sqlite3.connect(db_file)
+    try:
+        assert conn.execute("SELECT COUNT(*) FROM icd11_cache").fetchone()[0] == 0
+    finally:
+        conn.close()
+    assert "icd11_cache" in _schema(str(db_file))

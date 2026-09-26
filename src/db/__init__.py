@@ -72,10 +72,6 @@ from src.db.goals import (
     hedef_getir_db,
     hedef_kaydet_db,
 )
-from src.db.icd11 import (
-    icd11_cache_get,
-    icd11_cache_set,
-)
 from src.db.logs import (
     etkilesim_logla,
     log_sayisi_getir_db,
@@ -156,9 +152,6 @@ __all__ = [
     "loglari_getir_db",
     "son_sayfa_kayitlari",
     "log_sayisi_getir_db",
-    # icd11
-    "icd11_cache_get",
-    "icd11_cache_set",
     # analytics
     "analytics_event_kaydet_db",
     "analytics_delete_account_db",

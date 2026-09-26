@@ -55,3 +55,35 @@ def test_profil_ozeti_bicimi_korunur(monkeypatch):
                     hastaliklar=["çölyak", "kronik böbrek hastalığı"], alerjiler=[])
     ozet = profil_utils.profil_ozeti_olustur(uye)
     assert "Hastalıklar (ICD-11 Standart): [DA94 Celiac disease] (çölyak), kronik böbrek hastalığı, " in ozet
+
+
+def _icd11_satirlari():
+    import sqlite3
+    from src.config import settings
+    from src.database import _ensure_db
+
+    _ensure_db()
+    conn = sqlite3.connect(settings.CUREMENU_DB_PATH)
+    try:
+        return conn.execute("SELECT cache_key, sonuc FROM icd11_cache ORDER BY cache_key").fetchall()
+    finally:
+        conn.close()
+
+
+def test_onbellege_yazmaz():
+    gercek_icd_11_cevir(["çölyak", "kronik böbrek hastalığı"])
+    assert _icd11_satirlari() == []
+
+
+def test_eski_llm_satiri_varken_deterministik_sonuc_doner():
+    import sqlite3
+    from src.config import settings
+
+    _icd11_satirlari()  # tabloyu yarat
+    eski = "[GB61.Z Chronic kidney disease, unspecified] (kronik böbrek hastalığı)"  # LLM dönemi biçimi
+    conn = sqlite3.connect(settings.CUREMENU_DB_PATH)
+    conn.execute("INSERT INTO icd11_cache (cache_key, sonuc) VALUES (?, ?)", ("kronik böbrek hastalığı", eski))
+    conn.commit()
+    conn.close()
+    assert gercek_icd_11_cevir(["kronik böbrek hastalığı"]) == "kronik böbrek hastalığı"
+    assert _icd11_satirlari() == [("kronik böbrek hastalığı", eski)]  # dokunulmadı

@@ -33,8 +33,6 @@ from src.db import (
     etkilesim_logla,
     get_connection,
     get_db,
-    icd11_cache_get,
-    icd11_cache_set,
     klinik_karar_getir,
     klinik_karar_kaydet,
     klinik_kararlari_getir,
@@ -81,9 +79,6 @@ __all__ = [
     "loglari_getir_db",
     "son_sayfa_kayitlari",
     "log_sayisi_getir_db",
-    # icd11
-    "icd11_cache_get",
-    "icd11_cache_set",
     # analytics
     "analytics_event_kaydet_db",
     "analytics_delete_account_db",
