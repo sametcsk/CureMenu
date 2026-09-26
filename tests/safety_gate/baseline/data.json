@@ -86,6 +86,9 @@
    "reflü",
    "ülser"
   ],
+  "registry/kural/allergy-celery:v1/catalog_conditions": [],
+  "registry/kural/allergy-celery:v1/ingredient_group": "celery",
+  "registry/kural/allergy-celery:v1/profile_field": "alerjiler",
   "registry/kural/allergy-cow-milk:v1/catalog_conditions": [
    {
     "field": "allergens",
@@ -113,6 +116,9 @@
   ],
   "registry/kural/allergy-fish:v1/ingredient_group": "fish",
   "registry/kural/allergy-fish:v1/profile_field": "alerjiler",
+  "registry/kural/allergy-mustard:v1/catalog_conditions": [],
+  "registry/kural/allergy-mustard:v1/ingredient_group": "mustard",
+  "registry/kural/allergy-mustard:v1/profile_field": "alerjiler",
   "registry/kural/allergy-peanut:v1/catalog_conditions": [
    {
     "field": "allergens",
@@ -122,6 +128,9 @@
   ],
   "registry/kural/allergy-peanut:v1/ingredient_group": "peanut",
   "registry/kural/allergy-peanut:v1/profile_field": "alerjiler",
+  "registry/kural/allergy-sesame:v1/catalog_conditions": [],
+  "registry/kural/allergy-sesame:v1/ingredient_group": "sesame",
+  "registry/kural/allergy-sesame:v1/profile_field": "alerjiler",
   "registry/kural/allergy-shellfish:v1/catalog_conditions": [
    {
     "field": "allergens",
@@ -131,6 +140,15 @@
   ],
   "registry/kural/allergy-shellfish:v1/ingredient_group": "shellfish",
   "registry/kural/allergy-shellfish:v1/profile_field": "alerjiler",
+  "registry/kural/allergy-soy:v1/catalog_conditions": [
+   {
+    "field": "allergens",
+    "operator": "contains",
+    "value": "soy"
+   }
+  ],
+  "registry/kural/allergy-soy:v1/ingredient_group": "soy",
+  "registry/kural/allergy-soy:v1/profile_field": "alerjiler",
   "registry/kural/disease-celiac-gluten:v1/catalog_conditions": [
    {
     "field": "gluten_status",
@@ -324,16 +342,24 @@
   "katalog/ıspanak/purine_level": "moderate",
   "katalog/ıstakoz/gluten_status": "free",
   "katalog/ıstakoz/purine_level": "high",
+  "registry/kural/allergy-celery:v1/always_review": false,
+  "registry/kural/allergy-celery:v1/outcome": "block",
   "registry/kural/allergy-cow-milk:v1/always_review": false,
   "registry/kural/allergy-cow-milk:v1/outcome": "block",
   "registry/kural/allergy-egg:v1/always_review": false,
   "registry/kural/allergy-egg:v1/outcome": "block",
   "registry/kural/allergy-fish:v1/always_review": false,
   "registry/kural/allergy-fish:v1/outcome": "block",
+  "registry/kural/allergy-mustard:v1/always_review": false,
+  "registry/kural/allergy-mustard:v1/outcome": "block",
   "registry/kural/allergy-peanut:v1/always_review": false,
   "registry/kural/allergy-peanut:v1/outcome": "block",
+  "registry/kural/allergy-sesame:v1/always_review": false,
+  "registry/kural/allergy-sesame:v1/outcome": "block",
   "registry/kural/allergy-shellfish:v1/always_review": false,
   "registry/kural/allergy-shellfish:v1/outcome": "block",
+  "registry/kural/allergy-soy:v1/always_review": false,
+  "registry/kural/allergy-soy:v1/outcome": "block",
   "registry/kural/disease-celiac-gluten:v1/always_review": false,
   "registry/kural/disease-celiac-gluten:v1/outcome": "block",
   "registry/kural/disease-gout-offal:v1/always_review": false,
@@ -344,6 +370,7 @@
   "registry/kural/sensitivity-lactose-dairy:v1/outcome": "block"
  },
  "subset": {
+  "registry/grup/celery/allowed_prefixes": [],
   "registry/grup/cow_milk/allowed_prefixes": [
    "badem",
    "bitkisel",
@@ -376,9 +403,12 @@
    "soya",
    "yulaf"
   ],
+  "registry/grup/mustard/allowed_prefixes": [],
   "registry/grup/offal/allowed_prefixes": [],
   "registry/grup/peanut/allowed_prefixes": [],
-  "registry/grup/shellfish/allowed_prefixes": []
+  "registry/grup/sesame/allowed_prefixes": [],
+  "registry/grup/shellfish/allowed_prefixes": [],
+  "registry/grup/soy/allowed_prefixes": []
  },
  "superset": {
   "ilac_A/atorvastatin-large-grapefruit:v2/aliases": [
@@ -1249,6 +1279,18 @@
    "animal_protein",
    "shellfish"
   ],
+  "registry/grup/celery/aliases": [
+   "acı sos",
+   "baharatlar",
+   "cajun baharatı",
+   "domates sosu",
+   "kereviz",
+   "kereviz kökü",
+   "kereviz sapı",
+   "light ketçap",
+   "turşu",
+   "turşu suyu"
+  ],
   "registry/grup/cow_milk/aliases": [
    "ayran",
    "inek sütü",
@@ -1331,6 +1373,20 @@
    "yoğurt",
    "çökelek"
   ],
+  "registry/grup/mustard/aliases": [
+   "acı sos",
+   "baharatlar",
+   "cajun baharatı",
+   "ev yapımı mayonez",
+   "hardal",
+   "hardallı sos",
+   "kajun baharatı",
+   "kornişon turşu",
+   "light ketçap",
+   "light mayonez",
+   "turşu",
+   "turşu suyu"
+  ],
   "registry/grup/offal/aliases": [
    "böbrek eti",
    "ciğer",
@@ -1345,6 +1401,15 @@
    "yer fıstığı",
    "yer fıstığı ezmesi"
   ],
+  "registry/grup/sesame/aliases": [
+   "helva",
+   "humus",
+   "simit",
+   "susam",
+   "susam yağı",
+   "tahin",
+   "tahin helvası"
+  ],
   "registry/grup/shellfish/aliases": [
    "istiridye",
    "kabuklu deniz ürünleri",
@@ -1356,6 +1421,38 @@
    "shellfish",
    "yengeç",
    "ıstakoz"
+  ],
+  "registry/grup/soy/aliases": [
+   "bisküvi",
+   "bitter çikolata",
+   "bitter çikolata (%70)",
+   "bitter çikolata (%80)",
+   "bitter çikolata (%90 kakao)",
+   "edamame",
+   "hindi füme",
+   "miso",
+   "protein tozu",
+   "soya",
+   "soya fasulyesi",
+   "soya içeceği",
+   "soya peyniri",
+   "soya sosu",
+   "soya sütlü",
+   "soya sütü",
+   "tempeh",
+   "tofu",
+   "whey protein tozu",
+   "whey proteini",
+   "çikolata",
+   "şeker ilavesiz bitter çikolata",
+   "şeker ilavesiz proteinli çikolata",
+   "şekersiz beyaz çikolata",
+   "şekersiz bitter çikolata",
+   "şekersiz çikolata"
+  ],
+  "registry/kural/allergy-celery:v1/profile_aliases": [
+   "celery",
+   "kereviz"
   ],
   "registry/kural/allergy-cow-milk:v1/profile_aliases": [
    "dairy",
@@ -1372,14 +1469,26 @@
    "balık",
    "fish"
   ],
+  "registry/kural/allergy-mustard:v1/profile_aliases": [
+   "hardal",
+   "mustard"
+  ],
   "registry/kural/allergy-peanut:v1/profile_aliases": [
    "peanut",
    "yer fıstığı"
+  ],
+  "registry/kural/allergy-sesame:v1/profile_aliases": [
+   "sesame",
+   "susam"
   ],
   "registry/kural/allergy-shellfish:v1/profile_aliases": [
    "kabuklu deniz ürünleri",
    "kabuklu deniz ürünü",
    "shellfish"
+  ],
+  "registry/kural/allergy-soy:v1/profile_aliases": [
+   "soy",
+   "soya"
   ],
   "registry/kural/disease-celiac-gluten:v1/cross_field_aliases/alerjiler": [
    "buğday",
@@ -1412,11 +1521,15 @@
    "laktoz intoleransı"
   ],
   "registry/rule_ids": [
+   "allergy-celery:v1",
    "allergy-cow-milk:v1",
    "allergy-egg:v1",
    "allergy-fish:v1",
+   "allergy-mustard:v1",
    "allergy-peanut:v1",
+   "allergy-sesame:v1",
    "allergy-shellfish:v1",
+   "allergy-soy:v1",
    "disease-celiac-gluten:v1",
    "disease-gout-offal:v1",
    "disease-kidney-review:v1",

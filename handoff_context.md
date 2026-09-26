@@ -861,11 +861,12 @@ Alan eşlemeleri (`tur=alan_eslemesi`, ör. T1-b'de alerji alanındaki gluten/bu
 yazımı ona yönlendirir. Bu yüzden kısıtlama yönü sayılır; onaylayan
 `gerekli_uzman=diyetisyen`'dir.
 
-#### 11.5.1 Registry v4'te ne var, ne yok
+#### 11.5.1 Registry v5'te ne var, ne yok
 
-`src/rules/food_constraints.json` (`food_constraints:v4`) **9 kural** içerir:
-6 alerji/hassasiyet (inek sütü, laktoz, yumurta, yer fıstığı, kabuklu deniz ürünleri,
-balık) + 3 hastalık (çölyak/gluten, gut/sakatat, kronik böbrek/inceleme).
+`src/rules/food_constraints.json` (`food_constraints:v5`) **13 kural** içerir:
+10 alerji/hassasiyet (inek sütü, laktoz, yumurta, yer fıstığı, kabuklu deniz ürünleri,
+balık, hardal, kereviz, soya, susam) + 3 hastalık (çölyak/gluten, gut/sakatat, kronik böbrek/inceleme).
+v4 → v5: hardal/kereviz/soya/susam grup + kuralı ve bileşik gıda alias'ları (kurucu kararı 27.09 B1; kısıtlama yönü, diyetisyen onayı açık beta öncesi bekliyor).
 v3 → v4 farkı yalnız çölyak kuralındadır: `cross_field_aliases.alerjiler` (7 yazım) ve
 alerji dilinde `cross_field_message`. Kural sayısı ve kural içeriği aynıdır.
 

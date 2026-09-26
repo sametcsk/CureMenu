@@ -1,5 +1,5 @@
 {
-  "version": "food_constraints:v4",
+  "version": "food_constraints:v5",
   "ingredient_groups": {
     "cow_milk": {
       "aliases": [
@@ -121,6 +121,22 @@
     "fish": {
       "aliases": ["balık", "somon", "ton balığı", "sardalya", "hamsi", "levrek", "çipura", "fish"],
       "allowed_prefixes": []
+    },
+    "mustard": {
+      "aliases": ["hardal", "acı sos", "baharatlar", "cajun baharatı", "ev yapımı mayonez", "hardallı sos", "kajun baharatı", "kornişon turşu", "light ketçap", "light mayonez", "turşu", "turşu suyu"],
+      "allowed_prefixes": []
+    },
+    "celery": {
+      "aliases": ["kereviz", "acı sos", "baharatlar", "cajun baharatı", "domates sosu", "kereviz kökü", "kereviz sapı", "light ketçap", "turşu", "turşu suyu"],
+      "allowed_prefixes": []
+    },
+    "soy": {
+      "aliases": ["soya", "soya sütü", "soya içeceği", "soya sütlü", "tofu", "soya peyniri", "bisküvi", "bitter çikolata", "bitter çikolata (%70)", "bitter çikolata (%80)", "bitter çikolata (%90 kakao)", "çikolata", "edamame", "hindi füme", "miso", "protein tozu", "şeker ilavesiz bitter çikolata", "şeker ilavesiz proteinli çikolata", "şekersiz beyaz çikolata", "şekersiz bitter çikolata", "şekersiz çikolata", "soya fasulyesi", "soya sosu", "tempeh", "whey protein tozu", "whey proteini"],
+      "allowed_prefixes": []
+    },
+    "sesame": {
+      "aliases": ["susam", "helva", "humus", "simit", "susam yağı", "tahin", "tahin helvası"],
+      "allowed_prefixes": []
     }
   },
   "profile_rules": [
@@ -212,6 +228,42 @@
       "outcome": "caution",
       "always_review": true,
       "message": "Böbrek hastalığında kişisel porsiyon ve güncel tahliller uzmanla değerlendirilmelidir."
+    },
+    {
+      "rule_id": "allergy-mustard:v1",
+      "profile_field": "alerjiler",
+      "profile_aliases": ["hardal", "mustard"],
+      "ingredient_group": "mustard",
+      "catalog_conditions": [],
+      "outcome": "block",
+      "message": "Alerji riski (Kesin İhlal): {profile}"
+    },
+    {
+      "rule_id": "allergy-celery:v1",
+      "profile_field": "alerjiler",
+      "profile_aliases": ["kereviz", "celery"],
+      "ingredient_group": "celery",
+      "catalog_conditions": [],
+      "outcome": "block",
+      "message": "Alerji riski (Kesin İhlal): {profile}"
+    },
+    {
+      "rule_id": "allergy-soy:v1",
+      "profile_field": "alerjiler",
+      "profile_aliases": ["soya", "soy"],
+      "ingredient_group": "soy",
+      "catalog_conditions": [{"field": "allergens", "operator": "contains", "value": "soy"}],
+      "outcome": "block",
+      "message": "Alerji riski (Kesin İhlal): {profile}"
+    },
+    {
+      "rule_id": "allergy-sesame:v1",
+      "profile_field": "alerjiler",
+      "profile_aliases": ["susam", "sesame"],
+      "ingredient_group": "sesame",
+      "catalog_conditions": [],
+      "outcome": "block",
+      "message": "Alerji riski (Kesin İhlal): {profile}"
     }
   ],
   "condition_aliases": {

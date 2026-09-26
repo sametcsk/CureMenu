@@ -312,12 +312,19 @@
  },
  "alerji:fındık susam": {
   "hard_avoid": [
-   "fındık"
+   "fındık",
+   "helva",
+   "humus",
+   "simit",
+   "susam",
+   "susam yağı",
+   "tahin",
+   "tahin helvası"
   ],
-  "kurallar": [],
-  "unresolved": [
-   "susam"
-  ]
+  "kurallar": [
+   "allergy-sesame:v1"
+  ],
+  "unresolved": []
  },
  "alerji:fındık ve ceviz": {
   "hard_avoid": [
@@ -550,25 +557,69 @@
   "unresolved": []
  },
  "alerji:hardal": {
-  "hard_avoid": [],
-  "kurallar": [],
-  "unresolved": [
-   "hardal"
-  ]
+  "hard_avoid": [
+   "acı sos",
+   "baharatlar",
+   "cajun baharatı",
+   "ev yapımı mayonez",
+   "hardal",
+   "hardallı sos",
+   "kajun baharatı",
+   "kornişon turşu",
+   "light ketçap",
+   "light mayonez",
+   "turşu",
+   "turşu suyu"
+  ],
+  "kurallar": [
+   "allergy-mustard:v1"
+  ],
+  "unresolved": []
  },
  "alerji:hardal alerjisi": {
-  "hard_avoid": [],
-  "kurallar": [],
-  "unresolved": [
-   "hardal alerjisi"
-  ]
+  "hard_avoid": [
+   "acı sos",
+   "baharatlar",
+   "cajun baharatı",
+   "ev yapımı mayonez",
+   "hardal",
+   "hardallı sos",
+   "kajun baharatı",
+   "kornişon turşu",
+   "light ketçap",
+   "light mayonez",
+   "turşu",
+   "turşu suyu"
+  ],
+  "kurallar": [
+   "allergy-mustard:v1"
+  ],
+  "unresolved": []
  },
  "alerji:hardal kereviz": {
-  "hard_avoid": [],
-  "kurallar": [],
-  "unresolved": [
-   "hardal kereviz"
-  ]
+  "hard_avoid": [
+   "acı sos",
+   "baharatlar",
+   "cajun baharatı",
+   "domates sosu",
+   "ev yapımı mayonez",
+   "hardal",
+   "hardallı sos",
+   "kajun baharatı",
+   "kereviz",
+   "kereviz kökü",
+   "kereviz sapı",
+   "kornişon turşu",
+   "light ketçap",
+   "light mayonez",
+   "turşu",
+   "turşu suyu"
+  ],
+  "kurallar": [
+   "allergy-celery:v1",
+   "allergy-mustard:v1"
+  ],
+  "unresolved": []
  },
  "alerji:inek sütü alerjisi": {
   "hard_avoid": [
@@ -669,18 +720,40 @@
   "unresolved": []
  },
  "alerji:kereviz": {
-  "hard_avoid": [],
-  "kurallar": [],
-  "unresolved": [
-   "kereviz"
-  ]
+  "hard_avoid": [
+   "acı sos",
+   "baharatlar",
+   "cajun baharatı",
+   "domates sosu",
+   "kereviz",
+   "kereviz kökü",
+   "kereviz sapı",
+   "light ketçap",
+   "turşu",
+   "turşu suyu"
+  ],
+  "kurallar": [
+   "allergy-celery:v1"
+  ],
+  "unresolved": []
  },
  "alerji:kereviz alerjisi": {
-  "hard_avoid": [],
-  "kurallar": [],
-  "unresolved": [
-   "kereviz alerjisi"
-  ]
+  "hard_avoid": [
+   "acı sos",
+   "baharatlar",
+   "cajun baharatı",
+   "domates sosu",
+   "kereviz",
+   "kereviz kökü",
+   "kereviz sapı",
+   "light ketçap",
+   "turşu",
+   "turşu suyu"
+  ],
+  "kurallar": [
+   "allergy-celery:v1"
+  ],
+  "unresolved": []
  },
  "alerji:laktoz hassasiyeti": {
   "hard_avoid": [
@@ -749,48 +822,160 @@
   "unresolved": []
  },
  "alerji:soya": {
-  "hard_avoid": [],
-  "kurallar": [],
-  "unresolved": [
-   "soya"
-  ]
+  "hard_avoid": [
+   "bisküvi",
+   "bitter çikolata",
+   "bitter çikolata (%70)",
+   "bitter çikolata (%80)",
+   "bitter çikolata (%90 kakao)",
+   "edamame",
+   "hindi füme",
+   "miso",
+   "protein tozu",
+   "soya",
+   "soya fasulyesi",
+   "soya içeceği",
+   "soya peyniri",
+   "soya sosu",
+   "soya sütlü",
+   "soya sütü",
+   "tempeh",
+   "tofu",
+   "whey protein tozu",
+   "whey proteini",
+   "çikolata",
+   "şeker ilavesiz bitter çikolata",
+   "şeker ilavesiz proteinli çikolata",
+   "şekersiz beyaz çikolata",
+   "şekersiz bitter çikolata",
+   "şekersiz çikolata"
+  ],
+  "kurallar": [
+   "allergy-soy:v1"
+  ],
+  "unresolved": []
  },
  "alerji:soya alerjisi": {
-  "hard_avoid": [],
-  "kurallar": [],
-  "unresolved": [
-   "soya alerjisi"
-  ]
+  "hard_avoid": [
+   "bisküvi",
+   "bitter çikolata",
+   "bitter çikolata (%70)",
+   "bitter çikolata (%80)",
+   "bitter çikolata (%90 kakao)",
+   "edamame",
+   "hindi füme",
+   "miso",
+   "protein tozu",
+   "soya",
+   "soya fasulyesi",
+   "soya içeceği",
+   "soya peyniri",
+   "soya sosu",
+   "soya sütlü",
+   "soya sütü",
+   "tempeh",
+   "tofu",
+   "whey protein tozu",
+   "whey proteini",
+   "çikolata",
+   "şeker ilavesiz bitter çikolata",
+   "şeker ilavesiz proteinli çikolata",
+   "şekersiz beyaz çikolata",
+   "şekersiz bitter çikolata",
+   "şekersiz çikolata"
+  ],
+  "kurallar": [
+   "allergy-soy:v1"
+  ],
+  "unresolved": []
  },
  "alerji:susam": {
-  "hard_avoid": [],
-  "kurallar": [],
-  "unresolved": [
-   "susam"
-  ]
+  "hard_avoid": [
+   "helva",
+   "humus",
+   "simit",
+   "susam",
+   "susam yağı",
+   "tahin",
+   "tahin helvası"
+  ],
+  "kurallar": [
+   "allergy-sesame:v1"
+  ],
+  "unresolved": []
  },
  "alerji:susam alerjisi": {
-  "hard_avoid": [],
-  "kurallar": [],
-  "unresolved": [
-   "susam alerjisi"
-  ]
+  "hard_avoid": [
+   "helva",
+   "humus",
+   "simit",
+   "susam",
+   "susam yağı",
+   "tahin",
+   "tahin helvası"
+  ],
+  "kurallar": [
+   "allergy-sesame:v1"
+  ],
+  "unresolved": []
  },
  "alerji:susam soya": {
-  "hard_avoid": [],
-  "kurallar": [],
-  "unresolved": [
-   "susam soya"
-  ]
+  "hard_avoid": [
+   "bisküvi",
+   "bitter çikolata",
+   "bitter çikolata (%70)",
+   "bitter çikolata (%80)",
+   "bitter çikolata (%90 kakao)",
+   "edamame",
+   "helva",
+   "hindi füme",
+   "humus",
+   "miso",
+   "protein tozu",
+   "simit",
+   "soya",
+   "soya fasulyesi",
+   "soya içeceği",
+   "soya peyniri",
+   "soya sosu",
+   "soya sütlü",
+   "soya sütü",
+   "susam",
+   "susam yağı",
+   "tahin",
+   "tahin helvası",
+   "tempeh",
+   "tofu",
+   "whey protein tozu",
+   "whey proteini",
+   "çikolata",
+   "şeker ilavesiz bitter çikolata",
+   "şeker ilavesiz proteinli çikolata",
+   "şekersiz beyaz çikolata",
+   "şekersiz bitter çikolata",
+   "şekersiz çikolata"
+  ],
+  "kurallar": [
+   "allergy-sesame:v1",
+   "allergy-soy:v1"
+  ],
+  "unresolved": []
  },
  "alerji:susam, fındık": {
   "hard_avoid": [
-   "fındık"
+   "fındık",
+   "helva",
+   "humus",
+   "simit",
+   "susam",
+   "susam yağı",
+   "tahin",
+   "tahin helvası"
   ],
-  "kurallar": [],
-  "unresolved": [
-   "susam"
-  ]
+  "kurallar": [
+   "allergy-sesame:v1"
+  ],
+  "unresolved": []
  },
  "alerji:süt": {
   "hard_avoid": [
@@ -843,6 +1028,8 @@
  "alerji:süt susam": {
   "hard_avoid": [
    "ayran",
+   "helva",
+   "humus",
    "inek sütü",
    "kaymak",
    "kazein",
@@ -854,17 +1041,21 @@
    "peynir",
    "peynir altı suyu tozu",
    "quark",
+   "simit",
+   "susam",
+   "susam yağı",
    "süt",
+   "tahin",
+   "tahin helvası",
    "tereyağı",
    "whey",
    "yoğurt"
   ],
   "kurallar": [
-   "allergy-cow-milk:v1"
+   "allergy-cow-milk:v1",
+   "allergy-sesame:v1"
   ],
-  "unresolved": [
-   "susam"
-  ]
+  "unresolved": []
  },
  "alerji:süt, fındık": {
   "hard_avoid": [
@@ -917,17 +1108,23 @@
  },
  "alerji:yer fıstığı susam": {
   "hard_avoid": [
+   "helva",
+   "humus",
    "peanut",
+   "simit",
+   "susam",
+   "susam yağı",
+   "tahin",
+   "tahin helvası",
    "yer fıstık",
    "yer fıstığı",
    "yer fıstığı ezmesi"
   ],
   "kurallar": [
-   "allergy-peanut:v1"
+   "allergy-peanut:v1",
+   "allergy-sesame:v1"
   ],
-  "unresolved": [
-   "susam"
-  ]
+  "unresolved": []
  },
  "alerji:yumurta": {
   "hard_avoid": [
@@ -954,15 +1151,21 @@
  "alerji:yumurta susam": {
   "hard_avoid": [
    "egg",
+   "helva",
+   "humus",
    "mayonez",
+   "simit",
+   "susam",
+   "susam yağı",
+   "tahin",
+   "tahin helvası",
    "yumurta"
   ],
   "kurallar": [
-   "allergy-egg:v1"
+   "allergy-egg:v1",
+   "allergy-sesame:v1"
   ],
-  "unresolved": [
-   "susam"
-  ]
+  "unresolved": []
  },
  "alerji:çölyak": {
   "hard_avoid": [

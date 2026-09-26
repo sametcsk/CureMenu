@@ -103,23 +103,35 @@ def test_422den_tamamen_cikis_fail_closed_acilma_kirmizi():
 
 
 def test_kapi_isiriyor_tohum_kurali_kapsam_denetimsiz_uygulaninca():
-    """Susam grubu + kuralı (tohum) kapsam denetimi olmadan eklenince susam profili 422'den çıkar: kırmızı."""
+    """Grubu olmayan bir alerjene grup + kural kapsam denetimi olmadan eklenince profil 422'den çıkar: kırmızı.
+
+    Kurucu kararı 27.09 B1'den sonra susamın gerçek kuralı var; ısırık artık hâlâ grupsuz bir alerjenle
+    (antep fıstığı, sert kabuklu; tabanda unresolved) kurulur. Kapı iki yerden kırmızı vermeli: açılma
+    fail_closed_acilma olarak raporlanır ve kapsam denetimi (sert kabuklu kapsam tanımında yok) ihlal verir.
+    """
+    from scripts.catalog_pipeline import hat
     from src.rules.registry import load_food_constraint_registry
 
-    profil = "alerji:susam alerjisi"
+    profil = "alerji:antep fıstığı alerjisi"
+    taban = gate.tabani_yukle()["constraints"][profil]
+    assert taban["unresolved"], "ön koşul: profil tabanda 422 (unresolved) olmalı"
     registry = load_food_constraint_registry()
     try:
-        registry["ingredient_groups"]["sesame"] = {"aliases": ["susam", "tahin"], "allowed_prefixes": []}
+        assert "pistachio" not in registry["ingredient_groups"]
+        registry["ingredient_groups"]["pistachio"] = {"aliases": ["antep fıstığı"], "allowed_prefixes": []}
         registry["profile_rules"].append({
-            "rule_id": "allergy-sesame:v1", "profile_field": "alerjiler", "profile_aliases": ["susam", "sesame"],
-            "ingredient_group": "sesame", "catalog_conditions": [], "outcome": "block", "always_review": False,
+            "rule_id": "allergy-pistachio:v1", "profile_field": "alerjiler",
+            "profile_aliases": ["antep fıstığı", "pistachio"], "ingredient_group": "pistachio",
+            "catalog_conditions": [], "outcome": "block", "always_review": False,
             "message": "Alerji riski (Kesin İhlal): {profile}", "cross_field_aliases": {}, "cross_field_message": ""})
         simdi = gate.topla(profil_anahtarlari=[profil], yollar=("constraints",))
     finally:
         load_food_constraint_registry.cache_clear()
-    fark = gate.karsilastir({"constraints": {profil: gate.tabani_yukle()["constraints"][profil]}}, simdi,
-                            yollar=("constraints",))["constraints"]
+    fark = gate.karsilastir({"constraints": {profil: taban}}, simdi, yollar=("constraints",))["constraints"]
     assert any(profil in s for s in fark["fail_closed_acilma"]), fark
+    kapsam = hat.kapsam_denetimi(simdi, [], [], [profil],
+                                 profil_degerleri={profil: ["antep fıstığı alerjisi"]})
+    assert kapsam and any("kapsam tanımı yok" in s for s in kapsam), kapsam
 
 
 @pytest.mark.parametrize("yol,simdi", [

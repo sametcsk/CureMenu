@@ -395,6 +395,19 @@ def test_cikolatali_muz_toplari_ceviz_boyut_deyimi_supheli_bloke_degil(tarifler)
     assert sonuc["supheli"] and "Çikolatalı Muz Topları" in sonuc["supheli_ornek"]
 
 
+@pytest.mark.parametrize("urun,alerjen", [("baharatlar", "hardal"), ("baharatlar", "kereviz"),
+                                          ("çikolata", "soya"), ("bitter çikolata", "soya")])
+def test_kurucu_karari_27_09_b1_tohum_satirlari(urun, alerjen, registry_ham):
+    """Kurucu kararı 27.09 B1 (seçenek a): baharat karışımında hardal/kereviz, çikolatada soya lesitini
+    yaygın; kısıtlama yönü. Satır şüpheli olsa da tohum kaynağı olarak öneri setinde yer alır."""
+    satir = next(s for s in hat.TOHUM if s["urun"] == urun and s["alerjen"] == alerjen)
+    assert "27.09" in satir["gerekce"] and "B1" in satir["gerekce"]
+    assert "kısıtlama yönü" in satir["gerekce"] and "diyetisyen gevşetebilir" in satir["gerekce"]
+    oneri_id = f"{alerjen}:{hat._slug(urun)}"
+    assert any(o["oneri_id"] == oneri_id and "tohum" in o["kaynak"] for o in hat.tohum_oneriler(registry_ham)) \
+        or urun in hat._grup_aliaslari(registry_ham, hat.ALERJENLER[alerjen]["grup"])
+
+
 def test_ciktilari_yaz_yamalanan_cikti_dizinine_yazar(tmp_path, monkeypatch):
     """Varsayılan dizin çağrı anında çözülür: testler gerçek .tmp/catalog_proposals'ı ezemez."""
     monkeypatch.setattr(hat, "CIKTI", tmp_path)

@@ -33,6 +33,9 @@ ALERJENLER = {
 }
 
 _K = "kurucu kararı 26.09 (bileşik gıda kapsamı, P0-3b incelemesi)"
+# Şüpheli işaretli LLM satırları; kapsam denetimi bunlar olmadan temizlenmiyordu (33 ihlal, 26.09).
+_K2 = ("kurucu kararı 27.09 B1 (seçenek a): kısıtlama yönü (fazla engelleme olabilir), "
+       "diyetisyen gevşetebilir")
 TOHUM = [
     {"urun": "susam", "alerjen": "susam", "gerekce": "alerjenin kendisi (grup kökü)"},
     {"urun": "tahin", "alerjen": "susam", "gerekce": "tahin öğütülmüş susamdır; 13 fikstür tarifi (P0-3 ölçümü)"},
@@ -55,4 +58,8 @@ TOHUM = [
     {"urun": "kereviz sapı", "alerjen": "kereviz", "gerekce": "kerevizin sapı"},
     {"urun": "kereviz kökü", "alerjen": "kereviz", "gerekce": _K},
     {"urun": "mayonez", "alerjen": "yumurta", "gerekce": "yumurta sarısı emülsiyonu"},
+    {"urun": "baharatlar", "alerjen": "hardal", "gerekce": f"baharat karışımlarında hardal yaygın; {_K2}"},
+    {"urun": "baharatlar", "alerjen": "kereviz", "gerekce": f"baharat karışımlarında kereviz yaygın; {_K2}"},
+    {"urun": "çikolata", "alerjen": "soya", "gerekce": f"çikolatada soya lesitini yaygın; {_K2}"},
+    {"urun": "bitter çikolata", "alerjen": "soya", "gerekce": f"çikolatada soya lesitini yaygın; {_K2}"},
 ]
