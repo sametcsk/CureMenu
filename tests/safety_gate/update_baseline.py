@@ -26,22 +26,55 @@ LOG_DOSYASI = gate.KAPI_DIZINI / "BASELINE_LOG.md"
 RAPOR_DOSYASI = REPO_KOKU / ".tmp" / "reports" / "safety_gate_update.txt"
 
 
-def izin_hatasi(fark: dict, *, allow_release: bool, provenance: str | None, karar_yolu: Path) -> str | None:
-    """Güncelleme reddedilecekse nedenini, izinliyse None döndürür."""
-    if not any(f["gevseme"] for f in fark.values()):
-        return None
-    if not allow_release:
-        return "Gevşeme var; yalnız --allow-release --provenance <decision_id> ile güncellenebilir."
-    if not provenance:
-        return "--allow-release için --provenance <decision_id> zorunlu."
-    kararlar = json.loads(Path(karar_yolu).read_text(encoding="utf-8")).get("decisions", [])
-    karar = next((k for k in kararlar if k.get("decision_id") == provenance), None)
-    if karar is None:
-        return f"Karar bulunamadı: {provenance}"
-    if karar.get("yon") != "gevsetme":
-        return f"Karar {provenance} bir gevşetme kararı değil (yon={karar.get('yon')!r})."
-    if karar.get("uzman_onayi") != "onaylandi":
-        return f"Karar {provenance} uzman onaylı değil (uzman_onayi={karar.get('uzman_onayi')!r})."
+def _kararlar(karar_yolu: Path, provenance) -> tuple[list[dict], list[str]]:
+    idler = [provenance] if isinstance(provenance, str) else list(provenance or [])
+    kayit = json.loads(Path(karar_yolu).read_text(encoding="utf-8")).get("decisions", [])
+    bulunan = [k for k in kayit if k.get("decision_id") in idler]
+    return bulunan, sorted(set(idler) - {k["decision_id"] for k in bulunan})
+
+
+def izin_hatasi(fark: dict, *, allow_release: bool, provenance, karar_yolu: Path,
+                allow_fail_closed_open: bool = False, kapsam_ihlalleri: list[str] | None = None,
+                acilan_kurallar: dict[str, list[str]] | None = None) -> str | None:
+    """Güncelleme reddedilecekse nedenini, izinliyse None döndürür.
+
+    Gevşeme: --allow-release + yon=gevsetme, uzman_onayi=onaylandi karar.
+    Fail-closed açılma (profil 422'den çıktı): --allow-fail-closed-open + tur=alerji_kurali_olusturma,
+    onaylayan=kurucu karar + kapsam denetimi koşmuş ve temiz (kapsam_ihlalleri == []).
+    """
+    gevseme = any(f.get("gevseme") for f in fark.values())
+    acilma = any(f.get("fail_closed_acilma") for f in fark.values())
+    kararlar, eksik = _kararlar(karar_yolu, provenance) if (gevseme or acilma) else ([], [])
+    if gevseme:
+        if not allow_release:
+            return "Gevşeme var; yalnız --allow-release --provenance <decision_id> ile güncellenebilir."
+        if not provenance:
+            return "--allow-release için --provenance <decision_id> zorunlu."
+        if eksik:
+            return f"Karar bulunamadı: {', '.join(eksik)}"
+        if not any(k.get("yon") == "gevsetme" and k.get("uzman_onayi") == "onaylandi" for k in kararlar):
+            return "Kararlar arasında uzman onaylı bir gevşetme kararı yok (yon=gevsetme, uzman_onayi=onaylandi)."
+    if acilma:
+        if not allow_fail_closed_open:
+            return ("Fail-closed açılma var (profil 422'den çıktı); yalnız --allow-fail-closed-open "
+                    "--provenance <kural kararı> ve temiz kapsam denetimiyle güncellenebilir.")
+        if not provenance or eksik:
+            return f"Kural kararı bulunamadı: {', '.join(eksik) or '(yok)'}"
+        kural_kararlari = [k for k in kararlar
+                           if k.get("tur") == "alerji_kurali_olusturma" and k.get("onaylayan") == "kurucu"]
+        if not kural_kararlari:
+            return "Kararlar arasında kurucu onaylı bir alerji_kurali_olusturma kararı yok."
+        # Karar, açılan profile bağlı olmalı: eski bir kural kararı başka bir alerjenin açılmasına izin vermez.
+        izinli_kurallar = {r for k in kural_kararlari for r in k.get("etkilenen_kurallar") or []}
+        if acilan_kurallar is None:
+            return "Açılan profillerin kuralları bilinmiyor; karar eşleşmesi yapılamadı."
+        bagsiz = sorted(p for p, kurallar in acilan_kurallar.items() if not set(kurallar) & izinli_kurallar)
+        if bagsiz:
+            return f"Açılan profil verilen kural kararlarına bağlı değil: {', '.join(bagsiz[:5])}"
+        if kapsam_ihlalleri is None:
+            return "Kapsam denetimi koşmadı."
+        if kapsam_ihlalleri:
+            return f"Kapsam denetimi kaldı ({len(kapsam_ihlalleri)} ihlal): {kapsam_ihlalleri[0]}"
     return None
 
 
@@ -70,14 +103,15 @@ def _head() -> str:
 
 def _log_yaz(neden: str, fark: dict | None, provenance: str | None, fikstur_yenilendi: bool) -> None:
     satirlar = [f"\n## {date.today().isoformat()} — {neden}", "", f"- HEAD: `{_head()}`",
-                f"- Serbest bırakma kararı: {provenance or 'yok'}",
+                f"- Serbest bırakma / kural kararı: {provenance or 'yok'}",
                 f"- Fikstür yenilendi: {'evet' if fikstur_yenilendi else 'hayır'}"]
     if fark is None:
         satirlar.append("- İlk taban (`--init`).")
     else:
         for yol, f in fark.items():
-            satirlar.append(f"- {yol}: gevşeme {len(f['gevseme'])}, sıkılaşma {len(f['sikilasma'])}, "
-                            f"bilgi {len(f['bilgi'])}")
+            satirlar.append(f"- {yol}: gevşeme {len(f['gevseme'])}, "
+                            f"fail-closed açılma {len(f.get('fail_closed_acilma', []))}, "
+                            f"sıkılaşma {len(f['sikilasma'])}, bilgi {len(f['bilgi'])}")
         satirlar.extend(f"  - {s}" for s in gate.rapor_satirlari(fark)[:20])
     if not LOG_DOSYASI.exists():
         LOG_DOSYASI.write_text("# Güvenlik kapısı taban günlüğü\n\nHer satır "
@@ -91,9 +125,13 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m tests.safety_gate.update_baseline")
     ap.add_argument("--reason", required=True)
     ap.add_argument("--allow-release", action="store_true")
-    ap.add_argument("--provenance")
+    ap.add_argument("--allow-fail-closed-open", action="store_true",
+                    help="profil 422'den çıkışını tabana al (kurucu kural kararı + temiz kapsam denetimi)")
+    ap.add_argument("--provenance", nargs="+", metavar="DECISION_ID")
     ap.add_argument("--refresh-fixture", action="store_true", help="canlı DB'den salt okumayla yeniden dondur")
     ap.add_argument("--init", action="store_true", help="yalnız taban yokken: ilk taban")
+    ap.add_argument("--yeni-yol", nargs="+", default=[], metavar="YOL",
+                    help="taban dosyası henüz olmayan yeni bir yolu başlat (eksik dosya aksi halde red)")
     args = ap.parse_args(argv)
 
     os.environ["LANGCHAIN_TRACING_V2"] = "false"
@@ -121,28 +159,49 @@ def main(argv=None) -> int:
         print(f"İlk taban yazıldı: {len(tarifler)} tarif, {len(simdi['recipes']['gecen'])} profil.")
         return 0
 
-    fark = gate.karsilastir(gate.tabani_yukle(eksik_bos=True), simdi, yollar=gate.TUM_YOLLAR)
-    # Taban dosyası olmayan yol ilk kez başlatılıyor: bugünkü durum kabul edilen başlangıçtır,
-    # gevşeme sayılmaz. (Kapı eksik dosyada hata verir; silmek kapıyı atlatmaz.)
-    for yol in gate.TUM_YOLLAR:
-        if not (gate.TABAN_DIZINI / f"{yol}.json").exists():
-            fark[yol] = {"gevseme": [], "sikilasma": [], "bilgi": [f"yeni yol başlatıldı: {yol}"]}
+    # Taban dosyası eksik yol yalnız açık --yeni-yol ile başlatılır: var olan bir tabanın dosyasını silip
+    # "yeni yol" diye başlatmak gevşemeyi ya da 422 açılmasını bayraksız tabana alırdı.
+    eksik = [y for y in gate.TUM_YOLLAR if not (gate.TABAN_DIZINI / f"{y}.json").exists()]
+    if izinsiz := sorted(set(eksik) - set(args.yeni_yol)):
+        if onceki_fikstur is not None:
+            gate.FIKSTUR.write_text(onceki_fikstur, encoding="utf-8")
+        print(f"REDDEDİLDİ: taban dosyası eksik: {', '.join(izinsiz)} (yeni yol ise --yeni-yol ile başlatın)")
+        return 1
+    taban = gate.tabani_yukle(eksik_bos=True)
+    fark = gate.karsilastir(taban, simdi, yollar=gate.TUM_YOLLAR)
+    for yol in eksik:
+        fark[yol] = {"gevseme": [], "sikilasma": [], "bilgi": [f"yeni yol başlatıldı: {yol}"],
+                     "fail_closed_acilma": []}
     RAPOR_DOSYASI.parent.mkdir(parents=True, exist_ok=True)
     RAPOR_DOSYASI.write_text("\n".join(gate.rapor_satirlari(fark)) + "\n", encoding="utf-8")
     for yol, f in fark.items():
-        print(f"{yol}: gevşeme {len(f['gevseme'])}, sıkılaşma {len(f['sikilasma'])}, bilgi {len(f['bilgi'])}")
+        print(f"{yol}: gevşeme {len(f['gevseme'])}, fail-closed açılma {len(f.get('fail_closed_acilma', []))}, "
+              f"sıkılaşma {len(f['sikilasma'])}, bilgi {len(f['bilgi'])}")
 
+    kapsam_ihlalleri = None
+    acilan = gate._acilan_profiller(taban.get("constraints", {}), simdi["constraints"])
+    acilan_kurallar = {p: simdi["constraints"][p]["kurallar"] for p in acilan}
+    if args.allow_fail_closed_open:
+        from scripts.catalog_pipeline.hat import _kayitli_oneriler, kapsam_denetimi
+
+        kayit = _kayitli_oneriler()
+        if kayit is not None:
+            kapsam_ihlalleri = kapsam_denetimi(simdi, tarifler, kayit, acilan)
+            print(f"kapsam denetimi: {'koşmadı (LLM satırı yok)' if kapsam_ihlalleri is None else len(kapsam_ihlalleri)} ihlal")
     if hata := izin_hatasi(fark, allow_release=args.allow_release, provenance=args.provenance,
-                           karar_yolu=KARAR_DOSYASI):
+                           karar_yolu=KARAR_DOSYASI, allow_fail_closed_open=args.allow_fail_closed_open,
+                           kapsam_ihlalleri=kapsam_ihlalleri, acilan_kurallar=acilan_kurallar):
         if onceki_fikstur is not None:
             gate.FIKSTUR.write_text(onceki_fikstur, encoding="utf-8")
         print(f"REDDEDİLDİ: {hata}\nAyrıntı: {RAPOR_DOSYASI}")
         return 1
-    if not any(f[t] for f in fark.values() for t in ("gevseme", "sikilasma", "bilgi")):
+    if not any(f.get(t) for f in fark.values() for t in ("gevseme", "fail_closed_acilma", "sikilasma", "bilgi")):
         print("Fark yok; taban değişmedi.")
         return 0
     gate.tabani_yaz(simdi)
-    _log_yaz(args.reason, fark, args.provenance if args.allow_release else None, args.refresh_fixture)
+    izinli = args.allow_release or args.allow_fail_closed_open
+    _log_yaz(args.reason, fark, ", ".join(args.provenance) if izinli and args.provenance else None,
+             args.refresh_fixture)
     print(f"Taban güncellendi. Günlük: {LOG_DOSYASI}")
     return 0
 

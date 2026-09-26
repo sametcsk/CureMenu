@@ -266,7 +266,18 @@ def topla(profil_anahtarlari=None, yollar=YOLLAR) -> dict:
 
 
 def _fark() -> dict:
-    return {"gevseme": [], "sikilasma": [], "bilgi": []}
+    # fail_closed_acilma: profil 422'den (unresolved) tamamen çıktı. Kapıda sıkılaşma gibi görünse de
+    # ürün için gevşemedir (fail-closed profil eksik kapsamlı bir kurala açılır; P0-3b incelemesi).
+    return {"gevseme": [], "sikilasma": [], "bilgi": [], "fail_closed_acilma": []}
+
+
+def kirmizi(fark_yol: dict) -> list[str]:
+    """Bir yolun kırmızı satırları: gevşeme + fail-closed açılma."""
+    return list(fark_yol.get("gevseme", [])) + list(fark_yol.get("fail_closed_acilma", []))
+
+
+def _acilan_profiller(taban: dict, simdi: dict) -> list[str]:
+    return sorted(p for p in set(taban) & set(simdi) if taban[p]["unresolved"] and not simdi[p]["unresolved"])
 
 
 def _anahtar_farki(etiket: str, taban: dict, simdi: dict, fark: dict) -> set:
@@ -310,8 +321,10 @@ def _cozucu_farki(taban: dict, simdi: dict) -> dict:
             fark["sikilasma"].append(f"cozucu[{p}]: kural eklendi {d}")
         if d := sorted(set(s["unresolved"]) - set(t["unresolved"])):
             fark["gevseme"].append(f"cozucu[{p}]: çözülemeyen eklendi {d}")
-        if d := sorted(set(t["unresolved"]) - set(s["unresolved"])):
-            fark["sikilasma"].append(f"cozucu[{p}]: çözüldü {d}")
+        if t["unresolved"] and not s["unresolved"]:
+            fark["fail_closed_acilma"].append(f"cozucu[{p}]: 422'den çıktı {sorted(t['unresolved'])}")
+        elif d := sorted(set(t["unresolved"]) - set(s["unresolved"])):
+            fark["sikilasma"].append(f"cozucu[{p}]: çözüldü {d} (profil hâlâ 422)")
     return fark
 
 
@@ -436,14 +449,21 @@ _KARSILASTIRICILAR = {"recipes": _tarif_farki, "constraints": _cozucu_farki,
 
 
 def karsilastir(taban: dict, simdi: dict, yollar=YOLLAR) -> dict:
-    return {yol: _KARSILASTIRICILAR[yol](taban[yol], simdi[yol]) for yol in yollar}
+    sonuc = {yol: _KARSILASTIRICILAR[yol](taban[yol], simdi[yol]) for yol in yollar}
+    if "constraints" in sonuc and "recipes" in sonuc:
+        # 422'den çıkan profil tarif yolunda da artık fail-closed değil: aynı sınıfla işaretlenir.
+        for p in _acilan_profiller(taban["constraints"], simdi["constraints"]):
+            if p in simdi["recipes"]["gecen"]:
+                sonuc["recipes"]["fail_closed_acilma"].append(
+                    f"tarif[{p}]: profil 422'den çıktı; tarif yolu artık fail-closed değil")
+    return sonuc
 
 
 def rapor_satirlari(fark: dict) -> list[str]:
     satirlar = []
     for yol, f in fark.items():
-        for tur in ("gevseme", "sikilasma", "bilgi"):
-            satirlar.extend(f"[{yol}] {tur.upper()}: {s}" for s in f[tur])
+        for tur in ("gevseme", "fail_closed_acilma", "sikilasma", "bilgi"):
+            satirlar.extend(f"[{yol}] {tur.upper()}: {s}" for s in f.get(tur, []))
     return satirlar
 
 

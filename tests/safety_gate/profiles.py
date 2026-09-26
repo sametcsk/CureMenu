@@ -57,6 +57,9 @@ MENU_VAKALARI = [
     ("yumurta alerjisi", None, "Menemen (yumurtalı)"), ("fıstık alerjisi", None, "Fıstıklı sarma"),
     ("gluten", None, "Bulgur pilavı"), ("buğday alerjisi", None, "Bulgur pilavı"), ("çölyak", None, "Bulgur pilavı"),
     (None, "Linezolid", "Sucuklu yumurta"), (None, "Warfarin", "Ispanaklı börek"),
+    # Bileşik gıda kapsamı (P0-3b incelemesi; kapsam denetimi bunların Güvenli'de OLMAMASINI ister).
+    ("susam alerjisi", None, "Humus"), ("susam", None, "Simit"),
+    ("Susam alerjim var", None, "Helva"), ("soya alerjisi", None, "Miso çorbası"),
 ]
 
 # M1: ilaç adlarının Türkçe yazımları / TR markaları.

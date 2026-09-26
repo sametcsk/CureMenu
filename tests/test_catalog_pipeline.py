@@ -327,3 +327,70 @@ def test_girdi_fikstur_disindan_veri_okumaz(monkeypatch, registry_ham):
     disari = [y for y in okunan if y.endswith((".json", ".db", ".csv", ".yaml")) and y not in izinli]
     assert not disari, disari
     assert str(hat.FIKSTUR) in okunan
+
+
+# --- Fail-closed açılma (kurucu kararı 26.09, madde 1): 422 kaldıran uygulama izin + temiz kapsam ister ---
+
+@pytest.mark.parametrize("kapi_sonucu,izin", [
+    ({"gevseme": [], "fail_closed_acilma": ["cozucu[alerji:susam]: 422'den çıktı"]}, False),
+    ({"gevseme": [], "fail_closed_acilma": ["x"], "kapsam_ihlalleri": ["humus geçiyor"]}, True),
+    ({"gevseme": [], "fail_closed_acilma": ["x"], "kapsam_ihlalleri": None}, True),
+])
+def test_apply_fail_closed_acilmada_izin_ya_da_kapsam_yoksa_geri_alir(tmp_path, tarifler, kapi_sonucu, izin):
+    reg, prov = _kopyala(tmp_path)
+    once = (reg.read_bytes(), prov.read_bytes())
+    oneriler = _oneriler(reg, tarifler)
+    tahin = next(o for o in oneriler if o["alias"] == "tahin")
+    sonuc = hat.uygula([tahin["oneri_id"]], oneriler, registry_yolu=reg, provenans_yolu=prov,
+                       kapi=lambda: kapi_sonucu, fail_closed_izni=izin)
+    assert sonuc["uygulandi"] is False and sonuc["gevseme"]
+    assert (reg.read_bytes(), prov.read_bytes()) == once
+
+
+def test_apply_fail_closed_acilma_izin_ve_temiz_kapsamla_yazar(tmp_path, tarifler):
+    reg, prov = _kopyala(tmp_path)
+    oneriler = _oneriler(reg, tarifler)
+    tahin = next(o for o in oneriler if o["alias"] == "tahin")
+    sonuc = hat.uygula([tahin["oneri_id"]], oneriler, registry_yolu=reg, provenans_yolu=prov,
+                       kapi=lambda: {"gevseme": [], "fail_closed_acilma": ["x"], "kapsam_ihlalleri": []},
+                       fail_closed_izni=True)
+    assert sonuc["uygulandi"] is True
+
+
+_HUMUSLU = {"recipe_id": "r-humus", "ad": "Humuslu Tabak", "kategori": "x", "hazirlanis": "",
+            "malzemeler_json": json.dumps([{"ad": "humus", "ham_ad": "humus"}])}
+_KAYIT = [{"alerjen": "susam", "alias": "humus", "kaynak": ["llm"]}]
+_DEGERLER = {"alerji:susam, soya": ["susam, soya"], "alerji:lupin": ["lupin alerjisi"]}
+
+
+def _kapsam(gecen, menu=None, kayit=_KAYIT, acilan=("alerji:susam, soya",)):
+    menu_temiz = {v: False for v in hat.KAPSAM_MENU_VAKALARI}
+    kayit = kayit + [{"alerjen": "soya", "alias": "miso", "kaynak": ["llm"]}] if kayit else kayit
+    return hat.kapsam_denetimi({"recipes": {"gecen": gecen}, "menu": {**menu_temiz, **(menu or {})}},
+                               [_HUMUSLU], kayit, list(acilan), _DEGERLER)
+
+
+def test_kapsam_denetimi_acilan_profili_kendi_alerjenleriyle_denetler():
+    """İnceleme ajanının senaryosu: "susam, soya" 422'den çıkınca humus içeren tarif o profilde geçemez."""
+    assert any("humus" in s for s in _kapsam({"alerji:susam, soya": ["r-humus"]}))
+    assert _kapsam({"alerji:susam, soya": []}) == []
+    assert any("menu[susam alerjisi]" in s for s in _kapsam({"alerji:susam, soya": []}, {"susam alerjisi": True}))
+
+
+def test_kapsam_denetimi_tanimsiz_alerjen_acilirsa_ihlal():
+    assert any("kapsam tanımı yok" in s for s in _kapsam({"alerji:lupin": []}, acilan=("alerji:lupin",)))
+
+
+def test_kapsam_denetimi_llm_listesi_yoksa_kosmadi_sayilir():
+    assert _kapsam({"alerji:susam, soya": []}, kayit=[]) is None
+
+
+def test_ciktilari_yaz_yamalanan_cikti_dizinine_yazar(tmp_path, monkeypatch):
+    """Varsayılan dizin çağrı anında çözülür: testler gerçek .tmp/catalog_proposals'ı ezemez."""
+    monkeypatch.setattr(hat, "CIKTI", tmp_path)
+    once = (hat.REPO / ".tmp" / "catalog_proposals" / "oneriler.json")
+    damga = once.stat().st_mtime if once.exists() else None
+    hat.ciktilari_yaz([], None, {})
+    assert (tmp_path / "oneriler.json").exists()
+    assert (once.stat().st_mtime if once.exists() else None) == damga
+    assert json.loads((tmp_path / "oneriler.json").read_text(encoding="utf-8"))["uretim"]["llm_kosuldu"] is False

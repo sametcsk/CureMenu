@@ -360,7 +360,71 @@ def _kural_id(registry_ham: dict, grup: str) -> str:
 # --------------------------------------------------------------------------
 
 
-def kapi_calistir(registry_yolu: Path | None = None) -> dict:
+# Kapsam denetimi (kurucu kararı 26.09, madde 2b): LLM'in ya da tohumun bu alerjenlerden birini
+# "içerebilir" dediği her malzemeyi içeren fikstür tarifi, o alerjenin profilinde tarif yolunda BLOKE
+# olmalı; bileşik gıdalı sentetik menü vakaları Güvenli'de kalmamalı. Tek istisna = uygulama durur.
+KAPSAM_ALERJENLERI = ("susam", "soya", "hardal", "kereviz")
+KAPSAM_MENU_VAKALARI = {"susam alerjisi": "susam", "susam": "susam", "Susam alerjim var": "susam",
+                        "soya alerjisi": "soya"}
+
+
+def _profil_alerjenleri(degerler: list[str]) -> set[str]:
+    return {a for a, tanim in ALERJENLER.items()
+            for ad in [*tanim["kokler"], *tanim.get("profil_aliaslari", [])]
+            if any(_desen(ad).search(_norm(d)) for d in degerler)}
+
+
+def kapsam_denetimi(simdi: dict, tarifler: list[dict], kayit_oneriler: list[dict], acilan_profiller: list[str],
+                    profil_degerleri: dict[str, list[str]] | None = None) -> list[str] | None:
+    """422'den çıkan HER profil kendi alerjenleriyle denetlenir. None = koşmadı (LLM satırı yok).
+
+    Açılan profilin alerjeni kapsam tanımında değilse ihlal; tanımdaysa LLM'in (kayıttan) ya da tohumun
+    o alerjen için "içerebilir" dediği malzemeyi içeren fikstür tarifi o profilde geçmemeli; ilgili
+    bileşik gıdalı menü vakası Güvenli'de kalmamalı.
+    """
+    if profil_degerleri is None:
+        from tests.safety_gate import profiles
+
+        profil_degerleri = {k: v["alerjiler"] for k, v in profiles.profiller().items()}
+    ihlaller: list[str] = []
+    kontrol: dict[str, set[str]] = {}
+    for p in acilan_profiller:
+        alerjenler = _profil_alerjenleri(profil_degerleri.get(p, []))
+        kapsamli = alerjenler & set(KAPSAM_ALERJENLERI)
+        if not kapsamli:
+            ihlaller.append(f"{p}: 422'den çıktı ama kapsam tanımı yok (alerjenler={sorted(alerjenler)})")
+            continue
+        kontrol[p] = kapsamli
+    denetlenen = set().union(*kontrol.values()) if kontrol else set()
+    llm_olan = {o.get("alerjen") for o in kayit_oneriler if "llm" in (o.get("kaynak") or [])}
+    if denetlenen - llm_olan:
+        return None  # LLM listesi yok ya da bayat: denetim koşmadı sayılır
+    for p, alerjenler in sorted(kontrol.items()):
+        gecen = simdi["recipes"]["gecen"].get(p)
+        if gecen is None:
+            ihlaller.append(f"{p}: tarif yolu ölçülmedi")
+            continue
+        for alerjen in sorted(alerjenler):
+            icerebilir = {str(o["alias"]).casefold() for o in kayit_oneriler
+                          if o.get("alerjen") == alerjen and "llm" in (o.get("kaynak") or [])}
+            icerebilir |= {s["urun"] for s in TOHUM if s["alerjen"] == alerjen}
+            for ad in sorted(icerebilir):
+                desen = _desen(ad)
+                for t in tarifler:
+                    if t["recipe_id"] in set(gecen) and any(desen.search(_norm(m)) for m in _malzemeler(t)):
+                        ihlaller.append(f"{p}: '{ad}' ({alerjen}) içeren tarif geçiyor -> {t['recipe_id']} {t['ad']}")
+    for vaka, alerjen in KAPSAM_MENU_VAKALARI.items():
+        if alerjen in denetlenen and simdi["menu"].get(vaka) is not False:
+            ihlaller.append(f"menu[{vaka}]: bileşik gıdalı yemek Güvenli'de kaldı (ya da vaka yok)")
+    return ihlaller
+
+
+def _kayitli_oneriler() -> list[dict] | None:
+    yol = CIKTI / "oneriler.json"
+    return json.loads(yol.read_text(encoding="utf-8")).get("oneriler", []) if yol.exists() else None
+
+
+def kapi_calistir(registry_yolu: Path | None = None, *, kapsam: bool = False) -> dict:
     """Registry'yi (verilirse geçici kopyadan) yükleyip kapı yollarını toplar, tabanla karşılaştırır."""
     from src.rules import registry as reg
     from tests.safety_gate import gate
@@ -383,7 +447,13 @@ def kapi_calistir(registry_yolu: Path | None = None) -> dict:
     cozulen = sorted(p for p, v in taban["constraints"].items()
                      if v["unresolved"] and p in simdi["constraints"] and not simdi["constraints"][p]["unresolved"])
     gevseme = [s for f in fark.values() for s in f["gevseme"]] + capraz["ihlal"] + sessiz
-    return {"fark": fark, "gevseme": gevseme, "cozulen_422": cozulen,
+    acilma = [s for f in fark.values() for s in f.get("fail_closed_acilma", [])]
+    kayit = _kayitli_oneriler() if kapsam else None
+    kapsam_ihlalleri = (kapsam_denetimi(simdi, gate.fiksturu_yukle(), kayit,
+                                        gate._acilan_profiller(taban["constraints"], simdi["constraints"]))
+                        if kayit is not None else None)
+    return {"fark": fark, "gevseme": gevseme, "fail_closed_acilma": acilma, "cozulen_422": cozulen,
+            "kapsam_ihlalleri": kapsam_ihlalleri,
             "sikilasma_sayisi": sum(len(f["sikilasma"]) for f in fark.values())}
 
 
@@ -422,8 +492,12 @@ def _provenans_kaydi(ekleme: dict, registry_ham: dict) -> dict:
 
 
 def uygula(oneri_idleri: list[str], oneriler: list[dict], *, registry_yolu: Path = REGISTRY,
-           provenans_yolu: Path = PROVENANS, kapi=None) -> dict:
-    """Seçili önerileri registry'ye ve provenans kaydına yazar; kapıda gevşeme varsa iki dosyayı geri alır."""
+           provenans_yolu: Path = PROVENANS, kapi=None, fail_closed_izni: bool = False) -> dict:
+    """Seçili önerileri registry'ye ve provenans kaydına yazar; kapı kırmızıysa iki dosyayı geri alır.
+
+    Kırmızı: gevşeme her zaman; fail-closed açılma (profil 422'den çıktı) izin yoksa; izin varsa kapsam
+    denetimi koşmamış ya da ihlal vermişse.
+    """
     secili = [o for o in oneriler if o["oneri_id"] in set(oneri_idleri)]
     if eksik := sorted(set(oneri_idleri) - {o["oneri_id"] for o in secili}):
         raise ValueError(f"bilinmeyen öneri: {eksik}")
@@ -444,8 +518,16 @@ def uygula(oneri_idleri: list[str], oneriler: list[dict], *, registry_yolu: Path
         provenans["decisions"].extend(k for k in (_provenans_kaydi(e, registry_ham) for e in eklemeler)
                                       if k["decision_id"] not in mevcut)
         provenans_yolu.write_text(json.dumps(provenans, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        sonuc = (kapi or (lambda: kapi_calistir(registry_yolu)))()
-        gevseme = sonuc["gevseme"] if isinstance(sonuc, dict) else list(sonuc)
+        sonuc = (kapi or (lambda: kapi_calistir(registry_yolu, kapsam=fail_closed_izni)))()
+        gevseme = list(sonuc["gevseme"]) if isinstance(sonuc, dict) else list(sonuc)
+        acilma = list(sonuc.get("fail_closed_acilma") or []) if isinstance(sonuc, dict) else []
+        if acilma and not fail_closed_izni:
+            gevseme += [f"fail-closed açılma (izin yok): {s}" for s in acilma]
+        elif acilma:
+            kapsam_ihlalleri = sonuc.get("kapsam_ihlalleri")
+            if kapsam_ihlalleri is None:
+                gevseme.append("fail-closed açılma: kapsam denetimi koşmadı")
+            gevseme += [f"kapsam: {s}" for s in kapsam_ihlalleri or []]
     except BaseException:
         for yol, icerik in yedek.items():
             yol.write_bytes(icerik)
@@ -477,10 +559,17 @@ def _csv_yaz(yol: Path, oneriler: list[dict]) -> None:
             yazici.writerow(satir + ["", ""])
 
 
-def ciktilari_yaz(oneriler: list[dict], sim: dict | None, istatistik: dict, cikti: Path = CIKTI) -> None:
+def ciktilari_yaz(oneriler: list[dict], sim: dict | None, istatistik: dict, cikti: Path | None = None) -> None:
+    # Varsayılan çağrı anında çözülür: testler modül CIKTI'sini yamalayabilsin, gerçek dosyaya yazmasın.
+    cikti = cikti if cikti is not None else CIKTI
     cikti.mkdir(parents=True, exist_ok=True)
+    llm = istatistik.get("llm") or {}
+    uretim = {"tarih": date.today().isoformat(), "llm_kosuldu": "istek" in llm,
+              "llm_satiri": sum("llm" in (o.get("kaynak") or []) for o in oneriler),
+              "registry_surumu": json.loads(REGISTRY.read_text(encoding="utf-8")).get("version")}
     (cikti / "oneriler.json").write_text(json.dumps(
-        {"istatistik": istatistik, "simulasyon": sim and {k: v for k, v in sim.items() if k != "fark"},
+        {"uretim": uretim, "istatistik": istatistik,
+         "simulasyon": sim and {k: v for k, v in sim.items() if k != "fark"},
          "oneriler": oneriler}, ensure_ascii=False, indent=1), encoding="utf-8")
     _csv_yaz(cikti / "diyetisyen_paketi.csv", oneriler)
     _csv_yaz(cikti / "bekleyen.csv", [o for o in oneriler if o.get("durum") != "otomatik uygulandı"])
@@ -564,7 +653,11 @@ def main(argv=None) -> int:
     ap.add_argument("--otomatik", action="store_true",
                     help="önerileri baştan üretip simüle eder, otomatik kriteri sağlayanları uygular")
     ap.add_argument("--apply", nargs="+", metavar="ONERI_ID", help="kurucunun açıkça seçtiği öneriler")
+    ap.add_argument("--allow-fail-closed-open", action="store_true",
+                    help="--apply ile: 422 kaldıran kural uygulamasına izin (kapsam denetimi temizse)")
     args = ap.parse_args(argv)
+    if args.allow_fail_closed_open and (args.otomatik or not args.apply):
+        ap.error("--allow-fail-closed-open yalnız kurucunun açık --apply seçimiyle kullanılır")
 
     if args.oner or args.otomatik:
         oneriler, sim, istatistik = _oner(args)
@@ -583,7 +676,7 @@ def main(argv=None) -> int:
             sim_ozet = kayit.get("simulasyon")
     if idler:
         try:
-            sonuc = uygula(idler, oneriler)
+            sonuc = uygula(idler, oneriler, fail_closed_izni=args.allow_fail_closed_open)
         except ValueError as hata:
             print(f"uygulanmadı: {hata}")
             return 2

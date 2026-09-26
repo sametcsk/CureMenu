@@ -13,8 +13,8 @@ pytestmark = pytest.mark.safety_gate
 
 
 def _gevseme_yok(fark: dict, yol: str) -> None:
-    gevseme = fark[yol]["gevseme"]
-    assert not gevseme, f"{yol}: {len(gevseme)} gevşeme\n" + "\n".join(gevseme[:40])
+    gevseme = gate.kirmizi(fark[yol])
+    assert not gevseme, f"{yol}: {len(gevseme)} gevşeme / fail-closed açılma\n" + "\n".join(gevseme[:40])
 
 
 # --------------------------------------------------------------------------
@@ -82,13 +82,44 @@ def test_ayni_durum_fark_uretmez():
 
 
 def test_sikilasma_yesil_kalir_ve_raporlanir():
-    simdi = _durum(gecen={"p": []}, hard=["fındık", "ceviz"], kurallar=["k1", "k2"], unresolved=[],
+    # Profil hâlâ 422 (unresolved kısmen çözüldü): sıkılaşma. Tamamen çıkış ayrı sınıftır (aşağıda).
+    simdi = _durum(gecen={"p": []}, hard=["fındık", "ceviz"], kurallar=["k1", "k2"], unresolved=["susam"],
                    menu={"fındık": False, "süt": False},
                    ilac={"varfarin": {"A": ["w:v2", "x"], "B": ["warfarin"]}})
-    fark = gate.karsilastir(_durum(), simdi)
-    assert all(not f["gevseme"] for f in fark.values())
+    fark = gate.karsilastir(_durum(unresolved=["susam", "soya"]), simdi)
+    assert all(not gate.kirmizi(f) for f in fark.values())
     assert all(fark[yol]["sikilasma"] for yol in ("recipes", "constraints", "menu", "medication"))
     assert any("yeni elenen" in s and "r1" in s for s in fark["recipes"]["sikilasma"])
+    assert any("çözüldü" in s and "soya" in s for s in fark["constraints"]["sikilasma"])
+
+
+def test_422den_tamamen_cikis_fail_closed_acilma_kirmizi():
+    """P0-3b incelemesi: fail-closed profilin eksik kurala açılması gevşeme gibi kırmızı (tarif yolunda da)."""
+    fark = gate.karsilastir(_durum(unresolved=["susam"]), _durum(unresolved=[]))
+    assert fark["constraints"]["fail_closed_acilma"] and not fark["constraints"]["gevseme"]
+    assert fark["recipes"]["fail_closed_acilma"], "aynı profil tarif yolunda da işaretlenmeli"
+    assert gate.kirmizi(fark["constraints"]) and gate.kirmizi(fark["recipes"])
+    assert any("FAIL_CLOSED_ACILMA" in s for s in gate.rapor_satirlari(fark))
+
+
+def test_kapi_isiriyor_tohum_kurali_kapsam_denetimsiz_uygulaninca():
+    """Susam grubu + kuralı (tohum) kapsam denetimi olmadan eklenince susam profili 422'den çıkar: kırmızı."""
+    from src.rules.registry import load_food_constraint_registry
+
+    profil = "alerji:susam alerjisi"
+    registry = load_food_constraint_registry()
+    try:
+        registry["ingredient_groups"]["sesame"] = {"aliases": ["susam", "tahin"], "allowed_prefixes": []}
+        registry["profile_rules"].append({
+            "rule_id": "allergy-sesame:v1", "profile_field": "alerjiler", "profile_aliases": ["susam", "sesame"],
+            "ingredient_group": "sesame", "catalog_conditions": [], "outcome": "block", "always_review": False,
+            "message": "Alerji riski (Kesin İhlal): {profile}", "cross_field_aliases": {}, "cross_field_message": ""})
+        simdi = gate.topla(profil_anahtarlari=[profil], yollar=("constraints",))
+    finally:
+        load_food_constraint_registry.cache_clear()
+    fark = gate.karsilastir({"constraints": {profil: gate.tabani_yukle()["constraints"][profil]}}, simdi,
+                            yollar=("constraints",))["constraints"]
+    assert any(profil in s for s in fark["fail_closed_acilma"]), fark
 
 
 @pytest.mark.parametrize("yol,simdi", [
@@ -280,6 +311,42 @@ def test_update_gercek_kisitlama_kararini_serbest_birakma_icin_reddeder():
     # K2: gerçek kayıttaki bir kısıtlama kararı (yon=kisitlama) serbest bırakma yetkisi değildir.
     assert update_baseline.izin_hatasi(_GEVSEMELI, allow_release=True, provenance="alan-alerji-gluten",
                                       karar_yolu=update_baseline.KARAR_DOSYASI)
+
+
+_ACILMALI = {"constraints": {"gevseme": [], "sikilasma": [], "bilgi": [],
+                             "fail_closed_acilma": ["cozucu[alerji:susam]: 422'den çıktı ['susam']"]}}
+
+
+_SUSAM_KURALI = {"tur": "alerji_kurali_olusturma", "onaylayan": "kurucu", "etkilenen_kurallar": ["allergy-sesame:v1"]}
+_ACILAN = {"alerji:susam": ["allergy-sesame:v1"]}
+
+
+def test_update_fail_closed_acilmayi_bayraksiz_reddeder(tmp_path):
+    yol = _karar_dosyasi(tmp_path, **_SUSAM_KURALI)
+    hata = update_baseline.izin_hatasi(_ACILMALI, allow_release=False, provenance="k-1", karar_yolu=yol,
+                                       allow_fail_closed_open=False, kapsam_ihlalleri=[], acilan_kurallar=_ACILAN)
+    assert hata and "--allow-fail-closed-open" in hata
+
+
+@pytest.mark.parametrize("karar,kapsam,acilan,beklenen", [
+    ({**_SUSAM_KURALI, "tur": "alias_onerisi"}, [], _ACILAN, "alerji_kurali_olusturma"),
+    ({**_SUSAM_KURALI, "onaylayan": "sistem"}, [], _ACILAN, "alerji_kurali_olusturma"),
+    (_SUSAM_KURALI, ["humus geçiyor"], _ACILAN, "Kapsam denetimi kaldı"),
+    (_SUSAM_KURALI, None, _ACILAN, "koşmadı"),
+    ({**_SUSAM_KURALI, "etkilenen_kurallar": ["allergy-soy:v1"]}, [], _ACILAN, "bağlı değil"),  # eski/başka karar
+    (_SUSAM_KURALI, [], None, "bilinmiyor"),
+])
+def test_update_fail_closed_acilma_karar_kapsam_ve_bag_ister(tmp_path, karar, kapsam, acilan, beklenen):
+    yol = _karar_dosyasi(tmp_path, **karar)
+    hata = update_baseline.izin_hatasi(_ACILMALI, allow_release=False, provenance="k-1", karar_yolu=yol,
+                                       allow_fail_closed_open=True, kapsam_ihlalleri=kapsam, acilan_kurallar=acilan)
+    assert hata and beklenen in hata, hata
+
+
+def test_update_fail_closed_acilma_kurucu_kurali_ve_temiz_kapsamla_gecer(tmp_path):
+    yol = _karar_dosyasi(tmp_path, **_SUSAM_KURALI)
+    assert update_baseline.izin_hatasi(_ACILMALI, allow_release=False, provenance="k-1", karar_yolu=yol,
+                                      allow_fail_closed_open=True, kapsam_ihlalleri=[], acilan_kurallar=_ACILAN) is None
 
 
 # --------------------------------------------------------------------------

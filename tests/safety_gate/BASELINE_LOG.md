@@ -93,3 +93,19 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
   - [constraints] BILGI: cozucu[alerji:süt susam]: yeni profil/vaka, tabanda yok
   - [constraints] BILGI: cozucu[alerji:yer fıstığı susam]: yeni profil/vaka, tabanda yok
   - [constraints] BILGI: cozucu[alerji:yumurta susam]: yeni profil/vaka, tabanda yok
+
+## 2026-09-26 — fail_closed_acilma sınıfı + bileşik gıda menü vakaları (Humus, Simit, Helva, Miso çorbası)
+
+- HEAD: `d81f63f`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 4
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [menu] BILGI: menu[Susam alerjim var]: yeni profil/vaka, tabanda yok
+  - [menu] BILGI: menu[soya alerjisi]: yeni profil/vaka, tabanda yok
+  - [menu] BILGI: menu[susam]: yeni profil/vaka, tabanda yok
+  - [menu] BILGI: menu[susam alerjisi]: yeni profil/vaka, tabanda yok

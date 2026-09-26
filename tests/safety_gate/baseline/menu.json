@@ -1,5 +1,6 @@
 {
  "Fındık Alerjisi": false,
+ "Susam alerjim var": true,
  "buğday alerjisi": false,
  "ceviz alerjisi": false,
  "fındık": false,
@@ -9,6 +10,9 @@
  "gluten": false,
  "ilac:Linezolid": false,
  "ilac:Warfarin": true,
+ "soya alerjisi": true,
+ "susam": true,
+ "susam alerjisi": true,
  "süt": true,
  "süt alerjisi": true,
  "yumurta alerjisi": false,

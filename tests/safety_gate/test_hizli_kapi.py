@@ -34,7 +34,8 @@ def _alt_taban() -> dict:
 @pytest.mark.parametrize("yol", ["recipes", "constraints", "medication", "data"])
 def test_hizli_yol_gevsemez(hizli_simdi, yol):
     fark = gate.karsilastir(_alt_taban(), hizli_simdi, yollar=(yol,))[yol]
-    assert not fark["gevseme"], f"{yol}: {len(fark['gevseme'])} gevşeme\n" + "\n".join(fark["gevseme"][:40])
+    kirmizi = gate.kirmizi(fark)
+    assert not kirmizi, f"{yol}: {len(kirmizi)} gevşeme / fail-closed açılma\n" + "\n".join(kirmizi[:40])
 
 
 def test_hizli_capraz_yol_degismezi(hizli_simdi):
