@@ -1,6 +1,7 @@
 import re
 import unicodedata
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any
 
 from src.rules.registry import load_ingredient_catalog
@@ -22,6 +23,9 @@ _EKLER = "(?:i|u|si|su|li|lu|lik|luk)?"
 _YUMUSAK_EKLER = "(?:i|u|e|a)"
 
 
+# Saf str -> str: aynı alias her profil x tarif kontrolünde yeniden kuruluyordu
+# (tek suz_tarifleri çağrısında 356.781 kez). Dönen değer değişmez bir dizedir.
+@lru_cache(maxsize=4096)
 def build_turkish_stem_pattern(normalized_alias: str) -> str:
     """Normalize edilmiş bir alias için Türkçe ek + ünsüz yumuşaması desenini üret.
 
