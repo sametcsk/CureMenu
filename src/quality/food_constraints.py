@@ -144,18 +144,22 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
         })
 
     unresolved: list[str] = []
+    taninmayan = dict(cozum.taninmayan)
     for value in allergies:
         # Rule-bound needles already carry their group terms; the rest resolve through
         # the catalog to its own terms, never the user's raw text ("fındık alerjisi").
+        # Tek bölücü (alerji_bol): tüm değer üzerinde kısmi katalog taraması YOK.
         igneler = [igne for igne in cozum.igneler if igne.kaynak == value]
         matches = [m for igne in igneler for m in igne.katalog]
-        if value not in cozum.eslesen_degerler:
-            matches += catalog.resolve_all(value)
-            if not matches:
-                unresolved.append(value)  # free-text -> never invented into a forbidden food
-                continue
-        # One resolved part never silently drops another: "susam, fındık" -> susam unresolved.
-        unresolved.extend(igne.metin for igne in igneler if not igne.kurala_bagli and not igne.katalog)
+        if value not in cozum.eslesen_degerler and not matches:
+            unresolved.append(value)  # free-text -> never invented into a forbidden food
+            continue
+        # One resolved part never silently drops another: "susam, fındık" / "fındık susam" -> susam
+        # unresolved (422); the recognised part is still restricted (safe superset).
+        eksik = list(taninmayan.get(value, ()))
+        eksik += [igne.metin for igne in igneler
+                  if not igne.kurala_bagli and not igne.katalog and igne.metin not in eksik]
+        unresolved.extend(eksik)
         for canonical, alias in dict.fromkeys((m.canonical_name, m.matched_alias) for m in matches):
             hard_avoid.extend((canonical, alias))
             evidence.append({"term": canonical, "level": "BLOCK", "source_type": "ingredient_catalog"})

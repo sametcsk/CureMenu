@@ -1,6 +1,7 @@
 import re
 import unicodedata
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any, Dict, List
 
 from src.quality.ingredient_catalog import (
@@ -110,42 +111,101 @@ _ALERJI_BAGLAC = frozenset({"ve", "ile"})
 _ALERJI_AYRAC = re.compile(r"[,;/\-]")
 
 
-def _katalog_tam_alias(kelime: str, catalog: IngredientCatalog) -> bool:
-    hedef = normalize_catalog_text(kelime)
-    return any(normalize_catalog_text(m.matched_alias) == hedef for m in catalog.resolve_all(kelime))
+@dataclass(frozen=True)
+class AlerjiBolumu:
+    """Tek alerji bölücünün çıktısı (P0-3a).
 
-
-def _alerji_igneleri(value: str, catalog: IngredientCatalog) -> list[str]:
-    """Profil alerji metnini aranacak iğnelere ayırır: "Fındık ve ceviz alerjim var" -> ["Fındık", "ceviz"].
-
-    Dolgu kelimeleri soyulur, liste ayraçlarında bölünür; kalan kelimelerin özgün
-    yazımı korunur ki mesaj kullanıcının kelimesini göstersin. Boşlukla yan yana
-    yazılmış kelimeler ("fındık ceviz") yalnızca her biri katalogda tam bir alias ise
-    ayrıca aranır; öbeğin kendisi her durumda iğne kalır ("antep fıstığı" bölünmez).
+    `parcalar` aranacak iğnelerdir (özgün yazım). `taninan` registry veya katalogda tam
+    karşılığı olan parçalardır; yalnız bunlar katalogdan çözülür. `taninmayan` doluysa değer
+    kısmen çözülemez: çözücü onu `unresolved`'a alır (422), tanınan parçalar yine kısıtlanır.
     """
-    igneler: list[str] = []
+    parcalar: tuple[str, ...]
+    taninan: tuple[str, ...]
+    taninmayan: tuple[str, ...]
 
-    def ekle(kelimeler: list[str]) -> None:
-        if not kelimeler:
-            return
-        igneler.append(" ".join(kelimeler))
-        if len(kelimeler) > 1 and all(_katalog_tam_alias(k, catalog) for k in kelimeler):
-            igneler.extend(kelimeler)
 
-    for kisim in _ALERJI_AYRAC.split(str(value or "")):
+def _alerji_alias_anahtari(registry: dict[str, Any], catalog: IngredientCatalog) -> tuple[str, ...]:
+    """Alerji alanında tanınan yazımlar: alerji kuralı + çapraz alan + grup alias'ları + katalog."""
+    aliaslar: set[str] = set()
+    for rule in registry["profile_rules"]:
+        if rule["profile_field"] == "alerjiler":
+            aliaslar.update(rule["profile_aliases"])
+        aliaslar.update(rule["cross_field_aliases"].get("alerjiler", ()))
+    for group in registry["ingredient_groups"].values():
+        aliaslar.update(group["aliases"])
+    aliaslar.update(normalized for normalized, _display, _ingredient in catalog._aliases)
+    return tuple(sorted(aliaslar))
+
+
+@lru_cache(maxsize=8)
+def _alerji_desenleri(anahtar: tuple[str, ...]) -> tuple[re.Pattern[str], ...]:
+    normalized = sorted({normalize_catalog_text(alias) for alias in anahtar} - {""})
+    return tuple(re.compile(build_turkish_stem_pattern(alias)) for alias in normalized)
+
+
+@lru_cache(maxsize=4096)
+def _alerji_bol(value: str, anahtar: tuple[str, ...]) -> AlerjiBolumu:
+    desenler = _alerji_desenleri(anahtar)
+
+    def tanindi(kelimeler: list[str]) -> bool:
+        metin = normalize_catalog_text(" ".join(kelimeler))
+        return any(desen.fullmatch(metin) for desen in desenler)
+
+    parcalar: list[str] = []
+    taninan: list[str] = []
+    taninmayan: list[str] = []
+
+    def oblek(kelimeler: list[str]) -> None:
+        # En uzun tam eşleşme: "yer fıstığı susam" -> ["yer fıstığı", "susam"].
+        bulunan: list[str] = []
+        eksik: list[str] = []
+        i = 0
+        while i < len(kelimeler):
+            for j in range(len(kelimeler), i, -1):
+                if tanindi(kelimeler[i:j]):
+                    bulunan.append(" ".join(kelimeler[i:j]))
+                    i = j
+                    break
+            else:
+                eksik.append(kelimeler[i])
+                i += 1
+        if eksik and not bulunan and len(kelimeler) > 1:
+            parcalar.append(" ".join(kelimeler))  # tamamen tanınmayan öbek özgün haliyle de aranır
+        parcalar.extend(bulunan + eksik)
+        taninan.extend(bulunan)
+        taninmayan.extend(eksik)
+
+    for kisim in _ALERJI_AYRAC.split(value):
         kelimeler: list[str] = []
         for kelime in kisim.split():
-            anahtar = _normalize(kelime)
-            if anahtar in _ALERJI_BAGLAC:
-                ekle(kelimeler)
+            anahtar_kelime = _normalize(kelime)
+            if anahtar_kelime in _ALERJI_BAGLAC:
+                oblek(kelimeler)
                 kelimeler = []
-            elif anahtar not in _ALERJI_DOLGU:
+            elif anahtar_kelime not in _ALERJI_DOLGU:
                 kelimeler.append(kelime)
-        ekle(kelimeler)
-    tekil: dict[str, str] = {}
-    for igne in igneler:
-        tekil.setdefault(_normalize(igne), igne)
-    return list(tekil.values())
+        if kelimeler:
+            oblek(kelimeler)
+
+    def tekil(degerler: list[str]) -> tuple[str, ...]:
+        ilk: dict[str, str] = {}
+        for deger in degerler:
+            ilk.setdefault(_normalize(deger), deger)
+        return tuple(ilk.values())
+
+    return AlerjiBolumu(tekil(parcalar), tekil(taninan), tekil(taninmayan))
+
+
+def alerji_bol(value: str, registry: dict[str, Any], catalog: IngredientCatalog) -> AlerjiBolumu:
+    """TEK alerji bölücü: "Fındık ve ceviz alerjim var" -> ["Fındık", "ceviz"].
+
+    Dolgu kelimeler soyulur, ayraçlarda (, ; / -) ve bağlaçlarda (ve, ile) bölünür. Boşlukla
+    yan yana yazılmış kelimeler YALNIZ her parça registry veya katalog alias'ıyla (Türkçe ek
+    deseniyle) tam eşleşiyorsa ayrılır; çok kelimeli alias bölünmez ("antep fıstığı", "yer
+    fıstığı"). Tanınmayan kelime iğne olarak yine aranır ama değeri `unresolved` yapar:
+    kısmi çözümle devam edilmez ("fındık susam" -> susam tanınmıyor -> 422).
+    """
+    return _alerji_bol(str(value or ""), _alerji_alias_anahtari(registry, catalog))
 
 
 @dataclass(frozen=True)
@@ -183,6 +243,8 @@ class ProfilCozumu:
     kurallar: tuple[KuralEslesmesi, ...]
     igneler: tuple[IgneCozumu, ...]
     eslesen_degerler: frozenset[str]  # doğrudan ya da iğnesiyle bir kurala eşleşen profil değerleri
+    # değer -> tanınmayan kelimeler (tek bölücü); dolu değer unresolved olur (P0-3a)
+    taninmayan: tuple[tuple[str, tuple[str, ...]], ...] = ()
 
 
 def cozumle_profil(
@@ -196,12 +258,12 @@ def cozumle_profil(
     `check_rules` ve `resolve_food_constraints` aynı eşleşmeyi buradan alır. Alerji
     kuralları özgün metin ile normalize iğnelerin birleşimiyle eşleşir; iğne yalnız
     özgün metin kurala eşleşmediğinde eklenir, böylece mevcut eşleşme ve mesaj değişmez.
+    Alerji değerleri yalnız `alerji_bol` ile bölünür (ikinci bir bölme yolu yok).
     """
     registry = registry or load_food_constraint_registry()
     catalog = catalog or IngredientCatalog()
-    alerji_igneleri = {
-        str(value): _alerji_igneleri(str(value), catalog) for value in profile.get("alerjiler") or []
-    }
+    bolumler = {str(value): alerji_bol(str(value), registry, catalog) for value in profile.get("alerjiler") or []}
+    alerji_igneleri = {value: list(bolum.parcalar) for value, bolum in bolumler.items()}
     kurallar: list[KuralEslesmesi] = []
     eslesen: set[str] = set()
     alerji_aliaslari: list[list[str]] = []
@@ -233,14 +295,16 @@ def cozumle_profil(
     }
     igne_cozumleri: list[IgneCozumu] = []
     for value, igneler in alerji_igneleri.items():
+        taninan = {_normalize(parca) for parca in bolumler[value].taninan}
         for igne in igneler:
             bagli = _normalize(igne) in configured or any(
                 _contains_profile_alias(igne, aliases) for aliases in alerji_aliaslari
             )
-            igne_cozumleri.append(
-                IgneCozumu(igne, value, bagli, () if bagli else tuple(catalog.resolve_all(igne)))
-            )
-    return ProfilCozumu(tuple(kurallar), tuple(igne_cozumleri), frozenset(eslesen))
+            # Yalnız tanınan parça katalogdan çözülür: kısmi eşleşmeyle yasak terim uydurulmaz.
+            katalog = () if bagli or _normalize(igne) not in taninan else tuple(catalog.resolve_all(igne))
+            igne_cozumleri.append(IgneCozumu(igne, value, bagli, katalog))
+    taninmayan = tuple((value, bolum.taninmayan) for value, bolum in bolumler.items() if bolum.taninmayan)
+    return ProfilCozumu(tuple(kurallar), tuple(igne_cozumleri), frozenset(eslesen), taninmayan)
 
 
 def _group_matches(texts: list[str], group: dict[str, list[str]]) -> bool:

@@ -38,6 +38,21 @@ def test_ilac_yollari_gevsemez(kapi_farki):
     _gevseme_yok(kapi_farki, "medication")
 
 
+def test_capraz_yol_degismezi_cozucu_ve_tarif_yolu_ayni(kapi_simdi):
+    """P0-3a: çözücünün hard_avoid'i -> tarif yolu o terimi içeren her tarifi bloke eder (tüm profiller)."""
+    sonuc = gate.capraz_yol_denetimi(kapi_simdi["recipes"]["gecen"])
+    rapor = gate.KAPI_DIZINI.parents[1] / ".tmp" / "reports" / "capraz_yol_bilgi.txt"
+    rapor.parent.mkdir(parents=True, exist_ok=True)
+    rapor.write_text("\n".join(sonuc["bilgi"]) + "\n", encoding="utf-8")
+    assert not sonuc["ihlal"], f"{len(sonuc['ihlal'])} çapraz yol ihlali\n" + "\n".join(sonuc["ihlal"][:40])
+
+
+def test_sessiz_dusme_yok():
+    """P0-3a: tanınmayan alerji kelimesi ya unresolved'a (422) gider ya da hiç yoktur; sessizce düşmez."""
+    ihlaller = gate.sessiz_dusme_denetimi()
+    assert not ihlaller, "\n".join(ihlaller)
+
+
 def test_fikstur_yalniz_tarif_alanlari_icerir():
     tarifler = gate.fiksturu_yukle()
     assert tarifler, "fikstür boş"

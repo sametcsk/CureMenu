@@ -6,6 +6,7 @@ bir SQLite'a yazılır, canlı DB'ye dokunulmaz. `karsilastir` saf fonksiyondur:
 """
 import json
 import os
+import re
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -442,3 +443,98 @@ def rapor_satirlari(fark: dict) -> list[str]:
         for tur in ("gevseme", "sikilasma", "bilgi"):
             satirlar.extend(f"[{yol}] {tur.upper()}: {s}" for s in f[tur])
     return satirlar
+
+
+# --------------------------------------------------------------------------
+# Çapraz yol değişmezleri (P0-3a): tabana bağlı değil, her profil için mutlak.
+# --------------------------------------------------------------------------
+
+
+def _cozucu_yasaklari(fc) -> list[tuple[str, tuple[str, ...]]]:
+    """Çözücünün BLOCK kanıtı -> (terim, grubun allowed_prefixes'i). Motorla aynı muafiyet."""
+    from src.rules.registry import load_food_constraint_registry
+
+    gruplar = load_food_constraint_registry()["ingredient_groups"]
+    yasaklar: list[tuple[str, tuple[str, ...]]] = []
+    for kanit in fc.evidence:
+        if kanit.get("level") != "BLOCK":
+            continue
+        if kanit.get("source_type") == "deterministic_registry":
+            onekler = tuple((gruplar.get(kanit.get("ingredient_group") or "") or {}).get("allowed_prefixes") or ())
+            yasaklar.extend((terim, onekler) for terim in kanit.get("terms") or ())
+        elif kanit.get("source_type") == "ingredient_catalog":
+            yasaklar.append((kanit["term"], ()))
+    return yasaklar
+
+
+def capraz_yol_denetimi(gecen: dict[str, list[str]], profil_anahtarlari=None) -> dict[str, list[str]]:
+    """Değişmez 1: çözücünün hard_avoid terimini (muafiyetiyle) içeren her fikstür tarifi tarif
+    yolunda bloke olmalı. Ters yön (tarif yolunun bloke ettiği ama çözücünün hard_avoid/unresolved'da
+    hiç görmediği) yalnız bilgi. gecente olmayan profil atlanır."""
+    from src.quality.food_constraints import resolve_food_constraints_from_snapshot
+    from src.quality.rule_engine import contains_positive_food_mention
+    from src.verified_recipes import _malzeme_listesi
+
+    fikstur = fiksturu_yukle()
+    terimler = {t["recipe_id"]: _malzeme_listesi(t["malzemeler_json"])[0] for t in fikstur}
+    adlar = {t["recipe_id"]: t["ad"] for t in fikstur}
+    sonuc = {"ihlal": [], "bilgi": []}
+    for anahtar, profil in _profil_secimi(profil_anahtarlari).items():
+        if anahtar not in gecen:
+            continue
+        fc = resolve_food_constraints_from_snapshot(profiles.snapshot(**profil))
+        yasaklar = _cozucu_yasaklari(fc)
+        gecenler = set(gecen[anahtar])
+
+        def yasakli(rid):
+            return sorted({t for t, onek in yasaklar
+                           if any(contains_positive_food_mention(x, t, safe_prefixes=onek) for x in terimler[rid])})
+
+        for rid in sorted(gecenler):
+            if bulunan := yasakli(rid):
+                sonuc["ihlal"].append(f"{anahtar}: çözücü {bulunan[:3]} diyor, tarif yolu geçiriyor -> {rid} {adlar[rid]}")
+        if profil.get("alerjiler") and not fc.unresolved_profile_items:
+            for rid in sorted(set(terimler) - gecenler):
+                if terimler[rid] and not yasakli(rid):
+                    sonuc["bilgi"].append(f"{anahtar}: tarif yolu bloke ediyor, çözücü görmüyor -> {rid} {adlar[rid]}")
+    return sonuc
+
+
+def sessiz_dusme_denetimi(profil_anahtarlari=None) -> list[str]:
+    """Değişmez 2: alerji değerinin her kelimesi ya bir alerji alias'ına (registry kural/çapraz/grup
+    ya da katalog; Türkçe ek deseniyle) karşılık gelir ya da çözücü değeri unresolved'a alır.
+    Uygulamadan bağımsız kaba kontrol: 'fındık susam' -> susam hiçbir yerde yoksa unresolved şart."""
+    from src.quality.food_constraints import resolve_food_constraints_from_snapshot
+    from src.quality.ingredient_catalog import IngredientCatalog, build_turkish_stem_pattern, normalize_catalog_text
+    from src.quality.rule_engine import _ALERJI_AYRAC, _ALERJI_BAGLAC, _ALERJI_DOLGU, _normalize
+    from src.rules.registry import load_food_constraint_registry
+
+    registry = load_food_constraint_registry()
+    aliaslar: set[str] = set()
+    for kural in registry["profile_rules"]:
+        if kural["profile_field"] == "alerjiler":
+            aliaslar.update(kural["profile_aliases"])
+        aliaslar.update(kural["cross_field_aliases"].get("alerjiler", ()))
+    for grup in registry["ingredient_groups"].values():
+        aliaslar.update(grup["aliases"])
+    for girdi in IngredientCatalog()._aliases:
+        aliaslar.add(girdi[0])
+    alias_kelimeleri = {k for a in aliaslar for k in normalize_catalog_text(a).split()}
+    desenler = [re.compile(build_turkish_stem_pattern(k)) for k in sorted(alias_kelimeleri)]
+
+    ihlaller = []
+    for anahtar, profil in _profil_secimi(profil_anahtarlari).items():
+        alerjiler = profil.get("alerjiler") or []
+        if not alerjiler:
+            continue
+        fc = resolve_food_constraints_from_snapshot(profiles.snapshot(**profil))
+        if fc.unresolved_profile_items:
+            continue
+        for deger in alerjiler:
+            kelimeler = [k for kisim in _ALERJI_AYRAC.split(deger) for k in kisim.split()
+                         if _normalize(k) not in _ALERJI_DOLGU | _ALERJI_BAGLAC]
+            kapsanmayan = [k for k in kelimeler
+                           if not any(d.fullmatch(normalize_catalog_text(k)) for d in desenler)]
+            if kapsanmayan:
+                ihlaller.append(f"{anahtar}: {kapsanmayan} hiçbir alerji alias'ında yok ve unresolved boş (sessiz düşme)")
+    return ihlaller

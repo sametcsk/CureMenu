@@ -39,6 +39,10 @@ T1B_GLUTEN_YAZIMLARI = [
 # Tek alana virgülle yazılmış karışık değerler.
 KARISIK_YAZIMLAR = ["susam, fındık", "gluten, süt", "süt, fındık", "buğday, süt", "çölyak, fındık"]
 
+# P0-3: boşlukla yazılmış karışık değerler (26 Eylül ölçümü; ilk ikisi sessiz geçişti).
+P0_3_BOSLUKLU = ["fındık susam", "süt susam", "susam soya", "hardal kereviz", "fındık ceviz badem",
+                 "yumurta susam", "yer fıstığı susam"]
+
 # Ayrı liste öğeleri olarak girilmiş alerjiler.
 LISTE_PROFILLERI = {
     "fındık+ceviz": ["fındık", "ceviz"],
@@ -74,7 +78,7 @@ def profiller() -> dict[str, dict]:
     """Tarif ve çözücü yollarında kullanılan profiller: anahtar -> {alerjiler, hastaliklar}."""
     sonuc = {f"kural:{rid}": {"alerjiler": p.get("alerjiler", []), "hastaliklar": p.get("hastaliklar", [])}
              for rid, p in KURAL_PROFILLERI.items()}
-    for yazim in dict.fromkeys(P0_1_YAZIMLARI + T1B_GLUTEN_YAZIMLARI + KARISIK_YAZIMLAR):
+    for yazim in dict.fromkeys(P0_1_YAZIMLARI + T1B_GLUTEN_YAZIMLARI + KARISIK_YAZIMLAR + P0_3_BOSLUKLU):
         sonuc[f"alerji:{yazim}"] = {"alerjiler": [yazim], "hastaliklar": []}
     for ad, liste in LISTE_PROFILLERI.items():
         sonuc[f"liste:{ad}"] = {"alerjiler": list(liste), "hastaliklar": []}
@@ -93,3 +97,4 @@ def snapshot(alerjiler=(), hastaliklar=(), ilaclar=()):
     owner = AileUyesi(id="own", ad="Sahip", yas=40, cinsiyet=Cinsiyet.ERKEK, hastaliklar=list(hastaliklar),
                       alerjiler=list(alerjiler), ilaclar=list(ilaclar))
     return resolve_profile_snapshot_from_profile("acct", KullaniciProfili(ana_kullanici=owner), "kendim")
+

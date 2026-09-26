@@ -10,12 +10,17 @@ _RAPOR_DOSYASI = gate.KAPI_DIZINI.parents[1] / ".tmp" / "reports" / "safety_gate
 
 
 @pytest.fixture(scope="session")
-def kapi_farki(tmp_path_factory) -> dict:
+def kapi_simdi(tmp_path_factory) -> dict:
+    """Dört davranış yolu + veri yolu, oturum başına bir kez (geçici DB, canlı DB'ye dokunmaz)."""
     db_yolu: Path = tmp_path_factory.mktemp("safety_gate") / "gate.db"
     with gate.gecici_ortam(db_yolu):
         gate.fiksturu_db_ye_yaz(gate.fiksturu_yukle())
-        simdi = gate.topla()
-    fark = gate.karsilastir(gate.tabani_yukle(), simdi)
+        return gate.topla()
+
+
+@pytest.fixture(scope="session")
+def kapi_farki(kapi_simdi) -> dict:
+    fark = gate.karsilastir(gate.tabani_yukle(), kapi_simdi)
     _RAPOR[:] = gate.rapor_satirlari(fark)
     _RAPOR_DOSYASI.parent.mkdir(parents=True, exist_ok=True)
     _RAPOR_DOSYASI.write_text("\n".join(_RAPOR) + "\n", encoding="utf-8")

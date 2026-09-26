@@ -301,6 +301,24 @@
   "kurallar": [],
   "unresolved": []
  },
+ "alerji:fındık ceviz badem": {
+  "hard_avoid": [
+   "badem",
+   "ceviz",
+   "fındık"
+  ],
+  "kurallar": [],
+  "unresolved": []
+ },
+ "alerji:fındık susam": {
+  "hard_avoid": [
+   "fındık"
+  ],
+  "kurallar": [],
+  "unresolved": [
+   "susam"
+  ]
+ },
  "alerji:fındık ve ceviz": {
   "hard_avoid": [
    "ceviz",
@@ -545,6 +563,13 @@
    "hardal alerjisi"
   ]
  },
+ "alerji:hardal kereviz": {
+  "hard_avoid": [],
+  "kurallar": [],
+  "unresolved": [
+   "hardal kereviz"
+  ]
+ },
  "alerji:inek sütü alerjisi": {
   "hard_avoid": [
    "ayran",
@@ -751,6 +776,13 @@
    "susam alerjisi"
   ]
  },
+ "alerji:susam soya": {
+  "hard_avoid": [],
+  "kurallar": [],
+  "unresolved": [
+   "susam soya"
+  ]
+ },
  "alerji:susam, fındık": {
   "hard_avoid": [
    "fındık"
@@ -808,6 +840,32 @@
   ],
   "unresolved": []
  },
+ "alerji:süt susam": {
+  "hard_avoid": [
+   "ayran",
+   "inek sütü",
+   "kaymak",
+   "kazein",
+   "kaşar",
+   "kefir",
+   "krema",
+   "labne",
+   "lor",
+   "peynir",
+   "peynir altı suyu tozu",
+   "quark",
+   "süt",
+   "tereyağı",
+   "whey",
+   "yoğurt"
+  ],
+  "kurallar": [
+   "allergy-cow-milk:v1"
+  ],
+  "unresolved": [
+   "susam"
+  ]
+ },
  "alerji:süt, fındık": {
   "hard_avoid": [
    "ayran",
@@ -857,6 +915,20 @@
   ],
   "unresolved": []
  },
+ "alerji:yer fıstığı susam": {
+  "hard_avoid": [
+   "peanut",
+   "yer fıstık",
+   "yer fıstığı",
+   "yer fıstığı ezmesi"
+  ],
+  "kurallar": [
+   "allergy-peanut:v1"
+  ],
+  "unresolved": [
+   "susam"
+  ]
+ },
  "alerji:yumurta": {
   "hard_avoid": [
    "egg",
@@ -878,6 +950,19 @@
    "allergy-egg:v1"
   ],
   "unresolved": []
+ },
+ "alerji:yumurta susam": {
+  "hard_avoid": [
+   "egg",
+   "mayonez",
+   "yumurta"
+  ],
+  "kurallar": [
+   "allergy-egg:v1"
+  ],
+  "unresolved": [
+   "susam"
+  ]
  },
  "alerji:çölyak": {
   "hard_avoid": [

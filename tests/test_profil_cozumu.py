@@ -87,3 +87,36 @@ def test_iki_cagiran_ayni_kural_idlerini_uretir(alerji):
 def test_iki_cagiran_hastalikta_ayni_kural_idlerini_uretir(hastalik):
     profil = {"alerjiler": [], "hastaliklar": [hastalik]}
     assert _check_rules_kural_idleri(profil) == _resolve_kural_idleri(profil)
+
+
+# P0-3a: tek alerji bölücü. Tanınmayan parça bütün değeri 422'ye götürür, kısmi çözüm yok;
+# tanınan parça yine kısıtlanır (güvenli üst küme).
+@pytest.mark.parametrize(("deger", "unresolved", "hard_icerir"), [
+    ("fındık susam", ("susam",), {"fındık"}),
+    ("süt susam", ("susam",), {"inek sütü"}),
+    ("yer fıstığı susam", ("susam",), {"yer fıstığı"}),
+    ("fındık ceviz", (), {"fındık", "ceviz"}),
+    ("fındık ceviz badem", (), {"fındık", "ceviz", "badem"}),
+    ("hardal kereviz", ("hardal kereviz",), set()),
+])
+def test_tek_bolucu_bosluklu_deger(deger, unresolved, hard_icerir):
+    fc = resolve_food_constraints({"alerjiler": [deger], "hastaliklar": []})
+    assert fc.unresolved_profile_items == unresolved
+    assert hard_icerir <= {t.casefold() for t in fc.hard_avoid_ingredients}
+
+
+def test_tek_bolucu_tarif_yolu_taninan_parcayi_bloke_eder():
+    from src.quality.rule_engine import RuleEngine
+
+    sonuc = RuleEngine().check_rules({"alerjiler": ["fındık susam"], "hastaliklar": []}, "",
+                                     ["fındık"], structured_ingredients=True)
+    assert sonuc["found_risks"], "fındık susam profilinde fındık tarif yolunda bloke olmalı"
+
+
+def test_findik_susam_haftalik_planda_422(client):
+    from test_api import login_with_profile
+
+    login_with_profile(client, "5557003003", "Bolucu Test", alerjiler=["fındık susam"])
+    yanit = client.post("/api/weekly-plan", json={"kimin_icin": "kendim"})
+    assert yanit.status_code == 422
+    assert yanit.json()["error"]["code"] == "UNRESOLVED_PROFILE_HEALTH"

@@ -65,3 +65,31 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
 - data: gevşeme 0, sıkılaşma 0, bilgi 0
 - llm_payload: gevşeme 0, sıkılaşma 1, bilgi 0
   - [llm_payload] SIKILASMA: llm[supervisor]: artık sızmıyor ['ad', 'alerji', 'boy', 'hastalik', 'ilac', 'kilo', 'not', 'tibbi_gecmis', 'yas']
+
+## 2026-09-26 — P0-3a tek bölücü
+
+- HEAD: `950acd8`
+- Serbest bırakma kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, sıkılaşma 2, bilgi 7
+- constraints: gevşeme 0, sıkılaşma 0, bilgi 7
+- menu: gevşeme 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, sıkılaşma 0, bilgi 0
+- llm_payload: gevşeme 0, sıkılaşma 0, bilgi 0
+  - [recipes] SIKILASMA: tarif[alerji:antep fıstığı]: yeni elenen tiktok_7572637495364439314 Muzlu Krep, tiktok_7573412727608085767 Bitter Çikolatalı Fıstık Ezmeli Muzlu Karabuğday Sandviçi, tiktok_7580412463712095495 Fıstık Ezmeli Yulaf Topları, tiktok_7585985843492310279 Banana Bread, tiktok_7588609864570506503 Ev Yapımı Sağlıklı Gofret, tiktok_7590075632080407816 Fit Mozaik Pasta, tiktok_7591584622710902034 Kasede Yulaflı Cookie, tiktok_7599016961770638610 Çikolatalı Muz Topları, tiktok_7604188586719710471 Kakaolu Nohut Topları, tiktok_7625713338361662728 Antrenman Öncesi Proteinli Karabuğday Sandviçi, tiktok_7631249614963772680 Protein Bar, tiktok_7634623094761524487 Banana Bread Balls (Muzlu Yulaf Topları), tiktok_7664288197131734280 Karamelize Muzlu Tost, tiktok_7674295502740933906 Ev Yapımı Coco Pops, tiktok_7685799764574620946 Banana Bread Balls (Muzlu Yulaf Topları)
+  - [recipes] SIKILASMA: tarif[alerji:antep fıstığı alerjisi]: yeni elenen tiktok_7572637495364439314 Muzlu Krep, tiktok_7573412727608085767 Bitter Çikolatalı Fıstık Ezmeli Muzlu Karabuğday Sandviçi, tiktok_7580412463712095495 Fıstık Ezmeli Yulaf Topları, tiktok_7585985843492310279 Banana Bread, tiktok_7588609864570506503 Ev Yapımı Sağlıklı Gofret, tiktok_7590075632080407816 Fit Mozaik Pasta, tiktok_7591584622710902034 Kasede Yulaflı Cookie, tiktok_7599016961770638610 Çikolatalı Muz Topları, tiktok_7604188586719710471 Kakaolu Nohut Topları, tiktok_7625713338361662728 Antrenman Öncesi Proteinli Karabuğday Sandviçi, tiktok_7631249614963772680 Protein Bar, tiktok_7634623094761524487 Banana Bread Balls (Muzlu Yulaf Topları), tiktok_7664288197131734280 Karamelize Muzlu Tost, tiktok_7674295502740933906 Ev Yapımı Coco Pops, tiktok_7685799764574620946 Banana Bread Balls (Muzlu Yulaf Topları)
+  - [recipes] BILGI: tarif[alerji:fındık ceviz badem]: yeni profil/vaka, tabanda yok
+  - [recipes] BILGI: tarif[alerji:fındık susam]: yeni profil/vaka, tabanda yok
+  - [recipes] BILGI: tarif[alerji:hardal kereviz]: yeni profil/vaka, tabanda yok
+  - [recipes] BILGI: tarif[alerji:susam soya]: yeni profil/vaka, tabanda yok
+  - [recipes] BILGI: tarif[alerji:süt susam]: yeni profil/vaka, tabanda yok
+  - [recipes] BILGI: tarif[alerji:yer fıstığı susam]: yeni profil/vaka, tabanda yok
+  - [recipes] BILGI: tarif[alerji:yumurta susam]: yeni profil/vaka, tabanda yok
+  - [constraints] BILGI: cozucu[alerji:fındık ceviz badem]: yeni profil/vaka, tabanda yok
+  - [constraints] BILGI: cozucu[alerji:fındık susam]: yeni profil/vaka, tabanda yok
+  - [constraints] BILGI: cozucu[alerji:hardal kereviz]: yeni profil/vaka, tabanda yok
+  - [constraints] BILGI: cozucu[alerji:susam soya]: yeni profil/vaka, tabanda yok
+  - [constraints] BILGI: cozucu[alerji:süt susam]: yeni profil/vaka, tabanda yok
+  - [constraints] BILGI: cozucu[alerji:yer fıstığı susam]: yeni profil/vaka, tabanda yok
+  - [constraints] BILGI: cozucu[alerji:yumurta susam]: yeni profil/vaka, tabanda yok
