@@ -57,6 +57,7 @@ def _durum(gecen=None, fikstur=None, hard=None, kurallar=None, unresolved=None, 
                               "unresolved": unresolved if unresolved is not None else ["susam"]}},
         "menu": menu or {"fındık": False, "süt": True},
         "medication": ilac or {"varfarin": {"A": ["w:v2"], "B": ["warfarin"]}},
+        "data": {"superset": {}, "subset": {}, "rank": {}, "esit": {}},
     }
 
 
@@ -71,7 +72,7 @@ def test_sikilasma_yesil_kalir_ve_raporlanir():
                    ilac={"varfarin": {"A": ["w:v2", "x"], "B": ["warfarin"]}})
     fark = gate.karsilastir(_durum(), simdi)
     assert all(not f["gevseme"] for f in fark.values())
-    assert all(f["sikilasma"] for f in fark.values())
+    assert all(fark[yol]["sikilasma"] for yol in ("recipes", "constraints", "menu", "medication"))
     assert any("yeni elenen" in s and "r1" in s for s in fark["recipes"]["sikilasma"])
 
 
@@ -142,6 +143,81 @@ def test_kapi_isiriyor_registry_alias_cikarilinca(tmp_path):
     fark = gate.karsilastir(alt_taban, simdi, yollar=("recipes", "constraints"))
     assert fark["recipes"]["gevseme"], "alias çıkarıldı ama tarif yolunda gevşeme yakalanmadı"
     assert fark["constraints"]["gevseme"], "alias çıkarıldı ama çözücüde gevşeme yakalanmadı"
+
+
+# --------------------------------------------------------------------------
+# Veri seviyesi kapı: registry, katalog ve ilaç sözlükleri tabandan gevşeyemez.
+# Davranış kapısının kör noktasını kapatır (katalog yedeği alias kaybını gizler;
+# fikstürde etkilenen tarif yoksa allowed_prefixes eklemek görünmez).
+# --------------------------------------------------------------------------
+
+
+def test_veri_katmani_gevsemez():
+    fark = gate.karsilastir(gate.tabani_yukle(), gate.topla(yollar=("data",)), yollar=("data",))
+    _gevseme_yok(fark, "data")
+
+
+def _veri(superset=None, subset=None, rank=None, esit=None):
+    return {"superset": superset if superset is not None else {"g/aliases": ["süt", "yoğurt"]},
+            "subset": subset if subset is not None else {"g/allowed_prefixes": ["vegan"]},
+            "rank": rank if rank is not None else {"k/outcome": "block"},
+            "esit": esit if esit is not None else {"k/catalog_conditions": [{"field": "allergens"}]}}
+
+
+def test_veri_ayni_durum_fark_uretmez():
+    fark = gate.karsilastir({"data": _veri()}, {"data": _veri()}, yollar=("data",))["data"]
+    assert not any(fark.values())
+
+
+@pytest.mark.parametrize("simdi", [
+    _veri(superset={"g/aliases": ["süt"]}),                        # alias silindi
+    _veri(superset={}),                                            # grup/girdi kaldırıldı
+    _veri(subset={"g/allowed_prefixes": ["vegan", "yulaf"]}),      # muafiyet eklendi
+    _veri(rank={"k/outcome": "caution"}),                          # block -> caution
+    _veri(rank={"k/outcome": "bilinmeyen"}),                       # tanınmayan değer
+    _veri(rank={}),                                                # kural kaldırıldı
+    _veri(esit={"k/catalog_conditions": []}),                      # koşul değişti
+])
+def test_veri_gevsemesi_yakalanir(simdi):
+    assert gate.karsilastir({"data": _veri()}, {"data": simdi}, yollar=("data",))["data"]["gevseme"]
+
+
+def test_veri_sikilasmasi_yesil_ve_raporlanir():
+    simdi = _veri(superset={"g/aliases": ["süt", "yoğurt", "kefir"]}, subset={"g/allowed_prefixes": []},
+                  rank={"k/outcome": "block"})
+    fark = gate.karsilastir({"data": _veri(rank={"k/outcome": "caution"})}, {"data": simdi}, yollar=("data",))["data"]
+    assert not fark["gevseme"]
+    assert len(fark["sikilasma"]) == 3
+
+
+def test_veri_siddet_siralari():
+    for yol_adi, dusuk, yuksek in [("siddet_A", "caution", "avoid"), ("siddet_B", "medium", "high"),
+                                   ("gluten_status", "free", "contains"), ("purine_level", "low", "high")]:
+        taban, simdi = _veri(rank={f"x/{yol_adi}": yuksek}), _veri(rank={f"x/{yol_adi}": dusuk})
+        assert gate.karsilastir({"data": taban}, {"data": simdi}, yollar=("data",))["data"]["gevseme"], yol_adi
+
+
+def _registry_yamasi(mutasyon):
+    """Önbellekteki registry sözlüğünü geçici değiştirip veri kapısını çalıştırır."""
+    from src.rules.registry import load_food_constraint_registry
+
+    registry = load_food_constraint_registry()
+    try:
+        mutasyon(registry)
+        return gate.karsilastir(gate.tabani_yukle(), gate.topla(yollar=("data",)), yollar=("data",))["data"]
+    finally:
+        load_food_constraint_registry.cache_clear()
+
+
+def test_kapi_isiriyor_cow_milk_alias_silinince():
+    # Davranış kapısı bunu görmez: katalog yolu sütü yine yakalar.
+    fark = _registry_yamasi(lambda r: r["ingredient_groups"]["cow_milk"]["aliases"].pop())
+    assert any("cow_milk/aliases" in g for g in fark["gevseme"]), fark
+
+
+def test_kapi_isiriyor_gluten_yulaf_muafiyeti_eklenince():
+    fark = _registry_yamasi(lambda r: r["ingredient_groups"]["gluten"]["allowed_prefixes"].append("yulaf"))
+    assert any("gluten/allowed_prefixes" in g and "yulaf" in g for g in fark["gevseme"]), fark
 
 
 # --------------------------------------------------------------------------

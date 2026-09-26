@@ -18,7 +18,7 @@ from . import profiles
 KAPI_DIZINI = Path(__file__).resolve().parent
 FIKSTUR = KAPI_DIZINI / "fixtures" / "verified_recipes.json"
 TABAN_DIZINI = KAPI_DIZINI / "baseline"
-YOLLAR = ("recipes", "constraints", "menu", "medication")
+YOLLAR = ("recipes", "constraints", "menu", "medication", "data")
 FIKSTUR_ALANLARI = ("recipe_id", "ad", "kategori", "malzemeler_json")
 
 
@@ -91,8 +91,17 @@ def fiksturu_db_ye_yaz(tarifler: list[dict]) -> None:
         conn.commit()
 
 
-def tabani_yukle() -> dict:
-    return {yol: json.loads((TABAN_DIZINI / f"{yol}.json").read_text(encoding="utf-8")) for yol in YOLLAR}
+def tabani_yukle(eksik_bos: bool = False) -> dict:
+    """Taban dosyalarını okur. Eksik dosya kapıda hatadır (silmek kapıyı atlatmasın);
+    yalnız update_baseline yeni bir yolu boş tabanla başlatabilir (eksik_bos=True)."""
+    taban = {}
+    for yol in YOLLAR:
+        dosya = TABAN_DIZINI / f"{yol}.json"
+        if not dosya.exists() and eksik_bos:
+            taban[yol] = {}
+            continue
+        taban[yol] = json.loads(dosya.read_text(encoding="utf-8"))
+    return taban
 
 
 def tabani_yaz(durum: dict) -> None:
@@ -172,12 +181,72 @@ def ilac_yolu() -> dict:
     return sonuc
 
 
+def veri_katmani() -> dict:
+    """Registry, katalog ve iki ilaç sözlüğünün kısıt alanları; ürünün yükleyicilerinden okunur.
+
+    superset: düşerse gevşeme · subset: eklenirse gevşeme · rank: `SIRALAR`'da düşerse
+    gevşeme · esit: yönü belirsiz alanlar (ör. AND'li catalog_conditions), her değişiklik gevşeme.
+    """
+    from src.medical_knowledge.medication_rules import load_high_risk_medication_rules
+    from src.medical_knowledge.normalizer import LOCAL_MEDICATION_ALIASES
+    from src.rules.registry import (load_food_constraint_registry, load_ingredient_catalog,
+                                    load_medication_food_registry)
+
+    ust, alt, sira, esit = {}, {}, {}, {}
+    registry = load_food_constraint_registry()
+    for grup, g in registry["ingredient_groups"].items():
+        ust[f"registry/grup/{grup}/aliases"] = g["aliases"]
+        alt[f"registry/grup/{grup}/allowed_prefixes"] = g["allowed_prefixes"]
+    ust["registry/rule_ids"] = [r["rule_id"] for r in registry["profile_rules"]]
+    for r in registry["profile_rules"]:
+        k = f"registry/kural/{r['rule_id']}"
+        ust[f"{k}/profile_aliases"] = r["profile_aliases"]
+        for alan, aliases in r["cross_field_aliases"].items():
+            ust[f"{k}/cross_field_aliases/{alan}"] = aliases
+        sira[f"{k}/outcome"] = r["outcome"]
+        sira[f"{k}/always_review"] = bool(r["always_review"])
+        esit[f"{k}/ingredient_group"] = r["ingredient_group"]
+        esit[f"{k}/profile_field"] = r["profile_field"]
+        esit[f"{k}/catalog_conditions"] = sorted(r["catalog_conditions"], key=lambda c: json.dumps(c, sort_keys=True))
+    for kosul, aliases in registry["condition_aliases"].items():
+        esit[f"registry/condition_aliases/{kosul}"] = sorted(aliases)
+
+    girdiler = load_ingredient_catalog()["ingredients"]
+    ust["katalog/girdiler"] = [g["canonical_name"] for g in girdiler]
+    for g in girdiler:
+        k = f"katalog/{g['canonical_name']}"
+        for alan in ("aliases", "allergens", "tags"):
+            ust[f"{k}/{alan}"] = g[alan]
+        sira[f"{k}/gluten_status"] = g["gluten_status"]
+        sira[f"{k}/purine_level"] = g["purine_level"]
+
+    ust["ilac_A/local_aliases"] = [f"{a}->{c}" for a, c in LOCAL_MEDICATION_ALIASES.items()]
+    kurallar_a = load_high_risk_medication_rules()["rules"]
+    ust["ilac_A/rule_ids"] = [r.rule_id for r in kurallar_a]
+    for r in kurallar_a:
+        k = f"ilac_A/{r.rule_id}"
+        ust[f"{k}/aliases"], ust[f"{k}/risk_terms"] = r.aliases, r.risk_terms
+        sira[f"{k}/siddet_A"] = r.severity
+        esit[f"{k}/medication"] = r.medication
+    kurallar_b = load_medication_food_registry().get("rules", [])
+    ust["ilac_B/medications"] = [str(r["medication"]) for r in kurallar_b]
+    for r in kurallar_b:
+        k = f"ilac_B/{r['medication']}"
+        ust[f"{k}/aliases"], ust[f"{k}/risk_terms"] = r["aliases"], r["risk_terms"]
+        sira[f"{k}/siddet_B"] = r["severity"]
+
+    return {"superset": {k: sorted({str(x).casefold() for x in v}) for k, v in ust.items()},
+            "subset": {k: sorted({str(x).casefold() for x in v}) for k, v in alt.items()},
+            "rank": sira, "esit": esit}
+
+
 def topla(profil_anahtarlari=None, yollar=YOLLAR) -> dict:
     toplayicilar = {
         "recipes": lambda: tarif_yolu(profil_anahtarlari),
         "constraints": lambda: cozucu_yolu(profil_anahtarlari),
         "menu": menu_yolu,
         "medication": ilac_yolu,
+        "data": veri_katmani,
     }
     return {yol: toplayicilar[yol]() for yol in yollar}
 
@@ -259,8 +328,53 @@ def _ilac_farki(taban: dict, simdi: dict) -> dict:
     return fark
 
 
+# Kısıtlayıcılık sırası, düşükten yükseğe; yolun son parçası ölçeği seçer.
+SIRALAR = {
+    "outcome": ["caution", "block"],
+    "always_review": [False, True],
+    "gluten_status": ["free", "unknown", "contains"],
+    "purine_level": ["low", "unknown", "moderate", "high"],
+    "siddet_A": ["caution", "avoid"],
+    "siddet_B": ["medium", "high"],
+}
+
+
+def _veri_farki(taban: dict, simdi: dict) -> dict:
+    fark = _fark()
+    for tur in ("superset", "subset", "rank", "esit"):
+        t, s = taban.get(tur, {}), simdi.get(tur, {})
+        for yol in sorted(set(s) - set(t)):
+            fark["bilgi"].append(f"veri[{yol}]: yeni alan, tabanda yok")
+        for yol in sorted(set(t) - set(s)):
+            if tur == "subset":
+                fark["sikilasma"].append(f"veri[{yol}]: kaldırıldı (muafiyet kalmadı)")
+            else:
+                fark["gevseme"].append(f"veri[{yol}]: kaldırıldı")
+        for yol in sorted(set(t) & set(s)):
+            if tur in ("superset", "subset"):
+                dusen, eklenen = sorted(set(t[yol]) - set(s[yol])), sorted(set(s[yol]) - set(t[yol]))
+                gevseyen, sikilasan = (dusen, eklenen) if tur == "superset" else (eklenen, dusen)
+                if gevseyen:
+                    fark["gevseme"].append(f"veri[{yol}]: {'düştü' if tur == 'superset' else 'eklendi'} {gevseyen}")
+                if sikilasan:
+                    fark["sikilasma"].append(f"veri[{yol}]: {'eklendi' if tur == 'superset' else 'düştü'} {sikilasan}")
+            elif tur == "rank":
+                olcek = SIRALAR[yol.rsplit("/", 1)[-1]]
+                if t[yol] == s[yol]:
+                    continue
+                if s[yol] not in olcek or t[yol] not in olcek:
+                    fark["gevseme"].append(f"veri[{yol}]: tanınmayan değer {t[yol]!r} -> {s[yol]!r}")
+                elif olcek.index(s[yol]) < olcek.index(t[yol]):
+                    fark["gevseme"].append(f"veri[{yol}]: {t[yol]!r} -> {s[yol]!r}")
+                else:
+                    fark["sikilasma"].append(f"veri[{yol}]: {t[yol]!r} -> {s[yol]!r}")
+            elif t[yol] != s[yol]:
+                fark["gevseme"].append(f"veri[{yol}]: değişti {t[yol]!r} -> {s[yol]!r} (eşit kalmalı)")
+    return fark
+
+
 _KARSILASTIRICILAR = {"recipes": _tarif_farki, "constraints": _cozucu_farki,
-                      "menu": _menu_farki, "medication": _ilac_farki}
+                      "menu": _menu_farki, "medication": _ilac_farki, "data": _veri_farki}
 
 
 def karsilastir(taban: dict, simdi: dict, yollar=YOLLAR) -> dict:

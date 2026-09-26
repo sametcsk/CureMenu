@@ -981,7 +981,15 @@ python -m tests.safety_gate.update_baseline --reason "..." --allow-release --pro
 - **Taban bugünkü açıkları da içerir** (Sütlaç F4, Warfarin → Ispanaklı börek, susam/soya çözülemiyor). Kapı "doğru" demez, "HEAD'den kötü değil" der.
 - **Gevşeme** yalnız `data/catalog_decisions.provenance.json` içinde `yon=gevsetme` **ve** `uzman_onayi=onaylandi` olan bir kararla tabana alınır (§11.5.0). Kısıtlama kararı serbest bırakma yetkisi değildir.
 - **Fikstür yenileme:** `--refresh-fixture` canlı DB'yi salt okuma kipinde okur. Tarif kıyası `recipe_id` kesişimi üzerinden yapılır. Yeni tarif ve çıkarılan tarif ayrı raporlanır, ikisi de gevşeme sayılmaz. Her güncelleme `tests/safety_gate/BASELINE_LOG.md`'ye yazılır.
-- **Kapı ısırıyor mu:** `test_kapi_isiriyor_registry_alias_cikarilinca` gluten grubundan `un` alias'ını geçici çıkarır ve gevşemenin yakalandığını doğrular. Not: süt/laktoz/yumurta alias'ları tek başına çıkarıldığında katalog yolu aynı alerjeni yine yakaladığı için kapıda iz bırakmaz (26 Eylül 2026 taraması).
+- **Kapı ısırıyor mu:** `test_kapi_isiriyor_registry_alias_cikarilinca` gluten grubundan `un` alias'ını geçici çıkarır ve gevşemenin yakalandığını doğrular. Not: süt/laktoz/yumurta alias'ları tek başına çıkarıldığında katalog yolu aynı alerjeni yine yakaladığı için davranış kapısında iz bırakmaz (26 Eylül 2026 taraması).
+- **Veri seviyesi kapı (`baseline/data.json`) bu kör noktayı kapatır.** Registry, katalog ve iki ilaç sözlüğü doğrudan ürünün yükleyicilerinden okunur, aynı tek yönlü kuralla karşılaştırılır:
+  - **⊇ (düşerse gevşeme):** grup `aliases`, `profile_aliases`, `cross_field_aliases`, kural id'leri, katalog girdileri ve girdilerin `aliases`/`allergens`/`tags` alanları, `LOCAL_MEDICATION_ALIASES` çiftleri, ilaç `aliases`/`risk_terms`.
+  - **⊆ (eklenirse gevşeme):** `allowed_prefixes`.
+  - **Sıra (düşerse gevşeme, `gate.SIRALAR`):** `outcome` block>caution, `always_review`, `gluten_status` contains>unknown>free, `purine_level` high>moderate>unknown>low, A şiddeti avoid>caution, B şiddeti high>medium. Tanınmayan değer gevşeme sayılır.
+  - **Eşit kalmalı:** `catalog_conditions` (AND mantığıyla çalışır, `rule_engine.py:301`; koşul eklemek daraltır), `ingredient_group`, `profile_field`, `condition_aliases` (değişmez 1'deki sağlık etiketi süzgecini besler, iki yönde de risklidir), ilaç kuralının `medication` alanı.
+  - Isırık testleri: `cow_milk` grubundan bir alias silinince ve gluten grubuna `yulaf` muafiyeti eklenince kapı KIRMIZI olur.
+  - Katalogda hiçbir kuralın okumadığı alanlar (`vitamin_k_level`, `ckd_caution_tags`, `milk_product`, §11.5.2) kilitlenmez.
+  - Bir taban dosyası silinirse kapı hata verir. Yeni bir yol yalnız `update_baseline` ile boş tabandan başlatılabilir.
 
 ---
 

@@ -105,7 +105,7 @@ def main(argv=None) -> int:
         print(f"İlk taban yazıldı: {len(tarifler)} tarif, {len(simdi['recipes']['gecen'])} profil.")
         return 0
 
-    fark = gate.karsilastir(gate.tabani_yukle(), simdi)
+    fark = gate.karsilastir(gate.tabani_yukle(eksik_bos=True), simdi)
     RAPOR_DOSYASI.parent.mkdir(parents=True, exist_ok=True)
     RAPOR_DOSYASI.write_text("\n".join(gate.rapor_satirlari(fark)) + "\n", encoding="utf-8")
     for yol, f in fark.items():
