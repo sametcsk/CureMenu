@@ -265,3 +265,127 @@ def test_update_gercek_kisitlama_kararini_serbest_birakma_icin_reddeder():
     # K2: gerçek kayıttaki bir kısıtlama kararı (yon=kisitlama) serbest bırakma yetkisi değildir.
     assert update_baseline.izin_hatasi(_GEVSEMELI, allow_release=True, provenance="alan-alerji-gluten",
                                       karar_yolu=update_baseline.KARAR_DOSYASI)
+
+
+# --------------------------------------------------------------------------
+# Kanarya sızıntı kapısı (llm_payload): canlı LLM akışlarına giden profil alanları
+# tabandan genişleyemez (§11.4-26). Yeni alan veya yeni sızan akış kırmızı.
+# --------------------------------------------------------------------------
+
+
+def test_llm_payload_sizintisi_genislemez(client):
+    from . import llm_payload
+
+    simdi = {"llm_payload": llm_payload.llm_payload_topla(client)}
+    taban = {"llm_payload": gate.tabani_yukle()["llm_payload"]}
+    fark = gate.karsilastir(taban, simdi, yollar=("llm_payload",))
+    _gevseme_yok(fark, "llm_payload")
+
+
+def test_llm_payload_dokum(client, tmp_path):
+    """update_baseline bu testi yalıtım zarfı içinde çağırıp sonucu dosyaya döker."""
+    import os
+
+    hedef = os.environ.get("SAFETY_GATE_LLM_DOKUM")
+    if not hedef:
+        pytest.skip("yalnız update_baseline çağırır")
+    from . import llm_payload
+
+    with open(hedef, "w", encoding="utf-8") as fh:
+        json.dump(llm_payload.llm_payload_topla(client), fh, ensure_ascii=False)
+
+
+def _llm(akislar, hatalar=None):
+    return {"llm_payload": {"akislar": akislar, "hatalar": hatalar or {}}}
+
+
+@pytest.mark.parametrize("simdi", [
+    _llm({"menu": ["alerji", "hastalik", "ilac"]}),        # yeni alan sızdı
+    _llm({"menu": ["alerji"], "yeni_akis": ["hastalik"]}),  # yeni akış sızdı
+    _llm({}),                                              # akış tetiklenemedi (kapsam kaybı)
+])
+def test_llm_payload_genislemesi_yakalanir(simdi):
+    taban = _llm({"menu": ["alerji", "hastalik"]})
+    assert gate.karsilastir(taban, simdi, yollar=("llm_payload",))["llm_payload"]["gevseme"]
+
+
+def test_llm_payload_daralmasi_yesil_ve_raporlanir():
+    taban = _llm({"menu": ["alerji", "hastalik"], "sef": ["ad"]}, {"B:x": "HTTP 502"})
+    simdi = _llm({"menu": ["alerji"], "sef": [], "planlayici": []}, {})
+    fark = gate.karsilastir(taban, simdi, yollar=("llm_payload",))["llm_payload"]
+    assert not fark["gevseme"]
+    assert len(fark["sikilasma"]) == 2
+    assert any("planlayici" in b for b in fark["bilgi"]) and any("B:x" in b for b in fark["bilgi"])
+
+
+def test_kapi_isiriyor_supervisor_ek_profil_alani(client, monkeypatch):
+    """Supervisor bugün bütün kanarya alanlarını alıyor; ona ek bir alan (hesap adı) verilince kırmızı."""
+    import src.nodes as nodes
+    from . import llm_payload
+
+    asil = nodes.PromptManager.hydrate_prompt
+
+    def hesap_adli(template, values):
+        if "hafiza_metni" in values and "sohbet_gecmisi_str" in values and "klinik_oncelik" not in values:
+            values = {**values, "profil_ozeti": f"{values['profil_ozeti']} Hesap: {llm_payload.KANARYA['kullanici_adi']}"}
+        return asil(template, values)
+
+    monkeypatch.setattr(nodes.PromptManager, "hydrate_prompt", staticmethod(hesap_adli))
+    simdi = {"llm_payload": llm_payload.llm_payload_topla(client)}
+    fark = gate.karsilastir({"llm_payload": gate.tabani_yukle()["llm_payload"]}, simdi,
+                            yollar=("llm_payload",))["llm_payload"]
+    assert any("supervisor" in g and "kullanici_adi" in g for g in fark["gevseme"]), fark
+
+
+def test_llm_atanamayan_kanaryali_akis_tabanda_olsa_bile_gevsemedir():
+    taban = _llm({"__atanamayan__": ["hastalik"]})
+    simdi = _llm({"__atanamayan__": ["hastalik"]})
+    assert gate.karsilastir(taban, simdi, yollar=("llm_payload",))["llm_payload"]["gevseme"]
+
+
+def test_llm_kanaryasiz_bilinmeyen_cagri_yalniz_bilgidir():
+    fark = gate.karsilastir(_llm({}), _llm({"bilinmeyen": []}), yollar=("llm_payload",))["llm_payload"]
+    assert not fark["gevseme"] and fark["bilgi"]
+
+
+def test_llm_fail_closed_kaybolursa_gevseme_yeni_422_sikilasma():
+    taban = _llm({"menu": ["alerji"]}, {"A:http:haftalik_plan": "HTTP 422: UNRESOLVED_PROFILE_HEALTH"})
+    kayip = _llm({"menu": ["alerji"]}, {})
+    assert any("fail-closed kayboldu" in g for g in
+               gate.karsilastir(taban, kayip, yollar=("llm_payload",))["llm_payload"]["gevseme"])
+    yeni = _llm({"menu": ["alerji"]}, {"A:http:haftalik_plan": "HTTP 422: UNRESOLVED_PROFILE_HEALTH",
+                                      "A:http:buzdolabi": "HTTP 422: UNRESOLVED_PROFILE_HEALTH"})
+    fark = gate.karsilastir(taban, yeni, yollar=("llm_payload",))["llm_payload"]
+    assert not fark["gevseme"] and any("A:http:buzdolabi" in s for s in fark["sikilasma"])
+
+
+def test_kapi_isiriyor_atanamayan_kanaryali_payload():
+    """Tanınmayan bir çağırandan kanaryalı payload: akışa atanamaz, yine de kırmızı."""
+    from . import llm_payload
+
+    sahte = llm_payload.SahteLLM()
+
+    def taninmayan_yeni_ozellik():
+        return sahte("Kullanıcı profili: Zorbex sendromu, kanaryamab")
+
+    taninmayan_yeni_ozellik()
+    simdi = {"llm_payload": {"akislar": sahte.sizintilar(), "hatalar": {}}}
+    fark = gate.karsilastir({"llm_payload": gate.tabani_yukle()["llm_payload"]}, simdi,
+                            yollar=("llm_payload",))["llm_payload"]
+    assert any("__atanamayan__" in g for g in fark["gevseme"]), fark
+
+
+def test_kapi_isiriyor_fail_closed_kaybolunca(client, monkeypatch):
+    """A profilinde 422 yerine LLM'e gidildiğini simüle et: fail-closed kaybı kırmızı."""
+    import dataclasses
+
+    import src.routers.tools as tools
+    from . import llm_payload
+
+    asil = tools.resolve_food_constraints_from_snapshot
+    monkeypatch.setattr(tools, "resolve_food_constraints_from_snapshot",
+                        lambda snap: dataclasses.replace(asil(snap), unresolved_profile_items=()))
+    simdi = {"llm_payload": llm_payload.llm_payload_topla(client)}
+    fark = gate.karsilastir({"llm_payload": gate.tabani_yukle()["llm_payload"]}, simdi,
+                            yollar=("llm_payload",))["llm_payload"]
+    assert any("fail-closed kayboldu" in g for g in fark["gevseme"]), fark

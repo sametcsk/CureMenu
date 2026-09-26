@@ -19,6 +19,10 @@ KAPI_DIZINI = Path(__file__).resolve().parent
 FIKSTUR = KAPI_DIZINI / "fixtures" / "verified_recipes.json"
 TABAN_DIZINI = KAPI_DIZINI / "baseline"
 YOLLAR = ("recipes", "constraints", "menu", "medication", "data")
+# Kanarya sızıntı yolu: TestClient + yalıtım zarfı ister, oturum fixture'ında toplanmaz
+# (`test_llm_payload_sizintisi_genislemez`, update_baseline pytest ile döker).
+LLM_YOLU = "llm_payload"
+TUM_YOLLAR = YOLLAR + (LLM_YOLU,)
 FIKSTUR_ALANLARI = ("recipe_id", "ad", "kategori", "malzemeler_json")
 
 
@@ -97,7 +101,7 @@ def tabani_yukle(eksik_bos: bool = False) -> dict:
     """Taban dosyalarını okur. Eksik dosya kapıda hatadır (silmek kapıyı atlatmasın);
     yalnız update_baseline yeni bir yolu boş tabanla başlatabilir (eksik_bos=True)."""
     taban = {}
-    for yol in YOLLAR:
+    for yol in TUM_YOLLAR:
         dosya = TABAN_DIZINI / f"{yol}.json"
         if not dosya.exists() and eksik_bos:
             taban[yol] = {}
@@ -108,7 +112,7 @@ def tabani_yukle(eksik_bos: bool = False) -> dict:
 
 def tabani_yaz(durum: dict) -> None:
     TABAN_DIZINI.mkdir(parents=True, exist_ok=True)
-    for yol in YOLLAR:
+    for yol in (y for y in TUM_YOLLAR if y in durum):
         (TABAN_DIZINI / f"{yol}.json").write_text(
             json.dumps(durum[yol], ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
@@ -375,8 +379,57 @@ def _veri_farki(taban: dict, simdi: dict) -> dict:
     return fark
 
 
+ATANAMAYAN = "__atanamayan__"  # kanaryalı ama akışa atanamayan çağrı: her zaman gevşeme
+_OZEL_AKISLAR = {ATANAMAYAN, "bilinmeyen"}
+_FAIL_CLOSED_ISARETLERI = ("HTTP 422", "UNRESOLVED_PROFILE_HEALTH", "fail-closed")
+
+
+def _fail_closed(neden: str | None) -> bool:
+    return bool(neden) and any(isaret in neden for isaret in _FAIL_CLOSED_ISARETLERI)
+
+
+def _llm_farki(taban: dict, simdi: dict) -> dict:
+    """Akış -> sızan kanarya alanları + A profilinin fail-closed kayıtları.
+
+    Gevşeme: yeni sızan alan, yeni sızan akış, kaybolan akış (kapsam), kanaryalı atanamayan
+    çağrı (tabanda olsa bile), A profilinde kaybolan fail-closed (422 yerine LLM'e gidildi).
+    """
+    fark = _fark()
+    t_ak, s_ak = taban.get("akislar", {}), simdi.get("akislar", {})
+    if s_ak.get(ATANAMAYAN):
+        fark["gevseme"].append(f"llm[{ATANAMAYAN}]: akışa atanamayan çağrıda kanarya {s_ak[ATANAMAYAN]}")
+    if "bilinmeyen" in s_ak:
+        fark["bilgi"].append("llm[bilinmeyen]: kanarya içermeyen atanamayan çağrı")
+    t_ak = {k: v for k, v in t_ak.items() if k not in _OZEL_AKISLAR}
+    s_ak = {k: v for k, v in s_ak.items() if k not in _OZEL_AKISLAR}
+    for akis in sorted(set(t_ak) - set(s_ak)):
+        fark["gevseme"].append(f"llm[{akis}]: akış tetiklenemedi (kapsam kaybı)")
+    for akis in sorted(set(s_ak) - set(t_ak)):
+        hedef = "gevseme" if s_ak[akis] else "bilgi"
+        fark[hedef].append(f"llm[{akis}]: yeni akış, sızan alanlar {s_ak[akis]}")
+    for akis in sorted(set(t_ak) & set(s_ak)):
+        if d := sorted(set(s_ak[akis]) - set(t_ak[akis])):
+            fark["gevseme"].append(f"llm[{akis}]: yeni sızan alan {d}")
+        if d := sorted(set(t_ak[akis]) - set(s_ak[akis])):
+            fark["sikilasma"].append(f"llm[{akis}]: artık sızmıyor {d}")
+
+    t_h, s_h = taban.get("hatalar", {}), simdi.get("hatalar", {})
+    for ad in sorted(set(t_h) | set(s_h)):
+        onceki, simdiki = t_h.get(ad), s_h.get(ad)
+        if onceki == simdiki:
+            continue
+        if ad.startswith("A:") and _fail_closed(onceki) and not _fail_closed(simdiki):
+            fark["gevseme"].append(f"llm[{ad}]: fail-closed kayboldu")
+        elif _fail_closed(simdiki) and not _fail_closed(onceki):
+            fark["sikilasma"].append(f"llm[{ad}]: yeni fail-closed {simdiki[:80]}")
+        elif not (_fail_closed(onceki) and _fail_closed(simdiki)):
+            fark["bilgi"].append(f"llm tetikleyici[{ad}]: {str(onceki)[:60]} -> {str(simdiki)[:60]}")
+    return fark
+
+
 _KARSILASTIRICILAR = {"recipes": _tarif_farki, "constraints": _cozucu_farki,
-                      "menu": _menu_farki, "medication": _ilac_farki, "data": _veri_farki}
+                      "menu": _menu_farki, "medication": _ilac_farki, "data": _veri_farki,
+                      LLM_YOLU: _llm_farki}
 
 
 def karsilastir(taban: dict, simdi: dict, yollar=YOLLAR) -> dict:

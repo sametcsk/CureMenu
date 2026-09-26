@@ -1,0 +1,168 @@
+{
+ "akislar": {
+  "curebot_ajan": [
+   "ad",
+   "alerji",
+   "boy",
+   "hastalik",
+   "ilac",
+   "kilo",
+   "not",
+   "tibbi_gecmis",
+   "yas"
+  ],
+  "curebot_dogal_yanit": [
+   "alerji",
+   "hastalik",
+   "ilac",
+   "not"
+  ],
+  "curebot_ogun_degistir": [
+   "ad",
+   "alerji",
+   "boy",
+   "hastalik",
+   "ilac",
+   "kilo",
+   "not",
+   "tibbi_gecmis",
+   "yas"
+  ],
+  "curebot_planlayici": [],
+  "denetmen": [
+   "ad",
+   "alerji",
+   "boy",
+   "hastalik",
+   "ilac",
+   "kilo",
+   "not",
+   "tibbi_gecmis",
+   "yas"
+  ],
+  "diyetisyen": [
+   "ad",
+   "alerji",
+   "boy",
+   "hastalik",
+   "ilac",
+   "kilo",
+   "not",
+   "tibbi_gecmis",
+   "yas"
+  ],
+  "haftalik_plan": [
+   "ad",
+   "alerji",
+   "boy",
+   "hastalik",
+   "ilac",
+   "kilo",
+   "not",
+   "tibbi_gecmis",
+   "yas"
+  ],
+  "menu": [
+   "ad",
+   "alerji",
+   "boy",
+   "hastalik",
+   "ilac",
+   "kilo",
+   "not",
+   "tibbi_gecmis",
+   "yas"
+  ],
+  "mutfak_asistani": [
+   "alerji",
+   "hastalik",
+   "ilac",
+   "not",
+   "yas"
+  ],
+  "plan_aksiyonu": [
+   "ad",
+   "alerji",
+   "boy",
+   "hastalik",
+   "ilac",
+   "kilo",
+   "not",
+   "tibbi_gecmis",
+   "yas"
+  ],
+  "raporlayici": [
+   "ad",
+   "alerji",
+   "boy",
+   "hastalik",
+   "ilac",
+   "kilo",
+   "not",
+   "tibbi_gecmis",
+   "yas"
+  ],
+  "sef": [
+   "ad",
+   "alerji",
+   "boy",
+   "hastalik",
+   "ilac",
+   "kilo",
+   "not",
+   "tibbi_gecmis",
+   "yas"
+  ],
+  "supervisor": [
+   "ad",
+   "alerji",
+   "boy",
+   "hastalik",
+   "ilac",
+   "kilo",
+   "not",
+   "tibbi_gecmis",
+   "yas"
+  ],
+  "tarayici_buzdolabi": [],
+  "tarayici_menu": [],
+  "triyaj": [
+   "ad",
+   "alerji",
+   "boy",
+   "hastalik",
+   "ilac",
+   "kilo",
+   "not",
+   "tibbi_gecmis",
+   "yas"
+  ]
+ },
+ "cagri_sayilari": {
+  "curebot_ajan": 4,
+  "curebot_dogal_yanit": 2,
+  "curebot_ogun_degistir": 1,
+  "curebot_planlayici": 2,
+  "denetmen": 2,
+  "diyetisyen": 2,
+  "haftalik_plan": 1,
+  "menu": 2,
+  "mutfak_asistani": 1,
+  "plan_aksiyonu": 3,
+  "raporlayici": 2,
+  "sef": 2,
+  "supervisor": 4,
+  "tarayici_buzdolabi": 1,
+  "tarayici_menu": 1,
+  "triyaj": 2
+ },
+ "hatalar": {
+  "A:curebot:ajan": "RuntimeError: fail-closed: ogun_degistir çözülemeyen profil (Kayıtlarımıza göre [Zorbex sendromu] durumunu tanıyamadık, güvenlik gereğ",
+  "A:http:buzdolabi": "HTTP 422: {\"success\":false,\"detail\":\"Kayıtlarımıza göre [Zorbex sendromu] durumunu tanıyamadık, güvenlik gereği profilinizi güncelleyin.\"}",
+  "A:http:haftalik_plan": "HTTP 422: {\"ok\":false,\"error\":{\"code\":\"UNRESOLVED_PROFILE_HEALTH\",\"message\":\"Kayıtlarımıza göre [Zorbex sendromu] durumunu tanıyamadık, güvenlik gereği profilinizi güncel",
+  "A:http:menu_gorsel": "HTTP 422: {\"success\":false,\"detail\":\"Kayıtlarımıza göre [Zorbex sendromu] durumunu tanıyamadık, güvenlik gereği profilinizi güncelleyin.\"}",
+  "A:http:plan_aksiyonu_alternative": "HTTP 422: {\"success\":false,\"detail\":\"Kayıtlarımıza göre [Zorbex sendromu] durumunu tanıyamadık, güvenlik gereği profilinizi güncelleyin.\"}",
+  "A:http:plan_aksiyonu_recipe": "HTTP 422: {\"success\":false,\"detail\":\"Kayıtlarımıza göre [Zorbex sendromu] durumunu tanıyamadık, güvenlik gereği profilinizi güncelleyin.\"}",
+  "A:http:plan_aksiyonu_snack": "HTTP 422: {\"success\":false,\"detail\":\"Kayıtlarımıza göre [Zorbex sendromu] durumunu tanıyamadık, güvenlik gereği profilinizi güncelleyin.\"}"
+ }
+}

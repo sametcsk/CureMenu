@@ -45,6 +45,21 @@ def izin_hatasi(fark: dict, *, allow_release: bool, provenance: str | None, kara
     return None
 
 
+def _llm_payload_dok() -> dict:
+    """llm_payload yolunu pytest yalıtım zarfı içinde toplar (TestClient + geçici DB/Chroma)."""
+    with tempfile.TemporaryDirectory() as gecici:
+        hedef = Path(gecici) / "llm_payload.json"
+        sonuc = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+             "tests/safety_gate/test_safety_gate.py::test_llm_payload_dokum"],
+            cwd=REPO_KOKU, env={**os.environ, "SAFETY_GATE_LLM_DOKUM": str(hedef)},
+            capture_output=True, text=True,
+        )
+        if sonuc.returncode != 0 or not hedef.exists():
+            raise RuntimeError("llm_payload toplanamadı:\n" + sonuc.stdout[-2000:])
+        return json.loads(hedef.read_text(encoding="utf-8"))
+
+
 def _head() -> str:
     try:
         return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO_KOKU,
@@ -91,6 +106,7 @@ def main(argv=None) -> int:
         with tempfile.TemporaryDirectory() as gecici, gate.gecici_ortam(Path(gecici) / "gate.db"):
             gate.fiksturu_db_ye_yaz(tarifler)
             simdi = gate.topla()
+        simdi[gate.LLM_YOLU] = _llm_payload_dok()
     except BaseException:
         if onceki_fikstur is not None:
             gate.FIKSTUR.write_text(onceki_fikstur, encoding="utf-8")
@@ -105,7 +121,12 @@ def main(argv=None) -> int:
         print(f"İlk taban yazıldı: {len(tarifler)} tarif, {len(simdi['recipes']['gecen'])} profil.")
         return 0
 
-    fark = gate.karsilastir(gate.tabani_yukle(eksik_bos=True), simdi)
+    fark = gate.karsilastir(gate.tabani_yukle(eksik_bos=True), simdi, yollar=gate.TUM_YOLLAR)
+    # Taban dosyası olmayan yol ilk kez başlatılıyor: bugünkü durum kabul edilen başlangıçtır,
+    # gevşeme sayılmaz. (Kapı eksik dosyada hata verir; silmek kapıyı atlatmaz.)
+    for yol in gate.TUM_YOLLAR:
+        if not (gate.TABAN_DIZINI / f"{yol}.json").exists():
+            fark[yol] = {"gevseme": [], "sikilasma": [], "bilgi": [f"yeni yol başlatıldı: {yol}"]}
     RAPOR_DOSYASI.parent.mkdir(parents=True, exist_ok=True)
     RAPOR_DOSYASI.write_text("\n".join(gate.rapor_satirlari(fark)) + "\n", encoding="utf-8")
     for yol, f in fark.items():

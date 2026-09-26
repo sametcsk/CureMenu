@@ -39,3 +39,16 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
   - [data] BILGI: veri[ilac_B/levotiroksin/risk_terms]: yeni alan, tabanda yok
   - [data] BILGI: veri[ilac_B/medications]: yeni alan, tabanda yok
   - [data] BILGI: veri[ilac_B/metformin/aliases]: yeni alan, tabanda yok
+
+## 2026-09-26 — Kanarya sızıntı kapısı (llm_payload): 26 Eylül ölçümü, §11.4-26 — mevcut sızıntılar kabul edilen başlangıç; 15+1 akış (curebot_tools.py:357 dahil), A profili fail-closed kayıtları korunur
+
+- HEAD: `5d9feac`
+- Serbest bırakma kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, sıkılaşma 0, bilgi 0
+- menu: gevşeme 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, sıkılaşma 0, bilgi 0
+- llm_payload: gevşeme 0, sıkılaşma 0, bilgi 1
+  - [llm_payload] BILGI: yeni yol başlatıldı: llm_payload
