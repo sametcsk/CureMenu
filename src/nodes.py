@@ -12,7 +12,7 @@ from src.llm import invoke_with_model_fallback, parse_llm_response
 from src.agent_state import AgentState
 from src.logger import get_logger, log_failure
 from src.memory import klinik_bilgi_getir
-from src.messages import GUARDRAIL_UYARI
+from src.messages import DENETIM_DOGRULANAMADI, GUARDRAIL_UYARI
 from src.prompt_manager import PromptManager
 from src.governance.decision import calculate_confidence, extract_citations_from_rag
 from src.governance.events import event_update, make_event
@@ -271,6 +271,15 @@ def beslenme_uzmani(state: AgentState) -> dict:
         deneme_sayisi=deneme,
         hedef_islem="SECENEK_SUN_BITTI",
     )
+
+
+_SAFE_SATIRI = re.compile(r"^\s*[-*_\s]*SAFE[\s*_]*:[\s*_\[]*(YES|NO)[\s*_\].]*$", re.IGNORECASE | re.MULTILINE)
+
+
+def _denetim_karari(icerik: str) -> bool | None:
+    """Denetmen yanıtındaki tek ve açık SAFE satırı; yok, boş ya da çelişkiliyse None (fail-closed)."""
+    kararlar = {karar.upper() for karar in _SAFE_SATIRI.findall(icerik or "")}
+    return kararlar == {"YES"} if len(kararlar) == 1 else None
 
 
 def denetleyici_node(state: AgentState) -> dict:
@@ -576,9 +585,15 @@ def denetleyici_node(state: AgentState) -> dict:
     
     cevap = invoke_with_model_fallback(prompt)
     icerik = parse_llm_response(cevap)
-    
-    if "SAFE: NO" in icerik.upper():
-        sebep = icerik.split("REASON:")[1].strip() if "REASON:" in icerik else "Tıbbi profilinize uygun değil."
+    karar = _denetim_karari(icerik)
+
+    if karar is not True:
+        # Ayrıştırılamayan yanıtın metni kullanıcıya ya da olaya taşınmaz; öneri güvenli sayılmaz.
+        if karar is None:
+            sebep, olay_sebebi = DENETIM_DOGRULANAMADI, "auditor_response_unparseable"
+        else:
+            sebep = icerik.split("REASON:")[1].strip() if "REASON:" in icerik else "Tıbbi profilinize uygun değil."
+            olay_sebebi = sebep
         logger.warning(
             "event=medical_safety_review component=auditor status=blocked "
             "recommendation_chars=%d reason_chars=%d",
@@ -609,7 +624,7 @@ def denetleyici_node(state: AgentState) -> dict:
                     "RiskClassified",
                     "auditor",
                     status="blocked",
-                    metadata={"reason": sebep, "risk_score": confidence["medical_risk"]},
+                    metadata={"reason": olay_sebebi, "risk_score": confidence["medical_risk"]},
                 ),
             ],
             guvenli_mi=False,
