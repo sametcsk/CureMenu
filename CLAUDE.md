@@ -65,6 +65,15 @@ Mimari kararlar `docs/architecture/principles.md`'ye uyar; çelişki varsa dur v
 
 Python/JSON dosyası yazarken bash heredoc kullanma; Write/Edit aracını kullan (kaçış hataları).
 
+## Orkestrasyon
+
+1. Şef işçilik yapmaz: ana oturum planlar, karar verir, birleştirir. Test koşusu, tarama, ölçüm, toplu düzenleme → alt ajan; alt ajan raporu ~30 satır, ham çıktı `.tmp/reports/` altına dosya.
+2. Model: tarama/test/ölçüm/basit düzenleme → Sonnet; klinik inceleme, mimari karar, bağımsız inceleme → Opus. Aynı anda en fazla 3 alt ajan.
+3. Sahiplik: aynı dosyaya iki ajan dokunmaz; `src/quality/**`, `src/rules/**`, `tests/safety_gate/baseline/**` tek ajan, sıralı.
+4. Worktree: çekirdekten bağımsız işler (web sitesi, doküman) ayrı worktree + dal. Birleştirme şefte, tam kapı yeşilken, FF ya da PR.
+5. Aynı hata 2. kez → buraya tek satır kural.
+6. Her yeşil adım commit; kesintide `.tmp/reports/gunluk_rapor.md` + `git log`'dan devam.
+
 ## Known debt — do not re-report
 
 These files already exceed the 800-line ceiling (verified 25 Sep 2026 with `wc -l`): `src/routers/chat.py` (1646), `src/routers/tools.py` (1457), `src/nodes.py` (1175 — was 1026 on 20 Sep; grew with security fix `5dd5859`), `src/curebot_intent.py` (1058). Flag only changes that make them **longer**.
