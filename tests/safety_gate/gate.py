@@ -24,7 +24,8 @@ YOLLAR = ("recipes", "constraints", "menu", "medication", "data")
 # (`test_llm_payload_sizintisi_genislemez`, update_baseline pytest ile döker).
 LLM_YOLU = "llm_payload"
 TUM_YOLLAR = YOLLAR + (LLM_YOLU,)
-FIKSTUR_ALANLARI = ("recipe_id", "ad", "kategori", "malzemeler_json")
+# `hazirlanis` P0-3b yanlış pozitif taraması içindir (tarif içeriği, kullanıcı verisi değil).
+FIKSTUR_ALANLARI = ("recipe_id", "ad", "kategori", "malzemeler_json", "hazirlanis")
 
 
 # --------------------------------------------------------------------------
@@ -91,9 +92,10 @@ def fiksturu_db_ye_yaz(tarifler: list[dict]) -> None:
     simdi = datetime.now(timezone.utc).isoformat()
     with get_connection() as conn:
         conn.executemany(
-            "INSERT INTO verified_recipes (recipe_id, ad, kategori, malzemeler_json, aktif, created_at) "
-            "VALUES (?, ?, ?, ?, 1, ?)",
-            [(t["recipe_id"], t["ad"], t["kategori"], t["malzemeler_json"], simdi) for t in tarifler],
+            "INSERT INTO verified_recipes (recipe_id, ad, kategori, malzemeler_json, hazirlanis, aktif, created_at) "
+            "VALUES (?, ?, ?, ?, ?, 1, ?)",
+            [(t["recipe_id"], t["ad"], t["kategori"], t["malzemeler_json"], t.get("hazirlanis", ""), simdi)
+             for t in tarifler],
         )
         conn.commit()
 
