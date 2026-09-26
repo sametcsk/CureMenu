@@ -128,6 +128,11 @@ Tek tek elle alias ekleme yok. Hat çevrimdışı çalışır, canlı akışa do
   - *Çevrimdışı LLM önerisi:* her aday için N=5 bağımsız örnekleme; yalnız **alerjen ekleyen**
     (kısıtlama yönü) öneriler; konsensüs ≥ 4/5. Alerjen kaldıran veya daraltan öneri hat
     tarafından atılır. Prompt'a yalnız malzeme adı gider (sağlık verisi yok).
+  - *Çok aileli konsensüs (kurucu kararı, 26 Eylül 2026):* bir LLM önerisi yalnız **en az iki
+    farklı model ailesi** (ör. Gemini + ikinci bir sağlayıcı) aynı alerjende hemfikirse
+    "konsensüs" sayılır; tek bir ailenin kendi içindeki tekrarları bağımsız görüş değildir.
+    İkinci aile anahtarı yoksa geçici yedek: Gemini 5 örnek / ≥ 4 ve öneri `tek_aile` diye
+    işaretlenir (diyetisyen paketinde görünür, otomatik onaylı sayılmaz).
 - **Çıktı:** `data/catalog_decisions.provenance.json`'a aday kayıt:
   `tur=alias_onerisi`, `yon=kisitlama`, `onay_turu=gecici_kisitlama`, `gerekli_uzman=diyetisyen`,
   `uzman_onayi=bekliyor`, `kaynak` (fikstür tarif id'leri), `oneri_uretici` (deterministik /

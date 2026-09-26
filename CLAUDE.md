@@ -63,6 +63,8 @@ python scripts/cost_report.py                    # LLM unit economics
 
 Mimari kararlar `docs/architecture/principles.md`'ye uyar; çelişki varsa dur ve sor.
 
+Python/JSON dosyası yazarken bash heredoc kullanma; Write/Edit aracını kullan (kaçış hataları).
+
 ## Known debt — do not re-report
 
 These files already exceed the 800-line ceiling (verified 25 Sep 2026 with `wc -l`): `src/routers/chat.py` (1646), `src/routers/tools.py` (1457), `src/nodes.py` (1175 — was 1026 on 20 Sep; grew with security fix `5dd5859`), `src/curebot_intent.py` (1058). Flag only changes that make them **longer**.

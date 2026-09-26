@@ -291,3 +291,83 @@ def client(test_db_path):
     with TestClient(app, base_url="https://testserver") as test_client:
         yield test_client
     limiter.reset()
+
+
+# --------------------------------------------------------------------------
+# Ağ kilidi
+# --------------------------------------------------------------------------
+
+_YEREL_ADRESLER = frozenset({"127.0.0.1", "localhost", "::1", "0.0.0.0"})
+
+
+def _sayisal_ip(ad: str) -> bool:
+    import ipaddress
+
+    try:
+        ipaddress.ip_address(ad)
+    except ValueError:
+        return False
+    return True
+
+
+@pytest.fixture(autouse=True)
+def _test_ag_kilidi(request, monkeypatch):
+    """Test ağa çıkamaz: yerel olmayan socket bağlantısı ve gerçek LLM istemcisi kurulumu anında hata.
+
+    TestClient süreç içidir, socket açmaz; localhost (asyncio self-pipe, E2E sunucusu) serbesttir.
+    Ürün kodundaki fail-open bloklar hatayı yutabilir; bu yüzden her girişim kaydedilir ve test
+    sonunda yine kırmızı olur. Yalnız istemci YAPILANDIRMASINI inceleyen testler (ağa çıkmadan)
+    `@pytest.mark.llm_istemci_yapilandirmasi` ile `build_llm` kurabilir; socket kilidi onlarda da geçerlidir.
+    Değer olarak ihlal listesini verir (kilidin kendi ısırma testi için).
+    """
+    import socket
+
+    import src.llm as llm
+
+    ihlaller: list[str] = []
+    asil_connect, asil_connect_ex = socket.socket.connect, socket.socket.connect_ex
+
+    def _yerel(sock, adres) -> bool:
+        if sock.family == getattr(socket, "AF_UNIX", None):
+            return True
+        host = adres[0] if isinstance(adres, tuple) else adres
+        return str(host) in _YEREL_ADRESLER
+
+    def connect(self, adres):
+        if not _yerel(self, adres):
+            ihlaller.append(f"socket:{adres}")
+            raise RuntimeError(f"test ağa çıkamaz: {adres}")
+        return asil_connect(self, adres)
+
+    def connect_ex(self, adres):
+        if not _yerel(self, adres):
+            ihlaller.append(f"socket:{adres}")
+            raise RuntimeError(f"test ağa çıkamaz: {adres}")
+        return asil_connect_ex(self, adres)
+
+    # Windows asyncio (Proactor) bağlantıyı C seviyesinde kurar ve connect yamasını atlar; ad
+    # çözümlemesi ise buradan geçer. Yerel olmayan bir host adının çözümlenmesi de girişimdir.
+    # Kalıntı açık: sayısal dış IP'ye asyncio bağlantısı (handoff §11.4-27).
+    asil_getaddrinfo = socket.getaddrinfo
+
+    def getaddrinfo(host, *args, **kwargs):
+        ad = host.decode() if isinstance(host, bytes) else str(host or "")
+        if ad and ad not in _YEREL_ADRESLER and not _sayisal_ip(ad):
+            ihlaller.append(f"dns:{ad}")
+            raise RuntimeError(f"test ağa çıkamaz: {ad}")
+        return asil_getaddrinfo(host, *args, **kwargs)
+
+    monkeypatch.setattr(socket.socket, "connect", connect)
+    monkeypatch.setattr(socket.socket, "connect_ex", connect_ex)
+    monkeypatch.setattr(socket, "getaddrinfo", getaddrinfo)
+    if request.node.get_closest_marker("llm_istemci_yapilandirmasi") is None:
+        def _llm_istemcisi_yok(*_args, **_kwargs):
+            ihlaller.append("build_llm")
+            raise RuntimeError("test ağa çıkamaz: gerçek LLM istemcisi kurulamaz")
+
+        monkeypatch.setattr(llm, "build_llm", _llm_istemcisi_yok)
+
+    yield ihlaller
+
+    if ihlaller:
+        pytest.fail(f"test ağa çıkamaz: {len(ihlaller)} girişim ({', '.join(ihlaller[:5])})", pytrace=False)

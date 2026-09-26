@@ -48,6 +48,7 @@ def _temiz_tier_onbellegi():
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.llm_istemci_yapilandirmasi
 def test_build_llm_sonlu_zaman_asimi_kurar():
     """`timeout=None` tek bir asılı bağlantıya sunucuyu süresiz tutturur."""
     from src.llm import build_llm
@@ -58,6 +59,7 @@ def test_build_llm_sonlu_zaman_asimi_kurar():
     assert 0 < istemci.timeout <= 120
 
 
+@pytest.mark.llm_istemci_yapilandirmasi
 def test_build_llm_yeniden_denemeyi_sinirlar():
     """Altı sessiz yeniden deneme bir kesintiyi altıya katlar."""
     from src.llm import build_llm

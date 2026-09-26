@@ -4,6 +4,23 @@
 # `git push --no-verify` ile atlamak YASAKTIR (CLAUDE.md).
 kok="$(git rev-parse --show-toplevel)" || exit 1
 cd "$kok" || exit 1
+# Kapı çalışma ağacını test eder; gönderilen commit'le aynı olması için izlenen dosyalarda
+# commit edilmemiş değişiklik olmamalı. İzlenmeyen dosyalar engellemez.
+if ! git diff --quiet || ! git diff --cached --quiet; then
+    echo "pre-push: çalışma ağacı temiz değil; commit veya stash et." >&2
+    exit 1
+fi
+# Kapı yalnız HEAD'in ağacını test eder: gönderilen her commit HEAD olmalı (silme hariç).
+head_sha="$(git rev-parse HEAD)"
+while read -r yerel_ref yerel_sha uzak_ref uzak_sha; do
+    case "$yerel_sha" in
+        0000000000000000000000000000000000000000|"") continue ;;
+    esac
+    if [ "$yerel_sha" != "$head_sha" ]; then
+        echo "pre-push: gönderilen commit ($yerel_ref $yerel_sha) HEAD değil; kapı yalnız HEAD'i test eder. Önce o commit'i checkout et." >&2
+        exit 1
+    fi
+done
 for aday in .venv/Scripts/python.exe .venv/bin/python; do
     if [ -x "$aday" ]; then PY="$aday"; break; fi
 done

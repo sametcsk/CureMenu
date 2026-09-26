@@ -1,0 +1,2 @@
+# Git hook'ları sh betiğidir; CRLF shebang'i ("#!/bin/sh\r") Windows dışında bozar.
+.githooks/* text eol=lf
