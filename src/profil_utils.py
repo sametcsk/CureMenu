@@ -5,13 +5,9 @@ chatbot_ui, haftalık plan ve aile sayfaları bu fonksiyonları kullanır.
 """
 from src.models import AileUyesi, KullaniciProfili
 from src.ilac_etkilesim import ilac_etkilesim_ozeti
-from src.llm import invoke_with_model_fallback, parse_llm_response
-import json
-from src.logger import get_logger, log_failure
 from src.database import icd11_cache_get, icd11_cache_set
 from src.privacy.redaction import redact_text
 
-logger = get_logger(__name__)
 
 _ICD11_COMMON_MAP = {
     "hipertansiyon": "BA00 Essential Hypertension",
@@ -28,69 +24,27 @@ _ICD11_COMMON_MAP = {
 }
 
 def icd_11_cevir(hastaliklar_listesi: list[str]) -> str:
-    """Hastanın girdiği lokal/günlük dil hastalık isimlerini WHO ICD-11 standart kodlarına çevirir."""
+    """Hastalık adlarını yerel eşleme tablosuyla ICD-11 koduna bağlar; yalnız deterministik.
+
+    Haritada olan ad `[kod] (ad)` olur, olmayan ad kodsuz ve olduğu gibi kalır. Canlı
+    akışta LLM çağrısı yoktur: sağlık verisi dışarı gitmez, uydurma kod üretilmez
+    (§11.4-24; ilke 1, 7, 10, 12). Çıktı yalnız LLM bağlam metnine girer, karar vermez.
+    """
     if not hastaliklar_listesi:
         return "Bilinen hastalık yok"
-    
+
     cache_key = ",".join(sorted(h.lower().strip() for h in hastaliklar_listesi))
     cached = icd11_cache_get(cache_key)
     if cached:
         return cached
 
-    deterministic = []
-    unknown = []
+    parcalar = []
     for hastalik in hastaliklar_listesi:
-        key = hastalik.lower().strip()
-        mapped = _ICD11_COMMON_MAP.get(key)
-        if mapped:
-            deterministic.append(f"[{mapped}] ({hastalik})")
-        else:
-            unknown.append(hastalik)
-
-    if deterministic and not unknown:
-        sonuc = ", ".join(deterministic)
-        icd11_cache_set(cache_key, sonuc)
-        return sonuc
-        
-    ham_metin = ", ".join(hastaliklar_listesi)
-    prompt = f"""
-    You are a Clinical Ontology Expert and Medical Coder specializing in the WHO ICD-11 framework.
-    Your task is to convert the following patient-provided disease names (often in slang or Turkish layperson terms) into their official international ICD-11 codes and formal medical names.
-    
-    PATIENT INPUT: {ham_metin}
-    
-    CRITICAL INSTRUCTIONS:
-    1. If the input is something like "Şeker", map it to "5A11 Type 2 Diabetes Mellitus" (or appropriate).
-    2. If it's "Tansiyon", map it to "BA00 Essential Hypertension".
-    3. Return ONLY a valid JSON array of objects, where each object has "orijinal" (original term) and "icd11" (the official ICD-11 code and name).
-    
-    Example output format:
-    [
-        {{"orijinal": "Şeker", "icd11": "5A11 Type 2 Diabetes Mellitus"}},
-        {{"orijinal": "Kalp Krizi", "icd11": "BA41 Acute Myocardial Infarction"}}
-    ]
-    
-    RETURN ONLY JSON, no markdown blocks, no other text.
-    """
-    try:
-        cevap = invoke_with_model_fallback(prompt)
-        icerik = parse_llm_response(cevap)
-        temiz_json = icerik.replace("```json", "").replace("```", "").strip()
-        veriler = json.loads(temiz_json)
-        
-        kodlu_hastaliklar = []
-        for v in veriler:
-            kodlu_hastaliklar.append(f"[{v.get('icd11', 'Bilinmeyen Kod')}] ({v.get('orijinal', '')})")
-            
-        sonuc = ", ".join(kodlu_hastaliklar)
-        logger.info("ICD-11 cevirimi tamamlandi: %d terim", len(hastaliklar_listesi))
-        icd11_cache_set(cache_key, sonuc)
-        return sonuc
-    except Exception as e:
-        log_failure(logger, "icd11_translation", e, component="profile")
-        fallback = ", ".join(h.title() for h in hastaliklar_listesi)
-        icd11_cache_set(cache_key, fallback)
-        return fallback
+        mapped = _ICD11_COMMON_MAP.get(hastalik.lower().strip())
+        parcalar.append(f"[{mapped}] ({hastalik})" if mapped else hastalik)
+    sonuc = ", ".join(parcalar)
+    icd11_cache_set(cache_key, sonuc)
+    return sonuc
 
 
 
