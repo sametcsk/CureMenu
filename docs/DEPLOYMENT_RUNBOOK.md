@@ -17,6 +17,11 @@
 5. Yedek al, sonra `alembic upgrade head` çalıştır.
 6. `/live` ve `/ready` yanıtlarını doğrula.
 7. `python scripts/check_package_safety.py --source-root .` çalıştır.
+8. Tarif veri düzeltmeleri (kurucu kararı 27.09 B3, yerel dev DB'de uygulandı): önce önizle
+   `python scripts/fix_recipe_servis_malzemeleri.py --db-path <prod DB>` — beklenen çıktı iki satır
+   "eklenecek" (Fit Tiramisu Topları, Ev Yapımı Coco Pops); farklıysa DUR. Sonra aynı komut `--apply` ile;
+   betik önce `.tmp/backups/` altına yedek alır, tekrar çalıştırmak zararsızdır ("zaten_var"). Yedeğin
+   `PRAGMA integrity_check` sonucunu doğrula.
 
 ## Reverse Proxy
 

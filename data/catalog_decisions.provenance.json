@@ -18,7 +18,8 @@
       "ilac_sinif_eslemesi",
       "alan_eslemesi",
       "alias_onerisi",
-      "alerji_kurali_olusturma"
+      "alerji_kurali_olusturma",
+      "tarif_veri_duzeltmesi"
     ]
   },
   "decisions": [
@@ -1990,6 +1991,29 @@
       ],
       "gerekce": "tohum: kurucu tohumu 'humus'un yazım çeşidi (tahin içerir); B1 bağımsız incelemesi",
       "kanonik": "susam"
+    },
+    {
+      "decision_id": "tarif-veri-servis-malzemeleri-b3",
+      "tur": "tarif_veri_duzeltmesi",
+      "hedefler": [
+        "verified_recipes:tiktok_7592690760227605767 (Fit Tiramisu Topları) + krema (servis)",
+        "verified_recipes:tiktok_7674295502740933906 (Ev Yapımı Coco Pops) + süt veya yoğurt (servis)"
+      ],
+      "etkilenen_kurallar": [],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-27",
+      "test_ids": [
+        "tests/test_recipe_servis_malzemeleri.py",
+        "tests/safety_gate"
+      ],
+      "gerekce": "kurucu kararı 27.09 B3: hazırlanışta servis edilen süt ürünü malzeme listesinde yoktu; betik scripts/fix_recipe_servis_malzemeleri.py yerel dev DB'de çalıştırıldı, prod adımı docs/DEPLOYMENT_RUNBOOK.md"
     }
   ]
 }

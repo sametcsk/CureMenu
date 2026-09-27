@@ -374,7 +374,7 @@
   "recipe_id": "tiktok_7592690760227605767",
   "ad": "Fit Tiramisu Topları",
   "kategori": "tatlı",
-  "malzemeler_json": "[{\"ad\": \"yulaf\", \"ham_ad\": \"yulaf unu\", \"miktar\": \"2 su bardağı\"}, {\"ad\": \"labne\", \"ham_ad\": \"labne\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"filtre kahve\", \"ham_ad\": \"filtre kahve\", \"miktar\": \"8 yemek kaşığı\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"süzme yoğurt veya quark\", \"miktar\": \"140 g\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"yeteri kadar\"}]",
+  "malzemeler_json": "[{\"ad\": \"yulaf\", \"ham_ad\": \"yulaf unu\", \"miktar\": \"2 su bardağı\"}, {\"ad\": \"labne\", \"ham_ad\": \"labne\", \"miktar\": \"3 yemek kaşığı\"}, {\"ad\": \"filtre kahve\", \"ham_ad\": \"filtre kahve\", \"miktar\": \"8 yemek kaşığı\"}, {\"ad\": \"bal\", \"ham_ad\": \"bal\", \"miktar\": \"4 yemek kaşığı\"}, {\"ad\": \"yoğurt\", \"ham_ad\": \"süzme yoğurt veya quark\", \"miktar\": \"140 g\"}, {\"ad\": \"tarçın\", \"ham_ad\": \"tarçın\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"yeteri kadar\"}, {\"ad\": \"krema (servis)\", \"ham_ad\": \"krema (servis)\", \"miktar\": \"servis için\"}]",
   "hazirlanis": "Bir karıştırma kabında yulaf unu, labne, filtre kahve ve balı yoğurarak kıvam almasını sağlayın. Karışımdan küçük parçalar koparıp elinizle top şekli verin ve topları kakaoya bulayın. Ayrı bir kapta süzme yoğurt veya quark ile tarçını çırparak kremanızı hazırlayın. Hazırladığınız tiramisu toplarını krema ile birlikte servis edin."
  },
  {
@@ -920,7 +920,7 @@
   "recipe_id": "tiktok_7674295502740933906",
   "ad": "Ev Yapımı Coco Pops",
   "kategori": "kahvaltı",
-  "malzemeler_json": "[{\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"1 adet\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf unu\", \"miktar\": \"7-8 yemek kaşığı\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"kabartma tozu\", \"ham_ad\": \"kabartma tozu\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"yer fıstığı ezmesi\", \"ham_ad\": \"fıstık ezmesi\", \"miktar\": \"1 tatlı kaşığı\"}]",
+  "malzemeler_json": "[{\"ad\": \"muz\", \"ham_ad\": \"muz\", \"miktar\": \"1 adet\"}, {\"ad\": \"yulaf\", \"ham_ad\": \"yulaf unu\", \"miktar\": \"7-8 yemek kaşığı\"}, {\"ad\": \"kakao\", \"ham_ad\": \"kakao\", \"miktar\": \"2 yemek kaşığı\"}, {\"ad\": \"kabartma tozu\", \"ham_ad\": \"kabartma tozu\", \"miktar\": \"1 çay kaşığı\"}, {\"ad\": \"yer fıstığı ezmesi\", \"ham_ad\": \"fıstık ezmesi\", \"miktar\": \"1 tatlı kaşığı\"}, {\"ad\": \"süt veya yoğurt (servis)\", \"ham_ad\": \"süt veya yoğurt (servis)\", \"miktar\": \"servis için\"}]",
   "hazirlanis": "Olgun muzu bir kapta iyice ezin. Üzerine yulaf unu, kakao, kabartma tozu ve fıstık ezmesini ekleyerek hamur kıvamına gelene kadar yoğurun. Hamurdan parçalar koparıp uzun şeritler yapın ve küçük parçalara bölerek elinizle minik toplar şekli verin. Önceden ısıtılmış 180 derece fırında 15-20 dakika pişirin. Soğuduktan sonra süt veya yoğurt ile servis yapın."
  },
  {

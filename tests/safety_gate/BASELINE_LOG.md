@@ -171,3 +171,25 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
   - [data] SIKILASMA: veri[registry/grup/celery/aliases]: eklendi ['baharat']
   - [data] SIKILASMA: veri[registry/grup/mustard/aliases]: eklendi ['baharat']
   - [data] SIKILASMA: veri[registry/grup/sesame/aliases]: eklendi ['hummus']
+
+## 2026-09-27 — kurucu kararı 27.09 B3: 2 tarife servis süt ürünü malzemesi (yerel dev DB, yalnız sıkılaşma)
+
+- HEAD: `68680f2`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: evet
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 10, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [recipes] SIKILASMA: tarif[alerji:inek sütü alerjisi]: yeni elenen tiktok_7674295502740933906 Ev Yapımı Coco Pops
+  - [recipes] SIKILASMA: tarif[alerji:inek sütü proteini]: yeni elenen tiktok_7674295502740933906 Ev Yapımı Coco Pops
+  - [recipes] SIKILASMA: tarif[alerji:laktoz hassasiyeti]: yeni elenen tiktok_7674295502740933906 Ev Yapımı Coco Pops
+  - [recipes] SIKILASMA: tarif[alerji:laktoz intoleransı]: yeni elenen tiktok_7674295502740933906 Ev Yapımı Coco Pops
+  - [recipes] SIKILASMA: tarif[alerji:süt]: yeni elenen tiktok_7674295502740933906 Ev Yapımı Coco Pops
+  - [recipes] SIKILASMA: tarif[alerji:süt alerjisi]: yeni elenen tiktok_7674295502740933906 Ev Yapımı Coco Pops
+  - [recipes] SIKILASMA: tarif[alerji:süt susam]: yeni elenen tiktok_7674295502740933906 Ev Yapımı Coco Pops
+  - [recipes] SIKILASMA: tarif[alerji:süt, fındık]: yeni elenen tiktok_7674295502740933906 Ev Yapımı Coco Pops
+  - [recipes] SIKILASMA: tarif[kural:allergy-cow-milk:v1]: yeni elenen tiktok_7674295502740933906 Ev Yapımı Coco Pops
+  - [recipes] SIKILASMA: tarif[kural:sensitivity-lactose-dairy:v1]: yeni elenen tiktok_7674295502740933906 Ev Yapımı Coco Pops

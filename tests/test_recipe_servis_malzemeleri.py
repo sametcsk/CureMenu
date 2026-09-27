@@ -17,7 +17,10 @@ def db(tmp_path):
     conn.execute("CREATE TABLE verified_recipes (recipe_id TEXT PRIMARY KEY, malzemeler_json TEXT, hazirlanis TEXT)")
     for d in fix.DUZELTMELER:
         t = tarifler[d["recipe_id"]]
-        conn.execute("INSERT INTO verified_recipes VALUES (?, ?, ?)", (t["recipe_id"], t["malzemeler_json"],
+        # Fikstür düzeltilmiş hali taşır (B3 dev DB'de uygulandı); betik düzeltme öncesi halle sınanır.
+        once = [m for m in json.loads(t["malzemeler_json"])
+                if not (isinstance(m, dict) and m.get("ham_ad") == d["malzeme"]["ham_ad"])]
+        conn.execute("INSERT INTO verified_recipes VALUES (?, ?, ?)", (t["recipe_id"], json.dumps(once, ensure_ascii=False),
                                                                      t["hazirlanis"]))
     conn.commit()
     conn.close()
