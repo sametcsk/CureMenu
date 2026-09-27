@@ -33,6 +33,7 @@ from src.logger import get_logger, log_failure
 from src.messages import (
     BUZDOLABI_FOTO_OKUNAMADI,
     MENU_FOTO_OKUNAMADI,
+    makro_kayit_metni,
     unresolved_profil_hatasi,
 )
 from src.models import RecipeRecommendation, StructuredMealRecommendation
@@ -221,19 +222,33 @@ async def tarif_oner(
     return "\n".join(satirlar)
 
 
+# kurucu kararı 27.09 B6 (Şef kararı, 4. bağımsız inceleme sonrası): sohbetten
+# ASLA bir kalori/makro sayısı kaydedilmez -- ne modelin kendi tahmini, ne
+# kullanıcının mesajından ayrıştırılan bir sayı, ne de `aciklama`dan USDA
+# hesabı. Serbest metin ayrıştırması (regex ile) hiçbir sınırda tam kapatılamadı:
+# etiket-sayı yeniden eşleşmesi, sonek kırpması ("300 kaloriden fazla" gibi),
+# çekimli ilişki sözcükleri, olumsuzlama/hedef/soru/menü bağlamları -- her
+# düzeltme yeni bir kaçış yolu açtı. Kesin bir sayı isteyen kullanıcı günlük
+# takip kartını kullanır (`/api/macros/entry`, kaynak=takip_karti) -- o yol
+# kullanıcının kendi girdiği bir sayıya dayanır, ayrıştırma gerektirmez.
+# `src.quality.nutrition.calculate_recipe_nutrition` DOKUNULMADAN duruyor;
+# sohbetten yeniden açılış Görev 4'ün yapılandırılmış (structured) model
+# çıktısını bekliyor -- founder kararı bekliyor.
+
+
 @tool
 async def makro_ekle(
     ogun: str,
     aciklama: str = "",
-    kalori: float = None,
-    protein_g: float = None,
-    karbonhidrat_g: float = None,
-    yag_g: float = None,
     tarih: str = "",
     kisi: str = "",
     runtime: ToolRuntime[CureBotContext] = None,
 ) -> str:
-    """Tüketilen bir öğünü günlük makro kaydına ekler. ogun: kahvaltı/öğle/akşam/ara_ogun. kisi: öğün kimin ise."""
+    """Tüketilen bir öğünü günlük makro kaydına ekler. ogun: kahvaltı/öğle/akşam/ara_ogun.
+    aciklama: yenen yemek/malzemeler -- yalnızca bir kayıt notudur. Bu araç HİÇBİR
+    ZAMAN kalori/makro sayısı kaydetmez, kullanıcı mesajında bir sayı söylese bile;
+    kesin bir sayı isteyen kullanıcıyı günlük takip kartına yönlendir. kisi: öğün
+    kimin ise."""
     update_llm_context(node="tool:makro_ekle")
     ctx, _snap, hata = await run_in_threadpool(_hedef_coz, runtime.context, kisi)
     if hata:
@@ -243,6 +258,7 @@ async def makro_ekle(
     onceki = _tekrar_kontrol(ctx, "makro_ekle", kimlik)
     if onceki:
         return onceki
+
     await run_in_threadpool(
         makro_ekle_db,
         ctx.telefon,
@@ -250,12 +266,13 @@ async def makro_ekle(
         gun,
         ogun,
         aciklama,
-        kalori,
-        protein_g,
-        karbonhidrat_g,
-        yag_g,
+        None,
+        None,
+        None,
+        None,
+        kaynak="hesaplanamadi",
     )
-    return _tekrar_yaz(ctx, "makro_ekle", kimlik, f"{gun} tarihli {ogun} öğünü kaydedildi.")
+    return _tekrar_yaz(ctx, "makro_ekle", kimlik, makro_kayit_metni(gun, ogun))
 
 
 @tool
@@ -273,12 +290,17 @@ async def makro_ozeti(
     ozet = await run_in_threadpool(makro_ozeti_db, ctx.telefon, ctx.target_key, gun)
     if not ozet["kayit_sayisi"]:
         return f"{gun} için kayıtlı öğün yok."
-    return (
+    cevap = (
         f"{gun}: {ozet['toplam_kalori']:.0f} kcal, "
         f"protein {ozet['toplam_protein_g']:.0f} g, "
         f"karbonhidrat {ozet['toplam_karbonhidrat_g']:.0f} g, "
         f"yağ {ozet['toplam_yag_g']:.0f} g ({ozet['kayit_sayisi']} öğün)."
     )
+    # kurucu kararı 27.09 B6: bir/daha fazla öğün hesaplanamadıysa toplam eksiktir --
+    # bu sessizce 0 sayılmaz, kullanıcıya açıkça söylenir.
+    if ozet.get("hesaplanamadi_notu"):
+        cevap += f" {ozet['hesaplanamadi_notu']}"
+    return cevap
 
 
 @tool
@@ -623,6 +645,14 @@ ARAÇLARIN
 - makro_ozeti: bir günün kalori ve makro toplamını okur.
 - buzdolabi_tara: kullanıcının yüklediği buzdolabı fotoğrafından tarif üretir.
 - menu_fotografi_tara: yüklenen restoran menüsü fotoğrafını profile göre değerlendirir.
+
+KALORİ/MAKRO SAYISI — makro_ekle asla bir sayı kaydetmez
+makro_ekle'nin kalori/protein/karbonhidrat/yağ parametresi YOK ve bu araç sohbetten
+hiçbir zaman bir kalori/makro sayısı kaydetmez -- kullanıcı mesajında bir sayı
+söylese bile. `aciklama`ya yalnızca kullanıcının SÖYLEDİĞİ yiyecek adını yaz; bu
+yalnızca bir kayıt notudur, sistem ondan kalori HESAPLAMAZ. Kendi kalori
+tahminini ASLA bir sayı olarak sunma. Kullanıcı kesin bir sayı kaydetmek isterse
+günlük takip kartını (uygulamadaki makro kartı) kullanmasını söyle.
 
 ÇOK ADIMLI İSTEKLER — ZİNCİRLEME
 Bir mesajda birden fazla iş olabilir: "sabah filtre kahvemi ekle, kalanı makroma göre

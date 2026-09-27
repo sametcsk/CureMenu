@@ -172,8 +172,10 @@ def test_makro_ozeti_gunun_toplamini_ve_ogunlerini_dondurur(test_db_path):
     from src.database import makro_ekle_db, makro_ozeti_db
 
     _profil_yaz("5557770002", "Makro Test")
-    makro_ekle_db("5557770002", "kendim", "2026-09-16", "kahvaltı", kalori=300, protein_g=12)
-    makro_ekle_db("5557770002", "kendim", "2026-09-16", "öğle", kalori=500, protein_g=30)
+    makro_ekle_db("5557770002", "kendim", "2026-09-16", "kahvaltı",
+                  kalori=300, protein_g=12, karbonhidrat_g=40, yag_g=8)
+    makro_ekle_db("5557770002", "kendim", "2026-09-16", "öğle",
+                  kalori=500, protein_g=30, karbonhidrat_g=50, yag_g=15)
     makro_ekle_db("5557770002", "kendim", "2026-09-17", "kahvaltı", kalori=999)
 
     ozet = makro_ozeti_db("5557770002", "kendim", "2026-09-16")
@@ -182,4 +184,44 @@ def test_makro_ozeti_gunun_toplamini_ve_ogunlerini_dondurur(test_db_path):
     assert ozet["toplam_kalori"] == 800
     assert ozet["toplam_protein_g"] == 42
     assert [o["ogun"] for o in ozet["ogunler"]] == ["kahvaltı", "öğle"]
+    assert ozet["hesaplanamayan_sayisi"] == 0
+    assert ozet["hesaplanamadi_notu"] == ""
+
+
+def test_makro_ozeti_hesaplanamayan_kaydi_sessizce_sifir_saymaz(test_db_path):
+    """kurucu kararı 27.09 B6: kalori=None bir satır toplamda 0 gibi görünse de,
+    bunun eksik olduğu ayrı bir sayaç ve Türkçe notla açıkça söylenmeli."""
+    from src.database import makro_ekle_db, makro_ozeti_db
+
+    _profil_yaz("5557770003", "Eksik Makro Test")
+    makro_ekle_db("5557770003", "kendim", "2026-09-16", "kahvaltı", kalori=300)
+    makro_ekle_db("5557770003", "kendim", "2026-09-16", "öğle", kaynak="hesaplanamadi")
+
+    ozet = makro_ozeti_db("5557770003", "kendim", "2026-09-16")
+
+    assert ozet["kayit_sayisi"] == 2
+    assert ozet["toplam_kalori"] == 300  # COALESCE(SUM) hâlâ var -- geriye dönük uyumlu
+    assert ozet["hesaplanamayan_sayisi"] == 1
+    assert "1 öğünün kalorisi hesaplanamadı" in ozet["hesaplanamadi_notu"]
+
+
+def test_makro_ozeti_sadece_kaloriden_ibaret_kayit_eksik_makrolari_soyler(test_db_path):
+    """Bağımsız inceleme MEDIUM-5: kalori biliniyor diye protein/karbonhidrat/yağ
+    da hesaplanmış sayılmamalı -- her alan ayrı ayrı eksik olarak sayılıp söylenmeli."""
+    from src.database import makro_ekle_db, makro_ozeti_db
+
+    _profil_yaz("5557770004", "Yalniz Kalori Test")
+    makro_ekle_db("5557770004", "kendim", "2026-09-16", "kahvaltı", kalori=300, kaynak="kullanici")
+
+    ozet = makro_ozeti_db("5557770004", "kendim", "2026-09-16")
+
+    assert ozet["toplam_kalori"] == 300
+    assert ozet["hesaplanamayan_sayisi"] == 0  # kalori alanı biliniyor
+    assert ozet["hesaplanamayan_alanlar"]["protein_g"] == 1
+    assert ozet["hesaplanamayan_alanlar"]["karbonhidrat_g"] == 1
+    assert ozet["hesaplanamayan_alanlar"]["yag_g"] == 1
+    assert "proteini hesaplanamadı" in ozet["hesaplanamadi_notu"]
+    assert "karbonhidratı hesaplanamadı" in ozet["hesaplanamadi_notu"]
+    assert "yağı hesaplanamadı" in ozet["hesaplanamadi_notu"]
+    assert "kalorisi hesaplanamadı" not in ozet["hesaplanamadi_notu"]
 

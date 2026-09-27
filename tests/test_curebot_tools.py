@@ -81,7 +81,7 @@ def test_modelin_uydurdugu_telefon_yok_sayilir_context_kullanilir(hazir_db):
     # The model tries to smuggle someone else's account in as a tool argument.
     _araci_calistir(
         "makro_ekle",
-        {"ogun": "öğle", "kalori": 450, "telefon": BASKASININ_HESABI, "target_key": "kendim"},
+        {"ogun": "öğle", "telefon": BASKASININ_HESABI, "target_key": "kendim"},
         ctx,
     )
 
@@ -113,6 +113,100 @@ def test_makro_ozeti_yalnizca_kendi_hedefinin_kayitlarini_toplar(hazir_db):
 
     assert "300 kcal" in cevap
     assert "900" not in cevap
+
+
+# --- 1b. B6 Şef kararı (4. bağımsız inceleme sonrası): sohbetten kalori/makro
+# sayısı ASLA kaydedilmez ------------------------------------------------------
+# Serbest metin ayrıştırması -- ne modelin kendi tahmini, ne kullanıcı beyanının
+# regex ile ayrıştırılması, ne de `aciklama`dan USDA hesabı -- hiçbir sınırda
+# güvenle tam kapatılamadı: alt-dize eşleşmesi, Türkçe binlik/ondalık, etiket-
+# sayı çakışması, sonek kırpması, çekimli ilişki sözcükleri, olumsuzlama/hedef/
+# soru/menü bağlamları. Kesin bir sayı isteyen kullanıcı günlük takip kartını
+# kullanır (`/api/macros/entry`, kaynak=takip_karti -- ayrı, ayrıştırma
+# gerektirmeyen bir yol; bkz. tests/test_macro_endpoints.py).
+
+def _makro_satiri(db_path):
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute(
+        "SELECT kalori, protein_g, karbonhidrat_g, yag_g, kaynak FROM daily_macros"
+    ).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def test_kalori_protein_karbonhidrat_yag_ve_alinti_arac_semasinda_yok():
+    """Model bu alanları hiç argüman olarak sunamaz -- şema onları hiç içermez."""
+    from src.curebot_tools import makro_ekle
+
+    yasakli = {"kalori", "protein_g", "karbonhidrat_g", "yag_g", "kullanici_ifadesi"}
+    assert set(makro_ekle.args) & yasakli == set()
+
+
+@pytest.mark.parametrize("aciklama", [
+    "",
+    "300 kalori yedim",
+    "1 adet muz",
+    "Eşim 500 kalori yedi",
+    "Hedefim günde 2000 kalori almak",
+    "yaklaşık 300-400 kalori arası bir şey",
+])
+def test_sohbetten_hicbir_kalori_sayisi_kaydedilmez(hazir_db, aciklama):
+    """`aciklama` içinde gerçek, uydurma, hedef ya da başkasına ait bir sayı
+    geçsin ya da geçmesin -- `makro_ekle` hiçbir zaman numerik bir alan yazmaz
+    ve kullanıcıyı günlük takip kartına yönlendirir."""
+    _hesap_hazirla()
+    ctx = CureBotContext(telefon=HESAP, target_key="kendim")
+
+    cevap = _araci_calistir(
+        "makro_ekle",
+        {"ogun": "öğle", "aciklama": aciklama},
+        ctx,
+    )
+
+    satir = _makro_satiri(hazir_db)
+    assert satir["kalori"] is None
+    assert satir["protein_g"] is None
+    assert satir["karbonhidrat_g"] is None
+    assert satir["yag_g"] is None
+    assert satir["kaynak"] == "hesaplanamadi"
+    assert "sohbetten kaydedilmedi" in cevap
+    assert "takip kart" in cevap.casefold()
+
+
+def test_modelin_gonderdigi_eski_alinti_argumani_yok_sayilir(hazir_db):
+    """Model hâlâ eski `kullanici_ifadesi` alanını (artık şemada olmayan bir
+    argüman) göndermeye çalışsa da yok sayılır -- hiçbir sayı kaydedilmez."""
+    _hesap_hazirla()
+    ctx = CureBotContext(telefon=HESAP, target_key="kendim")
+
+    _araci_calistir(
+        "makro_ekle",
+        {"ogun": "akşam", "kullanici_ifadesi": "300 kalori"},
+        ctx,
+    )
+
+    satir = _makro_satiri(hazir_db)
+    assert satir["kalori"] is None
+    assert satir["kaynak"] == "hesaplanamadi"
+
+
+def test_makro_ozeti_hesaplanamayan_ogunu_toplama_gizlemez(hazir_db):
+    """Bir öğün hesaplanamadıysa `makro_ozeti` toplamı sessizce eksik bırakmaz,
+    kaç öğünün eksik olduğunu açıkça söyler (kurucu kararı 27.09 B6)."""
+    from src.database import makro_ekle_db
+
+    _hesap_hazirla()
+    makro_ekle_db(HESAP, "kendim", "2026-09-16", "kahvaltı", kalori=300)
+    makro_ekle_db(HESAP, "kendim", "2026-09-16", "öğle", kaynak="hesaplanamadi")
+
+    cevap = _araci_calistir(
+        "makro_ozeti", {"tarih": "2026-09-16"},
+        CureBotContext(telefon=HESAP, target_key="kendim"),
+    )
+
+    assert "300 kcal" in cevap
+    assert "1 öğünün kalorisi hesaplanamadı" in cevap
 
 
 # --- 2. Fail closed ---------------------------------------------------------
@@ -274,7 +368,7 @@ def test_arac_argumanlari_telemetriye_sizmaz(hazir_db, monkeypatch):
 
     _araci_calistir(
         "makro_ekle",
-        {"ogun": "akşam", "aciklama": "diyabet ilacı sonrası pilav", "kalori": 500},
+        {"ogun": "akşam", "aciklama": "diyabet ilacı sonrası pilav 500 kalori"},
         CureBotContext(telefon=HESAP, target_key="kendim"),
     )
 
@@ -289,7 +383,7 @@ def test_makro_aciklamasi_kaydedilmeden_once_maskelenir(hazir_db):
 
     _araci_calistir(
         "makro_ekle",
-        {"ogun": "akşam", "aciklama": "5551112233 numaralı danışan için pilav", "kalori": 500},
+        {"ogun": "akşam", "aciklama": "5551112233 numaralı danışan için pilav"},
         CureBotContext(telefon=HESAP, target_key="kendim"),
     )
 
@@ -340,7 +434,7 @@ def test_kisi_parametresi_yaziyi_dogru_hedefe_yazar(hazir_db):
     _aileli_hesap()
 
     _araci_calistir(
-        "makro_ekle", {"ogun": "kahvaltı", "kalori": 400, "kisi": "eşim"},
+        "makro_ekle", {"ogun": "kahvaltı", "kisi": "eşim"},
         CureBotContext(telefon=HESAP, target_key="kendim", kimin_icin="kendim"),
     )
 
@@ -363,7 +457,7 @@ def test_belirsiz_kisi_referansi_hicbir_sey_yazmaz(hazir_db):
     profil_kaydet_db(HESAP, "Sahip", KullaniciProfili(ana_kullanici=owner, aile_uyeleri=cocuklar))
 
     cevap = _araci_calistir(
-        "makro_ekle", {"ogun": "öğle", "kalori": 500, "kisi": "çocuğum"},
+        "makro_ekle", {"ogun": "öğle", "kisi": "çocuğum"},
         CureBotContext(telefon=HESAP, target_key="kendim", kimin_icin="kendim"),
     )
 
@@ -431,7 +525,7 @@ def test_ayni_arac_ayni_argumanla_ikinci_kez_yazmaz(hazir_db):
     """A prompt rule is advice; the ledger is the guarantee."""
     ctx = CureBotContext(telefon=HESAP, target_key="kendim")
     _hesap_hazirla()
-    args = {"ogun": "akşam", "aciklama": "pilav", "kalori": 500}
+    args = {"ogun": "akşam", "aciklama": "pilav"}
 
     ilk = _araci_calistir("makro_ekle", args, ctx)
     ikinci = _araci_calistir("makro_ekle", args, ctx)

@@ -23,10 +23,10 @@
     });
 
     const METRIKLER = Object.freeze([
-        { anahtar: 'kalori', etiket: 'Kalori', birim: 'kcal', hedefAlani: 'hedef_kcal', toplamAlani: 'toplam_kalori' },
-        { anahtar: 'protein', etiket: 'Protein', birim: 'g', hedefAlani: 'protein_g', toplamAlani: 'toplam_protein_g' },
-        { anahtar: 'karbonhidrat', etiket: 'Karbonhidrat', birim: 'g', hedefAlani: 'karbonhidrat_g', toplamAlani: 'toplam_karbonhidrat_g' },
-        { anahtar: 'yag', etiket: 'Yağ', birim: 'g', hedefAlani: 'yag_g', toplamAlani: 'toplam_yag_g' },
+        { anahtar: 'kalori', etiket: 'Kalori', birim: 'kcal', hedefAlani: 'hedef_kcal', toplamAlani: 'toplam_kalori', eksikAlani: 'kalori' },
+        { anahtar: 'protein', etiket: 'Protein', birim: 'g', hedefAlani: 'protein_g', toplamAlani: 'toplam_protein_g', eksikAlani: 'protein_g' },
+        { anahtar: 'karbonhidrat', etiket: 'Karbonhidrat', birim: 'g', hedefAlani: 'karbonhidrat_g', toplamAlani: 'toplam_karbonhidrat_g', eksikAlani: 'karbonhidrat_g' },
+        { anahtar: 'yag', etiket: 'Yağ', birim: 'g', hedefAlani: 'yag_g', toplamAlani: 'toplam_yag_g', eksikAlani: 'yag_g' },
     ]);
 
     const durum = {
@@ -46,6 +46,13 @@
 
     function biciml(deger) {
         return Math.round(Number(deger) || 0).toLocaleString('tr-TR');
+    }
+
+    // Bağımsız inceleme MEDIUM-4: kalorisi hesaplanamayan bir kayıt `null` gelir;
+    // `Number(null) || 0` bunu sessizce "0 kcal" gösterirdi. Hesaplanamayan bir
+    // şey asla sıfırmış gibi görünmemeli (kurucu kararı 27.09 B6).
+    function kaloriMetni(deger) {
+        return deger === null || deger === undefined ? 'hesaplanamadı' : `${biciml(deger)} kcal`;
     }
 
     function durumBildir(mesaj, olumlu = true) {
@@ -77,7 +84,7 @@
         select.classList.toggle('hidden', durum.hedefler.length < 2);
     }
 
-    function barCiz(metrik, tuketilen, hedefDegeri) {
+    function barCiz(metrik, tuketilen, hedefDegeri, eksikVar) {
         const kutu = document.createElement('div');
         kutu.className = 'quiet-card p-4';
 
@@ -103,13 +110,18 @@
             bar.appendChild(dolu);
             kutu.appendChild(bar);
 
-            const kalan = document.createElement('p');
-            kalan.className = 'mt-2 text-xs text-on-surface-variant';
-            const fark = Number(hedefDegeri) - Number(tuketilen);
-            kalan.textContent = fark >= 0
-                ? `${biciml(fark)} ${metrik.birim} kaldı`
-                : `${biciml(Math.abs(fark))} ${metrik.birim} aşıldı`;
-            kutu.appendChild(kalan);
+            // Bağımsız inceleme LOW-7: bu öğünlerden biri hesaplanamadıysa
+            // `tuketilen` gerçek toplamdan DÜŞÜK olabilir; "kaldı/aşıldı" satırı
+            // yanlış bir kesinlik iddia ederdi, bu yüzden hiç basılmaz.
+            if (!eksikVar) {
+                const kalan = document.createElement('p');
+                kalan.className = 'mt-2 text-xs text-on-surface-variant';
+                const fark = Number(hedefDegeri) - Number(tuketilen);
+                kalan.textContent = fark >= 0
+                    ? `${biciml(fark)} ${metrik.birim} kaldı`
+                    : `${biciml(Math.abs(fark))} ${metrik.birim} aşıldı`;
+                kutu.appendChild(kalan);
+            }
         }
 
         return kutu;
@@ -123,9 +135,18 @@
 
         // Hedef hesaplanamıyorsa sunucunun klinik yönlendirmesi basılır; sayı üretilmez.
         const hesaplanabilir = hedef?.hesaplanabilir === true;
+        const notlar = [];
         if (!hesaplanabilir && hedef?.mesaj) {
+            notlar.push(hedef.mesaj);
+        }
+        // Bağımsız inceleme MEDIUM-4: bir öğün hesaplanamadıysa toplam eksiktir --
+        // sunucunun bunu söyleyen notu (`hesaplanamadi_notu`) sessizce atılmaz.
+        if (ozet?.hesaplanamadi_notu) {
+            notlar.push(ozet.hesaplanamadi_notu);
+        }
+        if (notlar.length) {
             notice.classList.remove('hidden');
-            notice.textContent = hedef.mesaj;
+            notice.textContent = notlar.join(' ');
         } else {
             notice.classList.add('hidden');
             notice.textContent = '';
@@ -134,7 +155,8 @@
         bars.replaceChildren();
         METRIKLER.forEach((metrik) => {
             const hedefDegeri = hesaplanabilir ? hedef?.[metrik.hedefAlani] : null;
-            bars.appendChild(barCiz(metrik, ozet?.[metrik.toplamAlani] ?? 0, hedefDegeri));
+            const eksikVar = (ozet?.hesaplanamayan_alanlar?.[metrik.eksikAlani] ?? 0) > 0;
+            bars.appendChild(barCiz(metrik, ozet?.[metrik.toplamAlani] ?? 0, hedefDegeri, eksikVar));
         });
 
         kayitlariCiz(ozet);
@@ -170,7 +192,7 @@
 
             const sag = document.createElement('p');
             sag.className = 'font-body-md font-bold';
-            sag.textContent = `${biciml(kayit.kalori)} kcal`;
+            sag.textContent = kaloriMetni(kayit.kalori);
             satir.appendChild(sag);
 
             liste.appendChild(satir);

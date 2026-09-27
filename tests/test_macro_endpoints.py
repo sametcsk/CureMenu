@@ -116,6 +116,27 @@ def test_aile_uyesinin_gunlugu_ana_kullanicidan_ayridir(client):
     assert uye_ozeti["ozet"]["toplam_kalori"] == 250
 
 
+def test_ozet_hesaplanamayan_ogunu_sessizce_sifir_saymaz(client):
+    """kurucu kararı 27.09 B6: bir öğün hesaplanamadıysa özet toplamı bunu gizlemez.
+
+    HTTP giriş formu her zaman bir sayı ister (`MakroKayitRequest.kalori` zorunlu),
+    ama CureBot yolundan (`makro_ekle_db`) hesaplanamayan bir satır da aynı güne
+    düşebilir; `/api/macros/summary` bunu sayıp açıkça söylemeli.
+    """
+    from src.database import makro_ekle_db
+
+    telefon = "05335550010"
+    login_with_profile(client, telefon=telefon, kullanici_adi="eksikuser", ad="Zeynep")
+
+    client.post("/api/macros/entry", json={"ogun": "kahvalti", "kalori": 300})
+    makro_ekle_db(telefon, "self", _bugun(), "öğle", kaynak="hesaplanamadi")
+
+    veri = client.get("/api/macros/summary").json()["ozet"]
+    assert veri["toplam_kalori"] == 300
+    assert veri["hesaplanamayan_sayisi"] == 1
+    assert "1 öğünün kalorisi hesaplanamadı" in veri["hesaplanamadi_notu"]
+
+
 def test_gecersiz_ogun_adi_reddedilir(client):
     telefon = "05335550006"
     login_with_profile(client, telefon=telefon, kullanici_adi="ogunuser", ad="Elif")

@@ -209,3 +209,49 @@ def kullanici_hatasi(hata: Exception | str) -> str:
         return MENU_FOTO_OKUNAMADI
 
     return GENEL_HATA
+
+
+# kurucu kararı 27.09 B6 (Şef kararı, 4. bağımsız inceleme sonrası): CureBot
+# sohbet aracı `makro_ekle` artık hiçbir zaman bir kalori/makro sayısı kaydetmez
+# -- serbest metin ayrıştırması (ne kullanıcı beyanı ne USDA) hiçbir sınırda
+# güvenle tam kapatılamadı. Kesin bir sayı isteyen kullanıcı günlük takip
+# kartına (`/api/macros/entry`, kaynak=takip_karti) yönlendirilir.
+MAKRO_SOHBETTEN_KAYDEDILMEDI = (
+    "kalori sohbetten kaydedilmedi; kalori/makro girmek için günlük takip "
+    "kartını kullanabilirsiniz"
+)
+
+
+def makro_kayit_metni(gun: str, ogun: str) -> str:
+    """`makro_ekle` aracının kaydı onaylarken kullanıcıya döndürdüğü Türkçe metin.
+
+    Kalori/makro her zaman "hesaplanamadı" kalır; bu asla sessizce 0 kcal gibi
+    görünmez ve kullanıcıya alternatif (takip kartı) açıkça söylenir.
+    """
+    return f"{gun} tarihli {ogun} öğünü kaydedildi; {MAKRO_SOHBETTEN_KAYDEDILMEDI}."
+
+
+MAKRO_ALAN_ADI = {
+    "kalori": "kalorisi",
+    "protein_g": "proteini",
+    "karbonhidrat_g": "karbonhidratı",
+    "yag_g": "yağı",
+}
+
+
+def makro_eksik_notu(hesaplanamayan_alanlar: dict[str, int]) -> str:
+    """`makro_ozeti` toplamının eksik olduğunu HER makro alanı için açıkça söyler.
+
+    Bağımsız inceleme MEDIUM-5: yalnız kalori değil, "kalori biliniyor ama
+    protein hesaplanamadı" gibi tek bir alanın eksik kalması da sessizce 0 g
+    sayılmamalı. Her alan sıfırsa hiç not eklenmez; yalnızca gerçekten eksik
+    olan alanlar tek tek adlandırılır.
+    """
+    parcalar = [
+        f"{sayi} öğünün {MAKRO_ALAN_ADI.get(alan, alan)} hesaplanamadı"
+        for alan, sayi in (hesaplanamayan_alanlar or {}).items()
+        if sayi
+    ]
+    if not parcalar:
+        return ""
+    return "; ".join(parcalar) + "; toplam eksik."

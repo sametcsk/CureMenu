@@ -4,6 +4,7 @@ import logging
 import sqlite3
 
 from src.db.core import _ensure_db, kimlik_cozumle, get_connection
+from src.messages import makro_eksik_notu
 from src.privacy.redaction import redact_text
 
 logger = logging.getLogger("healmenu.db.macros")
@@ -64,14 +65,29 @@ def makro_ozeti_db(
     tarih: str,
     conn: sqlite3.Connection = None,
 ) -> dict:
-    """Return one day's macro totals and per-meal entries for (account, target)."""
+    """Return one day's macro totals and per-meal entries for (account, target).
+
+    kurucu kararı 27.09 B6: `kalori IS NULL` bir satır "hesaplanamadı" demektir, 0
+    değil. `COALESCE(SUM(...), 0)` bunu toplamda sessizce yutar, bu yüzden ayrıca
+    HER makro alanı için kaç satırın hesaplanamadığı ayrı ayrı sayılır
+    (`hesaplanamayan_alanlar`) ve toplamın eksik olduğu bir Türkçe notla
+    (`hesaplanamadi_notu`) açıkça söylenir -- yalnız kalori değil, "kalori
+    biliniyor ama protein hesaplanamadı" durumu da gizlenmez (bağımsız inceleme
+    MEDIUM-5). `hesaplanamayan_sayisi` geriye dönük uyumluluk için kalori
+    sayısını taşımaya devam eder. Mevcut alanlar (toplam_kalori vb.) hiçbiri
+    kaldırılmadı/yeniden adlandırılmadı -- yalnızca yeni alanlar eklendi.
+    """
     _ensure_db()
     with get_connection(conn) as _conn:
         cursor = _conn.cursor()
         cursor.execute(
             """
             SELECT COALESCE(SUM(kalori), 0), COALESCE(SUM(protein_g), 0),
-                   COALESCE(SUM(karbonhidrat_g), 0), COALESCE(SUM(yag_g), 0), COUNT(*)
+                   COALESCE(SUM(karbonhidrat_g), 0), COALESCE(SUM(yag_g), 0), COUNT(*),
+                   COUNT(CASE WHEN kalori IS NULL THEN 1 END),
+                   COUNT(CASE WHEN protein_g IS NULL THEN 1 END),
+                   COUNT(CASE WHEN karbonhidrat_g IS NULL THEN 1 END),
+                   COUNT(CASE WHEN yag_g IS NULL THEN 1 END)
             FROM daily_macros WHERE account_id = ? AND target_key = ? AND tarih = ?
             """,
             (kimlik_cozumle(_conn, telefon), target_key, tarih),
@@ -83,6 +99,12 @@ def makro_ozeti_db(
             (kimlik_cozumle(_conn, telefon), target_key, tarih),
         )
         rows = cursor.fetchall()
+    hesaplanamayan_alanlar = {
+        "kalori": totals[5],
+        "protein_g": totals[6],
+        "karbonhidrat_g": totals[7],
+        "yag_g": totals[8],
+    }
     return {
         "tarih": tarih,
         "toplam_kalori": totals[0],
@@ -90,6 +112,9 @@ def makro_ozeti_db(
         "toplam_karbonhidrat_g": totals[2],
         "toplam_yag_g": totals[3],
         "kayit_sayisi": totals[4],
+        "hesaplanamayan_sayisi": hesaplanamayan_alanlar["kalori"],
+        "hesaplanamayan_alanlar": hesaplanamayan_alanlar,
+        "hesaplanamadi_notu": makro_eksik_notu(hesaplanamayan_alanlar),
         "ogunler": [
             {
                 "ogun": row[0],
