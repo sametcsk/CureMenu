@@ -257,9 +257,10 @@ def menu_danismani(ham_metin: str, profil_ozeti: str, snapshot) -> str:
             logger.info("Mufettis ve ikinci kontrol onayladi! Ilk analiz guvenli.")
             return ilk_cevap
         else:
+            # İhlal metni profil alerjisini/hastalığını içerir: loga yalnız sayı (zero-PHI).
             logger.warning(
-                "Mufettis onayladi ancak ikinci deterministik kontrol ihlal buldu: %s",
-                violations,
+                "event=menu_second_check component=menu_guardrail stage=inspector status=blocked violation_count=%d",
+                len(violations),
             )
             denetim_sonucu["is_safe"] = False
             denetim_sonucu.setdefault("issues", []).extend(violations)
@@ -279,8 +280,9 @@ def menu_danismani(ham_metin: str, profil_ozeti: str, snapshot) -> str:
             return corrected
         else:
             logger.warning(
-                "Mufettis duzeltmesi ikinci deterministik kontrolu gecemedi (%s), hekime gidiliyor.",
-                corr_violations,
+                "event=menu_second_check component=menu_guardrail stage=inspector_correction status=blocked "
+                "violation_count=%d",
+                len(corr_violations),
             )
             issues.extend(corr_violations)
 
@@ -331,8 +333,8 @@ def menu_danismani(ham_metin: str, profil_ozeti: str, snapshot) -> str:
         return doktor_cevap
 
     logger.error(
-        "Hekim duzeltmesi de ikinci deterministik kontrolden gecemedi: %s. Guvenli fallback donuluyor.",
-        doc_violations,
+        "event=menu_second_check component=menu_guardrail stage=doctor_correction status=fallback violation_count=%d",
+        len(doc_violations),
     )
     return _build_safe_menu_fallback(doc_violations)
 

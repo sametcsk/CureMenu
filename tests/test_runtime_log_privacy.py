@@ -117,6 +117,24 @@ def test_menu_guardrail_does_not_log_model_generated_issue_content(monkeypatch, 
     assert "issue_count=1" in caplog.text
 
 
+def test_menu_deterministik_ihlal_listesi_loga_alerji_metni_yazmaz(monkeypatch, caplog):
+    """İkinci deterministik kontrolün ihlal listesi profil alerjisini içerir; log yalnız sayı taşır."""
+    analiz = "### 🟢 Sizin İçin Güvenli\n- Helva: tatlı seçenek\n"
+    responses = iter([analiz, json.dumps({"is_safe": True}), analiz])
+    monkeypatch.setattr(menu_agent, "invoke_with_model_fallback", lambda *_args, **_kwargs: next(responses))
+    monkeypatch.setattr(menu_agent, "parse_llm_response", lambda response: response)
+
+    caplog.set_level(logging.INFO, logger="src.menu_agent")
+    snapshot = SimpleNamespace(diseases=(), allergies=("Susam alerjim var",), medications=(),
+                               profile_summary="Alerjiler: Susam alerjim var")
+    menu_agent.menu_danismani("Helva", "Alerjiler: Susam alerjim var", snapshot)
+
+    log = caplog.text.casefold()
+    assert "susam" not in log
+    assert "helva" not in log
+    assert "violation_count=" in caplog.text
+
+
 def test_safe_failure_logger_never_serializes_exception_message(caplog):
     logger = logging.getLogger("tests.runtime_log_privacy")
     caplog.set_level(logging.ERROR, logger=logger.name)
