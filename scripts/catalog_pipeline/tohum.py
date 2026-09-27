@@ -95,6 +95,10 @@ TOHUM = [
         ("dolmalık fıstık", "çam fıstığının diğer adı"), ("iç pilav", "çam fıstığı içerir"),
         ("dolma", "iç harcında çoğunlukla çam fıstığı vardır"), ("midye dolma", "iç harcında çam fıstığı vardır"),
         ("pesto", "çam fıstığıyla yapılır"))),
+    # Kurucu talimatı 27.09 (güvenlik çekirdeği 2a, P0): "fıstık ezme" kökü fıstık ezmesi/ezmeli/şekersiz
+    # fıstık ezmesi biçimlerini kapsar; Antep/çam profillerini değil yalnız yer fıstığı grubunu genişletir.
+    {"urun": "fıstık ezme", "alerjen": "yer_fistigi",
+     "gerekce": "yaygın bileşim: Türkiye'de fıstık ezmesi = yer fıstığı ezmesi; kurucu talimatı 27.09 (P0)"},
 ]
 
 # Diyetisyen paketi (açık beta öncesi onay): başlık ve kurucunun diyetisyene bıraktığı sorular.

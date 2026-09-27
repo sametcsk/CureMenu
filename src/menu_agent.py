@@ -99,13 +99,15 @@ def _validate_menu_analysis_safety(
     # 2. Hard avoid kontrolleri (contains_positive_food_mention)
     for avoid in hard_avoid:
         avoid_str = str(avoid).strip()
-        if avoid_str and contains_positive_food_mention(safe_text, avoid_str):
+        if avoid_str and contains_positive_food_mention(safe_text, avoid_str,
+                                                        safe_prefixes=fc.etiket_onekleri(avoid_str)):
             violations.append(f"Güvenli kategorisinde yasaklı malzeme bulundu: {avoid}")
 
-    # 3. RuleEngine kontrolleri. Kullanıcının yazdığı alerji de verilir: katalogda
-    # karşılığı olmayan parça ("susam, fındık" -> susam) yalnız ham iğne yolunda görülür.
+    # 3. RuleEngine kontrolleri. Kullanıcının yazdığı alerji verilir: katalogda karşılığı olmayan
+    # parça ("susam, fındık" -> susam) yalnız ham iğne yolunda görülür. hard_avoid terimleri 2. adımda
+    # etiket muafiyetiyle denetlendi; ham iğne olarak verilseler "glutensiz ekmek"i yasak sayarlardı.
     quality_profile = {
-        "alerjiler": [*snapshot.allergies, *hard_avoid],
+        "alerjiler": list(snapshot.allergies),
         "hastaliklar": list(fc.profile_health_labels),
     }
     rule_res = RuleEngine().check_rules(quality_profile, "", safe_lines)

@@ -2509,6 +2509,32 @@
       ],
       "gerekce": "yalın 'fıstık' profili yer fıstığını da kapsar; kurucu kararı 27.09 B2: yalın fıstık = yer + Antep + çam fıstığı (üst küme); kısıtlama yönü (fazla engelleme olabilir), diyetisyen gevşetebilir",
       "kanonik": "yer fıstığı"
+    },
+    {
+      "decision_id": "alias-yer_fistigi-fistik-ezme",
+      "tur": "alias_onerisi",
+      "alias": "fıstık ezme",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.peanut.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-peanut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: Türkiye'de fıstık ezmesi = yer fıstığı ezmesi; kurucu talimatı 27.09 (P0)",
+      "kanonik": "yer fıstığı"
     }
   ]
 }

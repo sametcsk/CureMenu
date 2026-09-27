@@ -246,3 +246,22 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
   - [llm_payload] SIKILASMA: llm[mutfak_asistani]: artık sızmıyor ['alerji', 'hastalik', 'ilac', 'not', 'yas']
   - [llm_payload] SIKILASMA: llm[plan_aksiyonu]: artık sızmıyor ['ad', 'alerji', 'boy', 'hastalik', 'ilac', 'kilo', 'not', 'tibbi_gecmis', 'yas']
   - [llm_payload] SIKILASMA: llm[sef]: artık sızmıyor ['ad', 'alerji', 'boy', 'hastalik', 'ilac', 'kilo', 'not', 'tibbi_gecmis', 'yas']
+
+## 2026-09-27 — Guvenlik cekirdegi 2a: fistik ezme -> yer fistigi (v8); rule_engine onceki kelime -siz genel muafiyeti kaldirildi (yagsiz sut, sekersiz fistik ezmesi)
+
+- HEAD: `0b10d24`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 6, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 1, bilgi 0
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [constraints] SIKILASMA: cozucu[alerji:fıstık]: hard_avoid eklendi ['fıstık ezme']
+  - [constraints] SIKILASMA: cozucu[alerji:fıstık alerjisi]: hard_avoid eklendi ['fıstık ezme']
+  - [constraints] SIKILASMA: cozucu[alerji:yer fıstığı]: hard_avoid eklendi ['fıstık ezme']
+  - [constraints] SIKILASMA: cozucu[alerji:yer fıstığı alerjisi]: hard_avoid eklendi ['fıstık ezme']
+  - [constraints] SIKILASMA: cozucu[alerji:yer fıstığı susam]: hard_avoid eklendi ['fıstık ezme']
+  - [constraints] SIKILASMA: cozucu[kural:allergy-peanut:v1]: hard_avoid eklendi ['fıstık ezme']
+  - [data] SIKILASMA: veri[registry/grup/peanut/aliases]: eklendi ['fıstık ezme']

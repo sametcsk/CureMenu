@@ -36,7 +36,7 @@ _POSITIVE_INGREDIENT_CLAIM = re.compile(
 )
 
 
-_ETIKET_ONEKLERI = ("glutensiz",)  # "glütensiz" normalizasyonda buraya düşer
+_ETIKET_ONEKLERI = ("glutensiz", "laktozsuz")  # "glütensiz" normalizasyonda buraya düşer
 _ETIKET_KESICI = re.compile(r"\b(?:ve|veya|ile|ayrica)\b|[,;+/&]")
 
 
@@ -81,8 +81,8 @@ def contains_positive_food_mention(
     )
     for match in pattern.finditer(value):
         before = value[max(0, match.start() - 40):match.start()]
-        if re.search(r"(?:^|\s)\S*(?:sız|siz|suz|süz)\s*$", before):
-            continue
+        # Önceki kelimenin "-siz"i başka bir şeyin yokluğudur ("yağsız süt", "şekersiz fıstık ezmesi"):
+        # muafiyet yalnız grubun tanımlı etiketiyle (allowed_prefixes, ör. "glutensiz") verilir.
         if any(before.rstrip().endswith(f"{_normalize(prefix)} ".rstrip()) for prefix in safe_prefixes):
             continue
         if _etiket_muafiyeti(before, safe_prefixes):

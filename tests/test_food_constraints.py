@@ -29,7 +29,7 @@ def _check(
 def test_food_constraint_registry_is_versioned_and_data_driven():
     registry = load_food_constraint_registry()
 
-    assert registry["version"] == "food_constraints:v7"
+    assert registry["version"] == "food_constraints:v8"
     assert {"cow_milk", "egg", "peanut", "gluten", "offal"}.issubset(
         registry["ingredient_groups"]
     )
@@ -146,10 +146,28 @@ def test_profile_declaration_and_negative_wording_do_not_trigger_food_allergy():
     with_nut = RuleEngine().check_rules(profile, "Fındıklı baklava", ["Fındıklı baklava"])
     without_nut = RuleEngine().check_rules(profile, "Fındıksız granola", ["Fındıksız granola"])
     lactose_free = RuleEngine().check_rules({"alerjiler": ["süt"], "hastaliklar": []}, "Laktozsuz yoğurt", ["Laktozsuz yoğurt"])
+    intolerans = RuleEngine().check_rules({"alerjiler": ["laktoz intoleransı"], "hastaliklar": []},
+                                          "Laktozsuz yoğurt", ["Laktozsuz yoğurt"])
 
     assert with_nut["found_risks"]
     assert without_nut["found_risks"] == []
-    assert lactose_free["found_risks"] == []
+    # Laktozsuz ürün süt proteinini taşır (AB 1169/2011 Ek II): süt ALERJİSİNDE engellenir,
+    # laktoz intoleransında "laktozsuz" grubun tanımlı etiketi olarak muaf kalır.
+    assert lactose_free["found_risks"]
+    assert intolerans["found_risks"] == []
+
+
+def test_onceki_kelimenin_siz_eki_malzemeyi_muaf_tutmaz():
+    """'yağsız süt', 'şekersiz fıstık ezmesi': -siz başka bir şeyin yokluğudur (güvenlik çekirdeği 2a)."""
+    for alerji, malzeme in (("süt", "yağsız süt"), ("süt", "tuzsuz tereyağı"), ("balık", "kemiksiz balık"),
+                            ("yer fıstığı", "şekersiz fıstık ezmesi"), ("yer fıstığı", "Fıstık ezmeli tost")):
+        sonuc = RuleEngine().check_rules({"alerjiler": [alerji], "hastaliklar": []}, "", [malzeme],
+                                         structured_ingredients=True)
+        assert sonuc["found_risks"], (alerji, malzeme)
+    for alerji, malzeme in (("gluten", "glutensiz ekmek"), ("süt", "sütsüz kek"), ("yumurta", "yumurtasız kek")):
+        sonuc = RuleEngine().check_rules({"alerjiler": [alerji], "hastaliklar": []}, "", [malzeme],
+                                         structured_ingredients=True)
+        assert sonuc["found_risks"] == [], (alerji, malzeme)
 
 
 def test_kidney_disease_does_not_create_offal_warning():
@@ -336,3 +354,37 @@ def test_safe_breakfast_answer_keeps_options_for_gluten_and_dairy_allergy(monkey
     assert "yulaf" in answer.casefold()
     assert "karabuğday" in answer.casefold()
     assert "bulunamadı" not in answer.casefold()
+
+
+def test_hard_avoid_etiket_muafiyeti_profilin_eslestigi_gruptan_gelir():
+    """İnceleme 2a YÜKSEK: öneksiz hard_avoid denetimi 'glutensiz ekmek'i yasak sayıyordu."""
+    from types import SimpleNamespace
+    from src.menu_agent import _validate_menu_analysis_safety
+
+    def menu(alerjiler, hastaliklar, satir):
+        snap = SimpleNamespace(allergies=tuple(alerjiler), diseases=tuple(hastaliklar), medications=())
+        return _validate_menu_analysis_safety(f"### 🟢 Daha Uygun Seçenekler\n- {satir}\n", snap)[0]
+
+    assert menu([], ["Çölyak"], "Glutensiz ekmek ile sebze çorbası") is True
+    assert menu([], ["Çölyak"], "Buğday ekmeği ile sebze çorbası") is False
+    assert menu(["laktoz intoleransı"], [], "Laktozsuz süt ile yulaf") is True
+    assert menu(["süt"], [], "Laktozsuz süt ile yulaf") is False  # süt proteini kalır
+    assert menu(["süt", "laktoz intoleransı"], [], "Laktozsuz süt ile yulaf") is False  # kesişim korur
+
+    from src.quality.food_constraints import resolve_food_constraints
+    fc = resolve_food_constraints({"alerjiler": ["süt"], "hastaliklar": []})
+    assert "laktozsuz" not in fc.etiket_onekleri("süt")
+    assert "glutensiz" in resolve_food_constraints({"alerjiler": [], "hastaliklar": ["çölyak"]}).etiket_onekleri("ekmek")
+
+
+def test_yagi_bilesigi_iyelik_eki_dusmus_bicimde_de_yakalanir():
+    """İnceleme 2a tur 2 ORTA: laktoz intoleransında 'Tereyağlı pilav' geçiyordu."""
+    from types import SimpleNamespace
+    from src.menu_agent import _validate_menu_analysis_safety
+
+    for alerji, satir in (("laktoz intoleransı", "Tereyağlı pilav"), ("süt", "Tereyağlı pilav"),
+                          ("susam", "Susam yağlı salata")):
+        snap = SimpleNamespace(allergies=(alerji,), diseases=(), medications=())
+        assert _validate_menu_analysis_safety(f"### 🟢 Daha Uygun Seçenekler\n- {satir}\n", snap)[0] is False
+    snap = SimpleNamespace(allergies=("süt",), diseases=(), medications=())
+    assert _validate_menu_analysis_safety("### 🟢 Daha Uygun Seçenekler\n- Zeytinyağlı fasulye\n", snap)[0] is True

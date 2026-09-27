@@ -379,6 +379,7 @@
    "dolma",
    "dolmalık fıstık",
    "fıstık",
+   "fıstık ezme",
    "fıstıklı baklava",
    "fıstıklı dondurma",
    "fıstıklı lokum",
@@ -408,6 +409,7 @@
    "dolma",
    "dolmalık fıstık",
    "fıstık",
+   "fıstık ezme",
    "fıstıklı baklava",
    "fıstıklı dondurma",
    "fıstıklı lokum",
@@ -1159,6 +1161,7 @@
  },
  "alerji:yer fıstığı": {
   "hard_avoid": [
+   "fıstık ezme",
    "peanut",
    "yer fıstık",
    "yer fıstığı",
@@ -1171,6 +1174,7 @@
  },
  "alerji:yer fıstığı alerjisi": {
   "hard_avoid": [
+   "fıstık ezme",
    "peanut",
    "yer fıstık",
    "yer fıstığı",
@@ -1183,6 +1187,7 @@
  },
  "alerji:yer fıstığı susam": {
   "hard_avoid": [
+   "fıstık ezme",
    "helva",
    "hummus",
    "humus",
@@ -1368,6 +1373,7 @@
  },
  "kural:allergy-peanut:v1": {
   "hard_avoid": [
+   "fıstık ezme",
    "peanut",
    "yer fıstık",
    "yer fıstığı",

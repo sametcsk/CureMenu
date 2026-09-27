@@ -1051,7 +1051,8 @@ def aile_ortak_menu_olustur(
         # 3. Hard avoid ingredients check using contains_positive_food_mention
         for avoid in combined_constraints.hard_avoid_ingredients:
             avoid_str = str(avoid).strip()
-            if avoid_str and contains_positive_food_mention(menu_text, avoid_str):
+            if avoid_str and contains_positive_food_mention(
+                    menu_text, avoid_str, safe_prefixes=combined_constraints.etiket_onekleri(avoid_str)):
                 reasons.append(f"Aile ortak menüsünde yasaklı malzeme tespit edildi: {avoid}")
                 findings.append(f"Yasaklı malzeme: {avoid}")
 

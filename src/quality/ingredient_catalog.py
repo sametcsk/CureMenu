@@ -39,6 +39,9 @@ def build_turkish_stem_pattern(normalized_alias: str) -> str:
     alerjisini tetiklerdi. Yumuşamamış dal her koşulda aktif kalır.
     """
     duz = rf"{re.escape(normalized_alias)}{_EKLER}"
+    if normalized_alias.endswith("yagi"):
+        # Bileşik adın iyelik eki ek alınca düşer: "tereyağı" → "tereyağlı", "susam yağı" → "susam yağlı".
+        duz = rf"(?:{duz}|{re.escape(normalized_alias[:-1])}{_EKLER})"
     son_kelime = normalized_alias.rsplit(" ", 1)[-1]
     son_harf = son_kelime[-1:]
     if son_harf not in _YUMUSAMA or len(_UNLULER.findall(son_kelime)) < 2:

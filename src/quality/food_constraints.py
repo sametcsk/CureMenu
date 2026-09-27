@@ -42,6 +42,22 @@ class ResolvedFoodConstraints:
     unresolved_profile_items: tuple[str, ...] = ()    # free-text that resolved to no food
     evidence: tuple[dict[str, Any], ...] = ()
 
+    def etiket_onekleri(self, terim: str) -> tuple[str, ...]:
+        """Yasak terimi muaf tutan ürün etiketleri ("glutensiz ekmek"): profilin EŞLEŞTİĞİ grupların
+        allowed_prefixes kesişimi. "süt" süt alerjisi + laktoz grubunda ortaksa "laktozsuz" düşer;
+        katalogdan gelen terim hiç muaf olmaz."""
+        gruplar = load_food_constraint_registry()["ingredient_groups"]
+        anahtar = str(terim or "").casefold()
+        kume: set[str] | None = None
+        for e in self.evidence:
+            if e.get("source_type") == "ingredient_catalog" and str(e.get("term", "")).casefold() == anahtar:
+                return ()
+            grup = gruplar.get(e.get("ingredient_group") or "")
+            if grup and anahtar in {str(t).casefold() for t in e.get("terms") or ()}:
+                onekler = set(grup.get("allowed_prefixes") or ())
+                kume = onekler if kume is None else kume & onekler
+        return tuple(sorted(kume or ()))
+
     def as_repair_feedback(self, safety: dict | None = None) -> dict[str, Any]:
         """Structured repair instruction for a generator — food terms only, no
         clinical inference asked of the model."""
