@@ -76,7 +76,7 @@ Python/JSON dosyası yazarken bash heredoc kullanma; Write/Edit aracını kullan
 
 ## Known debt — do not re-report
 
-These files already exceed the 800-line ceiling (verified 25 Sep 2026 with `wc -l`): `src/routers/chat.py` (1646), `src/routers/tools.py` (1457), `src/nodes.py` (1175 — was 1026 on 20 Sep; grew with security fix `5dd5859`), `src/curebot_intent.py` (1058). Flag only changes that make them **longer**.
+These files already exceed the 800-line ceiling (verified 27 Sep 2026 with `wc -l`): `src/routers/chat.py` (1646), `src/routers/tools.py` (1462), `src/nodes.py` (1188 — was 1026 on 20 Sep; grew with security fix `5dd5859` and the 27 Sep auditor fixes), `src/curebot_intent.py` (1058). Flag only changes that make them **longer**.
 
 `src/database.py` is **no longer debt** — it is a 130-line façade over the `src/db/` package (18 modules). Never edit it directly; change the module under `src/db/` and re-export from `src/db/__init__.py` if needed.
 

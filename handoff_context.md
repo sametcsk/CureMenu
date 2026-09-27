@@ -842,8 +842,8 @@ Bu dört dosya tavanı **zaten** aşıyor; yalnızca onları **daha uzun** yapan
 28. **Borç listesi (kurucu kararı 27.09 B7).**
     - **CureBot serbest yanıt sayı temizliği** (`src/routers/chat.py` ~1423 doğal hızlı yol, ~1568 araç döngüsü): klinik sayı süzgeci bu iki yolda yama düzeyinde. Kalıcı çözüm Görev 4 yapısal çıktısıyla. Sahip: backend; zaman: beta öncesi.
     - **Denetmen `SAFE: NO` gerekçesi serbest metin olarak `RiskClassified` metadata'sına giriyor** (`src/nodes.py` ~625/670; klinik karar kaydına gider). Hedef: sabit gerekçe kodu (serbest metin yok). Sahip: backend + klinik güvenlik incelemesi; zaman: beta öncesi.
-    - **Known-debt dosyaların büyümesi:** `wc -l` (27.09): `src/nodes.py` 1189 (CLAUDE.md kaydı 1175), `src/routers/tools.py` 1462 (kayıt 1457), `src/routers/chat.py` 1646. Yeni davranış bu dosyalara eklenmez, dokunulan kod modüle taşınır. Sahip: backend; zaman: çekirdek dondurma (Görev 8) öncesi ölçüm, bölme beta sonrası.
-    - **Denetmen yeniden deneme sonrası kullanılabilirlik:** B5 incelemede; B5 entegre edilince "çözüldü" işaretlenecek. Sahip: backend.
+    - **Known-debt dosyaların büyümesi:** `wc -l` (27.09): `src/nodes.py` 1189 (B5 sonrası 1188; CLAUDE.md kaydı güncellendi), `src/routers/tools.py` 1462, `src/routers/chat.py` 1646. Yeni davranış bu dosyalara eklenmez, dokunulan kod modüle taşınır. Sahip: backend; zaman: çekirdek dondurma (Görev 8) öncesi ölçüm, bölme beta sonrası.
+    - ~~**Denetmen yeniden deneme sonrası kullanılabilirlik**~~ — **çözüldü (B5, `0f90a95`)**: sonuç son denetim turundan belirlenir, önceki tur izi kalır (`9e0bc81`, `8bcfec5`, `0f90a95`).
     - **B3:** canlı DB servis-malzemesi betiği (`scripts/fix_recipe_servis_malzemeleri.py`, çalıştırılmadı) kurucu onayı bekliyor; onaydan sonra fikstür `--refresh-fixture` + taban (yalnız sıkılaşma) + provenans. Sahip: kurucu → backend.
     - **B2:** fıstık üst kümesi hazır (`a93396a`), uygulanmadı: Antep/çam için LLM satırı yok, kapsam koruması "koşmadı" diyor ("sorulan kod, sıfır satır" kararı). Sahip: kurucu kararı → backend.
 
