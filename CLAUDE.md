@@ -67,12 +67,14 @@ Python/JSON dosyası yazarken bash heredoc kullanma; Write/Edit aracını kullan
 
 ## Orkestrasyon
 
-1. Şef işçilik yapmaz: ana oturum planlar, karar verir, birleştirir. Test koşusu, tarama, ölçüm, toplu düzenleme → alt ajan; alt ajan raporu ~30 satır, ham çıktı `.tmp/reports/` altına dosya.
-2. Model: tarama/test/ölçüm/basit düzenleme → Sonnet; klinik inceleme, mimari karar, bağımsız inceleme → Opus. Aynı anda en fazla 3 alt ajan.
-3. Sahiplik: aynı dosyaya iki ajan dokunmaz; `src/quality/**`, `src/rules/**`, `tests/safety_gate/baseline/**` tek ajan, sıralı.
-4. Worktree: çekirdekten bağımsız işler (web sitesi, doküman) ayrı worktree + dal. Birleştirme şefte, tam kapı yeşilken, FF ya da PR.
-5. Aynı hata 2. kez → buraya tek satır kural.
-6. Her yeşil adım commit; kesintide `.tmp/reports/gunluk_rapor.md` + `git log`'dan devam.
+1. Alt ajan YOK. Tüm iş tek oturumda, sırayla.
+2. Tek istisna — bağımsız inceleme: yalnız `src/quality/**`, `src/rules/**`, alerjen/ilaç katmanı veya klinik prompt'lara dokunan görevlerde, commit öncesi TEK bir inceleme alt ajanı. Aynı görevde en fazla 2 inceleme turu; 2. turda hâlâ YÜKSEK bulgu varsa kapsamı daralt ya da DUR ve kurucuya sor.
+3. Paralel worktree yok; web sitesi çekirdek görevlerinden sonra sırayla.
+4. Token disiplini: test/kapı çıktısında yalnız son satırlar; büyük dosyada yalnız gereken aralık; aynı ölçümü tekrarlama. Tam paket görev başına bir kez (commit öncesi).
+5. Her görev sonunda `.tmp/reports/gunluk_rapor.md`'ye yaz ve "görev bitti, /clear önerilir" de; /clear sonrası günlük rapor + `git log`'dan devam.
+6. Sahiplik (`src/quality/**`, `src/rules/**`, `tests/safety_gate/baseline/**` sıralı), her yeşil adım commit, aynı hata 2. kez → buraya tek satır kural, DUR noktaları, `--amend` / `--no-verify` / force yasağı aynen geçerli.
+
+Serbest Türkçe metinden klinik sayı (kalori, makro, doz) regex ile çıkarılmaz; yalnız yapılandırılmış form veya şemalı model çıktısı + deterministik motor.
 
 ## Known debt — do not re-report
 
