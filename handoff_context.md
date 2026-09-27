@@ -1,5 +1,36 @@
 # CureMenu (HealMenu) — Handoff Context
 
+## DEVAM NOKTASI (27 Eylül gece)
+
+Oturum haftalık limit nedeniyle **1 Ekim'e kadar** kapalı. Plan: `docs/plan/cekirdek_dondurma.md`, günlük: `.tmp/reports/gunluk_rapor.md`. Dal `claude/happy-einstein-ldw5yr`, main'e fast-forward edildi.
+
+**Bitenler (çekirdek dondurma planı):**
+- G0 küçük düzeltmeler: hook temiz ağaç, eol=lf, test ağ kilidi (`9927a72`).
+- G1 P0-3b alias öneri hattı `scripts/catalog_pipeline/` (`8d161c8`).
+- B1–B8 kurucu kararları: susam/soya/hardal/kereviz, fıstık üst kümesi, menü fail-closed, sohbet sayı kaydetmez (`a161e73`…`86faa70`).
+- G2.5 prompt denetimi: denetmen fail-closed, LLM klinik sayı üretmez (`6b97461`, `b6dcad0`, `124e190`).
+- G3 T3-F2: LLM'e teşhis değil kısıt özeti gider, 9 akış (`fa749d8`).
+- Güvenlik çekirdeği 2: 14 alerjenin hepsi kurala bağlı, fıstık ezmesi P0 kapandı (`9b685b0`, `ce1ea22`).
+- G4a yapısal çıktı altyapısı + menü JSON sözleşmesi + hâl ekleri (`5776ff9`).
+- G4a-ek yemek adı → alerjen tablosu (Kaçın/teyit), registry v17, Gemini düz şema düzeltmesi (`50ae485`). Paket: `2056 passed, 2 skipped, 31 warnings in 511.79s (0:08:31)`.
+
+**Sıradaki (sıra bağlayıcı), hedef 10 Ekim 2026 — `core-freeze-2026-10-10`:**
+1. **G4b:** supervisor, haftalık plan, buzdolabı ve kalan elle JSON ayrıştıran yollar `response_schema`'ya taşınır. Yollar: `src/nodes.py:167/765/1156`, `src/routers/tools.py:235` (`_parse_json_model`, 5 çağıran) `:1175` `:1429`, `src/curebot_intent.py:606`. Yeni şema eklenince gerçek Gemini ile elle doğrula (düz şema, 1–2 çağrı).
+2. **G4c:** CureBot `makro_ekle` için şemalı malzeme çıkarımı + deterministik USDA, CureBot serbest yanıt sayı temizliği. Yeni modül gerekirse **mimari kapı: önce mentor-architect, sonra kurucudan `python .claude/hooks/architecture_gate.py --approve --paths <yol> --reason "..."` iste.**
+3. **G5** iddia yumuşatma → **G6** QR fotoğraftan okuma (yeni bağımlılık = kapı) → **G7** promptfoo yaşayan eval (yeni araç = kapı) → **G8** dondurma, tag.
+
+**Bekleyen kurucu kararları:**
+- Web sitesi kararları: `docs/design/web_sitesi.md`.
+- Denetim yeniden denemede geçse de eski "blocked" olayı genel uyarı gösteriyor (günlük, G2.5).
+- T3-F2 kalanları: §11.4-28.
+- Kararsız test: `test_menu_scan_stores_preview_by_uid_not_base64`.
+
+**Bekleyen diyetisyen kararları:**
+- `scripts/catalog_pipeline/tohum.py` `DIYETISYEN_SORULARI` (24 soru). Paket: `.tmp/catalog_proposals/diyetisyen_paketi.csv`. İçerik: yemek adı tablosu, laktoz grubu, "yumurtasız X" öneki, sülfit/yumuşakça/fıstık daraltmaları.
+- Hastalık kuralları ve LLM kategori etiketleri.
+
+**Kurucu kararı 27.09 gece:** "mantı" kesin listede kalır; üretilen metinde "mantıklı" fazla engellemesi kabul edildi. Sağ sınır deseni borç listesinde (§11.4-28, "G4 yapısal çıktı" maddesinin altında).
+
 **Sürüm:** v4 (Master) · **Son doğrulama:** 25 Eylül 2026
 **Baz commit:** `c33f959`
 **Test paketi — pytest'in bastığı ham son satır:**
@@ -852,6 +883,7 @@ Bu dört dosya tavanı **zaten** aşıyor; yalnızca onları **daha uzun** yapan
     - **T3-F2 kalanları (`fa749d8`, 27.09).** (a) CureBot araç sonucu LLM'e ToolMessage olarak dönüyor; `ogun_degistir` çözülemeyen-profil mesajı hastalık adını taşıyor (kanarya `curebot_ajan: ["hastalik"]`). Çözüm: araç LLM'e adsız metin döner, kullanıcı metni ayrı; kapının fail-closed tespiti birlikte güncellenir. (b) Kapsam dışı kalan ham profil yolları: triyaj + raporlayıcı (F4), CureBot doğal yanıt + `curebot_intent.py` onarım bulgusu (F3), `aile_ortak_menu_olustur` (ham `profil_ozeti_listesi`), denetmende yerel RAG'ın ilaç adıyla getirdiği alıntılar, `nodes.py:375` governance metadata'sında ham `found_risks`. (c) Kalite: diyabet/HT için şef ve plan talimatları kaldırıldı; onaylı `llm_etiketi` gelene kadar "genel dengeli" (diyetisyen listesi; promptfoo Görev 7 öncesi/sonrası ölçer). (d) İlaç zamanlama/tutarlılık nüansı (warfarin, levotiroksin, siprofloksasin) nötr "dikkat" satırına indi; `notr_kisit` eczacı onayı bekliyor. Sahip: backend + klinik; zaman: (a)(b-aile/RAG/metadata) beta öncesi, F3/F4 planına göre.
     - **Güvenlik çekirdeği 2 kalanları (`9b685b0`, `ce1ea22`, registry v11).** (a) ~~`_EKLER` hâl eklerini kapsamıyor~~ — **çözüldü (G4a K1)**: `_HAL_EKLERI` eklendi, fikstür taraması `.tmp/reports/k1_hal_eki_tarama.txt` (yeni eşleşmelerin hepsi yalın hâli zaten eşleşen kelimenin çekimi); menü malzemeleri yapısal ve yalın. ~~Bileşik kelime "Sütlaç"~~ — **çözüldü (G4a-ek, registry v17)**: Türk mutfağı yemek adı tablosu `tohum.py` `_YEMEK_KESIN` (sütlü tatlılar, hamur işleri, bulgurlu köfteler, cevizli mezeler, adında "balık" geçmeyen balıklar → grup alias'ı, menüde Kaçın) ve `_YEMEK_TEYIT` (kebap/döner marinesi, börek/pide peyniri, köfte galetası, barbunya, sushi; serbest metinde başka kelimenin başı olan kek/pişi/açma/pasta/dondurma/salmon/barbun ve "glutensiz ekmek ile sandviç" ve "yumurtasız sebzeli mücver" kilitleri nedeniyle sandviç/mücver → grubun yeni `teyit_aliases` alanı → `ResolvedFoodConstraints.teyit_ingredients`, YALNIZ menüde tabanı "teyit"e çeker, tarif/üretim metni denetimini değiştirmez); her satır provenans (`alias_onerisi` / `teyit_aliasi_ekleme`) + diyetisyen CSV. Kapsam testi `tests/test_yemek_adi_tohumu.py`. Serbest metinde yaygın kelime olan "lokma" ve profil muafiyeti olmayan yumurta:kek/krep, süt:krep bilinçli olarak yalnız teyit. (b) Diyetisyen kararı bekleyen fazla/eksik engelleme soruları `scripts/catalog_pipeline/tohum.py` `DIYETISYEN_SORULARI` (24 soru; buğday alerjisinde "glutensiz" muafiyeti, soymak fiili, dolmalık biber, hindistan cevizi, pirinç makarnası dahil). (c) Bilgi: açık "yer fıstığı" profili artık Antep fıstıklı ürünü ve pesto'yu engellemiyor (eski ham iğne yayılımı sahteydi; değişmez #1/#2 ile uyumlu). Sahip: backend + diyetisyen; zaman: (a) beta öncesi, (b) açık beta öncesi onay paketi.
     - **G4 yapısal çıktı — gerçek Gemini şema uyumu (27.09 elle doğrulama).** Pydantic'in ham JSON şeması (`$defs`/`$ref`, `maxLength`/`minLength`/`maxItems`, `default`, `title`) gerçek API'de `400 INVALID_ARGUMENT` aldı: G4a menü hattı canlıda her istekte düşerdi (testler sahte istemciyle geçiyordu). Düzeltme: `src/llm.py` `gemini_semasi()` düz şema (inline, yalnız type/properties/required/items/enum/description) gönderir; sınırlar yanıt üzerinde aynı pydantic modeliyle doğrulanır (uymayan = `StructuredOutputError`). Doğrulama script'i test değil (ağ kilidi); sonuç `.tmp/reports/g4aek_gemini_sema.txt` (2 çağrı, sentetik menü, `200 OK`, iki şema da geçerli). Yeni şema eklenince aynı elle doğrulama tekrarlanır; kalıcı kontrol G7 eval'inde.
+    - **Üretilen metin denetiminde sağ sınır yok (G4a-ek incelemesi).** `src/quality/food_constraints.py` `_avoid_pattern` yalnız sol sınır koyar. Bu yüzden kısa kök başka kelimenin başına da uyar: "mantı" → "mantıklı", "kalkan" → "kalkanı", "kısır" → "kısırlaştır". Kurucu kararı 27.09 gece: mantı kesin listede kalır, fazla engelleme kabul edildi. Düzeltme G7 ölçümünden sonra yapılacak: önce testler, sonra kapıda gevşeme denetimi. Desen değişikliği başka terimlerde gevşeme yaratabilir.
     - **Kararsız test:** `tests/test_persistence.py::test_menu_scan_stores_preview_by_uid_not_base64` tam koşuda ara sıra kırılıyor (medya satırı var, UID satırı yok), tek başına geçiyor; iki kez görüldü (27.09). Sahip: backend.
     - **Diyetisyen CSV'si:** `.tmp/catalog_proposals/diyetisyen_paketi.csv` başlık, "fazla engelleme olabilir" notları ve sorular artık koddan üretilir (`tohum.DIYETISYEN_BASLIK` / `DIYETISYEN_SORULARI`); B1'de elle eklenen satırlar `--apply` ile silinmişti.
 
