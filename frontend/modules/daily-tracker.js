@@ -84,7 +84,7 @@
         select.classList.toggle('hidden', durum.hedefler.length < 2);
     }
 
-    function barCiz(metrik, tuketilen, hedefDegeri, eksikVar) {
+    function barCiz(metrik, tuketilen, hedefDegeri, eksikVar, tumuEksik) {
         const kutu = document.createElement('div');
         kutu.className = 'quiet-card p-4';
 
@@ -95,6 +95,12 @@
 
         const deger = document.createElement('p');
         deger.className = 'font-display text-xl font-bold';
+        // B6 inceleme LOW: alan günün bütün kayıtlarında hesaplanamadıysa toplam "0" değildir.
+        if (tumuEksik) {
+            deger.textContent = 'hesaplanamadı';
+            kutu.appendChild(deger);
+            return kutu;
+        }
         deger.textContent = hedefDegeri
             ? `${biciml(tuketilen)} / ${biciml(hedefDegeri)} ${metrik.birim}`
             : `${biciml(tuketilen)} ${metrik.birim}`;
@@ -155,8 +161,11 @@
         bars.replaceChildren();
         METRIKLER.forEach((metrik) => {
             const hedefDegeri = hesaplanabilir ? hedef?.[metrik.hedefAlani] : null;
-            const eksikVar = (ozet?.hesaplanamayan_alanlar?.[metrik.eksikAlani] ?? 0) > 0;
-            bars.appendChild(barCiz(metrik, ozet?.[metrik.toplamAlani] ?? 0, hedefDegeri, eksikVar));
+            const eksikSayisi = ozet?.hesaplanamayan_alanlar?.[metrik.eksikAlani] ?? 0;
+            const kayitSayisi = ozet?.kayit_sayisi ?? 0;
+            const eksikVar = eksikSayisi > 0;
+            const tumuEksik = kayitSayisi > 0 && eksikSayisi >= kayitSayisi;
+            bars.appendChild(barCiz(metrik, ozet?.[metrik.toplamAlani] ?? 0, hedefDegeri, eksikVar, tumuEksik));
         });
 
         kayitlariCiz(ozet);

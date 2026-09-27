@@ -54,3 +54,14 @@ def test_eksik_makro_varken_kalan_satiri_basilmaz():
     govde_sonu = KAYNAK.index("function ozetiCiz")
     govde = KAYNAK[govde_basi:govde_sonu]
     assert "if (!eksikVar)" in govde
+
+
+def test_tum_kayitlari_hesaplanamayan_alanda_sifir_degil_hesaplanamadi():
+    """B6 inceleme LOW: bir alan günün BÜTÜN kayıtlarında NULL ise (hesaplanamayan_alanlar[f] ==
+    kayit_sayisi) bar değeri "0 kcal" değil "hesaplanamadı" gösterir; oran çubuğu çizilmez."""
+    cizici = KAYNAK[KAYNAK.index("function ozetiCiz"):KAYNAK.index("kayitlariCiz(ozet);")]
+    assert "kayit_sayisi" in cizici and "tumuEksik" in cizici
+    govde = KAYNAK[KAYNAK.index("function barCiz"):KAYNAK.index("function ozetiCiz")]
+    assert "if (tumuEksik)" in govde
+    tumu = govde[govde.index("if (tumuEksik)"):govde.index("if (tumuEksik)") + 300]
+    assert "deger.textContent" in tumu and "'hesaplanamadı'" in tumu and "return kutu" in tumu

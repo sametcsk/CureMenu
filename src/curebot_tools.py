@@ -32,6 +32,7 @@ from src.llm_telemetry import update_llm_context
 from src.logger import get_logger, log_failure
 from src.messages import (
     BUZDOLABI_FOTO_OKUNAMADI,
+    DEGER_HESAPLANAMADI,
     MENU_FOTO_OKUNAMADI,
     makro_kayit_metni,
     unresolved_profil_hatasi,
@@ -290,11 +291,20 @@ async def makro_ozeti(
     ozet = await run_in_threadpool(makro_ozeti_db, ctx.telefon, ctx.target_key, gun)
     if not ozet["kayit_sayisi"]:
         return f"{gun} için kayıtlı öğün yok."
+    # B6 inceleme LOW: alan günün BÜTÜN kayıtlarında NULL ise toplam "0" değil "hesaplanamadı".
+    eksik = ozet.get("hesaplanamayan_alanlar") or {}
+
+    def _alan(alan: str, ad: str, birim: str, *, adsiz_deger: bool = False) -> str:
+        if eksik.get(alan, 0) >= ozet["kayit_sayisi"]:
+            return f"{ad} {DEGER_HESAPLANAMADI}"
+        deger = f"{ozet['toplam_' + alan]:.0f} {birim}"
+        return deger if adsiz_deger else f"{ad} {deger}"
+
     cevap = (
-        f"{gun}: {ozet['toplam_kalori']:.0f} kcal, "
-        f"protein {ozet['toplam_protein_g']:.0f} g, "
-        f"karbonhidrat {ozet['toplam_karbonhidrat_g']:.0f} g, "
-        f"yağ {ozet['toplam_yag_g']:.0f} g ({ozet['kayit_sayisi']} öğün)."
+        f"{gun}: {_alan('kalori', 'kalori', 'kcal', adsiz_deger=True)}, "
+        f"{_alan('protein_g', 'protein', 'g')}, "
+        f"{_alan('karbonhidrat_g', 'karbonhidrat', 'g')}, "
+        f"{_alan('yag_g', 'yağ', 'g')} ({ozet['kayit_sayisi']} öğün)."
     )
     # kurucu kararı 27.09 B6: bir/daha fazla öğün hesaplanamadıysa toplam eksiktir --
     # bu sessizce 0 sayılmaz, kullanıcıya açıkça söylenir.

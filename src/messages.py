@@ -14,6 +14,7 @@ DENETIM_DOGRULANAMADI = (
     "Bu öneri tıbbi denetimden doğrulanarak geçemedi; bu yüzden sunmuyorum. "
     "Farklı bir seçenek isteyebilir ya da sağlık profesyonelinize danışabilirsiniz."
 )
+DEGER_HESAPLANAMADI = "hesaplanamadı"  # tek bir sayı alanı yerine gösterilir (0 değil)
 KALORI_HESAPLANAMADI = (
     "Kalori ve makro değerleri: hesaplanamadı (bu tarif için doğrulanmış besin hesabı yok)."
 )

@@ -209,6 +209,24 @@ def test_makro_ozeti_hesaplanamayan_ogunu_toplama_gizlemez(hazir_db):
     assert "1 öğünün kalorisi hesaplanamadı" in cevap
 
 
+def test_makro_ozeti_tum_kayitlari_hesaplanamayan_gunde_sifir_demez(hazir_db):
+    """B6 inceleme LOW: her kaydın bir alanı NULL ise o alan "0" değil "hesaplanamadı"."""
+    from src.database import makro_ekle_db
+
+    _hesap_hazirla()
+    makro_ekle_db(HESAP, "kendim", "2026-09-17", "kahvaltı", kaynak="hesaplanamadi")
+    makro_ekle_db(HESAP, "kendim", "2026-09-17", "öğle", kaynak="hesaplanamadi")
+
+    cevap = _araci_calistir(
+        "makro_ozeti", {"tarih": "2026-09-17"},
+        CureBotContext(telefon=HESAP, target_key="kendim"),
+    )
+
+    assert "0 kcal" not in cevap and " 0 g" not in cevap
+    assert "kalori hesaplanamadı" in cevap and "protein hesaplanamadı" in cevap
+    assert "(2 öğün)" in cevap
+
+
 # --- 2. Fail closed ---------------------------------------------------------
 
 def _plan_kaydet(telefon, target_key, dinner="Eski akşam yemeği"):
