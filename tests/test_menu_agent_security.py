@@ -51,10 +51,9 @@ class TestMenuAgentSecurity:
             SimpleNamespace(content=inspector_output),
         ]
 
-        profil = "Ahmet: Çölyak hastası, Gluten alerjisi"
         menu = "Izgara Somon, Zeytinyağlı Enginar, Fıstıklı Baklava"
 
-        sonuc = menu_danismani(menu, profil, COLYAK)
+        sonuc = menu_danismani(menu, COLYAK)
 
         assert "Izgara Somon" in sonuc
         assert mock_invoke.call_count == 2
@@ -84,10 +83,9 @@ class TestMenuAgentSecurity:
             SimpleNamespace(content=inspector_output),
         ]
 
-        profil = "Ahmet: Çölyak hastası, Gluten alerjisi"
         menu = "Buğday Ekmeği, Izgara Tavuk"
 
-        sonuc = menu_danismani(menu, profil, COLYAK)
+        sonuc = menu_danismani(menu, COLYAK)
 
         assert "Izgara Tavuk" in sonuc
         assert "Buğday Ekmeği" in sonuc
@@ -126,10 +124,9 @@ class TestMenuAgentSecurity:
             SimpleNamespace(content=safe_doctor_output),
         ]
 
-        profil = "Ayşe: Yer fıstığı alerjisi var"
         menu = "Yer Fıstıklı Revani, Yer Fıstıklı Kurabiye, Meyve Tabağı"
 
-        sonuc = menu_danismani(menu, profil, YER_FISTIGI)
+        sonuc = menu_danismani(menu, YER_FISTIGI)
 
         # 3 çağrı yapılmış olmalı (müfettişin güvensiz düzeltmesi reddedildi ve doktora gidildi)
         assert mock_invoke.call_count == 3
@@ -151,10 +148,9 @@ class TestMenuAgentSecurity:
             SimpleNamespace(content=unsafe_doctor_output),
         ]
 
-        profil = "Ayşe: Yer fıstığı alerjisi"
         menu = "Yer Fıstığı Ezmesi, Kavrulmuş Yer Fıstığı"
 
-        sonuc = menu_danismani(menu, profil, YER_FISTIGI)
+        sonuc = menu_danismani(menu, YER_FISTIGI)
 
         assert mock_invoke.call_count == 3
         # Güvensiz yemek önerisi dönmemeli, güvenlik uyarısı ve teyit uyarısı dönmeli
@@ -185,10 +181,9 @@ class TestMenuAgentSecurity:
             SimpleNamespace(content=safe_doctor_output),
         ]
 
-        profil = "Ayşe: Yer fıstığı alerjisi"
         menu = "Yer Fıstıklı Baklava, Fırın Elma Tatlısı"
 
-        sonuc = menu_danismani(menu, profil, YER_FISTIGI)
+        sonuc = menu_danismani(menu, YER_FISTIGI)
 
         assert mock_invoke.call_count == 3
         assert "Fırın Elma Tatlısı" in sonuc

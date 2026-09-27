@@ -109,7 +109,7 @@ def test_menu_guardrail_does_not_log_model_generated_issue_content(monkeypatch, 
 
     caplog.set_level(logging.INFO, logger="src.menu_agent")
     snapshot = SimpleNamespace(diseases=(), allergies=(), medications=(), profile_summary=sensitive)
-    result = menu_agent.menu_danismani(sensitive, sensitive, snapshot)
+    result = menu_agent.menu_danismani(sensitive, snapshot)
 
     assert result == "Corrected menu analysis with no private markers."
     _assert_private_markers_absent(caplog.text)
@@ -127,7 +127,7 @@ def test_menu_deterministik_ihlal_listesi_loga_alerji_metni_yazmaz(monkeypatch, 
     caplog.set_level(logging.INFO, logger="src.menu_agent")
     snapshot = SimpleNamespace(diseases=(), allergies=("Susam alerjim var",), medications=(),
                                profile_summary="Alerjiler: Susam alerjim var")
-    menu_agent.menu_danismani("Helva", "Alerjiler: Susam alerjim var", snapshot)
+    menu_agent.menu_danismani("Helva", snapshot)
 
     log = caplog.text.casefold()
     assert "susam" not in log

@@ -35,7 +35,7 @@ def _tara(snapshot, yemek: str) -> str:
         SimpleNamespace(content=analiz),
     ]
     with patch("src.menu_agent.invoke_with_model_fallback", side_effect=llm):
-        return menu_danismani(yemek, snapshot.profile_summary, snapshot)
+        return menu_danismani(yemek, snapshot)
 
 
 def _guvenlide(sonuc: str, yemek: str) -> bool:
@@ -77,7 +77,7 @@ def test_cozumlenemeyen_profilde_hicbir_yemek_guvenli_degil(alerji, yemek):
     snapshot = _snapshot(alerjiler=[alerji])
     with patch("src.menu_agent.invoke_with_model_fallback") as llm:
         llm.return_value = SimpleNamespace(content=f"### 🟢 Sizin İçin Güvenli\n- {yemek}: hafif.\n")
-        sonuc = menu_danismani(yemek, snapshot.profile_summary, snapshot)
+        sonuc = menu_danismani(yemek, snapshot)
     assert not llm.called, "tanınmayan profille LLM sınıflandırması yapılmaz"
     assert not _guvenlide(sonuc, yemek)
     assert "🟢" not in sonuc and "Doğrulanamadı" in sonuc

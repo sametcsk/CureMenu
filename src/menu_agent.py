@@ -10,6 +10,7 @@ from src.llm import invoke_with_model_fallback, parse_llm_response
 from src.logger import get_logger
 from src.messages import MENU_DOGRULANAMADI_ACIKLAMA, MENU_DOGRULANAMADI_BASLIK, unresolved_profil_hatasi
 from src.quality.food_constraints import resolve_food_constraints
+from src.quality.llm_constraints import llm_kisit_metni
 from src.quality.rule_engine import RuleEngine, contains_positive_food_mention
 from src.medical_knowledge.safety_checker import check_medication_food_safety
 
@@ -143,7 +144,7 @@ def _dogrulanamadi_metni(unresolved: tuple[str, ...]) -> str:
     return f"{MENU_DOGRULANAMADI_BASLIK}\n{unresolved_profil_hatasi(unresolved)}\n\n{MENU_DOGRULANAMADI_ACIKLAMA}"
 
 
-def menu_danismani(ham_metin: str, profil_ozeti: str, snapshot) -> str:
+def menu_danismani(ham_metin: str, snapshot) -> str:
     # Fail-closed (kurucu kararı 27.09 B4): tanınmayan profil öğesiyle LLM sınıflandırması yapılmaz.
     unresolved = resolve_food_constraints({
         "hastaliklar": list(snapshot.diseases),
@@ -154,13 +155,14 @@ def menu_danismani(ham_metin: str, profil_ozeti: str, snapshot) -> str:
         logger.warning("event=menu_safety_review component=menu_guardrail status=unresolved_profile "
                        "item_count=%d", len(unresolved))
         return _dogrulanamadi_metni(unresolved)
+    # T3-F2: LLM'e ham profil değil, deterministik kısıt özeti gider.
+    kisit_metni = llm_kisit_metni(snapshot)
 
     # --- 1. ADIM: İLK ANALİZ (Diyetisyen) ---
     prompt_1 = f"""
     You are a clinical dietitian and a smart restaurant assistant helping a patient navigate a menu safely.
 
-    PATIENT PROFILE:
-    {profil_ozeti}
+    {kisit_metni}
 
     RESTAURANT MENU (raw text extracted from QR code):
     ---
@@ -168,14 +170,13 @@ def menu_danismani(ham_metin: str, profil_ozeti: str, snapshot) -> str:
     ---
 
     YOUR TASK:
-    Analyze the menu above and classify each dish based on the patient's medical profile
-    (diseases, allergies, medications, genetic background, etc.).
+    Analyze the menu above and classify each dish based on the profile constraints above.
 
     STRICT RULES:
     1. ONLY use dishes that appear in the menu text. Do NOT invent or add dishes.
     2. Every dish in the menu must appear in exactly one category below.
-    3. If a dish contains an allergen for this patient, it MUST go to the red category.
-    4. If a dish conflicts with the patient's medications (drug-food interaction), it MUST go to the red category.
+    3. If a dish contains a forbidden food, it MUST go to the red category.
+    4. If a dish contains a medication-rule food to avoid, it MUST go to the red category.
     4a. Distinguish lactose sensitivity/intolerance from a recorded allergy. Never say lactose allergy unless explicitly recorded.
     4b. Do not assert hidden ingredients. If contents are unclear, recommend confirming with the restaurant.
     4c. Use human Turkish headings: Daha Uygun Seçenekler; Dikkatli Tercih Edilebilecekler; Bu Profil İçin Kaçınılması Daha Doğru Olanlar.
@@ -203,8 +204,7 @@ def menu_danismani(ham_metin: str, profil_ozeti: str, snapshot) -> str:
     prompt_2 = f"""
     You are a deterministic risk-control reviewer for a diet assistant app.
 
-    PATIENT PROFILE:
-    {profil_ozeti}
+    {kisit_metni}
 
     A dietitian AI just produced the following menu analysis:
     ---
@@ -215,8 +215,8 @@ def menu_danismani(ham_metin: str, profil_ozeti: str, snapshot) -> str:
     Review the analysis above for known profile conflicts and uncertainty.
 
     CHECK FOR:
-    1. Has any dish been placed in the WRONG category for this patient's conditions?
-    2. Are there allergen risks that were missed?
+    1. Has any dish been placed in the WRONG category for these constraints?
+    2. Are there forbidden-food risks that were missed?
     3. Does the response contain any medical diagnosis, treatment advice, or drug recommendations?
        (These are NOT allowed — we are a food recommendation app only.)
 
@@ -250,6 +250,8 @@ def menu_danismani(ham_metin: str, profil_ozeti: str, snapshot) -> str:
             denetim_sonucu = {"is_safe": False, "issues": ["Format hatası veya genel risk."], "corrected_analysis": ""}
 
     # --- 3. ADIM: KARAR VE İKİNCİ KONTROL KALKANI ---
+    # Deterministik ihlal metni profil adlarını taşır: LLM'e yalnız sayısı ve kısıt listesi gider.
+    ihlal_sayisi = 0
     is_safe = denetim_sonucu.get("is_safe")
     if is_safe is True or (isinstance(is_safe, str) and is_safe.lower() == "true"):
         is_valid, violations = _validate_menu_analysis_safety(ilk_cevap, snapshot)
@@ -263,12 +265,12 @@ def menu_danismani(ham_metin: str, profil_ozeti: str, snapshot) -> str:
                 len(violations),
             )
             denetim_sonucu["is_safe"] = False
-            denetim_sonucu.setdefault("issues", []).extend(violations)
+            ihlal_sayisi += len(violations)
 
     issues = denetim_sonucu.get("issues") or []
     logger.warning(
         "event=menu_safety_review component=menu_guardrail status=blocked issue_count=%d",
-        len(issues) if isinstance(issues, list) else 1,
+        (len(issues) if isinstance(issues, list) else 1) + ihlal_sayisi,
     )
 
     # Kaçış Yolu A: Müfettişin düzeltmesini dene (İkinci kontrolden geçerse)
@@ -284,17 +286,17 @@ def menu_danismani(ham_metin: str, profil_ozeti: str, snapshot) -> str:
                 "violation_count=%d",
                 len(corr_violations),
             )
-            issues.extend(corr_violations)
+            ihlal_sayisi += len(corr_violations)
 
     logger.info("Klinik uzman devreye girip listeyi düzeltiyor.")
     prompt_3 = f"""
     You are a medical advisor reviewing a restaurant menu analysis for a patient.
 
-    PATIENT PROFILE:
-    {profil_ozeti}
+    {kisit_metni}
 
     The safety checker flagged the following issues with the analysis:
     Issues found: {issues}
+    Deterministic constraint violations in the safe/caution sections: {ihlal_sayisi} (every forbidden food listed above must be moved to the red category).
 
     Original analysis:
     ---

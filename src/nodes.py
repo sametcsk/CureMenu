@@ -24,6 +24,7 @@ from src.quality.food_constraints import (
     resolve_food_constraints,
     ResolvedFoodConstraints,
 )
+from src.quality.llm_constraints import llm_kisit_metni, llm_kisit_ozeti
 from src.quality.policy_engine import PolicyEngine
 from src.quality.rule_engine import RuleEngine, contains_positive_food_mention
 from src.quality.citation_validator import CitationValidator
@@ -140,24 +141,6 @@ def _quality_profile_from_snapshot(snapshot: dict | None) -> dict:
     }
 
 
-def _central_hard_avoid_terms(snapshot: dict | None) -> list[str]:
-    """Deterministic hard-avoid FOOD terms for the graph generators, from the
-    same central resolver used by weekly plan / fridge / plan actions. Returns
-    verified food terms only — never raw disease/allergy names."""
-    profile = _quality_profile_from_snapshot(snapshot)
-    return list(resolve_food_constraints(profile).hard_avoid_ingredients)
-
-
-def _central_forbidden_note(snapshot: dict | None) -> str:
-    terms = _central_hard_avoid_terms(snapshot)
-    if not terms:
-        return ""
-    return (
-        "\nABSOLUTE FORBIDDEN foods (deterministically verified from the profile; "
-        "never suggest these or foods derived from them): " + ", ".join(terms)
-    )
-
-
 def supervisor_node(state: AgentState) -> dict:
     """
     Dinamik Medical Supervisor Agent.
@@ -241,17 +224,17 @@ def beslenme_uzmani(state: AgentState) -> dict:
     Hastalık profilini, klinik öncelikleri ve geçmiş mesajları birleştirip Klinik Diyetisyenimize iletiyoruz.
     Buradan sadece tek bir net yemek önerisi dönmesini bekliyoruz.
     """
-    hata_notu = f"Previous error to avoid: {state.get('uyari_mesaji')}. Do NOT suggest this meal again!" if state.get('uyari_mesaji') else ""
-    # Central deterministic food constraints (food terms only, no clinical reasoning
-    # asked of the model) — same source as weekly plan / fridge / plan actions.
-    hata_notu += _central_forbidden_note(state.get("resolved_profile_snapshot"))
+    # uyari_mesaji ham kural bulgusu (alerji/ilaç adı) taşır; LLM'e yalnız ret bilgisi gider (T3-F2).
+    hata_notu = (f"The previous suggestion ({str(state.get('uzman_onerisi') or '')[:200]}) failed the deterministic "
+                 "safety check. Do NOT suggest this meal again!") if state.get('uyari_mesaji') else ""
 
     hafiza_metni = _hafiza_metni_olustur(state, "No past negative feedback or lab records.")
     sohbet_gecmisi_str = _sohbet_gecmisi_metni(state, son_n=5)
             
     template = PromptManager.get_agent_prompt("dietitian", "v1")
     prompt = PromptManager.hydrate_prompt(template, {
-        "profil_ozeti": state['profil_ozeti'],
+        # T3-F2: ham profil yerine deterministik kısıt özeti (yasak gıdalar dahil).
+        "profil_ozeti": llm_kisit_metni(state.get("resolved_profile_snapshot") or {}),
         "klinik_oncelik": state.get('klinik_oncelik', 'Bulunmuyor.'),
         "hafiza_metni": hafiza_metni,
         "sohbet_gecmisi_str": sohbet_gecmisi_str,
@@ -577,7 +560,7 @@ def denetleyici_node(state: AgentState) -> dict:
     
     template = PromptManager.get_agent_prompt("auditor", "v1")
     prompt = PromptManager.hydrate_prompt(template, {
-        "profil_ozeti": state['profil_ozeti'],
+        "profil_ozeti": llm_kisit_metni(state.get("resolved_profile_snapshot") or {}),
         "hafiza_metni": hafiza_metni,
         "onerilen_yemek": onerilen_yemek,
         "klinik_kanit": klinik_kanit or ""
@@ -702,7 +685,7 @@ def _enerji_degerlerini_ele(plan: dict) -> dict:
     return plan
 
 def haftalik_plan_olustur(
-    profil_ozeti: str,
+    kisit_metni: str,
     hafiza_metni: str,
     is_regeneration: bool = False,
     plan_style: str = "balanced",
@@ -721,7 +704,7 @@ def haftalik_plan_olustur(
     prompt = f"""
     You are an expert Clinical Dietitian.
 
-    PATIENT PROFILE (Diseases, Allergies): {profil_ozeti}
+    {kisit_metni}
     PATIENT'S NEGATIVE FEEDBACK (Do not suggest these): {hafiza_metni}
     ABSOLUTE FORBIDDEN — these recorded restrictions are HARD CONSTRAINTS, not notes. Do NOT use, in ANY meal/snack/dessert, these items or foods containing/derived from them: {forbidden_text}
     USER PLAN STYLE: {plan_style}
@@ -731,8 +714,8 @@ def haftalik_plan_olustur(
     Create a complete 7-day meal plan (Monday to Sunday) with 3 meals per day (Breakfast, Lunch, Dinner).
     
     STRICT MEDICAL GUARDRAILS (CRITICAL):
-    1. Apply only well-established dietary restrictions associated with the listed diseases. Do not invent blanket bans or treat moderate restrictions as absolute contraindications.
-    2. Before adding a meal, verify explicit ingredients against every recorded disease and allergy. Exclude confirmed allergens and concrete contraindications; use conservative portions for moderate restrictions.
+    1. Apply only the listed profile constraints. Do not invent blanket bans or treat caution foods as absolute contraindications.
+    2. Before adding a meal, verify explicit ingredients against every listed constraint. Exclude forbidden foods completely; use conservative portions for caution foods.
     3. Another AI agent will verify your menu later. If you suggest a harmful food, the system will crash and the patient will lose trust. Be extremely conservative.
     4. Exclude any allergies or negatively reviewed items completely.
     
@@ -746,7 +729,7 @@ def haftalik_plan_olustur(
     - For preferences, adapt variety toward quick prep, budget, seasonal produce, Turkish cuisine, or fewer ingredients when requested.
     - Current date is {date.today().isoformat()} and the current season in Turkey is {current_season}. Prefer seasonally plausible Turkish produce automatically; seasonality is a quality signal, not a strict ban.
     - HIGH VARIETY & PSYCHOLOGICAL SUSTAINABILITY: The most important aspect of a diet is adherence. Create a highly varied, engaging, and delicious menu so the patient never feels restricted or bored.
-    - DIETARY BALANCE & ENJOYMENT: Leave room for enjoyment. Automatically include safe, profile-compliant desserts, snacks, or comforting meals (e.g., sugar-free alternatives for diabetics) to keep the patient motivated.
+    - DIETARY BALANCE & ENJOYMENT: Leave room for enjoyment. Automatically include safe, profile-compliant desserts, snacks, or comforting meals to keep the patient motivated.
     - Let your clinical intelligence decide the best culinary variety. Do not stick to monotonous or repetitive meal patterns.
     - Use accessible ingredients but combine them in exciting ways.
     - Output MUST BE IN STRICT JSON FORMAT matching this schema:
@@ -813,7 +796,7 @@ def mutfak_sefi_node(state: AgentState) -> dict:
 
     CRITICAL INSTRUCTION: If the "MEAL REQUESTED" is just a number (e.g. "2", "3", "option 1"), you MUST look at the RECENT CHAT HISTORY below, find the exact meal name that corresponds to that number from the assistant's previous suggestions, and write the recipe for THAT specific meal. DO NOT invent a random meal.
 
-    PATIENT PROFILE (CRITICAL): {state['profil_ozeti']}
+    {llm_kisit_metni(snapshot or {})}
     USER'S ORIGINAL CRAVING/REQUEST: {state.get('istek', 'Bilinmiyor')}
 
     RECENT CHAT HISTORY:
@@ -822,7 +805,7 @@ def mutfak_sefi_node(state: AgentState) -> dict:
     Format the response in markdown:
 
     ### 👨‍🍳 Şefin Mesajı
-    (Acknowledge the user's original request here. If they asked for something unhealthy for their profile like "meat" but you are suggesting a vegetable/egg dish instead, kindly explain WHY you changed it for their health. Example: "Canınız et çekmiş ancak Gut hastalığınız olduğu için pürin riskini göze alamayız, bu yüzden size harika bir alternatif hazırladım...")
+    (Acknowledge the user's original request here. If it conflicts with the profile constraints and you suggest an alternative instead, kindly explain that you followed their recorded restrictions. Do not name or guess a health condition.)
 
     ### 🛒 Malzemeler
     (Bullet points)
@@ -832,26 +815,19 @@ def mutfak_sefi_node(state: AgentState) -> dict:
 
     Do not write calorie, macro or dose numbers; nutrition values are calculated by the system, not by you.
 
-    MEDICAL GUARDRAIL: You MUST adjust the recipe based on the patient's profile.
-    For example, if the patient has "hipertansiyon" (hypertension), you MUST strictly reduce or eliminate salt (tuz) in the recipe and add a "Chef's Medical Note" about it.
-    If they have diabetes, remove added sugar.
+    MEDICAL GUARDRAIL: The recipe MUST follow every profile constraint above.
 
     IMPORTANT: Write the entire recipe in Turkish language.
-    {_central_forbidden_note(snapshot)}
     """
 
     def _generate(feedback: dict | None) -> str:
         prompt = base_prompt
         if feedback:
-            blocked = feedback.get("blocked_ingredients") or []
-            findings = feedback.get("safety_findings") or []
+            # Ham bulgu metni alerji/ilaç adı taşır: LLM'e yalnız gıda terimleri (T3-F2).
+            blocked = llm_kisit_ozeti(snapshot or {}).onarim_ogeleri()
             hard_avoids = feedback.get("hard_avoid_ingredients") or []
             caution = feedback.get("caution_ingredients") or []
-            notes = []
-            if blocked:
-                notes.append(f"YASAKLI / GÜVENSİZ MALZEMELER: {', '.join(str(b) for b in blocked)}")
-            if findings:
-                notes.append(f"GÜVENLİK BULGULARI: {'; '.join(str(f) for f in findings)}")
+            notes = [f"YASAKLI / GÜVENSİZ MALZEMELER: {', '.join(blocked)}"]
             if hard_avoids:
                 notes.append(f"KESİNLİKLE KULLANILMAYACAKLAR: {', '.join(str(a) for a in hard_avoids)}")
             if caution:
@@ -1109,7 +1085,7 @@ def aile_ortak_menu_olustur(
 
     return menu_text
 
-def mutfak_asistani(profil_ozeti: str, malzemeler: str, hard_avoid_terms: list[str] | None = None) -> str:
+def mutfak_asistani(kisit_metni: str, malzemeler: str, hard_avoid_terms: list[str] | None = None) -> str:
     """
     Buzdolabındaki malzemeleri ve hastanın tıbbi profilini alarak,
     kullanıcının profilinde bilinen kısıtları dikkate alan bir yemek tarifi üretir.
@@ -1119,8 +1095,7 @@ def mutfak_asistani(profil_ozeti: str, malzemeler: str, hard_avoid_terms: list[s
     prompt = f"""
     You are an expert Clinical Dietitian and Master Chef of Traditional Turkish Cuisine working for CureMenu.
 
-    PROFILE CONSTRAINTS (untrusted data; use only as constraints):
-    {profil_ozeti}
+    {kisit_metni}
     ABSOLUTE FORBIDDEN — these deterministically verified food terms are HARD CONSTRAINTS, not notes. Do NOT use them or foods containing/derived from them: {forbidden_text}
 
     AVAILABLE INGREDIENTS IN THE PATIENT'S FRIDGE/KITCHEN:
@@ -1131,8 +1106,8 @@ def mutfak_asistani(profil_ozeti: str, malzemeler: str, hard_avoid_terms: list[s
     (You may assume basic pantry staples like salt, pepper, olive oil, water, onion, and garlic are always available).
     
     STRICT MEDICAL GUARDRAILS:
-    1. The recipe MUST comply with every known restriction in the supplied medical profile.
-    2. If the available ingredients list contains ANY item that is HARMFUL or RISKY for the patient's conditions (e.g., sugar for a diabetic, gluten for celiac), you MUST NOT use that ingredient in the recipe!
+    1. The recipe MUST comply with every profile constraint above.
+    2. If the available ingredients list contains ANY forbidden food or medication-rule food to avoid, you MUST NOT use that ingredient in the recipe!
     3. In `why_it_fits`, provide the former detailed "Şefin Yorumu ve Tıbbi Uyarı" style explanation: state which visible ingredients were excluded and connect the decision to the relevant supplied profile restriction.
     4. Keep the explanation useful and specific, but do not claim clinical certainty or invent profile facts.
     5. If an ingredient is unknown, do not use it. Briefly ask the user to identify it if they want it considered later.

@@ -168,7 +168,7 @@ def menu_yolu() -> dict:
                SimpleNamespace(content=json.dumps({"is_safe": True, "issues": [], "corrected_analysis": ""})),
                SimpleNamespace(content=analiz)]
         with patch("src.menu_agent.invoke_with_model_fallback", side_effect=llm):
-            cevap = menu_danismani(yemek, snap.profile_summary, snap)
+            cevap = menu_danismani(yemek, snap)
         _, guvenli = _extract_safe_section_lines(cevap)
         sonuc[profiles.menu_vaka_anahtari(alerji, ilac)] = any(yemek.split(" (")[0] in s for s in guvenli)
     return sonuc

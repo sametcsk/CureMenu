@@ -44,6 +44,7 @@ from src.profile_context import ResolvedProfileSnapshot, resolve_profile_snapsho
 from src.medical_knowledge.safety_checker import check_medication_food_safety, medication_safety_events
 from src.quality.rule_engine import RuleEngine
 from src.quality.food_constraints import generate_with_safety_repair, resolve_food_constraints_from_snapshot
+from src.quality.llm_constraints import llm_kisit_metni, llm_kisit_ozeti
 from src.quality.evidence import SafetyFinding, coerce_finding, render_finding
 from src.quality.recommendation_contract import extract_recommendation_safety_input
 from src.quality.scope_policy import profile_scope_review_reasons
@@ -655,13 +656,13 @@ async def weekly_plan(request: Request, req: HaftalikPlanRequest, bg_tasks: Back
                 f"{hafiza_metni}\n"
                 "Önceki taslak güvenlik kontrolünden geçmedi. "
                 "Aşağıdaki içerikleri yeni planda KESİNLİKLE kullanma: "
-                + "; ".join(feedback["blocked_ingredients"])
+                + ", ".join(llm_kisit_ozeti(snapshot).onarim_ogeleri())
             )
             yeniden_uretim = True
         return await asyncio.wait_for(
             run_in_threadpool(
                 haftalik_plan_olustur,
-                profil_ozeti,
+                llm_kisit_metni(snapshot),  # T3-F2: ham profil değil kısıt özeti
                 hafiza_girdisi,
                 yeniden_uretim,
                 req.plan_style,
@@ -863,7 +864,7 @@ async def scan_menu(request: Request, req: ScanMenuRequest, bg_tasks: Background
         if not ham_metin or len(ham_metin) < 10:
             return {"success": False, "detail": MENU_BOS}
         
-        analiz_sonucu = await run_in_threadpool(menu_danismani, ham_metin, profil_ozeti, snapshot)
+        analiz_sonucu = await run_in_threadpool(menu_danismani, ham_metin, snapshot)
         safety = _check_tool_output_safety(snapshot, ham_metin)
         analiz_sonucu = _normalize_menu_language(_prepend_menu_safety_alerts(analiz_sonucu, safety))
         history_metadata = _menu_history_metadata(
@@ -924,7 +925,7 @@ async def scan_menu_image(request: Request, req: ScanMenuImageRequest, bg_tasks:
         if not ham_metin or len(ham_metin) < 5:
             return {"success": False, "detail": MENU_FOTO_OKUNAMADI}
             
-        analiz_sonucu = await run_in_threadpool(menu_danismani, ham_metin, profil_ozeti, snapshot)
+        analiz_sonucu = await run_in_threadpool(menu_danismani, ham_metin, snapshot)
         safety = _check_tool_output_safety(snapshot, ham_metin)
         analiz_sonucu = _normalize_menu_language(_prepend_menu_safety_alerts(analiz_sonucu, safety))
         history_metadata = _menu_history_metadata(
@@ -1010,7 +1011,7 @@ async def fridge_scan(request: Request, req: FridgeScanRequest, bg_tasks: Backgr
         )
     # Klinik 422'nin ardından, Vision çağrısından önce. Kapı `try`'ın dışında.
     kota_tuket_veya_reddet(account_id, "chat", db)
-    # The recipe model needs constraints, not names or family narratives.
+    kisit_metni = llm_kisit_metni(snapshot)  # T3-F2: tarif modeli ad/anlatı değil kısıt görür
     profil_ozeti = json.dumps(snapshot.quality_profile(), ensure_ascii=False)
 
     try:
@@ -1024,10 +1025,10 @@ async def fridge_scan(request: Request, req: FridgeScanRequest, bg_tasks: Backgr
         hard_avoid = list(food_constraints.hard_avoid_ingredients)
 
         async def _generate_recipe(feedback):
-            extra_avoid = feedback["blocked_ingredients"] if feedback else None
+            extra_avoid = llm_kisit_ozeti(snapshot).onarim_ogeleri() if feedback else None
             avoid = list(dict.fromkeys([*hard_avoid, *(extra_avoid or [])]))
             raw = await asyncio.wait_for(
-                run_in_threadpool(mutfak_asistani, profil_ozeti, malzemeler, avoid),
+                run_in_threadpool(mutfak_asistani, kisit_metni, malzemeler, avoid),
                 timeout=MODEL_CALL_TIMEOUT_SECONDS,
             )
             return _parse_json_model(raw, RecipeRecommendation)
@@ -1238,12 +1239,10 @@ async def upload_health_record(
 @limiter.limit("6/minute", key_func=authenticated_user_or_ip)
 async def plan_action(request: Request, req: PlanActionRequest, bg_tasks: BackgroundTasks, telefon: str = Depends(get_current_user), account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
     set_llm_context(feature="recipe_generation", account_id=telefon)
-    import json
-    import re
-    
+
     try:
         snapshot = resolve_profile_snapshot(telefon, req.kimin_icin, db=db)
-        profil_ozeti = snapshot.profile_summary
+        kisit_metni = llm_kisit_metni(snapshot)  # T3-F2: ham profil değil kısıt özeti
     except HTTPException:
         return JSONResponse(status_code=400, content={"success": False, "detail": "Profil bulunamadı."})
 
@@ -1288,10 +1287,10 @@ List every ingredient that will actually be used, including sauces, oils, garnis
   "why_it_fits": "Profil açısından kısa ve temkinli açıklama"
 }"""
         async def _generate_recipe_action(feedback):
-            repair_reasons = feedback["blocked_ingredients"] if feedback else None
+            repair_reasons = llm_kisit_ozeti(snapshot).onarim_ogeleri() if feedback else None
             messages = _plan_action_messages(
                 _constrained_instruction(instruction, repair_reasons),
-                profile_context=profil_ozeti,
+                profile_context=kisit_metni,
                 action_data={"meal_text": req.meal_text},
             )
             tarif_cevap_obj = await _run_model_with_timeout(messages)
@@ -1342,10 +1341,10 @@ WARNING: Provide your response ONLY in the following JSON format. Do not use mar
   ]
 }}"""
         async def _generate_alt_action(feedback):
-            repair_reasons = feedback["blocked_ingredients"] if feedback else None
+            repair_reasons = llm_kisit_ozeti(snapshot).onarim_ogeleri() if feedback else None
             messages = _plan_action_messages(
                 _constrained_instruction(instruction, repair_reasons),
-                profile_context=profil_ozeti,
+                profile_context=kisit_metni,
                 action_data={"meal_text": req.meal_text, "plan_text": req.plan_text},
             )
             cevap_obj = await _run_model_with_timeout(messages)
@@ -1414,10 +1413,10 @@ Put only foods that will actually be used under ingredients. Keep safety explana
   ]
 }}"""
         async def _generate_snack_action(feedback):
-            repair_reasons = feedback["blocked_ingredients"] if feedback else None
+            repair_reasons = llm_kisit_ozeti(snapshot).onarim_ogeleri() if feedback else None
             messages = _plan_action_messages(
                 _constrained_instruction(instruction, repair_reasons),
-                profile_context=profil_ozeti,
+                profile_context=kisit_metni,
                 action_data={"plan_text": req.plan_text},
             )
             snack_cevap_obj = await _run_model_with_timeout(messages)

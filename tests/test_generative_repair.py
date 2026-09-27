@@ -49,7 +49,7 @@ def test_all_features_share_one_central_hard_avoid_source():
     from one snapshot — no feature-local health->food mapping."""
     from src.quality.food_constraints import resolve_food_constraints
     from src.quality.rule_engine import profile_hard_avoid_ingredients
-    from src.nodes import _central_hard_avoid_terms
+    from src.quality.llm_constraints import llm_kisit_ozeti
 
     profile = {"alerjiler": ["inek sütü proteini"], "hastaliklar": [], "ilaclar": []}
     central = list(resolve_food_constraints(profile).hard_avoid_ingredients)
@@ -61,7 +61,7 @@ def test_all_features_share_one_central_hard_avoid_source():
     snapshot_payload = {
         "allergies": ["inek sütü proteini"], "diseases": [], "medications": [], "goals": [],
     }
-    assert _central_hard_avoid_terms(snapshot_payload) == central
+    assert list(llm_kisit_ozeti(snapshot_payload).hard_avoid) == central
     assert central  # milk allergy really does yield dairy food terms
 
 

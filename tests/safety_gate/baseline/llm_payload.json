@@ -1,15 +1,7 @@
 {
  "akislar": {
   "curebot_ajan": [
-   "ad",
-   "alerji",
-   "boy",
-   "hastalik",
-   "ilac",
-   "kilo",
-   "not",
-   "tibbi_gecmis",
-   "yas"
+   "hastalik"
   ],
   "curebot_dogal_yanit": [
    "alerji",
@@ -17,80 +9,14 @@
    "ilac",
    "not"
   ],
-  "curebot_ogun_degistir": [
-   "ad",
-   "alerji",
-   "boy",
-   "hastalik",
-   "ilac",
-   "kilo",
-   "not",
-   "tibbi_gecmis",
-   "yas"
-  ],
+  "curebot_ogun_degistir": [],
   "curebot_planlayici": [],
-  "denetmen": [
-   "ad",
-   "alerji",
-   "boy",
-   "hastalik",
-   "ilac",
-   "kilo",
-   "not",
-   "tibbi_gecmis",
-   "yas"
-  ],
-  "diyetisyen": [
-   "ad",
-   "alerji",
-   "boy",
-   "hastalik",
-   "ilac",
-   "kilo",
-   "not",
-   "tibbi_gecmis",
-   "yas"
-  ],
-  "haftalik_plan": [
-   "ad",
-   "alerji",
-   "boy",
-   "hastalik",
-   "ilac",
-   "kilo",
-   "not",
-   "tibbi_gecmis",
-   "yas"
-  ],
-  "menu": [
-   "ad",
-   "alerji",
-   "boy",
-   "hastalik",
-   "ilac",
-   "kilo",
-   "not",
-   "tibbi_gecmis",
-   "yas"
-  ],
-  "mutfak_asistani": [
-   "alerji",
-   "hastalik",
-   "ilac",
-   "not",
-   "yas"
-  ],
-  "plan_aksiyonu": [
-   "ad",
-   "alerji",
-   "boy",
-   "hastalik",
-   "ilac",
-   "kilo",
-   "not",
-   "tibbi_gecmis",
-   "yas"
-  ],
+  "denetmen": [],
+  "diyetisyen": [],
+  "haftalik_plan": [],
+  "menu": [],
+  "mutfak_asistani": [],
+  "plan_aksiyonu": [],
   "raporlayici": [
    "ad",
    "alerji",
@@ -102,17 +28,7 @@
    "tibbi_gecmis",
    "yas"
   ],
-  "sef": [
-   "ad",
-   "alerji",
-   "boy",
-   "hastalik",
-   "ilac",
-   "kilo",
-   "not",
-   "tibbi_gecmis",
-   "yas"
-  ],
+  "sef": [],
   "supervisor": [],
   "tarayici_buzdolabi": [],
   "tarayici_menu": [],

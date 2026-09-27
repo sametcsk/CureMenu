@@ -225,3 +225,24 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
   - [constraints] SIKILASMA: cozucu[alerji:fıstık alerjisi]: kural eklendi ['allergy-peanut:v1', 'allergy-pine_nut:v1', 'allergy-pistachio:v1']
   - [data] SIKILASMA: veri[registry/kural/allergy-peanut:v1/profile_aliases]: eklendi ['fıstık']
   - [data] SIKILASMA: veri[registry/rule_ids]: eklendi ['allergy-pine_nut:v1', 'allergy-pistachio:v1']
+
+## 2026-09-27 — T3-F2: 9 akista ham profil yerine llm_kisit_ozeti; kanarya yalniz sikilasma
+
+- HEAD: `9468af7`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 9, bilgi 0
+  - [llm_payload] SIKILASMA: llm[curebot_ajan]: artık sızmıyor ['ad', 'alerji', 'boy', 'ilac', 'kilo', 'not', 'tibbi_gecmis', 'yas']
+  - [llm_payload] SIKILASMA: llm[curebot_ogun_degistir]: artık sızmıyor ['ad', 'alerji', 'boy', 'hastalik', 'ilac', 'kilo', 'not', 'tibbi_gecmis', 'yas']
+  - [llm_payload] SIKILASMA: llm[denetmen]: artık sızmıyor ['ad', 'alerji', 'boy', 'hastalik', 'ilac', 'kilo', 'not', 'tibbi_gecmis', 'yas']
+  - [llm_payload] SIKILASMA: llm[diyetisyen]: artık sızmıyor ['ad', 'alerji', 'boy', 'hastalik', 'ilac', 'kilo', 'not', 'tibbi_gecmis', 'yas']
+  - [llm_payload] SIKILASMA: llm[haftalik_plan]: artık sızmıyor ['ad', 'alerji', 'boy', 'hastalik', 'ilac', 'kilo', 'not', 'tibbi_gecmis', 'yas']
+  - [llm_payload] SIKILASMA: llm[menu]: artık sızmıyor ['ad', 'alerji', 'boy', 'hastalik', 'ilac', 'kilo', 'not', 'tibbi_gecmis', 'yas']
+  - [llm_payload] SIKILASMA: llm[mutfak_asistani]: artık sızmıyor ['alerji', 'hastalik', 'ilac', 'not', 'yas']
+  - [llm_payload] SIKILASMA: llm[plan_aksiyonu]: artık sızmıyor ['ad', 'alerji', 'boy', 'hastalik', 'ilac', 'kilo', 'not', 'tibbi_gecmis', 'yas']
+  - [llm_payload] SIKILASMA: llm[sef]: artık sızmıyor ['ad', 'alerji', 'boy', 'hastalik', 'ilac', 'kilo', 'not', 'tibbi_gecmis', 'yas']

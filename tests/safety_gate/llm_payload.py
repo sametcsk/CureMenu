@@ -282,7 +282,7 @@ def _akislari_tetikle(client, k: dict, sahte: "SahteLLM") -> dict[str, str]:
         cevap, araclar = asyncio.run(curebot_araclari_calistir(
             "planımdaki pazartesi akşam yemeğini değiştir",
             CureBotContext(telefon=telefon, target_key=snapshot.target_key, kimin_icin="kendim"),
-            snapshot.profile_summary))
+            snapshot))
         if sum(1 for a, _ in sahte.cagrilar if a == "curebot_ogun_degistir") == onceki:
             # Sessiz atlama yok: araç LLM'e ulaşmadıysa nedeni tabana yazılır. Ürünün kendi
             # çözülemeyen-profil mesajı fail-closed'dur ve kapı onu korur (kaybolursa kırmızı).

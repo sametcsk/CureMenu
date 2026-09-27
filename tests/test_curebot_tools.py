@@ -666,7 +666,7 @@ def test_gorme_araci_mesaj_basina_bir_kez_calisir(hazir_db, monkeypatch):
     monkeypatch.setattr(scanner, "extract_text_from_image_base64",
                         lambda data_url: okuma_sayisi.append(1) or "Mercimek çorbası, Izgara tavuk")
     monkeypatch.setattr(menu_agent, "menu_danismani",
-                        lambda metin, profil, snapshot: "Mercimek çorbası uygun görünüyor.")
+                        lambda metin, snapshot: "Mercimek çorbası uygun görünüyor.")
     monkeypatch.setattr(tools_module, "_check_tool_output_safety",
                         lambda snapshot, output: {"blocked": False, "reasons": [], "warning": "",
                                                   "review_required": False, "events": []})

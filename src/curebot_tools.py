@@ -43,6 +43,7 @@ from src.quality.food_constraints import (
     generate_with_safety_repair,
     resolve_food_constraints_from_snapshot,
 )
+from src.quality.llm_constraints import llm_kisit_metni, llm_kisit_ozeti
 from src.verified_recipes import suz_tarifleri
 from src.presentation import klinik_sayilari_temizle_derin
 
@@ -382,12 +383,12 @@ WARNING: Respond ONLY with a JSON object in this format, without markdown code b
         if constraints.hard_avoid_ingredients:
             extra = ("\nABSOLUTE FORBIDDEN — do NOT use these deterministically verified food "
                      "terms or foods derived from them: " + ", ".join(constraints.hard_avoid_ingredients))
-        if feedback and feedback.get("blocked_ingredients"):
+        if feedback:
             extra += ("\nThe previous draft failed a deterministic safety check. "
-                      "Do NOT use: " + "; ".join(feedback["blocked_ingredients"]))
+                      "Do NOT use: " + ", ".join(llm_kisit_ozeti(snapshot).onarim_ogeleri()))
         messages = _plan_action_messages(
             instruction + extra,
-            profile_context=snapshot.profile_summary,
+            profile_context=llm_kisit_metni(snapshot),
             action_data={"gun": gun, "ogun": ogun, "eski_ogun": eski_ogun, "sebep": sebep},
         )
         cevap = await _run_model_with_timeout(messages)
@@ -492,7 +493,7 @@ async def buzdolabi_tara(kisi: str = "", runtime: ToolRuntime[CureBotContext] = 
         # an allergen reaches a plate, so this path never reaches a generator.
         return "Bu mesaja bir buzdolabı fotoğrafı eklenmemiş. Fotoğrafı yükleyin, sonra tekrar deneyeyim."
 
-    profil_ozeti = json.dumps(snapshot.quality_profile(), ensure_ascii=False)
+    kisit_metni = llm_kisit_metni(snapshot)
     hard_avoid = list(constraints.hard_avoid_ingredients)
     try:
         malzemeler = await run_in_threadpool(extract_ingredients_from_image_base64, veri_url)
@@ -505,10 +506,10 @@ async def buzdolabi_tara(kisi: str = "", runtime: ToolRuntime[CureBotContext] = 
         return BUZDOLABI_FOTO_OKUNAMADI
 
     async def _uret(feedback):
-        extra = feedback["blocked_ingredients"] if feedback else None
+        extra = llm_kisit_ozeti(snapshot).onarim_ogeleri() if feedback else None
         avoid = list(dict.fromkeys([*hard_avoid, *(extra or [])]))
         raw = await asyncio.wait_for(
-            run_in_threadpool(mutfak_asistani, profil_ozeti, malzemeler, avoid),
+            run_in_threadpool(mutfak_asistani, kisit_metni, malzemeler, avoid),
             timeout=MODEL_CALL_TIMEOUT_SECONDS,
         )
         return _parse_json_model(raw, RecipeRecommendation)
@@ -577,7 +578,7 @@ async def menu_fotografi_tara(
         return MENU_FOTO_OKUNAMADI
 
     try:
-        analiz = await run_in_threadpool(menu_danismani, ham_metin, snapshot.profile_summary, snapshot)
+        analiz = await run_in_threadpool(menu_danismani, ham_metin, snapshot)
     except Exception as error:
         log_failure(logger, "curebot_menu_tara", error, component="curebot_tools")
         return "Menü fotoğrafı şu anda değerlendirilemedi. Lütfen birazdan tekrar deneyin."
@@ -701,15 +702,16 @@ yapamadığını da söyle. Uzman onayı gereken durumlarda bir sağlık profesy
 danışmayı hatırlat."""
 
 
-async def curebot_araclari_calistir(mesaj: str, ctx: CureBotContext, profil_ozeti: str = "") -> tuple[str, list[str]]:
+async def curebot_araclari_calistir(mesaj: str, ctx: CureBotContext, snapshot=None) -> tuple[str, list[str]]:
     """Run the CureBot tool loop for one message; return (answer, used tool names)."""
     from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 
     from src.graph import curebot_app
 
     system_text = CUREBOT_SISTEM_TALIMATI
-    if profil_ozeti:
-        system_text += f"\n\nKullanıcı profili (veri):\n{profil_ozeti}"
+    if snapshot is not None:
+        # T3-F2: ham profil değil kısıt özeti; araçlar profile ctx üzerinden erişir.
+        system_text += f"\n\nKullanıcı profili (veri):\n{llm_kisit_metni(snapshot)}"
     state = await curebot_app.ainvoke(
         {"messages": [SystemMessage(content=system_text), HumanMessage(content=mesaj)]},
         context=ctx,

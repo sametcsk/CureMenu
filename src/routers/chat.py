@@ -1577,7 +1577,7 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
                         image_uid=req.image_uid or "",
                         image_kind=req.image_kind or "",
                     ),
-                    profil_ozeti,
+                    snapshot,
                 )
             except Exception as e:
                 log_failure(logger, "curebot_tool_stream", e, component="chat")
