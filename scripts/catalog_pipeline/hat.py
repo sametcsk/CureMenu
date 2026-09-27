@@ -19,7 +19,7 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
-from scripts.catalog_pipeline.tohum import ALERJENLER, PROFIL_TOHUM, TOHUM
+from scripts.catalog_pipeline.tohum import ALERJENLER, DIYETISYEN_BASLIK, DIYETISYEN_SORULARI, PROFIL_TOHUM, TOHUM
 
 REPO = Path(__file__).resolve().parents[2]
 FIKSTUR = REPO / "tests" / "safety_gate" / "fixtures" / "verified_recipes.json"
@@ -150,6 +150,7 @@ def llm_oneriler(adlar: list[str], registry_ham: dict, *, ornek: int = 5, invoke
 
     sayac: dict[tuple[str, str], int] = {}
     istatistik = {"istek": 0, "ayristirilamayan": 0, "ad": len(adlar), "ornek": ornek}
+    parti_ayristirilan: dict[int, int] = {i: 0 for i in range(0, len(adlar), parti_boyu)}
     for tur in range(ornek):
         for i in range(0, len(adlar), parti_boyu):
             parti = adlar[i:i + parti_boyu]
@@ -160,6 +161,7 @@ def llm_oneriler(adlar: list[str], registry_ham: dict, *, ornek: int = 5, invoke
             except Exception:
                 istatistik["ayristirilamayan"] += 1
                 continue
+            parti_ayristirilan[i] += 1
             for ad, kodlar in (veri.items() if isinstance(veri, dict) else []):
                 if str(ad).casefold() not in parti or not isinstance(kodlar, list):
                     continue
@@ -175,6 +177,8 @@ def llm_oneriler(adlar: list[str], registry_ham: dict, *, ornek: int = 5, invoke
         oneriler.append(_oneri(alerjen, ad, "llm", konsensus=f"tek_aile {adet}/{ornek}", aile_sayisi=1,
                                gerekce="LLM önerisi (tek model ailesi)"))
     istatistik["konsensuslu_cift"] = len(oneriler)
+    # "Soruldu" sayılabilmek için her partide eşik kadar ayrışmış yanıt gerekir (_sorulan_kodlar).
+    istatistik["min_parti_ayristirilan"] = min(parti_ayristirilan.values(), default=0)
     return oneriler, istatistik
 
 
@@ -414,14 +418,26 @@ KAPSAM_MENU_VAKALARI = {"susam alerjisi": "susam", "susam": "susam", "Susam aler
 
 
 def _profil_alerjenleri(degerler: list[str]) -> set[str]:
-    return {a for a, tanim in ALERJENLER.items()
-            for ad in [*tanim["kokler"], *tanim.get("profil_aliaslari", [])]
-            if any(_desen(ad).search(_norm(d)) for d in degerler)}
+    """Profil değerinin alerjenleri, motor gibi en uzun eşleşmeyle: başka bir alerjenin daha uzun
+    yazımının içinde kalan kısa yazım sayılmaz ("antep fıstığı" içindeki "fıstık" çam fıstığı değildir)."""
+    bulunan: set[str] = set()
+    for d in degerler:
+        metin = _norm(d)
+        eslesme = [(m.start(), m.end(), a) for a, tanim in ALERJENLER.items()
+                   for ad in [*tanim["kokler"], *tanim.get("profil_aliaslari", [])]
+                   for m in _desen(ad).finditer(metin)]
+        bulunan |= {a for s, e, a in eslesme
+                    if not any(b != a and s2 <= s and e2 >= e and e2 - s2 > e - s for s2, e2, b in eslesme)}
+    return bulunan
 
 
 def kapsam_denetimi(simdi: dict, tarifler: list[dict], kayit_oneriler: list[dict], acilan_profiller: list[str],
-                    profil_degerleri: dict[str, list[str]] | None = None) -> list[str] | None:
-    """422'den çıkan HER profil kendi alerjenleriyle denetlenir. None = koşmadı (LLM satırı yok).
+                    profil_degerleri: dict[str, list[str]] | None = None, *,
+                    sorulan_kodlar: set[str] = frozenset()) -> list[str] | None:
+    """422'den çıkan HER profil kendi alerjenleriyle denetlenir. None = koşmadı (LLM'e hiç sorulmadı).
+
+    LLM'e sorulmuş ama eşiği geçen satır dönmemiş kod (kurucu kararı 27.09, B2 a) "koşmadı" sayılmaz:
+    o alerjen yalnız kurucu tohumlarıyla denetlenir.
 
     Açılan profilin alerjeni kapsam tanımında değilse ihlal; tanımdaysa LLM'in (kayıttan) ya da tohumun
     o alerjen için "içerebilir" dediği malzemeyi içeren fikstür tarifi o profilde geçmemeli; ilgili
@@ -442,8 +458,8 @@ def kapsam_denetimi(simdi: dict, tarifler: list[dict], kayit_oneriler: list[dict
         kontrol[p] = kapsamli
     denetlenen = set().union(*kontrol.values()) if kontrol else set()
     llm_olan = {o.get("alerjen") for o in kayit_oneriler if "llm" in (o.get("kaynak") or [])}
-    if denetlenen - llm_olan:
-        return None  # LLM listesi yok ya da bayat: denetim koşmadı sayılır
+    if denetlenen - llm_olan - set(sorulan_kodlar):
+        return None  # LLM'e hiç sorulmamış alerjen var: denetim koşmadı sayılır
     for p, alerjenler in sorted(kontrol.items()):
         gecen = simdi["recipes"]["gecen"].get(p)
         if gecen is None:
@@ -475,6 +491,24 @@ def _llm_kaydi(kayit: dict) -> list[dict]:
         satirlar = [o for o in kayit.get("oneriler", []) if "llm" in (o.get("kaynak") or [])]
     return [{"oneri_id": o["oneri_id"], "alerjen": o.get("alerjen"), "alias": o.get("alias"), "kaynak": ["llm"],
              "konsensus": o.get("konsensus", "yok"), "aile_sayisi": o.get("aile_sayisi", 0)} for o in satirlar]
+
+
+def _sorulan_kodlar(kayit: dict | None) -> set[str]:
+    """LLM'e sorulmuş kodlar: kayıtlı birikim + son koşunun kodları.
+
+    Son koşu yalnız her partide ≥ KONSENSUS_ESIGI ayrışmış yanıt varsa sayılır (yoksa eşik satırı hiç
+    çıkamazdı). Parti ölçüsü olmayan eski kayıt (27.09 B2 koşusu, %29 ayrıştırılamayan) toplam oranla
+    sayılır; kurucu kararı 27.09 öğlen (a) bu koşunun verisiyle verildi.
+    """
+    if not kayit:
+        return set()
+    llm = (kayit.get("istatistik") or {}).get("llm") or {}
+    if "min_parti_ayristirilan" in llm:
+        yeterli = llm["min_parti_ayristirilan"] >= KONSENSUS_ESIGI
+    else:
+        yeterli = llm.get("istek", 0) > llm.get("ayristirilamayan", 0)
+    son = set(llm.get("yeni_kodlar") or []) if yeterli else set()
+    return set(kayit.get("sorulan_kodlar") or []) | son
 
 
 def _kayit_oku(cikti: Path | None = None) -> dict | None:
@@ -511,10 +545,11 @@ def kapi_calistir(registry_yolu: Path | None = None, *, kapsam: bool = False) ->
                      if v["unresolved"] and p in simdi["constraints"] and not simdi["constraints"][p]["unresolved"])
     gevseme = [s for f in fark.values() for s in f["gevseme"]] + capraz["ihlal"] + sessiz
     acilma = [s for f in fark.values() for s in f.get("fail_closed_acilma", [])]
-    kayit = _kayitli_oneriler() if kapsam else None
-    kapsam_ihlalleri = (kapsam_denetimi(simdi, gate.fiksturu_yukle(), kayit,
-                                        gate._acilan_profiller(taban["constraints"], simdi["constraints"]))
-                        if kayit is not None else None)
+    kayit_ham = _kayit_oku() if kapsam else None
+    kapsam_ihlalleri = (kapsam_denetimi(simdi, gate.fiksturu_yukle(), _llm_kaydi(kayit_ham),
+                                        gate._acilan_profiller(taban["constraints"], simdi["constraints"]),
+                                        sorulan_kodlar=_sorulan_kodlar(kayit_ham))
+                        if kayit_ham is not None else None)
     return {"fark": fark, "gevseme": gevseme, "fail_closed_acilma": acilma, "cozulen_422": cozulen,
             "kapsam_ihlalleri": kapsam_ihlalleri,
             "sikilasma_sayisi": sum(len(f["sikilasma"]) for f in fark.values())}
@@ -617,14 +652,20 @@ _CSV_SUTUNLARI = [("oneri_id", "Öneri"), ("alerjen_adi", "Alerjen"), ("alias", 
                   ("durum", "Durum"), ("neden", "Neden")]
 
 
-def _csv_yaz(yol: Path, oneriler: list[dict]) -> None:
+def _csv_yaz(yol: Path, oneriler: list[dict], *, baslik: str | None = None, sorular: list[str] = ()) -> None:
     with yol.open("w", encoding="utf-8-sig", newline="") as fh:
         yazici = csv.writer(fh, delimiter=";")
+        if baslik:
+            yazici.writerow([baslik])
         yazici.writerow([b for _, b in _CSV_SUTUNLARI] + ["Diyetisyen onayı (E/H)", "Not"])
         for o in oneriler:
             satir = [", ".join(o[k]) if isinstance(o.get(k), list) else ("evet" if o.get(k) is True else
                      "hayır" if o.get(k) is False else o.get(k, "")) for k, _ in _CSV_SUTUNLARI]
-            yazici.writerow(satir + ["", ""])
+            yazici.writerow(satir + ["", "fazla engelleme olabilir" if "fazla engelleme" in str(o.get("gerekce", "")) else ""])
+        if sorular:
+            yazici.writerow([])
+            yazici.writerow(["Diyetisyen soruları"])
+            yazici.writerows([s] for s in sorular)
 
 
 def ciktilari_yaz(oneriler: list[dict], sim: dict | None, istatistik: dict, cikti: Path | None = None) -> None:
@@ -641,9 +682,10 @@ def ciktilari_yaz(oneriler: list[dict], sim: dict | None, istatistik: dict, cikt
               "registry_surumu": json.loads(REGISTRY.read_text(encoding="utf-8")).get("version")}
     (cikti / "oneriler.json").write_text(json.dumps(
         {"uretim": uretim, "istatistik": istatistik, "llm_kaydi": sorted(kayit.values(), key=lambda o: o["oneri_id"]),
+         "sorulan_kodlar": sorted(_sorulan_kodlar(onceki) | _sorulan_kodlar({"istatistik": istatistik})),
          "simulasyon": sim and {k: v for k, v in sim.items() if k != "fark"},
          "oneriler": oneriler}, ensure_ascii=False, indent=1), encoding="utf-8")
-    _csv_yaz(cikti / "diyetisyen_paketi.csv", oneriler)
+    _csv_yaz(cikti / "diyetisyen_paketi.csv", oneriler, baslik=DIYETISYEN_BASLIK, sorular=DIYETISYEN_SORULARI)
     _csv_yaz(cikti / "bekleyen.csv", [o for o in oneriler if o.get("durum") != "otomatik uygulandı"])
 
 

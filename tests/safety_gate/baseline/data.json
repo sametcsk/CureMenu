@@ -128,6 +128,12 @@
   ],
   "registry/kural/allergy-peanut:v1/ingredient_group": "peanut",
   "registry/kural/allergy-peanut:v1/profile_field": "alerjiler",
+  "registry/kural/allergy-pine_nut:v1/catalog_conditions": [],
+  "registry/kural/allergy-pine_nut:v1/ingredient_group": "pine_nut",
+  "registry/kural/allergy-pine_nut:v1/profile_field": "alerjiler",
+  "registry/kural/allergy-pistachio:v1/catalog_conditions": [],
+  "registry/kural/allergy-pistachio:v1/ingredient_group": "pistachio",
+  "registry/kural/allergy-pistachio:v1/profile_field": "alerjiler",
   "registry/kural/allergy-sesame:v1/catalog_conditions": [],
   "registry/kural/allergy-sesame:v1/ingredient_group": "sesame",
   "registry/kural/allergy-sesame:v1/profile_field": "alerjiler",
@@ -354,6 +360,10 @@
   "registry/kural/allergy-mustard:v1/outcome": "block",
   "registry/kural/allergy-peanut:v1/always_review": false,
   "registry/kural/allergy-peanut:v1/outcome": "block",
+  "registry/kural/allergy-pine_nut:v1/always_review": false,
+  "registry/kural/allergy-pine_nut:v1/outcome": "block",
+  "registry/kural/allergy-pistachio:v1/always_review": false,
+  "registry/kural/allergy-pistachio:v1/outcome": "block",
   "registry/kural/allergy-sesame:v1/always_review": false,
   "registry/kural/allergy-sesame:v1/outcome": "block",
   "registry/kural/allergy-shellfish:v1/always_review": false,
@@ -406,6 +416,8 @@
   "registry/grup/mustard/allowed_prefixes": [],
   "registry/grup/offal/allowed_prefixes": [],
   "registry/grup/peanut/allowed_prefixes": [],
+  "registry/grup/pine_nut/allowed_prefixes": [],
+  "registry/grup/pistachio/allowed_prefixes": [],
   "registry/grup/sesame/allowed_prefixes": [],
   "registry/grup/shellfish/allowed_prefixes": [],
   "registry/grup/soy/allowed_prefixes": []
@@ -1403,6 +1415,26 @@
    "yer fıstığı",
    "yer fıstığı ezmesi"
   ],
+  "registry/grup/pine_nut/aliases": [
+   "dolma",
+   "dolmalık fıstık",
+   "fıstık",
+   "iç pilav",
+   "midye dolma",
+   "pesto",
+   "çam fıstığı"
+  ],
+  "registry/grup/pistachio/aliases": [
+   "antep fıstığı",
+   "antep fıstığı içi",
+   "baklava",
+   "fıstık",
+   "fıstıklı baklava",
+   "fıstıklı dondurma",
+   "fıstıklı lokum",
+   "künefe",
+   "şam fıstığı"
+  ],
   "registry/grup/sesame/aliases": [
    "helva",
    "hummus",
@@ -1477,8 +1509,19 @@
    "mustard"
   ],
   "registry/kural/allergy-peanut:v1/profile_aliases": [
+   "fıstık",
    "peanut",
    "yer fıstığı"
+  ],
+  "registry/kural/allergy-pine_nut:v1/profile_aliases": [
+   "fıstık",
+   "pine nut",
+   "çam fıstığı"
+  ],
+  "registry/kural/allergy-pistachio:v1/profile_aliases": [
+   "antep fıstığı",
+   "fıstık",
+   "pistachio"
   ],
   "registry/kural/allergy-sesame:v1/profile_aliases": [
    "sesame",
@@ -1530,6 +1573,8 @@
    "allergy-fish:v1",
    "allergy-mustard:v1",
    "allergy-peanut:v1",
+   "allergy-pine_nut:v1",
+   "allergy-pistachio:v1",
    "allergy-sesame:v1",
    "allergy-shellfish:v1",
    "allergy-soy:v1",

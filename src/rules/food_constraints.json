@@ -1,5 +1,5 @@
 {
-  "version": "food_constraints:v6",
+  "version": "food_constraints:v7",
   "ingredient_groups": {
     "cow_milk": {
       "aliases": [
@@ -137,6 +137,14 @@
     "sesame": {
       "aliases": ["susam", "helva", "humus", "simit", "susam yağı", "tahin", "tahin helvası", "hummus"],
       "allowed_prefixes": []
+    },
+    "pistachio": {
+      "aliases": ["antep fıstığı", "antep fıstığı içi", "baklava", "fıstık", "fıstıklı baklava", "fıstıklı dondurma", "fıstıklı lokum", "künefe", "şam fıstığı"],
+      "allowed_prefixes": []
+    },
+    "pine_nut": {
+      "aliases": ["çam fıstığı", "dolma", "dolmalık fıstık", "fıstık", "iç pilav", "midye dolma", "pesto"],
+      "allowed_prefixes": []
     }
   },
   "profile_rules": [
@@ -170,7 +178,7 @@
     {
       "rule_id": "allergy-peanut:v1",
       "profile_field": "alerjiler",
-      "profile_aliases": ["yer fıstığı", "peanut"],
+      "profile_aliases": ["yer fıstığı", "peanut", "fıstık"],
       "ingredient_group": "peanut",
       "catalog_conditions": [{"field": "allergens", "operator": "contains", "value": "peanut"}],
       "outcome": "block",
@@ -261,6 +269,24 @@
       "profile_field": "alerjiler",
       "profile_aliases": ["susam", "sesame"],
       "ingredient_group": "sesame",
+      "catalog_conditions": [],
+      "outcome": "block",
+      "message": "Alerji riski (Kesin İhlal): {profile}"
+    },
+    {
+      "rule_id": "allergy-pistachio:v1",
+      "profile_field": "alerjiler",
+      "profile_aliases": ["antep fıstığı", "pistachio", "fıstık"],
+      "ingredient_group": "pistachio",
+      "catalog_conditions": [],
+      "outcome": "block",
+      "message": "Alerji riski (Kesin İhlal): {profile}"
+    },
+    {
+      "rule_id": "allergy-pine_nut:v1",
+      "profile_field": "alerjiler",
+      "profile_aliases": ["çam fıstığı", "pine nut", "fıstık"],
+      "ingredient_group": "pine_nut",
       "catalog_conditions": [],
       "outcome": "block",
       "message": "Alerji riski (Kesin İhlal): {profile}"

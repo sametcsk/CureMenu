@@ -46,6 +46,8 @@ _K4 = ("kurucu kararı 27.09 B1 kapsamında tekil/bileşik biçim: baharat karı
        "kısıtlama yönü (fazla engelleme olabilir), diyetisyen gevşetebilir")
 _K3 = ("kurucu kararı 27.09 B2: yalın fıstık = yer + Antep + çam fıstığı (üst küme); kısıtlama yönü "
        "(fazla engelleme olabilir), diyetisyen gevşetebilir")
+_K5 = ("kurucu kararı 27.09 B2 (genişletilmiş kurucu tohumu): kısıtlama yönü; baklava/dolma fazla "
+       "engelleme olabilir, diyetisyen gevşetebilir")
 TOHUM = [
     {"urun": "susam", "alerjen": "susam", "gerekce": "alerjenin kendisi (grup kökü)"},
     {"urun": "tahin", "alerjen": "susam", "gerekce": "tahin öğütülmüş susamdır; 13 fikstür tarifi (P0-3 ölçümü)"},
@@ -84,6 +86,33 @@ TOHUM = [
     # Yer fıstığı grubuna eklenmez ("yer fıstığı" profili yalnız yer fıstığını engeller, kurucu kararı).
     {"urun": "fıstık", "alerjen": "antep_fistigi", "gerekce": f"yalın fıstık belirsiz; {_K3}"},
     {"urun": "fıstık", "alerjen": "cam_fistigi", "gerekce": f"yalın fıstık belirsiz; {_K3}"},
+    # Kurucu kararı 27.09 öğlen (B2 genişletilmiş tohum): Antep fıstıklı tatlılar ve çam fıstıklı pilav/dolma.
+    *({"urun": u, "alerjen": "antep_fistigi", "gerekce": f"{g}; {_K5}"} for u, g in (
+        ("şam fıstığı", "Antep fıstığının diğer adı"), ("fıstıklı baklava", "Antep fıstığıyla yapılır"),
+        ("baklava", "çoğunlukla Antep fıstığıyla yapılır"), ("künefe", "üstüne Antep fıstığı serpilir"),
+        ("fıstıklı lokum", "Antep fıstığı içerir"), ("fıstıklı dondurma", "Antep fıstığı içerir"))),
+    *({"urun": u, "alerjen": "cam_fistigi", "gerekce": f"{g}; {_K5}"} for u, g in (
+        ("dolmalık fıstık", "çam fıstığının diğer adı"), ("iç pilav", "çam fıstığı içerir"),
+        ("dolma", "iç harcında çoğunlukla çam fıstığı vardır"), ("midye dolma", "iç harcında çam fıstığı vardır"),
+        ("pesto", "çam fıstığıyla yapılır"))),
+]
+
+# Diyetisyen paketi (açık beta öncesi onay): başlık ve kurucunun diyetisyene bıraktığı sorular.
+# Her CSV yazımında yeniden üretilir; elle eklenen satırlar --apply ile silinmez hale gelir.
+DIYETISYEN_BASLIK = "kurala bağlanan alerjen + bileşik gıda listesi, açık beta öncesi onay"
+DIYETISYEN_SORULARI = [
+    "B1: teriyaki sos → soya kuralına bağlansın mı?",
+    "B1: shoyu → soya kuralına bağlansın mı?",
+    "B1: lesitin → soya kuralına bağlansın mı?",
+    "B1: zahter → susam kuralına bağlansın mı (zahter karışımları çoğunlukla susam içerir)?",
+    "B1: 'soya' öneki 'soyarak' (patates soymak) gibi kelimelere de uyuyor — fazla engelleme; daraltılsın mı?",
+    "B1: 'hardal tohumu' profili hâlâ 422 veriyor — profil yazımı eklensin mi?",
+    "B1: 'soya lesitini alerjisi' profili hâlâ 422 veriyor — profil yazımı eklensin mi?",
+    "B1: 'çikolata' soya kuralına bağlı; sütlü/beyaz çikolatalı tarifler de soya profilinde engelleniyor — fazla engelleme; kalsın mı?",
+    "B2: Antep fıstığı profili fıstık ezmesini (yer fıstığı) de engellesin mi?",
+    "B2: çam fıstığı profili Antep fıstığını ve yer fıstığını da engellesin mi?",
+    "B2: baklava / künefe / dolma / midye dolma / pesto kurucu tohumu — fazla engelleme olabilir ('dolma' 'dolmalık biber', 'biber dolması' gibi fıstıksız ürünlere de uyar); ürün bazında daraltılsın mı?",
+    "B2: 'pistachio' / 'pine nut' İngilizce adları malzeme grubuna eklensin mi (profil tarafında çözülüyor, malzemede yok)?",
 ]
 
 # Mevcut bir alerji kuralına eklenecek PROFİL yazımları (malzeme alias'ı değil). Her satır kurucu

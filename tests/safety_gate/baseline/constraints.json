@@ -84,18 +84,38 @@
   "unresolved": []
  },
  "alerji:antep fıstığı": {
-  "hard_avoid": [],
-  "kurallar": [],
-  "unresolved": [
-   "antep fıstığı"
-  ]
+  "hard_avoid": [
+   "antep fıstığı",
+   "antep fıstığı içi",
+   "baklava",
+   "fıstık",
+   "fıstıklı baklava",
+   "fıstıklı dondurma",
+   "fıstıklı lokum",
+   "künefe",
+   "şam fıstığı"
+  ],
+  "kurallar": [
+   "allergy-pistachio:v1"
+  ],
+  "unresolved": []
  },
  "alerji:antep fıstığı alerjisi": {
-  "hard_avoid": [],
-  "kurallar": [],
-  "unresolved": [
-   "antep fıstığı alerjisi"
-  ]
+  "hard_avoid": [
+   "antep fıstığı",
+   "antep fıstığı içi",
+   "baklava",
+   "fıstık",
+   "fıstıklı baklava",
+   "fıstıklı dondurma",
+   "fıstıklı lokum",
+   "künefe",
+   "şam fıstığı"
+  ],
+  "kurallar": [
+   "allergy-pistachio:v1"
+  ],
+  "unresolved": []
  },
  "alerji:badem": {
   "hard_avoid": [
@@ -352,18 +372,62 @@
   "unresolved": []
  },
  "alerji:fıstık": {
-  "hard_avoid": [],
-  "kurallar": [],
-  "unresolved": [
-   "fıstık"
-  ]
+  "hard_avoid": [
+   "antep fıstığı",
+   "antep fıstığı içi",
+   "baklava",
+   "dolma",
+   "dolmalık fıstık",
+   "fıstık",
+   "fıstıklı baklava",
+   "fıstıklı dondurma",
+   "fıstıklı lokum",
+   "iç pilav",
+   "künefe",
+   "midye dolma",
+   "peanut",
+   "pesto",
+   "yer fıstık",
+   "yer fıstığı",
+   "yer fıstığı ezmesi",
+   "çam fıstığı",
+   "şam fıstığı"
+  ],
+  "kurallar": [
+   "allergy-peanut:v1",
+   "allergy-pine_nut:v1",
+   "allergy-pistachio:v1"
+  ],
+  "unresolved": []
  },
  "alerji:fıstık alerjisi": {
-  "hard_avoid": [],
-  "kurallar": [],
-  "unresolved": [
-   "fıstık alerjisi"
-  ]
+  "hard_avoid": [
+   "antep fıstığı",
+   "antep fıstığı içi",
+   "baklava",
+   "dolma",
+   "dolmalık fıstık",
+   "fıstık",
+   "fıstıklı baklava",
+   "fıstıklı dondurma",
+   "fıstıklı lokum",
+   "iç pilav",
+   "künefe",
+   "midye dolma",
+   "peanut",
+   "pesto",
+   "yer fıstık",
+   "yer fıstığı",
+   "yer fıstığı ezmesi",
+   "çam fıstığı",
+   "şam fıstığı"
+  ],
+  "kurallar": [
+   "allergy-peanut:v1",
+   "allergy-pine_nut:v1",
+   "allergy-pistachio:v1"
+  ],
+  "unresolved": []
  },
  "alerji:gluten": {
   "hard_avoid": [

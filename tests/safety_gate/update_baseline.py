@@ -182,11 +182,12 @@ def main(argv=None) -> int:
     acilan = gate._acilan_profiller(taban.get("constraints", {}), simdi["constraints"])
     acilan_kurallar = {p: simdi["constraints"][p]["kurallar"] for p in acilan}
     if args.allow_fail_closed_open:
-        from scripts.catalog_pipeline.hat import _kayitli_oneriler, kapsam_denetimi
+        from scripts.catalog_pipeline.hat import _kayit_oku, _llm_kaydi, _sorulan_kodlar, kapsam_denetimi
 
-        kayit = _kayitli_oneriler()
-        if kayit is not None:
-            kapsam_ihlalleri = kapsam_denetimi(simdi, tarifler, kayit, acilan)
+        kayit_ham = _kayit_oku()
+        if kayit_ham is not None:
+            kapsam_ihlalleri = kapsam_denetimi(simdi, tarifler, _llm_kaydi(kayit_ham), acilan,
+                                               sorulan_kodlar=_sorulan_kodlar(kayit_ham))
             print(f"kapsam denetimi: {'koşmadı (LLM satırı yok)' if kapsam_ihlalleri is None else len(kapsam_ihlalleri)} ihlal")
     if hata := izin_hatasi(fark, allow_release=args.allow_release, provenance=args.provenance,
                            karar_yolu=KARAR_DOSYASI, allow_fail_closed_open=args.allow_fail_closed_open,

@@ -385,6 +385,98 @@ def test_kapsam_denetimi_llm_listesi_yoksa_kosmadi_sayilir():
     assert _kapsam({"alerji:susam, soya": []}, kayit=[]) is None
 
 
+# Kurucu kararı 27.09 öğlen, B2 (a): "LLM'e soruldu, sonuç çıkmadı" ≠ "hiç sorulmadı".
+_TOHUMLU = {"recipe_id": "r-tohum", "ad": "Tohumlu Tabak", "kategori": "x", "hazirlanis": "",
+            "malzemeler_json": json.dumps([{"ad": "tahin", "ham_ad": "tahin"}])}
+
+
+def _sorulan_kapsam(gecen, sorulan):
+    menu_temiz = {v: False for v in hat.KAPSAM_MENU_VAKALARI}
+    return hat.kapsam_denetimi({"recipes": {"gecen": gecen}, "menu": menu_temiz}, [_TOHUMLU], [],
+                               ["alerji:susam"], {"alerji:susam": ["susam"]}, sorulan_kodlar=sorulan)
+
+
+def test_kapsam_sorulan_ama_satirsiz_kod_kurucu_tohumuyla_denetlenir():
+    assert _sorulan_kapsam({"alerji:susam": []}, set()) is None  # hiç sorulmadı: koşmadı
+    assert _sorulan_kapsam({"alerji:susam": []}, {"susam"}) == []  # soruldu, tohum tarifi geçmiyor: temiz
+    ihlal = _sorulan_kapsam({"alerji:susam": ["r-tohum"]}, {"susam"})  # tohum ("tahin") içeren tarif geçiyor
+    assert ihlal and "tahin" in ihlal[0]
+
+
+def test_profil_alerjenleri_en_uzun_eslesmeyi_kullanir():
+    """Motor gibi: "antep fıstığı" profili yalnız Antep'tir; içindeki "fıstık" çam/yer fıstığına atfedilmez.
+    Yalın "fıstık" ise üst kümedir (kurucu kararı 27.09 B2)."""
+    antep = hat._profil_alerjenleri(["antep fıstığı alerjisi"])
+    assert "antep_fistigi" in antep and not antep & {"cam_fistigi", "yer_fistigi"}
+    cam = hat._profil_alerjenleri(["çam fıstığı"])
+    assert "cam_fistigi" in cam and not cam & {"antep_fistigi", "yer_fistigi"}
+    assert {"antep_fistigi", "cam_fistigi"} <= hat._profil_alerjenleri(["fıstık alerjisi"])
+    assert {"susam", "antep_fistigi"} <= hat._profil_alerjenleri(["susam, antep fıstığı"])
+
+
+def test_sorulan_kodlar_yalniz_ayristirilan_yanit_varsa_sayilir():
+    kosu = {"istatistik": {"llm": {"istek": 140, "ayristirilamayan": 41, "yeni_kodlar": ["antep_fistigi"]}}}
+    assert hat._sorulan_kodlar(kosu) == {"antep_fistigi"}
+    hepsi_bozuk = {"istatistik": {"llm": {"istek": 10, "ayristirilamayan": 10, "yeni_kodlar": ["cam_fistigi"]}}}
+    assert hat._sorulan_kodlar(hepsi_bozuk) == set()
+    assert hat._sorulan_kodlar({"sorulan_kodlar": ["susam"], **kosu}) == {"susam", "antep_fistigi"}
+    assert hat._sorulan_kodlar(None) == set()
+    # Parti bazlı ölçü varsa: her partide ≥ KONSENSUS_ESIGI ayrışmış yanıt yoksa eşik satırı çıkamazdı.
+    zayif = {"istatistik": {"llm": {"istek": 5, "ayristirilamayan": 2, "min_parti_ayristirilan": 3,
+                                    "yeni_kodlar": ["cam_fistigi"]}}}
+    assert hat._sorulan_kodlar(zayif) == set()
+    saglam = {"istatistik": {"llm": {"istek": 5, "ayristirilamayan": 1, "min_parti_ayristirilan": 4,
+                                     "yeni_kodlar": ["cam_fistigi"]}}}
+    assert hat._sorulan_kodlar(saglam) == {"cam_fistigi"}
+
+
+def test_llm_oneriler_parti_bazli_ayristirma_olcusu(registry_ham):
+    from langchain_core.messages import AIMessage
+
+    cevaplar = iter(["{}", "bozuk", "{}", "{}", "{}", "{}"])  # sıra: tur×parti; 2. parti 1 kez bozuk
+
+    def invoke(_istem, **_kwargs):
+        return AIMessage(content=next(cevaplar))
+
+    _, ist = hat.llm_oneriler([f"ad{i}" for i in range(4)], registry_ham, ornek=3, invoke=invoke, parti_boyu=2)
+    assert ist["min_parti_ayristirilan"] == 2
+
+
+def test_diyetisyen_paketi_baslik_notlar_ve_sorular_her_yazimda_uretilir(tmp_path, monkeypatch):
+    """Elle eklenen not/soru --apply ile silinmişti; artık koddan üretilir (kalıcı)."""
+    monkeypatch.setattr(hat, "CIKTI", tmp_path)
+    baklava = hat._oneri("antep_fistigi", "baklava", "tohum", konsensus="tohum",
+                         gerekce=next(s["gerekce"] for s in hat.TOHUM if s["urun"] == "baklava"))
+    hat.ciktilari_yaz([baklava], None, {})
+    metin = (tmp_path / "diyetisyen_paketi.csv").read_text(encoding="utf-8-sig")
+    satirlar = metin.splitlines()
+    assert satirlar[0].startswith(hat.DIYETISYEN_BASLIK)
+    assert "fazla engelleme olabilir" in next(s for s in satirlar if s.startswith("antep_fistigi:baklava"))
+    for soru in hat.DIYETISYEN_SORULARI:
+        assert soru in metin
+    assert "fıstık ezmesi" in metin and "teriyaki" in metin
+    assert hat.DIYETISYEN_BASLIK not in (tmp_path / "bekleyen.csv").read_text(encoding="utf-8-sig")
+
+
+def test_ciktilari_yaz_sorulan_kodlari_biriktirir(tmp_path, monkeypatch):
+    monkeypatch.setattr(hat, "CIKTI", tmp_path)
+    hat.ciktilari_yaz([], None, {"llm": {"istek": 4, "ayristirilamayan": 1, "yeni_kodlar": ["cam_fistigi"]}})
+    hat.ciktilari_yaz([], None, {"llm": {"kayittan": 3}})  # LLM'siz sonraki yazım silmez
+    kayit = json.loads((tmp_path / "oneriler.json").read_text(encoding="utf-8"))
+    assert kayit["sorulan_kodlar"] == ["cam_fistigi"]
+
+
+@pytest.mark.parametrize("urun,alerjen", [
+    ("şam fıstığı", "antep_fistigi"), ("fıstıklı baklava", "antep_fistigi"), ("baklava", "antep_fistigi"),
+    ("künefe", "antep_fistigi"), ("fıstıklı lokum", "antep_fistigi"), ("fıstıklı dondurma", "antep_fistigi"),
+    ("dolmalık fıstık", "cam_fistigi"), ("iç pilav", "cam_fistigi"), ("dolma", "cam_fistigi"),
+    ("midye dolma", "cam_fistigi"), ("pesto", "cam_fistigi"),
+])
+def test_b2_kurucu_genisletilmis_tohum(urun, alerjen):
+    satir = next(s for s in hat.TOHUM if s["urun"] == urun and s["alerjen"] == alerjen)
+    assert "27.09" in satir["gerekce"] and "kısıtlama yönü" in satir["gerekce"]
+
+
 def test_cikolatali_muz_toplari_ceviz_boyut_deyimi_supheli_bloke_degil(tarifler):
     """Görev 4 ölçümü: "ceviz büyüklüğünde parçalar" bir boyut deyimidir, malzeme değil. Hazırlanıştaki bu
     geçiş şüpheli işaretlenir (insan incelemesi) ama tarif içerik olarak ceviz içermez."""

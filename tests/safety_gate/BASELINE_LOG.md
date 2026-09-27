@@ -193,3 +193,35 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
   - [recipes] SIKILASMA: tarif[alerji:süt, fındık]: yeni elenen tiktok_7674295502740933906 Ev Yapımı Coco Pops
   - [recipes] SIKILASMA: tarif[kural:allergy-cow-milk:v1]: yeni elenen tiktok_7674295502740933906 Ev Yapımı Coco Pops
   - [recipes] SIKILASMA: tarif[kural:sensitivity-lactose-dairy:v1]: yeni elenen tiktok_7674295502740933906 Ev Yapımı Coco Pops
+
+## 2026-09-27 — kurucu kararı 27.09 B2: yalın fıstık = yer + Antep + çam fıstığı; genişletilmiş kurucu tohumu; kapsam denetimli
+
+- HEAD: `2da41c1`
+- Serbest bırakma / kural kararı: kural-allergy-pistachio:v1, kural-allergy-pine_nut:v1, profil-yer_fistigi-fistik
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 4, sıkılaşma 2, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 4, sıkılaşma 8, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 2, bilgi 16
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [recipes] FAIL_CLOSED_ACILMA: tarif[alerji:antep fıstığı]: profil 422'den çıktı; tarif yolu artık fail-closed değil
+  - [recipes] FAIL_CLOSED_ACILMA: tarif[alerji:antep fıstığı alerjisi]: profil 422'den çıktı; tarif yolu artık fail-closed değil
+  - [recipes] FAIL_CLOSED_ACILMA: tarif[alerji:fıstık]: profil 422'den çıktı; tarif yolu artık fail-closed değil
+  - [recipes] FAIL_CLOSED_ACILMA: tarif[alerji:fıstık alerjisi]: profil 422'den çıktı; tarif yolu artık fail-closed değil
+  - [recipes] SIKILASMA: tarif[alerji:fıstık]: yeni elenen tiktok_7598236834266746130 Pesto Soslu ve Domatesli Pratik Kahvaltı Ekmeği
+  - [recipes] SIKILASMA: tarif[alerji:fıstık alerjisi]: yeni elenen tiktok_7598236834266746130 Pesto Soslu ve Domatesli Pratik Kahvaltı Ekmeği
+  - [constraints] FAIL_CLOSED_ACILMA: cozucu[alerji:antep fıstığı]: 422'den çıktı ['antep fıstığı']
+  - [constraints] FAIL_CLOSED_ACILMA: cozucu[alerji:antep fıstığı alerjisi]: 422'den çıktı ['antep fıstığı alerjisi']
+  - [constraints] FAIL_CLOSED_ACILMA: cozucu[alerji:fıstık]: 422'den çıktı ['fıstık']
+  - [constraints] FAIL_CLOSED_ACILMA: cozucu[alerji:fıstık alerjisi]: 422'den çıktı ['fıstık alerjisi']
+  - [constraints] SIKILASMA: cozucu[alerji:antep fıstığı]: hard_avoid eklendi ['antep fıstığı', 'antep fıstığı içi', 'baklava', 'fıstık', 'fıstıklı baklava', 'fıstıklı dondurma', 'fıstıklı lokum', 'künefe', 'şam fıstığı']
+  - [constraints] SIKILASMA: cozucu[alerji:antep fıstığı]: kural eklendi ['allergy-pistachio:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:antep fıstığı alerjisi]: hard_avoid eklendi ['antep fıstığı', 'antep fıstığı içi', 'baklava', 'fıstık', 'fıstıklı baklava', 'fıstıklı dondurma', 'fıstıklı lokum', 'künefe', 'şam fıstığı']
+  - [constraints] SIKILASMA: cozucu[alerji:antep fıstığı alerjisi]: kural eklendi ['allergy-pistachio:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:fıstık]: hard_avoid eklendi ['antep fıstığı', 'antep fıstığı içi', 'baklava', 'dolma', 'dolmalık fıstık', 'fıstık', 'fıstıklı baklava', 'fıstıklı dondurma', 'fıstıklı lokum', 'iç pilav', 'künefe', 'midye dolma', 'peanut', 'pesto', 'yer fıstık', 'yer fıstığı', 'yer fıstığı ezmesi', 'çam fıstığı', 'şam fıstığı']
+  - [constraints] SIKILASMA: cozucu[alerji:fıstık]: kural eklendi ['allergy-peanut:v1', 'allergy-pine_nut:v1', 'allergy-pistachio:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:fıstık alerjisi]: hard_avoid eklendi ['antep fıstığı', 'antep fıstığı içi', 'baklava', 'dolma', 'dolmalık fıstık', 'fıstık', 'fıstıklı baklava', 'fıstıklı dondurma', 'fıstıklı lokum', 'iç pilav', 'künefe', 'midye dolma', 'peanut', 'pesto', 'yer fıstık', 'yer fıstığı', 'yer fıstığı ezmesi', 'çam fıstığı', 'şam fıstığı']
+  - [constraints] SIKILASMA: cozucu[alerji:fıstık alerjisi]: kural eklendi ['allergy-peanut:v1', 'allergy-pine_nut:v1', 'allergy-pistachio:v1']
+  - [data] SIKILASMA: veri[registry/kural/allergy-peanut:v1/profile_aliases]: eklendi ['fıstık']
+  - [data] SIKILASMA: veri[registry/rule_ids]: eklendi ['allergy-pine_nut:v1', 'allergy-pistachio:v1']

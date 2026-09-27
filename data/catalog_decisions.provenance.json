@@ -19,7 +19,8 @@
       "alan_eslemesi",
       "alias_onerisi",
       "alerji_kurali_olusturma",
-      "tarif_veri_duzeltmesi"
+      "tarif_veri_duzeltmesi",
+      "profil_aliasi_ekleme"
     ]
   },
   "decisions": [
@@ -2014,6 +2015,500 @@
         "tests/safety_gate"
       ],
       "gerekce": "kurucu kararı 27.09 B3: hazırlanışta servis edilen süt ürünü malzeme listesinde yoktu; betik scripts/fix_recipe_servis_malzemeleri.py yerel dev DB'de çalıştırıldı, prod adımı docs/DEPLOYMENT_RUNBOOK.md"
+    },
+    {
+      "decision_id": "kural-allergy-pistachio:v1",
+      "tur": "alerji_kurali_olusturma",
+      "alias": "allergy-pistachio:v1",
+      "hedefler": [
+        "src/rules/food_constraints.json:profile_rules"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pistachio:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "yeni alerji kuralı; profil yazımları ['antep fıstığı', 'pistachio', 'fıstık']",
+      "kanonik": "Antep fıstığı"
+    },
+    {
+      "decision_id": "alias-antep_fistigi-antep-fistigi",
+      "tur": "alias_onerisi",
+      "alias": "antep fıstığı",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.pistachio.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pistachio:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "grup kökü",
+      "kanonik": "Antep fıstığı"
+    },
+    {
+      "decision_id": "alias-antep_fistigi-antep-fistigi-ici",
+      "tur": "alias_onerisi",
+      "alias": "antep fıstığı içi",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.pistachio.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pistachio:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "deterministik: kök eşleşmesi",
+      "kanonik": "Antep fıstığı"
+    },
+    {
+      "decision_id": "alias-antep_fistigi-baklava",
+      "tur": "alias_onerisi",
+      "alias": "baklava",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.pistachio.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pistachio:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: çoğunlukla Antep fıstığıyla yapılır; kurucu kararı 27.09 B2 (genişletilmiş kurucu tohumu): kısıtlama yönü; baklava/dolma fazla engelleme olabilir, diyetisyen gevşetebilir",
+      "kanonik": "Antep fıstığı"
+    },
+    {
+      "decision_id": "alias-antep_fistigi-fistik",
+      "tur": "alias_onerisi",
+      "alias": "fıstık",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.pistachio.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pistachio:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yalın fıstık belirsiz; kurucu kararı 27.09 B2: yalın fıstık = yer + Antep + çam fıstığı (üst küme); kısıtlama yönü (fazla engelleme olabilir), diyetisyen gevşetebilir",
+      "kanonik": "Antep fıstığı"
+    },
+    {
+      "decision_id": "alias-antep_fistigi-fistikli-baklava",
+      "tur": "alias_onerisi",
+      "alias": "fıstıklı baklava",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.pistachio.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pistachio:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: Antep fıstığıyla yapılır; kurucu kararı 27.09 B2 (genişletilmiş kurucu tohumu): kısıtlama yönü; baklava/dolma fazla engelleme olabilir, diyetisyen gevşetebilir",
+      "kanonik": "Antep fıstığı"
+    },
+    {
+      "decision_id": "alias-antep_fistigi-fistikli-dondurma",
+      "tur": "alias_onerisi",
+      "alias": "fıstıklı dondurma",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.pistachio.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pistachio:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: Antep fıstığı içerir; kurucu kararı 27.09 B2 (genişletilmiş kurucu tohumu): kısıtlama yönü; baklava/dolma fazla engelleme olabilir, diyetisyen gevşetebilir",
+      "kanonik": "Antep fıstığı"
+    },
+    {
+      "decision_id": "alias-antep_fistigi-fistikli-lokum",
+      "tur": "alias_onerisi",
+      "alias": "fıstıklı lokum",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.pistachio.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pistachio:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: Antep fıstığı içerir; kurucu kararı 27.09 B2 (genişletilmiş kurucu tohumu): kısıtlama yönü; baklava/dolma fazla engelleme olabilir, diyetisyen gevşetebilir",
+      "kanonik": "Antep fıstığı"
+    },
+    {
+      "decision_id": "alias-antep_fistigi-kunefe",
+      "tur": "alias_onerisi",
+      "alias": "künefe",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.pistachio.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pistachio:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: üstüne Antep fıstığı serpilir; kurucu kararı 27.09 B2 (genişletilmiş kurucu tohumu): kısıtlama yönü; baklava/dolma fazla engelleme olabilir, diyetisyen gevşetebilir",
+      "kanonik": "Antep fıstığı"
+    },
+    {
+      "decision_id": "alias-antep_fistigi-sam-fistigi",
+      "tur": "alias_onerisi",
+      "alias": "şam fıstığı",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.pistachio.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pistachio:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: Antep fıstığının diğer adı; kurucu kararı 27.09 B2 (genişletilmiş kurucu tohumu): kısıtlama yönü; baklava/dolma fazla engelleme olabilir, diyetisyen gevşetebilir",
+      "kanonik": "Antep fıstığı"
+    },
+    {
+      "decision_id": "kural-allergy-pine_nut:v1",
+      "tur": "alerji_kurali_olusturma",
+      "alias": "allergy-pine_nut:v1",
+      "hedefler": [
+        "src/rules/food_constraints.json:profile_rules"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pine_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "yeni alerji kuralı; profil yazımları ['çam fıstığı', 'pine nut', 'fıstık']",
+      "kanonik": "çam fıstığı"
+    },
+    {
+      "decision_id": "alias-cam_fistigi-cam-fistigi",
+      "tur": "alias_onerisi",
+      "alias": "çam fıstığı",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.pine_nut.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pine_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "grup kökü",
+      "kanonik": "çam fıstığı"
+    },
+    {
+      "decision_id": "alias-cam_fistigi-dolma",
+      "tur": "alias_onerisi",
+      "alias": "dolma",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.pine_nut.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pine_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: iç harcında çoğunlukla çam fıstığı vardır; kurucu kararı 27.09 B2 (genişletilmiş kurucu tohumu): kısıtlama yönü; baklava/dolma fazla engelleme olabilir, diyetisyen gevşetebilir",
+      "kanonik": "çam fıstığı"
+    },
+    {
+      "decision_id": "alias-cam_fistigi-dolmalik-fistik",
+      "tur": "alias_onerisi",
+      "alias": "dolmalık fıstık",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.pine_nut.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pine_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: çam fıstığının diğer adı; kurucu kararı 27.09 B2 (genişletilmiş kurucu tohumu): kısıtlama yönü; baklava/dolma fazla engelleme olabilir, diyetisyen gevşetebilir",
+      "kanonik": "çam fıstığı"
+    },
+    {
+      "decision_id": "alias-cam_fistigi-fistik",
+      "tur": "alias_onerisi",
+      "alias": "fıstık",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.pine_nut.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pine_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yalın fıstık belirsiz; kurucu kararı 27.09 B2: yalın fıstık = yer + Antep + çam fıstığı (üst küme); kısıtlama yönü (fazla engelleme olabilir), diyetisyen gevşetebilir",
+      "kanonik": "çam fıstığı"
+    },
+    {
+      "decision_id": "alias-cam_fistigi-ic-pilav",
+      "tur": "alias_onerisi",
+      "alias": "iç pilav",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.pine_nut.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pine_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: çam fıstığı içerir; kurucu kararı 27.09 B2 (genişletilmiş kurucu tohumu): kısıtlama yönü; baklava/dolma fazla engelleme olabilir, diyetisyen gevşetebilir",
+      "kanonik": "çam fıstığı"
+    },
+    {
+      "decision_id": "alias-cam_fistigi-midye-dolma",
+      "tur": "alias_onerisi",
+      "alias": "midye dolma",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.pine_nut.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pine_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: iç harcında çam fıstığı vardır; kurucu kararı 27.09 B2 (genişletilmiş kurucu tohumu): kısıtlama yönü; baklava/dolma fazla engelleme olabilir, diyetisyen gevşetebilir",
+      "kanonik": "çam fıstığı"
+    },
+    {
+      "decision_id": "alias-cam_fistigi-pesto",
+      "tur": "alias_onerisi",
+      "alias": "pesto",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.pine_nut.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pine_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: çam fıstığıyla yapılır; kurucu kararı 27.09 B2 (genişletilmiş kurucu tohumu): kısıtlama yönü; baklava/dolma fazla engelleme olabilir, diyetisyen gevşetebilir",
+      "kanonik": "çam fıstığı"
+    },
+    {
+      "decision_id": "profil-yer_fistigi-fistik",
+      "tur": "profil_aliasi_ekleme",
+      "alias": "fıstık",
+      "hedefler": [
+        "src/rules/food_constraints.json:profile_rules.allergy-peanut:v1.profile_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-peanut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "yalın 'fıstık' profili yer fıstığını da kapsar; kurucu kararı 27.09 B2: yalın fıstık = yer + Antep + çam fıstığı (üst küme); kısıtlama yönü (fazla engelleme olabilir), diyetisyen gevşetebilir",
+      "kanonik": "yer fıstığı"
     }
   ]
 }
