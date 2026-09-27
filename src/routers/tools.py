@@ -29,7 +29,7 @@ from src.messages import (
 from src.presentation import klinik_sayilari_temizle, klinik_sayilari_temizle_derin
 from src.nodes import haftalik_plan_olustur, makro_ifadelerini_temizle, mutfak_asistani
 from src.scanner import ImageValidationError, _validate_base64_image, scrape_menu_from_url, extract_text_from_image_base64, extract_ingredients_from_image_base64
-from src.menu_agent import menu_danismani
+from src.menu_agent import menu_markdown, menu_yapisal_analiz
 from src.economist_agent import alisveris_ve_butce_hesapla
 from src.memory import hafizadakini_getir, geri_bildirim_ekle
 from src.llm import invoke_with_model_fallback, parse_llm_response
@@ -864,7 +864,8 @@ async def scan_menu(request: Request, req: ScanMenuRequest, bg_tasks: Background
         if not ham_metin or len(ham_metin) < 10:
             return {"success": False, "detail": MENU_BOS}
         
-        analiz_sonucu = await run_in_threadpool(menu_danismani, ham_metin, snapshot)
+        menu_sonucu = await run_in_threadpool(menu_yapisal_analiz, ham_metin, snapshot)
+        analiz_sonucu = menu_markdown(menu_sonucu)
         safety = _check_tool_output_safety(snapshot, ham_metin)
         analiz_sonucu = _normalize_menu_language(_prepend_menu_safety_alerts(analiz_sonucu, safety))
         history_metadata = _menu_history_metadata(
@@ -925,7 +926,8 @@ async def scan_menu_image(request: Request, req: ScanMenuImageRequest, bg_tasks:
         if not ham_metin or len(ham_metin) < 5:
             return {"success": False, "detail": MENU_FOTO_OKUNAMADI}
             
-        analiz_sonucu = await run_in_threadpool(menu_danismani, ham_metin, snapshot)
+        menu_sonucu = await run_in_threadpool(menu_yapisal_analiz, ham_metin, snapshot)
+        analiz_sonucu = menu_markdown(menu_sonucu)
         safety = _check_tool_output_safety(snapshot, ham_metin)
         analiz_sonucu = _normalize_menu_language(_prepend_menu_safety_alerts(analiz_sonucu, safety))
         history_metadata = _menu_history_metadata(

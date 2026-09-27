@@ -11,6 +11,7 @@ from typing import Any
 
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
+from pydantic import BaseModel
 
 from src.config import settings
 from src.llm_telemetry import extract_usage, record_llm_usage
@@ -61,6 +62,14 @@ def _dedupe(values: Iterable[str]) -> list[str]:
     return result
 
 
+class StructuredOutputError(ValueError):
+    """Model yanıt verdi ama `response_schema`'ya uymadı.
+
+    Yedek modele geçiş sebebi değildir (o yalnız "model yok" içindir): çağıranın
+    ≤2 turluk onarım döngüsüne gider, sonra fail-closed. Mesaj model çıktısı taşımaz.
+    """
+
+
 def invoke_with_model_fallback(
     payload,
     *,
@@ -68,6 +77,7 @@ def invoke_with_model_fallback(
     fallback_models: Iterable[str] | None = None,
     temperature: float = 0.7,
     tools: Iterable[Any] | None = None,
+    response_schema: type[BaseModel] | None = None,
 ):
     """
     Invoke Gemini and transparently retry with configured fallbacks when a model
@@ -76,7 +86,14 @@ def invoke_with_model_fallback(
     With `tools`, the model is bound to them and the returned AIMessage may carry
     `.tool_calls` instead of text -- callers running a tool loop must read that
     attribute rather than `parse_llm_response`, which only reads `.content`.
+
+    With `response_schema` (G4), Gemini's JSON-schema mode is used and the return
+    value is a validated instance of that Pydantic model, never an AIMessage. Usage
+    is still recorded from the raw message; a schema mismatch raises
+    `StructuredOutputError` without trying the next model.
     """
+    if tools and response_schema is not None:
+        raise ValueError("tools and response_schema cannot be combined")
     models = _dedupe(
         [
             preferred_model or settings.text_model_name,
@@ -93,16 +110,21 @@ def invoke_with_model_fallback(
             client = build_llm(model_name, temperature=temperature)
             if tools:
                 client = client.bind_tools(list(tools))
+            if response_schema is not None:
+                client = client.with_structured_output(response_schema, method="json_schema", include_raw=True)
             response = client.invoke(payload)
+            raw = response.get("raw") if response_schema is not None else response
             record_llm_usage(
                 model=model_name,
                 latency_ms=int((time.perf_counter() - started) * 1000),
                 success=True,
                 retry_count=retry,
                 image_count=image_count,
-                **extract_usage(response),
+                **extract_usage(raw),
             )
-            return response
+            return response if response_schema is None else _yapisal_sonuc(response, response_schema, model_name)
+        except StructuredOutputError:
+            raise  # kullanım yukarıda başarıyla kaydedildi; ikinci (başarısız) kayıt yazılmaz
         except Exception as error:
             last_error = error
             if _model_not_found(error):
@@ -121,6 +143,15 @@ def invoke_with_model_fallback(
     record_llm_usage(model=models[-1] if models else "", success=False, retry_count=retry, image_count=image_count)
     assert last_error is not None
     raise last_error
+
+
+def _yapisal_sonuc(response: dict, response_schema: type[BaseModel], model_name: str) -> BaseModel:
+    parsed = response.get("parsed")
+    if response.get("parsing_error") is not None or not isinstance(parsed, response_schema):
+        # Zero-PHI: model çıktısı ve doğrulama metni loga yazılmaz, yalnız şema adı.
+        logger.warning("event=llm_schema_error schema=%s model=%s", response_schema.__name__, model_name)
+        raise StructuredOutputError(f"{response_schema.__name__} şemasına uymayan model yanıtı")
+    return parsed
 
 
 def _count_images(payload: Any) -> int:

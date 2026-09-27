@@ -87,42 +87,42 @@ def test_supervisor_parse_failure_does_not_log_response_or_exception_text(monkey
 
 
 def test_menu_guardrail_does_not_log_model_generated_issue_content(monkeypatch, caplog):
+    from src.llm import StructuredOutputError
+    from src.models import MenuAnalizi, MenuYemegi, MufettisIndirmesi, MufettisKarari
+
     sensitive = _private_payload()
-    responses = iter(
-        [
-            sensitive,
-            json.dumps(
-                {
-                    "is_safe": False,
-                    "issues": [sensitive],
-                    "corrected_analysis": "Corrected menu analysis with no private markers.",
-                }
-            ),
-        ]
-    )
-    monkeypatch.setattr(
-        menu_agent,
-        "invoke_with_model_fallback",
-        lambda *_args, **_kwargs: next(responses),
-    )
-    monkeypatch.setattr(menu_agent, "parse_llm_response", lambda response: response)
+    responses = iter([
+        MenuAnalizi(yemekler=[MenuYemegi(ad=sensitive, malzemeler=[sensitive], malzeme_kaynagi="tahmin",
+                                         sinif="uygun", gerekce=sensitive)]),
+        MufettisKarari(indirmeler=[MufettisIndirmesi(sira=0, sinif="kacin")]),
+    ])
+    monkeypatch.setattr(menu_agent, "invoke_with_model_fallback", lambda *_args, **_kwargs: next(responses))
 
     caplog.set_level(logging.INFO, logger="src.menu_agent")
     snapshot = SimpleNamespace(diseases=(), allergies=(), medications=(), profile_summary=sensitive)
-    result = menu_agent.menu_danismani(sensitive, snapshot)
-
-    assert result == "Corrected menu analysis with no private markers."
+    menu_agent.menu_danismani(sensitive, snapshot)
     _assert_private_markers_absent(caplog.text)
-    assert "event=menu_safety_review" in caplog.text
-    assert "issue_count=1" in caplog.text
+    assert "event=menu_second_check" in caplog.text and "dish_count=1" in caplog.text
+
+    def _sema_hatasi(*_args, **_kwargs):
+        raise StructuredOutputError("şema")
+
+    monkeypatch.setattr(menu_agent, "invoke_with_model_fallback", _sema_hatasi)
+    menu_agent.menu_danismani(sensitive, snapshot)
+    _assert_private_markers_absent(caplog.text)
+    assert "status=schema_fail_closed" in caplog.text
 
 
 def test_menu_deterministik_ihlal_listesi_loga_alerji_metni_yazmaz(monkeypatch, caplog):
     """İkinci deterministik kontrolün ihlal listesi profil alerjisini içerir; log yalnız sayı taşır."""
-    analiz = "### 🟢 Sizin İçin Güvenli\n- Helva: tatlı seçenek\n"
-    responses = iter([analiz, json.dumps({"is_safe": True}), analiz])
+    from src.models import MenuAnalizi, MenuYemegi, MufettisKarari
+
+    responses = iter([
+        MenuAnalizi(yemekler=[MenuYemegi(ad="Helva", malzemeler=["tahin", "şeker"], malzeme_kaynagi="tahmin",
+                                         sinif="uygun", gerekce="tatlı seçenek")]),
+        MufettisKarari(),
+    ])
     monkeypatch.setattr(menu_agent, "invoke_with_model_fallback", lambda *_args, **_kwargs: next(responses))
-    monkeypatch.setattr(menu_agent, "parse_llm_response", lambda response: response)
 
     caplog.set_level(logging.INFO, logger="src.menu_agent")
     snapshot = SimpleNamespace(diseases=(), allergies=("Susam alerjim var",), medications=(),

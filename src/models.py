@@ -379,6 +379,56 @@ class SnackSuggestion(BaseModel):
 class SnackSuggestionsPayload(BaseModel):
     snacks: list[SnackSuggestion] = Field(..., min_length=1, max_length=3)
 
+
+# --- G4 menü sözleşmesi. LLM yalnız aday üretir; son sınıfı deterministik katman verir. ---
+MenuSinifi = Literal["uygun", "teyit", "dikkatli", "dogrulanamadi", "kacin"]
+
+
+class MenuYemegi(BaseModel):
+    ad: str = Field(..., min_length=1, max_length=160, description="Yemeğin menüde yazan adı")
+    malzemeler: list[str] = Field(
+        default_factory=list, max_length=30,
+        description="Her öğe tek malzeme, YALIN hâlde (ör. 'süt', 'tereyağı'; 'sütte' değil)",
+    )
+    malzeme_kaynagi: Literal["menude_yazan", "tahmin"] = Field(
+        ..., description="menude_yazan: malzemeler menü metninde yazıyor; tahmin: yemek adından çıkarıldı",
+    )
+    sinif: Literal["uygun", "dikkatli", "kacin"]
+    gerekce: str = Field(default="", max_length=300)
+
+
+class MenuAnalizi(BaseModel):
+    yemekler: list[MenuYemegi] = Field(default_factory=list, max_length=80)
+    menu_okunamadi: bool = False
+
+
+class MufettisIndirmesi(BaseModel):
+    # Ada göre değil sıraya göre eşlenir: farklı yazılmış ad indirmeyi sessizce kaybettirirdi.
+    sira: int = Field(..., ge=0, description="Listedeki yemeğin 'sira' değeri")
+    sinif: Literal["dikkatli", "kacin"]
+
+
+class MufettisKarari(BaseModel):
+    """Müfettiş yalnız aşağı indirebilir: yukarı taşıma alanı şemada yoktur."""
+    indirmeler: list[MufettisIndirmesi] = Field(default_factory=list, max_length=80)
+
+
+class MenuSonucYemegi(BaseModel):
+    ad: str
+    sinif: MenuSinifi
+    gerekce: str = ""
+    malzemeler: list[str] = Field(default_factory=list)
+    malzeme_kaynagi: Literal["menude_yazan", "tahmin"] = "tahmin"
+    kaynak: Literal["model", "mufettis", "deterministik"] = "model"
+    garsona_sorular: list[str] = Field(default_factory=list)
+
+
+class MenuSonucu(BaseModel):
+    durum: Literal["tamam", "profil_dogrulanamadi", "okunamadi", "dogrulanamadi"] = "tamam"
+    yemekler: list[MenuSonucYemegi] = Field(default_factory=list)
+    tanimlanamayan_profil: list[str] = Field(default_factory=list)
+
+
 class WeeklyPlanDay(BaseModel):
     day: str
     breakfast: str

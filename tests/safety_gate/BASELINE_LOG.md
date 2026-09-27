@@ -329,3 +329,16 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
   - [constraints] SIKILASMA: cozucu[alerji:fındık ceviz badem]: kural eklendi ['allergy-almond:v1', 'allergy-hazelnut:v1']
   - [constraints] SIKILASMA: cozucu[alerji:fındık susam]: hard_avoid eklendi ['hazelnut', 'kakaolu fındık kreması', 'nuga', 'pralin']
   - [constraints] SIKILASMA: cozucu[alerji:fındık susam]: kural eklendi ['allergy-hazelnut:v1']
+
+## 2026-09-27 — G4a yapisal menu: ilac dikkat kurali yemegi en az Dikkatli'ye indirir (Warfarin/Ispanakli borek)
+
+- HEAD: `05f2de4`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 1, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [menu] SIKILASMA: menu[ilac:Warfarin]: yemek artık Güvenli'den atılıyor

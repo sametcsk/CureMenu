@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 import pytest
 
+from src.models import MenuSonucu
 from test_api import login_with_profile
 
 _SAFE_PLAN = {
@@ -312,7 +313,7 @@ def test_fridge_scan_stores_preview_by_uid_not_base64_in_log(mock_scan, mock_rec
     assert got and got["image_base64"].startswith("data:image/"), _medya_teshisi(medya_izi, "5557000019", metadata["media_uid"])
 
 
-@patch("src.routers.tools.menu_danismani", return_value="🟢 Daha uygun: Salata\n🔴 Kaçın: -")
+@patch("src.routers.tools.menu_yapisal_analiz", return_value=MenuSonucu())
 @patch("src.routers.tools.extract_text_from_image_base64", return_value="Menu: Salata, Corba, Izgara Tavuk")
 def test_menu_scan_stores_preview_by_uid_not_base64(mock_extract, mock_advisor, client, medya_izi):
     from io import BytesIO
@@ -331,7 +332,7 @@ def test_menu_scan_stores_preview_by_uid_not_base64(mock_extract, mock_advisor, 
     assert got and got["image_base64"].startswith("data:image/"), _medya_teshisi(medya_izi, "5557000040", metadata["media_uid"])
 
 
-@patch("src.routers.tools.menu_danismani", return_value="Metin menü analizi")
+@patch("src.routers.tools.menu_yapisal_analiz", return_value=MenuSonucu())
 @patch("src.routers.tools.extract_text_from_image_base64", return_value="Menu text")
 def test_menu_scan_without_preview_needs_no_media(mock_extract, mock_advisor, client):
     login_with_profile(client, "5557000041", "Menu No Media")

@@ -1,18 +1,16 @@
-"""Menü taramada "Güvenli" listesi yapılandırılmış profille denetlenir (T2-a, P0-1b F2).
+"""Menü taramada "Güvenli" (uygun) sınıfı yapılandırılmış profille denetlenir (T2-a, P0-1b F2, G4).
 
-Deterministik kalkan eskiden profili özet metinden kuruyordu; sağlık etiketi süzgeci
-özeti sildiği için katalog-yalnız alerjenler ve ilaçlar hiç denetlenmiyordu. LLM en kötü
-davranışı sergiler: diyetisyen yemeği Güvenli'ye koyar, müfettiş onaylar, doktor tekrarlar.
+LLM en kötü davranışı sergiler: yemeği "uygun" koyar, malzemeyi menüde yazan sayar ama listede yalnız
+yemeğin adı vardır; müfettiş hiçbir şeyi indirmez. Karar deterministik katmanındır.
 """
-import json
 from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
 
 from src.medical_knowledge.safety_checker import check_medication_food_safety
-from src.menu_agent import _extract_safe_section_lines, _validate_menu_analysis_safety, menu_danismani
-from src.models import AileUyesi, Cinsiyet, KullaniciProfili
+from src.menu_agent import _yemek_denetimi, menu_yapisal_analiz
+from src.models import AileUyesi, Cinsiyet, KullaniciProfili, MenuAnalizi, MenuYemegi, MufettisKarari
 from src.profile_context import resolve_profile_snapshot_from_profile
 
 
@@ -24,23 +22,15 @@ def _snapshot(alerjiler=(), ilaclar=()):
     return resolve_profile_snapshot_from_profile("acct", KullaniciProfili(ana_kullanici=owner), "kendim")
 
 
-def _tara(snapshot, yemek: str) -> str:
-    analiz = (
-        f"### 🟢 Sizin İçin Güvenli\n- {yemek}: hafif bir seçim.\n"
-        "### 🔴 Profilinizle Uyuşmayan Seçenekler\n- Yok"
-    )
-    llm = [
-        SimpleNamespace(content=analiz),
-        SimpleNamespace(content=json.dumps({"is_safe": True, "issues": [], "corrected_analysis": ""})),
-        SimpleNamespace(content=analiz),
-    ]
-    with patch("src.menu_agent.invoke_with_model_fallback", side_effect=llm):
-        return menu_danismani(yemek, snapshot)
+def _tara(snapshot, yemek: str):
+    analiz = MenuAnalizi(yemekler=[MenuYemegi(ad=yemek, malzemeler=[yemek], malzeme_kaynagi="menude_yazan",
+                                              sinif="uygun", gerekce="hafif bir seçim.")])
+    with patch("src.menu_agent.invoke_with_model_fallback", side_effect=[analiz, MufettisKarari()]):
+        return menu_yapisal_analiz(f"{yemek} - ev yapımı, günlük hazırlanır", snapshot)
 
 
-def _guvenlide(sonuc: str, yemek: str) -> bool:
-    _, satirlar = _extract_safe_section_lines(sonuc)
-    return any(yemek in satir for satir in satirlar)
+def _guvenlide(sonuc, yemek: str) -> bool:
+    return any(y.sinif == "uygun" and yemek in y.ad for y in sonuc.yemekler)
 
 
 @pytest.mark.parametrize(
@@ -72,14 +62,13 @@ def test_alerjen_iceren_yemek_guvenli_listede_kalmaz(alerji, yemek):
 @pytest.mark.parametrize("alerji", ["kivi alerjisi", "kivi, fındık", "mango"])
 @pytest.mark.parametrize("yemek", ["Sade pilav", "Mercimek çorbası"])
 def test_cozumlenemeyen_profilde_hicbir_yemek_guvenli_degil(alerji, yemek):
+    from src.menu_agent import menu_danismani
     from src.messages import unresolved_profil_hatasi
 
     snapshot = _snapshot(alerjiler=[alerji])
     with patch("src.menu_agent.invoke_with_model_fallback") as llm:
-        llm.return_value = SimpleNamespace(content=f"### 🟢 Sizin İçin Güvenli\n- {yemek}: hafif.\n")
         sonuc = menu_danismani(yemek, snapshot)
     assert not llm.called, "tanınmayan profille LLM sınıflandırması yapılmaz"
-    assert not _guvenlide(sonuc, yemek)
     assert "🟢" not in sonuc and "Doğrulanamadı" in sonuc
     assert unresolved_profil_hatasi(["x"]).split("[")[0] in sonuc
 
@@ -87,11 +76,11 @@ def test_cozumlenemeyen_profilde_hicbir_yemek_guvenli_degil(alerji, yemek):
 def test_denetim_profil_ozetine_dayanmaz():
     # Geçici özet birleşimi kalktı (T1-b): denetim yalnız yapılandırılmış listelerden kurulur.
     snapshot = _snapshot(alerjiler=["çölyak"])
-    ok, ihlal = _validate_menu_analysis_safety(
-        "### 🟢 Sizin İçin Güvenli\n- Bulgur pilavı\n",
+    ihlal, _ = _yemek_denetimi(
+        ["Bulgur pilavı"],
         SimpleNamespace(diseases=[], allergies=snapshot.allergies, medications=[], profile_summary=""),
     )
-    assert not ok and ihlal
+    assert ihlal
 
 
 def test_ilac_besin_kacinma_kurali_guvenli_listeyi_denetler():
@@ -101,9 +90,11 @@ def test_ilac_besin_kacinma_kurali_guvenli_listeyi_denetler():
 
 
 def test_varfarin_profilinde_ilac_besin_dali_calisir():
+    # G4: ilaç "dikkat" kuralı yemeği en az "dikkatli"ye indirir (önceden Güvenli'de kalıyordu).
     with patch(
         "src.menu_agent.check_medication_food_safety", wraps=check_medication_food_safety
     ) as spy:
-        _tara(_snapshot(ilaclar=["Warfarin"]), "Ispanaklı börek")
+        sonuc = _tara(_snapshot(ilaclar=["Warfarin"]), "Ispanaklı börek")
     assert spy.called
+    assert sonuc.yemekler[0].sinif == "dikkatli"
     assert list(spy.call_args.args[0]) == ["Warfarin"]

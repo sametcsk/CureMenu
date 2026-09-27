@@ -88,10 +88,22 @@ def test_profil_hedefleri_tek_merkezi_listeden_uretilir():
 
 
 def test_menu_analysis_prompt_avoids_overly_authoritative_heading():
-    menu_agent = (ROOT / "src" / "menu_agent.py").read_text(encoding="utf-8")
+    from src.messages import MENU_BOLUM_BASLIKLARI
 
+    menu_agent = (ROOT / "src" / "menu_agent.py").read_text(encoding="utf-8")
     assert "Kesinlikle Uzak Durun" not in menu_agent
-    assert "Profilinizle Uyuşmayan Seçenekler" in menu_agent
+    assert "Kesinlikle" not in " ".join(MENU_BOLUM_BASLIKLARI.values())
+    assert MENU_BOLUM_BASLIKLARI["kacin"].endswith("Bu Profil İçin Kaçınılması Daha Doğru Olanlar")
+
+
+def test_legacy_menu_ayristiricisi_tum_menu_bolumlerini_tanir():
+    """G4: tanınmayan başlık altındaki maddeler önceki bölüme (ör. Uygun) düşerdi."""
+    from src.messages import MENU_BOLUM_BASLIKLARI
+
+    scanner = (ROOT / "frontend" / "modules" / "menu-scanner.js").read_text(encoding="utf-8")
+    for baslik in MENU_BOLUM_BASLIKLARI.values():
+        ikon, metin = baslik.removeprefix("### ").split(" ", 1)
+        assert f"icon: '{ikon}', title: '{metin}'" in scanner, baslik
 
 
 def test_dietitian_prompt_avoids_unverified_clinical_certainty():

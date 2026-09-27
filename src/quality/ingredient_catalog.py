@@ -17,10 +17,15 @@ def normalize_catalog_text(value: str) -> str:
 _UNLULER = re.compile(r"[aeiou]")
 # Ünsüz yumuşaması: k→ğ normalizasyonda g'ye düşer, bu yüzden hedef "g".
 _YUMUSAMA = {"k": "g", "t": "d", "p": "b"}
-# İyelik ve türetme ekleri: -ı/-i/-u/-ü, -sı/-si/-su/-sü, -lı/-li, -lık/-lik.
-_EKLER = "(?:i|u|si|su|li|lu|lik|luk)?"
-# Yumuşamış kökten sonra yalnızca ünlüyle başlayan ek gelebilir ("ekmeğ" + "i").
-_YUMUSAK_EKLER = "(?:i|u|e|a)"
+# Hâl ekleri (G4 K1): yönelme -a/-ya/-na, bulunma/ayrılma -da/-ta/-nda/-dan, vasıta -la/-yla,
+# ilgi -ın/-nın, belirtme -yı. "sütte", "tereyağında", "yumurtayı" eskiden eşleşmiyordu.
+# Fikstür taraması (.tmp/reports/k1_hal_eki_tarama.txt): yeni eşleşmelerin hepsi yalın hâli zaten
+# eşleşen kelimenin çekimi. Tek heceli köklerin yumuşama yasağı ("suda") aşağıda aynen korunur.
+_HAL_EKLERI = "(?:[yn]?[ae]|n?[dt][ae]n?|y?l[ae]|n?[iu]n|y[iu])"
+# İyelik ve türetme ekleri: -ı/-i/-u/-ü, -sı/-si/-su/-sü, -lı/-li, -lık/-lik; ardından isteğe bağlı hâl eki.
+_EKLER = f"(?:i|u|si|su|li|lu|lik|luk)?{_HAL_EKLERI}?"
+# Yumuşamış kökten sonra yalnızca ünlüyle başlayan ek gelebilir ("ekmeğ" + "i", "ekmeğ" + "i" + "nde").
+_YUMUSAK_EKLER = f"(?:i|u|e|a){_HAL_EKLERI}?"
 
 
 # Saf str -> str: aynı alias her profil x tarif kontrolünde yeniden kuruluyordu

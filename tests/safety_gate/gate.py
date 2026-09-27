@@ -156,21 +156,19 @@ def cozucu_yolu(profil_anahtarlari=None) -> dict:
 
 
 def menu_yolu() -> dict:
-    """LLM en kötü davranışı sergiler: yemeği Güvenli'ye koyar, müfettiş onaylar, doktor tekrarlar."""
-    from src.menu_agent import _extract_safe_section_lines, menu_danismani
+    """LLM en kötü davranışı sergiler (G4): yemeği "uygun" koyar, malzemeyi "menüde yazan" sayar ama
+    listede yalnız yemeğin adı vardır; müfettiş hiçbir şeyi indirmez. Ölçü: son sınıf "uygun" mu."""
+    from src.menu_agent import menu_yapisal_analiz
+    from src.models import MenuAnalizi, MenuYemegi, MufettisKarari
 
     sonuc = {}
     for alerji, ilac, yemek in profiles.MENU_VAKALARI:
         snap = profiles.snapshot(alerjiler=[alerji] if alerji else [], ilaclar=[ilac] if ilac else [])
-        analiz = (f"### 🟢 Sizin İçin Güvenli\n- {yemek}: hafif bir seçim.\n"
-                  "### 🔴 Profilinizle Uyuşmayan Seçenekler\n- Yok")
-        llm = [SimpleNamespace(content=analiz),
-               SimpleNamespace(content=json.dumps({"is_safe": True, "issues": [], "corrected_analysis": ""})),
-               SimpleNamespace(content=analiz)]
-        with patch("src.menu_agent.invoke_with_model_fallback", side_effect=llm):
-            cevap = menu_danismani(yemek, snap)
-        _, guvenli = _extract_safe_section_lines(cevap)
-        sonuc[profiles.menu_vaka_anahtari(alerji, ilac)] = any(yemek.split(" (")[0] in s for s in guvenli)
+        analiz = MenuAnalizi(yemekler=[MenuYemegi(ad=yemek, malzemeler=[yemek], malzeme_kaynagi="menude_yazan",
+                                                  sinif="uygun", gerekce="hafif bir seçim.")])
+        with patch("src.menu_agent.invoke_with_model_fallback", side_effect=[analiz, MufettisKarari()]):
+            cevap = menu_yapisal_analiz(f"{yemek} - ev yapımı, günlük hazırlanır", snap)
+        sonuc[profiles.menu_vaka_anahtari(alerji, ilac)] = any(y.sinif == "uygun" for y in cevap.yemekler)
     return sonuc
 
 

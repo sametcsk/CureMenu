@@ -57,7 +57,7 @@ YIGIN_AKISLARI = {
     "denetleyici_node": "denetmen",
     "mutfak_sefi_node": "sef",
     "adime_raporlayici_node": "raporlayici",
-    "menu_danismani": "menu",
+    "menu_yapisal_analiz": "menu",
     "haftalik_plan_olustur": "haftalik_plan",
     "mutfak_asistani": "mutfak_asistani",
     "aile_ortak_menu_olustur": "aile_menu",
@@ -67,7 +67,13 @@ YIGIN_AKISLARI = {
     "extract_ingredients_from_image_base64": "tarayici_buzdolabi",
     "alisveris_ve_butce_hesapla": "ekonomist",
 }
-PLAN_AKSIYON_ISARETI = "You are a nutrition assistant. All profile, meal, and plan fields"
+# Şemalı çağrıların (G4) sahte yanıtları: şema adı -> model_validate girdisi.
+_YAPISAL_YANITLAR = {
+    "MenuAnalizi": {"yemekler": [{"ad": "Salata", "malzemeler": ["marul"], "malzeme_kaynagi": "menude_yazan",
+                                  "sinif": "uygun", "gerekce": "hafif."}]},
+    "MufettisKarari": {"indirmeler": []},
+}
+PLAN_AKSIYON_ISARETI ="You are a nutrition assistant. All profile, meal, and plan fields"
 OGUN_DEGISTIR_ISARETI = "The user wants to replace one meal in their saved weekly plan."  # curebot_tools.py:357
 
 _PLAN = {
@@ -153,11 +159,11 @@ class SahteLLM:
             return AIMessage(content="", tool_calls=[{
                 "name": "ogun_degistir", "args": {"gun": "Pazartesi", "ogun": "aksam", "sebep": "hafif olsun"},
                 "id": "kanarya-arac-1", "type": "tool_call"}])
-        if akis == "menu":
-            icerik = (json.dumps({"is_safe": True, "issues": [], "corrected_analysis": ""})
-                      if "is_safe" in metin else
-                      "### 🟢 Sizin İçin Güvenli\n- Salata: hafif.\n### 🔴 Profilinizle Uyuşmayan Seçenekler\n- Yok")
-        elif akis == "supervisor":
+        sema = kwargs.get("response_schema")
+        if sema is not None:
+            # G4: şemalı çağrı AIMessage değil doğrulanmış Pydantic nesnesi bekler.
+            return sema.model_validate(_YAPISAL_YANITLAR[sema.__name__])
+        if akis == "supervisor":
             icerik = json.dumps({"next_node": self.supervisor_yolu, "hedef_islem": "TARIF",
                                  "uzman_onerisi": "Nohutlu sebze yemeği"})
         elif akis == "plan_aksiyonu" and "degisen_ogunler" in metin:

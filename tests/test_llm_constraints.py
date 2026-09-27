@@ -1,6 +1,4 @@
 """T3-F2: LLM'e teşhis değil, kısıt gider (src/quality/llm_constraints.py)."""
-import json
-import re
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -65,23 +63,24 @@ def test_etiket_yalniz_registry_kuralindaki_onayli_alandan_gelir():
 
 
 @patch("src.menu_agent.invoke_with_model_fallback")
-def test_menu_duzeltme_istemi_ihlal_metnini_degil_sayisini_tasir(mock_invoke):
-    from src.menu_agent import menu_danismani
+def test_menu_istemleri_profil_adi_tasimaz_ve_ihlal_llme_donmez(mock_invoke):
+    # G4: hekim düzeltme turu yok; deterministik ihlal LLM'e hiç dönmez, yemek doğrudan "kacin"a iner.
+    from src.menu_agent import menu_yapisal_analiz
+    from src.models import MenuAnalizi, MenuYemegi, MufettisKarari
 
     snapshot = SimpleNamespace(diseases=(), allergies=("inek sütü proteini",), medications=("warfarin",),
                                ages=(), goals=())
-    ihlalli = "### 🟢 Sizin İçin Güvenli\n- Sütlaç: süt ve ıspanak içerir.\n### 🔴 Uyuşmayan\n- Yok"
     mock_invoke.side_effect = [
-        SimpleNamespace(content=ihlalli),
-        SimpleNamespace(content=json.dumps({"is_safe": True, "issues": [], "corrected_analysis": ""})),
-        SimpleNamespace(content=ihlalli),
+        MenuAnalizi(yemekler=[MenuYemegi(ad="Sütlaç", malzemeler=["süt", "ıspanak"], malzeme_kaynagi="tahmin",
+                                         sinif="uygun", gerekce="hafif.")]),
+        MufettisKarari(),
     ]
-    menu_danismani("Sütlaç, Salata", snapshot)
+    sonuc = menu_yapisal_analiz("Sütlaç, Salata", snapshot)
     istemler = [str(c.args[0]).casefold() for c in mock_invoke.call_args_list]
-    assert len(istemler) == 3
+    assert len(istemler) == 2
     for istem in istemler:
         assert "proteini" not in istem and "warfarin" not in istem
-    assert re.search(r"violations in the safe/caution sections: [1-9]", istemler[2])
+    assert sonuc.yemekler[0].sinif == "kacin"
 
 
 def test_ilac_dikkat_yasak_gidayi_tekrarlamaz_ve_onarim_bos_kalmaz():

@@ -32,6 +32,36 @@ MENU_DOGRULANAMADI_ACIKLAMA = (
     "Profiliniz tam doğrulanamadığı için bu menüdeki hiçbir yemek güvenli olarak sınıflandırılmadı."
 )
 MENU_FOTO_OKUNAMADI = "Fotoğraftan menü okunamadı. Lütfen daha net bir menü fotoğrafı yükleyin."
+# G4 menü bölümleri: legacy ön yüz (frontend/modules/menu-scanner.js) bu başlıkları tanır.
+MENU_BOLUM_BASLIKLARI = {
+    "uygun": "### 🟢 Daha Uygun Seçenekler",
+    "teyit": "### 🟠 Muhtemelen Uygun — Garsona Teyit Ettirin",
+    "dikkatli": "### 🟡 Dikkatli Tercih Edilebilecekler",
+    "dogrulanamadi": "### ⚪ İçeriği Doğrulanamayanlar",
+    "kacin": "### 🔴 Bu Profil İçin Kaçınılması Daha Doğru Olanlar",
+}
+MENU_ANALIZ_DOGRULANAMADI = (
+    "Menü analizi şu anda doğrulanamadı; hiçbir yemek uygun olarak sınıflandırılmadı. "
+    "Lütfen tekrar deneyin ya da sipariş öncesi garsona kısıtlarınızı bildirin."
+)
+MENU_NOTU = (
+    "Not: Bu analiz genel beslenme rehberi niteliğindedir, tıbbi tavsiye yerine geçmez. "
+    "Sipariş vermeden önce kısıtlarınızı garsona veya restoran yetkilisine bildirin."
+)
+MENU_AD_OKUNAMADI = "Adı okunamayan yemek"
+MENU_GEREKCE_TAHMIN ="İçerik menüde yazmıyor, yemek adından tahmin edildi."
+MENU_GEREKCE_DOGRULANAMADI = "Malzemeleri belirlenemedi."
+MENU_GEREKCE_KISIT = "Profilinizdeki bir kısıtla uyuşmuyor."
+MENU_GEREKCE_DIKKAT = "Profilinizdeki bir dikkat notuyla ilgili olabilir."
+
+
+def garson_sorusu(terimler: list[str] | tuple[str, ...]) -> str:
+    """Garsona sorulacak soru: yalnız deterministik kısıt terimlerinden (LLM üretmez)."""
+    terimler = [str(t).strip() for t in terimler if str(t).strip()]
+    if not terimler:
+        return "Garsona sorun: Bu yemeğin içindekileri tam olarak neler?"
+    ek = " vb." if len(terimler) > 6 else ""
+    return f"Garsona sorun: Bu yemekte {', '.join(terimler[:6])}{ek} var mı?"
 PLAN_OLUSTURULAMADI = (
     "Haftalık planı şu an hazırlayamadım. Birazdan tekrar deneyebiliriz."
 )

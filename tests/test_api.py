@@ -3,6 +3,7 @@ from unittest.mock import patch
 import pytest
 from src.auth import create_tokens
 from src.routers.chat import ResponseDecision
+from src.models import MenuSonucu
 
 
 class FakeBlockingRails:
@@ -2238,7 +2239,7 @@ def test_fridge_scan_bulunan_alerjen_tarifte_kullanilmadiysa_bloklamaz(mock_scan
     assert history_record["metadata"]["target_scope"] == "self"
 
 
-@patch("src.routers.tools.menu_danismani", return_value="Menü analizi tamamlandı.")
+@patch("src.routers.tools.menu_yapisal_analiz", return_value=MenuSonucu())
 @patch("src.routers.tools.scrape_menu_from_url", return_value="Ispanak yemeği ve çorba")
 def test_menu_analizi_deterministik_ilac_riskini_ust_uyari_olarak_gosterir(mock_scrape, mock_menu, client):
     login_with_profile(

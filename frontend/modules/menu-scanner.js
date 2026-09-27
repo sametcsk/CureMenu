@@ -94,7 +94,9 @@ function createImagePreview(dataUrl) {
 
 const MENU_SECTION_DEFINITIONS = {
     suitable: { icon: '🟢', title: 'Daha Uygun Seçenekler' },
+    confirm: { icon: '🟠', title: 'Muhtemelen Uygun — Garsona Teyit Ettirin' },
     caution: { icon: '🟡', title: 'Dikkatli Tercih Edilebilecekler' },
+    unverified: { icon: '⚪', title: 'İçeriği Doğrulanamayanlar' },
     avoid: { icon: '🔴', title: 'Bu Profil İçin Kaçınılması Daha Doğru Olanlar' },
 };
 
@@ -102,7 +104,7 @@ function _cleanMenuLine(value) {
     return String(value || '')
         .trim()
         .replace(/^#{1,6}\s*/, '')
-        .replace(/^(?:🟢|🟡|🔴)\s*/, '')
+        .replace(/^(?:🟢|🟠|🟡|⚪|🔴)\s*/, '')
         .replace(/^\*\*(.*?)\*\*$/, '$1')
         .replace(/\*+$/, '')
         .trim();
@@ -111,7 +113,9 @@ function _cleanMenuLine(value) {
 function _menuSectionKey(value) {
     const line = _cleanMenuLine(value).replace(/:$/, '').toLocaleLowerCase('tr-TR');
     if (/^(?:sizin için )?(?:daha )?uygun seçenekler$/.test(line) || /^(?:sizin için )?güvenli(?: seçenekler)?$/.test(line)) return 'suitable';
+    if (/^muhtemelen uygun/.test(line)) return 'confirm';
     if (/^dikkatli tercih edilebilecekler$/.test(line) || /^porsiyon kontrolüyle tüketin$/.test(line)) return 'caution';
+    if (/^içeriği doğrulanamayanlar$/.test(line)) return 'unverified';
     if (/^(?:bu profil için )?kaçınılması daha doğru olanlar$/.test(line) || /^(?:profilinizle )?uyuşmayan(?: seçenekler)?$/.test(line)) return 'avoid';
     return '';
 }
@@ -221,7 +225,9 @@ function _renderMenuSections({ warningText, sections, note, raw }) {
 
     const colorMap = {
         '🟢': { bg: 'bg-emerald-50 dark:bg-emerald-950/30', border: 'border-emerald-200', dot: 'bg-emerald-500', text: 'text-emerald-800', label: 'text-emerald-700' },
+        '🟠': { bg: 'bg-orange-50 dark:bg-orange-950/30', border: 'border-orange-200', dot: 'bg-orange-400', text: 'text-orange-800', label: 'text-orange-700' },
         '🟡': { bg: 'bg-amber-50 dark:bg-amber-950/30', border: 'border-amber-200', dot: 'bg-amber-400', text: 'text-amber-800', label: 'text-amber-700' },
+        '⚪': { bg: 'bg-slate-50 dark:bg-slate-900/30', border: 'border-slate-200', dot: 'bg-slate-400', text: 'text-slate-800', label: 'text-slate-700' },
         '🔴': { bg: 'bg-red-50 dark:bg-red-950/30', border: 'border-red-200', dot: 'bg-red-400', text: 'text-red-800', label: 'text-red-700' },
     };
 

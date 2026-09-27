@@ -273,3 +273,31 @@ def test_gut_profili_yuksek_purinli_sakatatta_uyarir() -> None:
     sonuc = RuleEngine().check_rules(profil, "", ["dana ciğeri"], structured_ingredients=True)
     assert "disease-gout-offal:v1" in sonuc["matched_rules"]
     assert sonuc["found_warnings"]
+
+
+# ── HÂL EKLERİ (G4 K1): "sütte", "tereyağında" eskiden eşleşmiyordu ──
+
+@pytest.mark.parametrize(
+    ("metin", "terim"),
+    [
+        ("sütte pişmiş tavuk", "süt"),
+        ("tereyağında kavrulmuş pirinç", "tereyağı"),
+        ("sıcak sütün içine ekleyin", "süt"),
+        ("yumurtayı çırpın", "yumurta"),
+        ("ekmeğinde susam var", "ekmek"),
+        ("fındıkla süslenmiş", "fındık"),
+        ("kaymağa bulayın", "kaymak"),
+    ],
+)
+def test_hal_ekli_bicim_eslesir(metin: str, terim: str) -> None:
+    assert contains_positive_food_mention(metin, terim) is True, f"{metin} '{terim}' içermeliydi"
+
+
+def test_hal_ekli_sut_alerjisinde_bloke() -> None:
+    assert _bloke(SUT_PROFILI, ["sütte pişmiş tavuk"]) is True
+    assert _bloke(SUT_PROFILI, ["tereyağında kavrulmuş pirinç"]) is True
+
+
+@pytest.mark.parametrize("metin", ["suda haşlanmış brokoli", "sudan çıkarın", "suya atın"])
+def test_hal_eki_tek_heceli_kok_kilidini_bozmaz(metin: str) -> None:
+    assert contains_positive_food_mention(metin, "süt") is False

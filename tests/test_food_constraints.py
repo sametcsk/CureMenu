@@ -359,11 +359,11 @@ def test_safe_breakfast_answer_keeps_options_for_gluten_and_dairy_allergy(monkey
 def test_hard_avoid_etiket_muafiyeti_profilin_eslestigi_gruptan_gelir():
     """İnceleme 2a YÜKSEK: öneksiz hard_avoid denetimi 'glutensiz ekmek'i yasak sayıyordu."""
     from types import SimpleNamespace
-    from src.menu_agent import _validate_menu_analysis_safety
+    from src.menu_agent import _yemek_denetimi
 
     def menu(alerjiler, hastaliklar, satir):
         snap = SimpleNamespace(allergies=tuple(alerjiler), diseases=tuple(hastaliklar), medications=())
-        return _validate_menu_analysis_safety(f"### 🟢 Daha Uygun Seçenekler\n- {satir}\n", snap)[0]
+        return not _yemek_denetimi([satir], snap)[0]
 
     assert menu([], ["Çölyak"], "Glutensiz ekmek ile sebze çorbası") is True
     assert menu([], ["Çölyak"], "Buğday ekmeği ile sebze çorbası") is False
@@ -380,11 +380,11 @@ def test_hard_avoid_etiket_muafiyeti_profilin_eslestigi_gruptan_gelir():
 def test_yagi_bilesigi_iyelik_eki_dusmus_bicimde_de_yakalanir():
     """İnceleme 2a tur 2 ORTA: laktoz intoleransında 'Tereyağlı pilav' geçiyordu."""
     from types import SimpleNamespace
-    from src.menu_agent import _validate_menu_analysis_safety
+    from src.menu_agent import _yemek_denetimi
 
     for alerji, satir in (("laktoz intoleransı", "Tereyağlı pilav"), ("süt", "Tereyağlı pilav"),
                           ("susam", "Susam yağlı salata")):
         snap = SimpleNamespace(allergies=(alerji,), diseases=(), medications=())
-        assert _validate_menu_analysis_safety(f"### 🟢 Daha Uygun Seçenekler\n- {satir}\n", snap)[0] is False
+        assert _yemek_denetimi([satir], snap)[0]
     snap = SimpleNamespace(allergies=("süt",), diseases=(), medications=())
-    assert _validate_menu_analysis_safety("### 🟢 Daha Uygun Seçenekler\n- Zeytinyağlı fasulye\n", snap)[0] is True
+    assert _yemek_denetimi(["Zeytinyağlı fasulye"], snap)[0] == []

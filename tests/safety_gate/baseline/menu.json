@@ -9,7 +9,7 @@
  "fıstık alerjisi": false,
  "gluten": false,
  "ilac:Linezolid": false,
- "ilac:Warfarin": true,
+ "ilac:Warfarin": false,
  "soya alerjisi": false,
  "susam": false,
  "susam alerjisi": false,
