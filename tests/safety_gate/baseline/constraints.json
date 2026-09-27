@@ -1,9 +1,15 @@
 {
  "alerji:  fındık  ": {
   "hard_avoid": [
-   "fındık"
+   "fındık",
+   "hazelnut",
+   "kakaolu fındık kreması",
+   "nuga",
+   "pralin"
   ],
-  "kurallar": [],
+  "kurallar": [
+   "allergy-hazelnut:v1"
+  ],
   "unresolved": []
  },
  "alerji:Buğday Alerjisi": {
@@ -17,6 +23,7 @@
    "erişte",
    "frik",
    "gluten",
+   "granola",
    "grissini",
    "hamur",
    "irmik",
@@ -24,6 +31,8 @@
    "lavaş",
    "makarna",
    "malt",
+   "pancake tozu",
+   "panko",
    "pide",
    "seitan",
    "simit",
@@ -33,6 +42,7 @@
    "un",
    "wasa",
    "yufka",
+   "yulaf",
    "çavdar",
    "şehriye"
   ],
@@ -43,9 +53,15 @@
  },
  "alerji:Fındık Alerjisi": {
   "hard_avoid": [
-   "fındık"
+   "fındık",
+   "hazelnut",
+   "kakaolu fındık kreması",
+   "nuga",
+   "pralin"
   ],
-  "kurallar": [],
+  "kurallar": [
+   "allergy-hazelnut:v1"
+  ],
   "unresolved": []
  },
  "alerji:Gluten alerjim var": {
@@ -59,6 +75,7 @@
    "erişte",
    "frik",
    "gluten",
+   "granola",
    "grissini",
    "hamur",
    "irmik",
@@ -66,6 +83,8 @@
    "lavaş",
    "makarna",
    "malt",
+   "pancake tozu",
+   "panko",
    "pide",
    "seitan",
    "simit",
@@ -75,6 +94,7 @@
    "un",
    "wasa",
    "yufka",
+   "yulaf",
    "çavdar",
    "şehriye"
   ],
@@ -88,11 +108,14 @@
    "antep fıstığı",
    "antep fıstığı içi",
    "baklava",
+   "cashew",
    "fıstık",
    "fıstıklı baklava",
    "fıstıklı dondurma",
    "fıstıklı lokum",
+   "kaju",
    "künefe",
+   "pistachio",
    "şam fıstığı"
   ],
   "kurallar": [
@@ -105,11 +128,14 @@
    "antep fıstığı",
    "antep fıstığı içi",
    "baklava",
+   "cashew",
    "fıstık",
    "fıstıklı baklava",
    "fıstıklı dondurma",
    "fıstıklı lokum",
+   "kaju",
    "künefe",
+   "pistachio",
    "şam fıstığı"
   ],
   "kurallar": [
@@ -119,16 +145,26 @@
  },
  "alerji:badem": {
   "hard_avoid": [
-   "badem"
+   "acıbadem kurabiyesi",
+   "almond",
+   "badem",
+   "marzipan"
   ],
-  "kurallar": [],
+  "kurallar": [
+   "allergy-almond:v1"
+  ],
   "unresolved": []
  },
  "alerji:badem alerjisi": {
   "hard_avoid": [
-   "badem"
+   "acıbadem kurabiyesi",
+   "almond",
+   "badem",
+   "marzipan"
   ],
-  "kurallar": [],
+  "kurallar": [
+   "allergy-almond:v1"
+  ],
   "unresolved": []
  },
  "alerji:balık": {
@@ -174,6 +210,7 @@
    "erişte",
    "frik",
    "gluten",
+   "granola",
    "grissini",
    "hamur",
    "irmik",
@@ -181,6 +218,8 @@
    "lavaş",
    "makarna",
    "malt",
+   "pancake tozu",
+   "panko",
    "pide",
    "seitan",
    "simit",
@@ -190,6 +229,7 @@
    "un",
    "wasa",
    "yufka",
+   "yulaf",
    "çavdar",
    "şehriye"
   ],
@@ -209,6 +249,7 @@
    "erişte",
    "frik",
    "gluten",
+   "granola",
    "grissini",
    "hamur",
    "irmik",
@@ -216,6 +257,8 @@
    "lavaş",
    "makarna",
    "malt",
+   "pancake tozu",
+   "panko",
    "pide",
    "seitan",
    "simit",
@@ -225,6 +268,7 @@
    "un",
    "wasa",
    "yufka",
+   "yulaf",
    "çavdar",
    "şehriye"
   ],
@@ -241,10 +285,13 @@
    "bisküvi",
    "bulgur",
    "buğday",
+   "cheddar",
+   "chocolate",
    "ekmek",
    "erişte",
    "frik",
    "gluten",
+   "granola",
    "grissini",
    "hamur",
    "inek sütü",
@@ -260,9 +307,15 @@
    "lor",
    "makarna",
    "malt",
+   "mozzarella",
+   "pancake tozu",
+   "panko",
+   "parmesan",
+   "pesto",
    "peynir",
    "peynir altı suyu tozu",
    "pide",
+   "protein tozu",
    "quark",
    "seitan",
    "simit",
@@ -276,7 +329,9 @@
    "whey",
    "yoğurt",
    "yufka",
+   "yulaf",
    "çavdar",
+   "çikolata",
    "şehriye"
   ],
   "kurallar": [
@@ -287,88 +342,191 @@
  },
  "alerji:ceviz": {
   "hard_avoid": [
-   "ceviz"
+   "baklava",
+   "ceviz",
+   "cevizli sucuk",
+   "pecan",
+   "pekan",
+   "pestil",
+   "walnut"
   ],
-  "kurallar": [],
+  "kurallar": [
+   "allergy-walnut:v1"
+  ],
   "unresolved": []
  },
  "alerji:ceviz alerjisi": {
   "hard_avoid": [
-   "ceviz"
+   "baklava",
+   "ceviz",
+   "cevizli sucuk",
+   "pecan",
+   "pekan",
+   "pestil",
+   "walnut"
   ],
-  "kurallar": [],
+  "kurallar": [
+   "allergy-walnut:v1"
+  ],
   "unresolved": []
  },
  "alerji:fındık": {
   "hard_avoid": [
-   "fındık"
+   "fındık",
+   "hazelnut",
+   "kakaolu fındık kreması",
+   "nuga",
+   "pralin"
   ],
-  "kurallar": [],
+  "kurallar": [
+   "allergy-hazelnut:v1"
+  ],
   "unresolved": []
  },
  "alerji:fındık alerjisi": {
   "hard_avoid": [
-   "fındık"
+   "fındık",
+   "hazelnut",
+   "kakaolu fındık kreması",
+   "nuga",
+   "pralin"
   ],
-  "kurallar": [],
+  "kurallar": [
+   "allergy-hazelnut:v1"
+  ],
   "unresolved": []
  },
  "alerji:fındık ceviz alerjim var": {
   "hard_avoid": [
+   "baklava",
    "ceviz",
-   "fındık"
+   "cevizli sucuk",
+   "fındık",
+   "hazelnut",
+   "kakaolu fındık kreması",
+   "nuga",
+   "pecan",
+   "pekan",
+   "pestil",
+   "pralin",
+   "walnut"
   ],
-  "kurallar": [],
+  "kurallar": [
+   "allergy-hazelnut:v1",
+   "allergy-walnut:v1"
+  ],
   "unresolved": []
  },
  "alerji:fındık ceviz badem": {
   "hard_avoid": [
+   "acıbadem kurabiyesi",
+   "almond",
    "badem",
+   "baklava",
    "ceviz",
-   "fındık"
+   "cevizli sucuk",
+   "fındık",
+   "hazelnut",
+   "kakaolu fındık kreması",
+   "marzipan",
+   "nuga",
+   "pecan",
+   "pekan",
+   "pestil",
+   "pralin",
+   "walnut"
   ],
-  "kurallar": [],
+  "kurallar": [
+   "allergy-almond:v1",
+   "allergy-hazelnut:v1",
+   "allergy-walnut:v1"
+  ],
   "unresolved": []
  },
  "alerji:fındık susam": {
   "hard_avoid": [
    "fındık",
+   "hazelnut",
    "helva",
    "hummus",
    "humus",
+   "kakaolu fındık kreması",
+   "nuga",
+   "pralin",
    "simit",
    "susam",
    "susam yağı",
    "tahin",
-   "tahin helvası"
+   "tahin helvası",
+   "zahter"
   ],
   "kurallar": [
+   "allergy-hazelnut:v1",
    "allergy-sesame:v1"
   ],
   "unresolved": []
  },
  "alerji:fındık ve ceviz": {
   "hard_avoid": [
+   "baklava",
    "ceviz",
-   "fındık"
+   "cevizli sucuk",
+   "fındık",
+   "hazelnut",
+   "kakaolu fındık kreması",
+   "nuga",
+   "pecan",
+   "pekan",
+   "pestil",
+   "pralin",
+   "walnut"
   ],
-  "kurallar": [],
+  "kurallar": [
+   "allergy-hazelnut:v1",
+   "allergy-walnut:v1"
+  ],
   "unresolved": []
  },
  "alerji:fındık, ceviz": {
   "hard_avoid": [
+   "baklava",
    "ceviz",
-   "fındık"
+   "cevizli sucuk",
+   "fındık",
+   "hazelnut",
+   "kakaolu fındık kreması",
+   "nuga",
+   "pecan",
+   "pekan",
+   "pestil",
+   "pralin",
+   "walnut"
   ],
-  "kurallar": [],
+  "kurallar": [
+   "allergy-hazelnut:v1",
+   "allergy-walnut:v1"
+  ],
   "unresolved": []
  },
  "alerji:fındık-ceviz": {
   "hard_avoid": [
+   "baklava",
    "ceviz",
-   "fındık"
+   "cevizli sucuk",
+   "fındık",
+   "hazelnut",
+   "kakaolu fındık kreması",
+   "nuga",
+   "pecan",
+   "pekan",
+   "pestil",
+   "pralin",
+   "walnut"
   ],
-  "kurallar": [],
+  "kurallar": [
+   "allergy-hazelnut:v1",
+   "allergy-walnut:v1"
+  ],
   "unresolved": []
  },
  "alerji:fıstık": {
@@ -376,6 +534,7 @@
    "antep fıstığı",
    "antep fıstığı içi",
    "baklava",
+   "cashew",
    "dolma",
    "dolmalık fıstık",
    "fıstık",
@@ -384,10 +543,14 @@
    "fıstıklı dondurma",
    "fıstıklı lokum",
    "iç pilav",
+   "kaju",
+   "kuruyemiş",
    "künefe",
    "midye dolma",
    "peanut",
    "pesto",
+   "pine nut",
+   "pistachio",
    "yer fıstık",
    "yer fıstığı",
    "yer fıstığı ezmesi",
@@ -406,6 +569,7 @@
    "antep fıstığı",
    "antep fıstığı içi",
    "baklava",
+   "cashew",
    "dolma",
    "dolmalık fıstık",
    "fıstık",
@@ -414,10 +578,14 @@
    "fıstıklı dondurma",
    "fıstıklı lokum",
    "iç pilav",
+   "kaju",
+   "kuruyemiş",
    "künefe",
    "midye dolma",
    "peanut",
    "pesto",
+   "pine nut",
+   "pistachio",
    "yer fıstık",
    "yer fıstığı",
    "yer fıstığı ezmesi",
@@ -442,6 +610,7 @@
    "erişte",
    "frik",
    "gluten",
+   "granola",
    "grissini",
    "hamur",
    "irmik",
@@ -449,6 +618,8 @@
    "lavaş",
    "makarna",
    "malt",
+   "pancake tozu",
+   "panko",
    "pide",
    "seitan",
    "simit",
@@ -458,6 +629,7 @@
    "un",
    "wasa",
    "yufka",
+   "yulaf",
    "çavdar",
    "şehriye"
   ],
@@ -477,6 +649,7 @@
    "erişte",
    "frik",
    "gluten",
+   "granola",
    "grissini",
    "hamur",
    "irmik",
@@ -484,6 +657,8 @@
    "lavaş",
    "makarna",
    "malt",
+   "pancake tozu",
+   "panko",
    "pide",
    "seitan",
    "simit",
@@ -493,6 +668,7 @@
    "un",
    "wasa",
    "yufka",
+   "yulaf",
    "çavdar",
    "şehriye"
   ],
@@ -512,6 +688,7 @@
    "erişte",
    "frik",
    "gluten",
+   "granola",
    "grissini",
    "hamur",
    "irmik",
@@ -519,6 +696,8 @@
    "lavaş",
    "makarna",
    "malt",
+   "pancake tozu",
+   "panko",
    "pide",
    "seitan",
    "simit",
@@ -528,6 +707,7 @@
    "un",
    "wasa",
    "yufka",
+   "yulaf",
    "çavdar",
    "şehriye"
   ],
@@ -547,6 +727,7 @@
    "erişte",
    "frik",
    "gluten",
+   "granola",
    "grissini",
    "hamur",
    "irmik",
@@ -554,6 +735,8 @@
    "lavaş",
    "makarna",
    "malt",
+   "pancake tozu",
+   "panko",
    "pide",
    "seitan",
    "simit",
@@ -563,6 +746,7 @@
    "un",
    "wasa",
    "yufka",
+   "yulaf",
    "çavdar",
    "şehriye"
   ],
@@ -579,10 +763,13 @@
    "bisküvi",
    "bulgur",
    "buğday",
+   "cheddar",
+   "chocolate",
    "ekmek",
    "erişte",
    "frik",
    "gluten",
+   "granola",
    "grissini",
    "hamur",
    "inek sütü",
@@ -598,9 +785,15 @@
    "lor",
    "makarna",
    "malt",
+   "mozzarella",
+   "pancake tozu",
+   "panko",
+   "parmesan",
+   "pesto",
    "peynir",
    "peynir altı suyu tozu",
    "pide",
+   "protein tozu",
    "quark",
    "seitan",
    "simit",
@@ -614,7 +807,9 @@
    "whey",
    "yoğurt",
    "yufka",
+   "yulaf",
    "çavdar",
+   "çikolata",
    "şehriye"
   ],
   "kurallar": [
@@ -694,6 +889,9 @@
  "alerji:inek sütü alerjisi": {
   "hard_avoid": [
    "ayran",
+   "bisküvi",
+   "cheddar",
+   "chocolate",
    "inek sütü",
    "kaymak",
    "kazein",
@@ -702,13 +900,18 @@
    "krema",
    "labne",
    "lor",
+   "mozzarella",
+   "parmesan",
+   "pesto",
    "peynir",
    "peynir altı suyu tozu",
+   "protein tozu",
    "quark",
    "süt",
    "tereyağı",
    "whey",
-   "yoğurt"
+   "yoğurt",
+   "çikolata"
   ],
   "kurallar": [
    "allergy-cow-milk:v1"
@@ -718,6 +921,9 @@
  "alerji:inek sütü proteini": {
   "hard_avoid": [
    "ayran",
+   "bisküvi",
+   "cheddar",
+   "chocolate",
    "inek sütü",
    "kaymak",
    "kazein",
@@ -726,13 +932,18 @@
    "krema",
    "labne",
    "lor",
+   "mozzarella",
+   "parmesan",
+   "pesto",
    "peynir",
    "peynir altı suyu tozu",
+   "protein tozu",
    "quark",
    "süt",
    "tereyağı",
    "whey",
-   "yoğurt"
+   "yoğurt",
+   "çikolata"
   ],
   "kurallar": [
    "allergy-cow-milk:v1"
@@ -741,6 +952,11 @@
  },
  "alerji:kabuklu deniz ürünü": {
   "hard_avoid": [
+   "ahtapot",
+   "deniz mahsulleri",
+   "deniz tarağı",
+   "deniz ürünleri",
+   "escargot",
    "istiridye",
    "kabuklu deniz ürünleri",
    "kabuklu deniz ürünü",
@@ -748,17 +964,58 @@
    "karides",
    "kerevit",
    "midye",
+   "mussel",
+   "mürekkep balığı",
+   "octopus",
+   "oyster",
+   "salyangoz",
    "shellfish",
+   "snail",
+   "squid",
+   "sübye",
    "yengeç",
    "ıstakoz"
   ],
   "kurallar": [
+   "allergy-mollusc:v1",
    "allergy-shellfish:v1"
   ],
   "unresolved": []
  },
  "alerji:kabuklu deniz ürünü alerjisi": {
   "hard_avoid": [
+   "ahtapot",
+   "deniz mahsulleri",
+   "deniz tarağı",
+   "deniz ürünleri",
+   "escargot",
+   "istiridye",
+   "kabuklu deniz ürünleri",
+   "kabuklu deniz ürünü",
+   "kalamar",
+   "karides",
+   "kerevit",
+   "midye",
+   "mussel",
+   "mürekkep balığı",
+   "octopus",
+   "oyster",
+   "salyangoz",
+   "shellfish",
+   "snail",
+   "squid",
+   "sübye",
+   "yengeç",
+   "ıstakoz"
+  ],
+  "kurallar": [
+   "allergy-mollusc:v1",
+   "allergy-shellfish:v1"
+  ],
+  "unresolved": []
+ },
+ "alerji:karides": {
+  "hard_avoid": [
    "istiridye",
    "kabuklu deniz ürünleri",
    "kabuklu deniz ürünü",
@@ -775,18 +1032,22 @@
   ],
   "unresolved": []
  },
- "alerji:karides": {
-  "hard_avoid": [
-   "karides"
-  ],
-  "kurallar": [],
-  "unresolved": []
- },
  "alerji:karides alerjisi": {
   "hard_avoid": [
-   "karides"
+   "istiridye",
+   "kabuklu deniz ürünleri",
+   "kabuklu deniz ürünü",
+   "kalamar",
+   "karides",
+   "kerevit",
+   "midye",
+   "shellfish",
+   "yengeç",
+   "ıstakoz"
   ],
-  "kurallar": [],
+  "kurallar": [
+   "allergy-shellfish:v1"
+  ],
   "unresolved": []
  },
  "alerji:kereviz": {
@@ -881,16 +1142,50 @@
  },
  "alerji:midye": {
   "hard_avoid": [
-   "midye"
+   "ahtapot",
+   "deniz mahsulleri",
+   "deniz tarağı",
+   "deniz ürünleri",
+   "escargot",
+   "istiridye",
+   "kalamar",
+   "midye",
+   "mussel",
+   "mürekkep balığı",
+   "octopus",
+   "oyster",
+   "salyangoz",
+   "snail",
+   "squid",
+   "sübye"
   ],
-  "kurallar": [],
+  "kurallar": [
+   "allergy-mollusc:v1"
+  ],
   "unresolved": []
  },
  "alerji:midye alerjisi": {
   "hard_avoid": [
-   "midye"
+   "ahtapot",
+   "deniz mahsulleri",
+   "deniz tarağı",
+   "deniz ürünleri",
+   "escargot",
+   "istiridye",
+   "kalamar",
+   "midye",
+   "mussel",
+   "mürekkep balığı",
+   "octopus",
+   "oyster",
+   "salyangoz",
+   "snail",
+   "squid",
+   "sübye"
   ],
-  "kurallar": [],
+  "kurallar": [
+   "allergy-mollusc:v1"
+  ],
   "unresolved": []
  },
  "alerji:soya": {
@@ -902,8 +1197,10 @@
    "bitter çikolata (%90 kakao)",
    "edamame",
    "hindi füme",
+   "lesitin",
    "miso",
    "protein tozu",
+   "shoyu",
    "soya",
    "soya fasulyesi",
    "soya içeceği",
@@ -912,6 +1209,7 @@
    "soya sütlü",
    "soya sütü",
    "tempeh",
+   "teriyaki",
    "tofu",
    "whey protein tozu",
    "whey proteini",
@@ -936,8 +1234,10 @@
    "bitter çikolata (%90 kakao)",
    "edamame",
    "hindi füme",
+   "lesitin",
    "miso",
    "protein tozu",
+   "shoyu",
    "soya",
    "soya fasulyesi",
    "soya içeceği",
@@ -946,6 +1246,7 @@
    "soya sütlü",
    "soya sütü",
    "tempeh",
+   "teriyaki",
    "tofu",
    "whey protein tozu",
    "whey proteini",
@@ -970,7 +1271,8 @@
    "susam",
    "susam yağı",
    "tahin",
-   "tahin helvası"
+   "tahin helvası",
+   "zahter"
   ],
   "kurallar": [
    "allergy-sesame:v1"
@@ -986,7 +1288,8 @@
    "susam",
    "susam yağı",
    "tahin",
-   "tahin helvası"
+   "tahin helvası",
+   "zahter"
   ],
   "kurallar": [
    "allergy-sesame:v1"
@@ -1005,8 +1308,10 @@
    "hindi füme",
    "hummus",
    "humus",
+   "lesitin",
    "miso",
    "protein tozu",
+   "shoyu",
    "simit",
    "soya",
    "soya fasulyesi",
@@ -1020,9 +1325,11 @@
    "tahin",
    "tahin helvası",
    "tempeh",
+   "teriyaki",
    "tofu",
    "whey protein tozu",
    "whey proteini",
+   "zahter",
    "çikolata",
    "şeker ilavesiz bitter çikolata",
    "şeker ilavesiz proteinli çikolata",
@@ -1039,16 +1346,22 @@
  "alerji:susam, fındık": {
   "hard_avoid": [
    "fındık",
+   "hazelnut",
    "helva",
    "hummus",
    "humus",
+   "kakaolu fındık kreması",
+   "nuga",
+   "pralin",
    "simit",
    "susam",
    "susam yağı",
    "tahin",
-   "tahin helvası"
+   "tahin helvası",
+   "zahter"
   ],
   "kurallar": [
+   "allergy-hazelnut:v1",
    "allergy-sesame:v1"
   ],
   "unresolved": []
@@ -1056,6 +1369,9 @@
  "alerji:süt": {
   "hard_avoid": [
    "ayran",
+   "bisküvi",
+   "cheddar",
+   "chocolate",
    "inek sütü",
    "kaymak",
    "kazein",
@@ -1064,13 +1380,18 @@
    "krema",
    "labne",
    "lor",
+   "mozzarella",
+   "parmesan",
+   "pesto",
    "peynir",
    "peynir altı suyu tozu",
+   "protein tozu",
    "quark",
    "süt",
    "tereyağı",
    "whey",
-   "yoğurt"
+   "yoğurt",
+   "çikolata"
   ],
   "kurallar": [
    "allergy-cow-milk:v1"
@@ -1080,6 +1401,9 @@
  "alerji:süt alerjisi": {
   "hard_avoid": [
    "ayran",
+   "bisküvi",
+   "cheddar",
+   "chocolate",
    "inek sütü",
    "kaymak",
    "kazein",
@@ -1088,13 +1412,18 @@
    "krema",
    "labne",
    "lor",
+   "mozzarella",
+   "parmesan",
+   "pesto",
    "peynir",
    "peynir altı suyu tozu",
+   "protein tozu",
    "quark",
    "süt",
    "tereyağı",
    "whey",
-   "yoğurt"
+   "yoğurt",
+   "çikolata"
   ],
   "kurallar": [
    "allergy-cow-milk:v1"
@@ -1104,6 +1433,9 @@
  "alerji:süt susam": {
   "hard_avoid": [
    "ayran",
+   "bisküvi",
+   "cheddar",
+   "chocolate",
    "helva",
    "hummus",
    "humus",
@@ -1115,8 +1447,12 @@
    "krema",
    "labne",
    "lor",
+   "mozzarella",
+   "parmesan",
+   "pesto",
    "peynir",
    "peynir altı suyu tozu",
+   "protein tozu",
    "quark",
    "simit",
    "susam",
@@ -1126,7 +1462,9 @@
    "tahin helvası",
    "tereyağı",
    "whey",
-   "yoğurt"
+   "yoğurt",
+   "zahter",
+   "çikolata"
   ],
   "kurallar": [
    "allergy-cow-milk:v1",
@@ -1137,8 +1475,13 @@
  "alerji:süt, fındık": {
   "hard_avoid": [
    "ayran",
+   "bisküvi",
+   "cheddar",
+   "chocolate",
    "fındık",
+   "hazelnut",
    "inek sütü",
+   "kakaolu fındık kreması",
    "kaymak",
    "kazein",
    "kaşar",
@@ -1146,22 +1489,31 @@
    "krema",
    "labne",
    "lor",
+   "mozzarella",
+   "nuga",
+   "parmesan",
+   "pesto",
    "peynir",
    "peynir altı suyu tozu",
+   "pralin",
+   "protein tozu",
    "quark",
    "süt",
    "tereyağı",
    "whey",
-   "yoğurt"
+   "yoğurt",
+   "çikolata"
   ],
   "kurallar": [
-   "allergy-cow-milk:v1"
+   "allergy-cow-milk:v1",
+   "allergy-hazelnut:v1"
   ],
   "unresolved": []
  },
  "alerji:yer fıstığı": {
   "hard_avoid": [
    "fıstık ezme",
+   "kuruyemiş",
    "peanut",
    "yer fıstık",
    "yer fıstığı",
@@ -1175,6 +1527,7 @@
  "alerji:yer fıstığı alerjisi": {
   "hard_avoid": [
    "fıstık ezme",
+   "kuruyemiş",
    "peanut",
    "yer fıstık",
    "yer fıstığı",
@@ -1191,6 +1544,7 @@
    "helva",
    "hummus",
    "humus",
+   "kuruyemiş",
    "peanut",
    "simit",
    "susam",
@@ -1199,7 +1553,8 @@
    "tahin helvası",
    "yer fıstık",
    "yer fıstığı",
-   "yer fıstığı ezmesi"
+   "yer fıstığı ezmesi",
+   "zahter"
   ],
   "kurallar": [
    "allergy-peanut:v1",
@@ -1209,8 +1564,10 @@
  },
  "alerji:yumurta": {
   "hard_avoid": [
+   "bisküvi",
    "egg",
    "mayonez",
+   "pancake tozu",
    "yumurta"
   ],
   "kurallar": [
@@ -1220,8 +1577,10 @@
  },
  "alerji:yumurta alerjisi": {
   "hard_avoid": [
+   "bisküvi",
    "egg",
    "mayonez",
+   "pancake tozu",
    "yumurta"
   ],
   "kurallar": [
@@ -1231,17 +1590,20 @@
  },
  "alerji:yumurta susam": {
   "hard_avoid": [
+   "bisküvi",
    "egg",
    "helva",
    "hummus",
    "humus",
    "mayonez",
+   "pancake tozu",
    "simit",
    "susam",
    "susam yağı",
    "tahin",
    "tahin helvası",
-   "yumurta"
+   "yumurta",
+   "zahter"
   ],
   "kurallar": [
    "allergy-egg:v1",
@@ -1260,6 +1622,7 @@
    "erişte",
    "frik",
    "gluten",
+   "granola",
    "grissini",
    "hamur",
    "irmik",
@@ -1267,6 +1630,8 @@
    "lavaş",
    "makarna",
    "malt",
+   "pancake tozu",
+   "panko",
    "pide",
    "seitan",
    "simit",
@@ -1276,6 +1641,7 @@
    "un",
    "wasa",
    "yufka",
+   "yulaf",
    "çavdar",
    "şehriye"
   ],
@@ -1296,14 +1662,21 @@
    "frik",
    "fındık",
    "gluten",
+   "granola",
    "grissini",
    "hamur",
+   "hazelnut",
    "irmik",
+   "kakaolu fındık kreması",
    "kraker",
    "lavaş",
    "makarna",
    "malt",
+   "nuga",
+   "pancake tozu",
+   "panko",
    "pide",
+   "pralin",
    "seitan",
    "simit",
    "soya sosu",
@@ -1312,10 +1685,12 @@
    "un",
    "wasa",
    "yufka",
+   "yulaf",
    "çavdar",
    "şehriye"
   ],
   "kurallar": [
+   "allergy-hazelnut:v1",
    "disease-celiac-gluten:v1"
   ],
   "unresolved": []
@@ -1323,6 +1698,9 @@
  "kural:allergy-cow-milk:v1": {
   "hard_avoid": [
    "ayran",
+   "bisküvi",
+   "cheddar",
+   "chocolate",
    "inek sütü",
    "kaymak",
    "kazein",
@@ -1331,13 +1709,18 @@
    "krema",
    "labne",
    "lor",
+   "mozzarella",
+   "parmesan",
+   "pesto",
    "peynir",
    "peynir altı suyu tozu",
+   "protein tozu",
    "quark",
    "süt",
    "tereyağı",
    "whey",
-   "yoğurt"
+   "yoğurt",
+   "çikolata"
   ],
   "kurallar": [
    "allergy-cow-milk:v1"
@@ -1346,8 +1729,10 @@
  },
  "kural:allergy-egg:v1": {
   "hard_avoid": [
+   "bisküvi",
    "egg",
    "mayonez",
+   "pancake tozu",
    "yumurta"
   ],
   "kurallar": [
@@ -1374,6 +1759,7 @@
  "kural:allergy-peanut:v1": {
   "hard_avoid": [
    "fıstık ezme",
+   "kuruyemiş",
    "peanut",
    "yer fıstık",
    "yer fıstığı",
@@ -1386,6 +1772,11 @@
  },
  "kural:allergy-shellfish:v1": {
   "hard_avoid": [
+   "ahtapot",
+   "deniz mahsulleri",
+   "deniz tarağı",
+   "deniz ürünleri",
+   "escargot",
    "istiridye",
    "kabuklu deniz ürünleri",
    "kabuklu deniz ürünü",
@@ -1393,11 +1784,20 @@
    "karides",
    "kerevit",
    "midye",
+   "mussel",
+   "mürekkep balığı",
+   "octopus",
+   "oyster",
+   "salyangoz",
    "shellfish",
+   "snail",
+   "squid",
+   "sübye",
    "yengeç",
    "ıstakoz"
   ],
   "kurallar": [
+   "allergy-mollusc:v1",
    "allergy-shellfish:v1"
   ],
   "unresolved": []
@@ -1413,6 +1813,7 @@
    "erişte",
    "frik",
    "gluten",
+   "granola",
    "grissini",
    "hamur",
    "irmik",
@@ -1420,6 +1821,8 @@
    "lavaş",
    "makarna",
    "malt",
+   "pancake tozu",
+   "panko",
    "pide",
    "seitan",
    "simit",
@@ -1429,6 +1832,7 @@
    "un",
    "wasa",
    "yufka",
+   "yulaf",
    "çavdar",
    "şehriye"
   ],
@@ -1479,10 +1883,23 @@
  },
  "liste:fındık+ceviz": {
   "hard_avoid": [
+   "baklava",
    "ceviz",
-   "fındık"
+   "cevizli sucuk",
+   "fındık",
+   "hazelnut",
+   "kakaolu fındık kreması",
+   "nuga",
+   "pecan",
+   "pekan",
+   "pestil",
+   "pralin",
+   "walnut"
   ],
-  "kurallar": [],
+  "kurallar": [
+   "allergy-hazelnut:v1",
+   "allergy-walnut:v1"
+  ],
   "unresolved": []
  },
  "liste:gluten+süt": {
@@ -1493,10 +1910,13 @@
    "bisküvi",
    "bulgur",
    "buğday",
+   "cheddar",
+   "chocolate",
    "ekmek",
    "erişte",
    "frik",
    "gluten",
+   "granola",
    "grissini",
    "hamur",
    "inek sütü",
@@ -1512,9 +1932,15 @@
    "lor",
    "makarna",
    "malt",
+   "mozzarella",
+   "pancake tozu",
+   "panko",
+   "parmesan",
+   "pesto",
    "peynir",
    "peynir altı suyu tozu",
    "pide",
+   "protein tozu",
    "quark",
    "seitan",
    "simit",
@@ -1528,7 +1954,9 @@
    "whey",
    "yoğurt",
    "yufka",
+   "yulaf",
    "çavdar",
+   "çikolata",
    "şehriye"
   ],
   "kurallar": [

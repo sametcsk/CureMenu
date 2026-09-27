@@ -27,7 +27,7 @@ from functools import lru_cache
 from typing import Any
 
 from src.quality.ingredient_catalog import IngredientCatalog
-from src.quality.rule_engine import _contains_profile_alias, cozumle_profil
+from src.quality.rule_engine import _contains_profile_alias, cozumle_profil, gecerli_onekler
 from src.rules.registry import load_food_constraint_registry
 
 
@@ -56,7 +56,7 @@ class ResolvedFoodConstraints:
             if grup and anahtar in {str(t).casefold() for t in e.get("terms") or ()}:
                 onekler = set(grup.get("allowed_prefixes") or ())
                 kume = onekler if kume is None else kume & onekler
-        return tuple(sorted(kume or ()))
+        return gecerli_onekler(terim, sorted(kume or ()))
 
     def as_repair_feedback(self, safety: dict | None = None) -> dict[str, Any]:
         """Structured repair instruction for a generator — food terms only, no
@@ -87,6 +87,10 @@ def tr_lower(text: object) -> str:
     return str(text or "").translate(_TR_LOWER_MAP).lower()
 
 
+_YUMUSAMA_TR = {"k": "ğ", "p": "b", "t": "d", "ç": "c"}
+_UNLU_TR = re.compile(r"[aeıioöuü]")
+
+
 @lru_cache(maxsize=1024)
 def _avoid_pattern(term: str) -> re.Pattern[str]:
     # The term has to start a word, so "buğday" does not fire on "karabuğday"
@@ -94,11 +98,16 @@ def _avoid_pattern(term: str) -> re.Pattern[str]:
     # lookbehind rejects only a preceding *letter*: a digit or punctuation still
     # opens a word ("3yumurta" stays a hit). Suffixes remain open because
     # Turkish is agglutinative — "sütlü", "yumurtalı" and "buğdaylı" all carry
-    # the ingredient.
-    return re.compile(rf"(?<![^\W\d_]){re.escape(term)}(?!{_PRIVATIVE_SUFFIX})")
+    # the ingredient. Consonant softening ("ekmek" -> "ekmeği") follows the catalog
+    # rule: only when the last word has two+ vowels, so "süt" never becomes "suda".
+    kok = re.escape(term)
+    son_kelime = term.rsplit(" ", 1)[-1]
+    if son_kelime[-1:] in _YUMUSAMA_TR and len(_UNLU_TR.findall(son_kelime)) >= 2:
+        kok = rf"(?:{kok}|{re.escape(term[:-1] + _YUMUSAMA_TR[son_kelime[-1]])}(?=[aeıioöuü]))"
+    return re.compile(rf"(?<![^\W\d_]){kok}(?!{_PRIVATIVE_SUFFIX})")
 
 
-def avoided_ingredients_in_text(text: object, avoid_terms) -> tuple[str, ...]:
+def avoided_ingredients_in_text(text: object, avoid_terms, etiket_onekleri=None) -> tuple[str, ...]:
     """Which hard-avoid ingredients a piece of text actually names.
 
     Deliberately narrower than a raw `avoid in text` scan, which reads
@@ -106,6 +115,9 @@ def avoided_ingredients_in_text(text: object, avoid_terms) -> tuple[str, ...]:
     buğday — dropping safe food for *naming what it excludes*, the same
     inversion invariants #1/#2 forbid. It never matches less than the catalog
     term itself: only a leading letter or a privative suffix suppresses a hit.
+
+    `etiket_onekleri(terim)` (ör. `ResolvedFoodConstraints.etiket_onekleri`) verilirse, terimden hemen
+    önceki kelime profilin eşleştiği grubun ürün etiketiyse ("glutensiz yulaf") eşleşme sayılmaz.
     """
     haystack = tr_lower(text)
     if not haystack:
@@ -113,14 +125,20 @@ def avoided_ingredients_in_text(text: object, avoid_terms) -> tuple[str, ...]:
     hits: list[str] = []
     for term in avoid_terms or ():
         needle = tr_lower(term).strip()
-        if needle and _avoid_pattern(needle).search(haystack):
-            hits.append(needle)
+        if not needle:
+            continue
+        onekler = {tr_lower(o) for o in (etiket_onekleri(term) if etiket_onekleri else ())}
+        for eslesme in _avoid_pattern(needle).finditer(haystack):
+            onceki = haystack[:eslesme.start()].split()
+            if not (onceki and onceki[-1] in onekler):
+                hits.append(needle)
+                break
     return tuple(dict.fromkeys(hits))
 
 
-def text_avoids_ingredients(text: object, avoid_terms) -> bool:
+def text_avoids_ingredients(text: object, avoid_terms, etiket_onekleri=None) -> bool:
     """True when the text names none of the hard-avoid ingredients."""
-    return not avoided_ingredients_in_text(text, avoid_terms)
+    return not avoided_ingredients_in_text(text, avoid_terms, etiket_onekleri)
 
 
 def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints:

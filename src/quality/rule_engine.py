@@ -64,6 +64,27 @@ def _belongs_to_shared_absence_list(after_match: str) -> bool:
     return _POSITIVE_INGREDIENT_CLAIM.search(clause[:absence.start()]) is None
 
 
+# Ürün etiketi grubun her terimini muaf tutar; malzeme adı öneki ("badem", "yulaf", "mısır", "bitkisel")
+# yalnız temel terimi: "badem sütü", "mısır unu" muaf; "yulaf bisküvi", "badem pesto", "mısır ekmeği" değil.
+_URUN_ETIKETLERI = frozenset({"glutensiz", "laktozsuz", "vegan"})
+# Önekin ürünün alternatif tabanını söylediği terimler ("pirinç yufkası", "hindistan cevizi kreması").
+_ONEK_TABAN_TERIMLERI = frozenset({"sut", "un", "krema", "yufka", "tortilla", "protein tozu"})
+# "bitkisel krema" sık sık kazein içerir: "bitkisel" yalnız süt ve protein tozunda muaf tutar.
+_DAR_ONEKLER = {"bitkisel": frozenset({"sut", "protein tozu"})}
+
+
+def gecerli_onekler(term: str, safe_prefixes) -> tuple[str, ...]:
+    terim = _normalize(term).strip()
+
+    def gecerli(onek: str) -> bool:
+        onek = _normalize(onek).strip()
+        if onek in _URUN_ETIKETLERI:
+            return True
+        return terim in _DAR_ONEKLER.get(onek, _ONEK_TABAN_TERIMLERI)
+
+    return tuple(p for p in safe_prefixes or () if gecerli(p))
+
+
 def contains_positive_food_mention(
     text: str,
     term: str,
@@ -75,6 +96,7 @@ def contains_positive_food_mention(
     needle = _normalize(term).strip()
     if not needle:
         return False
+    safe_prefixes = gecerli_onekler(term, safe_prefixes)
 
     pattern = re.compile(
         rf"(?<![a-z0-9]){build_turkish_stem_pattern(needle)}(?![a-z0-9])"

@@ -75,7 +75,7 @@ def _safe_breakfast_answer(snapshot: ResolvedProfileSnapshot) -> str:
         "2. Avokadolu glutensiz tost: yan\u0131na salatal\u0131k, domates ve zeytin koyun. Daha tuzlu gelirse zeytini azaltmak iyi olur.",
         "3. Karabu\u011fday lapas\u0131: tar\u00e7\u0131nla tatland\u0131r\u0131p alerjen i\u00e7ermeyen tohumlarla tamamlay\u0131n. Mideyi daha sakin tutan, pratik bir alternatif.",
     ]
-    safe_options = [opt for opt in candidate_options if text_avoids_ingredients(opt, hard_avoid)]
+    safe_options = [opt for opt in candidate_options if text_avoids_ingredients(opt, hard_avoid, constraints.etiket_onekleri)]
     if not safe_options:
         return (
             f"{intro} Kay\u0131tl\u0131 profil k\u0131s\u0131tlar\u0131n\u0131za uygun standart bir kahvalt\u0131 se\u00e7ene\u011fi bulunamad\u0131. "
@@ -106,7 +106,7 @@ def _safe_dinner_answer(snapshot: ResolvedProfileSnapshot) -> str:
         "2. Izgara bal\u0131k ve sade salata: sosu ayr\u0131 isteyin; yo\u011fun limon, sirke ve ac\u0131 baharat kullanmay\u0131n. Kolesterol ve mide hassasiyeti i\u00e7in daha sakin bir se\u00e7im olur.",
         "3. Zeytinya\u011fl\u0131 taze fasulye: porsiyon kontroll\u00fc, ev yeme\u011fi gibi g\u00fcvenli bir alternatif.",
     ]
-    safe_options = [opt for opt in candidate_options if text_avoids_ingredients(opt, hard_avoid)]
+    safe_options = [opt for opt in candidate_options if text_avoids_ingredients(opt, hard_avoid, constraints.etiket_onekleri)]
     if not safe_options:
         return (
             f"{intro} Kay\u0131tl\u0131 profil k\u0131s\u0131tlar\u0131n\u0131za uygun standart bir ak\u015fam yeme\u011fi se\u00e7ene\u011fi olu\u015fturulamad\u0131. "
@@ -180,9 +180,9 @@ def _dessert_craving_answer(snapshot: ResolvedProfileSnapshot) -> str:
     # If dairy is forbidden, replace yogurt mention
     safe_items = []
     for item in candidate_items:
-        if not text_avoids_ingredients(item, hard_avoid):
+        if not text_avoids_ingredients(item, hard_avoid, constraints.etiket_onekleri):
             plant_based = "- Tarçınlı bitkisel yoğurtla küçük bir meyve porsiyonu"
-            if "yoğurt" in item.lower() and text_avoids_ingredients(plant_based, hard_avoid):
+            if "yoğurt" in item.lower() and text_avoids_ingredients(plant_based, hard_avoid, constraints.etiket_onekleri):
                 safe_items.append(plant_based)
             continue
         safe_items.append(item)

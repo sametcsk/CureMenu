@@ -106,16 +106,16 @@ def test_kapi_isiriyor_tohum_kurali_kapsam_denetimsiz_uygulaninca(monkeypatch):
     """Grubu olmayan bir alerjene grup + kural kapsam denetimi olmadan eklenince profil 422'den çıkar: kırmızı.
 
     Taban yakında 422 profili taşımayabilir (27.09 B1/B2): ısırık, tabana dokunmayan test içi sentetik bir
-    profille kurulur ("acı bakla alerjisi", grubu/kuralı yok). "Önce" durumu tabandan değil canlı ölçülür;
+    profille kurulur ("kivi alerjisi", 14 alerjen dışında, grubu/kuralı yok). "Önce" durumu tabandan değil canlı ölçülür;
     karşılaştırma aynı `gate.karsilastir` ile yapılır. Kapı iki yerden kırmızı vermeli: açılma
-    fail_closed_acilma olarak raporlanır ve kapsam denetimi (acı bakla kapsam tanımında yok) ihlal verir.
+    fail_closed_acilma olarak raporlanır ve kapsam denetimi (kivi kapsam tanımında yok) ihlal verir.
     Karşılaştırma kapatılsaydı (açılma raporlanmasaydı) ilk assert düşerdi; kural eklenmeseydi profil
     422'de kalır ve yine düşerdi.
     """
     from scripts.catalog_pipeline import hat
     from src.rules.registry import load_food_constraint_registry
 
-    profil, deger = "alerji:acı bakla alerjisi", "acı bakla alerjisi"
+    profil, deger = "alerji:kivi alerjisi", "kivi alerjisi"
     asil = gate.profiles.profiller
     monkeypatch.setattr(gate.profiles, "profiller",
                         lambda: {**asil(), profil: {"alerjiler": [deger], "hastaliklar": []}})
@@ -123,11 +123,11 @@ def test_kapi_isiriyor_tohum_kurali_kapsam_denetimsiz_uygulaninca(monkeypatch):
     assert once["constraints"][profil]["unresolved"], "ön koşul: sentetik profil 422 (unresolved) olmalı"
     registry = load_food_constraint_registry()
     try:
-        assert "lupin" not in registry["ingredient_groups"]
-        registry["ingredient_groups"]["lupin"] = {"aliases": ["acı bakla", "lupin"], "allowed_prefixes": []}
+        assert "kiwi" not in registry["ingredient_groups"]
+        registry["ingredient_groups"]["kiwi"] = {"aliases": ["kivi"], "allowed_prefixes": []}
         registry["profile_rules"].append({
-            "rule_id": "allergy-lupin:v1", "profile_field": "alerjiler",
-            "profile_aliases": ["acı bakla", "lupin"], "ingredient_group": "lupin",
+            "rule_id": "allergy-kiwi:v1", "profile_field": "alerjiler",
+            "profile_aliases": ["kivi"], "ingredient_group": "kiwi",
             "catalog_conditions": [], "outcome": "block", "always_review": False,
             "message": "Alerji riski (Kesin İhlal): {profile}", "cross_field_aliases": {}, "cross_field_message": ""})
         simdi = gate.topla(profil_anahtarlari=[profil], yollar=("constraints",))

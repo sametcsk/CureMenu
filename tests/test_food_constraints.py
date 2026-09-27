@@ -29,7 +29,7 @@ def _check(
 def test_food_constraint_registry_is_versioned_and_data_driven():
     registry = load_food_constraint_registry()
 
-    assert registry["version"] == "food_constraints:v8"
+    assert registry["version"] == "food_constraints:v11"
     assert {"cow_milk", "egg", "peanut", "gluten", "offal"}.issubset(
         registry["ingredient_groups"]
     )

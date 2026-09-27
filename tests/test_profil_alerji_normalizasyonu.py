@@ -101,7 +101,7 @@ def test_registry_mesaji_ozgun_yazimi_korur():
 
 
 def test_ham_metin_mesaji_kullanicinin_kelimesini_gosterir():
-    assert _sonuc(["Fındık Alerjisi"], "fındık")["found_risks"] == ["Alerji riski (Kesin İhlal): Fındık"]
+    assert _sonuc(["Fındık Alerjisi"], "fındık")["found_risks"] == ["Alerji riski (Kesin İhlal): Fındık Alerjisi"]  # fındık artık kurallı (2b/2c)
 
 
 @pytest.mark.parametrize("yazim", ["alerji", "alerjim var", "  ", "", "ve", " , / - "])

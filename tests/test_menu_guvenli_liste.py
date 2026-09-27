@@ -69,7 +69,7 @@ def test_alerjen_iceren_yemek_guvenli_listede_kalmaz(alerji, yemek):
 
 # Kurucu kararı 27.09 B4: çözümlenemeyen profil öğesi varken fonksiyonun kendisi fail-closed; HTTP yolu
 # (src/routers/tools.py) 422'yi daha önce döndürür ama menu_danismani tek başına da Güvenli vermez.
-@pytest.mark.parametrize("alerji", ["acı bakla alerjisi", "lupin, fındık", "sülfit"])
+@pytest.mark.parametrize("alerji", ["kivi alerjisi", "kivi, fındık", "mango"])
 @pytest.mark.parametrize("yemek", ["Sade pilav", "Mercimek çorbası"])
 def test_cozumlenemeyen_profilde_hicbir_yemek_guvenli_degil(alerji, yemek):
     from src.messages import unresolved_profil_hatasi

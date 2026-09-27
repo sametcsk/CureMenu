@@ -19,17 +19,36 @@ ALERJENLER = {
     "soya": {"ad": "soya", "grup": "soy", "yeni_grup": True, "kokler": ["soya"],
              "profil_aliaslari": ["soya", "soy"], "katalog_kodu": "soy"},
     "sut": {"ad": "süt", "grup": "cow_milk", "kokler": ["süt"]},
-    "sert_kabuklu": {"ad": "sert kabuklu yemişler", "grup": None,
-                     "kokler": ["fındık", "ceviz", "badem", "kaju", "antep fıstığı", "çam fıstığı", "pekan"]},
+    # Kurucu talimatı 27.09 (2c): şemsiye kural yalnız "sert kabuklu / kuruyemiş / tree nut" profiline;
+    # tek yemiş profili otomatik genişlemez (Antep↔kaju ve ceviz↔pekan çapraz reaksiyonları hariç).
+    "sert_kabuklu": {"ad": "sert kabuklu yemişler", "grup": "tree_nut", "yeni_grup": True, "katalog_kodu": "tree_nut",
+                     "kokler": ["fındık", "ceviz", "badem", "kaju", "antep fıstığı", "pekan", "makadamya"],
+                     "profil_aliaslari": ["sert kabuklu", "sert kabuklu yemiş", "sert kabuklu yemişler", "kuruyemiş",
+                                          "tree nut", "tree nuts"]},
+    "ceviz": {"ad": "ceviz", "grup": "walnut", "yeni_grup": True, "kokler": ["ceviz", "pekan"],
+              "profil_aliaslari": ["ceviz", "pekan", "walnut", "pecan"]},
+    # İnceleme 2b/2c ORTA: tek yemiş profili kendi bileşik gıdalarını ve İngilizce adını kaçırıyordu
+    # (başka yemişe genişleme değil, aynı yemişin ürünleri).
+    "findik": {"ad": "fındık", "grup": "hazelnut", "yeni_grup": True, "kokler": ["fındık"],
+               "profil_aliaslari": ["fındık", "hazelnut"]},
+    "badem": {"ad": "badem", "grup": "almond", "yeni_grup": True, "kokler": ["badem"],
+              "profil_aliaslari": ["badem", "almond"]},
     "kereviz": {"ad": "kereviz", "grup": "celery", "yeni_grup": True, "kokler": ["kereviz"],
                 "profil_aliaslari": ["kereviz", "celery"]},
     "hardal": {"ad": "hardal", "grup": "mustard", "yeni_grup": True, "kokler": ["hardal"],
                "profil_aliaslari": ["hardal", "mustard"]},
     "susam": {"ad": "susam", "grup": "sesame", "yeni_grup": True, "kokler": ["susam"],
               "profil_aliaslari": ["susam", "sesame"]},
-    "sulfit": {"ad": "sülfit", "grup": None, "kokler": ["sülfit"]},
-    "aci_bakla": {"ad": "acı bakla (lupin)", "grup": None, "kokler": ["acı bakla", "lupin"]},
-    "yumusakca": {"ad": "yumuşakçalar", "grup": None, "kokler": ["midye", "kalamar", "ahtapot", "istiridye"]},
+    "sulfit": {"ad": "sülfit", "grup": "sulphite", "yeni_grup": True, "kokler": ["sülfit"],
+               "profil_aliaslari": ["sülfit", "sulfit", "kükürt dioksit", "sülfür dioksit", "sulphite", "sulfite",
+                                    "e220"]},
+    "aci_bakla": {"ad": "acı bakla (lupin)", "grup": "lupin", "yeni_grup": True, "kokler": ["acı bakla", "lupin"],
+                  "profil_aliaslari": ["acı bakla", "lupin", "termiye", "lupen"]},
+    # Tekil yumuşakça profili sınıfı engeller (sınıf içi çapraz reaksiyon yaygın; diyetisyen sorusu).
+    "yumusakca": {"ad": "yumuşakçalar", "grup": "mollusc", "yeni_grup": True,
+                  "kokler": ["midye", "kalamar", "ahtapot", "istiridye"],
+                  "profil_aliaslari": ["yumuşakça", "yumuşakçalar", "mollusc", "molluscs", "midye", "kalamar",
+                                       "ahtapot", "istiridye", "salyangoz", "mürekkep balığı", "sübye"]},
     # Kurucu kararı 27.09 B2: yalın "fıstık" profili = yer + Antep + çam fıstığı (üst küme, kısıtlama yönü).
     # Antep/çam, sert kabuklu ailesinin kural alan iki üyesidir; sert_kabuklu satırı öneri için kalır.
     "antep_fistigi": {"ad": "Antep fıstığı", "grup": "pistachio", "yeni_grup": True, "kokler": ["antep fıstığı"],
@@ -48,6 +67,71 @@ _K3 = ("kurucu kararı 27.09 B2: yalın fıstık = yer + Antep + çam fıstığ�
        "(fazla engelleme olabilir), diyetisyen gevşetebilir")
 _K5 = ("kurucu kararı 27.09 B2 (genişletilmiş kurucu tohumu): kısıtlama yönü; baklava/dolma fazla "
        "engelleme olabilir, diyetisyen gevşetebilir")
+_K6 = "kurucu talimatı 27.09 (güvenlik çekirdeği 2, genel onay; kısıtlama yönü, diyetisyen gevşetebilir)"
+_AB = "AB 1169/2011 Ek II"
+_FE = "fazla engelleme olabilir"
+_YENI_TOHUM = [
+    # 2b — önceden kararlaştırılanlar
+    ("gluten", "panko", "yaygın bileşim: buğday ekmeği kırıntısı"),
+    ("gluten", "granola", f"yaygın bileşim: yulaf/buğday gevreği; {_FE}"),
+    ("gluten", "pancake tozu", "yaygın bileşim: buğday unu (proteinli pancake tozu dahil)"),
+    ("gluten", "yulaf", f"{_AB}: yulaf gluten içeren tahıl; 'glutensiz yulaf' etiketi muaf"),
+    ("sut", "cheddar", "süt peyniri"), ("sut", "mozzarella", "süt peyniri"), ("sut", "parmesan", "süt peyniri"),
+    ("sut", "protein tozu", f"yaygın bileşim: whey (süt proteini); bitkisel protein tozu muaf; {_FE}"),
+    ("sut", "bisküvi", f"yaygın bileşim: süt/tereyağı; {_FE}"),
+    ("sut", "pesto", "yaygın bileşim: parmesan peyniri"),
+    ("sut", "çikolata", f"yaygın bileşim: süt tozu (sütlü/bitter/beyaz tüm yazımlar); {_FE}"),
+    ("sut", "chocolate", f"çikolatanın İngilizce adı; {_FE}"),
+    ("yumurta", "bisküvi", f"yaygın bileşim: yumurta; {_FE}"),
+    ("yumurta", "pancake tozu", "yaygın bileşim: yumurta tozu"),
+    ("soya", "teriyaki", "yaygın bileşim: soya sosu"), ("soya", "shoyu", "Japon soya sosu"),
+    ("soya", "lesitin", f"yaygın katkı: soya lesitini (E322); ayçiçek lesitini de engellenir; {_FE}"),
+    ("susam", "zahter", "yaygın bileşim: zahter karışımı susam içerir"),
+    ("antep_fistigi", "kaju", "çapraz reaksiyon: Antep fıstığı ↔ kaju (yerleşik klinik bilgi)"),
+    ("antep_fistigi", "cashew", "kajunun İngilizce adı; çapraz reaksiyon Antep ↔ kaju"),
+    ("antep_fistigi", "pistachio", "Antep fıstığının İngilizce adı"),
+    ("cam_fistigi", "pine nut", "çam fıstığının İngilizce adı"),
+    # 2c — sert kabuklu yemişler (şemsiye; AB listesi: badem, fındık, ceviz, kaju, pekan, Brezilya cevizi,
+    # Antep fıstığı, makadamya). Hindistan cevizi ve çam fıstığı listede yok -> diyetisyen sorusu.
+    *(("sert_kabuklu", u, f"{_AB}") for u in (
+        "fındık", "ceviz", "badem", "kaju", "antep fıstığı", "şam fıstığı", "pekan", "brezilya cevizi",
+        "makadamya", "hazelnut", "walnut", "almond", "cashew", "pecan", "macadamia", "pistachio")),
+    *(("sert_kabuklu", u, f"yaygın bileşim: sert kabuklu yemiş içerir; {_AB}") for u in (
+        "pralin", "nuga", "marzipan", "kuruyemiş")),
+    ("sert_kabuklu", "fıstık", f"yalın fıstık Antep fıstığı olabilir; {_FE}"),
+    ("sert_kabuklu", "baklava", f"yaygın bileşim: Antep fıstığı/ceviz; {_FE}"),
+    ("sert_kabuklu", "künefe", f"yaygın bileşim: Antep fıstığı; {_FE}"),
+    ("sert_kabuklu", "pestil", f"yaygın bileşim: cevizli pestil; {_FE}"),
+    ("sert_kabuklu", "cevizli sucuk", "yaygın bileşim: ceviz"),
+    # 2c — ceviz ↔ pekan çapraz reaksiyonu
+    ("ceviz", "ceviz", "alerjenin kendisi (grup kökü)"),
+    ("ceviz", "pekan", "çapraz reaksiyon: ceviz ↔ pekan (yerleşik klinik bilgi)"),
+    ("ceviz", "walnut", "cevizin İngilizce adı"), ("ceviz", "pecan", "pekanın İngilizce adı"),
+    ("ceviz", "baklava", f"yaygın bileşim: cevizli baklava; {_FE}"),
+    ("ceviz", "pestil", f"yaygın bileşim: cevizli pestil; {_FE}"),
+    ("ceviz", "cevizli sucuk", "yaygın bileşim: ceviz"),
+    # Tek yemiş profillerinin kendi ürünleri (inceleme 2b/2c ORTA)
+    ("findik", "fındık", "alerjenin kendisi (grup kökü)"), ("findik", "hazelnut", "fındığın İngilizce adı"),
+    ("findik", "pralin", f"yaygın bileşim: fındık; {_FE}"), ("findik", "nuga", f"yaygın bileşim: fındık; {_FE}"),
+    ("findik", "kakaolu fındık kreması", "yaygın bileşim: fındık"),
+    ("badem", "badem", "alerjenin kendisi (grup kökü)"), ("badem", "almond", "bademin İngilizce adı"),
+    ("badem", "marzipan", "yaygın bileşim: badem ezmesi"), ("badem", "acıbadem kurabiyesi", "yaygın bileşim: badem"),
+    # Karışık kuruyemiş genellikle yer fıstığı içerir (inceleme DÜŞÜK)
+    ("yer_fistigi", "kuruyemiş", f"yaygın bileşim: karışık kuruyemişte yer fıstığı; {_FE}"),
+    # 2c — yumuşakçalar
+    *(("yumusakca", u, _AB) for u in (
+        "midye", "kalamar", "ahtapot", "istiridye", "salyangoz", "mürekkep balığı", "sübye", "deniz tarağı",
+        "mussel", "squid", "octopus", "oyster", "snail", "escargot")),
+    ("yumusakca", "deniz ürünleri", f"yaygın bileşim: karışık deniz ürünü yumuşakça içerir; {_FE}"),
+    ("yumusakca", "deniz mahsulleri", f"yaygın bileşim: karışık deniz ürünü yumuşakça içerir; {_FE}"),
+    # 2c — acı bakla (lupin)
+    *(("aci_bakla", u, _AB) for u in ("acı bakla", "termiye", "lupin", "lupen")),
+    # 2c — sülfit (≥10 mg/kg SO2 etiket zorunlu)
+    *(("sulfit", u, f"{_AB}: yaygın olarak sülfitle korunur; {_FE}") for u in (
+        "sülfit", "kükürt dioksit", "kuru kayısı", "kükürtlü", "kuru üzüm", "kuru meyve", "şarap", "sirke",
+        "turşu", "nar ekşisi", "hazır patates püresi", "dondurulmuş patates", "patates cipsi", "wine", "vinegar")),
+]
+
 TOHUM = [
     {"urun": "susam", "alerjen": "susam", "gerekce": "alerjenin kendisi (grup kökü)"},
     {"urun": "tahin", "alerjen": "susam", "gerekce": "tahin öğütülmüş susamdır; 13 fikstür tarifi (P0-3 ölçümü)"},
@@ -99,24 +183,36 @@ TOHUM = [
     # fıstık ezmesi biçimlerini kapsar; Antep/çam profillerini değil yalnız yer fıstığı grubunu genişletir.
     {"urun": "fıstık ezme", "alerjen": "yer_fistigi",
      "gerekce": "yaygın bileşim: Türkiye'de fıstık ezmesi = yer fıstığı ezmesi; kurucu talimatı 27.09 (P0)"},
+    # Kurucu talimatı 27.09 (güvenlik çekirdeği 2b/2c): yerleşik alerjen bilgisi, yalnız kısıtlama yönü.
+    *({"urun": u, "alerjen": a, "gerekce": f"{g}; {_K6}"} for a, u, g in _YENI_TOHUM),
 ]
 
 # Diyetisyen paketi (açık beta öncesi onay): başlık ve kurucunun diyetisyene bıraktığı sorular.
 # Her CSV yazımında yeniden üretilir; elle eklenen satırlar --apply ile silinmez hale gelir.
 DIYETISYEN_BASLIK = "kurala bağlanan alerjen + bileşik gıda listesi, açık beta öncesi onay"
 DIYETISYEN_SORULARI = [
-    "B1: teriyaki sos → soya kuralına bağlansın mı?",
-    "B1: shoyu → soya kuralına bağlansın mı?",
-    "B1: lesitin → soya kuralına bağlansın mı?",
-    "B1: zahter → susam kuralına bağlansın mı (zahter karışımları çoğunlukla susam içerir)?",
-    "B1: 'soya' öneki 'soyarak' (patates soymak) gibi kelimelere de uyuyor — fazla engelleme; daraltılsın mı?",
-    "B1: 'hardal tohumu' profili hâlâ 422 veriyor — profil yazımı eklensin mi?",
-    "B1: 'soya lesitini alerjisi' profili hâlâ 422 veriyor — profil yazımı eklensin mi?",
-    "B1: 'çikolata' soya kuralına bağlı; sütlü/beyaz çikolatalı tarifler de soya profilinde engelleniyor — fazla engelleme; kalsın mı?",
+    # Kurucu talimatı 27.09 (2e): diyetisyen onayını bekleyen, UYGULANMAYAN kararlar.
+    "2e: 'soya' kökü 'soyarak / soyulmuş' (soymak fiili) kelimelerine de uyuyor — fazla engelleme; soymak biçimleri dışlansın mı?",
+    "2e: 'dolma' tohumu 'dolmalık biber' / 'biber dolması' gibi çiğ sebze adlarına uyuyor — çam fıstığı eşleşmesinden çıkarılsın mı?",
+    "2e: hindistan cevizi sert kabuklu kuralına DAHİL DEĞİL (AB listesinde yok); ancak 'ceviz' kökü 'hindistan cevizi'ni de engelliyor — ayrılsın mı?",
+    "2e: hastalık kuralları (diyabet, hipertansiyon vb., §11.5) ve LLM kategori etiketleri (llm_etiketi) diyetisyen tarafından yazılacak.",
+    # Uygulandı, fazla engelleme olabilir: gevşetme diyetisyen kararıdır.
+    "2c: çam fıstığı AB Ek II sert kabuklu listesinde yok; sert kabuklu kuralına eklensin mi (şu an eklenmedi)?",
+    "2c: tekil yumuşakça profili (ör. yalnız 'midye') tüm yumuşakça sınıfını engelliyor — uygun mu?",
+    "2c: tekil kabuklu profili (ör. yalnız 'karides') tüm kabuklu sınıfını; 'kabuklu deniz ürünleri' / 'deniz ürünleri' profili yumuşakçaları da engelliyor — uygun mu?",
+    "2c: pralin / nuga fındık kuralına bağlandı; başka yemiş de içerebilir (şemsiye kural ayrı) — uygun mu?",
+    "2c: sülfit kuralı sirke, turşu, şarap, kuru meyve, nar ekşisi, hazır patates ürünlerini engelliyor — daraltılsın mı?",
+    "2c: sert kabuklu kuralı baklava, künefe, pestil ve yalın 'fıstık'ı engelliyor — ürün bazında daraltılsın mı?",
+    "2b: malzeme adı öneki artık yalnız muadil tabanını muaf tutar (badem sütü, pirinç yufkası, mısır tortilla serbest); 'mısır ekmeği', 'pirinç bisküvi', 'yulaf bisküvi', 'bitkisel krema' engelleniyor — uygun mu?",
+    "2b: 'yulaf' gluten kuralında; 'glutensiz yulaf' etiketi muaf, sertifikasız yulaf engelleniyor — uygun mu?",
+    "2b: 'lesitin' soya kuralında; ayçiçek lesitini de engelleniyor — kalsın mı?",
+    "2b: bisküvi, pancake tozu, protein tozu, granola, çikolata süt/yumurta/gluten kurallarında — ürün bazında daraltılsın mı?",
+    "2a: yer fıstığı profili 'Antep fıstık ezmesi'ni 'fıstık ezme' kökü nedeniyle engelliyor — kalsın mı?",
+    "2a: buğday alerjisi gluten grubuna çözülüyor; 'glutensiz' ürünler muaf ama buğday nişastası içerebilir (≤20 ppm) — buğday IgE alerjisinde muafiyet kalksın mı?",
+    "B1: 'çikolata' soya kuralına bağlı; sütlü/beyaz çikolatalı tarifler de soya profilinde engelleniyor — kalsın mı?",
     "B2: Antep fıstığı profili fıstık ezmesini (yer fıstığı) de engellesin mi?",
     "B2: çam fıstığı profili Antep fıstığını ve yer fıstığını da engellesin mi?",
-    "B2: baklava / künefe / dolma / midye dolma / pesto kurucu tohumu — fazla engelleme olabilir ('dolma' 'dolmalık biber', 'biber dolması' gibi fıstıksız ürünlere de uyar); ürün bazında daraltılsın mı?",
-    "B2: 'pistachio' / 'pine nut' İngilizce adları malzeme grubuna eklensin mi (profil tarafında çözülüyor, malzemede yok)?",
+    "B2: baklava / künefe / dolma / midye dolma / pesto kurucu tohumu — ürün bazında daraltılsın mı?",
 ]
 
 # Mevcut bir alerji kuralına eklenecek PROFİL yazımları (malzeme alias'ı değil). Her satır kurucu
@@ -124,4 +220,18 @@ DIYETISYEN_SORULARI = [
 PROFIL_TOHUM = [
     {"alerjen": "yer_fistigi", "profil_aliasi": "fıstık",
      "gerekce": "yalın 'fıstık' profili yer fıstığını da kapsar; " + _K3},
+    {"alerjen": "antep_fistigi", "profil_aliasi": "kaju",
+     "gerekce": "çapraz reaksiyon: kaju ↔ Antep fıstığı (yerleşik klinik bilgi); " + _K6},
+    {"alerjen": "antep_fistigi", "profil_aliasi": "cashew",
+     "gerekce": "kajunun İngilizce adı; çapraz reaksiyon kaju ↔ Antep fıstığı; " + _K6},
+    {"alerjen": "hardal", "profil_aliasi": "hardal tohumu", "gerekce": "hardal tohumu = hardal; " + _K6},
+    {"alerjen": "soya", "profil_aliasi": "soya lesitini", "gerekce": "soya lesitini soya proteini içerebilir; " + _K6},
+    # İnceleme 2b/2c ORTA: "kabuklu deniz ürünleri" Türkçede çoğunlukla yumuşakçaları da kapsar; tekil
+    # kabuklu (karides) profili sınıfı engeller (tekil yumuşakça ile tutarlı). Belirsiz -> engelle + soru.
+    *({"alerjen": "yumusakca", "profil_aliasi": p,
+       "gerekce": f"belirsiz kullanım: kabuklu deniz ürünü yumuşakçaları da kapsayabilir; {_FE}; " + _K6}
+      for p in ("kabuklu deniz ürünleri", "kabuklu deniz ürünü", "deniz ürünleri", "deniz ürünü")),
+    *({"alerjen": "kabuklu", "profil_aliasi": p,
+       "gerekce": f"kabuklu sınıfı içi çapraz reaksiyon yaygın; {_FE}; " + _K6}
+      for p in ("karides", "yengeç", "ıstakoz", "kerevit", "shrimp", "deniz ürünleri", "deniz ürünü")),
 ]

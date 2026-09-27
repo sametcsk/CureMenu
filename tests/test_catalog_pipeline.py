@@ -32,8 +32,9 @@ def _sahte_llm(yanit_uretici):
     return invoke, kayit
 
 
-def test_tohum_disinda_hicbir_sey_llmsiz_onayli_sayilmaz(tarifler, registry_ham):
-    oneriler, _ = hat.oneri_uret(tarifler, registry_ham)
+def test_tohum_disinda_hicbir_sey_llmsiz_onayli_sayilmaz(tmp_path, tarifler):
+    reg, _ = _kopyala(tmp_path)  # canlı registry'de tohumların hepsi uygulanmış olabilir
+    oneriler = _oneriler(reg, tarifler)
     assert oneriler
     for o in oneriler:
         if o["otomatik_uygun"]:
@@ -166,7 +167,8 @@ def test_apply_registry_bicimini_korur_yalniz_ekler(tmp_path, tarifler, registry
     yumurta_satiri = next(s for s in once if '"aliases"' in s and '"mayonez"' in s)
     # Yalnız sürüm satırı ve alias eklenen liste satırı değişir; o satır yalnız yeni öğeyi alır.
     assert silinen == [f'-  "version": "{eski_surum}",', f"-{yumurta_satiri}"], silinen
-    beklenen = yumurta_satiri.replace('"mayonez"]', '"mayonez", "ev yapımı mayonez"]')
+    bas, son = yumurta_satiri.rsplit('"]', 1)
+    beklenen = f'{bas}", "ev yapımı mayonez"]{son}'
     assert f"+{beklenen}" in eklenen
     assert "ev yapımı mayonez" in json.loads(sonra)["ingredient_groups"]["egg"]["aliases"]
 

@@ -1,5 +1,5 @@
 {
-  "version": "food_constraints:v8",
+  "version": "food_constraints:v11",
   "ingredient_groups": {
     "cow_milk": {
       "aliases": [
@@ -18,7 +18,7 @@
         "kaşar",
         "whey",
         "peynir altı suyu tozu",
-        "kazein"
+        "kazein", "bisküvi", "cheddar", "chocolate", "çikolata", "mozzarella", "parmesan", "pesto", "protein tozu"
       ],
       "allowed_prefixes": [
         "bitkisel",
@@ -61,11 +61,11 @@
       ]
     },
     "egg": {
-      "aliases": ["yumurta", "egg", "mayonez"],
+      "aliases": ["yumurta", "egg", "mayonez", "bisküvi", "pancake tozu"],
       "allowed_prefixes": ["vegan"]
     },
     "peanut": {
-      "aliases": ["yer fıstığı", "yer fıstığı ezmesi", "yer fıstık", "peanut", "fıstık ezme"],
+      "aliases": ["yer fıstığı", "yer fıstığı ezmesi", "yer fıstık", "peanut", "fıstık ezme", "kuruyemiş"],
       "allowed_prefixes": []
     },
     "gluten": {
@@ -96,7 +96,7 @@
         "frik",
         "seitan",
         "soya sosu",
-        "bira"
+        "bira", "granola", "pancake tozu", "panko", "yulaf"
       ],
       "allowed_prefixes": [
         "glutensiz",
@@ -131,19 +131,47 @@
       "allowed_prefixes": []
     },
     "soy": {
-      "aliases": ["soya", "soya sütü", "soya içeceği", "soya sütlü", "tofu", "soya peyniri", "bisküvi", "bitter çikolata", "bitter çikolata (%70)", "bitter çikolata (%80)", "bitter çikolata (%90 kakao)", "çikolata", "edamame", "hindi füme", "miso", "protein tozu", "şeker ilavesiz bitter çikolata", "şeker ilavesiz proteinli çikolata", "şekersiz beyaz çikolata", "şekersiz bitter çikolata", "şekersiz çikolata", "soya fasulyesi", "soya sosu", "tempeh", "whey protein tozu", "whey proteini"],
+      "aliases": ["soya", "soya sütü", "soya içeceği", "soya sütlü", "tofu", "soya peyniri", "bisküvi", "bitter çikolata", "bitter çikolata (%70)", "bitter çikolata (%80)", "bitter çikolata (%90 kakao)", "çikolata", "edamame", "hindi füme", "miso", "protein tozu", "şeker ilavesiz bitter çikolata", "şeker ilavesiz proteinli çikolata", "şekersiz beyaz çikolata", "şekersiz bitter çikolata", "şekersiz çikolata", "soya fasulyesi", "soya sosu", "tempeh", "whey protein tozu", "whey proteini", "lesitin", "shoyu", "teriyaki"],
       "allowed_prefixes": []
     },
     "sesame": {
-      "aliases": ["susam", "helva", "humus", "simit", "susam yağı", "tahin", "tahin helvası", "hummus"],
+      "aliases": ["susam", "helva", "humus", "simit", "susam yağı", "tahin", "tahin helvası", "hummus", "zahter"],
       "allowed_prefixes": []
     },
     "pistachio": {
-      "aliases": ["antep fıstığı", "antep fıstığı içi", "baklava", "fıstık", "fıstıklı baklava", "fıstıklı dondurma", "fıstıklı lokum", "künefe", "şam fıstığı"],
+      "aliases": ["antep fıstığı", "antep fıstığı içi", "baklava", "fıstık", "fıstıklı baklava", "fıstıklı dondurma", "fıstıklı lokum", "künefe", "şam fıstığı", "cashew", "kaju", "pistachio"],
       "allowed_prefixes": []
     },
     "pine_nut": {
-      "aliases": ["çam fıstığı", "dolma", "dolmalık fıstık", "fıstık", "iç pilav", "midye dolma", "pesto"],
+      "aliases": ["çam fıstığı", "dolma", "dolmalık fıstık", "fıstık", "iç pilav", "midye dolma", "pesto", "pine nut"],
+      "allowed_prefixes": []
+    },
+    "lupin": {
+      "aliases": ["acı bakla", "lupin", "lupen", "termiye"],
+      "allowed_prefixes": []
+    },
+    "walnut": {
+      "aliases": ["ceviz", "pekan", "pecan", "walnut", "baklava", "cevizli sucuk", "pestil"],
+      "allowed_prefixes": []
+    },
+    "tree_nut": {
+      "aliases": ["fındık", "ceviz", "badem", "kaju", "antep fıstığı", "pekan", "makadamya", "badem sütü", "badem içeceği", "badem sütlü", "orman fındığı", "almond", "baklava", "brezilya cevizi", "cashew", "cevizli sucuk", "fıstık", "hazelnut", "künefe", "kuruyemiş", "macadamia", "marzipan", "nuga", "pecan", "pestil", "pistachio", "pralin", "şam fıstığı", "walnut"],
+      "allowed_prefixes": []
+    },
+    "sulphite": {
+      "aliases": ["sülfit", "dondurulmuş patates", "hazır patates püresi", "kükürt dioksit", "kükürtlü", "kuru kayısı", "kuru meyve", "kuru üzüm", "nar ekşisi", "patates cipsi", "şarap", "sirke", "turşu", "vinegar", "wine"],
+      "allowed_prefixes": []
+    },
+    "mollusc": {
+      "aliases": ["midye", "kalamar", "ahtapot", "istiridye", "deniz mahsulleri", "deniz tarağı", "deniz ürünleri", "escargot", "mürekkep balığı", "mussel", "octopus", "oyster", "salyangoz", "snail", "squid", "sübye"],
+      "allowed_prefixes": []
+    },
+    "almond": {
+      "aliases": ["badem", "acıbadem kurabiyesi", "almond", "marzipan"],
+      "allowed_prefixes": []
+    },
+    "hazelnut": {
+      "aliases": ["fındık", "hazelnut", "kakaolu fındık kreması", "nuga", "pralin"],
       "allowed_prefixes": []
     }
   },
@@ -187,7 +215,7 @@
     {
       "rule_id": "allergy-shellfish:v1",
       "profile_field": "alerjiler",
-      "profile_aliases": ["kabuklu deniz ürünleri", "kabuklu deniz ürünü", "shellfish"],
+      "profile_aliases": ["kabuklu deniz ürünleri", "kabuklu deniz ürünü", "shellfish", "deniz ürünleri", "deniz ürünü", "ıstakoz", "karides", "kerevit", "shrimp", "yengeç"],
       "ingredient_group": "shellfish",
       "catalog_conditions": [{"field": "allergens", "operator": "contains", "value": "shellfish"}],
       "outcome": "block",
@@ -240,7 +268,7 @@
     {
       "rule_id": "allergy-mustard:v1",
       "profile_field": "alerjiler",
-      "profile_aliases": ["hardal", "mustard"],
+      "profile_aliases": ["hardal", "mustard", "hardal tohumu"],
       "ingredient_group": "mustard",
       "catalog_conditions": [],
       "outcome": "block",
@@ -258,7 +286,7 @@
     {
       "rule_id": "allergy-soy:v1",
       "profile_field": "alerjiler",
-      "profile_aliases": ["soya", "soy"],
+      "profile_aliases": ["soya", "soy", "soya lesitini"],
       "ingredient_group": "soy",
       "catalog_conditions": [{"field": "allergens", "operator": "contains", "value": "soy"}],
       "outcome": "block",
@@ -276,7 +304,7 @@
     {
       "rule_id": "allergy-pistachio:v1",
       "profile_field": "alerjiler",
-      "profile_aliases": ["antep fıstığı", "pistachio", "fıstık"],
+      "profile_aliases": ["antep fıstığı", "pistachio", "fıstık", "cashew", "kaju"],
       "ingredient_group": "pistachio",
       "catalog_conditions": [],
       "outcome": "block",
@@ -287,6 +315,69 @@
       "profile_field": "alerjiler",
       "profile_aliases": ["çam fıstığı", "pine nut", "fıstık"],
       "ingredient_group": "pine_nut",
+      "catalog_conditions": [],
+      "outcome": "block",
+      "message": "Alerji riski (Kesin İhlal): {profile}"
+    },
+    {
+      "rule_id": "allergy-lupin:v1",
+      "profile_field": "alerjiler",
+      "profile_aliases": ["acı bakla", "lupin", "termiye", "lupen"],
+      "ingredient_group": "lupin",
+      "catalog_conditions": [],
+      "outcome": "block",
+      "message": "Alerji riski (Kesin İhlal): {profile}"
+    },
+    {
+      "rule_id": "allergy-walnut:v1",
+      "profile_field": "alerjiler",
+      "profile_aliases": ["ceviz", "pekan", "walnut", "pecan"],
+      "ingredient_group": "walnut",
+      "catalog_conditions": [],
+      "outcome": "block",
+      "message": "Alerji riski (Kesin İhlal): {profile}"
+    },
+    {
+      "rule_id": "allergy-tree_nut:v1",
+      "profile_field": "alerjiler",
+      "profile_aliases": ["sert kabuklu", "sert kabuklu yemiş", "sert kabuklu yemişler", "kuruyemiş", "tree nut", "tree nuts"],
+      "ingredient_group": "tree_nut",
+      "catalog_conditions": [{"field": "allergens", "operator": "contains", "value": "tree_nut"}],
+      "outcome": "block",
+      "message": "Alerji riski (Kesin İhlal): {profile}"
+    },
+    {
+      "rule_id": "allergy-sulphite:v1",
+      "profile_field": "alerjiler",
+      "profile_aliases": ["sülfit", "sulfit", "kükürt dioksit", "sülfür dioksit", "sulphite", "sulfite", "e220"],
+      "ingredient_group": "sulphite",
+      "catalog_conditions": [],
+      "outcome": "block",
+      "message": "Alerji riski (Kesin İhlal): {profile}"
+    },
+    {
+      "rule_id": "allergy-mollusc:v1",
+      "profile_field": "alerjiler",
+      "profile_aliases": ["yumuşakça", "yumuşakçalar", "mollusc", "molluscs", "midye", "kalamar", "ahtapot", "istiridye", "salyangoz", "mürekkep balığı", "sübye", "deniz ürünleri", "deniz ürünü", "kabuklu deniz ürünleri", "kabuklu deniz ürünü"],
+      "ingredient_group": "mollusc",
+      "catalog_conditions": [],
+      "outcome": "block",
+      "message": "Alerji riski (Kesin İhlal): {profile}"
+    },
+    {
+      "rule_id": "allergy-almond:v1",
+      "profile_field": "alerjiler",
+      "profile_aliases": ["badem", "almond"],
+      "ingredient_group": "almond",
+      "catalog_conditions": [],
+      "outcome": "block",
+      "message": "Alerji riski (Kesin İhlal): {profile}"
+    },
+    {
+      "rule_id": "allergy-hazelnut:v1",
+      "profile_field": "alerjiler",
+      "profile_aliases": ["fındık", "hazelnut"],
+      "ingredient_group": "hazelnut",
       "catalog_conditions": [],
       "outcome": "block",
       "message": "Alerji riski (Kesin İhlal): {profile}"

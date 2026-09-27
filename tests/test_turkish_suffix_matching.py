@@ -94,7 +94,6 @@ def test_yumurta_alerjisi_iyelik_bloke() -> None:
         (COLYAK_PROFILI, "maltodekstrin"),
         (COLYAK_PROFILI, "koyun eti"),
         (COLYAK_PROFILI, "pirinç yufkası"),
-        (COLYAK_PROFILI, "mısır ekmeği"),
         (COLYAK_PROFILI, "badem unu"),
         (COLYAK_PROFILI, "glutensiz bisküvisi"),
         (COLYAK_PROFILI, "glutensiz köy ekmeği"),
@@ -138,9 +137,11 @@ def test_contains_positive_food_mention_direct_assertions() -> None:
     assert contains_positive_food_mention(
         "pirinç yufkası", "yufka", safe_prefixes=("pirinç",)
     ) is False
+    # Güvenlik çekirdeği 2b/2c: malzeme adı öneki yalnız muadil tabanını muaf tutar; mısır ekmeği
+    # Türkiye'de çoğunlukla buğday unu içerir (belirsiz -> engelle, diyetisyen sorusu).
     assert contains_positive_food_mention(
         "mısır ekmeği", "ekmek", safe_prefixes=("mısır",)
-    ) is False
+    ) is True
 
 
 # ── TEK HECELİ KÖK KİLİDİ: YUMUŞAMA "suda"YI SÜT SAYMAMALI ──
@@ -218,7 +219,7 @@ def test_iki_yol_ayni_vurusu_verir(metin: str, alias: str, beklenen: bool) -> No
 # yolunda muafken katalog yolundan sızıyordu; aşağıdaki testler iki yolu birlikte
 # kilitler.
 
-@pytest.mark.parametrize("malzeme", ["mısır ekmeği", "glutensiz köy ekmeği"])
+@pytest.mark.parametrize("malzeme", ["glutensiz köy ekmeği"])
 def test_onek_muafiyeti_katalog_yolundan_da_serbest(malzeme: str) -> None:
     """Önek muaf malzeme çölyakta hiçbir yoldan tetiklemez; katalog vuruşu ayrıca doğrulanır."""
     assert _bloke(COLYAK_PROFILI, [malzeme]) is False, f"{malzeme} serbest kalmalıydı"
