@@ -289,6 +289,7 @@ def denetleyici_node(state: AgentState) -> dict:
     Numaralı seçim önce çözülür; RuleEngine/alerjen ve ilaç-besin kontrolleri her turda çözülmüş öneride çalışır."""
     onerilen_yemek = str(state.get("uzman_onerisi") or "").strip()
     istek_metni = str(state.get("istek") or "").strip()
+    quality_profile = _quality_profile_from_snapshot(state.get("resolved_profile_snapshot"))
     # Sayısal seçim deterministik kontrollerden ÖNCE çözülür; kontroller gerçek yemek adında çalışır.
     if onerilen_yemek.isdigit():
         resolved_meal = _resolve_numeric_meal_selection(onerilen_yemek, state)
@@ -304,7 +305,8 @@ def denetleyici_node(state: AgentState) -> dict:
                     metadata={"selected_index": selected_index},
                 )
             ]
-        else:
+        # Çözülemeyen numara: istek alerjen/kaçınılacak içeriyorsa aşağıdaki bloklu dala düşer.
+        elif not RuleEngine().check_rules(quality_profile, istek_metni, [istek_metni]).get("found_risks"):
             warning = (
                 "Seçtiğin numarayı önceki seçeneklerle güvenli biçimde eşleştiremedim. "
                 "İlaç-besin etkileşimini doğrulayabilmem için yemek adını açıkça yazar mısın? "
@@ -330,7 +332,6 @@ def denetleyici_node(state: AgentState) -> dict:
                 risk_score=confidence["medical_risk"],
                 confidence=confidence,
             )
-    quality_profile = _quality_profile_from_snapshot(state.get("resolved_profile_snapshot"))
     policy_result = PolicyEngine().check_policy(quality_profile, state.get("hedef_islem", "meal_recommendation"))
     policy_warning = " ".join(policy_result.get("applied_policies") or [])
     rule_inputs = [onerilen_yemek]

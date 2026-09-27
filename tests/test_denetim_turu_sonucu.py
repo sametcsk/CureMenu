@@ -178,6 +178,31 @@ def test_numarali_secim_ikinci_turda_da_alerjen_kontrolunden_gecer(monkeypatch):
     assert "ezmeli tost" not in final_response_text(sonuc)
 
 
+def test_cozulemeyen_numara_istekteki_alerjeni_yine_bloklar(monkeypatch):
+    _denetmen_yanitlari(monkeypatch, ["SAFE: YES\nREASON:"])
+    state = _numarali_secim_durumu("1. Mercimek corbasi", "7")
+    state["istek"] = "7 numara, yer fıstığı ezmeli tost olsun"
+
+    sonuc = {**state, **denetleyici_node(state)}
+
+    assert sonuc["guvenli_mi"] is False
+    assert safety_outcome(sonuc)[0] is True
+    assert any(
+        e["event_type"] == "RuleTriggered" and e["status"] == "blocked" for e in sonuc["governance_events"]
+    )
+
+
+def test_cozulemeyen_numara_temiz_istekte_inceleme_yanitini_korur(monkeypatch):
+    _denetmen_yanitlari(monkeypatch, [])
+    state = _numarali_secim_durumu("1. Mercimek corbasi", "7")
+
+    sonuc = {**state, **denetleyici_node(state)}
+
+    assert sonuc["guvenli_mi"] is True
+    assert sonuc["uzman_onerisi"] is None
+    assert safety_outcome(sonuc) == (False, True)
+
+
 def test_kpi_onceki_tur_izini_bloklu_saymaz(monkeypatch):
     from src.governance.kpi import calculate_clinical_kpis
 
@@ -188,6 +213,23 @@ def test_kpi_onceki_tur_izini_bloklu_saymaz(monkeypatch):
     assert calculate_clinical_kpis([], olaylar)["blocked_decision_events"] == 0
     tek_red = [{**e, "decision_id": "dec_2"} for e in olaylar if e["metadata"].get("denetim_turu") == 1]
     assert calculate_clinical_kpis([], tek_red)["blocked_decision_events"] >= 1
+    # Karışık: dec_1 (tur 1 red, tur 2 temiz) + dec_2 (yalnız tur 1 red) → yalnız dec_2 sayılır.
+    karisik = calculate_clinical_kpis([], olaylar + tek_red)["blocked_decision_events"]
+    assert karisik == calculate_clinical_kpis([], tek_red)["blocked_decision_events"] >= 1
+
+
+def test_kpi_son_tur_bloklu_ise_sayar(monkeypatch):
+    from src.governance.kpi import calculate_clinical_kpis
+
+    _denetmen_yanitlari(monkeypatch, ["SAFE: YES\nREASON:", "SAFE: NO\nREASON: Emin değilim."])
+    sonuc = _iki_tur(_durum(), "Ezogelin corbasi")
+    olaylar = [{**e, "decision_id": "dec_3"} for e in sonuc["governance_events"]]
+    son_tur_bloklu = [
+        e for e in olaylar if e["metadata"].get("denetim_turu") == 2 and e["status"] == "blocked"
+    ]
+
+    assert son_tur_bloklu
+    assert calculate_clinical_kpis([], olaylar)["blocked_decision_events"] == len(son_tur_bloklu)
 
 
 def test_denetim_turu_etiketi_her_turda_artar(monkeypatch):
