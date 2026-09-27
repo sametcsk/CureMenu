@@ -26,6 +26,10 @@ ZAMAN_ASIMI = "İstek zaman aşımına uğradı. Lütfen tekrar deneyin."
 BAGLANTI_HATASI = "Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edin."
 COK_FAZLA_ISTEK = "Çok fazla istek gönderdiniz. Lütfen biraz bekleyip tekrar deneyin."
 MENU_BOS = "Menü okunamadı veya sayfa boş."
+MENU_DOGRULANAMADI_BASLIK = "### ⚠️ Doğrulanamadı"
+MENU_DOGRULANAMADI_ACIKLAMA = (
+    "Profiliniz tam doğrulanamadığı için bu menüdeki hiçbir yemek güvenli olarak sınıflandırılmadı."
+)
 MENU_FOTO_OKUNAMADI = "Fotoğraftan menü okunamadı. Lütfen daha net bir menü fotoğrafı yükleyin."
 PLAN_OLUSTURULAMADI = (
     "Haftalık planı şu an hazırlayamadım. Birazdan tekrar deneyebiliriz."

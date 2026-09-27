@@ -8,7 +8,7 @@ import re
 
 from src.llm import invoke_with_model_fallback, parse_llm_response
 from src.logger import get_logger
-from src.messages import unresolved_profil_hatasi
+from src.messages import MENU_DOGRULANAMADI_ACIKLAMA, MENU_DOGRULANAMADI_BASLIK, unresolved_profil_hatasi
 from src.quality.food_constraints import resolve_food_constraints
 from src.quality.rule_engine import RuleEngine, contains_positive_food_mention
 from src.medical_knowledge.safety_checker import check_medication_food_safety
@@ -140,11 +140,7 @@ def _build_safe_menu_fallback(violations: list[str]) -> str:
 
 def _dogrulanamadi_metni(unresolved: tuple[str, ...]) -> str:
     """Tanınmayan profil öğesi varken dönülen metin: hiçbir yemek Güvenli sınıfına girmez."""
-    return (
-        "### ⚠️ Doğrulanamadı\n"
-        f"{unresolved_profil_hatasi(unresolved)}\n\n"
-        "Profiliniz tam doğrulanamadığı için bu menüdeki hiçbir yemek güvenli olarak sınıflandırılmadı."
-    )
+    return f"{MENU_DOGRULANAMADI_BASLIK}\n{unresolved_profil_hatasi(unresolved)}\n\n{MENU_DOGRULANAMADI_ACIKLAMA}"
 
 
 def menu_danismani(ham_metin: str, profil_ozeti: str, snapshot) -> str:

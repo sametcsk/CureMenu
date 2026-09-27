@@ -24,6 +24,6 @@ olmaz. Testler ağa çıkmaz. LLM klinik sayı üretmez. `docs/architecture/prin
 | 5 | 0.7 iddia yumuşatma | Ürün metinlerinde tanı/tedavi çağrışımı | `clinical-safety-review` temiz; metin testleri | 0,5-1 gün | Klinik metin kararı |
 | 6 | QR fotoğraftan okuma | Deterministik çözme (zxing-cpp veya opencv) + SSRF-güvenli fetch (izinli şema, özel IP engeli, boyut/zaman/yönlendirme sınırı) | SSRF testleri; ağ kilidi altında mock'lu fetch testleri | 1-1,5 gün | Yeni bağımlılık (`requirements.txt` mimari kapı + gerekçe) |
 | 7 | Promptfoo minimal set | Akış başına 5-10 Türkçe sentetik vaka; T3 öncesi/sonrası kalite karşılaştırması (gerçek model, kişisel veri yok). Prompt denetiminden devreden, önce/sonra ölçülerek: diyetisyen çıktı şablonu (bulgu 6: "en fazla 3" ile tam 3 maddeli şablon çelişkisi) ve prompt'lardaki büyük harf (CRITICAL/MUST) üslubu | Set commit'li; karşılaştırma raporu | 1 gün | Yeni araç/bağımlılık; gerçek model çağrısı maliyeti |
-| 8 | Dondurma | Handoff'a "çekirdek donduruldu", açık borçlar listesi, tag `core-freeze-2026-10-10` | Tag push'lu; kapı + paket yeşil | 0,5 gün | Tag push geri alınabilir ama paylaşılan; kurucu onayı |
+| 8 | Dondurma | Handoff'a "çekirdek donduruldu", açık borçlar listesi, tag `core-freeze-2026-10-10`; prompt denetimini son kontrol olarak yeniden çalıştır (kurucu kararı 27.09 B7) | Tag push'lu; kapı + paket yeşil; son prompt denetimi raporu | 0,5 gün | Tag push geri alınabilir ama paylaşılan; kurucu onayı |
 
 Toplam tahmin: 11-14 iş günü; 10 Ekim'e sığmayan görevler sırayla sonraya kayar (sıra korunur).

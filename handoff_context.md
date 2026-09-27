@@ -839,6 +839,13 @@ Bu dört dosya tavanı **zaten** aşıyor; yalnızca onları **daha uzun** yapan
     - API anahtarları yalnız `.env`'de.
     - **Kayıtlı sağlayıcılar (verisiz işler):** henüz yok. Bugün yalnız Gemini (`GOOGLE_API_KEY`) tanımlı; P0-3b hattı tek aile modunda çalışıyor.
     - Test ağ kilidi (`tests/conftest.py` `_test_ag_kilidi`): pytest süreci içindeki yerel olmayan senkron socket bağlantısı, yerel olmayan host adı çözümlemesi (Windows asyncio bağlantıları dahil) ve `src.llm.build_llm` ile gerçek LLM istemcisi kurulumu engellenir; ürün kodu hatayı yutsa bile test teardown'da kırmızı olur. **Kapsam dışı (bilinen açıklar):** E2E'nin ayrı süreçte başlattığı sunucu ve tarayıcı, sayısal dış IP'ye asyncio bağlantısı, UDP, doğrudan `_socket` kullanımı, oturum kapsamlı fixture'ların kurulumu ve `src/llm.py` içindeki import anında kurulan (şu an kullanılmayan) `llm`/`fast_llm` nesneleri.
+28. **Borç listesi (kurucu kararı 27.09 B7).**
+    - **CureBot serbest yanıt sayı temizliği** (`src/routers/chat.py` ~1423 doğal hızlı yol, ~1568 araç döngüsü): klinik sayı süzgeci bu iki yolda yama düzeyinde. Kalıcı çözüm Görev 4 yapısal çıktısıyla. Sahip: backend; zaman: beta öncesi.
+    - **Denetmen `SAFE: NO` gerekçesi serbest metin olarak `RiskClassified` metadata'sına giriyor** (`src/nodes.py` ~625/670; klinik karar kaydına gider). Hedef: sabit gerekçe kodu (serbest metin yok). Sahip: backend + klinik güvenlik incelemesi; zaman: beta öncesi.
+    - **Known-debt dosyaların büyümesi:** `wc -l` (27.09): `src/nodes.py` 1189 (CLAUDE.md kaydı 1175), `src/routers/tools.py` 1462 (kayıt 1457), `src/routers/chat.py` 1646. Yeni davranış bu dosyalara eklenmez, dokunulan kod modüle taşınır. Sahip: backend; zaman: çekirdek dondurma (Görev 8) öncesi ölçüm, bölme beta sonrası.
+    - **Denetmen yeniden deneme sonrası kullanılabilirlik:** B5 incelemede; B5 entegre edilince "çözüldü" işaretlenecek. Sahip: backend.
+    - **B3:** canlı DB servis-malzemesi betiği (`scripts/fix_recipe_servis_malzemeleri.py`, çalıştırılmadı) kurucu onayı bekliyor; onaydan sonra fikstür `--refresh-fixture` + taban (yalnız sıkılaşma) + provenans. Sahip: kurucu → backend.
+    - **B2:** fıstık üst kümesi hazır (`a93396a`), uygulanmadı: Antep/çam için LLM satırı yok, kapsam koruması "koşmadı" diyor ("sorulan kod, sıfır satır" kararı). Sahip: kurucu kararı → backend.
 
 ### 11.5 KLİNİK KURAL KAPSAMI (yüksek öncelik — diyetisyen kararı, kod kararı değil)
 
