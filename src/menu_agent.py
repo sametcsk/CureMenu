@@ -10,7 +10,7 @@ from src.logger import get_logger
 from src.messages import (
     MENU_ANALIZ_DOGRULANAMADI, MENU_BOLUM_BASLIKLARI, MENU_BOS, MENU_DOGRULANAMADI_ACIKLAMA,
     MENU_AD_OKUNAMADI, MENU_DOGRULANAMADI_BASLIK, MENU_GEREKCE_DIKKAT, MENU_GEREKCE_DOGRULANAMADI, MENU_GEREKCE_KISIT,
-    MENU_GEREKCE_TAHMIN, MENU_NOTU, garson_sorusu, unresolved_profil_hatasi,
+    MENU_GEREKCE_OLASI, MENU_GEREKCE_TAHMIN, MENU_NOTU, garson_sorusu, unresolved_profil_hatasi,
 )
 from src.models import MenuAnalizi, MenuSonucu, MenuSonucYemegi, MufettisKarari
 from src.presentation import klinik_sayilari_temizle
@@ -182,10 +182,13 @@ def menu_yapisal_analiz(ham_metin: str, snapshot) -> MenuSonucu:
         kaynak_beyan = y.malzeme_kaynagi
         if ham_satir is None or len(ham_satir.strip()) <= len(normalize_catalog_text(y.ad)) + 2:
             kaynak_beyan = "tahmin"
-        ihlaller, dikkat = _yemek_denetimi([y.ad, *malzemeler, gerekce, ham_satir or ""], snapshot, fc)
+        parcalar = [y.ad, *malzemeler, gerekce, ham_satir or ""]
+        ihlaller, dikkat = _yemek_denetimi(parcalar, snapshot, fc)
+        # G4a-ek: belirsiz yemek adı ("kebap" marinesi) kısıtlı malzemeyi sıkça içerir -> en iyi "teyit".
+        olasi = any(contains_positive_food_mention("\n".join(parcalar), t) for t in fc.teyit_ingredients)
         aday_mufettis = indirmeler.get(sira, "uygun")
         aday_det = "kacin" if ihlaller else "dogrulanamadi" if not malzemeler or ad == MENU_AD_OKUNAMADI else (
-            "dikkatli" if dikkat else "teyit" if kaynak_beyan == "tahmin" else "uygun")
+            "dikkatli" if dikkat else "teyit" if kaynak_beyan == "tahmin" or olasi else "uygun")
         sinif = _en_kotu(y.sinif, aday_mufettis, aday_det, mufettis_tavani)
         kaynak = ("deterministik" if sinif == aday_det and sinif != y.sinif
                   else "mufettis" if sinif == aday_mufettis and sinif != y.sinif else "model")
@@ -196,6 +199,8 @@ def menu_yapisal_analiz(ham_metin: str, snapshot) -> MenuSonucu:
             gerekce = MENU_GEREKCE_DOGRULANAMADI
         elif sinif == "dikkatli" and dikkat and y.sinif == "uygun":
             gerekce = MENU_GEREKCE_DIKKAT
+        elif sinif == "teyit" and olasi:
+            gerekce = MENU_GEREKCE_OLASI
         elif sinif == "teyit" and not gerekce:
             gerekce = MENU_GEREKCE_TAHMIN
         sorular = [garson_sorusu(terimler)] if sinif in {"teyit", "dikkatli", "dogrulanamadi"} else []

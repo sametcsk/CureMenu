@@ -53,6 +53,7 @@ MENU_GEREKCE_TAHMIN ="İçerik menüde yazmıyor, yemek adından tahmin edildi."
 MENU_GEREKCE_DOGRULANAMADI = "Malzemeleri belirlenemedi."
 MENU_GEREKCE_KISIT = "Profilinizdeki bir kısıtla uyuşmuyor."
 MENU_GEREKCE_DIKKAT = "Profilinizdeki bir dikkat notuyla ilgili olabilir."
+MENU_GEREKCE_OLASI = "Bu yemek, kısıtladığınız bir malzemeyle sıkça hazırlanır (sos, marine ya da hamur); garsona sorun."
 
 
 def garson_sorusu(terimler: list[str] | tuple[str, ...]) -> str:

@@ -1,5 +1,5 @@
 {
-  "version": "food_constraints:v11",
+  "version": "food_constraints:v17",
   "ingredient_groups": {
     "cow_milk": {
       "aliases": [
@@ -18,7 +18,7 @@
         "kaşar",
         "whey",
         "peynir altı suyu tozu",
-        "kazein", "bisküvi", "cheddar", "chocolate", "çikolata", "mozzarella", "parmesan", "pesto", "protein tozu"
+        "kazein", "bisküvi", "cheddar", "chocolate", "çikolata", "mozzarella", "parmesan", "pesto", "protein tozu", "ali nazik", "baklava", "cacık", "çılbır", "güllaç", "haydari", "iskender", "katmer", "kazandibi", "keşkül", "kumpir", "künefe", "lazanya", "mantı", "pankek", "pizza", "profiterol", "supangle", "sütlaç", "tavuk göğsü tatlısı", "tavukgöğsü", "trileçe", "waffle", "muhallebi", "poğaça"
       ],
       "allowed_prefixes": [
         "bitkisel",
@@ -27,7 +27,8 @@
         "yulaf",
         "pirinç",
         "hindistan cevizi"
-      ]
+      ],
+      "teyit_aliases": ["beyti", "börek", "döner", "erişte", "gözleme", "kadayıf", "kebab", "kebap", "kek", "kurabiye", "lokma", "mücver", "pasta", "pide", "revani", "tavuk göğsü", "tavuk kanat", "tavuk şiş", "tost", "tulumba", "krep", "açma", "dondurma"]
     },
     "lactose_dairy": {
       "aliases": [
@@ -61,8 +62,9 @@
       ]
     },
     "egg": {
-      "aliases": ["yumurta", "egg", "mayonez", "bisküvi", "pancake tozu"],
-      "allowed_prefixes": ["vegan"]
+      "aliases": ["yumurta", "egg", "mayonez", "bisküvi", "pancake tozu", "çılbır", "erişte", "mantı", "menemen", "pankek", "profiterol", "revani", "trileçe", "tulumba", "waffle", "omlet", "poğaça"],
+      "allowed_prefixes": ["vegan"],
+      "teyit_aliases": ["açma", "börek", "köfte", "kurabiye", "lazanya", "pasta", "pide", "kek", "krep", "mücver"]
     },
     "peanut": {
       "aliases": ["yer fıstığı", "yer fıstığı ezmesi", "yer fıstık", "peanut", "fıstık ezme", "kuruyemiş"],
@@ -96,7 +98,7 @@
         "frik",
         "seitan",
         "soya sosu",
-        "bira", "granola", "pancake tozu", "panko", "yulaf"
+        "bira", "granola", "pancake tozu", "panko", "yulaf", "aşure", "baklava", "bazlama", "beyti", "çiğ köfte", "çiğköfte", "et dürüm", "gözleme", "güllaç", "hamburger", "içli köfte", "içliköfte", "iskender", "kadayıf", "kalamar tava", "katmer", "kısır", "künefe", "lahmacun", "lazanya", "mantı", "mercimek köfte", "midye tava", "muhammara", "pankek", "pizza", "profiterol", "revani", "tantuni", "tarator", "tavuk dürüm", "tempura", "trileçe", "tulumba", "waffle", "börek", "krep", "kurabiye", "poğaça", "tost"
       ],
       "allowed_prefixes": [
         "glutensiz",
@@ -108,7 +110,8 @@
         "hindistan cevizi",
         "kestane",
         "soya"
-      ]
+      ],
+      "teyit_aliases": ["döner", "hamsi tava", "köfte", "lokma", "supangle", "açma", "kek", "pasta", "pişi", "sandviç", "mücver"]
     },
     "offal": {
       "aliases": ["sakatat", "ciğer", "böbrek eti", "dana böbrek", "kuzu böbrek", "işkembe"],
@@ -116,11 +119,13 @@
     },
     "shellfish": {
       "aliases": ["kabuklu deniz ürünleri", "karides", "midye", "kalamar", "ıstakoz", "yengeç", "istiridye", "kerevit", "kabuklu deniz ürünü", "shellfish"],
-      "allowed_prefixes": []
+      "allowed_prefixes": [],
+      "teyit_aliases": ["paella"]
     },
     "fish": {
-      "aliases": ["balık", "somon", "ton balığı", "sardalya", "hamsi", "levrek", "çipura", "fish"],
-      "allowed_prefixes": []
+      "aliases": ["balık", "somon", "ton balığı", "sardalya", "hamsi", "levrek", "çipura", "fish", "alabalık", "anchovy", "çinekop", "çupra", "istavrit", "kalkan", "lakerda", "lüfer", "mezgit", "orkinos", "palamut", "sardalye", "uskumru"],
+      "allowed_prefixes": [],
+      "teyit_aliases": ["barbunya", "paella", "sushi", "barbun", "salmon"]
     },
     "mustard": {
       "aliases": ["hardal", "acı sos", "baharatlar", "cajun baharatı", "ev yapımı mayonez", "hardallı sos", "kajun baharatı", "kornişon turşu", "light ketçap", "light mayonez", "turşu", "turşu suyu", "baharat"],
@@ -136,11 +141,13 @@
     },
     "sesame": {
       "aliases": ["susam", "helva", "humus", "simit", "susam yağı", "tahin", "tahin helvası", "hummus", "zahter"],
-      "allowed_prefixes": []
+      "allowed_prefixes": [],
+      "teyit_aliases": ["hamburger", "tarator"]
     },
     "pistachio": {
       "aliases": ["antep fıstığı", "antep fıstığı içi", "baklava", "fıstık", "fıstıklı baklava", "fıstıklı dondurma", "fıstıklı lokum", "künefe", "şam fıstığı", "cashew", "kaju", "pistachio"],
-      "allowed_prefixes": []
+      "allowed_prefixes": [],
+      "teyit_aliases": ["kadayıf", "katmer"]
     },
     "pine_nut": {
       "aliases": ["çam fıstığı", "dolma", "dolmalık fıstık", "fıstık", "iç pilav", "midye dolma", "pesto", "pine nut"],
@@ -151,12 +158,14 @@
       "allowed_prefixes": []
     },
     "walnut": {
-      "aliases": ["ceviz", "pekan", "pecan", "walnut", "baklava", "cevizli sucuk", "pestil"],
-      "allowed_prefixes": []
+      "aliases": ["ceviz", "pekan", "pecan", "walnut", "baklava", "cevizli sucuk", "pestil", "güllaç", "içli köfte", "içliköfte", "muhammara"],
+      "allowed_prefixes": [],
+      "teyit_aliases": ["aşure", "kadayıf", "tarator"]
     },
     "tree_nut": {
-      "aliases": ["fındık", "ceviz", "badem", "kaju", "antep fıstığı", "pekan", "makadamya", "badem sütü", "badem içeceği", "badem sütlü", "orman fındığı", "almond", "baklava", "brezilya cevizi", "cashew", "cevizli sucuk", "fıstık", "hazelnut", "künefe", "kuruyemiş", "macadamia", "marzipan", "nuga", "pecan", "pestil", "pistachio", "pralin", "şam fıstığı", "walnut"],
-      "allowed_prefixes": []
+      "aliases": ["fındık", "ceviz", "badem", "kaju", "antep fıstığı", "pekan", "makadamya", "badem sütü", "badem içeceği", "badem sütlü", "orman fındığı", "almond", "baklava", "brezilya cevizi", "cashew", "cevizli sucuk", "fıstık", "hazelnut", "künefe", "kuruyemiş", "macadamia", "marzipan", "nuga", "pecan", "pestil", "pistachio", "pralin", "şam fıstığı", "walnut", "aşure", "güllaç", "içli köfte", "içliköfte", "keşkül", "muhammara", "tarator"],
+      "allowed_prefixes": [],
+      "teyit_aliases": ["kadayıf", "katmer"]
     },
     "sulphite": {
       "aliases": ["sülfit", "dondurulmuş patates", "hazır patates püresi", "kükürt dioksit", "kükürtlü", "kuru kayısı", "kuru meyve", "kuru üzüm", "nar ekşisi", "patates cipsi", "şarap", "sirke", "turşu", "vinegar", "wine"],
@@ -164,15 +173,17 @@
     },
     "mollusc": {
       "aliases": ["midye", "kalamar", "ahtapot", "istiridye", "deniz mahsulleri", "deniz tarağı", "deniz ürünleri", "escargot", "mürekkep balığı", "mussel", "octopus", "oyster", "salyangoz", "snail", "squid", "sübye"],
-      "allowed_prefixes": []
+      "allowed_prefixes": [],
+      "teyit_aliases": ["paella"]
     },
     "almond": {
-      "aliases": ["badem", "acıbadem kurabiyesi", "almond", "marzipan"],
+      "aliases": ["badem", "acıbadem kurabiyesi", "almond", "marzipan", "keşkül"],
       "allowed_prefixes": []
     },
     "hazelnut": {
       "aliases": ["fındık", "hazelnut", "kakaolu fındık kreması", "nuga", "pralin"],
-      "allowed_prefixes": []
+      "allowed_prefixes": [],
+      "teyit_aliases": ["aşure", "tarator"]
     }
   },
   "profile_rules": [

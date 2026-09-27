@@ -13,8 +13,8 @@
  "soya alerjisi": false,
  "susam": false,
  "susam alerjisi": false,
- "süt": true,
- "süt alerjisi": true,
+ "süt": false,
+ "süt alerjisi": false,
  "yumurta alerjisi": false,
  "çölyak": false
 }

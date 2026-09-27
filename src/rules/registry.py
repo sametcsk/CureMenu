@@ -202,6 +202,11 @@ def load_food_constraint_registry() -> dict[str, Any]:
                 raw_group.get("allowed_prefixes"),
                 field_name=f"{group_name}.allowed_prefixes",
             ),
+            # Belirsiz yemek adı (ör. "kebap" marinesi): yasak değil, menüde en iyi "teyit" (G4a-ek).
+            "teyit_aliases": _as_str_list(
+                raw_group.get("teyit_aliases"),
+                field_name=f"{group_name}.teyit_aliases",
+            ),
         }
 
     validated_rules: list[dict[str, Any]] = []

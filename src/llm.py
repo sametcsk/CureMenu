@@ -5,13 +5,15 @@ All modules import model instances and helpers from here so model changes,
 fallbacks and response parsing stay consistent across text, vision and fast chat.
 """
 
+import json
 import time
 from collections.abc import Iterable
+from functools import lru_cache
 from typing import Any
 
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from src.config import settings
 from src.llm_telemetry import extract_usage, record_llm_usage
@@ -111,7 +113,8 @@ def invoke_with_model_fallback(
             if tools:
                 client = client.bind_tools(list(tools))
             if response_schema is not None:
-                client = client.with_structured_output(response_schema, method="json_schema", include_raw=True)
+                client = client.with_structured_output(gemini_semasi(response_schema), method="json_schema",
+                                                       include_raw=True)
             response = client.invoke(payload)
             raw = response.get("raw") if response_schema is not None else response
             record_llm_usage(
@@ -145,13 +148,55 @@ def invoke_with_model_fallback(
     raise last_error
 
 
+# Gemini json_schema modunun kabul ettiği anahtarlar. Gerçek API (27.09.2026 elle doğrulama) pydantic'in
+# ham şemasını ($defs/$ref, maxLength/minLength/maxItems, default, title) 400 INVALID_ARGUMENT ile reddetti.
+_GEMINI_SEMA_ANAHTARLARI = frozenset({"type", "properties", "required", "items", "enum", "description"})
+
+
+def _duz_sema(sema: dict, tanimlar: dict) -> dict:
+    if "$ref" in sema:
+        return _duz_sema(tanimlar[sema["$ref"].rsplit("/", 1)[-1]], tanimlar)
+    if bilesik := {"anyOf", "oneOf", "allOf"} & set(sema):
+        # Sessizce silinirse alan tipsiz kalır (Optional[...]): şema yazılırken açık hata.
+        raise ValueError(f"Gemini şemasında desteklenmeyen bileşik tip: {sorted(bilesik)}")
+    duz = {k: v for k, v in sema.items() if k in _GEMINI_SEMA_ANAHTARLARI}
+    if "const" in sema:
+        duz["enum"] = [sema["const"]]
+    if "properties" in duz:
+        duz["properties"] = {k: _duz_sema(v, tanimlar) for k, v in duz["properties"].items()}
+    if "items" in duz:
+        duz["items"] = _duz_sema(duz["items"], tanimlar)
+    return duz
+
+
+@lru_cache(maxsize=32)
+def _gemini_semasi_onbellek(response_schema: type[BaseModel]) -> str:
+    ham = response_schema.model_json_schema()
+    return json.dumps(_duz_sema(ham, ham.get("$defs", {})), ensure_ascii=False)
+
+
+def gemini_semasi(response_schema: type[BaseModel]) -> dict:
+    """Pydantic modelinin Gemini'nin kabul ettiği düz JSON şeması (inline, yalnız izinli anahtarlar).
+
+    Uzunluk/adet sınırları şemadan düşer ama kaybolmaz: yanıt `_yapisal_sonuc`'ta aynı pydantic
+    modeliyle doğrulanır, uymayan yanıt StructuredOutputError'dır.
+    """
+    return json.loads(_gemini_semasi_onbellek(response_schema))
+
+
 def _yapisal_sonuc(response: dict, response_schema: type[BaseModel], model_name: str) -> BaseModel:
     parsed = response.get("parsed")
-    if response.get("parsing_error") is not None or not isinstance(parsed, response_schema):
+    sonuc = None
+    if response.get("parsing_error") is None and parsed is not None:
+        try:
+            sonuc = response_schema.model_validate(parsed)
+        except ValidationError:
+            sonuc = None
+    if sonuc is None:
         # Zero-PHI: model çıktısı ve doğrulama metni loga yazılmaz, yalnız şema adı.
         logger.warning("event=llm_schema_error schema=%s model=%s", response_schema.__name__, model_name)
         raise StructuredOutputError(f"{response_schema.__name__} şemasına uymayan model yanıtı")
-    return parsed
+    return sonuc
 
 
 def _count_images(payload: Any) -> int:

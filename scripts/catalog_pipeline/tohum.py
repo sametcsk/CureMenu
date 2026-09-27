@@ -132,6 +132,88 @@ _YENI_TOHUM = [
         "turşu", "nar ekşisi", "hazır patates püresi", "dondurulmuş patates", "patates cipsi", "wine", "vinegar")),
 ]
 
+# Kurucu talimatı 27.09 akşam (G4a-ek): adında alerjen geçmeyen yaygın Türk mutfağı yemekleri.
+# Kesin bileşim -> grup alias'ı (menüde Kaçın); belirsiz bileşim -> TEYIT_TOHUM (menüde en iyi "teyit").
+_K7 = ("kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; "
+       "diyetisyen gevşetebilir)")
+_YEMEK_KESIN = [
+    # Sütlü tatlılar
+    *(("sut", u, "sütlü tatlı: süt bazlıdır") for u in (
+        "sütlaç", "muhallebi", "kazandibi", "tavukgöğsü", "tavuk göğsü tatlısı", "keşkül", "güllaç", "profiterol",
+        "trileçe", "supangle")),
+    ("badem", "keşkül", "yaygın bileşim: badem"), ("sert_kabuklu", "keşkül", "yaygın bileşim: badem"),
+    ("ceviz", "güllaç", "yaygın bileşim: ceviz"), ("sert_kabuklu", "güllaç", "yaygın bileşim: ceviz"),
+    ("gluten", "güllaç", "güllaç yaprağı buğday unu/nişastası içerir"),
+    *(("yumurta", u, "yaygın bileşim: yumurta") for u in ("profiterol", "trileçe")),
+    *(("gluten", u, "yaygın bileşim: buğday unu") for u in ("profiterol", "trileçe")),
+    # Hamur işi / un
+    *(("gluten", u, "hamur işi: buğday unu") for u in (
+        "börek", "lahmacun", "mantı", "gözleme", "poğaça", "katmer", "kadayıf", "baklava", "revani",
+        "tulumba", "bazlama", "tantuni", "tavuk dürüm", "et dürüm", "pizza", "hamburger", "tost",
+        "lazanya", "krep", "pankek", "waffle", "kurabiye", "tempura", "midye tava",
+        "kalamar tava", "iskender", "beyti", "künefe")),
+    *(("yumurta", u, "yaygın bileşim: yumurta") for u in (
+        "mantı", "revani", "tulumba", "pankek", "waffle", "omlet", "menemen", "çılbır")),
+    *(("yumurta", u, f"yaygın bileşim: yumurta (hamurda ya da üstüne sürülür); {_FE}") for u in ("erişte", "poğaça")),
+    *(("sut", u, "yaygın bileşim: süt/yoğurt/tereyağı/peynir") for u in (
+        "mantı", "katmer", "künefe", "çılbır", "pizza", "lazanya", "pankek", "waffle", "kumpir", "iskender",
+        "ali nazik", "cacık", "haydari")),
+    *(("sut", u, f"yaygın bileşim: süt/tereyağı hamurda; {_FE}") for u in ("baklava", "poğaça")),
+    # Diğer
+    ("gluten", "aşure", "yaygın bileşim: buğday (aşurelik)"),
+    ("sert_kabuklu", "aşure", f"yaygın bileşim: ceviz/fındık süslemesi; {_FE}"),
+    *(("gluten", u, "yaygın bileşim: bulgur") for u in (
+        "çiğ köfte", "çiğköfte", "içli köfte", "içliköfte", "kısır", "mercimek köfte")),
+    *(("ceviz", u, "yaygın bileşim: ceviz") for u in ("içli köfte", "içliköfte", "muhammara")),
+    *(("sert_kabuklu", u, "yaygın bileşim: ceviz/fındık") for u in ("içli köfte", "içliköfte", "muhammara", "tarator")),
+    *(("gluten", u, "yaygın bileşim: ekmek içi/galeta") for u in ("tarator", "muhammara")),
+    # Balık yemekleri: adında "balık" geçmeyen türler
+    *(("balik", u, "balık türü") for u in (
+        "lüfer", "palamut", "uskumru", "istavrit", "çupra", "kalkan", "mezgit", "lakerda", "alabalık",
+        "sardalye", "çinekop", "orkinos", "anchovy")),
+]
+_YEMEK_TEYIT = [
+    ("sut", "tavuk göğsü", "belirsiz: sütlü tatlı ya da tavuk eti olabilir"),
+    *(("sut", u, "belirsiz: marine/sos/yanında yoğurt olabilir") for u in (
+        "kebap", "kebab", "tavuk şiş", "tavuk kanat", "beyti", "döner")),
+    *(("sut", u, "belirsiz: peynir/süt/tereyağı içerebilir") for u in (
+        "börek", "pide", "gözleme", "erişte", "kadayıf", "revani", "tulumba", "lokma", "tost", "mücver", "kek",
+        "kurabiye", "pasta")),
+    *(("yumurta", u, "belirsiz: hamurda ya da üstüne sürülen yumurta olabilir") for u in (
+        "börek", "pide", "açma", "lazanya", "kurabiye", "pasta", "köfte")),
+    *(("gluten", u, "belirsiz: un/ekmek/galeta içerebilir") for u in ("supangle", "döner", "köfte", "hamsi tava")),
+    # Lokma tatlısı buğday hamurudur, ama "lokmalık doğrayın" serbest metinde çok yaygın (hat şüpheli
+    # taraması): yasak alias üretilen tarif metnini gereksiz onarım/422'ye iterdi. Yalnız menüde teyit.
+    ("gluten", "lokma", "lokma tatlısı buğday hamurudur; 'lokmalık' yaygın kelime olduğu için yalnız menüde teyit"),
+    # Restoranda krep/kek süt-yumurta içerir; ama bu profillerde "yumurtasız kek" / "sütsüz krep" etiket
+    # muafiyeti yok: yasak alias şefin alternatif tarifini 422'ye iterdi (hat şüpheli taraması).
+    *(("yumurta", u, "restoranda çoğunlukla yumurtalı; alternatif tarif adı yaygın, yalnız menüde teyit")
+      for u in ("kek", "krep")),
+    # "Yumurtasız sebzeli mücver" yumurta profilinde serbest (test_egg_allergy_allows_egg_free_recipe kilidi).
+    ("yumurta", "mücver", "çoğunlukla yumurtalı; 'yumurtasız mücver' serbest kalır (mevcut kilit), yalnız menüde teyit"),
+    ("sut", "krep", "restoranda çoğunlukla sütlü; alternatif tarif adı yaygın, yalnız menüde teyit"),
+    # Bağımsız inceleme ORTA-1/ORTA-2/DÜŞÜK-1: üretilen metin denetimi (`_avoid_pattern`) sağ sınır koymaz;
+    # kısa kök başka kelimenin başı olur ("kek"->"kekik", "pişi"->"pişirin", "açma"->"açmadan",
+    # "dondurma"->"dondurmadan", "pasta"->"pastane", "salmon"->"salmonella", "barbun"->"barbunya").
+    # Yemek kesin olsa da yasak alias tarif/plan metnini 422'ye iterdi: yalnız menüde teyit.
+    *((a, u, "yemek bileşimi yaygın ama kök serbest metinde başka kelimenin başı; yalnız menüde teyit")
+      for a, u in (("gluten", "kek"), ("gluten", "pişi"), ("gluten", "açma"), ("gluten", "pasta"),
+                   ("sut", "açma"), ("sut", "dondurma"), ("balik", "salmon"), ("balik", "barbun"))),
+    # "Glutensiz ekmek ile sebzeli sandviç" çölyakta serbest (test_weekly_plan_explicit_safe_substitutes kilidi).
+    ("gluten", "sandviç", "çoğunlukla buğday ekmeği; 'glutensiz ekmek ile sandviç' serbest kalır, yalnız menüde teyit"),
+    ("gluten", "mücver", "çoğunlukla unlu; 'yumurtasız sebzeli mücver' çölyakta serbest (aynı kilit), yalnız menüde teyit"),
+    *(("ceviz", u, "belirsiz: ceviz içerebilir") for u in ("aşure", "kadayıf", "tarator")),
+    *(("findik", u, "belirsiz: fındık içerebilir") for u in ("aşure", "tarator")),
+    *(("sert_kabuklu", u, "belirsiz: ceviz/Antep fıstığı içerebilir") for u in ("kadayıf", "katmer")),
+    *(("antep_fistigi", u, "belirsiz: Antep fıstığı içerebilir") for u in ("kadayıf", "katmer")),
+    ("susam", "tarator", "belirsiz: bazı bölgelerde tahinle yapılır"),
+    ("susam", "hamburger", "belirsiz: susamlı ekmek"),
+    ("balik", "barbunya", "belirsiz: balık (barbun) ya da fasulye olabilir"),
+    ("balik", "sushi", "belirsiz: çoğunlukla çiğ balık"),
+    *((a, "paella", "belirsiz: deniz ürünlü olabilir") for a in ("balik", "kabuklu", "yumusakca")),
+]
+TEYIT_TOHUM = [{"urun": u, "alerjen": a, "gerekce": f"{g}; {_K7}"} for a, u, g in _YEMEK_TEYIT]
+
 TOHUM = [
     {"urun": "susam", "alerjen": "susam", "gerekce": "alerjenin kendisi (grup kökü)"},
     {"urun": "tahin", "alerjen": "susam", "gerekce": "tahin öğütülmüş susamdır; 13 fikstür tarifi (P0-3 ölçümü)"},
@@ -185,6 +267,7 @@ TOHUM = [
      "gerekce": "yaygın bileşim: Türkiye'de fıstık ezmesi = yer fıstığı ezmesi; kurucu talimatı 27.09 (P0)"},
     # Kurucu talimatı 27.09 (güvenlik çekirdeği 2b/2c): yerleşik alerjen bilgisi, yalnız kısıtlama yönü.
     *({"urun": u, "alerjen": a, "gerekce": f"{g}; {_K6}"} for a, u, g in _YENI_TOHUM),
+    *({"urun": u, "alerjen": a, "gerekce": f"{g}; {_K7}"} for a, u, g in _YEMEK_KESIN),
 ]
 
 # Diyetisyen paketi (açık beta öncesi onay): başlık ve kurucunun diyetisyene bıraktığı sorular.
@@ -213,6 +296,10 @@ DIYETISYEN_SORULARI = [
     "B2: Antep fıstığı profili fıstık ezmesini (yer fıstığı) de engellesin mi?",
     "B2: çam fıstığı profili Antep fıstığını ve yer fıstığını da engellesin mi?",
     "B2: baklava / künefe / dolma / midye dolma / pesto kurucu tohumu — ürün bazında daraltılsın mı?",
+    "G4a-ek: yemek adı tablosu (sütlaç, börek, mantı, aşure, içli köfte …) Kaçın'a bağlandı — ürün bazında daraltılsın mı (ör. dondurma/sorbe, poğaça/açma yumurtası, baklava tereyağı)?",
+    "G4a-ek: belirsiz yemekler (kebap/döner marinesi, börek/pide peyniri, köfte galetası, barbunya, sushi) yalnız menüde 'teyit' — Kaçın'a çıkarılsın ya da listeden düşülsün mü?",
+    "G4a-ek: yumurta profilinde mantı/erişte/poğaça/pankek/waffle/revani/tulumba Kaçın; 'yumurtasız X' adlı alternatif tarif de engellenir (yalnız 'vegan' öneki muaf) — 'yumurtasız' öneki muaf sayılsın mı?",
+    "G4a-ek: sütlü tatlılar yalnız süt alerjisi grubunda; laktoz intoleransı grubuna da eklensin mi (şu an eklenmedi)?",
 ]
 
 # Mevcut bir alerji kuralına eklenecek PROFİL yazımları (malzeme alias'ı değil). Her satır kurucu

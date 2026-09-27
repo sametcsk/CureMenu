@@ -20,7 +20,8 @@
       "alias_onerisi",
       "alerji_kurali_olusturma",
       "tarif_veri_duzeltmesi",
-      "profil_aliasi_ekleme"
+      "profil_aliasi_ekleme",
+      "teyit_aliasi_ekleme"
     ]
   },
   "decisions": [
@@ -5785,6 +5786,4270 @@
       ],
       "gerekce": "belirsiz kullanım: kabuklu deniz ürünü yumuşakçaları da kapsayabilir; fazla engelleme olabilir; kurucu talimatı 27.09 (güvenlik çekirdeği 2, genel onay; kısıtlama yönü, diyetisyen gevşetebilir)",
       "kanonik": "yumuşakçalar"
+    },
+    {
+      "decision_id": "teyit-antep_fistigi-kadayif",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "kadayıf",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.pistachio.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pistachio:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: Antep fıstığı içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "Antep fıstığı"
+    },
+    {
+      "decision_id": "teyit-antep_fistigi-katmer",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "katmer",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.pistachio.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pistachio:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: Antep fıstığı içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "Antep fıstığı"
+    },
+    {
+      "decision_id": "alias-badem-keskul",
+      "tur": "alias_onerisi",
+      "alias": "keşkül",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.almond.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-almond:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: badem; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "badem"
+    },
+    {
+      "decision_id": "alias-balik-alabalik",
+      "tur": "alias_onerisi",
+      "alias": "alabalık",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.fish.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-fish:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: balık türü; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "balık"
+    },
+    {
+      "decision_id": "alias-balik-anchovy",
+      "tur": "alias_onerisi",
+      "alias": "anchovy",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.fish.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-fish:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: balık türü; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "balık"
+    },
+    {
+      "decision_id": "alias-balik-cinekop",
+      "tur": "alias_onerisi",
+      "alias": "çinekop",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.fish.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-fish:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: balık türü; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "balık"
+    },
+    {
+      "decision_id": "alias-balik-cupra",
+      "tur": "alias_onerisi",
+      "alias": "çupra",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.fish.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-fish:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: balık türü; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "balık"
+    },
+    {
+      "decision_id": "alias-balik-istavrit",
+      "tur": "alias_onerisi",
+      "alias": "istavrit",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.fish.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-fish:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: balık türü; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "balık"
+    },
+    {
+      "decision_id": "alias-balik-kalkan",
+      "tur": "alias_onerisi",
+      "alias": "kalkan",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.fish.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-fish:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: balık türü; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "balık"
+    },
+    {
+      "decision_id": "alias-balik-lakerda",
+      "tur": "alias_onerisi",
+      "alias": "lakerda",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.fish.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-fish:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: balık türü; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "balık"
+    },
+    {
+      "decision_id": "alias-balik-lufer",
+      "tur": "alias_onerisi",
+      "alias": "lüfer",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.fish.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-fish:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: balık türü; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "balık"
+    },
+    {
+      "decision_id": "alias-balik-mezgit",
+      "tur": "alias_onerisi",
+      "alias": "mezgit",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.fish.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-fish:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: balık türü; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "balık"
+    },
+    {
+      "decision_id": "alias-balik-orkinos",
+      "tur": "alias_onerisi",
+      "alias": "orkinos",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.fish.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-fish:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: balık türü; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "balık"
+    },
+    {
+      "decision_id": "alias-balik-palamut",
+      "tur": "alias_onerisi",
+      "alias": "palamut",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.fish.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-fish:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: balık türü; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "balık"
+    },
+    {
+      "decision_id": "alias-balik-sardalye",
+      "tur": "alias_onerisi",
+      "alias": "sardalye",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.fish.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-fish:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: balık türü; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "balık"
+    },
+    {
+      "decision_id": "teyit-balik-barbunya",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "barbunya",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.fish.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-fish:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: balık (barbun) ya da fasulye olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "balık"
+    },
+    {
+      "decision_id": "teyit-balik-paella",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "paella",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.fish.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-fish:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: deniz ürünlü olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "balık"
+    },
+    {
+      "decision_id": "teyit-balik-sushi",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "sushi",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.fish.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-fish:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: çoğunlukla çiğ balık; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "balık"
+    },
+    {
+      "decision_id": "alias-balik-uskumru",
+      "tur": "alias_onerisi",
+      "alias": "uskumru",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.fish.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-fish:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: balık türü; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "balık"
+    },
+    {
+      "decision_id": "alias-ceviz-gullac",
+      "tur": "alias_onerisi",
+      "alias": "güllaç",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.walnut.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-walnut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: ceviz; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "ceviz"
+    },
+    {
+      "decision_id": "alias-ceviz-icli-kofte",
+      "tur": "alias_onerisi",
+      "alias": "içli köfte",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.walnut.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-walnut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: ceviz; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "ceviz"
+    },
+    {
+      "decision_id": "alias-ceviz-iclikofte",
+      "tur": "alias_onerisi",
+      "alias": "içliköfte",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.walnut.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-walnut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: ceviz; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "ceviz"
+    },
+    {
+      "decision_id": "alias-ceviz-muhammara",
+      "tur": "alias_onerisi",
+      "alias": "muhammara",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.walnut.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-walnut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: ceviz; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "ceviz"
+    },
+    {
+      "decision_id": "teyit-ceviz-asure",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "aşure",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.walnut.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-walnut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: ceviz içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "ceviz"
+    },
+    {
+      "decision_id": "teyit-ceviz-kadayif",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "kadayıf",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.walnut.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-walnut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: ceviz içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "ceviz"
+    },
+    {
+      "decision_id": "teyit-ceviz-tarator",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "tarator",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.walnut.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-walnut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: ceviz içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "ceviz"
+    },
+    {
+      "decision_id": "teyit-findik-asure",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "aşure",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.hazelnut.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-hazelnut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: fındık içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "fındık"
+    },
+    {
+      "decision_id": "teyit-findik-tarator",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "tarator",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.hazelnut.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-hazelnut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: fındık içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "fındık"
+    },
+    {
+      "decision_id": "alias-gluten-asure",
+      "tur": "alias_onerisi",
+      "alias": "aşure",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: buğday (aşurelik); kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-baklava",
+      "tur": "alias_onerisi",
+      "alias": "baklava",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-bazlama",
+      "tur": "alias_onerisi",
+      "alias": "bazlama",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-beyti",
+      "tur": "alias_onerisi",
+      "alias": "beyti",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-cig-kofte",
+      "tur": "alias_onerisi",
+      "alias": "çiğ köfte",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: bulgur; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-cigkofte",
+      "tur": "alias_onerisi",
+      "alias": "çiğköfte",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: bulgur; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-et-durum",
+      "tur": "alias_onerisi",
+      "alias": "et dürüm",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-gozleme",
+      "tur": "alias_onerisi",
+      "alias": "gözleme",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-gullac",
+      "tur": "alias_onerisi",
+      "alias": "güllaç",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: güllaç yaprağı buğday unu/nişastası içerir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-hamburger",
+      "tur": "alias_onerisi",
+      "alias": "hamburger",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-icli-kofte",
+      "tur": "alias_onerisi",
+      "alias": "içli köfte",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: bulgur; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-iclikofte",
+      "tur": "alias_onerisi",
+      "alias": "içliköfte",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: bulgur; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-iskender",
+      "tur": "alias_onerisi",
+      "alias": "iskender",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-kadayif",
+      "tur": "alias_onerisi",
+      "alias": "kadayıf",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-kalamar-tava",
+      "tur": "alias_onerisi",
+      "alias": "kalamar tava",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-katmer",
+      "tur": "alias_onerisi",
+      "alias": "katmer",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-kisir",
+      "tur": "alias_onerisi",
+      "alias": "kısır",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: bulgur; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-kunefe",
+      "tur": "alias_onerisi",
+      "alias": "künefe",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-lahmacun",
+      "tur": "alias_onerisi",
+      "alias": "lahmacun",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-lazanya",
+      "tur": "alias_onerisi",
+      "alias": "lazanya",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-manti",
+      "tur": "alias_onerisi",
+      "alias": "mantı",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-mercimek-kofte",
+      "tur": "alias_onerisi",
+      "alias": "mercimek köfte",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: bulgur; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-midye-tava",
+      "tur": "alias_onerisi",
+      "alias": "midye tava",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-muhammara",
+      "tur": "alias_onerisi",
+      "alias": "muhammara",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: ekmek içi/galeta; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-pankek",
+      "tur": "alias_onerisi",
+      "alias": "pankek",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-pizza",
+      "tur": "alias_onerisi",
+      "alias": "pizza",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-profiterol",
+      "tur": "alias_onerisi",
+      "alias": "profiterol",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-revani",
+      "tur": "alias_onerisi",
+      "alias": "revani",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-tantuni",
+      "tur": "alias_onerisi",
+      "alias": "tantuni",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-tarator",
+      "tur": "alias_onerisi",
+      "alias": "tarator",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: ekmek içi/galeta; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-tavuk-durum",
+      "tur": "alias_onerisi",
+      "alias": "tavuk dürüm",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-tempura",
+      "tur": "alias_onerisi",
+      "alias": "tempura",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "teyit-gluten-doner",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "döner",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: un/ekmek/galeta içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "teyit-gluten-hamsi-tava",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "hamsi tava",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: un/ekmek/galeta içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "teyit-gluten-kofte",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "köfte",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: un/ekmek/galeta içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "teyit-gluten-lokma",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "lokma",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: lokma tatlısı buğday hamurudur; 'lokmalık' yaygın kelime olduğu için yalnız menüde teyit; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "teyit-gluten-supangle",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "supangle",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: un/ekmek/galeta içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-trilece",
+      "tur": "alias_onerisi",
+      "alias": "trileçe",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-tulumba",
+      "tur": "alias_onerisi",
+      "alias": "tulumba",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-waffle",
+      "tur": "alias_onerisi",
+      "alias": "waffle",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "teyit-kabuklu-paella",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "paella",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.shellfish.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-shellfish:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: deniz ürünlü olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "kabuklular"
+    },
+    {
+      "decision_id": "alias-sert_kabuklu-asure",
+      "tur": "alias_onerisi",
+      "alias": "aşure",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.tree_nut.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-tree_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: ceviz/fındık süslemesi; fazla engelleme olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "sert kabuklu yemişler"
+    },
+    {
+      "decision_id": "alias-sert_kabuklu-gullac",
+      "tur": "alias_onerisi",
+      "alias": "güllaç",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.tree_nut.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-tree_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: ceviz; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "sert kabuklu yemişler"
+    },
+    {
+      "decision_id": "alias-sert_kabuklu-icli-kofte",
+      "tur": "alias_onerisi",
+      "alias": "içli köfte",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.tree_nut.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-tree_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: ceviz/fındık; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "sert kabuklu yemişler"
+    },
+    {
+      "decision_id": "alias-sert_kabuklu-iclikofte",
+      "tur": "alias_onerisi",
+      "alias": "içliköfte",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.tree_nut.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-tree_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: ceviz/fındık; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "sert kabuklu yemişler"
+    },
+    {
+      "decision_id": "alias-sert_kabuklu-keskul",
+      "tur": "alias_onerisi",
+      "alias": "keşkül",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.tree_nut.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-tree_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: badem; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "sert kabuklu yemişler"
+    },
+    {
+      "decision_id": "alias-sert_kabuklu-muhammara",
+      "tur": "alias_onerisi",
+      "alias": "muhammara",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.tree_nut.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-tree_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: ceviz/fındık; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "sert kabuklu yemişler"
+    },
+    {
+      "decision_id": "alias-sert_kabuklu-tarator",
+      "tur": "alias_onerisi",
+      "alias": "tarator",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.tree_nut.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-tree_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: ceviz/fındık; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "sert kabuklu yemişler"
+    },
+    {
+      "decision_id": "teyit-sert_kabuklu-kadayif",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "kadayıf",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.tree_nut.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-tree_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: ceviz/Antep fıstığı içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "sert kabuklu yemişler"
+    },
+    {
+      "decision_id": "teyit-sert_kabuklu-katmer",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "katmer",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.tree_nut.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-tree_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: ceviz/Antep fıstığı içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "sert kabuklu yemişler"
+    },
+    {
+      "decision_id": "teyit-susam-hamburger",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "hamburger",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.sesame.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-sesame:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: susamlı ekmek; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "susam"
+    },
+    {
+      "decision_id": "teyit-susam-tarator",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "tarator",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.sesame.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-sesame:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: bazı bölgelerde tahinle yapılır; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "susam"
+    },
+    {
+      "decision_id": "alias-sut-ali-nazik",
+      "tur": "alias_onerisi",
+      "alias": "ali nazik",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: süt/yoğurt/tereyağı/peynir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-baklava",
+      "tur": "alias_onerisi",
+      "alias": "baklava",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: süt/tereyağı hamurda; fazla engelleme olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-cacik",
+      "tur": "alias_onerisi",
+      "alias": "cacık",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: süt/yoğurt/tereyağı/peynir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-cilbir",
+      "tur": "alias_onerisi",
+      "alias": "çılbır",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: süt/yoğurt/tereyağı/peynir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-gullac",
+      "tur": "alias_onerisi",
+      "alias": "güllaç",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: sütlü tatlı: süt bazlıdır; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-haydari",
+      "tur": "alias_onerisi",
+      "alias": "haydari",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: süt/yoğurt/tereyağı/peynir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-iskender",
+      "tur": "alias_onerisi",
+      "alias": "iskender",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: süt/yoğurt/tereyağı/peynir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-katmer",
+      "tur": "alias_onerisi",
+      "alias": "katmer",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: süt/yoğurt/tereyağı/peynir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-kazandibi",
+      "tur": "alias_onerisi",
+      "alias": "kazandibi",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: sütlü tatlı: süt bazlıdır; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-keskul",
+      "tur": "alias_onerisi",
+      "alias": "keşkül",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: sütlü tatlı: süt bazlıdır; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-kumpir",
+      "tur": "alias_onerisi",
+      "alias": "kumpir",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: süt/yoğurt/tereyağı/peynir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-kunefe",
+      "tur": "alias_onerisi",
+      "alias": "künefe",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: süt/yoğurt/tereyağı/peynir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-lazanya",
+      "tur": "alias_onerisi",
+      "alias": "lazanya",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: süt/yoğurt/tereyağı/peynir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-manti",
+      "tur": "alias_onerisi",
+      "alias": "mantı",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: süt/yoğurt/tereyağı/peynir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-pankek",
+      "tur": "alias_onerisi",
+      "alias": "pankek",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: süt/yoğurt/tereyağı/peynir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-pizza",
+      "tur": "alias_onerisi",
+      "alias": "pizza",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: süt/yoğurt/tereyağı/peynir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-profiterol",
+      "tur": "alias_onerisi",
+      "alias": "profiterol",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: sütlü tatlı: süt bazlıdır; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-supangle",
+      "tur": "alias_onerisi",
+      "alias": "supangle",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: sütlü tatlı: süt bazlıdır; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-sutlac",
+      "tur": "alias_onerisi",
+      "alias": "sütlaç",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: sütlü tatlı: süt bazlıdır; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-tavuk-gogsu-tatlisi",
+      "tur": "alias_onerisi",
+      "alias": "tavuk göğsü tatlısı",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: sütlü tatlı: süt bazlıdır; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-tavukgogsu",
+      "tur": "alias_onerisi",
+      "alias": "tavukgöğsü",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: sütlü tatlı: süt bazlıdır; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-beyti",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "beyti",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: marine/sos/yanında yoğurt olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-borek",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "börek",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: peynir/süt/tereyağı içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-doner",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "döner",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: marine/sos/yanında yoğurt olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-eriste",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "erişte",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: peynir/süt/tereyağı içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-gozleme",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "gözleme",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: peynir/süt/tereyağı içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-kadayif",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "kadayıf",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: peynir/süt/tereyağı içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-kebab",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "kebab",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: marine/sos/yanında yoğurt olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-kebap",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "kebap",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: marine/sos/yanında yoğurt olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-kek",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "kek",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: peynir/süt/tereyağı içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-kurabiye",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "kurabiye",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: peynir/süt/tereyağı içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-lokma",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "lokma",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: peynir/süt/tereyağı içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-mucver",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "mücver",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: peynir/süt/tereyağı içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-pasta",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "pasta",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: peynir/süt/tereyağı içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-pide",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "pide",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: peynir/süt/tereyağı içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-revani",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "revani",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: peynir/süt/tereyağı içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-tavuk-gogsu",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "tavuk göğsü",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: sütlü tatlı ya da tavuk eti olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-tavuk-kanat",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "tavuk kanat",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: marine/sos/yanında yoğurt olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-tavuk-sis",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "tavuk şiş",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: marine/sos/yanında yoğurt olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-tost",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "tost",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: peynir/süt/tereyağı içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-tulumba",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "tulumba",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: peynir/süt/tereyağı içerebilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-trilece",
+      "tur": "alias_onerisi",
+      "alias": "trileçe",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: sütlü tatlı: süt bazlıdır; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-waffle",
+      "tur": "alias_onerisi",
+      "alias": "waffle",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: süt/yoğurt/tereyağı/peynir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-yumurta-cilbir",
+      "tur": "alias_onerisi",
+      "alias": "çılbır",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: yumurta; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "alias-yumurta-eriste",
+      "tur": "alias_onerisi",
+      "alias": "erişte",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: yumurta (hamurda ya da üstüne sürülür); fazla engelleme olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "alias-yumurta-manti",
+      "tur": "alias_onerisi",
+      "alias": "mantı",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: yumurta; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "alias-yumurta-menemen",
+      "tur": "alias_onerisi",
+      "alias": "menemen",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: yumurta; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "alias-yumurta-pankek",
+      "tur": "alias_onerisi",
+      "alias": "pankek",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: yumurta; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "alias-yumurta-profiterol",
+      "tur": "alias_onerisi",
+      "alias": "profiterol",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: yumurta; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "alias-yumurta-revani",
+      "tur": "alias_onerisi",
+      "alias": "revani",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: yumurta; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "teyit-yumurta-acma",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "açma",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: hamurda ya da üstüne sürülen yumurta olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "teyit-yumurta-borek",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "börek",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: hamurda ya da üstüne sürülen yumurta olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "teyit-yumurta-kofte",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "köfte",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: hamurda ya da üstüne sürülen yumurta olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "teyit-yumurta-kurabiye",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "kurabiye",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: hamurda ya da üstüne sürülen yumurta olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "teyit-yumurta-lazanya",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "lazanya",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: hamurda ya da üstüne sürülen yumurta olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "teyit-yumurta-pasta",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "pasta",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: hamurda ya da üstüne sürülen yumurta olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "teyit-yumurta-pide",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "pide",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: hamurda ya da üstüne sürülen yumurta olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "alias-yumurta-trilece",
+      "tur": "alias_onerisi",
+      "alias": "trileçe",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: yumurta; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "alias-yumurta-tulumba",
+      "tur": "alias_onerisi",
+      "alias": "tulumba",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: yumurta; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "alias-yumurta-waffle",
+      "tur": "alias_onerisi",
+      "alias": "waffle",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: yumurta; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "teyit-yumusakca-paella",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "paella",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.mollusc.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-mollusc:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: belirsiz: deniz ürünlü olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumuşakçalar"
+    },
+    {
+      "decision_id": "alias-gluten-borek",
+      "tur": "alias_onerisi",
+      "alias": "börek",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-krep",
+      "tur": "alias_onerisi",
+      "alias": "krep",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-kurabiye",
+      "tur": "alias_onerisi",
+      "alias": "kurabiye",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-pogaca",
+      "tur": "alias_onerisi",
+      "alias": "poğaça",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-gluten-tost",
+      "tur": "alias_onerisi",
+      "alias": "tost",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: hamur işi: buğday unu; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "alias-sut-muhallebi",
+      "tur": "alias_onerisi",
+      "alias": "muhallebi",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: sütlü tatlı: süt bazlıdır; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-sut-pogaca",
+      "tur": "alias_onerisi",
+      "alias": "poğaça",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: süt/tereyağı hamurda; fazla engelleme olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-krep",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "krep",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: restoranda çoğunlukla sütlü; alternatif tarif adı yaygın, yalnız menüde teyit; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "alias-yumurta-omlet",
+      "tur": "alias_onerisi",
+      "alias": "omlet",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: yumurta; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "alias-yumurta-pogaca",
+      "tur": "alias_onerisi",
+      "alias": "poğaça",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yaygın bileşim: yumurta (hamurda ya da üstüne sürülür); fazla engelleme olabilir; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "teyit-yumurta-kek",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "kek",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: restoranda çoğunlukla yumurtalı; alternatif tarif adı yaygın, yalnız menüde teyit; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "teyit-yumurta-krep",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "krep",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: restoranda çoğunlukla yumurtalı; alternatif tarif adı yaygın, yalnız menüde teyit; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "teyit-yumurta-mucver",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "mücver",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.egg.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: çoğunlukla yumurtalı; 'yumurtasız mücver' serbest kalır (mevcut kilit), yalnız menüde teyit; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "teyit-balik-barbun",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "barbun",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.fish.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-fish:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yemek bileşimi yaygın ama kök serbest metinde başka kelimenin başı; yalnız menüde teyit; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "balık"
+    },
+    {
+      "decision_id": "teyit-balik-salmon",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "salmon",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.fish.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-fish:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yemek bileşimi yaygın ama kök serbest metinde başka kelimenin başı; yalnız menüde teyit; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "balık"
+    },
+    {
+      "decision_id": "teyit-gluten-acma",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "açma",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yemek bileşimi yaygın ama kök serbest metinde başka kelimenin başı; yalnız menüde teyit; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "teyit-gluten-kek",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "kek",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yemek bileşimi yaygın ama kök serbest metinde başka kelimenin başı; yalnız menüde teyit; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "teyit-gluten-pasta",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "pasta",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yemek bileşimi yaygın ama kök serbest metinde başka kelimenin başı; yalnız menüde teyit; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "teyit-gluten-pisi",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "pişi",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yemek bileşimi yaygın ama kök serbest metinde başka kelimenin başı; yalnız menüde teyit; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "teyit-sut-acma",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "açma",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yemek bileşimi yaygın ama kök serbest metinde başka kelimenin başı; yalnız menüde teyit; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-sut-dondurma",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "dondurma",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: yemek bileşimi yaygın ama kök serbest metinde başka kelimenin başı; yalnız menüde teyit; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "teyit-gluten-sandvic",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "sandviç",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: çoğunlukla buğday ekmeği; 'glutensiz ekmek ile sandviç' serbest kalır, yalnız menüde teyit; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
+    },
+    {
+      "decision_id": "teyit-gluten-mucver",
+      "tur": "teyit_aliasi_ekleme",
+      "alias": "mücver",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.gluten.teyit_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-09-27",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_catalog_pipeline.py"
+      ],
+      "gerekce": "tohum: çoğunlukla unlu; 'yumurtasız sebzeli mücver' çölyakta serbest (aynı kilit), yalnız menüde teyit; kurucu talimatı 27.09 akşam (G4a-ek, yetki bölüm 1: bilinen bilgi, kısıtlama yönü, genel onay; diyetisyen gevşetebilir)",
+      "kanonik": "gluten içeren tahıllar"
     }
   ]
 }

@@ -19,7 +19,9 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
-from scripts.catalog_pipeline.tohum import ALERJENLER, DIYETISYEN_BASLIK, DIYETISYEN_SORULARI, PROFIL_TOHUM, TOHUM
+from scripts.catalog_pipeline.tohum import (
+    ALERJENLER, DIYETISYEN_BASLIK, DIYETISYEN_SORULARI, PROFIL_TOHUM, TEYIT_TOHUM, TOHUM,
+)
 
 REPO = Path(__file__).resolve().parents[2]
 FIKSTUR = REPO / "tests" / "safety_gate" / "fixtures" / "verified_recipes.json"
@@ -133,6 +135,19 @@ def profil_tohum_oneriler(registry_ham: dict) -> list[dict]:
     return oneriler
 
 
+def teyit_tohum_oneriler(registry_ham: dict) -> list[dict]:
+    """(iv) Belirsiz yemek adı -> grubun teyit_aliases'ı (menüde en iyi "teyit"); grupta zaten olan atlanır."""
+    oneriler = []
+    for s in TEYIT_TOHUM:
+        grup = registry_ham["ingredient_groups"].get(ALERJENLER[s["alerjen"]]["grup"]) or {}
+        if _norm(s["urun"]) in {_norm(a) for a in [*grup.get("aliases", []), *grup.get("teyit_aliases", [])]}:
+            continue
+        o = _oneri(s["alerjen"], s["urun"], "tohum", konsensus="tohum", gerekce=s["gerekce"])
+        o.update(oneri_id=f"{s['alerjen']}:teyit:{_slug(s['urun'])}", hedef="teyit_aliasi")
+        oneriler.append(o)
+    return oneriler
+
+
 def _llm_istemi(parti: list[str]) -> str:
     kodlar = ", ".join(f'"{k}" ({v["ad"]})' for k, v in ALERJENLER.items())
     return ("Aşağıdaki JSON listesindeki her malzeme adı için, içerebileceği büyük alerjenleri yalnız şu "
@@ -240,6 +255,14 @@ def oneri_uret(tarifler: list[dict], registry_ham: dict, *, llm_oner=None) -> tu
         o.update(supheli=False, supheli_ornek=[], kisa_kok=False, etkilenen_tarif=0, yeni_kural=False,
                  otomatik_uygun=False, neden="mevcut kurala profil yazımı: kurucu kararı, yalnız --apply")
         oneriler.append(o)
+    # Teyit alias'ı yalnız menü tabanını "teyit"e çeker (tarif/kısıt yolu değişmez): kurucu tohumu,
+    # grup mevcutsa otomatik; simülasyondaki gevşeme denetimi yine uygulanır.
+    for o in teyit_tohum_oneriler(registry_ham):
+        yeni_kural = o["grup"] not in registry_ham["ingredient_groups"]
+        o.update(supheli=False, supheli_ornek=[], kisa_kok=False, etkilenen_tarif=0, yeni_kural=yeni_kural,
+                 otomatik_uygun=not yeni_kural,
+                 neden="teyit alias'ı (yalnız menü tabanı)" if not yeni_kural else "registry grubu yok")
+        oneriler.append(o)
     return sorted(oneriler, key=lambda o: o["oneri_id"]), istatistik
 
 
@@ -293,6 +316,15 @@ def registry_uygula_ayrintili(registry_ham: dict, oneriler: list[dict],
                 kural["profile_aliases"].append(o["alias"])
                 eklemeler.append({"tur": "profil_aliasi", "grup": grup, "alias": o["alias"],
                                   "rule_id": kural["rule_id"], "alerjen": o["alerjen"], "gerekce": o["gerekce"]})
+            continue
+        if o.get("hedef") == "teyit_aliasi":
+            if grup not in gruplar:
+                raise ValueError(f"{o['oneri_id']}: {grup} grubu yok, teyit alias'ı eklenemez")
+            teyit = gruplar[grup].setdefault("teyit_aliases", [])
+            if _norm(o["alias"]) not in {_norm(a) for a in [*gruplar[grup]["aliases"], *teyit]}:
+                teyit.append(o["alias"])
+                eklemeler.append({"tur": "teyit_aliasi", "grup": grup, "alias": o["alias"], "alerjen": o["alerjen"],
+                                  "gerekce": f"{', '.join(o['kaynak'])}: {o['gerekce']}"})
             continue
         if grup not in gruplar:
             if not tanim.get("yeni_grup"):
@@ -366,6 +398,20 @@ def _registry_metni(orijinal: str, eski: dict, yeni: dict) -> str:
                 # Son öğenin hemen arkasına ekle: kapanış satırı (çok satırlı listede "]") değişmez.
                 konum = l_bas + 1 + len(icerik.rstrip())
                 metin = metin[:konum] + ("" if bos else ", ") + ek + metin[konum:]
+        eski_teyit = eski["ingredient_groups"].get(grup, {}).get("teyit_aliases")
+        eklenen = [a for a in tanim.get("teyit_aliases", []) if a not in (eski_teyit or [])]
+        if grup in eski["ingredient_groups"] and eklenen:
+            g_bas, g_son = _alan_blogu(metin, "ingredient_groups")
+            o_bas, o_son = _alan_blogu(metin, grup, g_bas, g_son)
+            ek = ", ".join(json.dumps(a, ensure_ascii=False) for a in eklenen)
+            if eski_teyit is None:  # alan yok: grubun kapanışından önce yeni satır
+                konum = o_bas + 1 + len(metin[o_bas + 1:o_son].rstrip())
+                metin = metin[:konum] + f',\n      "teyit_aliases": [{ek}]' + metin[konum:]
+            else:
+                l_bas, l_son = _alan_blogu(metin, "teyit_aliases", o_bas, o_son)
+                icerik = metin[l_bas + 1:l_son]
+                konum = l_bas + 1 + len(icerik.rstrip())
+                metin = metin[:konum] + ("" if not icerik.strip() else ", ") + ek + metin[konum:]
     for grup in [g for g in yeni["ingredient_groups"] if g not in eski["ingredient_groups"]]:
         tanim = yeni["ingredient_groups"][grup]
         _, g_son = _alan_blogu(metin, "ingredient_groups")
@@ -569,7 +615,7 @@ def simulasyon(oneriler: list[dict]) -> dict:
 # --------------------------------------------------------------------------
 
 
-PROVENANS_TURLERI = ("alias_onerisi", "alerji_kurali_olusturma", "profil_aliasi_ekleme")
+PROVENANS_TURLERI = ("alias_onerisi", "alerji_kurali_olusturma", "profil_aliasi_ekleme", "teyit_aliasi_ekleme")
 
 
 def _provenans_kaydi(ekleme: dict, registry_ham: dict) -> dict:
@@ -588,6 +634,11 @@ def _provenans_kaydi(ekleme: dict, registry_ham: dict) -> dict:
                 "alias": ekleme["alias"],
                 "hedefler": [f"src/rules/food_constraints.json:profile_rules.{ekleme['rule_id']}.profile_aliases"],
                 "etkilenen_kurallar": [ekleme["rule_id"]], **ortak}
+    if ekleme["tur"] == "teyit_aliasi":
+        return {"decision_id": f"teyit-{ekleme['alerjen']}-{_slug(ekleme['alias'])}", "tur": "teyit_aliasi_ekleme",
+                "alias": ekleme["alias"],
+                "hedefler": [f"src/rules/food_constraints.json:ingredient_groups.{ekleme['grup']}.teyit_aliases"],
+                "etkilenen_kurallar": [_kural_id(registry_ham, ekleme["grup"])], **ortak}
     return {"decision_id": f"alias-{ekleme['alerjen']}-{_slug(ekleme['alias'])}", "tur": "alias_onerisi",
             "alias": ekleme["alias"],
             "hedefler": [f"src/rules/food_constraints.json:ingredient_groups.{ekleme['grup']}.aliases"],

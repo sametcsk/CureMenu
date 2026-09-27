@@ -1,6 +1,9 @@
 """G4: invoke_with_model_fallback(response_schema=...) — yapısal çıktı aynı fallback + kullanım zincirinde."""
+import json
+from typing import Literal
+
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 import src.llm as llm
 from src.database import get_connection
@@ -42,19 +45,64 @@ def _satirlar():
 
 
 def test_gecerli_yanit_pydantic_nesnesi_doner_ve_kullanim_kaydedilir(test_db_path, monkeypatch):
-    model = _Model(_Yapisal({"raw": _Ham(), "parsed": _Sema(ad="süt"), "parsing_error": None}))
+    model = _Model(_Yapisal({"raw": _Ham(), "parsed": {"ad": "süt"}, "parsing_error": None}))
     monkeypatch.setattr(llm, "build_llm", lambda name, temperature=0.7: model)
     set_llm_context(feature="menu_analysis", account_id="u1")
     sonuc = llm.invoke_with_model_fallback("x", response_schema=_Sema)
     assert sonuc == _Sema(ad="süt")
-    assert model.cagri == (_Sema, "json_schema", True)
+    assert model.cagri == (llm.gemini_semasi(_Sema), "json_schema", True)
     assert [tuple(r) for r in _satirlar()] == [(1, 0, 40)]
+
+
+class _Ic(BaseModel):
+    sinif: Literal["a", "b"]
+    etiket: Literal["sabit"] = "sabit"
+
+
+class _Dis(BaseModel):
+    ogeler: list[_Ic] = Field(default_factory=list, max_length=3)
+    ad: str = Field(..., min_length=1, max_length=5, description="ad")
+
+
+def test_gemini_semasi_duz_ve_desteklenen_anahtarlarla_sinirli():
+    """Gerçek Gemini (27.09 elle doğrulama) $defs/$ref, maxLength/minLength/maxItems, default, title
+    içeren şemayı 400 INVALID_ARGUMENT ile reddetti. Gemini'ye düz şema gider; sınırları pydantic uygular."""
+    sema = llm.gemini_semasi(_Dis)
+    metin = json.dumps(sema)
+    for yasak in ("$ref", "$defs", "maxLength", "minLength", "maxItems", "default", "title", "const"):
+        assert yasak not in metin, yasak
+    assert sema["properties"]["ogeler"]["items"]["properties"]["sinif"]["enum"] == ["a", "b"]
+    assert sema["properties"]["ogeler"]["items"]["properties"]["etiket"]["enum"] == ["sabit"]
+    assert sema["required"] == ["ad"]
+
+
+def test_gemini_semasi_bilesik_tipi_sessizce_silmez():
+    class _Opsiyonel(BaseModel):
+        not_: str | None = None
+
+    with pytest.raises(ValueError):
+        llm.gemini_semasi(_Opsiyonel)
+
+
+def test_mevcut_yapisal_semalar_duzlesir():
+    from src.models import MenuAnalizi, MufettisKarari
+
+    for sema in (MenuAnalizi, MufettisKarari):
+        assert "$ref" not in json.dumps(llm.gemini_semasi(sema))
+
+
+@pytest.mark.parametrize("parsed", [{"ad": "cok-uzun-ad"}, {"ad": "x", "ogeler": [{"sinif": "c"}]}, "metin"])
+def test_pydantic_sinirlari_yanit_uzerinde_uygulanir(test_db_path, monkeypatch, parsed):
+    model = _Model(_Yapisal({"raw": _Ham(), "parsed": parsed, "parsing_error": None}))
+    monkeypatch.setattr(llm, "build_llm", lambda name, temperature=0.7: model)
+    with pytest.raises(llm.StructuredOutputError):
+        llm.invoke_with_model_fallback("x", response_schema=_Dis)
 
 
 def test_model_yoksa_yedek_modele_gecer(test_db_path, monkeypatch):
     modeller = iter([
         _Model(_Yapisal(None, hata=RuntimeError("404 model not_found"))),
-        _Model(_Yapisal({"raw": _Ham(), "parsed": _Sema(ad="a"), "parsing_error": None})),
+        _Model(_Yapisal({"raw": _Ham(), "parsed": {"ad": "a"}, "parsing_error": None})),
     ])
     monkeypatch.setattr(llm, "build_llm", lambda name, temperature=0.7: next(modeller))
     assert llm.invoke_with_model_fallback("x", response_schema=_Sema, fallback_models=["yedek"]).ad == "a"

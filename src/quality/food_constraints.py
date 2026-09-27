@@ -41,6 +41,8 @@ class ResolvedFoodConstraints:
     health_considerations: tuple[str, ...] = ()       # condition labels that matched a rule (context)
     unresolved_profile_items: tuple[str, ...] = ()    # free-text that resolved to no food
     evidence: tuple[dict[str, Any], ...] = ()
+    # Belirsiz yemek adları (block kuralının grubundan, G4a-ek): yasak değil; menüde en iyi "teyit".
+    teyit_ingredients: tuple[str, ...] = ()
 
     def etiket_onekleri(self, terim: str) -> tuple[str, ...]:
         """Yasak terimi muaf tutan ürün etiketleri ("glutensiz ekmek"): profilin EŞLEŞTİĞİ grupların
@@ -154,6 +156,7 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
 
     hard_avoid: list[str] = []
     caution: list[str] = []
+    teyit: list[str] = []
     considerations: list[str] = []
     evidence: list[dict[str, Any]] = []
     cozum = cozumle_profil({"alerjiler": allergies, "hastaliklar": diseases}, registry=registry, catalog=catalog)
@@ -165,6 +168,8 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
         outcome = rule.get("outcome")
         target = hard_avoid if outcome == "block" else caution
         target.extend(terms)
+        if outcome == "block" and group:
+            teyit.extend(_clean(group.get("teyit_aliases")))
         if eslesme.alan == "hastaliklar":
             considerations.extend(eslesme.profil_degerleri)  # condition -> context, never a food itself
         evidence.append({
@@ -225,6 +230,8 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
     label_keys = {d.casefold() for d in diseases}
     hard_avoid = [t for t in hard_avoid if t.casefold() not in label_keys]
     caution = [t for t in caution if t.casefold() not in label_keys]
+    kesin = {t.casefold() for t in hard_avoid}
+    teyit = [t for t in teyit if t.casefold() not in label_keys and t.casefold() not in kesin]
 
     return ResolvedFoodConstraints(
         profile_health_labels=_dedupe(diseases),
@@ -235,6 +242,7 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
         health_considerations=_dedupe(considerations),
         unresolved_profile_items=_dedupe(unresolved),
         evidence=tuple(evidence),
+        teyit_ingredients=_dedupe(teyit),
     )
 
 
