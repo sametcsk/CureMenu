@@ -668,6 +668,26 @@ def _csv_yaz(yol: Path, oneriler: list[dict], *, baslik: str | None = None, soru
             yazici.writerows([s] for s in sorular)
 
 
+def _uygulanmis_satirlar(oneriler: list[dict]) -> list[dict]:
+    """Registry'ye uygulanmış, uzman onayı bekleyen her provenans kaydı için bir CSV satırı.
+
+    Uygulanan alias grubun kapsamına girdiği için yeniden öneri olarak üretilmez; bu satırlar
+    olmadan diyetisyen paketi uygulanmış kararları kaybeder (26.09 B1 susam/soya/hardal/kereviz).
+    """
+    gorulen = {(o.get("alerjen_adi"), _norm(str(o.get("alias", "")))) for o in oneriler}
+    satirlar = []
+    for k in json.loads(PROVENANS.read_text(encoding="utf-8"))["decisions"]:
+        if k.get("tur") not in PROVENANS_TURLERI or k.get("uzman_onayi") != "bekliyor":
+            continue
+        if (k.get("kanonik"), _norm(str(k.get("alias", "")))) in gorulen:
+            continue  # aynı koşuda uygulanan öneri zaten kendi satırında
+        satirlar.append({"oneri_id": k["decision_id"], "alerjen_adi": k.get("kanonik", ""), "alias": k.get("alias", ""),
+                         "kaynak": "provenans", "konsensus": k.get("tur", ""),
+                         "durum": f"uygulandı ({k.get('tarih', '')}), uzman onayı bekliyor",
+                         "neden": k.get("gerekce", ""), "gerekce": k.get("gerekce", "")})
+    return satirlar
+
+
 def ciktilari_yaz(oneriler: list[dict], sim: dict | None, istatistik: dict, cikti: Path | None = None) -> None:
     # Varsayılan çağrı anında çözülür: testler modül CIKTI'sini yamalayabilsin, gerçek dosyaya yazmasın.
     cikti = cikti if cikti is not None else CIKTI
@@ -685,7 +705,8 @@ def ciktilari_yaz(oneriler: list[dict], sim: dict | None, istatistik: dict, cikt
          "sorulan_kodlar": sorted(_sorulan_kodlar(onceki) | _sorulan_kodlar({"istatistik": istatistik})),
          "simulasyon": sim and {k: v for k, v in sim.items() if k != "fark"},
          "oneriler": oneriler}, ensure_ascii=False, indent=1), encoding="utf-8")
-    _csv_yaz(cikti / "diyetisyen_paketi.csv", oneriler, baslik=DIYETISYEN_BASLIK, sorular=DIYETISYEN_SORULARI)
+    _csv_yaz(cikti / "diyetisyen_paketi.csv", oneriler + _uygulanmis_satirlar(oneriler),
+             baslik=DIYETISYEN_BASLIK, sorular=DIYETISYEN_SORULARI)
     _csv_yaz(cikti / "bekleyen.csv", [o for o in oneriler if o.get("durum") != "otomatik uygulandı"])
 
 

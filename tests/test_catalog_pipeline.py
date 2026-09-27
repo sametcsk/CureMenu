@@ -458,6 +458,45 @@ def test_diyetisyen_paketi_baslik_notlar_ve_sorular_her_yazimda_uretilir(tmp_pat
     assert hat.DIYETISYEN_BASLIK not in (tmp_path / "bekleyen.csv").read_text(encoding="utf-8-sig")
 
 
+def _paket_idleri(yol) -> list[str]:
+    import csv
+    with yol.open(encoding="utf-8-sig", newline="") as fh:
+        return [s[0] for s in csv.reader(fh, delimiter=";") if s]
+
+
+def test_diyetisyen_paketi_her_uygulanmis_provenans_kaydini_bir_kez_icerir(tmp_path, monkeypatch):
+    """26.09 B1 (susam/soya/hardal/kereviz) uygulanınca grup kapsadığı için öneri olarak düşüyordu."""
+    monkeypatch.setattr(hat, "CIKTI", tmp_path)
+    kayitlar = [k for k in json.loads(hat.PROVENANS.read_text(encoding="utf-8"))["decisions"]
+                if k["tur"] in ("alias_onerisi", "alerji_kurali_olusturma") and k["uzman_onayi"] == "bekliyor"]
+    assert {k["kanonik"] for k in kayitlar} >= {"susam", "soya", "hardal", "kereviz"}
+    hat.ciktilari_yaz([], None, {})
+    idler = _paket_idleri(tmp_path / "diyetisyen_paketi.csv")
+    for k in kayitlar:
+        assert idler.count(k["decision_id"]) == 1, k["decision_id"]
+    assert "provenans" not in (tmp_path / "bekleyen.csv").read_text(encoding="utf-8-sig")
+
+
+def test_diyetisyen_paketi_ayni_kosuda_uygulanan_oneriyi_iki_kez_yazmaz(tmp_path, monkeypatch):
+    provenans = tmp_path / "prov.json"
+    ortak = {"tur": "alias_onerisi", "uzman_onayi": "bekliyor", "kanonik": "susam", "tarih": "2026-09-26", "gerekce": "g"}
+    provenans.write_text(json.dumps({"decisions": [
+        {**ortak, "decision_id": "alias-susam-tahin", "alias": "tahin"},
+        {**ortak, "decision_id": "alias-susam-simit", "alias": "simit"},
+        {**ortak, "decision_id": "alias-susam-helva", "alias": "helva", "uzman_onayi": "onaylandi"},
+        {**ortak, "decision_id": "ilac-x", "tur": "ilac_ad_eslemesi", "alias": "x"},
+    ]}), encoding="utf-8")
+    monkeypatch.setattr(hat, "PROVENANS", provenans)
+    cikti = tmp_path / "cikti"
+    monkeypatch.setattr(hat, "CIKTI", cikti)
+    tahin = {**hat._oneri("susam", "tahin", "tohum"), "durum": "uygulandı (--apply)"}
+    hat.ciktilari_yaz([tahin], None, {})
+    idler = _paket_idleri(cikti / "diyetisyen_paketi.csv")
+    assert "susam:tahin" in idler and "alias-susam-tahin" not in idler
+    assert idler.count("alias-susam-simit") == 1
+    assert "alias-susam-helva" not in idler and "ilac-x" not in idler
+
+
 def test_ciktilari_yaz_sorulan_kodlari_biriktirir(tmp_path, monkeypatch):
     monkeypatch.setattr(hat, "CIKTI", tmp_path)
     hat.ciktilari_yaz([], None, {"llm": {"istek": 4, "ayristirilamayan": 1, "yeni_kodlar": ["cam_fistigi"]}})
