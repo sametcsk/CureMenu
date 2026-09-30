@@ -51,6 +51,10 @@ _SAHTE_SAGLAYICI_SIRLARI = {
 for _anahtar, _deger in _SAHTE_SAGLAYICI_SIRLARI.items():
     os.environ[_anahtar] = _deger
 
+# Yerel `.env` test modunda QUOTA_BYPASS=1 taşıyabilir; paket her zaman gerçek
+# kota ile koşar. Bypass'ı isteyen test onu monkeypatch ile kendisi açar.
+os.environ["QUOTA_BYPASS"] = "0"
+
 # LangSmith'e giden her şey kapalı. Eski sözleşme bunu yalnızca `test_db_path`
 # içinde yapıyordu; saf birim testleri gerçek `LANGCHAIN_API_KEY` ile koşuyordu.
 # `pop` burada yanlış olurdu: pydantic-settings ortam değişkeni yoksa `.env`

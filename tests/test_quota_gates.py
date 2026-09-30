@@ -317,3 +317,65 @@ def test_ratchet_tum_llm_cagiran_routerlar_kotaya_bagli():
     for path, expected_islem in expected_endpoints.items():
         assert path in UCNOKTA_KOTA_ISLEMI, f"{path} is missing from UCNOKTA_KOTA_ISLEMI"
         assert UCNOKTA_KOTA_ISLEMI[path] == expected_islem
+
+
+# --------------------------------------------------------------------------
+# 6. QUOTA_BYPASS test anahtarı: yalnız kota atlanır, klinik kapı aynen kalır
+# --------------------------------------------------------------------------
+
+_SAHTE_PLAN = {
+    "days": [{"day": "Pazartesi", "breakfast": "Yulaf lapası", "lunch": "Mercimek çorbası",
+              "dinner": "Izgara sebze", "snacks": [], "notes": []}],
+    "summary": "Plan",
+    "warnings": [],
+    "confidence": {},
+}
+
+
+def test_quota_bypass_varsayilan_kapali():
+    from src.config import Settings
+
+    assert Settings.model_fields["QUOTA_BYPASS"].default is False
+
+
+@patch("src.routers.tools.hafizadakini_getir", return_value=[])
+@patch("src.routers.tools.haftalik_plan_olustur", return_value=_SAHTE_PLAN)
+def test_quota_bypass_kapaliyken_429_aynen_doner(mock_plan, mock_hafiza, client):
+    telefon = "05322220011"
+    login_with_profile(client, telefon=telefon, kullanici_adi="bypasskapali", ad="Deniz")
+    _exhaust_quota_in_db(telefon, "plan")
+
+    _kota_reddi_dogrula(client.post("/api/weekly-plan", json={"kimin_icin": "kendim"}), "plan")
+    mock_plan.assert_not_called()
+
+
+@patch("src.routers.tools.hafizadakini_getir", return_value=[])
+@patch("src.routers.tools.haftalik_plan_olustur", return_value=_SAHTE_PLAN)
+def test_quota_bypass_acikken_tukenmis_ucretsiz_hesapta_plan_uretilir(mock_plan, mock_hafiza, client, monkeypatch):
+    from src.config import settings
+
+    telefon = "05322220012"
+    login_with_profile(client, telefon=telefon, kullanici_adi="bypassacik", ad="Deniz")
+    _exhaust_quota_in_db(telefon, "plan")
+    sayac_once = _get_quota_counter(telefon, "plan")
+    monkeypatch.setattr(settings, "QUOTA_BYPASS", True)
+
+    res = client.post("/api/weekly-plan", json={"kimin_icin": "kendim"})
+
+    assert res.status_code == 200, res.text
+    assert res.json()["ok"] is True
+    assert _get_quota_counter(telefon, "plan") == sayac_once  # sayaç yakılmadı
+
+
+def test_quota_bypass_acikken_klinik_422_yine_kazanir(client, monkeypatch):
+    """Bypass kotayı atlar, determinist klinik kapıyı asla."""
+    from src.config import settings
+
+    monkeypatch.setattr(settings, "QUOTA_BYPASS", True)
+    login_with_profile(client, telefon="05322220013", kullanici_adi="bypassklinik", ad="Deniz",
+                       hastaliklar=["Bilinmeyen Nadir Sendrom XYZ"])
+
+    res = client.post("/api/weekly-plan", json={"kimin_icin": "kendim"})
+
+    assert res.status_code == 422
+    assert res.json()["error"]["code"] == "UNRESOLVED_PROFILE_HEALTH"

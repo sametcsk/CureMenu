@@ -30,6 +30,8 @@ from src.readiness import collect_readiness
 
 logger = get_logger(__name__)
 settings.validate_startup_security()
+if settings.QUOTA_BYPASS:
+    logger.warning("QUOTA_BYPASS açık — test modu")
 
 app = FastAPI(
     title="CureMenu API",
