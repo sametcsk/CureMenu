@@ -42,6 +42,7 @@ In this order — the first that applies runs first; they stack, they do not rep
 - **No ORM (Backend).** Raw `sqlite3`, parameterized `?` placeholders. `SQLAlchemy` is present only as Alembic's dependency and is never imported under `src/`.
 - **Frontend Architecture (Dual Stack):**
   - **Legacy (Faz 1) — `frontend/`, dondurulmuş.** Vanilla ES6 modülleri, build step yok ve eklenmeyecek. Bug ve güvenlik düzeltmesi evet, **yeni ekran/özellik hayır** — onlar Faz 2'ye gider. Pinned-CDN sürümleri, DOMPurify ve `tests/test_frontend_dependencies.py` allowlist'i bu dizin için aynen yürürlükte; testler yeşil kalır.
+  - frontend/ istisnası (Görev 2): mevcut ekranlara en küçük dokunuş — plan hücresi detayı, öğün durumu düğmeleri, profil formuna alan. Yeni ekran/kütüphane/build adımı yok.
   - **Faz 2 — B2B (Diyetisyen Web Paneli):** React (Next.js) + Tailwind CSS + Shadcn UI (v0.dev / 21st.dev standartları).
   - **Faz 2 — B2C (Mobil Uygulama):** React Native (Expo) + NativeWind (Tailwind CSS).
   - **UI Minimalizmi:** Gereksiz 3. parti UI/animasyon kütüphane şişkinliği yok; Tailwind CSS ve Shadcn/v0.dev standartları kullanılır. React'e geçiş framework şişkinliğine izin vermez.
