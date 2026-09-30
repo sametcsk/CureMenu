@@ -14,6 +14,18 @@ import pytest
 from src.economist_agent import alisveris_ve_butce_hesapla, validate_location_info
 
 
+def test_frontend_butce_butonunun_konum_metni_dogrulayicidan_gecer():
+    """smart-grocery.js'in gönderdiği sabit konum metni 400'e düşmemeli (eski metinde `;` vardı)."""
+    import re
+    from pathlib import Path
+
+    js = (Path(__file__).resolve().parents[1] / "frontend" / "modules" / "smart-grocery.js").read_text(encoding="utf-8")
+    sablon = re.search(r"const locationStr = `([^`]*)`", js)
+    assert sablon, "smart-grocery.js içinde locationStr bulunamadı"
+    metin = sablon.group(1).replace("${currentYear}", "2026")
+    assert validate_location_info(metin) == metin
+
+
 class TestLocationInfoValidation:
     """Konum bilgisi doğrulama ve dezenfeksiyon testleri."""
 

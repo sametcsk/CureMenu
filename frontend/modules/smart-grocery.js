@@ -48,7 +48,9 @@ async function calculateBudget() {
 
     resultDiv.innerHTML = `<div class="text-center py-8"><div class="loading-dots flex gap-2 justify-center mb-4"><span class="w-3 h-3 rounded-full bg-secondary inline-block"></span><span class="w-3 h-3 rounded-full bg-secondary inline-block"></span><span class="w-3 h-3 rounded-full bg-secondary inline-block"></span></div><p class="text-on-surface-variant font-body-md" id="budgetLoadingText">${currentYear} Türkiye geneli tahmini hazırlanıyor...<br/>Fiyatlar canlı market verisi değildir.</p></div>`;
 
-    const locationStr = `${currentYear} Türkiye geneli tahmini fiyat aralığı; canlı fiyat ve stok değildir.`;
+    // Yalnız konum: backend izin listesi (harf, rakam, boşluk , . -) dışındaki `;` 400'e düşürüyordu.
+    // "Canlı fiyat değildir" uyarısını rapora backend kendisi ekler.
+    const locationStr = `Türkiye geneli, ${currentYear}`;
 
     try {
         const { res, data } = await safeFetchJson(API + '/api/shopping-list', {
