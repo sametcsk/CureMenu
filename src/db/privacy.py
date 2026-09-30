@@ -93,6 +93,7 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
         # hesabın verisi neredeyse oradan da gelir.
         account_id = _account_id_of(_conn, telefon)
         goals: list[dict] = []
+        meal_statuses: list[dict] = []
         subscription: dict | None = None
         quotas: dict | None = None
         if account_id:
@@ -107,6 +108,14 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
             )
             goal_columns = [column[0] for column in goal_cursor.description]
             goals = [dict(zip(goal_columns, row)) for row in goal_cursor.fetchall()]
+            meal_statuses = [
+                dict(zip(["target_key", "plan_ref", "gun", "ogun", "durum", "updated_at"], row))
+                for row in _conn.execute(
+                    "SELECT target_key, plan_ref, gun, ogun, durum, updated_at FROM meal_status "
+                    "WHERE account_id = ? ORDER BY updated_at",
+                    (account_id,),
+                ).fetchall()
+            ]
 
             # Ödeme sağlayıcısının opak referansları (`iyzico_*_ref`) **bilerek
             # dışarıda**: kullanıcının kendi verisi abonelik durumu ve tarihleridir,
@@ -152,6 +161,7 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
             "clinical_decisions": decisions,
             "decision_events": events,
             "user_goals": goals,
+            "meal_status": meal_statuses,
             "subscription": subscription,
             "quotas": quotas,
         }
@@ -210,7 +220,7 @@ def delete_account_relational_db(telefon: str, conn: sqlite3.Connection = None) 
                 ).rowcount
             decision_count = interaction_count = macro_count = consent_count = 0
             artifact_count = media_count = 0
-            goal_count = subscription_count = quota_count = 0
+            goal_count = subscription_count = quota_count = meal_status_count = 0
             if account_id:
                 decision_count = _conn.execute(
                     "DELETE FROM clinical_decisions WHERE account_id = ?", (account_id,)
@@ -244,6 +254,9 @@ def delete_account_relational_db(telefon: str, conn: sqlite3.Connection = None) 
                 goal_count = _conn.execute(
                     "DELETE FROM user_goals WHERE account_id = ?", (account_id,)
                 ).rowcount
+                meal_status_count = _conn.execute(
+                    "DELETE FROM meal_status WHERE account_id = ?", (account_id,)
+                ).rowcount
                 subscription_count = _conn.execute(
                     "DELETE FROM users_premium WHERE account_id = ?", (account_id,)
                 ).rowcount
@@ -276,6 +289,7 @@ def delete_account_relational_db(telefon: str, conn: sqlite3.Connection = None) 
         "saved_artifacts": artifact_count,
         "media_assets": media_count,
         "user_goals": goal_count,
+        "meal_status": meal_status_count,
         "users_premium": subscription_count,
         "user_quotas": quota_count,
     }

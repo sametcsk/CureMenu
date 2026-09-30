@@ -157,7 +157,9 @@ def test_account_deletion_removes_phase2_rows(client):
     from src.db.goals import hedef_getir_db, hedef_kaydet_db
     from src.db.privacy import delete_account_relational_db
     from src.db.profiles import account_id_cozumle
+    from src.db.meal_status import ogun_durumlari_getir_db, ogun_durumu_kaydet_db
     from src.quality.metabolic import hesapla_metabolik_hedef
+    from src.routers.profile import _kalori_sinirlari
 
     _register(client, "5558111007")
     account_id = account_id_cozumle("5558111007")
@@ -173,14 +175,18 @@ def test_account_deletion_removes_phase2_rows(client):
                 "kilo": 80,
                 "hedef": "Sağlıklı Yaşam",
                 "aktivite_duzeyi": "orta",
-            }
+            },
+            _kalori_sinirlari(),
         ),
     )
     abonelik_kaydet_db(account_id, tier="plus", bitis_at="2030-01-01T00:00:00")
     assert kota_tuket_db(account_id, "chat") is True
+    ogun_durumu_kaydet_db(account_id, "kendim", "ref1", 0, "lunch", "yedim")
 
     sonuc = delete_account_relational_db("5558111007")
 
+    assert sonuc["meal_status"] == 1
+    assert ogun_durumlari_getir_db(account_id, "kendim", "ref1") == []
     assert sonuc["user_goals"] == 1
     assert sonuc["users_premium"] == 1
     assert sonuc["user_quotas"] == 1
