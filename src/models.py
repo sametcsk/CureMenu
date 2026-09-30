@@ -55,6 +55,29 @@ class AktiviteDuzeyi(str, Enum):
     ORTA = "orta"
     AKTIF = "aktif"
     COK_AKTIF = "cok_aktif"
+    ASIRI_AKTIF = "asiri_aktif"
+
+
+class KaloriHedefi(str, Enum):
+    KILO_VER = "kilo_ver"
+    KORU = "koru"
+    KILO_AL = "kilo_al"
+    KAS_KAZAN = "kas_kazan"
+
+
+class KaloriHizi(str, Enum):
+    HAFIF = "hafif"
+    NORMAL = "normal"
+    HIZLI = "hizli"
+
+
+class KaloriFormAlanlari(BaseModel):
+    """Profil formundaki kalori hesabı alanları. `aktivite_surumu=2`, seviyenin
+    altı kademeli ölçekle seçildiğini söyler; yoksa eski beş kademe varsayılır."""
+
+    aktivite_surumu: Optional[int] = Field(default=None, ge=1, le=2)
+    kalori_hedefi: Optional[KaloriHedefi] = None
+    kalori_hizi: Optional[KaloriHizi] = None
 
 
 class UygunlukDurumu(str, Enum):
@@ -64,7 +87,7 @@ class UygunlukDurumu(str, Enum):
 
 
 
-class AileUyesi(BaseModel): 
+class AileUyesi(KaloriFormAlanlari): 
     id: str = Field(default_factory=lambda: str(uuid.uuid4())[:8])
     ad: str
     yas: int = Field(ge=1, le=100)
@@ -123,6 +146,14 @@ class HedefOzeti(BaseModel):
     makro_profili: Optional[str] = None
     formul_versiyonu: Optional[str] = None
     updated_at: Optional[str] = None
+    hiz_kodu: Optional[str] = None
+    hedef_farki_kcal: Optional[float] = None
+    alt_sinir_uygulandi: bool = False
+    hiz_siniri_uygulandi: bool = False
+    aktivite_kontrol_notu: bool = False
+    # aktif | oneri (diyetisyen onayı bekliyor) | onaylandi
+    onay_durumu: str = "aktif"
+    hesap_zinciri: list[dict] = Field(default_factory=list)
 
 class YemekUygunluk(BaseModel):
     yemek_id: str
@@ -195,7 +226,7 @@ class AccountDeletionRequest(BaseModel):
     sifre: str = Field(..., min_length=6, max_length=256)
     confirmation: Literal["DELETE"]
 
-class ProfilKaydetRequest(BaseModel):
+class ProfilKaydetRequest(KaloriFormAlanlari):
     kullanici_adi: str = Field(..., min_length=2, max_length=40, pattern=r"^[A-Za-zÇçĞğİıÖöŞşÜü\s]+$")
     ad: str = Field(..., min_length=2, max_length=40, pattern=r"^[A-Za-zÇçĞğİıÖöŞşÜü\s]+$")
     yas: int = Field(..., ge=1, le=100)
@@ -217,7 +248,7 @@ class ProfilKaydetRequest(BaseModel):
     hedef: str = BeslenmeHedefi.GENEL.value
     notlar: Optional[str] = Field(default=None, max_length=1000)
 
-class AileUyesiEkleRequest(BaseModel):
+class AileUyesiEkleRequest(KaloriFormAlanlari):
     ad: str = Field(..., min_length=2, max_length=40, pattern=r"^[A-Za-zÇçĞğİıÖöŞşÜü\s]+$")
     yas: int = Field(..., ge=1, le=100)
     cinsiyet: Cinsiyet
@@ -265,9 +296,14 @@ class GeriBildirimRequest(BaseModel):
     yemek_adi: str = Field(..., min_length=1, max_length=500)
     kimin_icin: str = Field(default="kendim", min_length=1, max_length=128)
 
-class ComplianceRequest(BaseModel):
-    meal: str = Field(..., min_length=1, max_length=500)
-    status: Literal["consumed"]
+class OgunDurumuRequest(BaseModel):
+    """Yemek adı bilerek taşınmaz: öğün plandaki yuvasıyla (gün, öğün) tanınır."""
+
+    kimin_icin: str = Field(default="kendim", min_length=1, max_length=128)
+    gun: int = Field(..., ge=0, le=13)
+    ogun: str = Field(..., min_length=1, max_length=32, pattern=r"^[a-z_0-9]+$")
+    # None → "girilmedi"ye geri al
+    durum: Optional[Literal["yedim", "farkli", "yemedim"]] = None
 
 class ScanMenuRequest(BaseModel):
     kimin_icin: str = Field(default="kendim", min_length=1, max_length=128)

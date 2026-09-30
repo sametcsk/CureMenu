@@ -70,7 +70,7 @@ def _uzman_uyarilari(diseases: list[str], allergies: list[str], conn=None) -> li
     return list(dict.fromkeys(warnings))
 
 
-def suz_tarifleri(snapshot, *, kategori: str = "", limit: int = 8, conn=None) -> list[dict]:
+def suz_tarifleri(snapshot, *, kategori: str = "", limit: int | None = 8, conn=None) -> list[dict]:
     """Return verified recipes that pass the deterministic food-constraint layer."""
     facts = grocery_profile_facts(snapshot)
     profile = {"alerjiler": facts.allergies, "hastaliklar": facts.diseases}
@@ -93,6 +93,7 @@ def suz_tarifleri(snapshot, *, kategori: str = "", limit: int = 8, conn=None) ->
             "kategori": recipe["kategori"],
             "malzemeler": malzemeler,
             "porsiyon": recipe["porsiyon"],
+            "hazirlanis": recipe.get("hazirlanis") or "",
             "kalori": recipe["kalori"],
             "protein_g": recipe["protein_g"],
             "karbonhidrat_g": recipe["karbonhidrat_g"],
@@ -100,6 +101,6 @@ def suz_tarifleri(snapshot, *, kategori: str = "", limit: int = 8, conn=None) ->
             "besin_kaynagi": recipe.get("besin_kaynagi"),
             "uyarilar": [*uyarilar, *(result.get("found_warnings") or [])],
         })
-        if len(uygun) >= limit:
+        if limit is not None and len(uygun) >= limit:
             break
     return uygun

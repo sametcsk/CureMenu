@@ -105,6 +105,17 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = "INFO"
     ENABLE_NEMO_GUARDRAILS: bool = False
 
+    # Kalori hesabı güvenlik sınırları. GEÇİCİ varsayılanlar — diyetisyen onayına kadar.
+    KALORI_ALT_SINIR_KADIN_KCAL: float = 1200.0
+    KALORI_ALT_SINIR_ERKEK_KCAL: float = 1500.0
+    HAFTALIK_KILO_DEGISIM_SINIRI_KG: float = 1.0
+    KILO_AL_FAZLASI_HAFIF_KCAL: float = 250.0
+    KILO_AL_FAZLASI_NORMAL_KCAL: float = 500.0
+    KILO_AL_FAZLASI_HIZLI_KCAL: float = 750.0
+    KAS_KAZAN_FAZLASI_HAFIF_KCAL: float = 150.0
+    KAS_KAZAN_FAZLASI_NORMAL_KCAL: float = 250.0
+    KAS_KAZAN_FAZLASI_HIZLI_KCAL: float = 400.0
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     @property

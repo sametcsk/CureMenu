@@ -28,16 +28,26 @@ from src.quality.metabolic import MetabolikHedef
 logger = logging.getLogger("healmenu.db.goals")
 
 
+ONAY_AKTIF = "aktif"
+ONAY_ONERI = "oneri"
+ONAY_ONAYLANDI = "onaylandi"
+
+
 def hedef_kaydet_db(
     account_id: str,
     target_key: str,
     hedef: MetabolikHedef,
     conn: sqlite3.Connection = None,
-) -> None:
-    """Upsert one computed target, blockers included.
+    diyetisyene_bagli: bool = False,
+) -> str:
+    """Upsert one computed target, blockers included, and return its approval state.
 
     A refusal is stored, not discarded: `hesaplanabilir=0` plus its reasons is the
     record of why a user was shown a referral instead of a number.
+
+    For a dietitian-linked client the target is only a proposal ("oneri") until the
+    dietitian approved exactly this number; a recomputed different number drops
+    back to "oneri" on its own.
     """
     _ensure_db()
     simdi = datetime.now().isoformat()
@@ -45,16 +55,32 @@ def hedef_kaydet_db(
 
     with get_connection(conn) as _conn:
         cursor = _conn.cursor()
+        onay_durumu = ONAY_AKTIF
+        if diyetisyene_bagli:
+            row = cursor.execute(
+                "SELECT onaylanan_hedef_kcal FROM user_goals WHERE account_id = ? AND target_key = ?",
+                (account_id, target_key),
+            ).fetchone()
+            onaylanan = row[0] if row else None
+            onay_durumu = (
+                ONAY_ONAYLANDI
+                if hedef.hesaplanabilir and onaylanan is not None and onaylanan == hedef.hedef_kcal
+                else ONAY_ONERI
+            )
         cursor.execute(
             """
             INSERT INTO user_goals (
                 account_id, target_key, hedef_kodu, aktivite_duzeyi,
                 bmr_kcal, tdee_kcal, hedef_kcal,
                 protein_g, karbonhidrat_g, yag_g, makro_profili,
-                hesaplanabilir, engel_nedeni_json, formul_versiyonu, updated_at
+                hesaplanabilir, engel_nedeni_json, formul_versiyonu, updated_at,
+                hiz_kodu, hedef_farki_kcal, onay_durumu
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(account_id, target_key) DO UPDATE SET
+                hiz_kodu = excluded.hiz_kodu,
+                hedef_farki_kcal = excluded.hedef_farki_kcal,
+                onay_durumu = excluded.onay_durumu,
                 hedef_kodu = excluded.hedef_kodu,
                 aktivite_duzeyi = excluded.aktivite_duzeyi,
                 bmr_kcal = excluded.bmr_kcal,
@@ -85,9 +111,48 @@ def hedef_kaydet_db(
                 engel_json,
                 hedef.formul_versiyonu,
                 simdi,
+                hedef.hiz_kodu,
+                hedef.hedef_farki_kcal,
+                onay_durumu,
             ),
         )
         _conn.commit()
+    return onay_durumu
+
+
+def hedef_onayla_db(
+    account_id: str,
+    target_key: str,
+    dietitian_id: str,
+    beklenen_hedef_kcal: float,
+    conn: sqlite3.Connection = None,
+) -> float | None:
+    """Diyetisyen yalnız gördüğü sayıyı onaylar: kayıtlı hedef `beklenen_hedef_kcal`
+    değilse (arada yeniden hesaplandıysa) hiçbir şey onaylanmaz ve None döner."""
+    _ensure_db()
+    with get_connection(conn) as _conn:
+        cursor = _conn.cursor()
+        cursor.execute(
+            """
+            UPDATE user_goals
+               SET onaylanan_hedef_kcal = hedef_kcal,
+                   onaylayan_dietitian_id = ?,
+                   onay_at = ?,
+                   onay_durumu = ?
+             WHERE account_id = ? AND target_key = ?
+               AND hesaplanabilir = 1 AND hedef_kcal = ?
+            """,
+            (dietitian_id, datetime.now().isoformat(), ONAY_ONAYLANDI, account_id, target_key,
+             beklenen_hedef_kcal),
+        )
+        _conn.commit()
+        if cursor.rowcount == 0:
+            return None
+        row = cursor.execute(
+            "SELECT onaylanan_hedef_kcal FROM user_goals WHERE account_id = ? AND target_key = ?",
+            (account_id, target_key),
+        ).fetchone()
+    return row[0] if row else None
 
 
 def hedef_getir_db(
@@ -102,7 +167,8 @@ def hedef_getir_db(
             """
             SELECT hedef_kodu, aktivite_duzeyi, bmr_kcal, tdee_kcal, hedef_kcal,
                    protein_g, karbonhidrat_g, yag_g, makro_profili,
-                   hesaplanabilir, engel_nedeni_json, formul_versiyonu, updated_at
+                   hesaplanabilir, engel_nedeni_json, formul_versiyonu, updated_at,
+                   onay_durumu, onaylanan_hedef_kcal
               FROM user_goals
              WHERE account_id = ? AND target_key = ?
             """,
@@ -136,6 +202,8 @@ def hedef_getir_db(
         "engel_nedenleri": engel_nedenleri,
         "formul_versiyonu": row[11],
         "updated_at": row[12],
+        "onay_durumu": row[13],
+        "onaylanan_hedef_kcal": row[14],
     }
 
 

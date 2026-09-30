@@ -285,6 +285,6 @@ def test_user_goals_veritabanina_denetim_izi_yazilir(client):
     db_hedef = hedef_getir_db(account_id, "self")
     assert db_hedef is not None
     assert db_hedef["hedef_kcal"] == hedef["hedef_kcal"]
-    assert db_hedef["formul_versiyonu"] == "mifflin-st-jeor@1"
+    assert db_hedef["formul_versiyonu"] == "mifflin-st-jeor@2"
     assert db_hedef["hesaplanabilir"] is True
     assert isinstance(db_hedef["hesaplanabilir"], bool)

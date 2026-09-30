@@ -35,8 +35,14 @@ def _profil(**overrides):
     return temel
 
 
+def hesapla_metabolik_hedef(profil):
+    from src.quality.metabolic import hesapla_metabolik_hedef as motor
+    from src.routers.profile import _kalori_sinirlari
+
+    return motor(profil, _kalori_sinirlari())
+
+
 def _hesaplanabilir_hedef():
-    from src.quality.metabolic import hesapla_metabolik_hedef
 
     hedef = hesapla_metabolik_hedef(_profil())
     assert hedef.hesaplanabilir, "fixture hesaplanabilir olmalı"
@@ -44,7 +50,6 @@ def _hesaplanabilir_hedef():
 
 
 def _engelli_hedef():
-    from src.quality.metabolic import hesapla_metabolik_hedef
 
     hedef = hesapla_metabolik_hedef(_profil(yas=15))
     assert not hedef.hesaplanabilir, "fixture engelli olmalı"
@@ -165,7 +170,6 @@ def test_yeniden_hesap_engeli_temizler(kurulu_db):
 def test_aile_uyeleri_ayri_hedef_tasir(kurulu_db):
     """Multi-profile isolation: one account, one row per target_key."""
     from src.db.goals import hedef_getir_db, hedef_kaydet_db
-    from src.quality.metabolic import hesapla_metabolik_hedef
 
     hedef_kaydet_db("acc-12", "self", _hesaplanabilir_hedef())
     hedef_kaydet_db("acc-12", "es", hesapla_metabolik_hedef(_profil(cinsiyet="kadın", kilo=62)))
@@ -263,7 +267,6 @@ def test_hedef_satiri_hastalik_adi_tasimaz(kurulu_db):
     import sqlite3
 
     from src.db.goals import hedef_kaydet_db
-    from src.quality.metabolic import hesapla_metabolik_hedef
 
     hedef = hesapla_metabolik_hedef(_profil(hastaliklar=["PCOS"]))
     hedef_kaydet_db("acc-30", "self", hedef)
