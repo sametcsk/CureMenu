@@ -67,15 +67,6 @@ window.WeeklyPlanManager = {
         return `cm_saved_plan_json_${user.telefon}_${resolvedTarget}`;
     },
 
-    getMealCheckKey(cellId) {
-        const target = document.getElementById('planTarget')?.value || 'kendim';
-        const context = window.ProfileManager?.getTargetCacheContext?.(target);
-        if (context) {
-            return `cm_check_${context.accountKey}_${context.targetScope}_${context.targetId}_${context.profileFingerprint}_${cellId}`;
-        }
-        return `cm_check_${target}_${cellId}`;
-    },
-
     init() {
         const generateBtn = document.getElementById('generatePlanBtn');
         if (generateBtn) {
@@ -205,6 +196,7 @@ window.WeeklyPlanManager = {
                     <th class="p-3 font-medium text-on-surface">Kahvaltı</th>
                     <th class="p-3 font-medium text-on-surface">Öğle</th>
                     <th class="p-3 font-medium text-on-surface">Akşam</th>
+                    <th class="p-3 font-medium text-on-surface">Ara öğün</th>
                 </tr>
             </thead>
             <tbody>
@@ -214,30 +206,24 @@ window.WeeklyPlanManager = {
             html += `<tr class="border-b border-outline-variant/30 hover:bg-surface-container/50 transition-colors">`;
             html += `<td class="p-3 font-medium text-on-surface whitespace-nowrap">${escapeHtml(dayData.day)}</td>`;
 
-            ['breakfast', 'lunch', 'dinner'].forEach((mealType, colIndex) => {
-                const mealText = escapeHtml(dayData[mealType]);
-                const cellId = `meal-${rowIndex}-${colIndex}`;
-                html += `<td class="p-3 text-on-surface-variant min-w-[200px]" id="td-${cellId}">
-                    <div class="mb-2">${mealText}</div>
-                    <div class="flex flex-col gap-2 mt-2 pt-2 border-t border-outline-variant/20">
-                        <label class="flex items-center gap-2 cursor-pointer group text-[12px] font-medium text-on-surface-variant hover:text-primary transition-colors">
-                            <div class="relative flex items-center justify-center w-5 h-5 rounded border-2 border-outline-variant group-hover:border-primary transition-colors">
-                                <input type="checkbox" id="${cellId}" class="peer sr-only" onchange="window.WeeklyPlanManager.toggleMealCheck(this, '${mealText.replace(/'/g, "\\'")}')">
-                                <span class="material-symbols-outlined text-[16px] text-white bg-primary rounded opacity-0 peer-checked:opacity-100 absolute inset-0 flex items-center justify-center transition-opacity">check</span>
-                            </div>
-                            <span class="peer-checked:line-through peer-checked:opacity-60 transition-all">Yedim (Tamamla)</span>
-                        </label>
-                        <div class="flex items-center gap-3">
-                            <button type="button" class="text-primary text-[11px] underline flex items-center gap-1 hover:text-primary-container" data-weekly-action="recipe" data-meal="${mealText}">
-                                <span class="material-symbols-outlined text-[12px]">restaurant</span> Tarifi Al
-                            </button>
-                            <button type="button" class="text-error text-[11px] underline flex items-center gap-1 hover:text-error/80" data-weekly-action="alternative" data-meal="${mealText}">
-                                <span class="material-symbols-outlined text-[12px]">swap_horiz</span> Yiyemedim
-                            </button>
-                        </div>
-                    </div>
+            ['breakfast', 'lunch', 'dinner'].forEach((mealType) => {
+                const mealText = escapeHtml(dayData[mealType] || '');
+                html += `<td class="p-3 text-on-surface-variant min-w-[200px] align-top">
+                    ${mealText ? this.mealSlotButton(rowIndex, mealType, mealText) : ''}
+                    ${mealText ? `<div class="flex items-center gap-3 mt-2">
+                        <button type="button" class="text-primary text-[11px] underline flex items-center gap-1 hover:text-primary-container" data-weekly-action="recipe" data-meal="${mealText}">
+                            <span class="material-symbols-outlined text-[12px]">restaurant</span> Tarifi Al
+                        </button>
+                        <button type="button" class="text-error text-[11px] underline flex items-center gap-1 hover:text-error/80" data-weekly-action="alternative" data-meal="${mealText}">
+                            <span class="material-symbols-outlined text-[12px]">swap_horiz</span> Alternatif öner
+                        </button>
+                    </div>` : ''}
                 </td>`;
             });
+            const snacks = Array.isArray(dayData.snacks) ? dayData.snacks : [];
+            html += `<td class="p-3 text-on-surface-variant min-w-[160px] align-top"><div class="flex flex-col gap-2">
+                ${snacks.map((snack, i) => this.mealSlotButton(rowIndex, `snack_${i}`, escapeHtml(snack || ''))).join('')}
+            </div></td>`;
             html += `</tr>`;
         });
 
@@ -275,21 +261,10 @@ window.WeeklyPlanManager = {
             regenBtn.addEventListener('click', () => this.generatePlan(true));
         }
 
-        // Restore checkboxes
-        plan.days.forEach((dayData, rowIndex) => {
-            ['breakfast', 'lunch', 'dinner'].forEach((mealType, colIndex) => {
-                const cellId = `meal-${rowIndex}-${colIndex}`;
-                const isChecked = localStorage.getItem(this.getMealCheckKey(cellId)) === 'true';
-                if (isChecked) {
-                    const cb = document.getElementById(cellId);
-                    if (cb) {
-                        cb.checked = true;
-                        const td = document.getElementById(`td-${cellId}`);
-                        if (td) td.classList.add('opacity-60', 'bg-surface-container-high');
-                    }
-                }
-            });
+        resultContainer.querySelectorAll('[data-meal-slot]').forEach((btn) => {
+            btn.addEventListener('click', () => this.openMealDetail(Number(btn.dataset.gun), btn.dataset.ogun));
         });
+        this.loadMealStatuses();
 
         const generateBtn = document.getElementById('generatePlanBtn');
         if (generateBtn) {
@@ -345,33 +320,181 @@ window.WeeklyPlanManager = {
         `;
     },
 
-    toggleMealCheck(checkbox, mealText) {
-        const isChecked = checkbox.checked;
-        const cellId = checkbox.id;
-        const td = document.getElementById(`td-${cellId}`);
+    // Öğün durumu sunucuda kalıcıdır; "girilmedi" = durum yok, asla "yemedim" değil.
+    DURUM_ETIKETLERI: Object.freeze({
+        yedim: { metin: 'Yedim', sinif: 'bg-success/20 text-success' },
+        farkli: { metin: 'Farklı yedim', sinif: 'bg-warning/20 text-on-surface' },
+        yemedim: { metin: 'Yemedim', sinif: 'bg-error/15 text-error' },
+    }),
 
-        localStorage.setItem(this.getMealCheckKey(cellId), isChecked);
+    selectedTarget() {
+        return document.getElementById('planTarget')?.value || 'kendim';
+    },
 
-        if (isChecked) {
-            td?.classList.add('opacity-60', 'bg-surface-container-high');
-            window.triggerConfetti?.(checkbox);
-            if (window.safeFetchJson) {
-                // Log compliance silently
-                const user = window.AuthManager.getUser();
-                if (user) {
-                    safeFetchJson(API + '/api/compliance', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ meal: mealText, status: 'consumed' })
-                    }).then(({ res, data }) => { if (res?.ok && data?.success) window.CureMenuAnalytics?.track?.('meal_feedback_submitted', { feature: 'meal_feedback', metadata: { action_id: 'meal_consumed' } }); }).catch(console.error);
-                }
+    mealSlotButton(gun, ogun, mealText) {
+        return `<button type="button" data-meal-slot data-gun="${gun}" data-ogun="${escapeHtml(ogun)}" data-durum=""
+            class="w-full text-left rounded-lg p-2 hover:bg-surface-container-high transition-colors">
+            <span class="block">${mealText}</span>
+            <span class="meal-status-chip mt-1 inline-block rounded px-2 py-0.5 text-[11px] font-bold bg-outline-variant/20 text-on-surface-variant">Girilmedi</span>
+        </button>`;
+    },
+
+    applyMealStatuses(ogunler) {
+        (ogunler || []).forEach((o) => {
+            const btn = document.querySelector(`#planResult [data-meal-slot][data-gun="${o.gun}"][data-ogun="${CSS.escape(o.ogun)}"]`);
+            if (!btn) return;
+            btn.dataset.durum = o.durum || '';
+            const chip = btn.querySelector('.meal-status-chip');
+            const etiket = this.DURUM_ETIKETLERI[o.durum];
+            if (chip) {
+                chip.textContent = etiket ? etiket.metin : 'Girilmedi';
+                chip.className = `meal-status-chip mt-1 inline-block rounded px-2 py-0.5 text-[11px] font-bold ${etiket ? etiket.sinif : 'bg-outline-variant/20 text-on-surface-variant'}`;
+            }
+        });
+        window.recalculateGamification?.();
+    },
+
+    async loadMealStatuses() {
+        try {
+            const url = `${API}/api/weekly-plan/meal-status?kimin_icin=${encodeURIComponent(this.selectedTarget())}`;
+            const { res, data } = await safeFetchJson(url);
+            if (res?.ok && data?.success) this.applyMealStatuses(data.ogunler);
+        } catch (_e) { /* durumlar yüklenemezse hücreler "Girilmedi" kalır */ }
+    },
+
+    async setMealStatus(gun, ogun, durum) {
+        const { res, data } = await safeFetchJson(`${API}/api/weekly-plan/meal-status`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ kimin_icin: this.selectedTarget(), gun, ogun, durum }),
+        });
+        if (!res?.ok || !data?.success) {
+            throw new Error(window.apiHataMesaji?.(data, 'Öğün durumu kaydedilemedi.') || 'Öğün durumu kaydedilemedi.');
+        }
+        this.applyMealStatuses(data.ogunler);
+        window.DailyTracker?.load?.();
+        return data;
+    },
+
+    mealDetailHtml(detay) {
+        const t = detay.dogrulanmis_tarif;
+        const liste = (items) => `<ul class="list-disc pl-5 space-y-1">${(items || []).map((m) => `<li>${escapeHtml(m)}</li>`).join('')}</ul>`;
+        let html = '';
+        if (t) {
+            const sayi = (v, birim) => (v === null || v === undefined ? 'hesaplanamadı' : `${Math.round(v)} ${birim}`);
+            html += `<div class="quiet-card p-4 mb-4 text-sm">
+                <p class="font-bold mb-2">Uzman onaylı tarif</p>
+                <p><strong>Porsiyon:</strong> ${escapeHtml(t.porsiyon || '—')}</p>
+                <p><strong>Kalori:</strong> ${sayi(t.kalori, 'kcal')} · <strong>Protein:</strong> ${sayi(t.protein_g, 'g')} · <strong>Karb.:</strong> ${sayi(t.karbonhidrat_g, 'g')} · <strong>Yağ:</strong> ${sayi(t.yag_g, 'g')}</p>
+            </div>
+            <h4 class="font-bold mb-2">Malzemeler</h4>${liste(t.malzemeler)}
+            <h4 class="font-bold mt-4 mb-2">Hazırlanışı</h4><p class="whitespace-pre-line">${escapeHtml(t.hazirlanis || '—')}</p>`;
+            if (t.uyarilar?.length) {
+                html += `<div class="mt-4 text-xs">${t.uyarilar.map((u) => `<p>⚠️ ${escapeHtml(u)}</p>`).join('')}</div>`;
             }
         } else {
-            td?.classList.remove('opacity-60', 'bg-surface-container-high');
+            html += `<div class="quiet-card p-4 mb-4 text-sm">${escapeHtml(detay.mesaj || '')}</div>`;
+            if (detay.plan_malzemeleri?.length) html += `<h4 class="font-bold mb-2">Plandaki malzemeler</h4>${liste(detay.plan_malzemeleri)}`;
         }
-        if (window.recalculateGamification) {
-            window.recalculateGamification();
+        html += `<div id="mealStatusActions" class="mt-6 border-t border-outline-variant pt-4">
+            <p class="font-bold mb-3">Bu öğünü yedin mi?</p>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" data-set-durum="yedim" class="btn-primary px-5 py-2.5 font-bold">Yedim</button>
+                <button type="button" data-set-durum="farkli" class="btn-secondary px-5 py-2.5 font-bold">Farklı yedim</button>
+                <button type="button" data-set-durum="yemedim" class="btn-secondary px-5 py-2.5 font-bold">Yemedim</button>
+                <button type="button" data-set-durum="" class="text-sm underline px-3">Girilmedi olarak bırak</button>
+            </div>
+            <div id="mealStatusMessage" class="mt-3 text-sm" role="status" aria-live="polite"></div>
+        </div>`;
+        return html;
+    },
+
+    async openMealDetail(gun, ogun) {
+        const refs = window.WeeklyActions?.openModal?.(
+            '<span class="material-symbols-outlined align-middle mr-2">restaurant_menu</span> Öğün detayı',
+            'Yükleniyor...',
+            '<div class="py-12 text-center text-on-surface-variant">Tarif bilgisi getiriliyor...</div>'
+        );
+        if (!refs) return;
+        try {
+            const url = `${API}/api/weekly-plan/meal-detail?kimin_icin=${encodeURIComponent(this.selectedTarget())}&gun=${gun}&ogun=${encodeURIComponent(ogun)}`;
+            const { res, data } = await safeFetchJson(url);
+            if (!res?.ok || !data?.success) {
+                refs.content.innerHTML = `<div class="p-6 text-center text-error font-bold">${escapeHtml(window.apiHataMesaji?.(data, 'Öğün detayı alınamadı.') || 'Öğün detayı alınamadı.')}</div>`;
+                return;
+            }
+            refs.title.textContent = data.ad || 'Öğün detayı';
+            refs.subtitle.textContent = data.dogrulanmis_tarif ? 'Uzman onaylı tariften' : 'Doğrulanmış tarif eşleşmedi';
+            refs.content.innerHTML = this.mealDetailHtml(data);
+            refs.content.querySelectorAll('[data-set-durum]').forEach((btn) => {
+                btn.addEventListener('click', () => this.onStatusClick(refs, gun, ogun, btn.dataset.setDurum || null));
+            });
+        } catch (_e) {
+            refs.content.innerHTML = '<div class="p-6 text-center text-error font-bold">Bağlantı hatası oluştu.</div>';
         }
+    },
+
+    async onStatusClick(refs, gun, ogun, durum) {
+        const mesaj = refs.content.querySelector('#mealStatusMessage');
+        try {
+            await this.setMealStatus(gun, ogun, durum);
+            window.CureMenuAnalytics?.track?.('meal_feedback_submitted', { feature: 'meal_feedback', metadata: { action_id: durum ? `meal_${durum}` : 'meal_cleared' } });
+            if (durum === 'yedim') {
+                this.renderPhotoStep(refs, gun, ogun);
+                return;
+            }
+            if (mesaj) mesaj.textContent = durum ? 'Kaydedildi.' : 'Öğün "girilmedi" olarak bırakıldı.';
+        } catch (e) {
+            if (mesaj) mesaj.textContent = e.message;
+        }
+    },
+
+    renderPhotoStep(refs, gun, ogun) {
+        const alan = refs.content.querySelector('#mealStatusActions');
+        if (!alan) return;
+        alan.innerHTML = `<p class="font-bold mb-2">Afiyet olsun, kaydedildi.</p>
+            <p class="text-sm text-on-surface-variant mb-3">İstersen tabağının fotoğrafını ekleyebilirsin (isteğe bağlı).</p>
+            <input type="file" accept="image/jpeg,image/png,image/webp" id="mealPhotoInput" class="block mb-3 text-sm">
+            <div class="flex gap-2">
+                <button type="button" id="mealPhotoSave" class="btn-primary px-5 py-2.5 font-bold">Fotoğrafı ekle</button>
+                <button type="button" data-weekly-action="close" class="btn-secondary px-5 py-2.5 font-bold">Atla</button>
+            </div>
+            <div id="mealStatusMessage" class="mt-3 text-sm" role="status" aria-live="polite"></div>`;
+        alan.querySelector('#mealPhotoSave')?.addEventListener('click', async () => {
+            const dosya = alan.querySelector('#mealPhotoInput')?.files?.[0];
+            const mesaj = alan.querySelector('#mealStatusMessage');
+            if (!dosya) { if (mesaj) mesaj.textContent = 'Önce bir fotoğraf seç.'; return; }
+            try {
+                const image_base64 = await this.shrinkImage(dosya);
+                const { res } = await safeFetchJson(`${API}/api/media`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ media_type: `og_${gun}_${ogun}`, kimin_icin: this.selectedTarget(), image_base64 }),
+                });
+                if (mesaj) mesaj.textContent = res?.ok ? 'Fotoğraf eklendi.' : 'Fotoğraf kaydedilemedi.';
+            } catch (_e) {
+                if (mesaj) mesaj.textContent = 'Fotoğraf okunamadı.';
+            }
+        });
+    },
+
+    // Önizleme sınırı sunucuda 700 KB; tarayıcıda küçültülüp JPEG'e çevrilir.
+    shrinkImage(file) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            const url = URL.createObjectURL(file);
+            img.onload = () => {
+                const olcek = Math.min(1, 800 / Math.max(img.width, img.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(img.width * olcek);
+                canvas.height = Math.round(img.height * olcek);
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                URL.revokeObjectURL(url);
+                resolve(canvas.toDataURL('image/jpeg', 0.8));
+            };
+            img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+            img.src = url;
+        });
     },
 
     renderEmptyState() {

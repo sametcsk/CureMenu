@@ -272,7 +272,26 @@ def test_weekly_plan_actions_and_gamification(authenticated_page) -> None:
             )
 
     page.route("**/api/plan-action", plan_action)
-    page.route("**/api/compliance", lambda route: _json(route, {"success": True}))
+    statuses: dict[tuple[int, str], str | None] = {}
+
+    def meal_status(route) -> None:
+        if route.request.method == "PUT":
+            body = json.loads(route.request.post_data or "{}")
+            statuses[(body["gun"], body["ogun"])] = body.get("durum")
+        ogunler = [
+            {"gun": 0, "ogun": key, "ad": "x", "durum": statuses.get((0, key))}
+            for key in ("breakfast", "lunch", "dinner")
+        ]
+        _json(route, {"success": True, "plan_ref": "r", "ogunler": ogunler, "ozet": {}})
+
+    page.route("**/api/weekly-plan/meal-status*", meal_status)
+    page.route(
+        "**/api/weekly-plan/meal-detail*",
+        lambda route: _json(route, {
+            "success": True, "ad": "Yulaf ve elma", "plan_malzemeleri": ["yulaf", "elma"],
+            "dogrulanmis_tarif": None, "mesaj": "Doğrulanmış tarif yok.",
+        }),
+    )
 
     page.evaluate("switchTab('plan')")
     page.click("#generatePlanBtn")
@@ -303,19 +322,31 @@ def test_weekly_plan_actions_and_gamification(authenticated_page) -> None:
     assert snack_request["kimin_icin"] == "kendim"
     page.locator('#actionModal [data-weekly-action="close"]').last.click()
 
-    checkbox = page.locator('#planResult input[type="checkbox"]').first
-    checkbox.check(force=True)
-    assert page.evaluate("Object.keys(localStorage).some(key => key.startsWith('cm_check_') && key.endsWith('_meal-0-0') && localStorage.getItem(key) === 'true')")
+    first_slot = page.locator("#planResult [data-meal-slot]").first
+    assert first_slot.get_by_text("Girilmedi").count() == 1, "varsayılan durum girilmedi olmalı"
+    first_slot.click()
+    page.locator("#actionModalContent").get_by_text("Bu öğünü yedin mi?").wait_for()
+    assert page.locator("#actionModalContent").get_by_text("yulaf").count() >= 1
+    page.locator('#actionModalContent [data-set-durum="yedim"]').click()
+    page.locator("#actionModalContent").get_by_text("Afiyet olsun, kaydedildi.").wait_for()
+    assert statuses[(0, "breakfast")] == "yedim"
     page.locator("#planResult .day-progress").get_by_text("Durum: 1/3").wait_for()
+    page.locator('#actionModal [data-weekly-action="close"]').last.click()
+
+    page.locator("#planResult [data-meal-slot]").nth(1).click()
+    page.locator('#actionModalContent [data-set-durum="farkli"]').click()
+    page.locator("#actionModalContent").get_by_text("Kaydedildi.").wait_for()
+    assert statuses[(0, "lunch")] == "farkli"
+    page.locator('#actionModal [data-weekly-action="close"]').last.click()
 
     page.evaluate("window.updatePlanDropdown({aile_uyeleri: [{id: 'member-ece', ad: 'Ece'}]})")
     page.locator("#planTarget").select_option("member-ece")
     page.locator("#planResult").get_by_text("Henüz bir haftalık planınız yok").wait_for()
-    assert page.evaluate("Object.keys(localStorage).filter(key => key.startsWith('cm_check_') && key.endsWith('_meal-0-0')).length === 1")
 
     page.locator("#planTarget").select_option("kendim")
     page.locator("#planResult").get_by_text("Pazartesi").wait_for()
-    assert page.locator('#planResult input[type="checkbox"]').first.is_checked()
+    page.locator("#planResult [data-meal-slot]").first.get_by_text("Yedim").wait_for()
+    assert page.locator("#planResult [data-meal-slot]").nth(2).get_by_text("Girilmedi").count() == 1
 
     page.unroute("**/api/weekly-plan")
     page.route(

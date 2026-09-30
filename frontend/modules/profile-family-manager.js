@@ -145,6 +145,15 @@ async function openProfileEditor() {
     setValue('ob_yas', profil.yas ?? '');
     setValue('ob_cinsiyet', profil.cinsiyet ?? '');
     setValue('ob_aktivite', profil.aktivite_duzeyi ?? '');
+    // Sürümsüz eski kayıtta "orta" 1.55'ti; yeni ölçekte aynı çarpan "aktif".
+    if (profil.aktivite_surumu !== 2) {
+        const eski = { orta: 'aktif', aktif: 'cok_aktif', cok_aktif: 'asiri_aktif' }[profil.aktivite_duzeyi];
+        if (eski) setValue('ob_aktivite', eski);
+    }
+    setValue('ob_boy', profil.boy ?? '');
+    setValue('ob_kilo', profil.kilo ?? '');
+    setValue('ob_kalori_hedefi', profil.kalori_hedefi ?? '');
+    setValue('ob_kalori_hizi', profil.kalori_hizi ?? '');
     const goalSelect = document.getElementById('ob_hedef');
     if (window.ProfileGoals && goalSelect) {
         window.ProfileGoals.populateSelect(goalSelect, profil.hedef);
@@ -162,6 +171,12 @@ async function openProfileEditor() {
     const submit = modal.querySelector('[onclick="window.ProfileManager.completeOnboarding()"]');
     if (submit) submit.textContent = 'Bilgilerimi kaydet';
     modal.classList.remove('hidden');
+}
+
+function numberOrNull(id) {
+    const ham = String(document.getElementById(id)?.value ?? '').trim();
+    const sayi = Number(ham.replace(',', '.'));
+    return ham && Number.isFinite(sayi) && sayi > 0 ? sayi : null;
 }
 
 async function completeOnboarding() {
@@ -196,6 +211,10 @@ async function completeOnboarding() {
         // Bos secim null gonderilir: "" enum dogrulamasindan gecmez ve backend
         // null'i "gonderilmedi" sayip kayitli kademeyi korur.
         aktivite_duzeyi: document.getElementById('ob_aktivite')?.value || null,
+        boy: numberOrNull('ob_boy') === null ? null : Math.round(numberOrNull('ob_boy')),
+        kilo: numberOrNull('ob_kilo'),
+        kalori_hedefi: document.getElementById('ob_kalori_hedefi')?.value || null,
+        kalori_hizi: document.getElementById('ob_kalori_hizi')?.value || null,
         hastaliklar: parseListInput(document.getElementById('ob_hastaliklar').value),
         alerjiler: parseListInput(document.getElementById('ob_alerjiler').value),
         ilaclar: parseListInput(document.getElementById('ob_ilaclar').value),

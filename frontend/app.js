@@ -270,8 +270,3 @@ function switchTab(tab) {
 
 
 
-// -- Haftalık Plan Etkileşim ve Oyunlaştırma Fonksiyonları --
-
-window.toggleMealCheck = function(checkboxElement, mealText) {
-    return window.WeeklyPlanManager?.toggleMealCheck?.(checkboxElement, mealText);
-};
