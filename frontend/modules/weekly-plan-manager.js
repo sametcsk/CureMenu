@@ -117,7 +117,9 @@ window.WeeklyPlanManager = {
                 this.renderPlan(planToRender);
                 window.CureMenuAnalytics?.track?.('weekly_plan_generated', { feature: 'weekly_plan', metadata: { result: 'success' } });
             } else {
-                this.showError(data?.error?.message || "Plan oluşturulamadı. Lütfen daha sonra tekrar deneyin.");
+                // 429 kota gövdesi {detail: "..."} biçimindedir; gerçek sebep gösterilsin.
+                const detail = typeof data?.detail === 'string' ? data.detail : null;
+                this.showError(data?.error?.message || detail || "Plan oluşturulamadı. Lütfen daha sonra tekrar deneyin.");
             }
         } catch (e) {
             console.error("WeeklyPlanManager error:", e);
