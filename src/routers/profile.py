@@ -23,8 +23,7 @@ from src.db.meal_status import (
     uyum_ozeti,
 )
 from src.profile_context import resolve_profile_snapshot
-from src.quality.rule_engine import _normalize
-from src.verified_recipes import suz_tarifleri
+from src.verified_recipes import dogrulanmis_tarif_bul
 from src.db.goals import hedef_getir_db, hedef_kaydet_db
 from src.db.macros import makro_ekle_db, makro_ozeti_db
 from src.db.profiles import profil_getir_by_account_db
@@ -559,11 +558,7 @@ async def plan_ogun_detayi(
     yuva = next((y for y in plan_ogun_yuvalari(plan) if y["gun"] == gun and y["ogun"] == ogun), None)
     if yuva is None:
         raise HTTPException(status_code=404, detail=OGUN_BULUNAMADI)
-    anahtar = _normalize(yuva["ad"])
-    tarif = next(
-        (t for t in suz_tarifleri(snapshot, limit=None, conn=db) if anahtar and _normalize(t["ad"]) == anahtar),
-        None,
-    )
+    tarif = dogrulanmis_tarif_bul(snapshot, yuva["ad"], conn=db)
     return {
         "success": True,
         "gun": gun,

@@ -394,11 +394,13 @@ window.WeeklyPlanManager = {
         const liste = (items) => `<ul class="list-disc pl-5 space-y-1">${(items || []).map((m) => `<li>${escapeHtml(m)}</li>`).join('')}</ul>`;
         let html = '';
         if (t) {
-            const sayi = (v, birim) => (v === null || v === undefined ? 'hesaplanamadı' : `${Math.round(v)} ${birim}`);
+            // Hesaplanmamış (null) alan ekranda hiç görünmez; ham "hesaplanamadı" metni yazılmaz.
+            const alan = (ad, v, birim) => (v === null || v === undefined ? '' : `<strong>${ad}:</strong> ${Math.round(v)} ${birim}`);
+            const makrolar = [alan('Kalori', t.kalori, 'kcal'), alan('Protein', t.protein_g, 'g'), alan('Karb.', t.karbonhidrat_g, 'g'), alan('Yağ', t.yag_g, 'g')].filter(Boolean).join(' · ');
             html += `<div class="quiet-card p-4 mb-4 text-sm">
                 <p class="font-bold mb-2">Uzman onaylı tarif</p>
                 <p><strong>Porsiyon:</strong> ${escapeHtml(t.porsiyon || '—')}</p>
-                <p><strong>Kalori:</strong> ${sayi(t.kalori, 'kcal')} · <strong>Protein:</strong> ${sayi(t.protein_g, 'g')} · <strong>Karb.:</strong> ${sayi(t.karbonhidrat_g, 'g')} · <strong>Yağ:</strong> ${sayi(t.yag_g, 'g')}</p>
+                ${makrolar ? `<p>${makrolar}</p>` : ''}
             </div>
             <h4 class="font-bold mb-2">Malzemeler</h4>${liste(t.malzemeler)}
             <h4 class="font-bold mt-4 mb-2">Hazırlanışı</h4><p class="whitespace-pre-line">${escapeHtml(t.hazirlanis || '—')}</p>`;

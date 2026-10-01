@@ -44,6 +44,7 @@ from src.grocery.profile import grocery_profile_facts
 from src.profile_context import ResolvedProfileSnapshot, resolve_profile_snapshot
 from src.medical_knowledge.safety_checker import check_medication_food_safety, medication_safety_events
 from src.quality.rule_engine import RuleEngine
+from src.verified_recipes import dogrulanmis_tarif_bul
 from src.quality.food_constraints import generate_with_safety_repair, resolve_food_constraints_from_snapshot
 from src.quality.llm_constraints import llm_kisit_metni, llm_kisit_ozeti
 from src.quality.evidence import SafetyFinding, coerce_finding, render_finding
@@ -242,7 +243,7 @@ def _parse_json_model(raw_text: str, model_type):
     return model_type.model_validate(json.loads(json_match.group(0)))
 
 
-def _render_recipe(recipe: RecipeRecommendation) -> str:
+def _render_recipe(recipe: RecipeRecommendation, sayisiz: bool = False) -> str:
     ingredient_lines = "\n".join(f"- {item}" for item in recipe.ingredients)
     sections = [
         f"### {recipe.name}",
@@ -250,7 +251,8 @@ def _render_recipe(recipe: RecipeRecommendation) -> str:
         f"**Hazırlanışı**\n{recipe.preparation}",
     ]
     # LLM klinik sayı üretmez: kalori/makro deterministik hesaplanmadıkça "hesaplanamadı" yazar.
-    sections.append("**Porsiyon**\n" + "\n".join(p for p in (recipe.portion, KALORI_HESAPLANAMADI) if p))
+    if not sayisiz:  # sayısız: porsiyon/kalori hiç gösterilmez (ekrandaki kaynak etiketi bunu söyler)
+        sections.append("**Porsiyon**\n" + "\n".join(p for p in (recipe.portion, KALORI_HESAPLANAMADI) if p))
     if recipe.why_it_fits:
         sections.append(f"**Neden uygun olabilir?**\n{recipe.why_it_fits}")
     return klinik_sayilari_temizle("\n\n".join(sections))
@@ -1251,6 +1253,15 @@ async def plan_action(request: Request, req: PlanActionRequest, bg_tasks: Backgr
                 "detail": unresolved_profil_hatasi(food_constraints.unresolved_profile_items),
             },
         )
+    # Doğrulanmış tarif (tam ad eşleşmesi, bu profilin kısıtlarından geçen) varsa LLM çağrılmaz.
+    if req.action_type == "recipe":
+        dogrulanmis = dogrulanmis_tarif_bul(snapshot, req.meal_text, conn=db)
+        if dogrulanmis:
+            satirlar = "\n".join(f"- {m}" for m in dogrulanmis["malzemeler"])
+            metin = f"### {dogrulanmis['ad']}\n\n**Malzemeler**\n{satirlar}\n\n**Hazırlanışı**\n{dogrulanmis['hazirlanis']}"
+            if dogrulanmis["porsiyon"]:
+                metin += f"\n\n**Porsiyon**\n{dogrulanmis['porsiyon']}"
+            return {"success": True, "result": metin, "kaynak": "dogrulanmis"}
     # Klinik 422 geçildi, üç daldan hiçbiri henüz LLM çağırmadı. Kapı `try`'ın dışında;
     # bir aksiyon isteği kaç LLM turu döndürürse döndürsün kullanıcı için tek kullanımdır.
     kota_tuket_veya_reddet(account_id, "chat", db)
@@ -1311,11 +1322,11 @@ List every ingredient that will actually be used, including sauces, oils, garnis
                 status_code=422,
                 content={"success": False, "detail": _safety_block_detail(safety["reasons"], safety.get("evidence_findings"))},
             )
-        tarif_metni = _render_recipe(recipe)
+        tarif_metni = _render_recipe(recipe, sayisiz=True)
         if safety["warning"]:
             tarif_metni = f"{safety['warning']}\n\n{tarif_metni}"
         bg_tasks.add_task(etkilesim_logla, telefon, snapshot.target_name, "Plan-Tarif", req.meal_text, tarif_metni, json.dumps(snapshot.history_metadata(), ensure_ascii=False))
-        return {"success": True, "result": tarif_metni}
+        return {"success": True, "result": tarif_metni, "kaynak": "yapay_zeka"}
 
     elif req.action_type == "alternative":
         instruction = """The user stated they cannot eat the meal given in the untrusted user data ("meal to replace") from their weekly plan.

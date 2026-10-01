@@ -140,7 +140,7 @@ def _plan_aksiyonu(client, eylem: dict, llm: str, telefon: str) -> str:
 
 def _aksiyon_tarif(client) -> str:
     metin = _plan_aksiyonu(client, {"action_type": "recipe", "meal_text": "Fırında Tavuk"}, SAYILI_TARIF_JSON, "5557000501")
-    assert KALORI_HESAPLANAMADI in metin
+    assert KALORI_HESAPLANAMADI not in metin  # C2: ekranda ham "hesaplanamadı" kalmaz; etiket söyler
     return metin
 
 

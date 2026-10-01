@@ -104,3 +104,13 @@ def suz_tarifleri(snapshot, *, kategori: str = "", limit: int | None = 8, conn=N
         if limit is not None and len(uygun) >= limit:
             break
     return uygun
+
+
+def dogrulanmis_tarif_bul(snapshot, ad: str, *, conn=None) -> dict | None:
+    """Tam ad eşleşmesiyle, yalnız bu profilin kısıtlarından geçen doğrulanmış tarif; yoksa None."""
+    from src.quality.rule_engine import _normalize
+
+    anahtar = _normalize(ad or "")
+    if not anahtar:
+        return None
+    return next((t for t in suz_tarifleri(snapshot, limit=None, conn=conn) if _normalize(t["ad"]) == anahtar), None)
