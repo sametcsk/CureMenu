@@ -34,6 +34,7 @@ from src.messages import (
     BUZDOLABI_FOTO_OKUNAMADI,
     DEGER_HESAPLANAMADI,
     MENU_FOTO_OKUNAMADI,
+    OGUN_KISIT_CAKISMASI,
     makro_kayit_metni,
     unresolved_profil_hatasi,
 )
@@ -360,7 +361,8 @@ async def ogun_degistir(
     if index < 0:
         return "Planda böyle bir gün bulunamadı."
 
-    eski_ogun = days[index].get(anahtar, "")
+    detay = (days[index].get("meal_details") or {}).get(anahtar) or {}
+    eski_ogun = str(detay.get("name") or days[index].get(anahtar) or "")
 
     instruction = """The user wants to replace one meal in their saved weekly plan.
 Suggest ONE completely different replacement meal that fits their profile and keeps the day
@@ -412,27 +414,34 @@ WARNING: Respond ONLY with a JSON object in this format, without markdown code b
 
     if safety["blocked"]:
         # Fail closed: nothing is written when the draft does not pass.
-        return _safety_block_detail(safety["reasons"], safety.get("evidence_findings"))
+        return f"{OGUN_KISIT_CAKISMASI} {_safety_block_detail(safety['reasons'], safety.get('evidence_findings'))}"
 
-    # Both fields move together. The display string is what the user reads; meal_details
-    # is the ingredient contract the next safety check runs against. Writing only one of
-    # them would check a fresh meal against a stale ingredient list.
-    days[index][anahtar] = yeni.name
-    days[index].setdefault("meal_details", {})[anahtar] = yeni.model_dump()
+    # Plana yazan tek yol: HTTP meal-swap ile aynı sunucu fonksiyonu (yeniden denetim,
+    # yazma, işaret taşıma). Burada plan doğrudan yazılmaz.
+    from src.database import get_connection
+    from src.db.profiles import account_id_cozumle
+    from src.routers.profile import plan_ogun_degisimini_uygula
+
+    degisimler = [{"eski": eski_ogun, "yeni": yeni.name, "ingredients": list(yeni.ingredients)}]
+
+    def _uygula():
+        with get_connection(None) as conn:
+            return plan_ogun_degisimini_uygula(
+                ctx.telefon, account_id_cozumle(ctx.telefon, conn), ctx.kimin_icin,
+                index, anahtar, degisimler, conn,
+            )
+
     try:
-        await run_in_threadpool(
-            artifact_kaydet,
-            ctx.telefon,
-            ctx.target_key,
-            "weekly_plan",
-            json.dumps(payload, ensure_ascii=False),
-            snapshot.profile_fingerprint,
-        )
+        sonuc = await run_in_threadpool(_uygula)
+    except HTTPException as error:
+        if error.status_code == 422:
+            return f"{OGUN_KISIT_CAKISMASI} {error.detail}"
+        return str(error.detail)
     except Exception as error:
         log_failure(logger, "curebot_plan_persist", error, component="curebot_tools")
         return "Yeni öğün hazırlandı ama plana kaydedilemedi. Lütfen tekrar deneyin."
 
-    uyari = f" {safety['warning']}" if safety["warning"] else ""
+    uyari = f" {sonuc['uyari']}" if sonuc["uyari"] else ""
     return _tekrar_yaz(
         ctx,
         "ogun_degistir",
