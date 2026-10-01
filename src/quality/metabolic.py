@@ -26,17 +26,53 @@ from typing import Any
 
 from src.quality.rule_engine import _contains_profile_alias, _normalize
 
-FORMUL_VERSIYONU = "mifflin-st-jeor@1"
+FORMUL_VERSIYONU = "mifflin-st-jeor@2"
 
-# Standard Mifflin-St Jeor activity multipliers. Named, not inlined, because a
-# silent edit here shifts every stored target in the product.
+# calculator.net's six activity levels. Named, not inlined, because a silent edit
+# here shifts every stored target in the product.
 AKTIVITE_CARPANLARI: dict[str, float] = {
     "hareketsiz": 1.2,
     "hafif": 1.375,
-    "orta": 1.55,
-    "aktif": 1.725,
-    "cok_aktif": 1.9,
+    "orta": 1.465,
+    "aktif": 1.55,
+    "cok_aktif": 1.725,
+    "asiri_aktif": 1.9,
 }
+
+# Profiles saved before `aktivite_surumu=2` used a five-level scale. Each old key
+# maps to the new key with the SAME multiplier, so no stored target moves; the user
+# is asked once to re-check their level.
+AKTIVITE_SURUMU = 2
+_ESKI_AKTIVITE_ESLEMESI: dict[str, str] = {
+    "orta": "aktif",
+    "aktif": "cok_aktif",
+    "cok_aktif": "asiri_aktif",
+}
+
+KALORI_HEDEFLERI: tuple[str, ...] = ("kilo_ver", "koru", "kilo_al", "kas_kazan")
+KALORI_HIZLARI: tuple[str, ...] = ("hafif", "normal", "hizli")
+
+# calculator.net weekly rates; the configured weekly limit caps them.
+_KILO_VERME_KG_HAFTA: dict[str, float] = {"hafif": 0.25, "normal": 0.5, "hizli": 1.0}
+_KCAL_PER_KG = 7700.0
+
+# A profile without `kalori_hedefi` gets it from the older nutrition goal.
+_ESKI_HEDEF_ESLEMESI: dict[str, tuple[str, str]] = {
+    "yag yakimi": ("kilo_ver", "normal"),
+    "kilo kontrolu": ("kilo_ver", "hafif"),
+    "kas kazanimi": ("kas_kazan", "normal"),
+}
+
+
+@dataclass(frozen=True)
+class KaloriSinirlari:
+    """Safety limits. Values come from `src/config.py` and are provisional until a
+    dietitian signs them off; this module holds no default for them."""
+
+    alt_sinir_kadin_kcal: float
+    alt_sinir_erkek_kcal: float
+    haftalik_degisim_siniri_kg: float
+    fazla_kcal: dict[str, dict[str, float]]  # {"kilo_al"|"kas_kazan": {hiz: kcal}}
 
 # Blocker codes. Persisted as JSON in `user_goals.engel_nedeni_json`, so these are
 # a stable wire format -- renaming one invalidates historical rows.
@@ -78,19 +114,11 @@ _DUSUK_GLISEMIK_ALIASLARI = [
     "prediyabet",
 ]
 
-# Calorie adjustment per nutrition goal, applied to TDEE.
-_HEDEF_KALORI_CARPANI: dict[str, float] = {
-    "yag yakimi": 0.80,
-    "kilo kontrolu": 0.90,
-    "kas kazanimi": 1.10,
-}
-
 # Macro split as a share of the calorie target: (protein, carbohydrate, fat).
 _VARSAYILAN_MAKRO_PAYI = (0.20, 0.50, 0.30)
 _HEDEF_MAKRO_PAYI: dict[str, tuple[float, float, float]] = {
-    "yag yakimi": (0.30, 0.40, 0.30),
-    "kilo kontrolu": (0.25, 0.45, 0.30),
-    "kas kazanimi": (0.30, 0.45, 0.25),
+    "kilo_ver": (0.30, 0.40, 0.30),
+    "kas_kazan": (0.30, 0.45, 0.25),
 }
 
 # A declared glycemic condition moves 10 points off carbohydrate, split evenly
@@ -121,6 +149,11 @@ class MetabolikHedef:
     hedef_kodu: str | None = None
     makro_profili: str | None = None
     formul_versiyonu: str = FORMUL_VERSIYONU
+    hiz_kodu: str | None = None
+    hedef_farki_kcal: float | None = None
+    alt_sinir_uygulandi: bool = False
+    hiz_siniri_uygulandi: bool = False
+    aktivite_kontrol_notu: bool = False
 
 
 def _sayi(value: Any) -> float | None:
@@ -149,7 +182,37 @@ def _makro_paylari(hedef_anahtari: str, dusuk_glisemik: bool) -> tuple[float, fl
     return protein, karbonhidrat, yag
 
 
-def hesapla_metabolik_hedef(profil: dict[str, Any]) -> MetabolikHedef:
+def _aktivite_coz(profil: dict[str, Any]) -> tuple[str, bool]:
+    """Return (new-scale key, needs-recheck). Old five-level keys map one-to-one."""
+    aktivite = _normalize(profil.get("aktivite_duzeyi") or "").replace(" ", "_")
+    if profil.get("aktivite_surumu") == AKTIVITE_SURUMU or aktivite not in AKTIVITE_CARPANLARI:
+        return aktivite, False
+    return _ESKI_AKTIVITE_ESLEMESI.get(aktivite, aktivite), aktivite in _ESKI_AKTIVITE_ESLEMESI
+
+
+def _kalori_hedefi_coz(profil: dict[str, Any]) -> tuple[str, str]:
+    hedef = str(profil.get("kalori_hedefi") or "")
+    hiz = str(profil.get("kalori_hizi") or "normal")
+    if hedef not in KALORI_HEDEFLERI:
+        hedef, hiz = _ESKI_HEDEF_ESLEMESI.get(_normalize(profil.get("hedef") or ""), ("koru", "normal"))
+    if hiz not in KALORI_HIZLARI:
+        hiz = "normal"
+    return hedef, hiz
+
+
+def _gunluk_fark(hedef: str, hiz: str, sinirlar: KaloriSinirlari) -> tuple[float, bool]:
+    """Signed daily kcal delta and whether the weekly-rate limit clipped it."""
+    ust = sinirlar.haftalik_degisim_siniri_kg * _KCAL_PER_KG / 7
+    if hedef == "kilo_ver":
+        ham = _KILO_VERME_KG_HAFTA[hiz] * _KCAL_PER_KG / 7
+        return -min(ham, ust), ham > ust
+    if hedef in ("kilo_al", "kas_kazan"):
+        ham = sinirlar.fazla_kcal[hedef][hiz]
+        return min(ham, ust), ham > ust
+    return 0.0, False
+
+
+def hesapla_metabolik_hedef(profil: dict[str, Any], sinirlar: KaloriSinirlari) -> MetabolikHedef:
     """Compute BMR, TDEE and macro targets, or refuse with named reasons.
 
     Takes a plain profile dict -- the same contract as `resolve_food_constraints`,
@@ -161,13 +224,19 @@ def hesapla_metabolik_hedef(profil: dict[str, Any]) -> MetabolikHedef:
     yas = _sayi(profil.get("yas"))
     boy_cm = _sayi(profil.get("boy"))
     kilo_kg = _sayi(profil.get("kilo"))
-    aktivite = _normalize(profil.get("aktivite_duzeyi") or "")
+    aktivite, aktivite_kontrol_notu = _aktivite_coz(profil)
 
     # `aktivite_duzeyi` is a Faz 2 field with no model default, so its presence is
     # the only deterministic proof that the user confirmed their own biometrics.
     # Without it, boy/kilo are still the model placeholders (170/70) and any target
     # computed from them would be fabricated.
     if aktivite not in AKTIVITE_CARPANLARI or boy_cm is None or kilo_kg is None or yas is None:
+        engeller.add(ENGEL_BIYOMETRI_ONAYSIZ)
+
+    cinsiyet = _normalize(profil.get("cinsiyet") or "")
+    if cinsiyet not in ("erkek", "kadin"):
+        # The sex constant and the calorie floor both depend on it; guessing one
+        # would silently pick the lower floor.
         engeller.add(ENGEL_BIYOMETRI_ONAYSIZ)
 
     if yas is not None and yas < _ASGARI_YAS:
@@ -191,19 +260,20 @@ def hesapla_metabolik_hedef(profil: dict[str, Any]) -> MetabolikHedef:
     if engeller:
         return MetabolikHedef(hesaplanabilir=False, engel_nedenleri=tuple(sorted(engeller)))
 
-    cinsiyet = _normalize(profil.get("cinsiyet") or "")
     cinsiyet_sabiti = 5.0 if cinsiyet == "erkek" else -161.0
     bmr = 10 * kilo_kg + 6.25 * boy_cm - 5 * yas + cinsiyet_sabiti
     tdee = bmr * AKTIVITE_CARPANLARI[aktivite]
 
-    hedef_kodu = str(profil.get("hedef") or "")
-    hedef_anahtari = _normalize(hedef_kodu)
-    hedef_kcal = tdee * _HEDEF_KALORI_CARPANI.get(hedef_anahtari, 1.0)
-    # A deficit below basal need is a starvation prescription, not a diet.
-    hedef_kcal = max(hedef_kcal, bmr)
+    hedef_kodu, hiz_kodu = _kalori_hedefi_coz(profil)
+    fark, hiz_siniri_uygulandi = _gunluk_fark(hedef_kodu, hiz_kodu, sinirlar)
+    # A deficit below basal need, or below the configured floor, is a starvation
+    # prescription, not a diet.
+    taban = max(bmr, sinirlar.alt_sinir_erkek_kcal if cinsiyet == "erkek" else sinirlar.alt_sinir_kadin_kcal)
+    hedef_kcal = max(tdee + fark, taban)
+    alt_sinir_uygulandi = tdee + fark < taban
 
     dusuk_glisemik = _beyan_edildi(hastaliklar, _DUSUK_GLISEMIK_ALIASLARI)
-    protein_payi, karbonhidrat_payi, yag_payi = _makro_paylari(hedef_anahtari, dusuk_glisemik)
+    protein_payi, karbonhidrat_payi, yag_payi = _makro_paylari(hedef_kodu, dusuk_glisemik)
 
     return MetabolikHedef(
         hesaplanabilir=True,
@@ -214,6 +284,11 @@ def hesapla_metabolik_hedef(profil: dict[str, Any]) -> MetabolikHedef:
         karbonhidrat_g=round(hedef_kcal * karbonhidrat_payi / 4, 1),
         yag_g=round(hedef_kcal * yag_payi / 9, 1),
         aktivite_duzeyi=aktivite,
-        hedef_kodu=hedef_kodu or None,
+        hedef_kodu=hedef_kodu,
         makro_profili=MAKRO_PROFILI_DUSUK_GLISEMIK if dusuk_glisemik else MAKRO_PROFILI_STANDART,
+        hiz_kodu=hiz_kodu,
+        hedef_farki_kcal=round(fark, 1),
+        alt_sinir_uygulandi=alt_sinir_uygulandi,
+        hiz_siniri_uygulandi=hiz_siniri_uygulandi,
+        aktivite_kontrol_notu=aktivite_kontrol_notu,
     )

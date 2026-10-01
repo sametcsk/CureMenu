@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import re
 import sqlite3
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -26,6 +27,13 @@ logger = get_logger(__name__)
 
 MEDIA_TYPES = {"fridge", "menu"}
 MAX_MEDIA_BYTES = 700_000  # a preview, not the full-resolution upload
+# Öğün fotoğrafı: plan yuvası başına bir önizleme, ör. "og_0_lunch", "og_3_snack_0".
+_OGUN_FOTO_DESENI = re.compile(r"og_\d{1,2}_[a-z0-9_]{1,10}")
+_OGUN_FOTO_ICERIK_TURLERI = {"image/jpeg", "image/png", "image/webp"}
+
+
+def _gecerli_tur(media_type: str) -> bool:
+    return media_type in MEDIA_TYPES or bool(_OGUN_FOTO_DESENI.fullmatch(media_type))
 
 
 class MediaSaveRequest(BaseModel):
@@ -61,9 +69,11 @@ async def save_media(
     telefon: str = Depends(get_current_user),
     db: sqlite3.Connection = Depends(get_db),
 ):
-    if req.media_type not in MEDIA_TYPES:
+    if not _gecerli_tur(req.media_type):
         raise HTTPException(status_code=400, detail="Geçersiz medya türü.")
     data, content_type = _decode(req.image_base64)
+    if req.media_type not in MEDIA_TYPES and content_type not in _OGUN_FOTO_ICERIK_TURLERI:
+        raise HTTPException(status_code=422, detail="Geçersiz görsel verisi.")
     snapshot = resolve_profile_snapshot(telefon, req.kimin_icin, db=db)
     try:
         media_kaydet(telefon, snapshot.target_key, req.media_type, data, content_type=content_type, conn=db)
@@ -81,7 +91,7 @@ async def load_media(
     telefon: str = Depends(get_current_user),
     db: sqlite3.Connection = Depends(get_db),
 ):
-    if media_type not in MEDIA_TYPES:
+    if not _gecerli_tur(media_type):
         raise HTTPException(status_code=400, detail="Geçersiz medya türü.")
     if media_uid:
         # Per-record lookup (history detail). Owner-scoped by telefon -> a user can

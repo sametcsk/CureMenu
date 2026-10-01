@@ -4,6 +4,12 @@ PROFIL_BULUNAMADI = "Profil bulunamadı."
 ONCE_PROFIL_OLUSTUR = "Önce profil oluşturun."
 GECERSIZ_TARIH = "Tarih YYYY-AA-GG biçiminde olmalı (örnek: 2026-09-18)."
 OGUN_KAYDEDILDI = "Öğün günlüğünüze eklendi."
+KAYITLI_PLAN_YOK = "Kayıtlı bir haftalık planınız yok. Önce plan oluşturun."
+OGUN_BULUNAMADI = "Bu öğün planınızda bulunamadı. Planınız yenilenmiş olabilir; sayfayı yenileyin."
+DOGRULANMIS_TARIF_YOK = (
+    "Bu öğün için uzman onaylı bir tarifimiz yok. Plandaki malzemeleri gösteriyoruz; "
+    "porsiyon ve kalori bilgisi yalnızca doğrulanmış tariflerde verilir."
+)
 PROFIL_GEREKLI = (
     "Önce sağlık profilinizi doldurmalısınız. "
     "Güvenliğiniz için profiliniz olmadan size tavsiye veremeyiz."
@@ -137,7 +143,7 @@ HEDEF_ENGEL_METINLERI: dict[str, str] = {
     ),
     "gebelik_emzirme_beyani": (
         "Gebelik ve emzirme dönemindeki enerji ihtiyacı bu hesaplamanın kapsamı dışındadır. "
-        "Lütfen takibinizi yapan hekiminize danışın."
+        "Lütfen takibinizi yapan hekiminize veya bir diyetisyene danışın."
     ),
     "bobrek_yetmezligi_beyani": (
         "Böbrek yetmezliği beyanınız nedeniyle protein ve kalori hedefi önermiyoruz; "
@@ -180,6 +186,10 @@ DIYETISYEN_DEGIL = "Bu işlem yalnızca diyetisyen hesapları içindir."
 # ayırt edilememelidir, yoksa cevabın kendisi bir kimlik numaralandırma kanalı olur.
 DANISAN_ERISIMI_YOK = (
     "Bu danışana erişim yetkiniz yok. Erişim için danışanın açık KVKK onayı gerekir."
+)
+ONAYLANACAK_HEDEF_YOK = (
+    "Onaylanacak hedef bulunamadı ya da siz görüntüledikten sonra değişti. "
+    "Danışanın güncel hedefini yeniden açıp tekrar deneyin."
 )
 
 

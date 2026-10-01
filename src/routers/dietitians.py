@@ -38,6 +38,9 @@ from src.db.dietitians import (
     diyetisyen_kaydet,
     yetkili_durum_mu,
 )
+from src.db.artifacts import artifact_getir
+from src.db.goals import hedef_getir_db, hedef_onayla_db
+from src.db.meal_status import ogun_durumlari_getir_db, plan_ogun_yuvalari, plan_ref, uyum_ozeti
 from src.db.media import media_kaydet
 from src.db.profiles import profil_getir_by_account_db
 from src.logger import get_logger, log_failure
@@ -81,6 +84,12 @@ class ClientInviteRequest(BaseModel):
     alanlar: list[str] = Field(...)
     riza_metni_versiyonu: str = Field("kvkk_v1", max_length=20)
     sure_gun: int = Field(90, ge=1, le=365)
+
+
+class HedefOnayRequest(BaseModel):
+    """Diyetisyenin ekranda gördüğü sayı; yalnız bu sayı onaylanabilir."""
+
+    beklenen_hedef_kcal: float = Field(..., gt=0, le=10000)
 
 
 def _diploma_hedefi(dietitian_id: str) -> str:
@@ -369,6 +378,92 @@ async def danisan_profili(
         "profile": filtered_profile,
         "riza_bitis_at": onam.get("riza_bitis_at"),
     }
+
+
+def _onamli_danisan(account_id: str, client_account_id: str, db: sqlite3.Connection) -> dict:
+    """Yetkili diyetisyen + geçerli rıza; v1'de yalnız danışanın kendisi (self)."""
+    if client_account_id == account_id:
+        raise HTTPException(status_code=403, detail=messages.DANISAN_ERISIMI_YOK)
+    diyetisyen = diyetisyen_by_account_id(account_id, conn=db)
+    if not diyetisyen or not diyetisyen["aktif"] or not yetkili_durum_mu(diyetisyen["dogrulama_durumu"]):
+        raise HTTPException(status_code=403, detail=messages.DANISAN_ERISIMI_YOK)
+    onam = danisan_onami_dogrula(
+        dietitian_id=diyetisyen["dietitian_id"],
+        client_account_id=client_account_id,
+        target_key="self",
+        conn=db,
+    )
+    if not onam:
+        raise HTTPException(status_code=403, detail=messages.DANISAN_ERISIMI_YOK)
+    return diyetisyen
+
+
+@router.get("/api/dietitians/clients/{client_account_id}/goal")
+@limiter.limit("60/minute", key_func=authenticated_user_or_ip)
+async def danisan_hedefi(
+    request: Request,
+    client_account_id: str,
+    account_id: str = Depends(get_current_account_id),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """Danışanın son hesaplanan kalori hedefi ve onay durumu."""
+    _onamli_danisan(account_id, client_account_id, db)
+    hedef = hedef_getir_db(client_account_id, "self", conn=db)
+    if hedef is None or not hedef["hesaplanabilir"]:
+        return {"success": True, "hedef": None}
+    return {
+        "success": True,
+        "hedef": {
+            "hedef_kcal": hedef["hedef_kcal"],
+            "bmr_kcal": hedef["bmr_kcal"],
+            "tdee_kcal": hedef["tdee_kcal"],
+            "onay_durumu": hedef["onay_durumu"],
+            "onaylanan_hedef_kcal": hedef["onaylanan_hedef_kcal"],
+            "formul_versiyonu": hedef["formul_versiyonu"],
+        },
+    }
+
+
+@router.post("/api/dietitians/clients/{client_account_id}/goal/approve")
+@limiter.limit("20/hour", key_func=authenticated_user_or_ip)
+async def danisan_hedefini_onayla(
+    request: Request,
+    client_account_id: str,
+    req: HedefOnayRequest,
+    account_id: str = Depends(get_current_account_id),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """Diyetisyenin gördüğü sayıyı onaylar. Arada sayı değiştiyse 409 döner; danışanın
+    biyometrisi sonradan değişirse onay kendiliğinden düşer."""
+    diyetisyen = _onamli_danisan(account_id, client_account_id, db)
+    onaylanan = hedef_onayla_db(
+        client_account_id, "self", diyetisyen["dietitian_id"], req.beklenen_hedef_kcal, conn=db
+    )
+    if onaylanan is None:
+        raise HTTPException(status_code=409, detail=messages.ONAYLANACAK_HEDEF_YOK)
+    return {"success": True, "onaylanan_hedef_kcal": onaylanan}
+
+
+@router.get("/api/dietitians/clients/{client_account_id}/meal-status")
+@limiter.limit("60/minute", key_func=authenticated_user_or_ip)
+async def danisan_ogun_durumu(
+    request: Request,
+    client_account_id: str,
+    account_id: str = Depends(get_current_account_id),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """Güncel planda dört ayrı sayaç: yedim / farkli / yemedim / girilmedi.
+    Yemek adı dönmez; diyetisyen yalnız sayıları görür."""
+    _onamli_danisan(account_id, client_account_id, db)
+    kayit = artifact_getir(client_account_id, "kendim", "weekly_plan", conn=db)
+    try:
+        plan = json.loads(kayit["data_json"])["plan"] if kayit else None
+    except (TypeError, ValueError, KeyError):
+        plan = None
+    if not isinstance(plan, dict):
+        return {"success": True, "ozet": None}
+    durumlar = ogun_durumlari_getir_db(client_account_id, "kendim", plan_ref(plan), conn=db)
+    return {"success": True, "ozet": uyum_ozeti(durumlar, len(plan_ogun_yuvalari(plan)))}
 
 
 @router.delete("/api/dietitians/clients/{client_account_id}")

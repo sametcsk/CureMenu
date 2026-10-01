@@ -26,8 +26,23 @@ from src.quality.metabolic import (
     ENGEL_GEBELIK_EMZIRME,
     ENGEL_PEDIATRIK_YAS,
     FORMUL_VERSIYONU,
+    KaloriSinirlari,
     hesapla_metabolik_hedef,
 )
+
+SINIRLAR = KaloriSinirlari(
+    alt_sinir_kadin_kcal=1200.0,
+    alt_sinir_erkek_kcal=1500.0,
+    haftalik_degisim_siniri_kg=1.0,
+    fazla_kcal={
+        "kilo_al": {"hafif": 250.0, "normal": 500.0, "hizli": 750.0},
+        "kas_kazan": {"hafif": 150.0, "normal": 250.0, "hizli": 400.0},
+    },
+)
+
+
+def _hesapla(profil: dict, sinirlar: KaloriSinirlari = SINIRLAR):
+    return hesapla_metabolik_hedef(profil, sinirlar)
 
 
 def _profil(**overrides) -> dict:
@@ -39,7 +54,8 @@ def _profil(**overrides) -> dict:
         "boy": 180,
         "kilo": 80.0,
         "hedef": "Sağlıklı Yaşam",
-        "aktivite_duzeyi": "orta",
+        "aktivite_duzeyi": "aktif",
+        "aktivite_surumu": 2,
         "hastaliklar": [],
         "ilaclar": [],
     }
@@ -57,7 +73,7 @@ def test_erkek_bmr_mifflin_st_jeor_formulunu_izler():
     profil = _profil()
 
     # Act
-    sonuc = hesapla_metabolik_hedef(profil)
+    sonuc = _hesapla(profil)
 
     # Assert
     assert sonuc.hesaplanabilir is True
@@ -66,43 +82,68 @@ def test_erkek_bmr_mifflin_st_jeor_formulunu_izler():
 
 def test_kadin_bmr_erkekten_166_kcal_dusuktur():
     """The male and female constants differ by exactly 166 kcal (+5 vs -161)."""
-    erkek = hesapla_metabolik_hedef(_profil(cinsiyet="erkek"))
-    kadin = hesapla_metabolik_hedef(_profil(cinsiyet="kadın"))
+    erkek = _hesapla(_profil(cinsiyet="erkek"))
+    kadin = _hesapla(_profil(cinsiyet="kadın"))
 
     assert erkek.bmr_kcal - kadin.bmr_kcal == pytest.approx(166.0)
 
 
 def test_cinsiyet_turkce_i_harfi_olmadan_da_cozulur():
     """`kadin` and `kadın` are the same person; normalization is not optional."""
-    noktali = hesapla_metabolik_hedef(_profil(cinsiyet="kadın"))
-    noktasiz = hesapla_metabolik_hedef(_profil(cinsiyet="Kadin"))
+    noktali = _hesapla(_profil(cinsiyet="kadın"))
+    noktasiz = _hesapla(_profil(cinsiyet="Kadin"))
 
     assert noktasiz.hesaplanabilir is True
     assert noktasiz.bmr_kcal == noktali.bmr_kcal
 
 
 def test_tdee_aktivite_carpani_ile_olculur():
-    profil = _profil(aktivite_duzeyi="orta")
+    # calculator.net örneği: 1780 * 1.465 = 2607.7
+    sonuc = _hesapla(_profil(aktivite_duzeyi="orta"))
 
-    sonuc = hesapla_metabolik_hedef(profil)
-
-    assert sonuc.tdee_kcal == pytest.approx(1780.0 * AKTIVITE_CARPANLARI["orta"])
+    assert sonuc.tdee_kcal == pytest.approx(2607.7)
 
 
-def test_bes_aktivite_kademesi_standart_carpanlari_tasir():
+def test_alti_aktivite_kademesi_calculator_net_carpanlarini_tasir():
     assert AKTIVITE_CARPANLARI == {
         "hareketsiz": 1.2,
         "hafif": 1.375,
-        "orta": 1.55,
-        "aktif": 1.725,
-        "cok_aktif": 1.9,
+        "orta": 1.465,
+        "aktif": 1.55,
+        "cok_aktif": 1.725,
+        "asiri_aktif": 1.9,
     }
+
+
+@pytest.mark.parametrize(
+    "eski, carpan",
+    [("hareketsiz", 1.2), ("hafif", 1.375), ("orta", 1.55), ("aktif", 1.725), ("cok_aktif", 1.9)],
+)
+def test_eski_bes_kademe_ayni_carpanla_eslenir_ve_kontrol_notu_doner(eski, carpan):
+    """Sürümsüz eski profilin sayısı değişmez; kullanıcıdan seviyesini kontrol etmesi istenir."""
+    profil = _profil(aktivite_duzeyi=eski)
+    profil.pop("aktivite_surumu")
+
+    sonuc = _hesapla(profil)
+
+    assert sonuc.tdee_kcal == pytest.approx(round(1780.0 * carpan, 1))
+    assert sonuc.aktivite_kontrol_notu is (eski in ("orta", "aktif", "cok_aktif"))
+
+
+@pytest.mark.parametrize("cinsiyet", [None, "", "belirtmek istemiyorum"])
+def test_bilinmeyen_cinsiyette_sayi_uretilmez(cinsiyet):
+    """Cinsiyet sabiti ve alt sınır ona bağlı; tahmin etmek düşük tabanı seçerdi."""
+    _engel_bekle(_profil(cinsiyet=cinsiyet), ENGEL_BIYOMETRI_ONAYSIZ)
+
+
+def test_yeni_surumde_kontrol_notu_yoktur():
+    assert _hesapla(_profil(aktivite_duzeyi="orta")).aktivite_kontrol_notu is False
 
 
 def test_ayni_girdi_ayni_sayiyi_uretir():
     """Determinism is the whole reason this is not an LLM call."""
-    ilk = hesapla_metabolik_hedef(_profil())
-    ikinci = hesapla_metabolik_hedef(_profil())
+    ilk = _hesapla(_profil())
+    ikinci = _hesapla(_profil())
 
     assert ilk == ikinci
     assert ilk.formul_versiyonu == FORMUL_VERSIYONU
@@ -113,37 +154,86 @@ def test_ayni_girdi_ayni_sayiyi_uretir():
 # --------------------------------------------------------------------------
 
 
-def test_yag_yakimi_tdee_uzerinden_acik_uygular():
-    sonuc = hesapla_metabolik_hedef(_profil(hedef="Yağ Yakımı"))
+@pytest.mark.parametrize("hiz, fark", [("hafif", -275.0), ("normal", -550.0), ("hizli", -1100.0)])
+def test_kilo_ver_haftalik_hiza_gore_gunluk_acik_uygular(hiz, fark):
+    # 0.25 / 0.5 / 1 kg/hafta * 7700 kcal / 7 gün
+    sonuc = _hesapla(_profil(aktivite_duzeyi="asiri_aktif", kalori_hedefi="kilo_ver", kalori_hizi=hiz))
 
-    assert sonuc.hedef_kcal == pytest.approx(sonuc.tdee_kcal * 0.80, abs=0.05)
-    assert sonuc.hedef_kcal < sonuc.tdee_kcal
-
-
-def test_kas_kazanimi_tdee_uzerine_fazla_ekler():
-    sonuc = hesapla_metabolik_hedef(_profil(hedef="Kas Kazanımı"))
-
-    assert sonuc.hedef_kcal == pytest.approx(sonuc.tdee_kcal * 1.10, abs=0.05)
+    assert sonuc.hedef_farki_kcal == pytest.approx(fark)
+    assert sonuc.hedef_kcal == pytest.approx(round(1780.0 * 1.9 + fark, 1))
 
 
-def test_genel_hedef_tdee_yi_degistirmez():
-    sonuc = hesapla_metabolik_hedef(_profil(hedef="Sağlıklı Yaşam"))
+def test_koru_tdee_yi_degistirmez():
+    sonuc = _hesapla(_profil(kalori_hedefi="koru"))
 
+    assert sonuc.hedef_farki_kcal == 0
     assert sonuc.hedef_kcal == pytest.approx(sonuc.tdee_kcal)
 
 
+@pytest.mark.parametrize("hedef, fazla", [("kilo_al", 500.0), ("kas_kazan", 250.0)])
+def test_kilo_al_ve_kas_kazan_fazlasi_configten_gelir(hedef, fazla):
+    sonuc = _hesapla(_profil(kalori_hedefi=hedef, kalori_hizi="normal"))
+
+    assert sonuc.hedef_farki_kcal == pytest.approx(fazla)
+    assert sonuc.hedef_kcal == pytest.approx(sonuc.tdee_kcal + fazla, abs=0.1)
+
+
+def test_haftalik_hiz_siniri_acigi_kirpar():
+    sinirlar = KaloriSinirlari(
+        alt_sinir_kadin_kcal=1200.0, alt_sinir_erkek_kcal=1500.0,
+        haftalik_degisim_siniri_kg=0.5, fazla_kcal=SINIRLAR.fazla_kcal,
+    )
+    sonuc = _hesapla(_profil(aktivite_duzeyi="asiri_aktif", kalori_hedefi="kilo_ver", kalori_hizi="hizli"), sinirlar)
+
+    assert sonuc.hedef_farki_kcal == pytest.approx(-550.0)
+    assert sonuc.hiz_siniri_uygulandi is True
+
+
+def test_haftalik_hiz_siniri_fazlayi_da_kirpar():
+    sinirlar = KaloriSinirlari(
+        alt_sinir_kadin_kcal=1200.0, alt_sinir_erkek_kcal=1500.0,
+        haftalik_degisim_siniri_kg=0.25, fazla_kcal=SINIRLAR.fazla_kcal,
+    )
+    sonuc = _hesapla(_profil(kalori_hedefi="kilo_al", kalori_hizi="hizli"), sinirlar)
+
+    assert sonuc.hedef_farki_kcal == pytest.approx(275.0)
+    assert sonuc.hiz_siniri_uygulandi is True
+
+
 def test_kalori_hedefi_asla_bmr_altina_inmez():
-    """A deficit below basal metabolic rate is a starvation prescription.
+    """Kadın, 30 yaş, 165 cm, 60 kg: BMR 1320.25; hareketsiz TDEE 1584.3; hızlı açık -1100
+    → 484.3. Taban max(BMR, 1200) = 1320.25 uygulanır."""
+    profil = _profil(cinsiyet="kadın", boy=165, kilo=60.0, aktivite_duzeyi="hareketsiz",
+                     kalori_hedefi="kilo_ver", kalori_hizi="hizli")
 
-    A sedentary user asking for fat loss produces TDEE*0.80 = BMR*0.96, which is
-    below basal need. The clamp is what stops the engine from printing it.
-    """
-    profil = _profil(aktivite_duzeyi="hareketsiz", hedef="Yağ Yakımı")
+    sonuc = _hesapla(profil)
 
-    sonuc = hesapla_metabolik_hedef(profil)
+    assert sonuc.bmr_kcal == pytest.approx(1320.2, abs=0.1)
+    assert sonuc.hedef_kcal == pytest.approx(1320.25, abs=0.1)
+    assert sonuc.alt_sinir_uygulandi is True
 
-    assert sonuc.tdee_kcal * 0.80 < sonuc.bmr_kcal, "senaryo artık taban altına inmiyor"
-    assert sonuc.hedef_kcal == pytest.approx(sonuc.bmr_kcal)
+
+def test_config_alt_siniri_bmr_den_yuksekse_o_uygulanir():
+    """Kadın, 60 yaş, 150 cm, 45 kg: BMR 926.5 < 1200 → hedef 1200'ün altına inmez."""
+    profil = _profil(cinsiyet="kadın", yas=60, boy=150, kilo=45.0, aktivite_duzeyi="hareketsiz",
+                     kalori_hedefi="kilo_ver", kalori_hizi="normal")
+
+    sonuc = _hesapla(profil)
+
+    assert sonuc.bmr_kcal == pytest.approx(926.5)
+    assert sonuc.hedef_kcal == pytest.approx(1200.0)
+    assert sonuc.alt_sinir_uygulandi is True
+
+
+@pytest.mark.parametrize(
+    "eski_hedef, kod, hiz",
+    [("Yağ Yakımı", "kilo_ver", "normal"), ("Kilo Kontrolü", "kilo_ver", "hafif"),
+     ("Kas Kazanımı", "kas_kazan", "normal"), ("Kalp Sağlığı", "koru", "normal")],
+)
+def test_kalori_hedefi_yoksa_eski_beslenme_hedefinden_turetilir(eski_hedef, kod, hiz):
+    sonuc = _hesapla(_profil(hedef=eski_hedef))
+
+    assert (sonuc.hedef_kodu, sonuc.hiz_kodu) == (kod, hiz)
 
 
 # --------------------------------------------------------------------------
@@ -153,7 +243,7 @@ def test_kalori_hedefi_asla_bmr_altina_inmez():
 
 def test_makrolar_hedef_kaloriyi_tuketir():
     """4/4/9 kcal per gram must add back up to the calorie target."""
-    sonuc = hesapla_metabolik_hedef(_profil())
+    sonuc = _hesapla(_profil())
 
     toplam = sonuc.protein_g * 4 + sonuc.karbonhidrat_g * 4 + sonuc.yag_g * 9
 
@@ -161,8 +251,8 @@ def test_makrolar_hedef_kaloriyi_tuketir():
 
 
 def test_kas_kazaniminda_protein_payi_artar():
-    genel = hesapla_metabolik_hedef(_profil(hedef="Sağlıklı Yaşam"))
-    kas = hesapla_metabolik_hedef(_profil(hedef="Kas Kazanımı"))
+    genel = _hesapla(_profil(hedef="Sağlıklı Yaşam"))
+    kas = _hesapla(_profil(hedef="Kas Kazanımı"))
 
     genel_pay = genel.protein_g * 4 / genel.hedef_kcal
     kas_pay = kas.protein_g * 4 / kas.hedef_kcal
@@ -177,8 +267,8 @@ def test_pcos_hedef_degil_girdi_kisitidir_ve_karbonhidrati_dusurur():
     exactly what the diagnosis shield exists to prevent. Here it only reshapes the
     macro split toward a lower glycemic load.
     """
-    kontrol = hesapla_metabolik_hedef(_profil(hastaliklar=[]))
-    pcos = hesapla_metabolik_hedef(_profil(hastaliklar=["PCOS"]))
+    kontrol = _hesapla(_profil(hastaliklar=[]))
+    pcos = _hesapla(_profil(hastaliklar=["PCOS"]))
 
     assert pcos.hesaplanabilir is True
     kontrol_karb = kontrol.karbonhidrat_g * 4 / kontrol.hedef_kcal
@@ -187,8 +277,8 @@ def test_pcos_hedef_degil_girdi_kisitidir_ve_karbonhidrati_dusurur():
 
 
 def test_diyabet_beyani_da_karbonhidrat_payini_dusurur():
-    kontrol = hesapla_metabolik_hedef(_profil(hastaliklar=[]))
-    diyabet = hesapla_metabolik_hedef(_profil(hastaliklar=["Tip 2 Diyabet"]))
+    kontrol = _hesapla(_profil(hastaliklar=[]))
+    diyabet = _hesapla(_profil(hastaliklar=["Tip 2 Diyabet"]))
 
     kontrol_karb = kontrol.karbonhidrat_g * 4 / kontrol.hedef_kcal
     diyabet_karb = diyabet.karbonhidrat_g * 4 / diyabet.hedef_kcal
@@ -202,7 +292,7 @@ def test_diyabet_beyani_da_karbonhidrat_payini_dusurur():
 
 def _engel_bekle(profil: dict, beklenen_engel: str):
     """Every blocker has the same shape: no numbers, one named reason."""
-    sonuc = hesapla_metabolik_hedef(profil)
+    sonuc = _hesapla(profil)
 
     assert sonuc.hesaplanabilir is False, "engel bekleniyordu, sayı üretildi"
     assert beklenen_engel in sonuc.engel_nedenleri
@@ -221,7 +311,7 @@ def test_resit_olmayan_profil_icin_sayi_uretilmez():
 
 
 def test_on_sekiz_yas_sinirdir_ve_gecer():
-    sonuc = hesapla_metabolik_hedef(_profil(yas=18))
+    sonuc = _hesapla(_profil(yas=18))
 
     assert sonuc.hesaplanabilir is True
 
@@ -246,7 +336,7 @@ def test_bobrek_yetmezliginde_protein_hedefi_hic_uretilmez(beyan):
 
 def test_bobrek_kelimesi_tek_basina_engel_degildir():
     """`böbrek taşı` is not renal failure; a substring match would over-block."""
-    sonuc = hesapla_metabolik_hedef(_profil(hastaliklar=["Böbrek taşı"]))
+    sonuc = _hesapla(_profil(hastaliklar=["Böbrek taşı"]))
 
     assert sonuc.hesaplanabilir is True
 
@@ -285,7 +375,7 @@ def test_engeller_kisa_devre_yapmadan_toplanir():
     """An audit record needs every reason, not just the first one hit."""
     profil = _profil(yas=15, boy=180, kilo=48.0, hastaliklar=["Gebelik"])
 
-    sonuc = hesapla_metabolik_hedef(profil)
+    sonuc = _hesapla(profil)
 
     assert sonuc.hesaplanabilir is False
     assert ENGEL_PEDIATRIK_YAS in sonuc.engel_nedenleri
@@ -297,8 +387,8 @@ def test_engel_nedenleri_deterministik_siradadir():
     """The reason tuple is persisted as JSON; an unstable order churns the row."""
     profil = _profil(yas=15, boy=180, kilo=48.0, hastaliklar=["Gebelik"])
 
-    ilk = hesapla_metabolik_hedef(profil)
-    ikinci = hesapla_metabolik_hedef(dict(profil))
+    ilk = _hesapla(profil)
+    ikinci = _hesapla(dict(profil))
 
     assert ilk.engel_nedenleri == ikinci.engel_nedenleri
     assert list(ilk.engel_nedenleri) == sorted(ilk.engel_nedenleri)
@@ -308,7 +398,7 @@ def test_sonuc_degistirilemez():
     """The result is an audit record; callers must not be able to edit it in place."""
     import dataclasses
 
-    sonuc = hesapla_metabolik_hedef(_profil())
+    sonuc = _hesapla(_profil())
 
     with pytest.raises(dataclasses.FrozenInstanceError):
         sonuc.hedef_kcal = 9999  # type: ignore[misc]
@@ -322,7 +412,7 @@ def test_sonuc_hicbir_phi_tasimaz():
     """
     import dataclasses
 
-    sonuc = hesapla_metabolik_hedef(_profil(ad="Ayşe Yılmaz", hastaliklar=["PCOS"]))
+    sonuc = _hesapla(_profil(ad="Ayşe Yılmaz", hastaliklar=["PCOS"]))
     alanlar = dataclasses.asdict(sonuc)
 
     duz = str(alanlar).casefold()

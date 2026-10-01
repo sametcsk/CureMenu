@@ -1,16 +1,31 @@
-from datetime import date
+from datetime import date, datetime
+import json
+import re
 
 from fastapi import APIRouter, Depends, HTTPException
 import sqlite3
 
-from src.models import KullaniciProfili, ProfilKaydetRequest, AileUyesiEkleRequest, AileUyesi, HedefOzeti, MakroKayitRequest
-from src.database import get_db, profil_getir_db, profil_kaydet_db
+from src.models import KullaniciProfili, ProfilKaydetRequest, AileUyesiEkleRequest, AileUyesi, HedefOzeti, MakroKayitRequest, OgunDurumuRequest
+from src.database import artifact_getir, get_db, profil_getir_db, profil_kaydet_db
+from src.db.meal_status import (
+    ogun_durumlari_getir_db,
+    ogun_durumu_kaydet_db,
+    plan_ogun_yuvalari,
+    plan_ref,
+    uyum_ozeti,
+)
+from src.profile_context import resolve_profile_snapshot
+from src.quality.rule_engine import _normalize
+from src.verified_recipes import suz_tarifleri
 from src.db.goals import hedef_kaydet_db
 from src.db.macros import makro_ekle_db, makro_ozeti_db
 from src.db.profiles import profil_getir_by_account_db
 from src.auth import get_current_account_id, get_current_user
 from src.messages import (
+    DOGRULANMIS_TARIF_YOK,
     GECERSIZ_TARIH,
+    KAYITLI_PLAN_YOK,
+    OGUN_BULUNAMADI,
     OGUN_KAYDEDILDI,
     ONCE_PROFIL_OLUSTUR,
     PROFIL_BULUNAMADI,
@@ -18,14 +33,55 @@ from src.messages import (
     hedef_engel_metni,
 )
 from src.profile_context import profile_fingerprint_map
-from src.quality.metabolic import MetabolikHedef, hesapla_metabolik_hedef
+from src.quality.metabolic import AKTIVITE_CARPANLARI, KaloriSinirlari, MetabolikHedef, hesapla_metabolik_hedef
+from src.config import settings
+from src.db.dietitians import danisan_rizalari
 
 router = APIRouter()
+
+
+def _kalori_sinirlari() -> KaloriSinirlari:
+    return KaloriSinirlari(
+        alt_sinir_kadin_kcal=settings.KALORI_ALT_SINIR_KADIN_KCAL,
+        alt_sinir_erkek_kcal=settings.KALORI_ALT_SINIR_ERKEK_KCAL,
+        haftalik_degisim_siniri_kg=settings.HAFTALIK_KILO_DEGISIM_SINIRI_KG,
+        fazla_kcal={
+            "kilo_al": {
+                "hafif": settings.KILO_AL_FAZLASI_HAFIF_KCAL,
+                "normal": settings.KILO_AL_FAZLASI_NORMAL_KCAL,
+                "hizli": settings.KILO_AL_FAZLASI_HIZLI_KCAL,
+            },
+            "kas_kazan": {
+                "hafif": settings.KAS_KAZAN_FAZLASI_HAFIF_KCAL,
+                "normal": settings.KAS_KAZAN_FAZLASI_NORMAL_KCAL,
+                "hizli": settings.KAS_KAZAN_FAZLASI_HIZLI_KCAL,
+            },
+        },
+    )
+
+
+def _diyetisyene_bagli(account_id: str, target_key: str, db: sqlite3.Connection) -> bool:
+    """v1'de diyetisyen yalnız ana kullanıcıya (self) bağlanabilir."""
+    if target_key not in ("self", "kendim"):
+        return False
+    simdi = datetime.now().isoformat()
+    return any(
+        r["riza_durumu"] == "granted"
+        and r["riza_geri_alindi_at"] is None
+        and (r["riza_bitis_at"] is None or r["riza_bitis_at"] > simdi)
+        and r["target_key"] in ("self", "kendim")
+        for r in danisan_rizalari(account_id, conn=db)
+    )
 
 # Formun yönetip yönetmediği belirsiz olabilen alanlar: istemci gönderirse yazılır,
 # göndermezse kayıtlı değer korunur. Varsayılanları modelde None olduğu için
 # "gönderilmedi" ile "şu değer yazıldı" birbirinden ayırt edilebiliyor.
-_KORUNAN_BIYOMETRI_ALANLARI = ("boy", "kilo", "aktivite_duzeyi")
+_KORUNAN_BIYOMETRI_ALANLARI = (
+    "boy", "kilo", "aktivite_duzeyi", "aktivite_surumu", "kalori_hedefi", "kalori_hizi",
+)
+# Bu sürümden itibaren her form altı kademeli ölçeği gönderir; sürümü istemci değil
+# sunucu damgalar, yoksa eski bir istemci "orta"yı yanlış çarpanla kaydettirirdi.
+_GUNCEL_AKTIVITE_SURUMU = 2
 
 
 def _biyometriyi_birlestir(hedef_veri: dict, istek, mevcut: AileUyesi | None) -> None:
@@ -36,6 +92,8 @@ def _biyometriyi_birlestir(hedef_veri: dict, istek, mevcut: AileUyesi | None) ->
     """
     for alan in _KORUNAN_BIYOMETRI_ALANLARI:
         gelen = getattr(istek, alan, None)
+        if alan == "aktivite_surumu":
+            gelen = _GUNCEL_AKTIVITE_SURUMU if getattr(istek, "aktivite_duzeyi", None) is not None else None
         if gelen is not None:
             hedef_veri[alan] = gelen
         elif mevcut is not None and getattr(mevcut, alan, None) is not None:
@@ -98,7 +156,7 @@ def _hedef_ozeti(uye: AileUyesi) -> tuple[dict, MetabolikHedef]:
     # `mode="json"`: Enum alanları (`cinsiyet`, `aktivite_duzeyi`) motora düz string
     # olarak gitmeli. Enum nesnesi geçseydi `str(Enum)` "AktiviteDuzeyi.ORTA" üretir
     # ve çarpan tablosunda eşleşmeyip her profil sessizce "onaylanmadı" olurdu.
-    hedef = hesapla_metabolik_hedef(uye.model_dump(mode="json"))
+    hedef = hesapla_metabolik_hedef(uye.model_dump(mode="json"), _kalori_sinirlari())
     ozet = HedefOzeti(
         hesaplanabilir=hedef.hesaplanabilir,
         engel_nedenleri=list(hedef.engel_nedenleri),
@@ -114,6 +172,17 @@ def _hedef_ozeti(uye: AileUyesi) -> tuple[dict, MetabolikHedef]:
         ozet.aktivite_duzeyi = hedef.aktivite_duzeyi
         ozet.hedef_kodu = hedef.hedef_kodu
         ozet.makro_profili = hedef.makro_profili
+        ozet.hiz_kodu = hedef.hiz_kodu
+        ozet.hedef_farki_kcal = hedef.hedef_farki_kcal
+        ozet.alt_sinir_uygulandi = hedef.alt_sinir_uygulandi
+        ozet.hiz_siniri_uygulandi = hedef.hiz_siniri_uygulandi
+        ozet.aktivite_kontrol_notu = hedef.aktivite_kontrol_notu
+        ozet.hesap_zinciri = [
+            {"adim": "bazal_enerji", "kcal": hedef.bmr_kcal},
+            {"adim": "hareket", "carpan": AKTIVITE_CARPANLARI[hedef.aktivite_duzeyi], "kcal": hedef.tdee_kcal},
+            {"adim": "hedef_farki", "kcal": hedef.hedef_farki_kcal},
+            {"adim": "gunluk_hedef", "kcal": hedef.hedef_kcal},
+        ]
 
     veri = ozet.model_dump()
     veri["ad"] = uye.ad
@@ -150,7 +219,10 @@ async def get_goals(
         target_key = "self" if sira == 0 and profil.ana_kullanici else uye.id
         veri, hedef = _hedef_ozeti(uye)
         veri["target_key"] = target_key
-        hedef_kaydet_db(account_id, target_key, hedef, conn=db)
+        veri["onay_durumu"] = hedef_kaydet_db(
+            account_id, target_key, hedef, conn=db,
+            diyetisyene_bagli=_diyetisyene_bagli(account_id, target_key, db),
+        )
         hedefler.append(veri)
 
     return {
@@ -321,4 +393,120 @@ async def add_macro_entry(
         "success": True,
         "message": OGUN_KAYDEDILDI,
         "ozet": makro_ozeti_db(telefon, req.target_key, gun, conn=db),
+    }
+
+
+# ── Haftalık plan öğün durumu ve tarif detayı ──
+# Öğün yuvaları sunucuda kayıtlı plandan okunur; istemcinin gönderdiği plan metnine
+# güvenilmez. Kalori/porsiyon yalnız doğrulanmış tariften gelir, plandan asla.
+
+
+# Plan malzemesi LLM metnidir; içindeki miktar ("150 g", "1 su bardağı") bir porsiyon
+# sayısıdır ve gösterilmez. Sayı çıkarılmaz, yalnızca silinir.
+_MIKTAR_DESENI = re.compile(
+    r"[\d½¼¾]+(?:[.,/]\d+)?\s*(?:-\s*[\d]+\s*)?"
+    r"(?:gr|gram|g|kg|ml|lt|l|adet|dilim|kase|porsiyon|avuç|tutam|"
+    r"su bardağı|çay bardağı|yemek kaşığı|tatlı kaşığı|çay kaşığı|kaşık|bardak)?\.?(?=\s|$|,|\))",
+    re.IGNORECASE,
+)
+
+
+def _miktarsiz(malzeme: str) -> str:
+    temiz = re.sub(r"\(\s*\)", "", re.sub(r"\d", "", _MIKTAR_DESENI.sub("", malzeme)))
+    return " ".join(temiz.split())
+
+
+def _kayitli_plan(telefon: str, kimin_icin: str, db: sqlite3.Connection):
+    try:
+        snapshot = resolve_profile_snapshot(telefon, kimin_icin, db=db)
+    except HTTPException:
+        raise HTTPException(status_code=404, detail=ONCE_PROFIL_OLUSTUR)
+    kayit = artifact_getir(telefon, snapshot.target_key, "weekly_plan", conn=db)
+    try:
+        plan = json.loads(kayit["data_json"])["plan"] if kayit else None
+    except (TypeError, ValueError, KeyError):
+        plan = None
+    if not isinstance(plan, dict):
+        raise HTTPException(status_code=404, detail=KAYITLI_PLAN_YOK)
+    return snapshot, plan
+
+
+def _plan_durum_ozeti(account_id: str, target_key: str, plan: dict, db) -> dict:
+    ref = plan_ref(plan)
+    yuvalar = plan_ogun_yuvalari(plan)
+    durumlar = ogun_durumlari_getir_db(account_id, target_key, ref, conn=db)
+    durum_haritasi = {(d["gun"], d["ogun"]): d["durum"] for d in durumlar}
+    return {
+        "plan_ref": ref,
+        "ogunler": [
+            {"gun": y["gun"], "ogun": y["ogun"], "ad": y["ad"], "durum": durum_haritasi.get((y["gun"], y["ogun"]))}
+            for y in yuvalar
+        ],
+        "ozet": uyum_ozeti(durumlar, len(yuvalar)),
+    }
+
+
+@router.get("/api/weekly-plan/meal-status")
+async def plan_ogun_durumlari(
+    kimin_icin: str = "kendim",
+    telefon: str = Depends(get_current_user),
+    account_id: str = Depends(get_current_account_id),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    snapshot, plan = _kayitli_plan(telefon, kimin_icin, db)
+    return {"success": True, **_plan_durum_ozeti(account_id, snapshot.target_key, plan, db)}
+
+
+@router.put("/api/weekly-plan/meal-status")
+async def plan_ogun_durumu_kaydet(
+    req: OgunDurumuRequest,
+    telefon: str = Depends(get_current_user),
+    account_id: str = Depends(get_current_account_id),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    snapshot, plan = _kayitli_plan(telefon, req.kimin_icin, db)
+    if not any(y["gun"] == req.gun and y["ogun"] == req.ogun for y in plan_ogun_yuvalari(plan)):
+        raise HTTPException(status_code=422, detail=OGUN_BULUNAMADI)
+    ogun_durumu_kaydet_db(account_id, snapshot.target_key, plan_ref(plan), req.gun, req.ogun, req.durum, conn=db)
+    return {"success": True, **_plan_durum_ozeti(account_id, snapshot.target_key, plan, db)}
+
+
+@router.get("/api/weekly-plan/meal-detail")
+async def plan_ogun_detayi(
+    gun: int,
+    ogun: str,
+    kimin_icin: str = "kendim",
+    telefon: str = Depends(get_current_user),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """Plandaki öğünün detayı. Doğrulanmış tarif, yalnız bu profilin kısıtlarından
+    geçen tarifler arasında tam ad eşleşmesiyle aranır; yoksa hiçbir sayı dönmez."""
+    snapshot, plan = _kayitli_plan(telefon, kimin_icin, db)
+    yuva = next((y for y in plan_ogun_yuvalari(plan) if y["gun"] == gun and y["ogun"] == ogun), None)
+    if yuva is None:
+        raise HTTPException(status_code=404, detail=OGUN_BULUNAMADI)
+    anahtar = _normalize(yuva["ad"])
+    tarif = next(
+        (t for t in suz_tarifleri(snapshot, limit=None, conn=db) if anahtar and _normalize(t["ad"]) == anahtar),
+        None,
+    )
+    return {
+        "success": True,
+        "gun": gun,
+        "ogun": ogun,
+        "ad": yuva["ad"],
+        "plan_malzemeleri": [m for m in (_miktarsiz(x) for x in yuva["malzemeler"]) if m],
+        "dogrulanmis_tarif": None if tarif is None else {
+            "recipe_id": tarif["recipe_id"],
+            "ad": tarif["ad"],
+            "malzemeler": tarif["malzemeler"],
+            "porsiyon": tarif["porsiyon"],
+            "hazirlanis": tarif["hazirlanis"],
+            "kalori": tarif["kalori"],
+            "protein_g": tarif["protein_g"],
+            "karbonhidrat_g": tarif["karbonhidrat_g"],
+            "yag_g": tarif["yag_g"],
+            "uyarilar": tarif["uyarilar"],
+        },
+        "mesaj": None if tarif else DOGRULANMIS_TARIF_YOK,
     }

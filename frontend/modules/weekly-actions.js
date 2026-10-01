@@ -259,18 +259,19 @@
         let totalCompletedDays = 0;
 
         tableRows.forEach(row => {
-            const checkboxes = row.querySelectorAll('input[type="checkbox"]');
-            if (checkboxes.length === 0) return;
+            // "Girilmedi" (data-durum boş) tamamlanmış sayılmaz ama "yemedim" de sayılmaz.
+            const slots = row.querySelectorAll('[data-meal-slot]');
+            if (slots.length === 0) return;
 
             let checkedCount = 0;
-            checkboxes.forEach(cb => {
-                if (cb.checked) {
+            slots.forEach(slot => {
+                if (slot.dataset.durum === 'yedim') {
                     checkedCount += 1;
                     totalScore += 10;
                 }
             });
 
-            if (checkedCount > 0 && checkedCount === checkboxes.length) {
+            if (checkedCount > 0 && checkedCount === slots.length) {
                 totalCompletedDays += 1;
                 totalScore += 20;
             }
@@ -283,8 +284,8 @@
                     dayCell.appendChild(progressSpan);
                 }
                 progressSpan.className = 'day-progress text-[11px] font-bold mt-2 py-1 px-2 rounded ' +
-                    (checkedCount === checkboxes.length ? 'bg-success/20 text-success' : 'bg-outline-variant/20 text-on-surface-variant');
-                progressSpan.textContent = `Durum: ${checkedCount}/${checkboxes.length}`;
+                    (checkedCount === slots.length ? 'bg-success/20 text-success' : 'bg-outline-variant/20 text-on-surface-variant');
+                progressSpan.textContent = `Durum: ${checkedCount}/${slots.length}`;
             }
         });
 
@@ -314,6 +315,7 @@
     }
 
     window.WeeklyActions = {
+        openModal,
         bindWeeklyActionEvents,
         askRecipeForWeeklyPlan,
         requestSnack,

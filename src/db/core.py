@@ -703,6 +703,51 @@ def _faz0009_besin_detay_json(cursor: sqlite3.Cursor) -> None:
     )
 
 
+# Öğün durumu. Satır yokluğu "girilmedi" demektir ve bilerek saklanmaz: varsayılanı
+# yazmak, girilmemiş bir öğünün bir gün "yemedim" okunmasının kapısını açardı.
+_MEAL_STATUS_DDL = """
+    CREATE TABLE IF NOT EXISTS meal_status (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        account_id TEXT NOT NULL,
+        target_key TEXT NOT NULL,
+        plan_ref TEXT NOT NULL,
+        gun INTEGER NOT NULL,
+        ogun TEXT NOT NULL,
+        durum TEXT NOT NULL CHECK (durum IN ('yedim', 'farkli', 'yemedim')),
+        updated_at TEXT NOT NULL
+    )
+"""
+_MEAL_STATUS_INDEKSI = (
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_meal_status_slot "
+    "ON meal_status (account_id, target_key, plan_ref, gun, ogun)"
+)
+
+# Diyetisyen onayı ve hesap zinciri kolonları. `onaylanan_hedef_kcal`, onaylanan
+# sayının kendisidir: biyometri değişip yeni hesap farklı çıkarsa onay kendiliğinden
+# düşer, eski onay yeni bir sayıyı aktifleştiremez.
+_USER_GOALS_0011_KOLONLARI: tuple[tuple[str, str], ...] = (
+    ("hiz_kodu", "TEXT"),
+    ("hedef_farki_kcal", "REAL"),
+    ("onay_durumu", "TEXT NOT NULL DEFAULT 'aktif'"),
+    ("onaylanan_hedef_kcal", "REAL"),
+    ("onaylayan_dietitian_id", "TEXT"),
+    ("onay_at", "TEXT"),
+)
+
+
+def _faz0011_ogun_durumu_ve_hedef_onayi(cursor: sqlite3.Cursor) -> None:
+    """`meal_status` tablosunu ve `user_goals` onay kolonlarını ekler.
+
+    `alembic/versions/20260930_0011_*.py` ile aynı şemayı üretmek zorundadır.
+    """
+    cursor.execute(_MEAL_STATUS_DDL)
+    cursor.execute(_MEAL_STATUS_INDEKSI)
+    kolonlar = _tablo_kolonlari(cursor, "user_goals")
+    for kolon, tanim in _USER_GOALS_0011_KOLONLARI:
+        if kolon not in kolonlar:
+            cursor.execute(f"ALTER TABLE user_goals ADD COLUMN {kolon} {tanim}")
+
+
 def _tablo_yeniden_insa(
     cursor: sqlite3.Cursor, tablo: str, ddl: str, indeksler: tuple[str, ...]
 ) -> None:
@@ -907,6 +952,8 @@ def _ensure_db() -> None:
 
     # 0009 besin_detay_json kolonunu ekler (Faz 3).
     _faz0009_besin_detay_json(cursor)
+
+    _faz0011_ogun_durumu_ve_hedef_onayi(cursor)
 
     conn.commit()
     conn.close()

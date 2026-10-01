@@ -11,7 +11,7 @@ import time
 import unicodedata
 import uuid
 
-from src.models import AlternativeMealsPayload, ComplianceRequest, FridgeScanRequest, GeriBildirimRequest, HaftalikPlanRequest, PlanActionRequest, RecipeRecommendation, ScanMenuImageRequest, ScanMenuRequest, SnackSuggestionsPayload
+from src.models import AlternativeMealsPayload, FridgeScanRequest, GeriBildirimRequest, HaftalikPlanRequest, PlanActionRequest, RecipeRecommendation, ScanMenuImageRequest, ScanMenuRequest, SnackSuggestionsPayload
 from src.database import get_db, etkilesim_logla, klinik_karar_kaydet, artifact_kaydet, artifact_getir, media_kaydet
 from src.auth import get_current_account_id, get_current_user
 from src.db.billing import KotaAsildi
@@ -601,15 +601,6 @@ async def feedback(
     )
     return {"success": True, "message": "Geri bildiriminiz kaydedildi."}
 
-
-@router.post("/api/compliance")
-async def meal_compliance(
-    req: ComplianceRequest,
-    bg_tasks: BackgroundTasks,
-    telefon: str = Depends(get_current_user),
-):
-    bg_tasks.add_task(etkilesim_logla, telefon, "", "Ogun Takibi", req.meal, req.status, None)
-    return {"success": True}
 
 @router.post("/api/weekly-plan")
 @limiter.limit("6/minute", key_func=authenticated_user_or_ip)

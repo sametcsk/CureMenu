@@ -255,29 +255,6 @@ def test_yemek_geri_bildirimi_mevcut_frontend_contractini_karsilar(client):
     memory_add.assert_called_once()
 
 
-def test_ogun_takibi_mevcut_frontend_contractini_karsilar(client):
-    login_with_profile(client, "5551112302", "Ogun Takibi")
-
-    response = client.post(
-        "/api/compliance",
-        json={"meal": "Mercimek corbasi", "status": "consumed"},
-    )
-
-    assert response.status_code == 200
-    assert response.json() == {"success": True}
-
-
-def test_ogun_takibi_gecersiz_statusu_422_ile_reddeder(client):
-    login_with_profile(client, "5551112303", "Status Kontrol")
-
-    response = client.post(
-        "/api/compliance",
-        json={"meal": "Mercimek corbasi", "status": "not-consumed"},
-    )
-
-    assert response.status_code == 422
-
-
 def test_lokal_http_cookie_profile_akisini_engellemez(test_db_path):
     """Düz HTTP'de çerezin `Secure` işaretlenmediğini doğrular.
 
