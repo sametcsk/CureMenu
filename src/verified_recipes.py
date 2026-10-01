@@ -119,3 +119,28 @@ def dogrulanmis_tarif_bul(snapshot, ad: str, *, conn=None) -> dict | None:
     if not _normalize(ad or ""):
         return None
     return next(iter(suz_tarifleri(snapshot, limit=1, ad=ad, conn=conn)), None)
+
+
+def guvenli_dogrulanmis_tarif(snapshot, meal_text: str, conn=None) -> tuple[dict | None, dict | None]:
+    """Doğrulanmış tarif + LLM tarifiyle AYNI güvenlik denetimi (ilaç-besin dahil).
+
+    `dogrulanmis_tarif_bul` yalnız alerji/hastalık kısıtını eler; ilaç-besin etkileşimini
+    `_check_tool_output_safety` denetler. Tarif yoksa (None, None). Aksi halde (tarif, safety);
+    çağıran `safety["blocked"]` ise tarifi göstermez, `safety["warning"]` varsa metne ekler.
+    Bu, doğrulanmış tarife giden TEK giriş noktasıdır.
+    """
+    tarif = dogrulanmis_tarif_bul(snapshot, meal_text, conn=conn)
+    if tarif is None:
+        return None, None
+    # Döngüsel import: src.routers.tools bu modülü içe aktarır. Denetimin kendisi
+    # taşınmadı (davranış değişmesin, testler onu orada yamalıyor); bu yüzden yerel import.
+    from src.models import RecipeRecommendation
+    from src.routers.tools import _check_tool_output_safety
+
+    model = RecipeRecommendation(
+        name=tarif["ad"],
+        ingredients=list(tarif["malzemeler"]),
+        preparation=tarif["hazirlanis"] or "Hazırlanışı belirtilmemiş.",
+        portion=tarif["porsiyon"] or "",
+    )
+    return tarif, _check_tool_output_safety(snapshot, model)

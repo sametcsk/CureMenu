@@ -44,7 +44,7 @@ from src.grocery.profile import grocery_profile_facts
 from src.profile_context import ResolvedProfileSnapshot, resolve_profile_snapshot
 from src.medical_knowledge.safety_checker import check_medication_food_safety, medication_safety_events
 from src.quality.rule_engine import RuleEngine
-from src.verified_recipes import dogrulanmis_tarif_bul
+from src.verified_recipes import guvenli_dogrulanmis_tarif
 from src.quality.food_constraints import generate_with_safety_repair, resolve_food_constraints_from_snapshot
 from src.quality.llm_constraints import llm_kisit_metni, llm_kisit_ozeti
 from src.quality.evidence import SafetyFinding, coerce_finding, render_finding
@@ -1255,12 +1255,19 @@ async def plan_action(request: Request, req: PlanActionRequest, bg_tasks: Backgr
         )
     # Doğrulanmış tarif (tam ad eşleşmesi, bu profilin kısıtlarından geçen) varsa LLM çağrılmaz.
     if req.action_type == "recipe":
-        dogrulanmis = dogrulanmis_tarif_bul(snapshot, req.meal_text, conn=db)
+        dogrulanmis, dogrulanmis_safety = guvenli_dogrulanmis_tarif(snapshot, req.meal_text, conn=db)
+        if dogrulanmis and dogrulanmis_safety["blocked"]:
+            return JSONResponse(
+                status_code=422,
+                content={"success": False, "detail": _safety_block_detail(dogrulanmis_safety["reasons"], dogrulanmis_safety.get("evidence_findings"))},
+            )
         if dogrulanmis:
             satirlar = "\n".join(f"- {m}" for m in dogrulanmis["malzemeler"])
             metin = f"### {dogrulanmis['ad']}\n\n**Malzemeler**\n{satirlar}\n\n**Hazırlanışı**\n{dogrulanmis['hazirlanis']}"
             if dogrulanmis["porsiyon"]:
                 metin += f"\n\n**Porsiyon**\n{dogrulanmis['porsiyon']}"
+            if dogrulanmis_safety["warning"]:
+                metin = f"{dogrulanmis_safety['warning']}\n\n{metin}"
             return {"success": True, "result": metin, "kaynak": "dogrulanmis"}
     # Klinik 422 geçildi, üç daldan hiçbiri henüz LLM çağırmadı. Kapı `try`'ın dışında;
     # bir aksiyon isteği kaç LLM turu döndürürse döndürsün kullanıcı için tek kullanımdır.

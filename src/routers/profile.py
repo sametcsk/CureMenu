@@ -23,7 +23,7 @@ from src.db.meal_status import (
     uyum_ozeti,
 )
 from src.profile_context import resolve_profile_snapshot
-from src.verified_recipes import dogrulanmis_tarif_bul
+from src.verified_recipes import guvenli_dogrulanmis_tarif
 from src.db.goals import hedef_getir_db, hedef_kaydet_db
 from src.db.macros import makro_ekle_db, makro_ozeti_db
 from src.db.profiles import profil_getir_by_account_db
@@ -558,7 +558,15 @@ async def plan_ogun_detayi(
     yuva = next((y for y in plan_ogun_yuvalari(plan) if y["gun"] == gun and y["ogun"] == ogun), None)
     if yuva is None:
         raise HTTPException(status_code=404, detail=OGUN_BULUNAMADI)
-    tarif = dogrulanmis_tarif_bul(snapshot, yuva["ad"], conn=db)
+    tarif, safety = guvenli_dogrulanmis_tarif(snapshot, yuva["ad"], conn=db)
+    mesaj = None if tarif else DOGRULANMIS_TARIF_YOK
+    uyari = None
+    if safety is not None and safety["blocked"]:
+        # İlaç-besin/kısıt engeli: doğrulanmış tarif gösterilmez, nedeni mesaja eklenir.
+        tarif = None
+        mesaj = f"{DOGRULANMIS_TARIF_YOK} {_safety_block_detail(safety['reasons'], safety.get('evidence_findings'))}"
+    elif safety is not None and safety["warning"]:
+        uyari = safety["warning"]
     return {
         "success": True,
         "gun": gun,
@@ -577,5 +585,6 @@ async def plan_ogun_detayi(
             "yag_g": tarif["yag_g"],
             "uyarilar": tarif["uyarilar"],
         },
-        "mesaj": None if tarif else DOGRULANMIS_TARIF_YOK,
+        "mesaj": mesaj,
+        "uyari": uyari,
     }
