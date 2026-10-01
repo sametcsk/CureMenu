@@ -1,0 +1,71 @@
+(function() {
+    const CONFIRM_WORD = 'DELETE';
+
+    const $ = (id) => document.getElementById(id);
+    const say = (id, text) => { const el = $(id); if (el) el.textContent = text; };
+
+    async function downloadMyData() {
+        const btn = $('privacyExportBtn');
+        btn.disabled = true;
+        say('privacyExportMsg', 'Hazırlanıyor...');
+        try {
+            const res = await fetch((window.API || '') + '/api/account/export', { credentials: 'include' });
+            if (res.status === 429) { say('privacyExportMsg', 'Saatte en fazla 3 kez indirebilirsin. Biraz sonra tekrar dene.'); return; }
+            if (!res.ok) { say('privacyExportMsg', 'Veriler indirilemedi. Biraz sonra tekrar dene.'); return; }
+            const blob = new Blob([JSON.stringify(await res.json(), null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'curemenu-verilerim.json';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            say('privacyExportMsg', 'Dosya indirildi.');
+        } catch (_) {
+            say('privacyExportMsg', 'Bağlantı kurulamadı. Biraz sonra tekrar dene.');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function syncDeleteButton() {
+        $('privacyDeleteBtn').disabled =
+            $('privacyDeleteConfirm').value !== CONFIRM_WORD || $('privacyDeletePassword').value.length < 6;
+    }
+
+    async function deleteMyAccount() {
+        const btn = $('privacyDeleteBtn');
+        btn.disabled = true;
+        say('privacyDeleteMsg', '');
+        try {
+            const res = await fetch((window.API || '') + '/api/account', {
+                method: 'DELETE',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sifre: $('privacyDeletePassword').value, confirmation: $('privacyDeleteConfirm').value }),
+            });
+            if (res.status === 401) { say('privacyDeleteMsg', 'Şifre doğrulanamadı.'); return; }
+            if (!res.ok) { say('privacyDeleteMsg', 'Hesap silinemedi. Hiçbir veri silinmedi, biraz sonra tekrar dene.'); return; }
+            await window.AuthManager.logout('/giris');
+        } catch (_) {
+            say('privacyDeleteMsg', 'Bağlantı kurulamadı. Hiçbir veri silinmedi.');
+        } finally {
+            syncDeleteButton();
+        }
+    }
+
+    function init() {
+        if (!$('privacyPanel')) return;
+        $('privacyExportBtn').addEventListener('click', downloadMyData);
+        $('privacyDeleteBtn').addEventListener('click', deleteMyAccount);
+        $('privacyDeletePassword').addEventListener('input', syncDeleteButton);
+        const confirm = $('privacyDeleteConfirm');
+        confirm.addEventListener('input', syncDeleteButton);
+        // Onay ifadesi elle yazılır; yapıştırarak geçilemez.
+        confirm.addEventListener('paste', (e) => e.preventDefault());
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+})();

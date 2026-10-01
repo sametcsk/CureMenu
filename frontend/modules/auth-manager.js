@@ -80,7 +80,7 @@ window.AuthManager = {
         return registerData;
     },
 
-    async logout() {
+    async logout(hedef = '/') {
         const accountKey = this.getUser().telefon;
         try {
             await fetch((window.API || '') + '/api/logout', { method: 'POST', credentials: 'include' });
@@ -88,7 +88,7 @@ window.AuthManager = {
 
         clearAccountHealthCaches(accountKey);
         ['cm_telefon', 'cm_kullanici_adi', 'cm_has_profile', 'cm_onboarding_done', 'cm_disclaimer_ok', 'cm_active_tab'].forEach(k => localStorage.removeItem(k));
-        window.location.href = '/';
+        window.location.href = hedef;
     }
 };
 
