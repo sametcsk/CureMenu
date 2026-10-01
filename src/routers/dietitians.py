@@ -428,8 +428,11 @@ def _onamli_danisan(account_id: str, client_account_id: str, db: sqlite3.Connect
         target_key="self",
         conn=db,
     )
-    if not onam or HEDEF_KAPSAMI not in _kapsam_terimleri(onam["riza_kapsami_json"]):
+    if not onam:
         raise HTTPException(status_code=403, detail=messages.DANISAN_ERISIMI_YOK)
+    if HEDEF_KAPSAMI not in _kapsam_terimleri(onam["riza_kapsami_json"]):
+        # Rıza geçerli, yalnız bu kapsam yok: panel boş tablo yerine nedenini gösterir.
+        raise HTTPException(status_code=403, detail=messages.DANISAN_BILGI_PAYLASMADI)
     return diyetisyen
 
 

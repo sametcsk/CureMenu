@@ -634,7 +634,8 @@ def test_hedef_ve_ogun_uclari_hedef_kapsami_olmadan_kapali(client, test_db_path)
     for yol in ("goal", "meal-status"):
         res = client.get(f"/api/dietitians/clients/{acc}/{yol}", cookies=cookies)
         assert res.status_code == 403
-        assert res.json()["detail"] == messages.DANISAN_ERISIMI_YOK
+        # Rıza geçerli, yalnız `hedef` kapsamı yok: kapalı kalır, neden söylenir.
+        assert res.json()["detail"] == messages.DANISAN_BILGI_PAYLASMADI
     res = client.post(
         f"/api/dietitians/clients/{acc}/goal/approve",
         json={"beklenen_hedef_kcal": 1500},

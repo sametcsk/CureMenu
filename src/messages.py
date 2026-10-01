@@ -184,6 +184,7 @@ DIPLOMA_YENIDEN_YUKLEME_UYARISI = (
 DIYETISYEN_DEGIL = "Bu işlem yalnızca diyetisyen hesapları içindir."
 # Tek ve sabit 403 metni: "rıza yok" ile "böyle bir danışan yok" birbirinden
 # ayırt edilememelidir, yoksa cevabın kendisi bir kimlik numaralandırma kanalı olur.
+DANISAN_BILGI_PAYLASMADI = "Danışan bu bilgiyi paylaşmadı."
 DANISAN_ERISIMI_YOK = (
     "Bu danışana erişim yetkiniz yok. Erişim için danışanın açık KVKK onayı gerekir."
 )

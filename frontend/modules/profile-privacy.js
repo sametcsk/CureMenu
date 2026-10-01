@@ -1,5 +1,8 @@
 (function() {
-    const CONFIRM_WORD = 'DELETE';
+    const CONFIRM_PHRASE = 'hesabımı sil';
+    // API sözleşmesi değişmedi: istekte hâlâ confirmation: "DELETE" gider.
+    const API_CONFIRMATION = 'DELETE';
+    const phraseOk = (v) => v.trim().toLocaleLowerCase('tr-TR') === CONFIRM_PHRASE;
 
     const $ = (id) => document.getElementById(id);
     const say = (id, text) => { const el = $(id); if (el) el.textContent = text; };
@@ -31,7 +34,7 @@
 
     function syncDeleteButton() {
         $('privacyDeleteBtn').disabled =
-            $('privacyDeleteConfirm').value !== CONFIRM_WORD || $('privacyDeletePassword').value.length < 6;
+            !phraseOk($('privacyDeleteConfirm').value) ||$('privacyDeletePassword').value.length < 6;
     }
 
     async function deleteMyAccount() {
@@ -43,7 +46,7 @@
                 method: 'DELETE',
                 credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ sifre: $('privacyDeletePassword').value, confirmation: $('privacyDeleteConfirm').value }),
+                body: JSON.stringify({ sifre: $('privacyDeletePassword').value, confirmation: API_CONFIRMATION }),
             });
             if (res.status === 401) { say('privacyDeleteMsg', 'Şifre doğrulanamadı.'); return; }
             if (!res.ok) { say('privacyDeleteMsg', 'Hesap silinemedi. Hiçbir veri silinmedi, biraz sonra tekrar dene.'); return; }
@@ -62,8 +65,6 @@
         $('privacyDeletePassword').addEventListener('input', syncDeleteButton);
         const confirm = $('privacyDeleteConfirm');
         confirm.addEventListener('input', syncDeleteButton);
-        // Onay ifadesi elle yazılır; yapıştırarak geçilemez.
-        confirm.addEventListener('paste', (e) => e.preventDefault());
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

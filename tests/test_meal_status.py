@@ -264,6 +264,24 @@ def _dyt_olarak(client, telefon):
     client.cookies.set("access_token", create_tokens(telefon)[0])
 
 
+def test_hedef_kapsami_yoksa_fail_closed_ve_paylasmadi_mesaji(client):
+    """Eski rızada `hedef` yok: veri kapalı kalır, ama mesaj nedenini söyler."""
+    from src.db.dietitians import danisan_daveti_olustur, danisan_onami_ver
+    from src.db.profiles import account_id_cozumle
+
+    cid, dyt_tel = _diyetisyenli_danisan(client, "5554440003", "5554449003")
+    danisan_tel = "5554440003"
+    consent = danisan_daveti_olustur("dyt_t1", cid, "self", json.dumps({"alanlar": ["kilo"]}), "v2")
+    danisan_onami_ver(consent, cid)
+    assert account_id_cozumle(danisan_tel) == cid
+
+    _dyt_olarak(client, dyt_tel)
+    r = client.get(f"/api/dietitians/clients/{cid}/goal")
+
+    assert r.status_code == 403
+    assert r.json()["detail"] == "Danışan bu bilgiyi paylaşmadı."
+
+
 def test_diyetisyene_bagli_danisanda_hedef_onaya_kadar_oneridir(client):
     cid, dyt_tel = _diyetisyenli_danisan(client, "5554440001", "5554449001")
     _biyometri(client)

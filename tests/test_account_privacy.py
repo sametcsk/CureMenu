@@ -114,6 +114,44 @@ def test_account_delete_removes_relational_data_and_clears_session(client, monke
         assert profil_getir_db("5558111003", conn=connection) is None
 
 
+def test_account_delete_removes_analytics_even_when_analytics_disabled(client, monkeypatch, test_db_path):
+    """Silme hakkı analitik bayrağına bağlı değildir: kapalıyken de olaylar silinir."""
+    import sqlite3
+
+    from src.analytics import analytics_enabled, pseudonymous_account_id
+    from src.config import settings
+    from src.db.analytics import analytics_event_kaydet_db
+
+    _register(client, "5558111007")
+    monkeypatch.setattr(settings, "CUREMENU_ANALYTICS_HASH_KEY", "test-analytics-secret")
+    monkeypatch.setattr(settings, "CUREMENU_ANALYTICS_ENABLED", False)
+    assert analytics_enabled() is False
+
+    anon = pseudonymous_account_id("5558111007")
+    diger = pseudonymous_account_id("5558111999")
+    with sqlite3.connect(test_db_path) as connection:
+        for kimlik in (anon, diger):
+            analytics_event_kaydet_db(
+                {
+                    "anonymous_user_id": kimlik, "session_id": "s1", "event_name": "screen_view",
+                    "event_time": "2026-10-01T10:00:00",
+                },
+                conn=connection,
+            )
+    monkeypatch.setattr("src.routers.privacy.delete_account_memory", lambda *_a, **_k: 0)
+
+    response = client.request(
+        "DELETE", "/api/account", json={"sifre": "123456", "confirmation": "DELETE"}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["deleted"]["analytics_events"] == 1
+    with sqlite3.connect(test_db_path) as connection:
+        kalan = [r[0] for r in connection.execute("SELECT anonymous_user_id FROM analytics_events")]
+    assert anon not in kalan
+    assert diger in kalan
+
+
 def test_retention_cleanup_removes_expired_logs_but_preserves_profile(client, test_db_path):
     _register(client, "5558111004")
 

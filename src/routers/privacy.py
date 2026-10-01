@@ -18,7 +18,7 @@ from src.db.dietitians import (
     danisan_onami_ver,
     danisan_rizalari,
 )
-from src.analytics import analytics_enabled, pseudonymous_account_id
+from src.analytics import pseudonymous_account_id
 from src.logger import get_logger, log_failure
 from src.memory import build_memory_namespace, delete_account_memory
 from src.models import AccountDeletionRequest
@@ -126,9 +126,14 @@ async def delete_account(
         ) from exc
 
     deleted_relational = delete_account_relational_db(telefon, conn=db)
-    deleted_analytics = 0
-    if analytics_enabled():
-        deleted_analytics = analytics_delete_account_db(pseudonymous_account_id(telefon), conn=db)
+    # Analitik açık/kapalı fark etmez: silme hakkı bayrağa bağlı değildir.
+    # Anahtar hiç yoksa takma kimlik üretilemez; o zaman bu hesaba bağlanmış olay da yazılamamıştır.
+    try:
+        anonymous_id = pseudonymous_account_id(telefon)
+    except ValueError:
+        deleted_analytics = 0
+    else:
+        deleted_analytics = analytics_delete_account_db(anonymous_id, conn=db)
     _clear_auth_cookies(response)
     return {
         "success": True,
