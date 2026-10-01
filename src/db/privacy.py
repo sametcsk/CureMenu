@@ -9,6 +9,37 @@ from src.db.logs import loglari_getir_db
 
 logger = logging.getLogger("healmenu.db.privacy")
 
+# KVKK sınıflandırma kaydı: şemadaki HER tablo burada bir sınıfa bağlanır.
+# `tests/test_kvkk_siniflandirma.py` şemayı tarar; kaydı olmayan tablo testi
+# kırmızıya çevirir. Yeni tablo ekleyen kişi böylece "bu veri dışa aktarılıp
+# silinecek mi?" sorusunu cevaplamadan geçemez.
+#   export_sil  : dışa aktarmada `anahtar` altında yer alır ve hesap silinince gider
+#   sadece_sil  : dışa aktarılmaz (gerekçesi yazılı) ama hesap silinince gider
+#   haric       : hesaba bağlı kişisel veri değil; gerekçesi yazılı
+EXPORT_SIL, SADECE_SIL, HARIC = "export_sil", "sadece_sil", "haric"
+KVKK_TABLO_SINIFI: dict[str, tuple[str, str | None, str]] = {
+    "profiles": (EXPORT_SIL, "profile", "Hesabın kendisi: profil, hastalık, alerji, ilaç."),
+    "interaction_logs": (EXPORT_SIL, "interactions", "Kullanıcının sohbet ve istek geçmişi."),
+    "clinical_decisions": (EXPORT_SIL, "clinical_decisions", "Kullanıcıya verilen karar kayıtları."),
+    "decision_events": (EXPORT_SIL, "decision_events", "Karar kayıtlarının olay izi; `decision_id` üzerinden hesaba bağlı."),
+    "daily_macros": (EXPORT_SIL, "daily_macros", "Kullanıcının günlük makro kayıtları."),
+    "saved_artifacts": (EXPORT_SIL, "saved_artifacts", "Kullanıcının kayıtlı planı ve raporları."),
+    "media_assets": (EXPORT_SIL, "media_assets", "Kullanıcının yüklediği görüntüler (menü fotoğrafı, lab raporu, diploma)."),
+    "user_goals": (EXPORT_SIL, "user_goals", "Hesaplanan kalori ve makro hedefi."),
+    "meal_status": (EXPORT_SIL, "meal_status", "Öğün yedim/yemedim işaretleri."),
+    "users_premium": (EXPORT_SIL, "subscription", "Abonelik durumu; ödeme sağlayıcı referansları bilerek dışarıda."),
+    "user_quotas": (EXPORT_SIL, "quotas", "Kullanım kotası sayaçları."),
+    "dietitian_clients": (EXPORT_SIL, "dietitian_consents", "Danışan olarak verilen rıza kayıtları; diyetisyen olarak alınanlar diyetisyen kaydıyla birlikte silinir."),
+    "dietitians": (EXPORT_SIL, "dietitian_profile", "Hesap bir diyetisyen kaydıysa ad, durum ve diploma özeti."),
+    "analytics_events": (SADECE_SIL, None, "Takma kimlikli ürün analitiği; hesap silinirken `analytics_delete_account_db` siler. Dışa aktarma ham takma kimliği çoğaltırdı."),
+    "llm_usage": (HARIC, None, "Yalnız sayaç ve metrik (sıfır-PHI telemetri); kullanıcı kimliği HMAC ile anonim, kişiye geri çözülemez."),
+    "revoked_refresh_tokens": (HARIC, None, "Yalnız token özeti ve son kullanma anı; hesap kimliği içermez, süresi dolunca temizlenir."),
+    "core_foods": (HARIC, None, "Besin kataloğu; kullanıcı verisi değil."),
+    "verified_recipes": (HARIC, None, "Doğrulanmış tarif kataloğu; kullanıcı verisi değil."),
+    "expert_rules": (HARIC, None, "Uzman kural kataloğu; kullanıcı verisi değil."),
+    "icd11_cache": (HARIC, None, "Dış sözlük önbelleği; kullanıcı verisi değil."),
+}
+
 
 def _account_id_of(conn: sqlite3.Connection, telefon: str) -> str | None:
     """Translate the phone key these entry points still take into the Faz 2 identity.
@@ -23,6 +54,22 @@ def _account_id_of(conn: sqlite3.Connection, telefon: str) -> str | None:
     two of them drift apart.
     """
     return kimlik_cozumle(conn, telefon)
+
+
+def _satirlar(conn: sqlite3.Connection, sql: str, account_id: str, atla: tuple[str, ...] = ()) -> list[dict]:
+    cursor = conn.execute(sql, (account_id,))
+    kolonlar = [c[0] for c in cursor.description]
+    return [
+        {k: v for k, v in zip(kolonlar, row) if k not in atla}
+        for row in cursor.fetchall()
+    ]
+
+
+def _json_ya_da_ham(deger: str | None):
+    try:
+        return json.loads(deger or "null")
+    except json.JSONDecodeError:
+        return deger
 
 
 def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | None:
@@ -96,6 +143,11 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
         meal_statuses: list[dict] = []
         subscription: dict | None = None
         quotas: dict | None = None
+        macros: list[dict] = []
+        artifacts: list[dict] = []
+        media: list[dict] = []
+        consents: list[dict] = []
+        dietitian_profile: dict | None = None
         if account_id:
             goal_cursor = _conn.execute(
                 """
@@ -153,8 +205,47 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
                     )
                 )
 
+            macros = _satirlar(
+                _conn, "SELECT * FROM daily_macros WHERE account_id = ? ORDER BY id", account_id,
+                atla=("id", "account_id"),
+            )
+            artifacts = _satirlar(
+                _conn,
+                "SELECT target_key, artifact_type, ref_id, data_json, updated_at "
+                "FROM saved_artifacts WHERE account_id = ? ORDER BY id",
+                account_id,
+            )
+            for artifact in artifacts:
+                artifact["data"] = _json_ya_da_ham(artifact.pop("data_json"))
+            # Dosyanın kendisi değil **üst verisi**; içerik `indirme_yolu`'ndaki ayrı,
+            # kimlik doğrulamalı uçtan alınır (JSON'a BLOB gömmek yanıtı şişirir).
+            media = _satirlar(
+                _conn,
+                "SELECT id, target_key, media_type, content_type, byte_size, created_at "
+                "FROM media_assets WHERE account_id = ? ORDER BY id",
+                account_id,
+            )
+            for item in media:
+                item["indirme_yolu"] = f"/api/account/export/media/{item['id']}"
+            consents = _satirlar(
+                _conn,
+                "SELECT consent_id, dietitian_id, target_key, riza_durumu, riza_kapsami_json, "
+                "riza_metni_versiyonu, riza_verildi_at, riza_bitis_at, riza_geri_alindi_at, created_at "
+                "FROM dietitian_clients WHERE account_id = ? ORDER BY created_at",
+                account_id,
+            )
+            for consent in consents:
+                consent["riza_kapsami"] = _json_ya_da_ham(consent.pop("riza_kapsami_json"))
+            dietitian_row = _satirlar(
+                _conn,
+                "SELECT dietitian_id, ad_soyad, dogrulama_durumu, aktif, diploma_hash, created_at "
+                "FROM dietitians WHERE account_id = ?",
+                account_id,
+            )
+            dietitian_profile = dietitian_row[0] if dietitian_row else None
+
         return {
-            "schema_version": "2",
+            "schema_version": "3",
             "exported_at": datetime.now().isoformat(),
             "profile": profile,
             "interactions": interactions,
@@ -164,7 +255,26 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
             "meal_status": meal_statuses,
             "subscription": subscription,
             "quotas": quotas,
+            "daily_macros": macros,
+            "saved_artifacts": artifacts,
+            "media_assets": media,
+            "dietitian_consents": consents,
+            "dietitian_profile": dietitian_profile,
         }
+
+
+def account_media_export_db(telefon: str, media_id: int, conn: sqlite3.Connection = None) -> tuple[bytes, str | None] | None:
+    """Hesabın kendi medya dosyası: (bayt, content_type). Başkasının satırı None döner."""
+    _ensure_db()
+    with get_connection(conn) as _conn:
+        account_id = _account_id_of(_conn, telefon)
+        if not account_id:
+            return None
+        row = _conn.execute(
+            "SELECT data, content_type FROM media_assets WHERE id = ? AND account_id = ?",
+            (media_id, account_id),
+        ).fetchone()
+    return (bytes(row[0]), row[1]) if row else None
 
 
 def account_memory_metadata_db(telefon: str, conn: sqlite3.Connection = None) -> list[dict]:
@@ -219,7 +329,7 @@ def delete_account_relational_db(telefon: str, conn: sqlite3.Connection = None) 
                     decision_ids,
                 ).rowcount
             decision_count = interaction_count = macro_count = consent_count = 0
-            artifact_count = media_count = 0
+            artifact_count = media_count = dietitian_count = 0
             goal_count = subscription_count = quota_count = meal_status_count = 0
             if account_id:
                 decision_count = _conn.execute(
@@ -232,10 +342,26 @@ def delete_account_relational_db(telefon: str, conn: sqlite3.Connection = None) 
                     "DELETE FROM daily_macros WHERE account_id = ?", (account_id,)
                 ).rowcount
                 # The account is gone, so every consent granted over it goes with it.
-                # expert_rules / verified_recipes / dietitians are catalog data, not
-                # this person's data, and are deliberately left alone.
+                # expert_rules / verified_recipes are catalog data, not this person's
+                # data, and are deliberately left alone.
                 consent_count = _conn.execute(
                     "DELETE FROM dietitian_clients WHERE account_id = ?", (account_id,)
+                ).rowcount
+                # Hesap bir diyetisyen kaydıysa o kayıt ve ona verilmiş rızalar da
+                # gider: ad-soyad ve diploma özeti bu kişinin verisidir. Silinmiş bir
+                # diyetisyene bağlı rıza kaydı geçersizdir, askıda bırakılmaz.
+                dietitian_ids = [
+                    row[0]
+                    for row in _conn.execute(
+                        "SELECT dietitian_id FROM dietitians WHERE account_id = ?", (account_id,)
+                    ).fetchall()
+                ]
+                for dietitian_id in dietitian_ids:
+                    consent_count += _conn.execute(
+                        "DELETE FROM dietitian_clients WHERE dietitian_id = ?", (dietitian_id,)
+                    ).rowcount
+                dietitian_count = _conn.execute(
+                    "DELETE FROM dietitians WHERE account_id = ?", (account_id,)
                 ).rowcount
                 # Kullanıcının kendi ürettiği çıktılar ve yüklediği görüntüler.
                 # `media_assets.data` bir BLOB: menü fotoğrafı ve lab raporu
@@ -286,6 +412,7 @@ def delete_account_relational_db(telefon: str, conn: sqlite3.Connection = None) 
         "decision_events": event_count,
         "daily_macros": macro_count,
         "dietitian_clients": consent_count,
+        "dietitians": dietitian_count,
         "saved_artifacts": artifact_count,
         "media_assets": media_count,
         "user_goals": goal_count,

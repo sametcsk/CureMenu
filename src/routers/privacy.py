@@ -12,6 +12,7 @@ from src.database import (
     sifre_hash_getir,
     analytics_delete_account_db,
 )
+from src.db.privacy import account_media_export_db
 from src.db.dietitians import (
     danisan_onami_geri_al_by_consent_id,
     danisan_onami_ver,
@@ -74,6 +75,26 @@ async def export_account_data(
     if export is None:
         raise HTTPException(status_code=404, detail="Hesap bulunamadı.")
     return export
+
+
+@router.get("/api/account/export/media/{media_id}")
+@limiter.limit("30/hour", key_func=authenticated_user_or_ip)
+async def export_account_media(
+    request: Request,
+    media_id: int,
+    telefon: str = Depends(get_current_user),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """Dışa aktarmadaki `media_assets` üst verisinin işaret ettiği dosyanın kendisi."""
+    sonuc = account_media_export_db(telefon, media_id, conn=db)
+    if sonuc is None:
+        raise HTTPException(status_code=404, detail="Dosya bulunamadı.")
+    veri, content_type = sonuc
+    return Response(
+        content=veri,
+        media_type=content_type or "application/octet-stream",
+        headers={"Content-Disposition": f'attachment; filename="medya_{media_id}"'},
+    )
 
 
 @router.delete("/api/account")
