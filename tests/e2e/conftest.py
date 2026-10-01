@@ -225,10 +225,19 @@ def browser_page(e2e_base_url: str, browser):
         permissions=["geolocation"],
     )
     context.route("**/*", _external_asset_handler(e2e_base_url))
+    # CUREMENU_E2E_TRACE=1: her test için .tmp/traces/<test>.zip (npx playwright show-trace ile açılır).
+    trace_dir = os.getenv("CUREMENU_E2E_TRACE", "").lower() in {"1", "true", "yes"}
+    if trace_dir:
+        context.tracing.start(screenshots=True, snapshots=True, sources=True)
     page = context.new_page()
     runtime_errors: list[str] = []
     page.on("pageerror", lambda error: runtime_errors.append(str(error)))
     yield page, context, runtime_errors
+    if trace_dir:
+        out = REPO_ROOT / ".tmp" / "traces"
+        out.mkdir(parents=True, exist_ok=True)
+        name = os.environ.get("PYTEST_CURRENT_TEST", "test").split("::")[-1].split(" ")[0]
+        context.tracing.stop(path=str(out / f"{name}.zip"))
     context.close()
 
 

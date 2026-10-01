@@ -150,6 +150,9 @@ window.WeeklyPlanManager = {
                 return;
             }
         } catch (e) { /* fall through to cache/history */ }
+        // Bu yükleme beklerken daha yeni bir yükleme ya da çizim olduysa, geç dönen sonuç
+        // ekranı (çizilmiş planı) boş durumla ezmesin.
+        if (loadVersion !== this.planLoadVersion) return;
 
         const cacheKey = this.getPlanCacheKey(user, target);
         const savedPlanStr = localStorage.getItem(cacheKey);
@@ -179,6 +182,8 @@ window.WeeklyPlanManager = {
     renderPlan(plan) {
         const resultContainer = document.getElementById('planResult');
         if (!resultContainer || !plan.days) return;
+        // Çizilen plan, çizimden önce başlamış tüm yüklemelerden yenidir: onları geçersiz kıl.
+        this.planLoadVersion = (this.planLoadVersion || 0) + 1;
 
         let html = `
             <div class="mb-4">

@@ -266,12 +266,21 @@ def test_weekly_plan_actions_and_gamification(authenticated_page) -> None:
                     "success": True,
                     "result": {
                         "degisen_ogunler": [{"eski": request.get("meal_text"), "yeni": "Sebzeli omlet"}],
+                        "alternatif_id": "alt-e2e-1",
                         "aciklama": "Profil icin test alternatifi.",
                     },
                 },
             )
 
     page.route("**/api/plan-action", plan_action)
+    swap_requests: list[dict] = []
+
+    def meal_swap(route) -> None:
+        swap_requests.append(json.loads(route.request.post_data or "{}"))
+        _json(route, {"success": True, "plan": plan, "degisen": [{"gun": 0, "ogun": "breakfast"}]})
+
+    # Alternatif sunucuda kalıcıdır: istemci yalnız sunucunun verdiği kimliği gönderir.
+    page.route("**/api/weekly-plan/meal-swap", meal_swap)
     statuses: dict[tuple[int, str], str | None] = {}
 
     def meal_status(route) -> None:
@@ -313,6 +322,7 @@ def test_weekly_plan_actions_and_gamification(authenticated_page) -> None:
     alternative_request = next(item for item in action_requests if item.get("action_type") == "alternative")
     assert alternative_request["meal_text"] == "Yulaf ve elma"
     assert alternative_request["plan_text"]
+    assert swap_requests and swap_requests[0]["alternatif_id"] == "alt-e2e-1"
     page.locator('#actionModal [data-weekly-action="close"]').last.click()
 
     page.locator('[data-weekly-action="snack"]').click()
