@@ -251,7 +251,6 @@ function switchTab(tab) {
 
     if (tab === 'dashboard') {
         loadDashboardOverview(true);
-        window.DailyTracker?.load?.();
     } else if (tab === 'gecmis') {
         loadHistory(true);
     } else if (tab === 'governance') {

@@ -374,7 +374,6 @@ window.WeeklyPlanManager = {
             throw new Error(window.apiHataMesaji?.(data, 'Öğün durumu kaydedilemedi.') || 'Öğün durumu kaydedilemedi.');
         }
         this.applyMealStatuses(data.ogunler);
-        window.DailyTracker?.load?.();
         return data;
     },
 

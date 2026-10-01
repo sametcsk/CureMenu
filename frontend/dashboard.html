@@ -66,12 +66,6 @@ body{
 .action-card{background:#ffffff;border:1px solid #d9e6e3;border-radius:12px;transition:border-color .2s ease,box-shadow .2s ease}
 .action-card:hover{border-color:#005c55;box-shadow:0 4px 14px rgba(16,32,51,.06)}
 .metric-label{font-size:11px;font-weight:700;text-transform:uppercase;color:#607470;letter-spacing:.05em}
-/* Günlük takip kartı — mevcut jeton paletini kullanır, yeni bağımlılık getirmez */
-.tracker-input{width:100%;min-height:44px;padding:0 12px;border:1px solid #cde3de;border-radius:8px;background:#fff;color:#102033;font-size:14px}
-.tracker-input:focus{outline:2px solid #005c55;outline-offset:1px;border-color:#005c55}
-.tracker-bar{height:8px;border-radius:999px;background:#e6f0ee;overflow:hidden}
-.tracker-bar>span{display:block;height:100%;border-radius:999px;background:#005c55;transition:width .3s ease}
-.tracker-bar.is-over>span{background:#9b7418}
 .status-pill{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.01em;}
 .status-ok{background:#e6f5f2;color:#005c55;border:1px solid rgba(0,92,85,.14)}
 .status-warn{background:#fff5d8;color:#9b7418;border:1px solid rgba(155,116,24,.16)}
@@ -166,28 +160,6 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
     </div>
   </section>
 
-  <!-- Günlük takip kartı şimdilik gizli (kurucu kararı, 30 Eylül 2026); geri açmak için `hidden` kaldır. -->
-  <section class="mb-6" hidden>
-    <div class="card p-6" id="dailyTrackerCard">
-      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 class="font-display text-2xl font-bold">Bugün</h3>
-          <p class="text-sm text-on-surface-variant">Günlük hedefin ve haftalık planındaki bugünün öğünleri. Öğüne dokunup "Yedim" diyebilirsin.</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <select id="trackerTargetSelect" class="tracker-input" aria-label="Takip edilen kişi"></select>
-          <button type="button" class="btn-icon" id="trackerRefreshBtn" title="Yenile" aria-label="Bugünü yenile"><span class="material-symbols-outlined">refresh</span></button>
-        </div>
-      </div>
-
-      <div id="trackerNotice" class="quiet-card mb-4 hidden p-4 text-sm text-on-surface-variant"></div>
-      <div id="trackerGoal" class="mb-4"></div>
-      <div id="trackerToday" class="grid gap-2"></div>
-      <div id="trackerStatus" class="mt-3 text-sm" role="status" aria-live="polite"></div>
-      <p class="mt-4 text-xs text-on-surface-variant">Tedavi yerine geçmez · Doktorunuza danışın · Acilde 112</p>
-    </div>
-  </section>
-
   <section class="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-[0.8fr_1.2fr] hidden">
     <aside class="card p-6">
       <p class="metric-label mb-3">Son klinik karar</p>
@@ -221,6 +193,15 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
     <div class="card p-5"><h3 class="mb-4 font-display text-2xl font-bold">Ben ve ailem</h3><div id="familyGrid" class="grid gap-4 md:grid-cols-1"></div></div>
     <div class="card p-5"><h3 class="font-display text-2xl font-bold">İlaçlarım ve etkileşimler</h3><div id="medicationRiskPanel" class="mt-4 space-y-3"></div><div id="medicationList" class="mt-4 space-y-3 hidden"></div></div>
   </div>
+
+  <section id="goalCard" class="card p-5 mb-6" aria-labelledby="goalCardTitle">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h3 id="goalCardTitle" class="font-display text-2xl font-bold">Hedefim</h3>
+      <select id="goalCardTarget" class="hidden rounded-lg border-outline-variant bg-surface-container-low px-3 py-2 text-sm" aria-label="Hedefi gösterilen kişi"></select>
+    </div>
+    <div id="goalCardBody" class="mt-4" role="status" aria-live="polite"></div>
+    <p class="mt-4 text-xs text-on-surface-variant">Tedavi yerine geçmez · Doktorunuza danışın · Acilde 112</p>
+  </section>
 
   <section id="privacyPanel" class="card p-5 mb-6" aria-labelledby="privacyTitle">
     <h3 id="privacyTitle" class="font-display text-2xl font-bold">Gizlilik ve verilerim</h3>
@@ -416,7 +397,7 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
 <script src="/static/modules/menu-scanner.js?v=18"></script>
 <script src="/static/modules/lab-upload.js?v=16"></script>
 <script src="/static/modules/governance-dashboard.js"></script>
-<script src="/static/modules/daily-tracker.js?v=2"></script>
+<script src="/static/modules/goal-card.js?v=1"></script>
 <script src="/static/app.js?v=15"></script>
 <script>
 function toggleSidebar() {

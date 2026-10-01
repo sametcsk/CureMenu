@@ -25,7 +25,7 @@ from src.db.meal_status import (
 from src.profile_context import resolve_profile_snapshot
 from src.quality.rule_engine import _normalize
 from src.verified_recipes import suz_tarifleri
-from src.db.goals import hedef_kaydet_db
+from src.db.goals import hedef_getir_db, hedef_kaydet_db
 from src.db.macros import makro_ekle_db, makro_ozeti_db
 from src.db.profiles import profil_getir_by_account_db
 from src.auth import get_current_account_id, get_current_user
@@ -233,6 +233,9 @@ async def get_goals(
             account_id, target_key, hedef, conn=db,
             diyetisyene_bagli=_diyetisyene_bagli(account_id, target_key, db),
         )
+        # Daha önce onaylanmış bir sayı vardı ama hedef değişti: onay kendiliğinden düşmüştür.
+        kayit = hedef_getir_db(account_id, target_key, conn=db) if veri["onay_durumu"] == "oneri" else None
+        veri["onay_dustu"] = bool(kayit and kayit["onaylanan_hedef_kcal"] is not None)
         hedefler.append(veri)
 
     return {

@@ -478,6 +478,7 @@ async function deleteMember(uyeId) {
 function renderHealthProfile(profil) {
     const root = document.getElementById('healthProfileSummary');
     if (root) root.remove(); // Remove the summary section as requested
+    window.GoalCard?.load?.(); // profil yüklenince/güncellenince hedef kartı yenilenir
 }
 
 function renderEmptyFamily() {

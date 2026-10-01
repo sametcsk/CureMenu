@@ -107,7 +107,7 @@ def test_18_yas_alti_profil_icin_sayi_yok_yonlendirme_metni_var(client):
     assert hedef["karbonhidrat_g"] is None
     assert hedef["yag_g"] is None
     assert hedef["mesaj"] is not None
-    assert "pediatri" in hedef["mesaj"].lower() or "büyüme" in hedef["mesaj"].lower() or "uzman" in hedef["mesaj"].lower() or "ergen" in hedef["mesaj"].lower() or "18" in hedef["mesaj"]
+    assert hedef["mesaj"] == "Bu durumda hedefi bir diyetisyen ya da hekimle birlikte belirlemen gerekiyor."
 
 
 def test_biyometri_eksik_ise_biyometri_onaylanmadi_doner(client):
