@@ -5,12 +5,14 @@
 """
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 import hashlib
 import json
+import secrets
 import sqlite3
 from typing import Any, Iterable
 
+from src.db.artifacts import artifact_getir, artifact_kaydet, artifact_sil
 from src.db.core import _ensure_db, get_connection
 
 OGUN_DURUMLARI: tuple[str, ...] = ("yedim", "farkli", "yemedim")
@@ -101,6 +103,98 @@ def ogun_durumlari_getir_db(
             (account_id, target_key, plan_ref),
         ).fetchall()
     return [{"gun": r[0], "ogun": r[1], "durum": r[2], "updated_at": r[3]} for r in rows]
+
+
+_ALT_TURU = "weekly_plan_alt"
+ALT_OMRU = timedelta(minutes=30)
+
+
+def alternatif_sakla(telefon: str, target_key: str, degisimler: list[dict[str, Any]], conn=None) -> str:
+    """Güvenlik denetiminden geçmiş alternatifi kısa ömürlü bir kimlikle saklar.
+    İstemci yalnız kimliği geri gönderir; öğün içeriği tarayıcıdan asla gelmez."""
+    kimlik = secrets.token_urlsafe(16)
+    veri = {
+        "id": kimlik,
+        "bitis": (datetime.now() + ALT_OMRU).isoformat(),
+        "degisen_ogunler": degisimler,
+    }
+    artifact_kaydet(telefon, target_key, _ALT_TURU, json.dumps(veri, ensure_ascii=False), conn=conn)
+    return kimlik
+
+
+def alternatif_getir(telefon: str, target_key: str, kimlik: str, conn=None) -> list[dict[str, Any]] | None:
+    """Kimlik eşleşir ve süresi dolmamışsa değişiklik listesi, aksi halde None."""
+    kayit = artifact_getir(telefon, target_key, _ALT_TURU, conn=conn)
+    if not kayit:
+        return None
+    try:
+        veri = json.loads(kayit["data_json"])
+        gecerli = secrets.compare_digest(str(veri["id"]), kimlik) and veri["bitis"] > datetime.now().isoformat()
+    except (TypeError, ValueError, KeyError):
+        return None
+    return veri["degisen_ogunler"] if gecerli else None
+
+
+def alternatif_sil(telefon: str, target_key: str, conn=None) -> None:
+    artifact_sil(telefon, target_key, _ALT_TURU, conn=conn)
+
+
+def plan_ogun_degistir(plan: dict[str, Any], gun: int, degisimler: list[dict[str, Any]]) -> list[str]:
+    """Planın `gun` gününde adı `eski` olan yuvaları yeni öğünle değiştirir (yerinde).
+
+    Görünen ad ile `meal_details` birlikte gider: yalnız biri yazılırsa sonraki güvenlik
+    denetimi eski malzeme listesine karşı koşar. Değişen yuva anahtarlarını döner.
+    """
+    days = plan.get("days") or []
+    if not (0 <= gun < len(days)) or not isinstance(days[gun], dict):
+        return []
+    day = days[gun]
+    degisen: list[str] = []
+    for d in degisimler:
+        eski, yeni, malz = d["eski"], d["yeni"], list(d.get("ingredients") or [])
+        detay = {"name": yeni, "ingredients": malz}
+        for yuva in plan_ogun_yuvalari({"days": [day]}):
+            if yuva["ad"] != eski or yuva["ogun"] in degisen:
+                continue
+            ogun = yuva["ogun"]
+            if ogun.startswith("snack_"):
+                i = int(ogun[6:])
+                day["snacks"][i] = yeni
+                sd = day.setdefault("snack_details", [])
+                sd.extend({} for _ in range(i + 1 - len(sd)))
+                sd[i] = detay
+            else:
+                day[ogun] = yeni
+                day.setdefault("meal_details", {})[ogun] = detay
+            degisen.append(ogun)
+    return degisen
+
+
+def ogun_durumlarini_tasi_db(
+    account_id: str,
+    target_key: str,
+    eski_ref: str,
+    yeni_ref: str,
+    degisen_yuvalar: Iterable[tuple[int, str]],
+    conn: sqlite3.Connection = None,
+) -> None:
+    """Öğün değişince plan parmak izi değişir. Değişen yuvaların işareti silinir (eski işaret
+    yeni yemeğe ait değil; satır yok = girilmedi), diğerleri yeni parmak izine taşınır."""
+    _ensure_db()
+    with get_connection(conn) as _conn:
+        for gun, ogun in degisen_yuvalar:
+            _conn.execute(
+                "DELETE FROM meal_status WHERE account_id = ? AND target_key = ? "
+                "AND plan_ref = ? AND gun = ? AND ogun = ?",
+                (account_id, target_key, eski_ref, gun, ogun),
+            )
+        if eski_ref != yeni_ref:
+            _conn.execute(
+                "UPDATE OR REPLACE meal_status SET plan_ref = ? "
+                "WHERE account_id = ? AND target_key = ? AND plan_ref = ?",
+                (yeni_ref, account_id, target_key, eski_ref),
+            )
+        _conn.commit()
 
 
 def uyum_ozeti(durumlar: Iterable[dict[str, Any]], toplam_ogun: int) -> dict[str, Any]:

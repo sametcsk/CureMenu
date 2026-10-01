@@ -15,6 +15,7 @@ from src.models import AlternativeMealsPayload, FridgeScanRequest, GeriBildirimR
 from src.database import get_db, etkilesim_logla, klinik_karar_kaydet, artifact_kaydet, artifact_getir, media_kaydet
 from src.auth import get_current_account_id, get_current_user
 from src.db.billing import KotaAsildi
+from src.db.meal_status import alternatif_sakla
 from src.quota_gate import kota_tuket_veya_reddet
 from src.messages import (
     PLAN_OLUSTURULAMADI,
@@ -1373,6 +1374,11 @@ WARNING: Provide your response ONLY in the following JSON format. Do not use mar
             ogun.update(klinik_sayilari_temizle_derin({k: v for k, v in ogun.items() if k != "eski"}))
         if safety["warning"]:
             data["warning"] = safety["warning"]
+        # Denetimden geçen taslak sunucuda kalır; plana yazma yalnız bu kimlikle yapılır.
+        try:
+            data["alternatif_id"] = alternatif_sakla(telefon, snapshot.target_key, data["degisen_ogunler"], conn=db)
+        except Exception as e:
+            log_failure(logger, "plan_action_alt_store", e, component="tools")
         bg_tasks.add_task(etkilesim_logla, telefon, snapshot.target_name, "Plan-Alternatif", req.meal_text, json.dumps(data, ensure_ascii=False), json.dumps(snapshot.history_metadata(), ensure_ascii=False))
         return {"success": True, "result": data}
 

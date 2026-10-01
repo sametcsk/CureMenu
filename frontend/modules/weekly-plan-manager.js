@@ -178,6 +178,7 @@ window.WeeklyPlanManager = {
 
         let html = `
             <div class="mb-4">
+                <p id="mealComplianceLine" class="text-sm font-bold text-on-surface mb-2" aria-live="polite"></p>
                 <p class="text-sm text-on-surface-variant mb-2">${window.escapeHtml ? escapeHtml(plan.summary) : plan.summary}</p>
         `;
 
@@ -216,7 +217,7 @@ window.WeeklyPlanManager = {
                         <button type="button" class="text-primary text-[11px] underline flex items-center gap-1 hover:text-primary-container" data-weekly-action="recipe" data-meal="${mealText}">
                             <span class="material-symbols-outlined text-[12px]">restaurant</span> Tarifi Al
                         </button>
-                        <button type="button" class="text-error text-[11px] underline flex items-center gap-1 hover:text-error/80" data-weekly-action="alternative" data-meal="${mealText}">
+                        <button type="button" class="text-error text-[11px] underline flex items-center gap-1 hover:text-error/80" data-weekly-action="alternative" data-meal="${mealText}" data-gun="${rowIndex}" data-ogun="${mealType}">
                             <span class="material-symbols-outlined text-[12px]">swap_horiz</span> Alternatif öner
                         </button>
                     </div>` : ''}
@@ -341,7 +342,18 @@ window.WeeklyPlanManager = {
         </button>`;
     },
 
-    applyMealStatuses(ogunler) {
+    // Uyum = yedim / (yedim + farklı + yemedim); girilmeyenler hesaba girmez. Nötr dil, renk yok.
+    mealComplianceText(ozet) {
+        if (!ozet) return '';
+        const sonuc = ozet.uyum === null || ozet.uyum === undefined
+            ? 'Henüz işaretleme yok'
+            : `uyum %${Math.round(ozet.uyum * 100)}`;
+        return `Bu hafta: ${ozet.yedim} yedim · ${ozet.farkli} farklı · ${ozet.yemedim} yemedim · ${ozet.girilmedi} girilmedi — ${sonuc}`;
+    },
+
+    applyMealStatuses(ogunler, ozet) {
+        const satir = document.getElementById('mealComplianceLine');
+        if (satir && ozet) satir.textContent = this.mealComplianceText(ozet);
         (ogunler || []).forEach((o) => {
             const btn = document.querySelector(`#planResult [data-meal-slot][data-gun="${o.gun}"][data-ogun="${CSS.escape(o.ogun)}"]`);
             if (!btn) return;
@@ -360,7 +372,7 @@ window.WeeklyPlanManager = {
         try {
             const url = `${API}/api/weekly-plan/meal-status?kimin_icin=${encodeURIComponent(this.selectedTarget())}`;
             const { res, data } = await safeFetchJson(url);
-            if (res?.ok && data?.success) this.applyMealStatuses(data.ogunler);
+            if (res?.ok && data?.success) this.applyMealStatuses(data.ogunler, data.ozet);
         } catch (_e) { /* durumlar yüklenemezse hücreler "Girilmedi" kalır */ }
     },
 
@@ -373,8 +385,7 @@ window.WeeklyPlanManager = {
         if (!res?.ok || !data?.success) {
             throw new Error(window.apiHataMesaji?.(data, 'Öğün durumu kaydedilemedi.') || 'Öğün durumu kaydedilemedi.');
         }
-        this.applyMealStatuses(data.ogunler);
-        window.DailyTracker?.load?.();
+        this.applyMealStatuses(data.ogunler, data.ozet);
         return data;
     },
 

@@ -295,12 +295,14 @@ def test_diyetisyene_bagli_danisanda_hedef_onaya_kadar_oneridir(client):
     assert r.status_code == 200
 
     client.cookies.set("access_token", danisan_cookie)
-    assert client.get("/api/profile/goals").json()["hedefler"][0]["onay_durumu"] == "onaylandi"
+    onayli = client.get("/api/profile/goals").json()["hedefler"][0]
+    assert onayli["onay_durumu"] == "onaylandi"
+    assert onayli["onay_dustu"] is False
 
     _biyometri(client, kilo=70)
-    assert client.get("/api/profile/goals").json()["hedefler"][0]["onay_durumu"] == "oneri", (
-        "sayı değişince eski onay yeni sayıyı aktifleştirmemeli"
-    )
+    dusmus = client.get("/api/profile/goals").json()["hedefler"][0]
+    assert dusmus["onay_durumu"] == "oneri", "sayı değişince eski onay yeni sayıyı aktifleştirmemeli"
+    assert dusmus["onay_dustu"] is True, "kart onayın düştüğünü açıkça yazabilmeli"
 
 
 def test_diyetisyeni_olmayan_kullanicida_hedef_dogrudan_aktiftir(client):

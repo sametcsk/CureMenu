@@ -6,6 +6,8 @@ GECERSIZ_TARIH = "Tarih YYYY-AA-GG biçiminde olmalı (örnek: 2026-09-18)."
 OGUN_KAYDEDILDI = "Öğün günlüğünüze eklendi."
 KAYITLI_PLAN_YOK = "Kayıtlı bir haftalık planınız yok. Önce plan oluşturun."
 OGUN_BULUNAMADI = "Bu öğün planınızda bulunamadı. Planınız yenilenmiş olabilir; sayfayı yenileyin."
+ALTERNATIF_GECERSIZ = "Bu alternatifin süresi dolmuş ya da bulunamadı. Lütfen yeniden alternatif isteyin."
+ALTERNATIF_PLANA_UYMUYOR = "Bu alternatif planınızdaki öğünle eşleşmiyor. Sayfayı yenileyip tekrar deneyin."
 DOGRULANMIS_TARIF_YOK = (
     "Bu öğün için uzman onaylı bir tarifimiz yok. Plandaki malzemeleri gösteriyoruz; "
     "porsiyon ve kalori bilgisi yalnızca doğrulanmış tariflerde verilir."
@@ -132,23 +134,17 @@ HEDEF_HESAPLANAMADI_GENEL = (
     "Kişisel kalori ve makro hedefinizi güvenle hesaplayamıyoruz. "
     "Bu hesaplama için lütfen bir diyetisyen veya hekime danışın."
 )
+# 18 yaş altı, gebelik/emzirme ve böbrek yetmezliğinde sayı gösterilmez; yalnız bu yönlendirme.
+HEDEF_UZMANLA_BELIRLE = "Bu durumda hedefi bir diyetisyen ya da hekimle birlikte belirlemen gerekiyor."
+
 HEDEF_ENGEL_METINLERI: dict[str, str] = {
     "biyometri_onaylanmadi": (
         "Hedefinizi hesaplayabilmemiz için boy, kilo ve hareket düzeyinizi profilinizden "
         "güncellemeniz gerekiyor."
     ),
-    "pediatrik_yas": (
-        "18 yaş altı için kalori hedefi hesaplamıyoruz; çocuk ve ergenlerde bu değerlendirme "
-        "bir hekim veya çocuk diyetisyeni tarafından yapılmalıdır."
-    ),
-    "gebelik_emzirme_beyani": (
-        "Gebelik ve emzirme dönemindeki enerji ihtiyacı bu hesaplamanın kapsamı dışındadır. "
-        "Lütfen takibinizi yapan hekiminize veya bir diyetisyene danışın."
-    ),
-    "bobrek_yetmezligi_beyani": (
-        "Böbrek yetmezliği beyanınız nedeniyle protein ve kalori hedefi önermiyoruz; "
-        "bu hedefler yalnızca sizi takip eden hekim tarafından belirlenmelidir."
-    ),
+    "pediatrik_yas": HEDEF_UZMANLA_BELIRLE,
+    "gebelik_emzirme_beyani": HEDEF_UZMANLA_BELIRLE,
+    "bobrek_yetmezligi_beyani": HEDEF_UZMANLA_BELIRLE,
     "bmi_valide_aralik_disi": (
         "Girdiğiniz boy ve kilo, bu hesaplamanın güvenli kabul edildiği aralığın dışında. "
         "Lütfen bilgilerinizi kontrol edin veya bir uzmana danışın."
