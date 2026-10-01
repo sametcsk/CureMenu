@@ -51,7 +51,7 @@
                 runActionOnce(trigger, () => askRecipeForWeeklyPlan(trigger.dataset.meal || ''));
             } else if (action === 'alternative') {
                 event.preventDefault();
-                runActionOnce(trigger, () => requestAlternativeMeal(trigger.dataset.meal || ''));
+                runActionOnce(trigger, () => requestAlternativeMeal(trigger.dataset.meal || '', Number(trigger.dataset.gun), trigger.dataset.ogun || ''));
             }
         });
     }
@@ -158,45 +158,30 @@
         }
     }
 
-    function persistUpdatedPlan(newPlanText) {
-        window.currentPlanText = newPlanText;
-        const fallbackUser = typeof getUser === 'function' ? getUser() : null;
-        const user = window.AuthManager?.getUser?.() || fallbackUser;
+    // Kalıcılık sunucuda: istemci yalnız sunucunun ürettiği alternatifin kimliğini gönderir.
+    // localStorage yalnız önbellek; sunucu planı kaynak olduğu için yenilemede değişiklik kalır.
+    async function commitAlternative(alternatifId, gun, ogun) {
+        const { res, data } = await safeFetchJson(API + '/api/weekly-plan/meal-swap', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ kimin_icin: selectedPlanTarget(), gun, ogun, alternatif_id: alternatifId })
+        });
+        if (!res?.ok || !data?.success) {
+            throw new Error(window.apiHataMesaji?.(data, 'Değişiklik kaydedilemedi.') || data?.detail || 'Değişiklik kaydedilemedi.');
+        }
+        const planText = JSON.stringify(data.plan);
+        window.currentPlanText = planText;
+        const user = window.AuthManager?.getUser?.() || (typeof getUser === 'function' ? getUser() : null);
         if (user?.telefon) {
             const cacheKey = window.WeeklyPlanManager?.getPlanCacheKey?.(user)
                 || `cm_saved_plan_json_${user.telefon}_${selectedPlanTarget()}`;
-            localStorage.setItem(cacheKey, newPlanText);
+            localStorage.setItem(cacheKey, planText);
         }
-        window.renderSavedPlan?.(newPlanText);
+        window.renderSavedPlan?.(data.plan);
+        return data;
     }
 
-    function applyMealChanges(planText, changedMeals) {
-        try {
-            const plan = JSON.parse(planText);
-            (plan.days || []).forEach(day => {
-                ['breakfast', 'lunch', 'dinner'].forEach(key => {
-                    changedMeals.forEach(item => {
-                        if (day[key] === item.eski) day[key] = item.yeni;
-                    });
-                });
-                if (Array.isArray(day.snacks)) {
-                    day.snacks = day.snacks.map(snack => {
-                        const change = changedMeals.find(item => item.eski === snack);
-                        return change?.yeni || snack;
-                    });
-                }
-            });
-            return JSON.stringify(plan);
-        } catch (_e) {
-            let updated = planText;
-            changedMeals.forEach(item => {
-                if (item.eski && item.yeni) updated = updated.replace(item.eski, item.yeni);
-            });
-            return updated;
-        }
-    }
-
-    async function requestAlternativeMeal(mealText) {
+    async function requestAlternativeMeal(mealText, gun, ogun) {
         const refs = openModal(
             '<span class="material-symbols-outlined align-middle mr-2 text-warning">swap_horiz</span> Alternatif aranıyor...',
             `"${mealText}" yerine size daha uygun bir öğün bakılıyor.`,
@@ -224,8 +209,15 @@
 
             const changedMeals = data.result.degisen_ogunler || [];
             const explanation = data.result.aciklama || '';
-            if (changedMeals.length === 0 && data.result.yeni_ogun) {
-                changedMeals.push({ eski: mealText, yeni: data.result.yeni_ogun });
+            if (!data.result.alternatif_id || !ogun || Number.isNaN(gun)) {
+                refs.content.innerHTML = '<div class="p-6 text-center text-error font-bold">Alternatif kaydedilemedi. Lütfen tekrar deneyin.</div>';
+                return;
+            }
+            try {
+                await commitAlternative(data.result.alternatif_id, gun, ogun);
+            } catch (commitErr) {
+                refs.content.innerHTML = `<div class="p-6 text-center text-error font-bold">${escapeHtml(commitErr.message)}</div>`;
+                return;
             }
 
             refs.title.innerHTML = '<span class="material-symbols-outlined align-middle mr-2 text-success">check_circle</span> Plan güncellendi';
@@ -240,14 +232,11 @@
                 ${data.result.warning ? `<div class="mb-4 rounded-xl border border-warning/30 bg-warning-container p-4 text-sm text-on-warning-container">${escapeHtml(data.result.warning)}</div>` : ''}
                 <div class="bg-success-container/30 border border-success/20 p-5 rounded-xl mb-4">
                     <h4 class="font-bold text-success text-sm mb-3 opacity-80 uppercase tracking-wider">Değişen öğünler</h4>
+                    <p class="text-xs text-on-surface-variant mb-3">Önceki işaret eski yemeğe aitti; değişen öğün "Girilmedi" olarak sıfırlandı.</p>
                     ${mealHtml}
                     <div class="mt-4 pt-4 border-t border-success/20 prose prose-sm max-w-none text-on-surface">${formatMarkdownSafe(explanation)}</div>
                 </div>`;
 
-            if (window.currentPlanText) {
-                const newPlanText = applyMealChanges(window.currentPlanText, changedMeals);
-                persistUpdatedPlan(newPlanText);
-            }
         } catch (_e) {
             refs.content.innerHTML = '<div class="p-6 text-center text-error font-bold">Bağlantı hatası oluştu.</div>';
         }

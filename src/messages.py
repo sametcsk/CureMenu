@@ -6,6 +6,8 @@ GECERSIZ_TARIH = "Tarih YYYY-AA-GG biçiminde olmalı (örnek: 2026-09-18)."
 OGUN_KAYDEDILDI = "Öğün günlüğünüze eklendi."
 KAYITLI_PLAN_YOK = "Kayıtlı bir haftalık planınız yok. Önce plan oluşturun."
 OGUN_BULUNAMADI = "Bu öğün planınızda bulunamadı. Planınız yenilenmiş olabilir; sayfayı yenileyin."
+ALTERNATIF_GECERSIZ = "Bu alternatifin süresi dolmuş ya da bulunamadı. Lütfen yeniden alternatif isteyin."
+ALTERNATIF_PLANA_UYMUYOR = "Bu alternatif planınızdaki öğünle eşleşmiyor. Sayfayı yenileyip tekrar deneyin."
 DOGRULANMIS_TARIF_YOK = (
     "Bu öğün için uzman onaylı bir tarifimiz yok. Plandaki malzemeleri gösteriyoruz; "
     "porsiyon ve kalori bilgisi yalnızca doğrulanmış tariflerde verilir."

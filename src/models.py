@@ -305,6 +305,15 @@ class OgunDurumuRequest(BaseModel):
     # None → "girilmedi"ye geri al
     durum: Optional[Literal["yedim", "farkli", "yemedim"]] = None
 
+class OgunDegistirRequest(BaseModel):
+    """Öğün içeriği bilerek taşınmaz: yalnız sunucunun ürettiği alternatifin kimliği gelir."""
+
+    kimin_icin: str = Field(default="kendim", min_length=1, max_length=128)
+    gun: int = Field(..., ge=0, le=13)
+    ogun: str = Field(..., min_length=1, max_length=32, pattern=r"^[a-z_0-9]+$")
+    alternatif_id: str = Field(..., min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+
+
 class ScanMenuRequest(BaseModel):
     kimin_icin: str = Field(default="kendim", min_length=1, max_length=128)
     url: str = Field(..., min_length=4, max_length=2048)

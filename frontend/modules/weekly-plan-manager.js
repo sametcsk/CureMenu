@@ -216,7 +216,7 @@ window.WeeklyPlanManager = {
                         <button type="button" class="text-primary text-[11px] underline flex items-center gap-1 hover:text-primary-container" data-weekly-action="recipe" data-meal="${mealText}">
                             <span class="material-symbols-outlined text-[12px]">restaurant</span> Tarifi Al
                         </button>
-                        <button type="button" class="text-error text-[11px] underline flex items-center gap-1 hover:text-error/80" data-weekly-action="alternative" data-meal="${mealText}">
+                        <button type="button" class="text-error text-[11px] underline flex items-center gap-1 hover:text-error/80" data-weekly-action="alternative" data-meal="${mealText}" data-gun="${rowIndex}" data-ogun="${mealType}">
                             <span class="material-symbols-outlined text-[12px]">swap_horiz</span> Alternatif öner
                         </button>
                     </div>` : ''}

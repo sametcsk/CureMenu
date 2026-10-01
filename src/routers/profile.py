@@ -5,9 +5,17 @@ import re
 from fastapi import APIRouter, Depends, HTTPException
 import sqlite3
 
-from src.models import KullaniciProfili, ProfilKaydetRequest, AileUyesiEkleRequest, AileUyesi, HedefOzeti, MakroKayitRequest, OgunDurumuRequest
-from src.database import artifact_getir, get_db, profil_getir_db, profil_kaydet_db
+from src.models import (
+    AileUyesi, AileUyesiEkleRequest, AlternativeMealsPayload, HedefOzeti, KullaniciProfili,
+    MakroKayitRequest, OgunDegistirRequest, OgunDurumuRequest, ProfilKaydetRequest,
+)
+from src.database import artifact_getir, artifact_kaydet, get_db, profil_getir_db, profil_kaydet_db
+from src.routers.tools import _check_tool_output_safety, _safety_block_detail
 from src.db.meal_status import (
+    alternatif_getir,
+    alternatif_sil,
+    ogun_durumlarini_tasi_db,
+    plan_ogun_degistir,
     ogun_durumlari_getir_db,
     ogun_durumu_kaydet_db,
     plan_ogun_yuvalari,
@@ -22,6 +30,8 @@ from src.db.macros import makro_ekle_db, makro_ozeti_db
 from src.db.profiles import profil_getir_by_account_db
 from src.auth import get_current_account_id, get_current_user
 from src.messages import (
+    ALTERNATIF_GECERSIZ,
+    ALTERNATIF_PLANA_UYMUYOR,
     DOGRULANMIS_TARIF_YOK,
     GECERSIZ_TARIH,
     KAYITLI_PLAN_YOK,
@@ -469,6 +479,50 @@ async def plan_ogun_durumu_kaydet(
         raise HTTPException(status_code=422, detail=OGUN_BULUNAMADI)
     ogun_durumu_kaydet_db(account_id, snapshot.target_key, plan_ref(plan), req.gun, req.ogun, req.durum, conn=db)
     return {"success": True, **_plan_durum_ozeti(account_id, snapshot.target_key, plan, db)}
+
+
+@router.post("/api/weekly-plan/meal-swap")
+def plan_ogun_degistir_uc(
+    req: OgunDegistirRequest,
+    telefon: str = Depends(get_current_user),
+    account_id: str = Depends(get_current_account_id),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """Sunucunun daha önce üretip denetlediği alternatifi kayıtlı plana yazar.
+
+    İstemci yalnız `alternatif_id` gönderir. Alternatif yine de güncel profille yeniden
+    denetlenir (süre içinde profil değişmiş olabilir); geçmezse 422 ve plan değişmez."""
+    snapshot, plan = _kayitli_plan(telefon, req.kimin_icin, db)
+    degisimler = alternatif_getir(telefon, snapshot.target_key, req.alternatif_id, conn=db)
+    if degisimler is None:
+        raise HTTPException(status_code=410, detail=ALTERNATIF_GECERSIZ)
+    yuva = next((y for y in plan_ogun_yuvalari(plan) if y["gun"] == req.gun and y["ogun"] == req.ogun), None)
+    if yuva is None:
+        raise HTTPException(status_code=422, detail=OGUN_BULUNAMADI)
+    if not any(d["eski"] == yuva["ad"] for d in degisimler):
+        raise HTTPException(status_code=422, detail=ALTERNATIF_PLANA_UYMUYOR)
+
+    safety = _check_tool_output_safety(snapshot, AlternativeMealsPayload.model_validate({"degisen_ogunler": degisimler}))
+    if safety["blocked"]:
+        raise HTTPException(status_code=422, detail=_safety_block_detail(safety["reasons"], safety.get("evidence_findings")))
+
+    eski_ref = plan_ref(plan)
+    degisen = plan_ogun_degistir(plan, req.gun, degisimler)
+    kayit = artifact_getir(telefon, snapshot.target_key, "weekly_plan", conn=db)
+    veri = json.loads(kayit["data_json"])
+    veri["plan"] = plan
+    artifact_kaydet(telefon, snapshot.target_key, "weekly_plan", json.dumps(veri, ensure_ascii=False),
+                    ref_id=kayit["ref_id"], conn=db)
+    ogun_durumlarini_tasi_db(account_id, snapshot.target_key, eski_ref, plan_ref(plan),
+                             [(req.gun, o) for o in degisen], conn=db)
+    alternatif_sil(telefon, snapshot.target_key, conn=db)
+    return {
+        "success": True,
+        "plan": plan,
+        "degisen": [{"gun": req.gun, "ogun": o} for o in degisen],
+        "uyari": safety["warning"] or None,
+        **_plan_durum_ozeti(account_id, snapshot.target_key, plan, db),
+    }
 
 
 @router.get("/api/weekly-plan/meal-detail")
