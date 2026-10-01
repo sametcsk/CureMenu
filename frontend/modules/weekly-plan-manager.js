@@ -110,6 +110,10 @@ window.WeeklyPlanManager = {
             } else {
                 // 429 kota gövdesi {detail: "..."} biçimindedir; gerçek sebep gösterilsin.
                 const detail = typeof data?.detail === 'string' ? data.detail : null;
+                if (res?.status === 429 && detail) {
+                    await this.showQuotaNotice(detail, user, kimin_icin);
+                    return;
+                }
                 this.showError(data?.error?.message || detail || "Plan oluşturulamadı. Lütfen daha sonra tekrar deneyin.");
             }
         } catch (e) {
@@ -538,6 +542,21 @@ window.WeeklyPlanManager = {
 
     hideLoading() {
         // Handled directly by renderPlan
+    },
+
+    // Kota dolunca mevcut plan ekrandan silinmez: plan yeniden çizilir, mesaj planın üstünde durur.
+    async showQuotaNotice(message, user, target) {
+        const cached = localStorage.getItem(this.getPlanCacheKey(user, target));
+        let plan = null;
+        try { plan = cached ? JSON.parse(cached) : null; } catch (_e) { plan = null; }
+        if (plan) this.renderPlan(plan);
+        else await this.loadExistingPlan();
+        const resultContainer = document.getElementById('planResult');
+        if (!resultContainer) return;
+        resultContainer.insertAdjacentHTML('afterbegin', `
+            <div id="planQuotaNotice" role="alert" class="quiet-card p-4 mb-4 text-sm text-error">
+                <span class="material-symbols-outlined align-middle mr-1">info</span>${escapeHtml(message)}
+            </div>`);
     },
 
     showError(message) {
