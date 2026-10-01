@@ -56,9 +56,11 @@ def test_girilmedi_yemedim_olarak_gosterilmez():
     assert 'data-durum=""' in PLAN
 
 
-def test_dogrulanmis_tarif_kalorisi_null_ise_hesaplanamadi():
+def test_dogrulanmis_tarif_kalorisi_null_ise_alan_gosterilmez():
+    """null değer 0 olmaz ve ham "hesaplanamadı" metni de yazılmaz: alan hiç görünmez (C2)."""
     govde = _govde(PLAN, "mealDetailHtml(detay)", "async openMealDetail")
-    assert "v === null || v === undefined ? 'hesaplanamadı'" in govde
+    assert "v === null || v === undefined ? ''" in govde
+    assert "'hesaplanamadı'" not in govde
 
 
 def test_eslesme_yoksa_tarif_detayinda_sayi_alani_yok():
