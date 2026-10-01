@@ -85,3 +85,14 @@ def test_engelli_uc_grupta_yalniz_diyetisyen_hekim_yonlendirmesi():
     for neden in ("pediatrik_yas", "gebelik_emzirme_beyani", "bobrek_yetmezligi_beyani"):
         assert hedef_engel_metni([neden]) == HEDEF_UZMANLA_BELIRLE
     assert "diyetisyen ya da hekimle birlikte" in HEDEF_UZMANLA_BELIRLE
+
+
+def test_haftalik_uyum_satiri_formul_sunucudan_ve_notr_dil():
+    govde = _govde(PLAN, "mealComplianceText(ozet)", "applyMealStatuses(ogunler, ozet)")
+    assert "Henüz işaretleme yok" in govde
+    assert "Math.round(ozet.uyum * 100)" in govde  # oran sunucuda hesaplanır, istemci yalnız biçimler
+    assert "girilmedi" in govde and "yemedim" in govde
+    assert 'id="mealComplianceLine"' in PLAN
+    # nötr: satırda kırmızı/yeşil sınıf yok
+    satir = PLAN[PLAN.index('id="mealComplianceLine"'):][:140]
+    assert "text-error" not in satir and "text-success" not in satir
