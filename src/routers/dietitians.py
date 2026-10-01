@@ -92,6 +92,38 @@ class HedefOnayRequest(BaseModel):
     beklenen_hedef_kcal: float = Field(..., gt=0, le=10000)
 
 
+# ── Rıza kapsamı izin listesi ─────────────────────────────────────────────
+# Diyetisyen uçlarının danışan verisi içeren her yanıtı bu iki sabit ve
+# `_kapsama_gore` ile üretilir. Yanıt, kaynak kayıttan alan silinerek değil, izin
+# listesinden **kurularak** oluşur: yeni bir kolon eklenirse varsayılan olarak
+# dönmez. `telefon` hiçbir kapsam teriminin karşılığı değildir; bu yüzden hiçbir
+# diyetisyen yanıtında yer almaz.
+LISTE_SABIT_ALANLAR = (
+    "consent_id", "account_id", "target_key", "riza_verildi_at", "riza_bitis_at",
+)
+# yanıt alanı -> o alanı açan rıza kapsamı terimi
+LISTE_KAPSAMLI_ALANLAR = {"kullanici_adi": "ad"}
+# Sayısal hedef ve öğün uyumu uçları: danışan "hedef" kapsamını vermediyse kapalı.
+HEDEF_KAPSAMI = "hedef"
+
+
+def _kapsam_terimleri(riza_kapsami_json: str | None) -> set[str]:
+    try:
+        return {str(a) for a in json.loads(riza_kapsami_json or "{}").get("alanlar", [])}
+    except (TypeError, ValueError, AttributeError):
+        return set()
+
+
+def _kapsama_gore(kayit: dict, kapsam: set[str]) -> dict:
+    """Kaynak kayıttan yalnız sabit + kapsamı verilmiş alanlardan yanıt kurar."""
+    yanit = {a: kayit.get(a) for a in LISTE_SABIT_ALANLAR}
+    for alan, terim in LISTE_KAPSAMLI_ALANLAR.items():
+        if terim in kapsam:
+            yanit[alan] = kayit.get(alan)
+    yanit["kapsam"] = sorted(kapsam)
+    return yanit
+
+
 def _diploma_hedefi(dietitian_id: str) -> str:
     """Diplomayı hesabın diğer medyasından ayıran hedef anahtarı.
 
@@ -299,7 +331,10 @@ async def danisan_listesi(
     if not yetkili_durum_mu(diyetisyen["dogrulama_durumu"]):
         raise HTTPException(status_code=403, detail=messages.DANISAN_ERISIMI_YOK)
 
-    clients = diyetisyen_danisanlari(diyetisyen["dietitian_id"], conn=db)
+    clients = [
+        _kapsama_gore(c, _kapsam_terimleri(c["riza_kapsami_json"]))
+        for c in diyetisyen_danisanlari(diyetisyen["dietitian_id"], conn=db)
+    ]
     return {
         "success": True,
         "clients": clients,
@@ -340,11 +375,7 @@ async def danisan_profili(
     if not member:
         raise HTTPException(status_code=403, detail=messages.DANISAN_ERISIMI_YOK)
 
-    try:
-        kapsam = json.loads(onam["riza_kapsami_json"])
-        izinli_alanlar = set(kapsam.get("alanlar", []))
-    except Exception:
-        izinli_alanlar = set()
+    izinli_alanlar = _kapsam_terimleri(onam["riza_kapsami_json"])
 
     filtered_profile: dict = {}
     tum_alanlar = [
@@ -381,7 +412,11 @@ async def danisan_profili(
 
 
 def _onamli_danisan(account_id: str, client_account_id: str, db: sqlite3.Connection) -> dict:
-    """Yetkili diyetisyen + geçerli rıza; v1'de yalnız danışanın kendisi (self)."""
+    """Yetkili diyetisyen + geçerli rıza + `hedef` kapsamı; v1'de yalnız self.
+
+    Bu yardımcıyı yalnız hedef ve öğün uyumu uçları kullanır; ikisi de sayısal
+    sağlık verisi döndürdüğü için `hedef` kapsamı verilmemişse kapalıdır.
+    """
     if client_account_id == account_id:
         raise HTTPException(status_code=403, detail=messages.DANISAN_ERISIMI_YOK)
     diyetisyen = diyetisyen_by_account_id(account_id, conn=db)
@@ -395,6 +430,9 @@ def _onamli_danisan(account_id: str, client_account_id: str, db: sqlite3.Connect
     )
     if not onam:
         raise HTTPException(status_code=403, detail=messages.DANISAN_ERISIMI_YOK)
+    if HEDEF_KAPSAMI not in _kapsam_terimleri(onam["riza_kapsami_json"]):
+        # Rıza geçerli, yalnız bu kapsam yok: panel boş tablo yerine nedenini gösterir.
+        raise HTTPException(status_code=403, detail=messages.DANISAN_BILGI_PAYLASMADI)
     return diyetisyen
 
 

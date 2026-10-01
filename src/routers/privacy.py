@@ -12,12 +12,13 @@ from src.database import (
     sifre_hash_getir,
     analytics_delete_account_db,
 )
+from src.db.privacy import account_media_export_db
 from src.db.dietitians import (
     danisan_onami_geri_al_by_consent_id,
     danisan_onami_ver,
     danisan_rizalari,
 )
-from src.analytics import analytics_enabled, pseudonymous_account_id
+from src.analytics import pseudonymous_account_id
 from src.logger import get_logger, log_failure
 from src.memory import build_memory_namespace, delete_account_memory
 from src.models import AccountDeletionRequest
@@ -76,6 +77,26 @@ async def export_account_data(
     return export
 
 
+@router.get("/api/account/export/media/{media_id}")
+@limiter.limit("30/hour", key_func=authenticated_user_or_ip)
+async def export_account_media(
+    request: Request,
+    media_id: int,
+    telefon: str = Depends(get_current_user),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """Dışa aktarmadaki `media_assets` üst verisinin işaret ettiği dosyanın kendisi."""
+    sonuc = account_media_export_db(telefon, media_id, conn=db)
+    if sonuc is None:
+        raise HTTPException(status_code=404, detail="Dosya bulunamadı.")
+    veri, content_type = sonuc
+    return Response(
+        content=veri,
+        media_type=content_type or "application/octet-stream",
+        headers={"Content-Disposition": f'attachment; filename="medya_{media_id}"'},
+    )
+
+
 @router.delete("/api/account")
 @limiter.limit("3/hour", key_func=authenticated_user_or_ip)
 async def delete_account(
@@ -105,9 +126,14 @@ async def delete_account(
         ) from exc
 
     deleted_relational = delete_account_relational_db(telefon, conn=db)
-    deleted_analytics = 0
-    if analytics_enabled():
-        deleted_analytics = analytics_delete_account_db(pseudonymous_account_id(telefon), conn=db)
+    # Analitik açık/kapalı fark etmez: silme hakkı bayrağa bağlı değildir.
+    # Anahtar hiç yoksa takma kimlik üretilemez; o zaman bu hesaba bağlanmış olay da yazılamamıştır.
+    try:
+        anonymous_id = pseudonymous_account_id(telefon)
+    except ValueError:
+        deleted_analytics = 0
+    else:
+        deleted_analytics = analytics_delete_account_db(anonymous_id, conn=db)
     _clear_auth_cookies(response)
     return {
         "success": True,

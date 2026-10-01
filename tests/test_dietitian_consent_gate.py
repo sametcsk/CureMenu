@@ -581,3 +581,64 @@ def test_davet_wildcard_alan_ve_multi_hedef_reddedilir(client, test_db_path):
         cookies=dyt_cookies,
     )
     assert res3.status_code == 422
+
+
+# ============================================================================
+# KVKK Paket A1: diyetisyen yanıtları rıza kapsamı izin listesinden kurulur
+# ============================================================================
+
+
+def _rizali_danisan(client, dyt_tel: str, danisan_tel: str, alanlar: list[str]):
+    _hazirla_diyetisyen(dyt_tel, ad_soyad="Dyt. Kapsam", durum=DURUM_ONAYLI)
+    client_acc = _hazirla_kullanici(danisan_tel, ad="Danışan Kapsam")
+    dyt_cookies = _auth_cookie(dyt_tel)
+    res = client.post(
+        "/api/dietitians/clients/invite",
+        json={"kimlik": danisan_tel, "alanlar": alanlar},
+        cookies=dyt_cookies,
+    )
+    consent_id = res.json()["consent_id"]
+    client.post(f"/api/me/consents/{consent_id}/accept", cookies=_auth_cookie(danisan_tel))
+    return client_acc, dyt_cookies
+
+
+def test_danisan_listesi_kapsam_disi_alan_ve_telefon_donmez(client, test_db_path):
+    """Kırmızı test: kapsamda olmayan hiçbir alan (telefon, kullanıcı adı) listede yer almaz."""
+    from src.routers.dietitians import LISTE_SABIT_ALANLAR
+
+    _, cookies = _rizali_danisan(client, "5553330101", "5554440101", ["hastaliklar"])
+
+    res = client.get("/api/dietitians/clients", cookies=cookies)
+
+    assert res.status_code == 200
+    kayit = res.json()["clients"][0]
+    assert set(kayit) <= set(LISTE_SABIT_ALANLAR) | {"kapsam"}
+    assert "telefon" not in kayit and "kullanici_adi" not in kayit
+    assert "5554440101" not in res.text
+    assert "Danışan Kapsam" not in res.text
+
+
+def test_danisan_listesi_ad_kapsami_verilince_kullanici_adi_doner(client, test_db_path):
+    _, cookies = _rizali_danisan(client, "5553330102", "5554440102", ["ad"])
+
+    kayit = client.get("/api/dietitians/clients", cookies=cookies).json()["clients"][0]
+
+    assert kayit["kullanici_adi"]
+    assert "telefon" not in kayit
+    assert "5554440102" not in str(kayit)
+
+
+def test_hedef_ve_ogun_uclari_hedef_kapsami_olmadan_kapali(client, test_db_path):
+    acc, cookies = _rizali_danisan(client, "5553330103", "5554440103", ["hastaliklar"])
+
+    for yol in ("goal", "meal-status"):
+        res = client.get(f"/api/dietitians/clients/{acc}/{yol}", cookies=cookies)
+        assert res.status_code == 403
+        # Rıza geçerli, yalnız `hedef` kapsamı yok: kapalı kalır, neden söylenir.
+        assert res.json()["detail"] == messages.DANISAN_BILGI_PAYLASMADI
+    res = client.post(
+        f"/api/dietitians/clients/{acc}/goal/approve",
+        json={"beklenen_hedef_kcal": 1500},
+        cookies=cookies,
+    )
+    assert res.status_code == 403
