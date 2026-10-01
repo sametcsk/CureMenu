@@ -28,6 +28,8 @@ except ImportError:
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DOMPURIFY_SOURCE = (REPO_ROOT / "tests" / "fixtures" / "dompurify-3.4.12.min.js").read_text(encoding="utf-8")
 MARKED_SOURCE = (REPO_ROOT / "tests" / "fixtures" / "marked-12.0.2.min.js").read_text(encoding="utf-8")
+TAILWIND_SOURCE = (REPO_ROOT / "tests" / "fixtures" / "tailwindcdn-3.4.17.js").read_text(encoding="utf-8")
+TAILWIND_TYPOGRAPHY_SOURCE = (REPO_ROOT / "tests" / "fixtures" / "tailwindcdn-3.4.17-typography.js").read_text(encoding="utf-8")
 _PHONE_SEQUENCE = itertools.count(1001)
 
 
@@ -178,19 +180,12 @@ def _external_asset_handler(base_url: str):
             return
 
         if "cdn.tailwindcss.com" in parsed.netloc:
+            # Gerçek Tailwind 3.4.17 çalışma zamanı (yerel kopya): taklit CSS yerine tarayıcı
+            # sınıfları gerçekten derler, böylece görünürlük/üst üste binme hataları yakalanır.
             route.fulfill(
                 status=200,
                 content_type="application/javascript",
-                body=(
-                    "window.tailwind={config:{}};"
-                    "document.head.insertAdjacentHTML('beforeend',"
-                    "'<style>.hidden{display:none!important}.flex{display:flex!important}"
-                    ".fixed{position:fixed!important}.inset-0{inset:0!important}.bottom-0{bottom:0!important}"
-                    ".inset-x-0{left:0!important;right:0!important}"
-                    ".w-\\\\[280px\\\\]{width:280px!important}"
-                    "@media(min-width:768px){.md\\\\:flex{display:flex!important}"
-                    ".md\\\\:ml-\\\\[280px\\\\]{margin-left:280px!important}}</style>');"
-                ),
+                body=TAILWIND_TYPOGRAPHY_SOURCE if "typography" in parsed.query else TAILWIND_SOURCE,
             )
         elif "marked" in url:
             route.fulfill(
