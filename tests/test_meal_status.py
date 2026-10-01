@@ -246,7 +246,7 @@ def _diyetisyenli_danisan(client, danisan_tel: str, dyt_tel: str):
                       dogrulama_durumu=DURUM_ONAYLI, account_id=dyt_acc)
     login_with_profile(client, danisan_tel, "Danisan Test", yas=30, cinsiyet="kadın")
     cid = account_id_cozumle(danisan_tel)
-    consent = danisan_daveti_olustur("dyt_t1", cid, "self", json.dumps({"alanlar": ["kilo"]}), "v1")
+    consent = danisan_daveti_olustur("dyt_t1", cid, "self", json.dumps({"alanlar": ["kilo", "hedef"]}), "v1")
     danisan_onami_ver(consent, cid)
     return cid, dyt_tel
 
