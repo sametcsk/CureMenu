@@ -32,26 +32,34 @@ def _user_goals_kolonlari() -> list[sa.Column]:
 
 
 def upgrade() -> None:
-    op.create_table(
-        "meal_status",
-        sa.Column("id", sa.Integer(), primary_key=True, autoincrement=True),
-        sa.Column("account_id", sa.Text(), nullable=False),
-        sa.Column("target_key", sa.Text(), nullable=False),
-        sa.Column("plan_ref", sa.Text(), nullable=False),
-        sa.Column("gun", sa.Integer(), nullable=False),
-        sa.Column("ogun", sa.Text(), nullable=False),
-        sa.Column("durum", sa.Text(), nullable=False),
-        sa.Column("updated_at", sa.Text(), nullable=False),
-        sa.CheckConstraint("durum IN ('yedim', 'farkli', 'yemedim')", name="ck_meal_status_durum"),
-    )
-    op.create_index(
-        "idx_meal_status_slot",
-        "meal_status",
-        ["account_id", "target_key", "plan_ref", "gun", "ogun"],
-        unique=True,
-    )
+    # _ensure_db() bu şemayı zaten üretmiş olabilir; var olanı yeniden yaratma.
+    bind = op.get_bind()
+    insp = sa.inspect(bind)
+    if not insp.has_table("meal_status"):
+        op.create_table(
+            "meal_status",
+            sa.Column("id", sa.Integer(), primary_key=True, autoincrement=True),
+            sa.Column("account_id", sa.Text(), nullable=False),
+            sa.Column("target_key", sa.Text(), nullable=False),
+            sa.Column("plan_ref", sa.Text(), nullable=False),
+            sa.Column("gun", sa.Integer(), nullable=False),
+            sa.Column("ogun", sa.Text(), nullable=False),
+            sa.Column("durum", sa.Text(), nullable=False),
+            sa.Column("updated_at", sa.Text(), nullable=False),
+            sa.CheckConstraint("durum IN ('yedim', 'farkli', 'yemedim')", name="ck_meal_status_durum"),
+        )
+    mevcut_indexler = {i["name"] for i in sa.inspect(bind).get_indexes("meal_status")}
+    if "idx_meal_status_slot" not in mevcut_indexler:
+        op.create_index(
+            "idx_meal_status_slot",
+            "meal_status",
+            ["account_id", "target_key", "plan_ref", "gun", "ogun"],
+            unique=True,
+        )
+    mevcut_kolonlar = {c["name"] for c in sa.inspect(bind).get_columns("user_goals")}
     for kolon in _user_goals_kolonlari():
-        op.add_column("user_goals", kolon)
+        if kolon.name not in mevcut_kolonlar:
+            op.add_column("user_goals", kolon)
 
 
 def downgrade() -> None:

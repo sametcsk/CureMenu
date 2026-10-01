@@ -151,6 +151,37 @@ def test_migration_head_is_reversible(tmp_path, monkeypatch):
     assert before == after_upgrade
 
 
+def test_ensure_db_ile_kurulmus_db_0010den_head_e_hatasiz_yukselir(tmp_path, monkeypatch):
+    """`_ensure_db()` şemayı zaten üretmiş bir DB'de `upgrade head` düşmemeli.
+
+    Yerel geliştirmede uygulama önce açılır, migration sonra çalışır; 0011'in
+    koşulsuz `create_table`'ı tam bu sırada `table meal_status already exists`
+    ile düşmüştü. Sonuç, sıfırdan `upgrade head` ile aynı tablo/kolon/indeks
+    kümesi olmalıdır.
+    """
+    from alembic import command
+
+    import src.database as db
+    from src.config import settings
+
+    config = _config()
+
+    sifirdan = tmp_path / "sifirdan.db"
+    monkeypatch.setenv("CUREMENU_DB_PATH", str(sifirdan))
+    command.upgrade(config, "head")
+
+    onceden = tmp_path / "ensure_sonra_alembic.db"
+    monkeypatch.setenv("CUREMENU_DB_PATH", str(onceden))
+    monkeypatch.setattr(settings, "CUREMENU_DB_PATH", str(onceden))
+    db.reset_db_state()
+    db._ensure_db()
+    command.stamp(config, "20260926_0010")
+    command.upgrade(config, "head")
+
+    assert _schema(str(onceden)) == _schema(str(sifirdan))
+    assert _indexes(str(onceden)) == _indexes(str(sifirdan))
+
+
 TELEFON_DARALTILAN_TABLOLAR = (
     "interaction_logs",
     "clinical_decisions",
