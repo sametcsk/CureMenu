@@ -1,5 +1,19 @@
 # CureMenu (HealMenu) — Handoff Context
 
+## GÜNCEL DURUM (2 Ekim 2026)
+
+**28 Eylül–2 Ekim arası (`git log` ile, 27 Eylül 12:00'den sonra 51 commit; hepsi `main`'de):**
+- **Görev 2 (30 Eylül):** öğün durumu (4 değer) + deterministik kalori hesabı v2 + diyetisyen onayı (`eb8adde`); öğün kaydı haftalık plana, profil kalori formu (`51d09b2`); hesap silme/dışa aktarma `meal_status` kapsar (`3c1568c`); `QUOTA_BYPASS` test anahtarı, varsayılan kapalı (`e052fb4`); CLAUDE.md'ye frontend/ Görev 2 istisnası (`5400c31`). Frontend düzeltmeleri: bütçe konum metni 400'e düşmez (`a1d4f34`), haftalık plan 429 mesajı (`bfa77fd`).
+- **Paket A, KVKK/gizlilik (1 Ekim, merge `abfd90c`):** Profilim > Gizlilik ve verilerim, veri indir + hesap sil (`309d816`); tablo sınıflandırma kaydı (`88e8afa`); diyetisyen yanıtları rıza kapsamı izin listesinden kurulur, telefon sızıntısı kapandı (`2decdd2`); Türkçe silme onayı, analitik silme bayraktan bağımsız (`59b4903`); alembic 0011 idempotent + `_ensure_db`→upgrade parity testi (`ed93aae`).
+- **Paket B, ana akış (1 Ekim, merge `3d52539`):** alternatif öğün sunucuda kalıcı, yeniden denetim (`cd02035`); Hedefim kartı, engelli gruplarda sayı yok, günlük takip kartı kaldırıldı (`07cf99d`); haftalık uyum özeti (`06e0483`); öğün değişiminin tek yolu, CureBot da güvenlik denetiminden geçer (`b7c6ea1`).
+- **Paket C, ayrıntı aşağıda.**
+- **Hâlâ 27 Eylül bölümünde olan G4b → G8 sırası bu günlerde ilerlemedi:** commit geçmişinde G4b/G4c yok.
+
+- **Paket C main'de:** merge `94c7543` — tek öğün değişim yolu, tarif kaynağı etiketi (uzman onaylı / yapay zekâ), kota mesajı, E2E 30/30, geliştirici araçları, doğrulanmış tarifte de ilaç-besin denetimi (`7513679`), öğün detayında ilaç uyarısı (`3aa036b`).
+- **Görev 8b:** `.claude/worktrees/` `.gitignore`'a eklendi (`9e2d864`). Dal `main`, ağaç temiz, `origin/main`'in 33 commit önünde; push yapılmadı.
+- **Açık teknik borç** (`.tmp/reports/gunluk_rapor.md`, 2 Ekim): `_check_tool_output_safety` ve `plan_ogun_degisimini_uygula` router içinde; ortak modüle taşınacak (Faz 2, mimari kapı kararı). `test_menu_scan_stores_preview_by_uid_not_base64` aralıklı kırılıyor.
+- **Bu bölümdeki test sayısı yok:** Paket C sonrası tam paket bu belgede ölçülmedi; aşağıdaki 27 Eylül sayıları o tarihe aittir. Çekirdek dondurma planı (G4b → G8) sırası aşağıda geçerliliğini korur mu, kurucu teyit etmeli.
+
 ## DEVAM NOKTASI (27 Eylül gece)
 
 Oturum haftalık limit nedeniyle **1 Ekim'e kadar** kapalı. Plan: `docs/plan/cekirdek_dondurma.md`, günlük: `.tmp/reports/gunluk_rapor.md`. Dal `claude/happy-einstein-ldw5yr`, main'e fast-forward edildi.
