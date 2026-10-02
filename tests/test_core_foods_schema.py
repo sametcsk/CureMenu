@@ -240,7 +240,7 @@ def test_0008_mevcut_tarifleri_kaybetmez(tmp_path, monkeypatch):
         )
     conn.close()
 
-    command.upgrade(config, "head")
+    command.upgrade(config, "20260921_0008")
 
     conn = sqlite3.connect(str(db_file))
     try:

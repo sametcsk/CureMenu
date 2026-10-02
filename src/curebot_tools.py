@@ -197,7 +197,7 @@ async def tarif_oner(
     kisi: str = "",
     runtime: ToolRuntime[CureBotContext] = None,
 ) -> str:
-    """Profile uygun, uzman onaylı tarifleri listeler. kategori: kahvaltı/öğle/akşam/ara_ogun. kisi: tarif kimin için."""
+    """Profile uygun, hazır tarifleri listeler. kategori: kahvaltı/öğle/akşam/ara_ogun. kisi: tarif kimin için."""
     update_llm_context(node="tool:tarif_oner")
     _ctx, snapshot, hata = await run_in_threadpool(_hedef_coz, runtime.context, kisi)
     if hata:
@@ -209,7 +209,7 @@ async def tarif_oner(
         suz_tarifleri, snapshot, kategori=kategori, limit=max(1, min(int(limit or 5), 8))
     )
     if not tarifler:
-        return "Profilinize uygun, uzman onaylı bir tarif şu anda bulunamadı."
+        return "Profilinize uygun, hazır bir tarif şu anda bulunamadı."
     satirlar = []
     for tarif in tarifler:
         malzeme = ", ".join(tarif["malzemeler"][:8])
@@ -659,7 +659,7 @@ gibi aktar; kendi cümlenle yumuşatma, yerine geçecek bir öneri uydurma.
 
 ARAÇLARIN
 - plan_getir: kayıtlı haftalık planı okur.
-- tarif_oner: profile uygun, uzman onaylı tarifleri listeler.
+- tarif_oner: profile uygun, hazır tarifleri listeler.
 - ogun_degistir: plandaki bir öğünü değiştirir ve KAYDEDER.
 - makro_ekle: yenen bir öğünü günlük kayda YAZAR.
 - makro_ozeti: bir günün kalori ve makro toplamını okur.
