@@ -19,7 +19,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import shutil
 import sqlite3
 import sys
 from datetime import datetime, timezone
@@ -57,7 +56,14 @@ def create_db_backup(db_path: str, backup_dir: str | None = None) -> str:
     backup_filename = f"backup_verified_recipes_{timestamp}.db"
     backup_path = os.path.join(backup_dir, backup_filename)
 
-    shutil.copy2(db_path, backup_path)
+    # sqlite3 backup API: WAL içeriğini de tutarlı bir anlık görüntü olarak alır (dosya kopyası -wal/-shm'i kaçırır).
+    src_conn = sqlite3.connect(db_path)
+    dst_conn = sqlite3.connect(backup_path)
+    try:
+        src_conn.backup(dst_conn)
+    finally:
+        dst_conn.close()
+        src_conn.close()
     file_size_kb = os.path.getsize(backup_path) / 1024.0
 
     print(f"\n[BACKUP] Güvenlik yedeği alındı: {backup_path} ({file_size_kb:.1f} KB)")
