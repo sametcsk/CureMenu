@@ -112,6 +112,46 @@ class RecipeNutritionResult:
     besin_detay_json: dict[str, Any]
     toplam_gramaj: float | None
     porsiyon_sayisi: int | None
+    yaklasik: bool = False
+    kapsama_orani: float | None = None
+
+
+# Önemsiz malzeme kuralı: miktarı "yeteri kadar / tutam / az / isteğe göre" olan bu kuru baharat ve
+# taze yeşillikler kaloriye 0 katkı sayılır. Liste bilerek AÇIK ve kısadır; yağ, şeker, bal gibi
+# kalori taşıyan malzemeler bu kurala GİRMEZ.
+ONEMSIZ_MALZEMELER: frozenset[str] = frozenset({
+    "tuz", "deniz tuzu", "kaya tuzu", "himalaya tuzu",
+    "karabiber", "pul biber", "isot", "kimyon", "tarçın", "kekik", "kuru kekik",
+    "nane", "kuru nane", "taze nane", "maydanoz", "dereotu", "reyhan", "biberiye",
+})
+# Tuzun sodyumu "bilinmiyor" işaretlenir (0 yazılmaz).
+TUZ_MALZEMELERI: frozenset[str] = frozenset({"tuz", "deniz tuzu", "kaya tuzu", "himalaya tuzu"})
+ONEMSIZ_MIKTAR_IFADELERI: tuple[str, ...] = (
+    "yeteri kadar", "yeterince", "yeteri miktarda", "tutam", "çimdik", "cimdik",
+    "isteğe bağlı", "istege bagli", "isteğe göre", "istege gore",
+    "arzuya göre", "arzuya gore", "damak tadına göre", "damak tadina gore",
+    "göz kararı", "goz karari",
+)
+_RE_AZ = re.compile(r"(?<![\wçğıöşü])az(?![\wçğıöşü])")
+# --only-complete --include-approx: hesaplanan malzemeler toplam kütlenin en az bu oranıysa "yaklaşık".
+YAKLASIK_KAPSAMA_ESIGI = 0.85
+
+
+def onemsiz_malzeme_mi(malzeme_adi: str, miktar: str) -> bool:
+    ad = (malzeme_adi or "").strip().lower()
+    metin = (miktar or "").strip().lower()
+    if ad not in ONEMSIZ_MALZEMELER:
+        return False
+    return any(i in metin for i in ONEMSIZ_MIKTAR_IFADELERI) or bool(_RE_AZ.search(metin))
+
+
+def _bilinen_gram(converter: MeasurementConverter, miktar: str) -> float | None:
+    """Yalnız doğrudan ağırlık birimi (g/kg/mg) ile verilmiş miktarın gramı; başka her durumda None."""
+    sayi, birim = converter.parse_quantity(miktar)
+    if sayi is None or sayi <= 0:
+        return None
+    carpan = DOGRUDAN_GRAM_BIRIMLERI.get(re.sub(r"[^\w]", "", (birim or "").strip().lower()))
+    return None if carpan is None else sayi * carpan
 
 
 # Porsiyon metninde adet bildiren servis birimleri. Her biri verified_recipes
@@ -432,6 +472,9 @@ def calculate_recipe_nutrition(
     kismi_yag: float = 0.0
     kismi_lif: float = 0.0
     kismi_sodyum: float = 0.0
+    sodyum_bilinmiyor = False  # tuz önemsiz sayıldıysa sodyum 0 DEĞİL, bilinmiyor
+    kapsanmayan_gram: float = 0.0  # hesaplanamayan ama kütlesi bilinen malzemelerin gramı
+    kutle_bilinmiyor = False  # hesaplanamayan bir malzemenin kütlesi bilinmiyorsa kapsama hesaplanamaz
 
     if not malzemeler:
         all_ingredients_resolved = False
@@ -441,6 +484,7 @@ def calculate_recipe_nutrition(
         ad, miktar = _extract_ingredient_and_amount(raw_item, converter)
         if not ad:
             all_ingredients_resolved = False
+            kutle_bilinmiyor = True
             eksik_malzemeler.append("boş malzeme tanımı")
             malzeme_dokumu.append(
                 IngredientNutritionBreakdown(
@@ -469,6 +513,11 @@ def calculate_recipe_nutrition(
             )
             if secilen is None:
                 all_ingredients_resolved = False
+                bilinen = _bilinen_gram(converter, miktar)
+                if bilinen is None:
+                    kutle_bilinmiyor = True
+                else:
+                    kapsanmayan_gram += bilinen
                 eksik_malzemeler.append(f"{ad} ({miktar or 'belirtilmemiş'}): {gerekce}")
                 malzeme_dokumu.append(
                     IngredientNutritionBreakdown(
@@ -490,10 +539,39 @@ def calculate_recipe_nutrition(
             ad = secilen
             veya_notu = gerekce
 
+        # Önemsiz malzeme kuralı: kuru baharat / taze yeşillik + belirsiz miktar -> 0 kcal katkı.
+        if onemsiz_malzeme_mi(converter.resolve_ingredient_name(ad), miktar):
+            if converter.resolve_ingredient_name(ad) in TUZ_MALZEMELERI:
+                sodyum_bilinmiyor = True
+            malzeme_dokumu.append(
+                IngredientNutritionBreakdown(
+                    malzeme=ad,
+                    miktar_metni=miktar,
+                    gramaj=None,
+                    status="trivial_zero",
+                    food_id=None,
+                    kalori=0.0,
+                    protein_g=0.0,
+                    karbonhidrat_g=0.0,
+                    yag_g=0.0,
+                    lif_g=0.0,
+                    sodyum_mg=None,
+                    reason="Önemsiz miktar kuralı: 0 kcal katkı sayıldı" + (
+                        "; sodyum bilinmiyor" if converter.resolve_ingredient_name(ad) in TUZ_MALZEMELERI else ""
+                    ),
+                )
+            )
+            continue
+
         # Ölçü ve Gramaj Dönüşümü
         conv_res = converter.convert_to_grams(ad, miktar)
         if not conv_res.is_resolved or conv_res.food_id is None:
             all_ingredients_resolved = False
+            bilinen = conv_res.gramaj if conv_res.gramaj is not None else _bilinen_gram(converter, miktar)
+            if bilinen is None:
+                kutle_bilinmiyor = True
+            else:
+                kapsanmayan_gram += bilinen
             eksik_malzemeler.append(f"{ad} ({miktar or 'belirtilmemiş'}): {conv_res.reason or conv_res.status}")
             malzeme_dokumu.append(
                 IngredientNutritionBreakdown(
@@ -517,6 +595,10 @@ def calculate_recipe_nutrition(
         core_food = _fetch_core_food(conv_res.food_id, conn=conn, cache=core_foods_cache)
         if core_food is None:
             all_ingredients_resolved = False
+            if conv_res.gramaj is None:
+                kutle_bilinmiyor = True
+            else:
+                kapsanmayan_gram += conv_res.gramaj
             eksik_malzemeler.append(f"{ad}: food_id ({conv_res.food_id}) core_foods tablosunda bulunamadı")
             malzeme_dokumu.append(
                 IngredientNutritionBreakdown(
@@ -579,10 +661,13 @@ def calculate_recipe_nutrition(
         portion_carb = round(kismi_karbonhidrat / parsed_portion, 2)
         portion_fat = round(kismi_yag / parsed_portion, 2)
         portion_fiber = round(kismi_lif / parsed_portion, 2)
-        portion_sod = round(kismi_sodyum / parsed_portion, 1)
+        portion_sod = None if sodyum_bilinmiyor else round(kismi_sodyum / parsed_portion, 1)
 
         besin_detay_json = {
             "tam_hesaplandi": True,
+            "yaklasik": False,
+            "kapsama_orani": 1.0,
+            "sodyum_bilinmiyor": sodyum_bilinmiyor,
             "eksik_malzemeler": [],
             "porsiyon_sayisi": parsed_portion,
             "toplam_gramaj": round(toplam_gramaj, 2),
@@ -613,9 +698,61 @@ def calculate_recipe_nutrition(
             porsiyon_sayisi=parsed_portion,
         )
 
+    # Yaklaşık sonuç: hesaplanamayan her malzemenin kütlesi BİLİNİYORSA ve hesaplananlar toplam
+    # kütlenin en az %85'iyse porsiyon başı değerler "~" ile gösterilebilir. Aksi halde kısmi kalır.
+    kapsama_orani: float | None = None
+    if (
+        not kutle_bilinmiyor
+        and parsed_portion is not None
+        and parsed_portion >= 1
+        and malzemeler
+        and toplam_gramaj > 0
+    ):
+        kapsama_orani = round(toplam_gramaj / (toplam_gramaj + kapsanmayan_gram), 4)
+    yaklasik = kapsama_orani is not None and kapsama_orani >= YAKLASIK_KAPSAMA_ESIGI
+
+    if yaklasik:
+        besin_detay_json = {
+            "tam_hesaplandi": False,
+            "yaklasik": True,
+            "kapsama_orani": kapsama_orani,
+            "sodyum_bilinmiyor": True,
+            "eksik_malzemeler": eksik_malzemeler,
+            "porsiyon_sayisi": parsed_portion,
+            "toplam_gramaj": round(toplam_gramaj, 2),
+            "malzeme_dokumu": [d.to_dict() for d in malzeme_dokumu],
+            "porsiyon_basina": {
+                "kalori": round(kismi_kalori / parsed_portion, 1),
+                "protein_g": round(kismi_protein / parsed_portion, 2),
+                "karbonhidrat_g": round(kismi_karbonhidrat / parsed_portion, 2),
+                "yag_g": round(kismi_yag / parsed_portion, 2),
+                "lif_g": round(kismi_lif / parsed_portion, 2),
+                "sodyum_mg": None,
+            },
+        }
+        return RecipeNutritionResult(
+            tam_hesaplandi=False,
+            kalori=round(kismi_kalori / parsed_portion, 1),
+            protein_g=round(kismi_protein / parsed_portion, 2),
+            karbonhidrat_g=round(kismi_karbonhidrat / parsed_portion, 2),
+            yag_g=round(kismi_yag / parsed_portion, 2),
+            lif_g=round(kismi_lif / parsed_portion, 2),
+            sodyum_mg=None,  # kapsanmayan malzemenin sodyumu bilinmiyor
+            besin_kaynagi=PROVENANCE_PARTIAL,
+            eksik_malzemeler=eksik_malzemeler,
+            malzeme_dokumu=malzeme_dokumu,
+            besin_detay_json=besin_detay_json,
+            toplam_gramaj=round(toplam_gramaj, 2),
+            porsiyon_sayisi=parsed_portion,
+            yaklasik=True,
+            kapsama_orani=kapsama_orani,
+        )
+
     # Fail-Closed Kısmi Sonuç: Ana makrolar None
     besin_detay_json = {
         "tam_hesaplandi": False,
+        "yaklasik": False,
+        "kapsama_orani": kapsama_orani,
         "eksik_malzemeler": eksik_malzemeler,
         "porsiyon_sayisi": parsed_portion,
         "toplam_gramaj": round(toplam_gramaj, 2) if toplam_gramaj > 0 else None,

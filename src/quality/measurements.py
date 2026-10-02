@@ -176,6 +176,30 @@ RE_TAM_KESIR = re.compile(r"^(\d+)\s+(\d+)\s*/\s*(\d+)$")
 RE_TAM_METIN_KESIR = re.compile(r"^(\d+)\s+(yarım|yarim|çeyrek|ceyrek)$", re.I)
 
 
+# USDA porsiyon açıklamasında hacim/ağırlık/paket anlamı taşıyan sözcükler: bunlar "adet" değildir.
+_RE_PARCA_OLMAYAN_PORSIYON = re.compile(
+    r"(cup|cups|tbsp|tsp|fl oz|oz|lb|ml|l|g|package|packages|pkg|container|can|jar|packet|bottle|nlea)"
+)
+
+
+def niteleyici_adet_mi(birim: str) -> bool:
+    """Boyut niteleyicisiz ("adet", "tane", "orta boy") parça birimi mi? Küçük/büyük için False."""
+    return (birim or "").strip().lower() in ("", "adet", "tane", "orta boy", "orta", "adet orta boy", "tane orta boy")
+
+
+def tek_usda_parca_agirligi(item: dict[str, Any]) -> float | None:
+    """Gıdanın USDA porsiyonları arasında hacim/ağırlık/paket OLMAYAN, tam 1 adetlik TEK kayıt varsa gram ağırlığı."""
+    adaylar = [
+        p for p in (item.get("portions") or [])
+        if float(p.get("amount") or 0) == 1.0
+        and p.get("gram_weight")
+        and not _RE_PARCA_OLMAYAN_PORSIYON.search(str(p.get("modifier") or "").lower())
+    ]
+    if len(adaylar) != 1:
+        return None
+    return float(adaylar[0]["gram_weight"])
+
+
 @dataclass(frozen=True)
 class MeasurementResult:
     """Tek bir malzemenin ölçüm dönüşüm sonucu (DTO)."""
@@ -469,6 +493,20 @@ class MeasurementConverter:
                         miktar=sayisal_miktar,
                         food_id=food_id,
                     )
+
+        # USDA'nın bu gıdaya ait TEK parça porsiyonu varsa (örn. "cucumber (8-1/4")", 301 g)
+        # düz "adet" / "orta boy" için onun ağırlığı kullanılır. Birden çok aday, boyut
+        # niteleyicisi (küçük/büyük) veya hacim/paket porsiyonu varsa tahmin edilmez.
+        if niteleyici_adet_mi(birim):
+            parca_g = tek_usda_parca_agirligi(item)
+            if parca_g is not None:
+                return MeasurementResult(
+                    gramaj=round(sayisal_miktar * parca_g, 2),
+                    status="usda_portion",
+                    birim=birim or "adet",
+                    miktar=sayisal_miktar,
+                    food_id=food_id,
+                )
 
         # Hiçbir birim kuralı eşleşmedi
         return MeasurementResult(

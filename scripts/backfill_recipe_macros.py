@@ -92,6 +92,7 @@ def run_backfill(
     dry_run: bool = True,
     min_diff: float = 20.0,
     only_complete: bool = False,
+    include_approx: bool = False,
     exclude_ids: frozenset[str] = frozenset(),
     backup_dir: str | None = None,
     verbose: bool = True,
@@ -160,8 +161,8 @@ def run_backfill(
         inceleme_nedeni: str | None = None
         guncelle = True
         if only_complete:
-            if not result.tam_hesaplandi:
-                guncelle = False  # kısmi tarife hiçbir sütunda dokunulmaz
+            if not result.tam_hesaplandi and not (include_approx and result.yaklasik):
+                guncelle = False  # kısmi (yaklaşık değilse ya da bayrak yoksa) tarife hiçbir sütunda dokunulmaz
             elif recipe_id in exclude_ids:
                 inceleme_nedeni = "elle hariç"
                 guncelle = False
@@ -193,6 +194,8 @@ def run_backfill(
                 "new_kalori": new_kalori,
                 "diff_pct": diff_pct,
                 "tam_hesaplandi": result.tam_hesaplandi,
+                "yaklasik": result.yaklasik,
+                "kapsama_orani": result.kapsama_orani,
                 "besin_kaynagi": result.besin_kaynagi,
                 "eksik_malzemeler": result.eksik_malzemeler,
                 "toplam_gramaj": result.toplam_gramaj,
@@ -317,6 +320,11 @@ def main() -> None:
         help="--apply yalnız tüm malzemeleri hesaplanan ve makul görünen tarifleri günceller",
     )
     parser.add_argument(
+        "--include-approx",
+        action="store_true",
+        help="--only-complete ile: hesaplanan malzemeler kütlenin >=%%85'i olan 'yaklaşık' (usda_partial_v1) tarifleri de günceller",
+    )
+    parser.add_argument(
         "--exclude-ids",
         type=str,
         default="",
@@ -349,6 +357,7 @@ def main() -> None:
         dry_run=dry_run,
         min_diff=args.min_diff,
         only_complete=args.only_complete,
+        include_approx=args.include_approx,
         exclude_ids=frozenset(i.strip() for i in args.exclude_ids.split(",") if i.strip()),
         backup_dir=args.backup_dir,
         verbose=True,
