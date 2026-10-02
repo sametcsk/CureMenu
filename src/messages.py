@@ -5,7 +5,8 @@ ONCE_PROFIL_OLUSTUR = "Önce profil oluşturun."
 GECERSIZ_TARIH = "Tarih YYYY-AA-GG biçiminde olmalı (örnek: 2026-09-18)."
 OGUN_KAYDEDILDI = "Öğün günlüğünüze eklendi."
 KAYITLI_PLAN_YOK = "Kayıtlı bir haftalık planınız yok. Önce plan oluşturun."
-OGUN_BULUNAMADI = "Bu öğün planınızda bulunamadı. Planınız yenilenmiş olabilir; sayfayı yenileyin."
+OGUN_KISIT_CAKISMASI = "Bu öğün profilindeki bir kısıtla çakıştığı için değiştirmedim."
+OGUN_BULUNAMADI ="Bu öğün planınızda bulunamadı. Planınız yenilenmiş olabilir; sayfayı yenileyin."
 ALTERNATIF_GECERSIZ = "Bu alternatifin süresi dolmuş ya da bulunamadı. Lütfen yeniden alternatif isteyin."
 ALTERNATIF_PLANA_UYMUYOR = "Bu alternatif planınızdaki öğünle eşleşmiyor. Sayfayı yenileyip tekrar deneyin."
 DOGRULANMIS_TARIF_YOK = (
@@ -204,6 +205,19 @@ def hedef_engel_metni(engel_nedenleri: list[str] | tuple[str, ...]) -> str:
     return HEDEF_HESAPLANAMADI_GENEL
 
 
+_TR_AYLAR = ("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos",
+             "Eylül", "Ekim", "Kasım", "Aralık")
+
+
+def tr_tarih(iso_gun: str) -> str:
+    """"2026-10-31" -> "31 Ekim 2026". Ortam diline bağlı değildir; çözülemezse girdi aynen döner."""
+    try:
+        yil, ay, gun = (int(p) for p in iso_gun.split("-"))
+        return f"{gun} {_TR_AYLAR[ay - 1]} {yil}"
+    except (ValueError, IndexError):
+        return iso_gun
+
+
 def kota_asildi_metni(islem: str, sifirlanma_tarihi: str | None = None) -> str:
     """Kota reddi (429) için Türkçe metin.
 
@@ -217,7 +231,7 @@ def kota_asildi_metni(islem: str, sifirlanma_tarihi: str | None = None) -> str:
 
     tarih = "yeni dönemde"
     if sifirlanma_tarihi:
-        tarih = str(sifirlanma_tarihi)[:10]
+        tarih = tr_tarih(str(sifirlanma_tarihi)[:10])
 
     return KOTA_ASILDI.format(islem=okunabilir, tarih=tarih) + " " + KOTA_ASILDI_YUKSELTME
 

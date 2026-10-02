@@ -9,19 +9,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              ".claude/hooks/secret_env_guard.py"
-            ],
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/secret_env_guard.py\"",
             "timeout": 10,
             "statusMessage": "Checking for secrets/env edits..."
           },
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              ".claude/hooks/architecture_gate.py"
-            ],
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/architecture_gate.py\"",
             "timeout": 10,
             "statusMessage": "Checking architecture gate..."
           }

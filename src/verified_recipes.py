@@ -13,7 +13,7 @@ import json
 from src.database import dogrulanmis_tarifleri_getir, uzman_kurallari_getir
 from src.grocery.profile import grocery_profile_facts
 from src.logger import get_logger
-from src.quality.rule_engine import RuleEngine, _contains_profile_alias
+from src.quality.rule_engine import RuleEngine, _contains_profile_alias, _normalize
 
 logger = get_logger(__name__)
 
@@ -70,8 +70,13 @@ def _uzman_uyarilari(diseases: list[str], allergies: list[str], conn=None) -> li
     return list(dict.fromkeys(warnings))
 
 
-def suz_tarifleri(snapshot, *, kategori: str = "", limit: int | None = 8, conn=None) -> list[dict]:
-    """Return verified recipes that pass the deterministic food-constraint layer."""
+def suz_tarifleri(
+    snapshot, *, kategori: str = "", limit: int | None = 8, ad: str = "", conn=None
+) -> list[dict]:
+    """Return verified recipes that pass the deterministic food-constraint layer.
+
+    `ad` verilirse yalnız adı tam eşleşen tarifler değerlendirilir: kısıt denetimi pahalıdır
+    ve tek tarif arayan çağıran tüm kataloğu denetletmemelidir. Denetimin kendisi değişmez."""
     facts = grocery_profile_facts(snapshot)
     profile = {"alerjiler": facts.allergies, "hastaliklar": facts.diseases}
     engine = RuleEngine()
@@ -80,7 +85,10 @@ def suz_tarifleri(snapshot, *, kategori: str = "", limit: int | None = 8, conn=N
     uygun: list[dict] = []
     # limit=None: eleme kısıt katmanında yapılır, SQL tavanında değil. Varsayılan 100
     # ile aktif tariflerin alfabetik ilk 100'ü dışındaki tarifler hiç değerlendirilmiyordu.
+    ad_anahtari = _normalize(ad) if ad else ""
     for recipe in dogrulanmis_tarifleri_getir(kategori or None, limit=None, conn=conn):
+        if ad_anahtari and _normalize(recipe["ad"]) != ad_anahtari:
+            continue
         kontrol_terimleri, malzemeler = _malzeme_listesi(recipe.get("malzemeler_json"))
         if not kontrol_terimleri:
             continue  # no ingredient contract -> nothing to verify against -> not offered
@@ -104,3 +112,35 @@ def suz_tarifleri(snapshot, *, kategori: str = "", limit: int | None = 8, conn=N
         if limit is not None and len(uygun) >= limit:
             break
     return uygun
+
+
+def dogrulanmis_tarif_bul(snapshot, ad: str, *, conn=None) -> dict | None:
+    """Tam ad eşleşmesiyle, yalnız bu profilin kısıtlarından geçen doğrulanmış tarif; yoksa None."""
+    if not _normalize(ad or ""):
+        return None
+    return next(iter(suz_tarifleri(snapshot, limit=1, ad=ad, conn=conn)), None)
+
+
+def guvenli_dogrulanmis_tarif(snapshot, meal_text: str, conn=None) -> tuple[dict | None, dict | None]:
+    """Doğrulanmış tarif + LLM tarifiyle AYNI güvenlik denetimi (ilaç-besin dahil).
+
+    `dogrulanmis_tarif_bul` yalnız alerji/hastalık kısıtını eler; ilaç-besin etkileşimini
+    `_check_tool_output_safety` denetler. Tarif yoksa (None, None). Aksi halde (tarif, safety);
+    çağıran `safety["blocked"]` ise tarifi göstermez, `safety["warning"]` varsa metne ekler.
+    Bu, doğrulanmış tarife giden TEK giriş noktasıdır.
+    """
+    tarif = dogrulanmis_tarif_bul(snapshot, meal_text, conn=conn)
+    if tarif is None:
+        return None, None
+    # Döngüsel import: src.routers.tools bu modülü içe aktarır. Denetimin kendisi
+    # taşınmadı (davranış değişmesin, testler onu orada yamalıyor); bu yüzden yerel import.
+    from src.models import RecipeRecommendation
+    from src.routers.tools import _check_tool_output_safety
+
+    model = RecipeRecommendation(
+        name=tarif["ad"],
+        ingredients=list(tarif["malzemeler"]),
+        preparation=tarif["hazirlanis"] or "Hazırlanışı belirtilmemiş.",
+        portion=tarif["porsiyon"] or "",
+    )
+    return tarif, _check_tool_output_safety(snapshot, model)

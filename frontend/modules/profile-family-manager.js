@@ -297,7 +297,7 @@ function populateTargetSelect(selectId, familyMembers) {
     };
 
     select.replaceChildren();
-    addOption('kendim', 'Kendim için');
+    addOption('kendim', 'Kendim İçin');
     familyMembers.forEach(member => {
         const name = String(member?.ad || '').trim();
         const memberId = String(member?.id || '').trim();

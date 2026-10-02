@@ -23,8 +23,7 @@ from src.db.meal_status import (
     uyum_ozeti,
 )
 from src.profile_context import resolve_profile_snapshot
-from src.quality.rule_engine import _normalize
-from src.verified_recipes import suz_tarifleri
+from src.verified_recipes import guvenli_dogrulanmis_tarif
 from src.db.goals import hedef_getir_db, hedef_kaydet_db
 from src.db.macros import makro_ekle_db, makro_ozeti_db
 from src.db.profiles import profil_getir_by_account_db
@@ -484,6 +483,47 @@ async def plan_ogun_durumu_kaydet(
     return {"success": True, **_plan_durum_ozeti(account_id, snapshot.target_key, plan, db)}
 
 
+def plan_ogun_degisimini_uygula(
+    telefon: str,
+    account_id: str,
+    kimin_icin: str,
+    gun: int,
+    ogun: str,
+    degisimler: list[dict],
+    db: sqlite3.Connection,
+) -> dict:
+    """Kayıtlı plana öğün değişimi yazan TEK yol (HTTP ve CureBot aynı fonksiyondan geçer).
+
+    Sıra: güncel profille güvenlik denetimi (geçmezse 422, plan değişmez) -> plana yazma ->
+    işaret taşıma (değişen slot "girilmedi" olur, diğerleri yeni parmak izine taşınır).
+    `degisimler` içeriği LLM'den ya da sunucunun sakladığı alternatiften gelir, tarayıcıdan değil."""
+    snapshot, plan = _kayitli_plan(telefon, kimin_icin, db)
+    yuva = next((y for y in plan_ogun_yuvalari(plan) if y["gun"] == gun and y["ogun"] == ogun), None)
+    if yuva is None:
+        raise HTTPException(status_code=422, detail=OGUN_BULUNAMADI)
+    if not any(d["eski"] == yuva["ad"] for d in degisimler):
+        raise HTTPException(status_code=422, detail=ALTERNATIF_PLANA_UYMUYOR)
+
+    safety = _check_tool_output_safety(snapshot, AlternativeMealsPayload.model_validate({"degisen_ogunler": degisimler}))
+    if safety["blocked"]:
+        raise HTTPException(status_code=422, detail=_safety_block_detail(safety["reasons"], safety.get("evidence_findings")))
+
+    eski_ref = plan_ref(plan)
+    degisen = plan_ogun_degistir(plan, gun, degisimler)
+    kayit = artifact_getir(telefon, snapshot.target_key, "weekly_plan", conn=db)
+    veri = json.loads(kayit["data_json"])
+    veri["plan"] = plan
+    artifact_kaydet(telefon, snapshot.target_key, "weekly_plan", json.dumps(veri, ensure_ascii=False),
+                    ref_id=kayit["ref_id"], conn=db)
+    ogun_durumlarini_tasi_db(account_id, snapshot.target_key, eski_ref, plan_ref(plan),
+                             [(gun, o) for o in degisen], conn=db)
+    return {
+        "plan": plan,
+        "degisen": [{"gun": gun, "ogun": o} for o in degisen],
+        "uyari": safety["warning"] or None,
+    }
+
+
 @router.post("/api/weekly-plan/meal-swap")
 def plan_ogun_degistir_uc(
     req: OgunDegistirRequest,
@@ -495,37 +535,13 @@ def plan_ogun_degistir_uc(
 
     İstemci yalnız `alternatif_id` gönderir. Alternatif yine de güncel profille yeniden
     denetlenir (süre içinde profil değişmiş olabilir); geçmezse 422 ve plan değişmez."""
-    snapshot, plan = _kayitli_plan(telefon, req.kimin_icin, db)
+    snapshot, _plan = _kayitli_plan(telefon, req.kimin_icin, db)
     degisimler = alternatif_getir(telefon, snapshot.target_key, req.alternatif_id, conn=db)
     if degisimler is None:
         raise HTTPException(status_code=410, detail=ALTERNATIF_GECERSIZ)
-    yuva = next((y for y in plan_ogun_yuvalari(plan) if y["gun"] == req.gun and y["ogun"] == req.ogun), None)
-    if yuva is None:
-        raise HTTPException(status_code=422, detail=OGUN_BULUNAMADI)
-    if not any(d["eski"] == yuva["ad"] for d in degisimler):
-        raise HTTPException(status_code=422, detail=ALTERNATIF_PLANA_UYMUYOR)
-
-    safety = _check_tool_output_safety(snapshot, AlternativeMealsPayload.model_validate({"degisen_ogunler": degisimler}))
-    if safety["blocked"]:
-        raise HTTPException(status_code=422, detail=_safety_block_detail(safety["reasons"], safety.get("evidence_findings")))
-
-    eski_ref = plan_ref(plan)
-    degisen = plan_ogun_degistir(plan, req.gun, degisimler)
-    kayit = artifact_getir(telefon, snapshot.target_key, "weekly_plan", conn=db)
-    veri = json.loads(kayit["data_json"])
-    veri["plan"] = plan
-    artifact_kaydet(telefon, snapshot.target_key, "weekly_plan", json.dumps(veri, ensure_ascii=False),
-                    ref_id=kayit["ref_id"], conn=db)
-    ogun_durumlarini_tasi_db(account_id, snapshot.target_key, eski_ref, plan_ref(plan),
-                             [(req.gun, o) for o in degisen], conn=db)
+    sonuc = plan_ogun_degisimini_uygula(telefon, account_id, req.kimin_icin, req.gun, req.ogun, degisimler, db)
     alternatif_sil(telefon, snapshot.target_key, conn=db)
-    return {
-        "success": True,
-        "plan": plan,
-        "degisen": [{"gun": req.gun, "ogun": o} for o in degisen],
-        "uyari": safety["warning"] or None,
-        **_plan_durum_ozeti(account_id, snapshot.target_key, plan, db),
-    }
+    return {"success": True, **sonuc, **_plan_durum_ozeti(account_id, snapshot.target_key, sonuc["plan"], db)}
 
 
 @router.get("/api/weekly-plan/meal-detail")
@@ -542,11 +558,15 @@ async def plan_ogun_detayi(
     yuva = next((y for y in plan_ogun_yuvalari(plan) if y["gun"] == gun and y["ogun"] == ogun), None)
     if yuva is None:
         raise HTTPException(status_code=404, detail=OGUN_BULUNAMADI)
-    anahtar = _normalize(yuva["ad"])
-    tarif = next(
-        (t for t in suz_tarifleri(snapshot, limit=None, conn=db) if anahtar and _normalize(t["ad"]) == anahtar),
-        None,
-    )
+    tarif, safety = guvenli_dogrulanmis_tarif(snapshot, yuva["ad"], conn=db)
+    mesaj = None if tarif else DOGRULANMIS_TARIF_YOK
+    uyari = None
+    if safety is not None and safety["blocked"]:
+        # İlaç-besin/kısıt engeli: doğrulanmış tarif gösterilmez, nedeni mesaja eklenir.
+        tarif = None
+        mesaj = f"{DOGRULANMIS_TARIF_YOK} {_safety_block_detail(safety['reasons'], safety.get('evidence_findings'))}"
+    elif safety is not None and safety["warning"]:
+        uyari = safety["warning"]
     return {
         "success": True,
         "gun": gun,
@@ -565,5 +585,6 @@ async def plan_ogun_detayi(
             "yag_g": tarif["yag_g"],
             "uyarilar": tarif["uyarilar"],
         },
-        "mesaj": None if tarif else DOGRULANMIS_TARIF_YOK,
+        "mesaj": mesaj,
+        "uyari": uyari,
     }

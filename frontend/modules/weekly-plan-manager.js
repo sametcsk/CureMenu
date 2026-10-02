@@ -110,6 +110,10 @@ window.WeeklyPlanManager = {
             } else {
                 // 429 kota gövdesi {detail: "..."} biçimindedir; gerçek sebep gösterilsin.
                 const detail = typeof data?.detail === 'string' ? data.detail : null;
+                if (res?.status === 429 && detail) {
+                    await this.showQuotaNotice(detail, user, kimin_icin);
+                    return;
+                }
                 this.showError(data?.error?.message || detail || "Plan oluşturulamadı. Lütfen daha sonra tekrar deneyin.");
             }
         } catch (e) {
@@ -146,6 +150,9 @@ window.WeeklyPlanManager = {
                 return;
             }
         } catch (e) { /* fall through to cache/history */ }
+        // Bu yükleme beklerken daha yeni bir yükleme ya da çizim olduysa, geç dönen sonuç
+        // ekranı (çizilmiş planı) boş durumla ezmesin.
+        if (loadVersion !== this.planLoadVersion) return;
 
         const cacheKey = this.getPlanCacheKey(user, target);
         const savedPlanStr = localStorage.getItem(cacheKey);
@@ -175,6 +182,8 @@ window.WeeklyPlanManager = {
     renderPlan(plan) {
         const resultContainer = document.getElementById('planResult');
         if (!resultContainer || !plan.days) return;
+        // Çizilen plan, çizimden önce başlamış tüm yüklemelerden yenidir: onları geçersiz kıl.
+        this.planLoadVersion = (this.planLoadVersion || 0) + 1;
 
         let html = `
             <div class="mb-4">
@@ -393,12 +402,18 @@ window.WeeklyPlanManager = {
         const t = detay.dogrulanmis_tarif;
         const liste = (items) => `<ul class="list-disc pl-5 space-y-1">${(items || []).map((m) => `<li>${escapeHtml(m)}</li>`).join('')}</ul>`;
         let html = '';
+        // Metinler openMealDetail'de textContent ile doldurulur; burada yalnız boş kutu çizilir.
+        if (detay.uyari) {
+            html += '<div id="mealWarning" role="alert" class="mb-4 p-3 rounded-lg text-sm border border-amber-300 bg-amber-50 text-amber-900"><span aria-hidden="true">⚠ </span><span id="mealWarningText"></span></div>';
+        }
         if (t) {
-            const sayi = (v, birim) => (v === null || v === undefined ? 'hesaplanamadı' : `${Math.round(v)} ${birim}`);
+            // Hesaplanmamış (null) alan ekranda hiç görünmez; ham "hesaplanamadı" metni yazılmaz.
+            const alan = (ad, v, birim) => (v === null || v === undefined ? '' : `<strong>${ad}:</strong> ${Math.round(v)} ${birim}`);
+            const makrolar = [alan('Kalori', t.kalori, 'kcal'), alan('Protein', t.protein_g, 'g'), alan('Karb.', t.karbonhidrat_g, 'g'), alan('Yağ', t.yag_g, 'g')].filter(Boolean).join(' · ');
             html += `<div class="quiet-card p-4 mb-4 text-sm">
                 <p class="font-bold mb-2">Uzman onaylı tarif</p>
                 <p><strong>Porsiyon:</strong> ${escapeHtml(t.porsiyon || '—')}</p>
-                <p><strong>Kalori:</strong> ${sayi(t.kalori, 'kcal')} · <strong>Protein:</strong> ${sayi(t.protein_g, 'g')} · <strong>Karb.:</strong> ${sayi(t.karbonhidrat_g, 'g')} · <strong>Yağ:</strong> ${sayi(t.yag_g, 'g')}</p>
+                ${makrolar ? `<p>${makrolar}</p>` : ''}
             </div>
             <h4 class="font-bold mb-2">Malzemeler</h4>${liste(t.malzemeler)}
             <h4 class="font-bold mt-4 mb-2">Hazırlanışı</h4><p class="whitespace-pre-line">${escapeHtml(t.hazirlanis || '—')}</p>`;
@@ -406,7 +421,7 @@ window.WeeklyPlanManager = {
                 html += `<div class="mt-4 text-xs">${t.uyarilar.map((u) => `<p>⚠️ ${escapeHtml(u)}</p>`).join('')}</div>`;
             }
         } else {
-            html += `<div class="quiet-card p-4 mb-4 text-sm">${escapeHtml(detay.mesaj || '')}</div>`;
+            html += '<div id="mealMessage" class="quiet-card p-4 mb-4 text-sm"></div>';
             if (detay.plan_malzemeleri?.length) html += `<h4 class="font-bold mb-2">Plandaki malzemeler</h4>${liste(detay.plan_malzemeleri)}`;
         }
         html += `<div id="mealStatusActions" class="mt-6 border-t border-outline-variant pt-4">
@@ -439,6 +454,10 @@ window.WeeklyPlanManager = {
             refs.title.textContent = data.ad || 'Öğün detayı';
             refs.subtitle.textContent = data.dogrulanmis_tarif ? 'Uzman onaylı tariften' : 'Doğrulanmış tarif eşleşmedi';
             refs.content.innerHTML = this.mealDetailHtml(data);
+            const uyariEl = refs.content.querySelector('#mealWarningText');
+            if (uyariEl) uyariEl.textContent = data.uyari;
+            const mesajEl = refs.content.querySelector('#mealMessage');
+            if (mesajEl) mesajEl.textContent = data.mesaj || '';
             refs.content.querySelectorAll('[data-set-durum]').forEach((btn) => {
                 btn.addEventListener('click', () => this.onStatusClick(refs, gun, ogun, btn.dataset.setDurum || null));
             });
@@ -536,6 +555,21 @@ window.WeeklyPlanManager = {
 
     hideLoading() {
         // Handled directly by renderPlan
+    },
+
+    // Kota dolunca mevcut plan ekrandan silinmez: plan yeniden çizilir, mesaj planın üstünde durur.
+    async showQuotaNotice(message, user, target) {
+        const cached = localStorage.getItem(this.getPlanCacheKey(user, target));
+        let plan = null;
+        try { plan = cached ? JSON.parse(cached) : null; } catch (_e) { plan = null; }
+        if (plan) this.renderPlan(plan);
+        else await this.loadExistingPlan();
+        const resultContainer = document.getElementById('planResult');
+        if (!resultContainer) return;
+        resultContainer.insertAdjacentHTML('afterbegin', `
+            <div id="planQuotaNotice" role="alert" class="quiet-card p-4 mb-4 text-sm text-error">
+                <span class="material-symbols-outlined align-middle mr-1">info</span>${escapeHtml(message)}
+            </div>`);
     },
 
     showError(message) {
