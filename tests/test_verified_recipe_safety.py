@@ -91,7 +91,7 @@ def test_dogrulanmis_tarif_avoid_kuraliyla_422(client, dogrulanmis_tarif, avoid_
     r = _tarifi_al(client)
 
     assert r.status_code == 422, r.text
-    assert "ıspanak" not in r.json()["detail"].lower() or "kaçın" in r.json()["detail"].lower()
+    assert "Sahte kural" in r.json()["detail"]
     assert "Karıştırıp pişirin" not in r.text
 
 
