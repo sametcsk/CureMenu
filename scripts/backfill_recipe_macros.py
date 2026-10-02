@@ -19,7 +19,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import shutil
 import sqlite3
 import sys
 from datetime import datetime, timezone
@@ -57,17 +56,43 @@ def create_db_backup(db_path: str, backup_dir: str | None = None) -> str:
     backup_filename = f"backup_verified_recipes_{timestamp}.db"
     backup_path = os.path.join(backup_dir, backup_filename)
 
-    shutil.copy2(db_path, backup_path)
+    # sqlite3 backup API: WAL içeriğini de tutarlı bir anlık görüntü olarak alır (dosya kopyası -wal/-shm'i kaçırır).
+    src_conn = sqlite3.connect(db_path)
+    dst_conn = sqlite3.connect(backup_path)
+    try:
+        src_conn.backup(dst_conn)
+    finally:
+        dst_conn.close()
+        src_conn.close()
     file_size_kb = os.path.getsize(backup_path) / 1024.0
 
     print(f"\n[BACKUP] Güvenlik yedeği alındı: {backup_path} ({file_size_kb:.1f} KB)")
     return backup_path
 
 
+KALORI_ALT_SINIR = 30.0
+KALORI_UST_SINIR = 900.0
+
+
+def _inceleme_nedeni(kalori: float | None, porsiyon: Any) -> str | None:
+    """--only-complete güvenliği: makul görünmeyen tam tarif elle incelenir, güncellenmez."""
+    if "adet" in str(porsiyon or "").lower():
+        return "porsiyon metni 'adet' içeriyor (sayım birimi, porsiyon olmayabilir)"
+    if kalori is None:
+        return "kalori hesaplanamadı"
+    if kalori > KALORI_UST_SINIR:
+        return f"porsiyon başı kalori {kalori:.1f} > {KALORI_UST_SINIR:.0f}"
+    if kalori < KALORI_ALT_SINIR:
+        return f"porsiyon başı kalori {kalori:.1f} < {KALORI_ALT_SINIR:.0f}"
+    return None
+
+
 def run_backfill(
     db_path: str | None = None,
     dry_run: bool = True,
     min_diff: float = 20.0,
+    only_complete: bool = False,
+    exclude_ids: frozenset[str] = frozenset(),
     backup_dir: str | None = None,
     verbose: bool = True,
 ) -> dict[str, Any]:
@@ -132,19 +157,32 @@ def run_backfill(
 
         detay_json_str = json.dumps(result.besin_detay_json, ensure_ascii=False)
 
-        updates_to_run.append(
-            (
-                result.kalori,
-                result.protein_g,
-                result.karbonhidrat_g,
-                result.yag_g,
-                result.lif_g,
-                result.sodyum_mg,
-                result.besin_kaynagi,
-                detay_json_str,
-                recipe_id,
+        inceleme_nedeni: str | None = None
+        guncelle = True
+        if only_complete:
+            if not result.tam_hesaplandi:
+                guncelle = False  # kısmi tarife hiçbir sütunda dokunulmaz
+            elif recipe_id in exclude_ids:
+                inceleme_nedeni = "elle hariç"
+                guncelle = False
+            else:
+                inceleme_nedeni = _inceleme_nedeni(result.kalori, porsiyon)
+                guncelle = inceleme_nedeni is None
+
+        if guncelle:
+            updates_to_run.append(
+                (
+                    result.kalori,
+                    result.protein_g,
+                    result.karbonhidrat_g,
+                    result.yag_g,
+                    result.lif_g,
+                    result.sodyum_mg,
+                    result.besin_kaynagi,
+                    detay_json_str,
+                    recipe_id,
+                )
             )
-        )
 
         diff_records.append(
             {
@@ -157,6 +195,9 @@ def run_backfill(
                 "tam_hesaplandi": result.tam_hesaplandi,
                 "besin_kaynagi": result.besin_kaynagi,
                 "eksik_malzemeler": result.eksik_malzemeler,
+                "toplam_gramaj": result.toplam_gramaj,
+                "guncellenecek": guncelle,
+                "inceleme_nedeni": inceleme_nedeni,
             }
         )
 
@@ -271,6 +312,17 @@ def main() -> None:
         help="Değişiklikleri veritabanına uygular (varsayılan: dry-run)",
     )
     parser.add_argument(
+        "--only-complete",
+        action="store_true",
+        help="--apply yalnız tüm malzemeleri hesaplanan ve makul görünen tarifleri günceller",
+    )
+    parser.add_argument(
+        "--exclude-ids",
+        type=str,
+        default="",
+        help="--only-complete ile: virgülle ayrılmış recipe_id listesi; bunlar güncellenmez, 'inceleme'ye düşer",
+    )
+    parser.add_argument(
         "--min-diff",
         type=float,
         default=20.0,
@@ -296,6 +348,8 @@ def main() -> None:
         db_path=args.db_path,
         dry_run=dry_run,
         min_diff=args.min_diff,
+        only_complete=args.only_complete,
+        exclude_ids=frozenset(i.strip() for i in args.exclude_ids.split(",") if i.strip()),
         backup_dir=args.backup_dir,
         verbose=True,
     )
