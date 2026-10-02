@@ -1024,3 +1024,26 @@ def test_backfill_include_approx_yaklasik_tarifi_gunceller_bayraksiz_dokunmaz(se
     satir = _backfill_satiri(seeded_db, "r-yaklasik")
     assert satir["besin_kaynagi"] == "usda_partial_v1" and satir["kalori"] != 999.0
     assert json.loads(satir["besin_detay_json"])["yaklasik"] is True
+
+
+def test_yuksek_enerjili_eksik_malzeme_yaklasik_saymaz_digeri_sayar(seeded_db):
+    from src.quality.nutrition import yuksek_enerjili_mi
+
+    assert yuksek_enerjili_mi("zeytinyağı") and yuksek_enerjili_mi("fıstık ezmesi") and yuksek_enerjili_mi("hindistan cevizi tozu")
+    assert not yuksek_enerjili_mi("yağsız süt") and not yuksek_enerjili_mi("maydanoz")
+    yagli = _hesapla(seeded_db, _TAM_MALZEME + [{"ad": "zzz bilinmeyen tereyağı", "miktar": "5 g"}])
+    assert yagli.yaklasik is False and yagli.kalori is None and yagli.besin_kaynagi == "usda_partial_v1"
+    # aynı kütle, yüksek enerjili olmayan eksik malzeme: yaklaşık (%85 eşiği değişmedi)
+    sebze = _hesapla(seeded_db, _TAM_MALZEME + [{"ad": "zzz bilinmeyen malzeme", "miktar": "5 g"}])
+    assert sebze.yaklasik is True and sebze.kalori is not None
+
+
+def test_adet_icin_birden_cok_boyda_medium_secilir_tek_porsiyon_kullanilir_yoksa_kismi():
+    from src.quality.measurements import tek_usda_parca_agirligi
+
+    p = lambda mod, g: {"amount": 1.0, "modifier": mod, "gram_weight": g}  # noqa: E731
+    cok_boy = {"portions": [p("small (2-1/4\" dia)", 100.0), p("medium (2-3/4\" dia)", 150.0), p("large (3-1/4\" dia)", 200.0)]}
+    assert tek_usda_parca_agirligi(cok_boy) == 150.0
+    assert tek_usda_parca_agirligi({"portions": [p("tortilla 1 serving", 41.0)]}) == 41.0
+    assert tek_usda_parca_agirligi({"portions": [p("small", 100.0), p("large", 200.0)]}) is None
+    assert tek_usda_parca_agirligi({"portions": []}) is None

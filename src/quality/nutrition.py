@@ -137,6 +137,23 @@ _RE_AZ = re.compile(r"(?<![\wçğıöşü])az(?![\wçğıöşü])")
 YAKLASIK_KAPSAMA_ESIGI = 0.85
 
 
+# Yüksek enerjili sınıf: hesaplanamayan malzemelerden biri bu sınıftaysa tarif "yaklaşık" SAYILMAZ
+# (kütlenin %15'i bile kalorinin çoğunu taşıyabilir). Sözcük (token) eşleşmesi; "şekersiz" gibi
+# türevler eşleşmez. Liste bilerek AÇIK yazılmıştır.
+YUKSEK_ENERJILI_SOZCUKLER: frozenset[str] = frozenset({
+    "yağ", "tereyağı", "margarin", "şeker", "bal", "pekmez", "şurup", "tahin", "çikolata", "kakao",
+    "un", "unu", "yulaf", "kuruyemiş", "fıstık", "fındık", "badem", "ceviz", "kaju", "antep",
+})
+
+
+def yuksek_enerjili_mi(malzeme_adi: str) -> bool:
+    ad = (malzeme_adi or "").lower().replace("İ", "i")
+    if "hindistan cevizi" in ad or "hindistancevizi" in ad:
+        return True
+    sozcukler = re.findall(r"[a-zçğıöşü]+", ad)
+    return any(w in YUKSEK_ENERJILI_SOZCUKLER or w.endswith("yağı") for w in sozcukler)
+
+
 def onemsiz_malzeme_mi(malzeme_adi: str, miktar: str) -> bool:
     ad = (malzeme_adi or "").strip().lower()
     metin = (miktar or "").strip().lower()
@@ -475,6 +492,7 @@ def calculate_recipe_nutrition(
     sodyum_bilinmiyor = False  # tuz önemsiz sayıldıysa sodyum 0 DEĞİL, bilinmiyor
     kapsanmayan_gram: float = 0.0  # hesaplanamayan ama kütlesi bilinen malzemelerin gramı
     kutle_bilinmiyor = False  # hesaplanamayan bir malzemenin kütlesi bilinmiyorsa kapsama hesaplanamaz
+    yuksek_enerjili_eksik = False  # hesaplanamayan malzeme yağ/şeker/un... sınıfındaysa yaklaşık verilmez
 
     if not malzemeler:
         all_ingredients_resolved = False
@@ -513,6 +531,7 @@ def calculate_recipe_nutrition(
             )
             if secilen is None:
                 all_ingredients_resolved = False
+                yuksek_enerjili_eksik = yuksek_enerjili_eksik or yuksek_enerjili_mi(ad)
                 bilinen = _bilinen_gram(converter, miktar)
                 if bilinen is None:
                     kutle_bilinmiyor = True
@@ -567,6 +586,7 @@ def calculate_recipe_nutrition(
         conv_res = converter.convert_to_grams(ad, miktar)
         if not conv_res.is_resolved or conv_res.food_id is None:
             all_ingredients_resolved = False
+            yuksek_enerjili_eksik = yuksek_enerjili_eksik or yuksek_enerjili_mi(ad)
             bilinen = conv_res.gramaj if conv_res.gramaj is not None else _bilinen_gram(converter, miktar)
             if bilinen is None:
                 kutle_bilinmiyor = True
@@ -595,6 +615,7 @@ def calculate_recipe_nutrition(
         core_food = _fetch_core_food(conv_res.food_id, conn=conn, cache=core_foods_cache)
         if core_food is None:
             all_ingredients_resolved = False
+            yuksek_enerjili_eksik = yuksek_enerjili_eksik or yuksek_enerjili_mi(ad)
             if conv_res.gramaj is None:
                 kutle_bilinmiyor = True
             else:
@@ -709,7 +730,11 @@ def calculate_recipe_nutrition(
         and toplam_gramaj > 0
     ):
         kapsama_orani = round(toplam_gramaj / (toplam_gramaj + kapsanmayan_gram), 4)
-    yaklasik = kapsama_orani is not None and kapsama_orani >= YAKLASIK_KAPSAMA_ESIGI
+    yaklasik = (
+        kapsama_orani is not None
+        and kapsama_orani >= YAKLASIK_KAPSAMA_ESIGI
+        and not yuksek_enerjili_eksik
+    )
 
     if yaklasik:
         besin_detay_json = {

@@ -188,13 +188,16 @@ def niteleyici_adet_mi(birim: str) -> bool:
 
 
 def tek_usda_parca_agirligi(item: dict[str, Any]) -> float | None:
-    """Gıdanın USDA porsiyonları arasında hacim/ağırlık/paket OLMAYAN, tam 1 adetlik TEK kayıt varsa gram ağırlığı."""
+    """Gıdanın USDA porsiyonları arasında hacim/ağırlık/paket OLMAYAN, 1 adetlik TEK kayıt (ya da çoksa tek "medium" kayıt) varsa gramı."""
     adaylar = [
         p for p in (item.get("portions") or [])
         if float(p.get("amount") or 0) == 1.0
         and p.get("gram_weight")
         and not _RE_PARCA_OLMAYAN_PORSIYON.search(str(p.get("modifier") or "").lower())
     ]
+    if len(adaylar) > 1:
+        # Birden çok boy varsa yalnız "medium" olan seçilir; o da tek değilse tahmin edilmez.
+        adaylar = [p for p in adaylar if "medium" in str(p.get("modifier") or "").lower()]
     if len(adaylar) != 1:
         return None
     return float(adaylar[0]["gram_weight"])
