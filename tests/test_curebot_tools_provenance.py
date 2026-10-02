@@ -118,21 +118,33 @@ def test_tarif_oner_none_provenance_kalori_gostermez(hazir_db):
 
 
 def test_tarif_oner_partial_provenance_kalori_gostermez(hazir_db):
-    """besin_kaynagi == 'usda_partial_v1' (kısmi hesap): sayı gösterilmez, 'kalori hesaplanamadı' yazar."""
+    """usda_partial_v1 + kalori NULL (kısmi, yaklaşık değil): sayı gösterilmez, 'kalori hesaplanamadı' yazar."""
     _hesap_hazirla()
     _tarif_ekle(
         hazir_db,
         "r-partial",
         "Kısmi USDA Menemen",
         ["yumurta", "domates", "biber"],
-        kalori=450.0,
+        kalori=None,
         besin_kaynagi="usda_partial_v1",
     )
     ctx = CureBotContext(telefon=HESAP, target_key="kendim", kimin_icin="kendim")
     cevap = _araci_calistir("tarif_oner", {"kategori": "kahvaltı"}, ctx)
 
     assert "Kısmi USDA Menemen (kalori hesaplanamadı) — malzemeler: yumurta, domates, biber" in cevap
-    assert "450" not in cevap
+
+
+def test_tarif_oner_yaklasik_kaloriyi_tilde_ile_gosterir(hazir_db):
+    """usda_partial_v1 + kalori dolu (yaklaşık, kütlenin >=%85'i hesaplı): '~420 kcal'; LLM tahmini yine gösterilmez."""
+    _hesap_hazirla()
+    _tarif_ekle(
+        hazir_db, "r-yaklasik", "Yaklaşık Menemen", ["yumurta", "domates", "biber"],
+        kalori=419.6, besin_kaynagi="usda_partial_v1",
+    )
+    ctx = CureBotContext(telefon=HESAP, target_key="kendim", kimin_icin="kendim")
+    cevap = _araci_calistir("tarif_oner", {"kategori": "kahvaltı"}, ctx)
+
+    assert "Yaklaşık Menemen (~420 kcal) — malzemeler: yumurta, domates, biber" in cevap
 
 
 def test_tarif_oner_missing_kalori_hesaplanamadi_yazar(hazir_db):

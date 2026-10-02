@@ -583,6 +583,7 @@ async def plan_ogun_detayi(
             "protein_g": tarif["protein_g"],
             "karbonhidrat_g": tarif["karbonhidrat_g"],
             "yag_g": tarif["yag_g"],
+            "yaklasik": tarif.get("besin_kaynagi") == "usda_partial_v1",
             "uyarilar": tarif["uyarilar"],
         },
         "mesaj": mesaj,

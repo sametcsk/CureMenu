@@ -214,9 +214,12 @@ async def tarif_oner(
     for tarif in tarifler:
         malzeme = ", ".join(tarif["malzemeler"][:8])
         kalori = tarif.get("kalori")
-        # Yalnız deterministik USDA değeri gösterilir; LLM tahmini ya da kısmi hesap gösterilmez.
+        # Yalnız deterministik USDA değeri gösterilir; LLM tahmini gösterilmez. Kütlenin >=%85'i
+        # hesaplanmış "yaklaşık" tarifin (usda_partial_v1) kalorisi "~" ile gösterilir.
         if tarif.get("besin_kaynagi") == "usda_sr_legacy_v1" and kalori not in (None, ""):
             kalori_metni = f"{kalori} kcal"
+        elif tarif.get("besin_kaynagi") == "usda_partial_v1" and kalori not in (None, ""):
+            kalori_metni = f"~{round(float(kalori))} kcal"
         else:
             kalori_metni = "kalori hesaplanamadı"
         satirlar.append(f"{tarif['ad']} ({kalori_metni}) — malzemeler: {malzeme}")
