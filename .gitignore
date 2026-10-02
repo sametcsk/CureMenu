@@ -69,3 +69,4 @@ curemenu-project-video/
 
 # --- Efemer yerel durum (commit edilmez) ---
 .claude/architecture_gate.json
+.claude/worktrees/
