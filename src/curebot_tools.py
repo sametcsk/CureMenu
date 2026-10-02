@@ -218,7 +218,7 @@ async def tarif_oner(
         # hesaplanmış "yaklaşık" tarifin (usda_partial_v1) kalorisi "~" ile gösterilir.
         if tarif.get("besin_kaynagi") == "usda_sr_legacy_v1" and kalori not in (None, ""):
             kalori_metni = f"{kalori} kcal"
-        elif tarif.get("besin_kaynagi") == "usda_partial_v1" and kalori not in (None, ""):
+        elif tarif.get("yaklasik") and kalori not in (None, ""):
             kalori_metni = f"~{round(float(kalori))} kcal"
         else:
             kalori_metni = "kalori hesaplanamadı"

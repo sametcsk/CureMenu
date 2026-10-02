@@ -143,12 +143,17 @@ YAKLASIK_KAPSAMA_ESIGI = 0.85
 YUKSEK_ENERJILI_SOZCUKLER: frozenset[str] = frozenset({
     "yağ", "tereyağı", "margarin", "şeker", "bal", "pekmez", "şurup", "tahin", "çikolata", "kakao",
     "un", "unu", "yulaf", "kuruyemiş", "fıstık", "fındık", "badem", "ceviz", "kaju", "antep",
+    "hurma",
 })
+# Kuru meyve (şeker yoğun): "kuru üzüm/kayısı/incir/meyve...", "dut kurusu", "X kurusu".
+_RE_KURU_MEYVE = re.compile(
+    r"kuru\s+(üzüm|kayısı|incir|dut|erik|meyve|elma|muz|vişne|kiraz|böğürtlen|yaban mersini)|\w+\s+kurusu"
+)
 
 
 def yuksek_enerjili_mi(malzeme_adi: str) -> bool:
     ad = (malzeme_adi or "").lower().replace("İ", "i")
-    if "hindistan cevizi" in ad or "hindistancevizi" in ad:
+    if "hindistan cevizi" in ad or "hindistancevizi" in ad or _RE_KURU_MEYVE.search(ad):
         return True
     sozcukler = re.findall(r"[a-zçğıöşü]+", ad)
     return any(w in YUKSEK_ENERJILI_SOZCUKLER or w.endswith("yağı") for w in sozcukler)

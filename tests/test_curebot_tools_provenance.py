@@ -33,11 +33,12 @@ def _tarif_ekle(
     kalori=None,
     besin_kaynagi="",
     kategori="kahvaltı",
+    besin_detay_json="{}",
 ):
     conn = sqlite3.connect(db_path)
     conn.execute(
-        "INSERT INTO verified_recipes (recipe_id, ad, kategori, malzemeler_json, kalori, besin_kaynagi, onaylayan_uzman, created_at) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO verified_recipes (recipe_id, ad, kategori, malzemeler_json, kalori, besin_kaynagi, onaylayan_uzman, created_at, besin_detay_json) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (
             recipe_id,
             ad,
@@ -47,6 +48,7 @@ def _tarif_ekle(
             besin_kaynagi or "",
             "dyt-test",
             "2026-09-16T00:00:00Z",
+            besin_detay_json,
         ),
     )
     conn.commit()
@@ -139,7 +141,7 @@ def test_tarif_oner_yaklasik_kaloriyi_tilde_ile_gosterir(hazir_db):
     _hesap_hazirla()
     _tarif_ekle(
         hazir_db, "r-yaklasik", "Yaklaşık Menemen", ["yumurta", "domates", "biber"],
-        kalori=419.6, besin_kaynagi="usda_partial_v1",
+        kalori=419.6, besin_kaynagi="usda_partial_v1", besin_detay_json='{"yaklasik": true}',
     )
     ctx = CureBotContext(telefon=HESAP, target_key="kendim", kimin_icin="kendim")
     cevap = _araci_calistir("tarif_oner", {"kategori": "kahvaltı"}, ctx)
@@ -163,3 +165,17 @@ def test_tarif_oner_missing_kalori_hesaplanamadi_yazar(hazir_db):
 
     assert "Kalorisiz Menemen (kalori hesaplanamadı) — malzemeler: yumurta, domates, biber" in cevap
     assert "(tahmini)" not in cevap
+
+
+def test_tarif_oner_partial_kalori_dolu_ama_yaklasik_bayragi_yoksa_sayi_gostermez(hazir_db):
+    """usda_partial_v1 + kalori dolu ama besin_detay_json.yaklasik yok: '~' da sayı da gösterilmez (fail-closed)."""
+    _hesap_hazirla()
+    _tarif_ekle(
+        hazir_db, "r-bayraksiz", "Bayraksız Menemen", ["yumurta", "domates", "biber"],
+        kalori=420.0, besin_kaynagi="usda_partial_v1", besin_detay_json="{}",
+    )
+    ctx = CureBotContext(telefon=HESAP, target_key="kendim", kimin_icin="kendim")
+    cevap = _araci_calistir("tarif_oner", {"kategori": "kahvaltı"}, ctx)
+
+    assert "Bayraksız Menemen (kalori hesaplanamadı) — malzemeler: yumurta, domates, biber" in cevap
+    assert "420" not in cevap and "~" not in cevap

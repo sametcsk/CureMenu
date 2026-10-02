@@ -1047,3 +1047,13 @@ def test_adet_icin_birden_cok_boyda_medium_secilir_tek_porsiyon_kullanilir_yoksa
     assert tek_usda_parca_agirligi({"portions": [p("tortilla 1 serving", 41.0)]}) == 41.0
     assert tek_usda_parca_agirligi({"portions": [p("small", 100.0), p("large", 200.0)]}) is None
     assert tek_usda_parca_agirligi({"portions": []}) is None
+
+
+def test_hurma_ve_kuru_meyve_eksikse_yaklasik_sayilmaz(seeded_db):
+    from src.quality.nutrition import yuksek_enerjili_mi
+
+    for ad in ("hurma", "kuru üzüm", "kuru kayısı", "kuru incir", "dut kurusu", "kuru meyve"):
+        assert yuksek_enerjili_mi(ad) is True, ad
+    assert yuksek_enerjili_mi("taze üzüm") is False
+    sonuc = _hesapla(seeded_db, _TAM_MALZEME + [{"ad": "zzz hurma", "miktar": "5 g"}])
+    assert sonuc.yaklasik is False and sonuc.kalori is None

@@ -70,6 +70,16 @@ def _uzman_uyarilari(diseases: list[str], allergies: list[str], conn=None) -> li
     return list(dict.fromkeys(warnings))
 
 
+def _yaklasik_mi(recipe: dict) -> bool:
+    """Kaloriyi "~" ile göstermenin tek koşulu: usda_partial_v1 + kalori dolu + besin_detay_json.yaklasik == true."""
+    if recipe.get("besin_kaynagi") != "usda_partial_v1" or recipe.get("kalori") is None:
+        return False
+    try:
+        return json.loads(recipe.get("besin_detay_json") or "{}").get("yaklasik") is True
+    except (TypeError, ValueError, AttributeError):
+        return False
+
+
 def suz_tarifleri(
     snapshot, *, kategori: str = "", limit: int | None = 8, ad: str = "", conn=None
 ) -> list[dict]:
@@ -95,6 +105,9 @@ def suz_tarifleri(
         result = engine.check_rules(profile, "", kontrol_terimleri, structured_ingredients=True)
         if result.get("found_risks"):
             continue  # conflicts with a registered allergy or restriction
+        yaklasik = _yaklasik_mi(recipe)
+        # usda_partial_v1 ama yaklaşık bayrağı yoksa sayılar dışarı verilmez (fail-closed).
+        sayilar_acik = recipe.get("besin_kaynagi") != "usda_partial_v1" or yaklasik
         uygun.append({
             "recipe_id": recipe["recipe_id"],
             "ad": recipe["ad"],
@@ -102,10 +115,11 @@ def suz_tarifleri(
             "malzemeler": malzemeler,
             "porsiyon": recipe["porsiyon"],
             "hazirlanis": recipe.get("hazirlanis") or "",
-            "kalori": recipe["kalori"],
-            "protein_g": recipe["protein_g"],
-            "karbonhidrat_g": recipe["karbonhidrat_g"],
-            "yag_g": recipe["yag_g"],
+            "kalori": recipe["kalori"] if sayilar_acik else None,
+            "protein_g": recipe["protein_g"] if sayilar_acik else None,
+            "karbonhidrat_g": recipe["karbonhidrat_g"] if sayilar_acik else None,
+            "yag_g": recipe["yag_g"] if sayilar_acik else None,
+            "yaklasik": yaklasik,
             "besin_kaynagi": recipe.get("besin_kaynagi"),
             "uyarilar": [*uyarilar, *(result.get("found_warnings") or [])],
         })
