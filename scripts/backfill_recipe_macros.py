@@ -92,6 +92,7 @@ def run_backfill(
     dry_run: bool = True,
     min_diff: float = 20.0,
     only_complete: bool = False,
+    exclude_ids: frozenset[str] = frozenset(),
     backup_dir: str | None = None,
     verbose: bool = True,
 ) -> dict[str, Any]:
@@ -161,6 +162,9 @@ def run_backfill(
         if only_complete:
             if not result.tam_hesaplandi:
                 guncelle = False  # kısmi tarife hiçbir sütunda dokunulmaz
+            elif recipe_id in exclude_ids:
+                inceleme_nedeni = "elle hariç"
+                guncelle = False
             else:
                 inceleme_nedeni = _inceleme_nedeni(result.kalori, porsiyon)
                 guncelle = inceleme_nedeni is None
@@ -313,6 +317,12 @@ def main() -> None:
         help="--apply yalnız tüm malzemeleri hesaplanan ve makul görünen tarifleri günceller",
     )
     parser.add_argument(
+        "--exclude-ids",
+        type=str,
+        default="",
+        help="--only-complete ile: virgülle ayrılmış recipe_id listesi; bunlar güncellenmez, 'inceleme'ye düşer",
+    )
+    parser.add_argument(
         "--min-diff",
         type=float,
         default=20.0,
@@ -339,6 +349,7 @@ def main() -> None:
         dry_run=dry_run,
         min_diff=args.min_diff,
         only_complete=args.only_complete,
+        exclude_ids=frozenset(i.strip() for i in args.exclude_ids.split(",") if i.strip()),
         backup_dir=args.backup_dir,
         verbose=True,
     )

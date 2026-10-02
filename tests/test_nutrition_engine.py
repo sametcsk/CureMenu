@@ -939,3 +939,17 @@ def test_veya_besin_degeri_null_ise_fail_closed():
     )
     assert secilen is None
     assert "sodyum" in gerekce.lower()
+
+
+def test_backfill_exclude_ids_listedeki_tam_tarife_dokunmaz(seeded_db, tmp_path):
+    from scripts.backfill_recipe_macros import run_backfill
+
+    _backfill_tarifi_ekle(seeded_db, "r-haric", _TAM_MALZEME, "1 porsiyon")
+    onceki = _backfill_satiri(seeded_db, "r-haric")
+    rapor = run_backfill(
+        db_path=seeded_db, dry_run=False, only_complete=True,
+        exclude_ids=frozenset({"r-haric"}), backup_dir=str(tmp_path / "b"),
+    )
+    assert _backfill_satiri(seeded_db, "r-haric") == onceki
+    kayit = next(r for r in rapor["diff_records"] if r["recipe_id"] == "r-haric")
+    assert kayit["inceleme_nedeni"] == "elle hariç"
