@@ -408,7 +408,8 @@ window.WeeklyPlanManager = {
         }
         if (t) {
             // Hesaplanmamış (null) alan ekranda hiç görünmez; ham "hesaplanamadı" metni yazılmaz.
-            const alan = (ad, v, birim) => (v === null || v === undefined ? '' : `<strong>${ad}:</strong> ${Math.round(v)} ${birim}`);
+            const yaklasik = t.yaklasik ? '~' : '';
+            const alan = (ad, v, birim) => (v === null || v === undefined ? '' : `<strong>${ad}:</strong> ${yaklasik}${Math.round(v)} ${birim}`);
             const makrolar = [alan('Kalori', t.kalori, 'kcal'), alan('Protein', t.protein_g, 'g'), alan('Karb.', t.karbonhidrat_g, 'g'), alan('Yağ', t.yag_g, 'g')].filter(Boolean).join(' · ');
             html += `<div class="quiet-card p-4 mb-4 text-sm">
                 <p class="font-bold mb-2">Hazır tarif</p>

@@ -174,7 +174,7 @@ def test_kuru_kayisi_varyantlari_ayni_usda_kaydina_cozulur(seeded_db):
 
 
 def test_calculate_recipe_nutrition_unresolvable_salt_fail_closed(seeded_db):
-    """Test 3: 'Yeteri kadar tuz' must fail closed without setting macros to 0.0."""
+    """Test 3: kalori taşıyan malzeme ('yeteri kadar zeytinyağı') önemsiz kuralına girmez; fail-closed kalır."""
     from src.quality.nutrition import calculate_recipe_nutrition
 
     conn = sqlite3.connect(seeded_db)
@@ -182,7 +182,7 @@ def test_calculate_recipe_nutrition_unresolvable_salt_fail_closed(seeded_db):
 
     malzemeler = [
         {"ad": "yulaf ezmesi", "miktar": "100 g"},
-        {"ad": "tuz", "miktar": "yeteri kadar"},
+        {"ad": "zeytinyağı", "miktar": "yeteri kadar"},
     ]
     result = calculate_recipe_nutrition(malzemeler, porsiyon_sayisi=1, conn=conn)
 
@@ -196,7 +196,7 @@ def test_calculate_recipe_nutrition_unresolvable_salt_fail_closed(seeded_db):
     assert result.lif_g is None
     assert result.sodyum_mg is None
 
-    assert any("tuz" in item for item in result.eksik_malzemeler)
+    assert any("zeytinyağı" in item for item in result.eksik_malzemeler)
 
     # Partial details must be present in JSON
     detay = result.besin_detay_json
@@ -702,7 +702,7 @@ def test_backfill_only_complete_kismi_tarife_dokunmaz(seeded_db, tmp_path):
     from scripts.backfill_recipe_macros import run_backfill
 
     _backfill_tarifi_ekle(
-        seeded_db, "r-kismi", _TAM_MALZEME + [{"ad": "tuz", "miktar": "yeteri kadar"}], "1 porsiyon"
+        seeded_db, "r-kismi", _TAM_MALZEME + [{"ad": "zeytinyağı", "miktar": "yeteri kadar"}], "1 porsiyon"
     )
     onceki = _backfill_satiri(seeded_db, "r-kismi")
     run_backfill(db_path=seeded_db, dry_run=False, only_complete=True, backup_dir=str(tmp_path / "b"))
@@ -953,3 +953,107 @@ def test_backfill_exclude_ids_listedeki_tam_tarife_dokunmaz(seeded_db, tmp_path)
     assert _backfill_satiri(seeded_db, "r-haric") == onceki
     kayit = next(r for r in rapor["diff_records"] if r["recipe_id"] == "r-haric")
     assert kayit["inceleme_nedeni"] == "elle hariç"
+
+
+# --- Önemsiz malzeme kuralı ve yaklaşık hesap (Görev 11d) ---------------------------------
+
+def _hesapla(seeded_db, malzemeler, porsiyon="1 porsiyon"):
+    from src.quality.nutrition import calculate_recipe_nutrition
+
+    conn = sqlite3.connect(seeded_db)
+    conn.row_factory = sqlite3.Row
+    try:
+        return calculate_recipe_nutrition(malzemeler, porsiyon_sayisi=porsiyon, conn=conn)
+    finally:
+        conn.close()
+
+
+def test_onemsiz_baharat_sifir_kalori_sayilir_tam_hesaplanir(seeded_db):
+    ref = _hesapla(seeded_db, _TAM_MALZEME)
+    sonuc = _hesapla(seeded_db, _TAM_MALZEME + [{"ad": "karabiber", "miktar": "yeteri kadar"}])
+    assert sonuc.tam_hesaplandi is True
+    assert sonuc.kalori == ref.kalori
+    assert any(d.status == "trivial_zero" and d.kalori == 0.0 for d in sonuc.malzeme_dokumu)
+
+
+def test_tuz_onemsiz_sayilir_ama_sodyum_bilinmiyor_sifir_degil(seeded_db):
+    sonuc = _hesapla(seeded_db, _TAM_MALZEME + [{"ad": "tuz", "miktar": "1 tutam"}])
+    assert sonuc.tam_hesaplandi is True
+    assert sonuc.sodyum_mg is None
+    assert sonuc.besin_detay_json["sodyum_bilinmiyor"] is True
+    assert sonuc.besin_detay_json["porsiyon_basina"]["sodyum_mg"] is None
+
+
+def test_yag_yeteri_kadar_onemsiz_kuralina_girmez(seeded_db):
+    from src.quality.nutrition import onemsiz_malzeme_mi
+
+    assert onemsiz_malzeme_mi("zeytinyağı", "yeteri kadar") is False
+    assert onemsiz_malzeme_mi("bal", "az") is False
+    assert onemsiz_malzeme_mi("maydanoz", "az") is True
+    sonuc = _hesapla(seeded_db, _TAM_MALZEME + [{"ad": "bal", "miktar": "yeteri kadar"}])
+    assert sonuc.tam_hesaplandi is False and sonuc.kalori is None
+
+
+def test_kapsama_yuzde_85_ustu_yaklasik_alti_yaklasik_degil(seeded_db):
+    # yulaf 100 g + süt 200 ml hesaplanır; bilinmeyen malzemenin kütlesi bilinen gramla kapsama dışı kalır.
+    kucuk = _hesapla(seeded_db, _TAM_MALZEME + [{"ad": "zzz bilinmeyen malzeme", "miktar": "5 g"}])
+    assert kucuk.tam_hesaplandi is False and kucuk.yaklasik is True
+    assert kucuk.besin_kaynagi == "usda_partial_v1" and kucuk.kalori is not None
+    assert kucuk.kapsama_orani >= 0.85
+    assert kucuk.besin_detay_json["kapsama_orani"] == kucuk.kapsama_orani
+
+    buyuk = _hesapla(seeded_db, _TAM_MALZEME + [{"ad": "zzz bilinmeyen malzeme", "miktar": "500 g"}])
+    assert buyuk.yaklasik is False and buyuk.kalori is None
+    # kütlesi bilinmeyen malzeme: kapsama hesaplanamaz, yaklaşık sayılmaz
+    belirsiz = _hesapla(seeded_db, _TAM_MALZEME + [{"ad": "zzz bilinmeyen malzeme", "miktar": "1 adet"}])
+    assert belirsiz.yaklasik is False and belirsiz.kalori is None
+
+
+def test_backfill_include_approx_yaklasik_tarifi_gunceller_bayraksiz_dokunmaz(seeded_db, tmp_path):
+    from scripts.backfill_recipe_macros import run_backfill
+
+    _backfill_tarifi_ekle(
+        seeded_db, "r-yaklasik", _TAM_MALZEME + [{"ad": "zzz bilinmeyen malzeme", "miktar": "5 g"}], "1 porsiyon"
+    )
+    onceki = _backfill_satiri(seeded_db, "r-yaklasik")
+    run_backfill(db_path=seeded_db, dry_run=False, only_complete=True, backup_dir=str(tmp_path / "b1"))
+    assert _backfill_satiri(seeded_db, "r-yaklasik") == onceki
+    run_backfill(
+        db_path=seeded_db, dry_run=False, only_complete=True, include_approx=True, backup_dir=str(tmp_path / "b2")
+    )
+    satir = _backfill_satiri(seeded_db, "r-yaklasik")
+    assert satir["besin_kaynagi"] == "usda_partial_v1" and satir["kalori"] != 999.0
+    assert json.loads(satir["besin_detay_json"])["yaklasik"] is True
+
+
+def test_yuksek_enerjili_eksik_malzeme_yaklasik_saymaz_digeri_sayar(seeded_db):
+    from src.quality.nutrition import yuksek_enerjili_mi
+
+    assert yuksek_enerjili_mi("zeytinyağı") and yuksek_enerjili_mi("fıstık ezmesi") and yuksek_enerjili_mi("hindistan cevizi tozu")
+    assert not yuksek_enerjili_mi("yağsız süt") and not yuksek_enerjili_mi("maydanoz")
+    yagli = _hesapla(seeded_db, _TAM_MALZEME + [{"ad": "zzz bilinmeyen tereyağı", "miktar": "5 g"}])
+    assert yagli.yaklasik is False and yagli.kalori is None and yagli.besin_kaynagi == "usda_partial_v1"
+    # aynı kütle, yüksek enerjili olmayan eksik malzeme: yaklaşık (%85 eşiği değişmedi)
+    sebze = _hesapla(seeded_db, _TAM_MALZEME + [{"ad": "zzz bilinmeyen malzeme", "miktar": "5 g"}])
+    assert sebze.yaklasik is True and sebze.kalori is not None
+
+
+def test_adet_icin_birden_cok_boyda_medium_secilir_tek_porsiyon_kullanilir_yoksa_kismi():
+    from src.quality.measurements import tek_usda_parca_agirligi
+
+    p = lambda mod, g: {"amount": 1.0, "modifier": mod, "gram_weight": g}  # noqa: E731
+    cok_boy = {"portions": [p("small (2-1/4\" dia)", 100.0), p("medium (2-3/4\" dia)", 150.0), p("large (3-1/4\" dia)", 200.0)]}
+    assert tek_usda_parca_agirligi(cok_boy) == 150.0
+    assert tek_usda_parca_agirligi({"portions": [p("tortilla 1 serving", 41.0)]}) == 41.0
+    assert tek_usda_parca_agirligi({"portions": [p("small", 100.0), p("large", 200.0)]}) is None
+    assert tek_usda_parca_agirligi({"portions": []}) is None
+
+
+def test_hurma_ve_kuru_meyve_eksikse_yaklasik_sayilmaz(seeded_db):
+    from src.quality.nutrition import yuksek_enerjili_mi
+
+    for ad in ("hurma", "kuru üzüm", "kuru kayısı", "kuru incir", "dut kurusu", "kuru meyve"):
+        assert yuksek_enerjili_mi(ad) is True, ad
+    assert yuksek_enerjili_mi("taze üzüm") is False
+    sonuc = _hesapla(seeded_db, _TAM_MALZEME + [{"ad": "zzz hurma", "miktar": "5 g"}])
+    assert sonuc.yaklasik is False and sonuc.kalori is None

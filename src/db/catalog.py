@@ -53,7 +53,7 @@ def dogrulanmis_tarifleri_getir(
     _ensure_db()
     sql = (
         "SELECT recipe_id, ad, kategori, malzemeler_json, hazirlanis, porsiyon, kalori, protein_g, "
-        "karbonhidrat_g, yag_g, besin_kaynagi, onaylayan_uzman FROM verified_recipes WHERE aktif = 1"
+        "karbonhidrat_g, yag_g, besin_kaynagi, onaylayan_uzman, besin_detay_json FROM verified_recipes WHERE aktif = 1"
     )
     params = []
     if kategori:
@@ -81,6 +81,7 @@ def dogrulanmis_tarifleri_getir(
             "yag_g": row[9],
             "besin_kaynagi": row[10],
             "onaylayan_uzman": row[11],
+            "besin_detay_json": row[12],
         }
         for row in rows
     ]
