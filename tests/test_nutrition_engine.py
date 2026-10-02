@@ -674,6 +674,65 @@ def test_backfill_script_dry_run_and_apply(seeded_db, tmp_path):
     conn.close()
 
 
+def _backfill_tarifi_ekle(db_path, recipe_id, malzemeler, porsiyon):
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "INSERT INTO verified_recipes (recipe_id, ad, kategori, malzemeler_json, porsiyon, kalori, "
+        "besin_kaynagi, icerik_kaynagi, onaylayan_uzman, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (recipe_id, recipe_id, "kahvaltı", json.dumps(malzemeler), porsiyon, 999.0,
+         "llm_estimate", "kaynak-metni", None, "2026-09-20T00:00:00Z"),
+    )
+    conn.commit()
+    conn.close()
+
+
+def _backfill_satiri(db_path, recipe_id):
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    try:
+        return dict(conn.execute("SELECT * FROM verified_recipes WHERE recipe_id = ?", (recipe_id,)).fetchone())
+    finally:
+        conn.close()
+
+
+_TAM_MALZEME = [{"ad": "yulaf ezmesi", "miktar": "100 g"}, {"ad": "süt", "miktar": "200 ml"}]
+
+
+def test_backfill_only_complete_kismi_tarife_dokunmaz(seeded_db, tmp_path):
+    from scripts.backfill_recipe_macros import run_backfill
+
+    _backfill_tarifi_ekle(
+        seeded_db, "r-kismi", _TAM_MALZEME + [{"ad": "tuz", "miktar": "yeteri kadar"}], "1 porsiyon"
+    )
+    onceki = _backfill_satiri(seeded_db, "r-kismi")
+    run_backfill(db_path=seeded_db, dry_run=False, only_complete=True, backup_dir=str(tmp_path / "b"))
+    assert _backfill_satiri(seeded_db, "r-kismi") == onceki
+
+
+def test_backfill_only_complete_inceleme_listesindeki_tarife_dokunmaz(seeded_db, tmp_path):
+    from scripts.backfill_recipe_macros import run_backfill
+
+    _backfill_tarifi_ekle(seeded_db, "r-adet", _TAM_MALZEME, "3 adet")
+    onceki = _backfill_satiri(seeded_db, "r-adet")
+    rapor = run_backfill(db_path=seeded_db, dry_run=False, only_complete=True, backup_dir=str(tmp_path / "b"))
+    assert _backfill_satiri(seeded_db, "r-adet") == onceki
+    kayit = next(r for r in rapor["diff_records"] if r["recipe_id"] == "r-adet")
+    assert kayit["tam_hesaplandi"] is True
+    assert "adet" in kayit["inceleme_nedeni"]
+
+
+def test_backfill_only_complete_tam_ve_makul_tarifi_gunceller(seeded_db, tmp_path):
+    from scripts.backfill_recipe_macros import run_backfill
+
+    _backfill_tarifi_ekle(seeded_db, "r-tam", _TAM_MALZEME, "1 porsiyon")
+    run_backfill(db_path=seeded_db, dry_run=False, only_complete=True, backup_dir=str(tmp_path / "b"))
+    satir = _backfill_satiri(seeded_db, "r-tam")
+    assert satir["besin_kaynagi"] == "usda_sr_legacy_v1"
+    assert satir["kalori"] != 999.0
+    assert satir["icerik_kaynagi"] == "kaynak-metni"
+    assert satir["onaylayan_uzman"] is None
+
+
 # ---------------------------------------------------------------------------
 # "X veya Y" belirsizliği — Founder onaylı deterministik kural (Faz 4).
 #

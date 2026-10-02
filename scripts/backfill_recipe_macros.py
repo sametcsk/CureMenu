@@ -70,10 +70,28 @@ def create_db_backup(db_path: str, backup_dir: str | None = None) -> str:
     return backup_path
 
 
+KALORI_ALT_SINIR = 30.0
+KALORI_UST_SINIR = 900.0
+
+
+def _inceleme_nedeni(kalori: float | None, porsiyon: Any) -> str | None:
+    """--only-complete güvenliği: makul görünmeyen tam tarif elle incelenir, güncellenmez."""
+    if "adet" in str(porsiyon or "").lower():
+        return "porsiyon metni 'adet' içeriyor (sayım birimi, porsiyon olmayabilir)"
+    if kalori is None:
+        return "kalori hesaplanamadı"
+    if kalori > KALORI_UST_SINIR:
+        return f"porsiyon başı kalori {kalori:.1f} > {KALORI_UST_SINIR:.0f}"
+    if kalori < KALORI_ALT_SINIR:
+        return f"porsiyon başı kalori {kalori:.1f} < {KALORI_ALT_SINIR:.0f}"
+    return None
+
+
 def run_backfill(
     db_path: str | None = None,
     dry_run: bool = True,
     min_diff: float = 20.0,
+    only_complete: bool = False,
     backup_dir: str | None = None,
     verbose: bool = True,
 ) -> dict[str, Any]:
@@ -138,19 +156,29 @@ def run_backfill(
 
         detay_json_str = json.dumps(result.besin_detay_json, ensure_ascii=False)
 
-        updates_to_run.append(
-            (
-                result.kalori,
-                result.protein_g,
-                result.karbonhidrat_g,
-                result.yag_g,
-                result.lif_g,
-                result.sodyum_mg,
-                result.besin_kaynagi,
-                detay_json_str,
-                recipe_id,
+        inceleme_nedeni: str | None = None
+        guncelle = True
+        if only_complete:
+            if not result.tam_hesaplandi:
+                guncelle = False  # kısmi tarife hiçbir sütunda dokunulmaz
+            else:
+                inceleme_nedeni = _inceleme_nedeni(result.kalori, porsiyon)
+                guncelle = inceleme_nedeni is None
+
+        if guncelle:
+            updates_to_run.append(
+                (
+                    result.kalori,
+                    result.protein_g,
+                    result.karbonhidrat_g,
+                    result.yag_g,
+                    result.lif_g,
+                    result.sodyum_mg,
+                    result.besin_kaynagi,
+                    detay_json_str,
+                    recipe_id,
+                )
             )
-        )
 
         diff_records.append(
             {
@@ -163,6 +191,9 @@ def run_backfill(
                 "tam_hesaplandi": result.tam_hesaplandi,
                 "besin_kaynagi": result.besin_kaynagi,
                 "eksik_malzemeler": result.eksik_malzemeler,
+                "toplam_gramaj": result.toplam_gramaj,
+                "guncellenecek": guncelle,
+                "inceleme_nedeni": inceleme_nedeni,
             }
         )
 
@@ -277,6 +308,11 @@ def main() -> None:
         help="Değişiklikleri veritabanına uygular (varsayılan: dry-run)",
     )
     parser.add_argument(
+        "--only-complete",
+        action="store_true",
+        help="--apply yalnız tüm malzemeleri hesaplanan ve makul görünen tarifleri günceller",
+    )
+    parser.add_argument(
         "--min-diff",
         type=float,
         default=20.0,
@@ -302,6 +338,7 @@ def main() -> None:
         db_path=args.db_path,
         dry_run=dry_run,
         min_diff=args.min_diff,
+        only_complete=args.only_complete,
         backup_dir=args.backup_dir,
         verbose=True,
     )
