@@ -402,6 +402,10 @@ window.WeeklyPlanManager = {
         const t = detay.dogrulanmis_tarif;
         const liste = (items) => `<ul class="list-disc pl-5 space-y-1">${(items || []).map((m) => `<li>${escapeHtml(m)}</li>`).join('')}</ul>`;
         let html = '';
+        // Metinler openMealDetail'de textContent ile doldurulur; burada yalnız boş kutu çizilir.
+        if (detay.uyari) {
+            html += '<div id="mealWarning" role="alert" class="mb-4 p-3 rounded-lg text-sm border border-amber-300 bg-amber-50 text-amber-900"><span aria-hidden="true">⚠ </span><span id="mealWarningText"></span></div>';
+        }
         if (t) {
             // Hesaplanmamış (null) alan ekranda hiç görünmez; ham "hesaplanamadı" metni yazılmaz.
             const alan = (ad, v, birim) => (v === null || v === undefined ? '' : `<strong>${ad}:</strong> ${Math.round(v)} ${birim}`);
@@ -417,7 +421,7 @@ window.WeeklyPlanManager = {
                 html += `<div class="mt-4 text-xs">${t.uyarilar.map((u) => `<p>⚠️ ${escapeHtml(u)}</p>`).join('')}</div>`;
             }
         } else {
-            html += `<div class="quiet-card p-4 mb-4 text-sm">${escapeHtml(detay.mesaj || '')}</div>`;
+            html += '<div id="mealMessage" class="quiet-card p-4 mb-4 text-sm"></div>';
             if (detay.plan_malzemeleri?.length) html += `<h4 class="font-bold mb-2">Plandaki malzemeler</h4>${liste(detay.plan_malzemeleri)}`;
         }
         html += `<div id="mealStatusActions" class="mt-6 border-t border-outline-variant pt-4">
@@ -450,6 +454,10 @@ window.WeeklyPlanManager = {
             refs.title.textContent = data.ad || 'Öğün detayı';
             refs.subtitle.textContent = data.dogrulanmis_tarif ? 'Uzman onaylı tariften' : 'Doğrulanmış tarif eşleşmedi';
             refs.content.innerHTML = this.mealDetailHtml(data);
+            const uyariEl = refs.content.querySelector('#mealWarningText');
+            if (uyariEl) uyariEl.textContent = data.uyari;
+            const mesajEl = refs.content.querySelector('#mealMessage');
+            if (mesajEl) mesajEl.textContent = data.mesaj || '';
             refs.content.querySelectorAll('[data-set-durum]').forEach((btn) => {
                 btn.addEventListener('click', () => this.onStatusClick(refs, gun, ogun, btn.dataset.setDurum || null));
             });
