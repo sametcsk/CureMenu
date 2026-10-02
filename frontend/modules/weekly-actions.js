@@ -108,8 +108,8 @@
                 window.CureMenuAnalytics?.track?.('weekly_plan_action_used', { feature: 'weekly_plan', metadata: { action_id: 'weekly_plan_recipe' } });
                 refs.title.innerHTML = '<span class="material-symbols-outlined align-middle mr-2">menu_book</span> Tarif: ' + escapeHtml(mealText);
                 const dogrulanmis = data.kaynak === 'dogrulanmis';
-                const etiket = dogrulanmis ? 'Uzman onaylı tarif' : 'Yapay zekâ önerisi · porsiyon ve kalori verilmez';
-                refs.subtitle.textContent = dogrulanmis ? 'Uzman onaylı tariften.' : 'Yapay zekâ ile hazırlandı; uzman onayı yoktur.';
+                const etiket = dogrulanmis ? 'Hazır tarif' : 'Yapay zekâ önerisi · porsiyon ve kalori verilmez';
+                refs.subtitle.textContent = dogrulanmis ? 'Hazır tariften.' : 'Yapay zekâ ile hazırlandı; uzman onayı yoktur.';
                 refs.content.innerHTML = `<p class="inline-block text-xs font-bold px-3 py-1 mb-4 rounded-full bg-surface-container" data-recipe-source="${dogrulanmis ? 'dogrulanmis' : 'yapay_zeka'}">${escapeHtml(etiket)}</p>
                     <div class="prose max-w-none text-on-surface">${formatMarkdownSafe(data.result)}</div>`;
                 return;

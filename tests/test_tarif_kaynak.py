@@ -1,4 +1,4 @@
-"""Tarifi Al: tarifin kaynağı (uzman onaylı / yapay zekâ) sunucudan `kaynak` alanıyla gelir."""
+"""Tarifi Al: tarifin kaynağı (hazır tarif / yapay zekâ) sunucudan `kaynak` alanıyla gelir."""
 import json
 from pathlib import Path
 from unittest.mock import patch
@@ -46,7 +46,7 @@ def test_llm_tarifi_yapay_zeka_kaynakli_ve_sayisiz(mock_llm, client):
 def test_arayuz_etiketleri_ve_ham_metin_yok():
     kok = Path(__file__).resolve().parents[1] / "frontend" / "modules"
     eylem = (kok / "weekly-actions.js").read_text(encoding="utf-8")
-    assert "Uzman onaylı tarif" in eylem
+    assert "Hazır tarif" in eylem
     assert "Yapay zekâ önerisi · porsiyon ve kalori verilmez" in eylem
     assert "Yemeğin tarifi hazır" not in eylem
     assert "'hesaplanamadı'" not in (kok / "weekly-plan-manager.js").read_text(encoding="utf-8")

@@ -411,7 +411,7 @@ window.WeeklyPlanManager = {
             const alan = (ad, v, birim) => (v === null || v === undefined ? '' : `<strong>${ad}:</strong> ${Math.round(v)} ${birim}`);
             const makrolar = [alan('Kalori', t.kalori, 'kcal'), alan('Protein', t.protein_g, 'g'), alan('Karb.', t.karbonhidrat_g, 'g'), alan('Yağ', t.yag_g, 'g')].filter(Boolean).join(' · ');
             html += `<div class="quiet-card p-4 mb-4 text-sm">
-                <p class="font-bold mb-2">Uzman onaylı tarif</p>
+                <p class="font-bold mb-2">Hazır tarif</p>
                 <p><strong>Porsiyon:</strong> ${escapeHtml(t.porsiyon || '—')}</p>
                 ${makrolar ? `<p>${makrolar}</p>` : ''}
             </div>
@@ -452,7 +452,7 @@ window.WeeklyPlanManager = {
                 return;
             }
             refs.title.textContent = data.ad || 'Öğün detayı';
-            refs.subtitle.textContent = data.dogrulanmis_tarif ? 'Uzman onaylı tariften' : 'Doğrulanmış tarif eşleşmedi';
+            refs.subtitle.textContent = data.dogrulanmis_tarif ? 'Hazır tariften' : 'Doğrulanmış tarif eşleşmedi';
             refs.content.innerHTML = this.mealDetailHtml(data);
             const uyariEl = refs.content.querySelector('#mealWarningText');
             if (uyariEl) uyariEl.textContent = data.uyari;

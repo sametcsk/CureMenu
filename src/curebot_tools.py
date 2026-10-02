@@ -209,7 +209,7 @@ async def tarif_oner(
         suz_tarifleri, snapshot, kategori=kategori, limit=max(1, min(int(limit or 5), 8))
     )
     if not tarifler:
-        return "Profilinize uygun, uzman onaylı bir tarif şu anda bulunamadı."
+        return "Profilinize uygun, hazır bir tarif şu anda bulunamadı."
     satirlar = []
     for tarif in tarifler:
         malzeme = ", ".join(tarif["malzemeler"][:8])
