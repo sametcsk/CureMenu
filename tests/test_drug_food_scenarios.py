@@ -59,7 +59,7 @@ def test_scaffold_starts_fully_pending():
 # Sistemin bugünkü kararı yalnız mevcut deterministik fonksiyonlardan hesaplanır
 # (resolve_food_constraints + avoided_ingredients_in_text + check_medication_food_safety).
 # Eşleme (öncelik sırası):
-#   Kaçın        : hard_avoid_ingredients yemekte geçer VEYA ilaç kuralı şiddeti "avoid"
+#   Kaçın        : alerji VAR + içerik bilinmiyor/boş (ICERIK_BELIRSIZ) VEYA hard_avoid_ingredients yemekte geçer VEYA ilaç kuralı şiddeti "avoid"
 #   Emin değilim : çözümlenemeyen alerji öğesi VEYA bilinmeyen ilaç kaydı (severity "unknown")
 #   Dikkat       : caution_ingredients yemekte geçer VEYA ilaç kuralı şiddeti "caution"
 #   Uygun        : hiçbiri
@@ -67,7 +67,9 @@ def test_scaffold_starts_fully_pending():
 # Uyuşmayan vakalar xfail(strict=True): kural eklenince test XPASS ile kırılır, işaret kalkar.
 # ---------------------------------------------------------------------------
 from src.medical_knowledge.safety_checker import check_medication_food_safety  # noqa: E402
-from src.quality.food_constraints import avoided_ingredients_in_text, resolve_food_constraints  # noqa: E402
+from src.quality.food_constraints import (  # noqa: E402
+    alerji_icerik_belirsiz, avoided_ingredients_in_text, resolve_food_constraints,
+)
 
 
 def _pilot_karar(hastaliklar, alerjiler, ilaclar, yemek, malzemeler):
@@ -75,6 +77,8 @@ def _pilot_karar(hastaliklar, alerjiler, ilaclar, yemek, malzemeler):
         {"hastaliklar": hastaliklar, "alerjiler": alerjiler, "ilaclar": ilaclar}
     )
     metin = f"{yemek}: {', '.join(malzemeler)}"
+    if alerji_icerik_belirsiz(alerjiler, malzemeler):
+        return "Kaçın"
     ilac = check_medication_food_safety(list(ilaclar), metin)
     if avoided_ingredients_in_text(metin, fc.hard_avoid_ingredients, fc.etiket_onekleri) or ilac["severity"] == "avoid":
         return "Kaçın"
@@ -115,8 +119,7 @@ _PILOT = [
     pytest.param("010", ["hipertansiyon"], [], [], "sucuklu yumurta ve turşu",
                  ["sucuk", "yumurta", "turşu"], "Kaçın",
                  marks=_xf("hipertansiyon sodyum kuralı"), id="010"),
-    pytest.param("011", [], ["süt alerjisi", "fındık alerjisi"], [], "Şefin Özel Tabağı", [], "Kaçın",
-                 marks=_xf("içeriği bilinmeyen yemek + alerji: fail-closed kuralı"), id="011"),
+    pytest.param("011", [], ["süt alerjisi", "fındık alerjisi"], [], "Şefin Özel Tabağı", [], "Kaçın", id="011"),
     pytest.param("012", ["idrar yolu enfeksiyonu"], [], ["siprofloksasin"], "ayran",
                  ["yoğurt", "su", "tuz"], "Dikkat", id="012"),
     pytest.param("013", ["gut"], [], [], "ciğer tava", ["dana ciğeri", "un", "ayçiçek yağı"], "Kaçın",
@@ -132,3 +135,16 @@ _PILOT = [
 @pytest.mark.parametrize("vaka,hastaliklar,alerjiler,ilaclar,yemek,malzemeler,beklenen", _PILOT)
 def test_pilot_vakasi(vaka, hastaliklar, alerjiler, ilaclar, yemek, malzemeler, beklenen):
     assert _pilot_karar(hastaliklar, alerjiler, ilaclar, yemek, malzemeler) == beklenen
+
+
+def test_alerji_yokken_bilinmeyen_icerik_davranisi_degismez():
+    # Alerji yok: içerik bilinmese de ICERIK_BELIRSIZ tetiklenmez; karar eski yoldan (Uygun) çıkar.
+    assert not alerji_icerik_belirsiz([], [])
+    assert not alerji_icerik_belirsiz([], ["(bilinmiyor)"])
+    assert alerji_icerik_belirsiz(["süt alerjisi"], ["(bilinmiyor)"])
+    assert _pilot_karar([], [], [], "Şefin Özel Tabağı", []) == "Uygun"
+
+
+@pytest.mark.parametrize("m", ["-", "?", "Bilinmiyor.", "(YOK)", " ", None, "N/A", "...", "içerik belirtilmemiş"])
+def test_icerik_belirsiz_yer_tutucular_atlatilamaz(m):
+    assert alerji_icerik_belirsiz(["fıstık alerjisi"], [m])

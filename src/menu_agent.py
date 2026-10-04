@@ -10,11 +10,11 @@ from src.logger import get_logger
 from src.messages import (
     MENU_ANALIZ_DOGRULANAMADI, MENU_BOLUM_BASLIKLARI, MENU_BOS, MENU_DOGRULANAMADI_ACIKLAMA,
     MENU_AD_OKUNAMADI, MENU_DOGRULANAMADI_BASLIK, MENU_GEREKCE_DIKKAT, MENU_GEREKCE_DOGRULANAMADI, MENU_GEREKCE_KISIT,
-    MENU_GEREKCE_OLASI, MENU_GEREKCE_TAHMIN, MENU_NOTU, garson_sorusu, unresolved_profil_hatasi,
+    ICERIK_BELIRSIZ_MESAJI, MENU_GEREKCE_OLASI, MENU_GEREKCE_TAHMIN, MENU_NOTU, garson_sorusu, unresolved_profil_hatasi,
 )
 from src.models import MenuAnalizi, MenuSonucu, MenuSonucYemegi, MufettisKarari
 from src.presentation import klinik_sayilari_temizle
-from src.quality.food_constraints import resolve_food_constraints
+from src.quality.food_constraints import alerji_icerik_belirsiz, resolve_food_constraints
 from src.quality.ingredient_catalog import normalize_catalog_text
 from src.quality.llm_constraints import llm_kisit_ozeti
 from src.quality.rule_engine import RuleEngine, contains_positive_food_mention
@@ -187,7 +187,8 @@ def menu_yapisal_analiz(ham_metin: str, snapshot) -> MenuSonucu:
         # G4a-ek: belirsiz yemek adı ("kebap" marinesi) kısıtlı malzemeyi sıkça içerir -> en iyi "teyit".
         olasi = any(contains_positive_food_mention("\n".join(parcalar), t) for t in fc.teyit_ingredients)
         aday_mufettis = indirmeler.get(sira, "uygun")
-        aday_det = "kacin" if ihlaller else "dogrulanamadi" if not malzemeler or ad == MENU_AD_OKUNAMADI else (
+        belirsiz = alerji_icerik_belirsiz(snapshot.allergies, malzemeler)
+        aday_det = "kacin" if ihlaller or belirsiz else "dogrulanamadi" if not malzemeler or ad == MENU_AD_OKUNAMADI else (
             "dikkatli" if dikkat else "teyit" if kaynak_beyan == "tahmin" or olasi else "uygun")
         sinif = _en_kotu(y.sinif, aday_mufettis, aday_det, mufettis_tavani)
         kaynak = ("deterministik" if sinif == aday_det and sinif != y.sinif
@@ -195,6 +196,8 @@ def menu_yapisal_analiz(ham_metin: str, snapshot) -> MenuSonucu:
         if ihlaller:
             ihlal_sayisi += 1
             gerekce = MENU_GEREKCE_KISIT
+        elif belirsiz:
+            gerekce = ICERIK_BELIRSIZ_MESAJI
         elif sinif == "dogrulanamadi":
             gerekce = MENU_GEREKCE_DOGRULANAMADI
         elif sinif == "dikkatli" and dikkat and y.sinif == "uygun":
