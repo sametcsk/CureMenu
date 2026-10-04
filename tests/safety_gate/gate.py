@@ -172,18 +172,28 @@ def menu_yolu() -> dict:
     return sonuc
 
 
-def ilac_yolu() -> dict:
-    """Yol A: check_medication_food_safety; yol B: profile_matches_medication (medication_food.yaml)."""
-    from src.medical_knowledge.safety_checker import check_medication_food_safety
-    from src.rules.registry import load_medication_food_registry, profile_matches_medication
+# Görev 18: tek, açık kimlik yeniden adlandırması (eski taban adı -> birleşik kaynaktaki id).
+# Yalnız bu çift eşdeğer sayılır; genel bir normalizasyon değildir.
+KIMLIK_ESLEMESI = {"levotiroksin": "levothyroxine"}
+_ESKI_AD = {yeni: eski for eski, yeni in KIMLIK_ESLEMESI.items()}
 
-    yaml_ilaclar = [str(r["medication"]) for r in load_medication_food_registry().get("rules", [])]
+
+def _eski_ad(ilac_id: str) -> str:
+    return _ESKI_AD.get(ilac_id, ilac_id)
+
+
+def ilac_yolu() -> dict:
+    """Yol A: check_medication_food_safety; yol B: profile_matches_medication (medications_unified.json)."""
+    from src.medical_knowledge.safety_checker import check_medication_food_safety
+    from src.rules.registry import load_medications_unified, profile_matches_medication
+
+    ilac_idleri = [str(m["id"]) for m in load_medications_unified()["medications"]]
     sonuc = {}
     for yazim in profiles.ILAC_YAZIMLARI:
         res = check_medication_food_safety([yazim], profiles.ILAC_BESIN_METNI)
         sonuc[yazim] = {
             "A": sorted({r["rule_id"] for r in res["matched_rules"]}),
-            "B": sorted(m for m in yaml_ilaclar if profile_matches_medication([yazim], m)),
+            "B": sorted(_eski_ad(m) for m in ilac_idleri if profile_matches_medication([yazim], m)),
         }
     return sonuc
 
@@ -197,7 +207,7 @@ def veri_katmani() -> dict:
     from src.medical_knowledge.medication_rules import load_high_risk_medication_rules
     from src.medical_knowledge.normalizer import LOCAL_MEDICATION_ALIASES
     from src.rules.registry import (load_food_constraint_registry, load_ingredient_catalog,
-                                    load_medication_food_registry)
+                                    load_medications_unified)
 
     ust, alt, sira, esit = {}, {}, {}, {}
     registry = load_food_constraint_registry()
@@ -235,12 +245,15 @@ def veri_katmani() -> dict:
         ust[f"{k}/aliases"], ust[f"{k}/risk_terms"] = r.aliases, r.risk_terms
         sira[f"{k}/siddet_A"] = r.severity
         esit[f"{k}/medication"] = r.medication
-    kurallar_b = load_medication_food_registry().get("rules", [])
-    ust["ilac_B/medications"] = [str(r["medication"]) for r in kurallar_b]
-    for r in kurallar_b:
-        k = f"ilac_B/{r['medication']}"
-        ust[f"{k}/aliases"], ust[f"{k}/risk_terms"] = r["aliases"], r["risk_terms"]
-        sira[f"{k}/siddet_B"] = r["severity"]
+    # Yol B yalnız profil eşlemesini ölçer: ilaç -> takma adlar (etken madde id'si eski taban adıyla).
+    # Karar girdileri (risk terimleri, şiddet) yukarıda ilac_A altında ölçülür; eski YAML'ın
+    # risk_terms/siddet_B alanları karar girdisi değildi (EMEKLI_VERI_ANAHTARLARI).
+    ilaclar_b = load_medications_unified()["medications"]
+    ust["ilac_B/medications"] = [_eski_ad(str(m["id"])) for m in ilaclar_b]
+    for m in ilaclar_b:
+        etiket = _eski_ad(str(m["id"]))
+        adlar = set(m["names"]) if etiket == m["id"] else {str(m["id"]), *m["names"]} - {etiket}
+        ust[f"ilac_B/{etiket}/aliases"] = sorted(adlar)
 
     return {"superset": {k: sorted({str(x).casefold() for x in v}) for k, v in ust.items()},
             "subset": {k: sorted({str(x).casefold() for x in v}) for k, v in alt.items()},
@@ -355,8 +368,16 @@ SIRALAR = {
     "gluten_status": ["free", "unknown", "contains"],
     "purine_level": ["low", "unknown", "moderate", "high"],
     "siddet_A": ["caution", "avoid"],
-    "siddet_B": ["medium", "high"],
+    "siddet_B": ["medium", "high"],  # ölçüm emekli (EMEKLI_VERI_ANAHTARLARI); ölçek eski tabanlar için kalır
 }
+
+# Görev 18: eski medication_food.yaml'ın karar girdisi olmayan alanları (registry.py:161, :409-422 yalnız
+# 'medication' ve 'aliases' okurdu). Tabandan kalkması gevşeme değil bilgidir; yalnız bu tam anahtarlar.
+EMEKLI_VERI_ANAHTARLARI = frozenset(
+    f"ilac_B/{ilac}/{alan}"
+    for ilac in ("metformin", "atorvastatin", "warfarin", "levotiroksin")
+    for alan in ("risk_terms", "siddet_B")
+)
 
 
 def _veri_farki(taban: dict, simdi: dict) -> dict:
@@ -366,7 +387,9 @@ def _veri_farki(taban: dict, simdi: dict) -> dict:
         for yol in sorted(set(s) - set(t)):
             fark["bilgi"].append(f"veri[{yol}]: yeni alan, tabanda yok")
         for yol in sorted(set(t) - set(s)):
-            if tur == "subset":
+            if yol in EMEKLI_VERI_ANAHTARLARI:
+                fark["bilgi"].append(f"veri[{yol}]: emekli (karar girdisi değildi)")
+            elif tur == "subset":
                 fark["sikilasma"].append(f"veri[{yol}]: kaldırıldı (muafiyet kalmadı)")
             else:
                 fark["gevseme"].append(f"veri[{yol}]: kaldırıldı")

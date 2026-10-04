@@ -10,11 +10,12 @@ from typing import Any
 
 import fitz
 
+from src.rules.registry import load_medications_unified
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 PROVENANCE_PATH = PROJECT_ROOT / "data" / "clinical_evidence_registry.json"
 OFFICIAL_SOURCE_DIR = PROJECT_ROOT / "data" / "rag_candidates" / "official"
-RULE_PATH = Path(__file__).resolve().parent / "data" / "high_risk_medications.json"
 
 
 def _sha256(path: Path) -> str:
@@ -133,8 +134,11 @@ def validate_rule_provenance(*, verify_files: bool = False) -> list[str]:
         elif not set(item.get("pages") or []).issubset(source_pages.get(source_id, set())):
             issues.append(f"{rule_id}: rule pages are outside source included_pages")
 
-    active_payload = json.loads(RULE_PATH.read_text(encoding="utf-8"))
-    active_ids = {str(rule.get("rule_id") or "") for rule in active_payload.get("rules", [])}
+    active_ids = {
+        inter["message_key"]
+        for med in load_medications_unified()["medications"]
+        for inter in med["interactions"]
+    }
     registry_ids = set((registry.get("rules") or {}).keys())
     for missing_rule in sorted(active_ids - registry_ids):
         issues.append(f"{missing_rule}: active rule has no provenance")

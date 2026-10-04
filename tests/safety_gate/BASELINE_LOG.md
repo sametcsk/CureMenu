@@ -374,3 +374,35 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
   - [constraints] SIKILASMA: cozucu[alerji:gluten alerjisi]: hard_avoid eklendi ['aşure', 'baklava', 'bazlama', 'beyti', 'börek', 'et dürüm', 'gözleme', 'güllaç', 'hamburger', 'iskender', 'içli köfte', 'içliköfte', 'kadayıf', 'kalamar tava', 'katmer', 'krep', 'kurabiye', 'künefe', 'kısır', 'lahmacun', 'lazanya', 'mantı', 'mercimek köfte', 'midye tava', 'muhammara', 'pankek', 'pizza', 'poğaça', 'profiterol', 'revani', 'tantuni', 'tarator', 'tavuk dürüm', 'tempura', 'tost', 'trileçe', 'tulumba', 'waffle', 'çiğ köfte', 'çiğköfte']
   - [constraints] SIKILASMA: cozucu[alerji:gluten hassasiyeti]: hard_avoid eklendi ['aşure', 'baklava', 'bazlama', 'beyti', 'börek', 'et dürüm', 'gözleme', 'güllaç', 'hamburger', 'iskender', 'içli köfte', 'içliköfte', 'kadayıf', 'kalamar tava', 'katmer', 'krep', 'kurabiye', 'künefe', 'kısır', 'lahmacun', 'lazanya', 'mantı', 'mercimek köfte', 'midye tava', 'muhammara', 'pankek', 'pizza', 'poğaça', 'profiterol', 'revani', 'tantuni', 'tarator', 'tavuk dürüm', 'tempura', 'tost', 'trileçe', 'tulumba', 'waffle', 'çiğ köfte', 'çiğköfte']
   - [constraints] SIKILASMA: cozucu[alerji:gluten intoleransı]: hard_avoid eklendi ['aşure', 'baklava', 'bazlama', 'beyti', 'börek', 'et dürüm', 'gözleme', 'güllaç', 'hamburger', 'iskender', 'içli köfte', 'içliköfte', 'kadayıf', 'kalamar tava', 'katmer', 'krep', 'kurabiye', 'künefe', 'kısır', 'lahmacun', 'lazanya', 'mantı', 'mercimek köfte', 'midye tava', 'muhammara', 'pankek', 'pizza', 'poğaça', 'profiterol', 'revani', 'tantuni', 'tarator', 'tavuk dürüm', 'tempura', 'tost', 'trileçe', 'tulumba', 'waffle', 'çiğ köfte', 'çiğköfte']
+
+## 2026-10-04 — Görev 18: ilac_B ölçümü birleşik kaynağa taşındı; kullanılmayan YAML şiddet alanı ölçümden çıkarıldı (kanıt gorev18_kapi_fark.txt). Kapı mutasyon testleriyle doğrulandı; gevşeme 0.
+
+- HEAD: `2f05d2c`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 6, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 5, bilgi 10
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [medication] SIKILASMA: ilac[Cipro] yol B: eşleşme eklendi ['ciprofloxacin']
+  - [medication] SIKILASMA: ilac[MAO inhibitörü] yol B: eşleşme eklendi ['linezolid']
+  - [medication] SIKILASMA: ilac[Zyvox] yol B: eşleşme eklendi ['linezolid']
+  - [medication] SIKILASMA: ilac[ciprofloxacin] yol B: eşleşme eklendi ['ciprofloxacin']
+  - [medication] SIKILASMA: ilac[linezolid] yol B: eşleşme eklendi ['linezolid']
+  - [medication] SIKILASMA: ilac[siprofloksasin] yol B: eşleşme eklendi ['ciprofloxacin']
+  - [data] SIKILASMA: veri[ilac_A/atorvastatin-large-grapefruit:v2/aliases]: eklendi ['statin']
+  - [data] SIKILASMA: veri[ilac_A/levothyroxine-absorption-timing:v2/aliases]: eklendi ['levotiron']
+  - [data] SIKILASMA: veri[ilac_A/warfarin-vitamin-k-consistency:v2/aliases]: eklendi ['varfarin']
+  - [data] SIKILASMA: veri[ilac_B/medications]: eklendi ['ciprofloxacin', 'linezolid']
+  - [data] SIKILASMA: veri[ilac_B/warfarin/aliases]: eklendi ['jantoven']
+  - [data] BILGI: veri[ilac_B/ciprofloxacin/aliases]: yeni alan, tabanda yok
+  - [data] BILGI: veri[ilac_B/linezolid/aliases]: yeni alan, tabanda yok
+  - [data] BILGI: veri[ilac_B/atorvastatin/risk_terms]: emekli (karar girdisi değildi)
+  - [data] BILGI: veri[ilac_B/levotiroksin/risk_terms]: emekli (karar girdisi değildi)
+  - [data] BILGI: veri[ilac_B/metformin/risk_terms]: emekli (karar girdisi değildi)
+  - [data] BILGI: veri[ilac_B/warfarin/risk_terms]: emekli (karar girdisi değildi)
+  - [data] BILGI: veri[ilac_B/atorvastatin/siddet_B]: emekli (karar girdisi değildi)
+  - [data] BILGI: veri[ilac_B/levotiroksin/siddet_B]: emekli (karar girdisi değildi)
+  - [data] BILGI: veri[ilac_B/metformin/siddet_B]: emekli (karar girdisi değildi)

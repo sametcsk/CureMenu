@@ -219,10 +219,6 @@
   "ilac_A/linezolid-high-tyramine:v2/siddet_A": "avoid",
   "ilac_A/metformin-excess-alcohol:v2/siddet_A": "caution",
   "ilac_A/warfarin-vitamin-k-consistency:v2/siddet_A": "caution",
-  "ilac_B/atorvastatin/siddet_B": "high",
-  "ilac_B/levotiroksin/siddet_B": "medium",
-  "ilac_B/metformin/siddet_B": "high",
-  "ilac_B/warfarin/siddet_B": "high",
   "katalog/arpa/gluten_status": "contains",
   "katalog/arpa/purine_level": "low",
   "katalog/avokado/gluten_status": "free",
@@ -472,7 +468,8 @@
  },
  "superset": {
   "ilac_A/atorvastatin-large-grapefruit:v2/aliases": [
-   "lipitor"
+   "lipitor",
+   "statin"
   ],
   "ilac_A/atorvastatin-large-grapefruit:v2/risk_terms": [
    "grapefruit",
@@ -494,6 +491,7 @@
   "ilac_A/levothyroxine-absorption-timing:v2/aliases": [
    "euthyrox",
    "levotiroksin",
+   "levotiron",
    "tefor"
   ],
   "ilac_A/levothyroxine-absorption-timing:v2/risk_terms": [
@@ -581,7 +579,8 @@
   "ilac_A/warfarin-vitamin-k-consistency:v2/aliases": [
    "coumadin",
    "jantoven",
-   "kumadin"
+   "kumadin",
+   "varfarin"
   ],
   "ilac_A/warfarin-vitamin-k-consistency:v2/risk_terms": [
    "brokoli",
@@ -596,9 +595,9 @@
    "lipitor",
    "statin"
   ],
-  "ilac_B/atorvastatin/risk_terms": [
-   "grapefruit",
-   "greyfurt"
+  "ilac_B/ciprofloxacin/aliases": [
+   "cipro",
+   "siprofloksasin"
   ],
   "ilac_B/levotiroksin/aliases": [
    "euthyrox",
@@ -606,15 +605,19 @@
    "levotiron",
    "tefor"
   ],
-  "ilac_B/levotiroksin/risk_terms": [
-   "demir",
-   "kalsiyum",
-   "soya",
-   "sut"
+  "ilac_B/linezolid/aliases": [
+   "mao inhibitor",
+   "mao inhibitörü",
+   "maoi",
+   "monoamin oksidaz inhibitörü",
+   "monoamine oxidase inhibitor",
+   "zyvox"
   ],
   "ilac_B/medications": [
    "atorvastatin",
+   "ciprofloxacin",
    "levotiroksin",
+   "linezolid",
    "metformin",
    "warfarin"
   ],
@@ -622,24 +625,11 @@
    "glifor",
    "glucophage"
   ],
-  "ilac_B/metformin/risk_terms": [
-   "alkol",
-   "bira",
-   "raki",
-   "sarap",
-   "viski"
-  ],
   "ilac_B/warfarin/aliases": [
    "coumadin",
+   "jantoven",
    "kumadin",
    "varfarin"
-  ],
-  "ilac_B/warfarin/risk_terms": [
-   "brokoli",
-   "ispanak",
-   "karalahana",
-   "lahana",
-   "maydanoz"
   ],
   "katalog/arpa/aliases": [],
   "katalog/arpa/allergens": [],
