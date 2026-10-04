@@ -143,6 +143,19 @@ def text_avoids_ingredients(text: object, avoid_terms, etiket_onekleri=None) -> 
     return not avoided_ingredients_in_text(text, avoid_terms, etiket_onekleri)
 
 
+_MALZEME_YER_TUTUCU = {"bilinmiyor", "bilinmeyen", "belirsiz", "belirtilmemiş", "yok", "n a", "na", "unknown", "icerik bilinmiyor", "içerik bilinmiyor", "içerik belirtilmemiş"}
+
+
+def alerji_icerik_belirsiz(alerjiler, malzemeler) -> bool:
+    """Alerji VARSA ve malzeme bilinmiyorsa/boşsa True (fail-closed; çağıran "Kaçın" der)."""
+    bilinen = []
+    for m in _clean(malzemeler):
+        kelime = re.sub(r"[^\w]+", " ", tr_lower(m)).strip()
+        if kelime and not kelime.isdigit() and kelime not in _MALZEME_YER_TUTUCU:
+            bilinen.append(m)
+    return bool(_clean(alerjiler)) and not bilinen
+
+
 def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints:
     """PROFILE DATA -> STRUCTURED FOOD CONSTRAINTS (deterministic)."""
     diseases = _clean(profile.get("hastaliklar"))

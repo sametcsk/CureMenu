@@ -1,4 +1,3 @@
-streamlit>=1.45.0
 pydantic>=2.0.0
 langchain-google-genai
 langchain-chroma
@@ -17,7 +16,6 @@ beautifulsoup4
 # Server-side image processing; do not install opencv-python alongside this package.
 opencv-python-headless
 numpy
-tavily-python
 fastapi
 starlette==1.3.1
 uvicorn[standard]

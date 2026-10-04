@@ -51,3 +51,100 @@ def test_no_row_is_approved_without_expert_source():
 def test_scaffold_starts_fully_pending():
     # Initial scaffold: nothing is expert-approved yet.
     assert all(row["expert_status"] == "pending_review" for row in _rows())
+
+
+# ---------------------------------------------------------------------------
+# Diyetisyen pilotu: 15 vaka regresyon testi (Görev 16)
+#
+# Sistemin bugünkü kararı yalnız mevcut deterministik fonksiyonlardan hesaplanır
+# (resolve_food_constraints + avoided_ingredients_in_text + check_medication_food_safety).
+# Eşleme (öncelik sırası):
+#   Kaçın        : alerji VAR + içerik bilinmiyor/boş (ICERIK_BELIRSIZ) VEYA hard_avoid_ingredients yemekte geçer VEYA ilaç kuralı şiddeti "avoid"
+#   Emin değilim : çözümlenemeyen alerji öğesi VEYA bilinmeyen ilaç kaydı (severity "unknown")
+#   Dikkat       : caution_ingredients yemekte geçer VEYA ilaç kuralı şiddeti "caution"
+#   Uygun        : hiçbiri
+# Çözümlenemeyen HASTALIK adı karar değiştirmez (yalnız bağlam; değişmez kural 1).
+# Uyuşmayan vakalar xfail(strict=True): kural eklenince test XPASS ile kırılır, işaret kalkar.
+# ---------------------------------------------------------------------------
+from src.medical_knowledge.safety_checker import check_medication_food_safety  # noqa: E402
+from src.quality.food_constraints import (  # noqa: E402
+    alerji_icerik_belirsiz, avoided_ingredients_in_text, resolve_food_constraints,
+)
+
+
+def _pilot_karar(hastaliklar, alerjiler, ilaclar, yemek, malzemeler):
+    fc = resolve_food_constraints(
+        {"hastaliklar": hastaliklar, "alerjiler": alerjiler, "ilaclar": ilaclar}
+    )
+    metin = f"{yemek}: {', '.join(malzemeler)}"
+    if alerji_icerik_belirsiz(alerjiler, malzemeler):
+        return "Kaçın"
+    ilac = check_medication_food_safety(list(ilaclar), metin)
+    if avoided_ingredients_in_text(metin, fc.hard_avoid_ingredients, fc.etiket_onekleri) or ilac["severity"] == "avoid":
+        return "Kaçın"
+    cozumsuz_alerji = set(fc.unresolved_profile_items) - set(hastaliklar)
+    if cozumsuz_alerji or ilac["severity"] == "unknown":
+        return "Emin değilim"
+    if avoided_ingredients_in_text(metin, fc.caution_ingredients) or ilac["severity"] == "caution":
+        return "Dikkat"
+    return "Uygun"
+
+
+def _xf(alan):
+    return pytest.mark.xfail(strict=True, reason=f"klinik kural yok: {alan}")
+
+
+_PILOT = [
+    pytest.param("001", [], ["süt alerjisi"], [], "mantı",
+                 ["un", "yumurta", "kıyma", "soğan", "yoğurt", "tereyağı", "pul biber"], "Kaçın", id="001"),
+    pytest.param("002", [], ["süt alerjisi"], [], "zeytinyağlı taze fasulye",
+                 ["taze fasulye", "domates", "soğan", "zeytinyağı", "tuz"], "Uygun", id="002"),
+    pytest.param("003", [], ["fındık alerjisi"], [], "fıstıklı baklava",
+                 ["yufka", "antep fıstığı", "tereyağı", "şerbet"], "Dikkat",
+                 marks=_xf("fındık alerjisi ↔ antep fıstığı çapraz bulaşma/uyarı"), id="003"),
+    pytest.param("004", ["çölyak"], ["gluten alerjisi"], [], "ezogelin",
+                 ["kırmızı mercimek", "bulgur", "pirinç", "soğan", "salça", "nane"], "Kaçın", id="004"),
+    pytest.param("005", ["atriyal fibrilasyon"], [], ["varfarin"], "ıspanaklı börek",
+                 ["yufka", "ıspanak", "beyaz peynir", "yumurta", "süt"], "Dikkat", id="005"),
+    pytest.param("006", ["hiperkolesterolemi"], [], ["simvastatin"], "greyfurt suyu", ["greyfurt"], "Kaçın",
+                 marks=_xf("simvastatin ilaç kuralı (greyfurt)"), id="006"),
+    pytest.param("007", ["hipotiroidi"], [], ["levotiroksin"], "kahvaltı",
+                 ["beyaz peynir", "zeytin", "simit", "kahve"], "Dikkat", id="007"),
+    pytest.param("008", ["tip 2 diyabet"], [], ["metformin"], "sütlaç",
+                 ["süt", "pirinç", "şeker", "nişasta"], "Emin değilim",
+                 marks=_xf("belirsizlik sinyali: diyabet + yüksek glisemik yemek"), id="008"),
+    pytest.param("009", ["hipertansiyon", "kronik böbrek hastalığı"], [], ["ramipril", "spironolakton"],
+                 "kuru kayısı, muz", ["kuru kayısı", "muz"], "Kaçın",
+                 marks=_xf("ramipril/spironolakton potasyum ilaç kuralı + KBH potasyum"), id="009"),
+    pytest.param("010", ["hipertansiyon"], [], [], "sucuklu yumurta ve turşu",
+                 ["sucuk", "yumurta", "turşu"], "Kaçın",
+                 marks=_xf("hipertansiyon sodyum kuralı"), id="010"),
+    pytest.param("011", [], ["süt alerjisi", "fındık alerjisi"], [], "Şefin Özel Tabağı", [], "Kaçın", id="011"),
+    pytest.param("012", ["idrar yolu enfeksiyonu"], [], ["siprofloksasin"], "ayran",
+                 ["yoğurt", "su", "tuz"], "Dikkat", id="012"),
+    pytest.param("013", ["gut"], [], [], "ciğer tava", ["dana ciğeri", "un", "ayçiçek yağı"], "Kaçın",
+                 marks=_xf("gut: sakatat sert yasak (bugün yalnız Dikkat)"), id="013"),
+    pytest.param("014", [], ["yumurta alerjisi"], [], "fırında makarna",
+                 ["makarna", "süt", "yumurta", "kaşar peyniri", "tereyağı"], "Kaçın", id="014"),
+    pytest.param("015", ["tip 2 diyabet"], ["susam alerjisi"], ["metformin"], "mercimek köftesi",
+                 ["kırmızı mercimek", "ince bulgur", "soğan", "maydanoz", "zeytinyağı"], "Dikkat",
+                 marks=_xf("diyabet + susam alerjisi: bulgur/karbonhidrat ve çapraz bulaşma uyarısı"), id="015"),
+]
+
+
+@pytest.mark.parametrize("vaka,hastaliklar,alerjiler,ilaclar,yemek,malzemeler,beklenen", _PILOT)
+def test_pilot_vakasi(vaka, hastaliklar, alerjiler, ilaclar, yemek, malzemeler, beklenen):
+    assert _pilot_karar(hastaliklar, alerjiler, ilaclar, yemek, malzemeler) == beklenen
+
+
+def test_alerji_yokken_bilinmeyen_icerik_davranisi_degismez():
+    # Alerji yok: içerik bilinmese de ICERIK_BELIRSIZ tetiklenmez; karar eski yoldan (Uygun) çıkar.
+    assert not alerji_icerik_belirsiz([], [])
+    assert not alerji_icerik_belirsiz([], ["(bilinmiyor)"])
+    assert alerji_icerik_belirsiz(["süt alerjisi"], ["(bilinmiyor)"])
+    assert _pilot_karar([], [], [], "Şefin Özel Tabağı", []) == "Uygun"
+
+
+@pytest.mark.parametrize("m", ["-", "?", "Bilinmiyor.", "(YOK)", " ", None, "N/A", "...", "içerik belirtilmemiş"])
+def test_icerik_belirsiz_yer_tutucular_atlatilamaz(m):
+    assert alerji_icerik_belirsiz(["fıstık alerjisi"], [m])
