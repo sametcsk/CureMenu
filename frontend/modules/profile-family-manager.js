@@ -121,8 +121,16 @@ async function showOnboarding(mode = 'create') {
     });
 
     renderIlacChips('ob_ilac_chips', 'ob_ilaclar', metinler.yaygin_ilaclar || ILAC_SECENEKLERI_FALLBACK);
+    setGuvenCumlesi();
 
     modal.classList.remove('hidden');
+}
+
+const GUVEN_CUMLESI = 'Girdiğiniz bilgiler, beslenme önerilerinin size özel sunulabilmesi içindir.';
+
+function setGuvenCumlesi() {
+    const el = document.getElementById('ob_guven');
+    if (el) el.textContent = GUVEN_CUMLESI;
 }
 
 async function openProfileEditor() {
@@ -163,7 +171,13 @@ async function openProfileEditor() {
     setValue('ob_hastaliklar', (profil.hastaliklar || []).join(', '));
     setValue('ob_alerjiler', (profil.alerjiler || []).join(', '));
     setValue('ob_ilaclar', (profil.ilaclar || []).join(', '));
+    setValue('ob_intoleranslar', (profil.intoleranslar || []).join(', '));
+    setValue('ob_takviyeler', (profil.takviyeler || []).join(', '));
+    setValue('ob_su', profil.su_tuketimi ?? '');
+    setValue('ob_ogun', profil.ogun_duzeni ?? '');
+    setValue('ob_hazirlama', profil.yemek_hazirlama ?? '');
     setValue('ob_notlar', profil.notlar || '');
+    setGuvenCumlesi();
     const title = modal.querySelector('h3');
     if (title) title.textContent = 'Sağlık bilgilerini güncelle';
     const subtitle = modal.querySelector('h3 + p');
@@ -218,6 +232,11 @@ async function completeOnboarding() {
         hastaliklar: parseListInput(document.getElementById('ob_hastaliklar').value),
         alerjiler: parseListInput(document.getElementById('ob_alerjiler').value),
         ilaclar: parseListInput(document.getElementById('ob_ilaclar').value),
+        intoleranslar: parseListInput(document.getElementById('ob_intoleranslar').value),
+        takviyeler: parseListInput(document.getElementById('ob_takviyeler').value),
+        su_tuketimi: document.getElementById('ob_su')?.value || null,
+        ogun_duzeni: document.getElementById('ob_ogun')?.value || null,
+        yemek_hazirlama: document.getElementById('ob_hazirlama')?.value || null,
         hedef: document.getElementById('ob_hedef').value,
         notlar: document.getElementById('ob_notlar').value.trim() || null,
     };
