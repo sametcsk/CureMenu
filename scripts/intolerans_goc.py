@@ -22,6 +22,7 @@ from pathlib import Path
 from src.rules.registry import load_intolerance_options
 
 ONEK = "Önceki intolerans girişi: "
+TMP_DIZINI = (Path(__file__).resolve().parents[1] / ".tmp").resolve()  # .gitignore'da (*.tmp)
 
 
 def _arama_tablosu() -> dict[str, str]:
@@ -36,6 +37,7 @@ def _uye_goc(uye: dict, tablo: dict[str, str], istatistik: dict, eslesmeyenler: 
     mevcut = uye.get("intoleranslar")
     if not mevcut:
         return False
+    istatistik["intoleransli_uye"] += 1
     yeni: list[str] = []
     tasinan: list[str] = []
     for deger in mevcut:
@@ -63,7 +65,7 @@ def _uye_goc(uye: dict, tablo: dict[str, str], istatistik: dict, eslesmeyenler: 
 
 def goc(conn: sqlite3.Connection, *, apply: bool, geri_alma: Path | None) -> dict:
     tablo = _arama_tablosu()
-    istatistik = {"profil": 0, "degisen_profil": 0, "eslesen": 0, "eslesmeyen": 0, "bozuk_json": 0}
+    istatistik = {"profil": 0, "degisen_profil": 0, "eslesen": 0, "eslesmeyen": 0, "bozuk_json": 0, "intoleransli_uye": 0}
     eslesmeyenler: list[str] = []
     guncellemeler: list[tuple[str, str, str]] = []  # (account_id, eski, yeni)
     for account_id, ham in conn.execute("SELECT account_id, profil_data FROM profiles").fetchall():
@@ -84,6 +86,9 @@ def goc(conn: sqlite3.Connection, *, apply: bool, geri_alma: Path | None) -> dic
     if apply and guncellemeler:
         if geri_alma is None:
             raise SystemExit("--apply için --geri-alma dosya yolu zorunlu")
+        if TMP_DIZINI not in geri_alma.resolve().parents:
+            raise SystemExit(f"geri alma dosyası PHI içerir; yalnız {TMP_DIZINI} altına yazılabilir")
+        geri_alma.parent.mkdir(parents=True, exist_ok=True)
         geri_alma.write_text(
             json.dumps({hesap: eski for hesap, eski, _ in guncellemeler}, ensure_ascii=False), encoding="utf-8"
         )
@@ -118,7 +123,7 @@ def main() -> None:
     finally:
         conn.close()
     print(f"mod={'UYGULANDI' if args.apply else 'KURU_CALISMA'}")
-    for anahtar in ("profil", "degisen_profil", "eslesen", "eslesmeyen", "bozuk_json"):
+    for anahtar in ("profil", "intoleransli_uye", "degisen_profil", "eslesen", "eslesmeyen", "bozuk_json"):
         print(f"{anahtar}={sonuc[anahtar]}")
     print("eslesmeyen_metinler=" + json.dumps(sonuc["eslesmeyen_metinler"], ensure_ascii=False))
 

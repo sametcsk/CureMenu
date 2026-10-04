@@ -490,7 +490,9 @@ class RuleEngine:
 
             message = eslesme.mesaj
             matched_rules.append(rule["rule_id"])
-            if ingredient_group:
+            if ingredient_group and (catalog_rule_matches or group_matches):
+                # Yalnız gerçek içerik kanıtı grubu "karşılanmış" sayar; always_review (kanıtsız) tetik
+                # intolerans uyarısını bastırmaz.
                 matched_groups.add(ingredient_group)
             if catalog_rule_matches:
                 matched_ingredient = catalog_rule_matches[0].canonical_name

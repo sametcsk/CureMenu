@@ -27,9 +27,11 @@ from src.routers import analytics, auth, profile, chat, tools, governance, groce
 from src.logger import get_logger, log_failure
 from src.rate_limit import limiter
 from src.readiness import collect_readiness
+from src.rules.registry import load_intolerance_options
 
 logger = get_logger(__name__)
 settings.validate_startup_security()
+load_intolerance_options()  # fail-closed: bozuk seçim listesiyle uygulama açılmaz
 if settings.QUOTA_BYPASS:
     logger.warning("QUOTA_BYPASS açık — test modu")
 
