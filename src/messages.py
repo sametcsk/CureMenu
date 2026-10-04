@@ -19,6 +19,9 @@ PROFIL_GEREKLI = (
 )
 ONERI_OLUSTURULAMADI = "Üzgünüm, şu an bir öneri oluşturamadım. Lütfen tekrar deneyin."
 GUARDRAIL_UYARI = "Güvenli öneri oluşturulamadı: {sebep}"
+INTOLERANS_MESAJI = (
+    "İntoleransınız olan {malzeme} içeriyor; porsiyona ve toleransınıza göre dikkatli olun."
+)
 DENETIM_DOGRULANAMADI = (
     "Bu öneri tıbbi denetimden doğrulanarak geçemedi; bu yüzden sunmuyorum. "
     "Farklı bir seçenek isteyebilir ya da sağlık profesyonelinize danışabilirsiniz."

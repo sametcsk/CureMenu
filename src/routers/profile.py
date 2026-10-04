@@ -87,6 +87,7 @@ def _diyetisyene_bagli(account_id: str, target_key: str, db: sqlite3.Connection)
 # "gönderilmedi" ile "şu değer yazıldı" birbirinden ayırt edilebiliyor.
 _KORUNAN_BIYOMETRI_ALANLARI = (
     "boy", "kilo", "aktivite_duzeyi", "aktivite_surumu", "kalori_hedefi", "kalori_hizi",
+    "takviyeler", "intoleranslar", "su_tuketimi", "ogun_duzeni", "yemek_hazirlama",
 )
 # Bu sürümden itibaren her form altı kademeli ölçeği gönderir; sürümü istemci değil
 # sunucu damgalar, yoksa eski bir istemci "orta"yı yanlış çarpanla kaydettirirdi.

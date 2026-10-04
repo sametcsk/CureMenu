@@ -10,6 +10,7 @@ from src.quality.ingredient_catalog import (
     build_turkish_stem_pattern,
     normalize_catalog_text,
 )
+from src.messages import INTOLERANS_MESAJI
 from src.quality.evidence import SafetyFinding
 from src.rules.registry import load_food_constraint_registry
 
@@ -527,6 +528,20 @@ class RuleEngine:
             else:
                 found_warnings.append(message)
                 risk_score = max(risk_score, 0.4)
+
+        # Görev 19: intolerans yalnız Dikkat üretir (alerji/Kaçın yoluna girmez). Aynı kural alerjiyle
+        # zaten tetiklendiyse alerji kazanır ve intolerans uyarısı eklenmez.
+        intoleranslar = [str(v) for v in profile.get("intoleranslar") or [] if str(v).strip()]
+        if intoleranslar:
+            i_cozum = cozumle_profil({"alerjiler": intoleranslar, "hastaliklar": []}, registry=registry, catalog=catalog)
+            for eslesme in i_cozum.kurallar:
+                rule = eslesme.kural
+                grup = rule.get("ingredient_group")
+                if rule["rule_id"] in matched_rules or not grup:
+                    continue
+                if _group_evidence(texts, groups[grup]):
+                    found_warnings.append(INTOLERANS_MESAJI.format(malzeme=eslesme.profil_degerleri[0]))
+                    risk_score = max(risk_score, 0.4)
 
         for allergy_text in dict.fromkeys(igne.metin for igne in cozum.igneler if not igne.kurala_bagli):
             matches = [text for text in texts if contains_positive_food_mention(text, allergy_text)]

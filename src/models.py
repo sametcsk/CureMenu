@@ -1,5 +1,5 @@
 # Veri Modelleri
-from pydantic import BaseModel, BeforeValidator, Field, model_validator
+from pydantic import BaseModel, BeforeValidator, Field, field_validator, model_validator
 from enum import Enum   
 from typing import Annotated, Literal, Optional, List, Dict
 import uuid
@@ -80,6 +80,53 @@ class KaloriFormAlanlari(BaseModel):
     kalori_hizi: Optional[KaloriHizi] = None
 
 
+class SuTuketimi(str, Enum):
+    """Günlük ortalama su tüketimi aralığı; yalnızca saklanır, karara girmez."""
+
+    AZ_1L = "az_1l"
+    L1_2 = "1_2l"
+    L2_3 = "2_3l"
+    FAZLA_3L = "fazla_3l"
+
+
+class OgunDuzeni(str, Enum):
+    IKI_OGUN = "2_ogun"
+    UC_OGUN = "3_ogun"
+    DEGISKEN = "degisken"
+
+
+class YemekHazirlama(str, Enum):
+    EVET = "evet"
+    KISMEN = "kismen"
+    HAYIR = "hayir"
+
+
+_LISTE_ALAN_SINIRI = 20
+_LISTE_OGE_SINIRI = 60
+
+
+class YapilandirilmisProfilAlanlari(KaloriFormAlanlari):
+    """Diyetisyen geri bildirimi (Görev 19): hepsi isteğe bağlı, istek modellerinde None = "gönderilmedi"
+    (kayıtlı değer korunur). Takviyeler yalnız saklanır ve bağlama bilgi olarak geçer;
+    intoleranslar Dikkat üretir, alerji (Kaçın) yoluna girmez."""
+
+    takviyeler: Optional[list[str]] = None
+    intoleranslar: Optional[list[str]] = None
+    su_tuketimi: Optional[SuTuketimi] = None
+    ogun_duzeni: Optional[OgunDuzeni] = None
+    yemek_hazirlama: Optional[YemekHazirlama] = None
+
+    @field_validator("takviyeler", "intoleranslar")
+    @classmethod
+    def _listeyi_temizle(cls, deger):
+        if deger is None:
+            return None
+        temiz = [str(x).strip() for x in deger if str(x).strip()]
+        if len(temiz) > _LISTE_ALAN_SINIRI or any(len(x) > _LISTE_OGE_SINIRI for x in temiz):
+            raise ValueError("liste çok uzun")
+        return list(dict.fromkeys(temiz))
+
+
 class UygunlukDurumu(str, Enum):
     UYGUN = "uygun"
     DIKKATLI = "dikkatli"
@@ -87,7 +134,7 @@ class UygunlukDurumu(str, Enum):
 
 
 
-class AileUyesi(KaloriFormAlanlari): 
+class AileUyesi(YapilandirilmisProfilAlanlari):
     id: str = Field(default_factory=lambda: str(uuid.uuid4())[:8])
     ad: str
     yas: int = Field(ge=1, le=100)
@@ -226,7 +273,7 @@ class AccountDeletionRequest(BaseModel):
     sifre: str = Field(..., min_length=6, max_length=256)
     confirmation: Literal["DELETE"]
 
-class ProfilKaydetRequest(KaloriFormAlanlari):
+class ProfilKaydetRequest(YapilandirilmisProfilAlanlari):
     kullanici_adi: str = Field(..., min_length=2, max_length=40, pattern=r"^[A-Za-zÇçĞğİıÖöŞşÜü\s]+$")
     ad: str = Field(..., min_length=2, max_length=40, pattern=r"^[A-Za-zÇçĞğİıÖöŞşÜü\s]+$")
     yas: int = Field(..., ge=1, le=100)
@@ -248,7 +295,7 @@ class ProfilKaydetRequest(KaloriFormAlanlari):
     hedef: str = BeslenmeHedefi.GENEL.value
     notlar: Optional[str] = Field(default=None, max_length=1000)
 
-class AileUyesiEkleRequest(KaloriFormAlanlari):
+class AileUyesiEkleRequest(YapilandirilmisProfilAlanlari):
     ad: str = Field(..., min_length=2, max_length=40, pattern=r"^[A-Za-zÇçĞğİıÖöŞşÜü\s]+$")
     yas: int = Field(..., ge=1, le=100)
     cinsiyet: Cinsiyet
