@@ -88,7 +88,7 @@ def suz_tarifleri(
     `ad` verilirse yalnız adı tam eşleşen tarifler değerlendirilir: kısıt denetimi pahalıdır
     ve tek tarif arayan çağıran tüm kataloğu denetletmemelidir. Denetimin kendisi değişmez."""
     facts = grocery_profile_facts(snapshot)
-    profile = {"alerjiler": facts.allergies, "hastaliklar": facts.diseases}
+    profile = facts.quality_profile()
     engine = RuleEngine()
     uyarilar = _uzman_uyarilari(facts.diseases, facts.allergies, conn=conn)
 

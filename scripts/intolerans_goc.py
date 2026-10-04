@@ -4,6 +4,7 @@
 - Eşleşmeyen -> SİLİNMEZ; `notlar` alanının sonuna "Önceki intolerans girişi: <metin>" eklenir.
 - Varsayılan KURU ÇALIŞMA: hiçbir şey yazmaz. `--apply` yazar ve önce geri alma dosyasını üretir.
 - `--revert <dosya>` geri alma dosyasındaki özgün profil_data değerlerini geri yazar.
+- Geri alma dosyası tam profil verisi (PHI) içerir: `.tmp/` altına yazın, paylaşmayın, işi bitince silin.
 - Rapora yalnız sayılar ve eşleşmeyen metinler yazılır; hesap kimliği yazılmaz.
 
 Kullanım:
@@ -62,7 +63,7 @@ def _uye_goc(uye: dict, tablo: dict[str, str], istatistik: dict, eslesmeyenler: 
 
 def goc(conn: sqlite3.Connection, *, apply: bool, geri_alma: Path | None) -> dict:
     tablo = _arama_tablosu()
-    istatistik = {"profil": 0, "degisen_profil": 0, "eslesen": 0, "eslesmeyen": 0}
+    istatistik = {"profil": 0, "degisen_profil": 0, "eslesen": 0, "eslesmeyen": 0, "bozuk_json": 0}
     eslesmeyenler: list[str] = []
     guncellemeler: list[tuple[str, str, str]] = []  # (account_id, eski, yeni)
     for account_id, ham in conn.execute("SELECT account_id, profil_data FROM profiles").fetchall():
@@ -70,6 +71,7 @@ def goc(conn: sqlite3.Connection, *, apply: bool, geri_alma: Path | None) -> dic
         try:
             veri = json.loads(ham or "{}")
         except json.JSONDecodeError:
+            istatistik["bozuk_json"] += 1
             continue
         degisti = False
         uyeler = [veri.get("ana_kullanici"), *(veri.get("aile_uyeleri") or [])]
@@ -116,7 +118,7 @@ def main() -> None:
     finally:
         conn.close()
     print(f"mod={'UYGULANDI' if args.apply else 'KURU_CALISMA'}")
-    for anahtar in ("profil", "degisen_profil", "eslesen", "eslesmeyen"):
+    for anahtar in ("profil", "degisen_profil", "eslesen", "eslesmeyen", "bozuk_json"):
         print(f"{anahtar}={sonuc[anahtar]}")
     print("eslesmeyen_metinler=" + json.dumps(sonuc["eslesmeyen_metinler"], ensure_ascii=False))
 

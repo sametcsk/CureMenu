@@ -287,6 +287,7 @@ def resolve_food_constraints_from_snapshot(snapshot) -> ResolvedFoodConstraints:
         "alerjiler": list(getattr(snapshot, "allergies", []) or []),
         "hastaliklar": list(getattr(snapshot, "diseases", []) or []),
         "ilaclar": list(getattr(snapshot, "medications", []) or []),
+        "intoleranslar": list(getattr(snapshot, "intolerances", []) or []),
         "dietary_preferences": list(getattr(snapshot, "goals", []) or []),
     })
 
