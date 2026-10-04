@@ -13,10 +13,11 @@ def test_profil_formu_yeni_alanlar_kaydedilir_ve_yenilemede_durur(authenticated_
     page, context, _errors, _user = authenticated_page
     page.wait_for_function("window.currentProfile && window.currentProfile.ana_kullanici")
     page.evaluate("window.ProfileManager.openProfileEditor()")
-    page.wait_for_selector("#ob_intoleranslar")
+    page.wait_for_selector("#ob_intoleranslar input[value=laktoz]")
 
     assert page.locator("#ob_guven").text_content() == GUVEN
-    page.locator("#ob_intoleranslar").fill("laktoz")
+    assert "Notlar bölümüne yazabilirsiniz" in page.locator("#ob_intoleranslar").text_content()
+    page.locator("#ob_intoleranslar input[value=laktoz]").check()
     page.locator("#ob_takviyeler").fill("balık yağı, K vitamini")
     page.locator("#ob_su").select_option("1_2l")
     page.locator("#ob_ogun").select_option("degisken")
@@ -36,8 +37,9 @@ def test_profil_formu_yeni_alanlar_kaydedilir_ve_yenilemede_durur(authenticated_
     page.reload(wait_until="domcontentloaded")
     page.wait_for_function("window.currentProfile && window.currentProfile.ana_kullanici")
     page.evaluate("window.ProfileManager.openProfileEditor()")
-    page.wait_for_selector("#ob_intoleranslar")
-    assert page.locator("#ob_intoleranslar").input_value() == "laktoz"
+    page.wait_for_selector("#ob_intoleranslar input[value=laktoz]")
+    assert page.locator("#ob_intoleranslar input[value=laktoz]").is_checked()
+    assert not page.locator("#ob_intoleranslar input[value=sulfit]").is_checked()
     assert page.locator("#ob_takviyeler").input_value() == "balık yağı, K vitamini"
     assert page.locator("#ob_su").input_value() == "1_2l"
     assert page.locator("#ob_ogun").input_value() == "degisken"

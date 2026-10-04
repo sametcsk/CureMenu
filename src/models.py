@@ -127,6 +127,23 @@ class YapilandirilmisProfilAlanlari(KaloriFormAlanlari):
         return list(dict.fromkeys(temiz))
 
 
+class IstekProfilAlanlari(YapilandirilmisProfilAlanlari):
+    """İstek modelleri için: intoleranslar yalnız seçim listesindeki id'leri kabul eder (Görev 20).
+    Kayıtlı profil modeli (AileUyesi) bilerek gevşek kalır; eski serbest metin okunurken kırılmasın."""
+
+    @field_validator("intoleranslar")
+    @classmethod
+    def _yalniz_listedeki(cls, deger):
+        if deger is None:
+            return None
+        from src.rules.registry import load_intolerance_options
+        gecerli = load_intolerance_options()
+        gecersiz = [x for x in deger if x not in gecerli]
+        if gecersiz:
+            raise ValueError("intolerans listede yok; seçim listesinden seçin")
+        return deger
+
+
 class UygunlukDurumu(str, Enum):
     UYGUN = "uygun"
     DIKKATLI = "dikkatli"
@@ -273,7 +290,7 @@ class AccountDeletionRequest(BaseModel):
     sifre: str = Field(..., min_length=6, max_length=256)
     confirmation: Literal["DELETE"]
 
-class ProfilKaydetRequest(YapilandirilmisProfilAlanlari):
+class ProfilKaydetRequest(IstekProfilAlanlari):
     kullanici_adi: str = Field(..., min_length=2, max_length=40, pattern=r"^[A-Za-zÇçĞğİıÖöŞşÜü\s]+$")
     ad: str = Field(..., min_length=2, max_length=40, pattern=r"^[A-Za-zÇçĞğİıÖöŞşÜü\s]+$")
     yas: int = Field(..., ge=1, le=100)
@@ -295,7 +312,7 @@ class ProfilKaydetRequest(YapilandirilmisProfilAlanlari):
     hedef: str = BeslenmeHedefi.GENEL.value
     notlar: Optional[str] = Field(default=None, max_length=1000)
 
-class AileUyesiEkleRequest(YapilandirilmisProfilAlanlari):
+class AileUyesiEkleRequest(IstekProfilAlanlari):
     ad: str = Field(..., min_length=2, max_length=40, pattern=r"^[A-Za-zÇçĞğİıÖöŞşÜü\s]+$")
     yas: int = Field(..., ge=1, le=100)
     cinsiyet: Cinsiyet

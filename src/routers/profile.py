@@ -44,6 +44,7 @@ from src.messages import (
 from src.profile_context import profile_fingerprint_map
 from src.quality.metabolic import AKTIVITE_CARPANLARI, KaloriSinirlari, MetabolikHedef, hesapla_metabolik_hedef
 from src.config import settings
+from src.rules.registry import load_intolerance_options
 from src.db.dietitians import danisan_rizalari
 
 router = APIRouter()
@@ -122,6 +123,15 @@ async def get_profile(telefon: str = Depends(get_current_user), db: sqlite3.Conn
         "profil": data,
         "profile_fingerprints": profile_fingerprint_map(profil),
     }
+
+@router.get("/api/profile/intolerance-options")
+async def get_intolerance_options(_: str = Depends(get_current_user)):
+    """İntolerans seçim listesi (tek kaynak: src/rules/intolerance_options.json)."""
+    return {"success": True, "secenekler": [
+        {"id": o["id"], "etiket": o["etiket"], "aciklama": o["aciklama"]}
+        for o in load_intolerance_options().values()
+    ]}
+
 
 @router.post("/api/profile/save")
 async def save_profile(req: ProfilKaydetRequest, telefon: str = Depends(get_current_user), db: sqlite3.Connection = Depends(get_db)):

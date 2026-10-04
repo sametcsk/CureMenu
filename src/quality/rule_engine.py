@@ -12,7 +12,7 @@ from src.quality.ingredient_catalog import (
 )
 from src.messages import INTOLERANS_MESAJI
 from src.quality.evidence import SafetyFinding
-from src.rules.registry import load_food_constraint_registry
+from src.rules.registry import load_food_constraint_registry, resolve_intolerances
 
 
 def _normalize(value: str) -> str:
@@ -422,6 +422,7 @@ class RuleEngine:
         found_risks: list[str] = []
         found_warnings: list[str] = []
         matched_rules: list[str] = []
+        matched_groups: set[str] = set()
         evidence_findings: list[dict[str, Any]] = []
         risk_score = 0.0
         texts = [meal or "", *(ingredients or [])]
@@ -489,6 +490,8 @@ class RuleEngine:
 
             message = eslesme.mesaj
             matched_rules.append(rule["rule_id"])
+            if ingredient_group:
+                matched_groups.add(ingredient_group)
             if catalog_rule_matches:
                 matched_ingredient = catalog_rule_matches[0].canonical_name
                 matched_catalog_entry = catalog_rule_matches[0].canonical_name
@@ -531,16 +534,15 @@ class RuleEngine:
 
         # Görev 19: intolerans yalnız Dikkat üretir (alerji/Kaçın yoluna girmez). Aynı kural alerjiyle
         # zaten tetiklendiyse alerji kazanır ve intolerans uyarısı eklenmez.
-        intoleranslar = [str(v) for v in profile.get("intoleranslar") or [] if str(v).strip()]
-        if intoleranslar:
-            i_cozum = cozumle_profil({"alerjiler": intoleranslar, "hastaliklar": []}, registry=registry, catalog=catalog)
-            for eslesme in i_cozum.kurallar:
-                rule = eslesme.kural
-                grup = rule.get("ingredient_group")
-                if rule["rule_id"] in matched_rules or not grup:
+        # Görev 20: seçim listesi id'leri bir malzeme grubuna bağlıdır; aynı grup bir alerji/hastalık
+        # kuralıyla zaten tetiklendiyse (en sıkı karar) tek uyarı: intolerans uyarısı eklenmez.
+        secenekler, _ = resolve_intolerances(profile.get("intoleranslar"))
+        for secenek in secenekler:
+            for grup in secenek["ingredient_groups"]:
+                if grup in matched_groups:
                     continue
                 if _group_evidence(texts, groups[grup]):
-                    found_warnings.append(INTOLERANS_MESAJI.format(malzeme=eslesme.profil_degerleri[0]))
+                    found_warnings.append(INTOLERANS_MESAJI.format(malzeme=secenek["etiket"].casefold()))
                     risk_score = max(risk_score, 0.4)
 
         for allergy_text in dict.fromkeys(igne.metin for igne in cozum.igneler if not igne.kurala_bagli):

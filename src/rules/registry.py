@@ -396,3 +396,65 @@ def profile_matches_medication(medications: list[str] | tuple[str, ...], medicat
     from src.quality.rule_engine import _contains_profile_alias
     return any(_contains_profile_alias(med, aliases) for med in medications)
 
+
+
+INTOLERANCE_OPTIONS_PATH = RULE_DIR / "intolerance_options.json"
+
+
+def parse_intolerance_options(raw: Any, groups: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Intolerans seçim listesini doğrular (fail-closed): boş eşleme, tekrar eden id, bilinmeyen grup -> hata."""
+    if not isinstance(raw, dict) or raw.get("schema_version") != 1:
+        raise RuleRegistryError("intolerance_options: unsupported schema_version")
+    options = raw.get("options")
+    if not isinstance(options, list) or not options:
+        raise RuleRegistryError("intolerance_options must contain options")
+    result: dict[str, dict[str, Any]] = {}
+    for index, option in enumerate(options):
+        if not isinstance(option, dict):
+            raise RuleRegistryError(f"intolerance option #{index} must be a mapping")
+        option_id = str(option.get("id") or "").strip()
+        label = str(option.get("etiket") or "").strip()
+        if not option_id or not label:
+            raise RuleRegistryError(f"intolerance option #{index} needs id and etiket")
+        if option_id in result:
+            raise RuleRegistryError(f"duplicate intolerance option id: {option_id}")
+        mapped = _as_str_list(option.get("ingredient_groups"), field_name=f"{option_id}.ingredient_groups")
+        if not mapped:
+            raise RuleRegistryError(f"{option_id}: ingredient_groups must not be empty")
+        unknown = [group for group in mapped if group not in groups]
+        if unknown:
+            raise RuleRegistryError(f"{option_id}: unknown ingredient group {unknown[0]}")
+        result[option_id] = {
+            "id": option_id,
+            "etiket": label,
+            "ingredient_groups": mapped,
+            "aciklama": str(option.get("aciklama") or "").strip(),
+        }
+    return result
+
+
+@lru_cache(maxsize=1)
+def load_intolerance_options() -> dict[str, dict[str, Any]]:
+    """id -> seçenek. Dosya okunamaz ya da şema bozuksa açılışta/ilk kullanımda hata verir."""
+    try:
+        raw = json.loads(INTOLERANCE_OPTIONS_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuleRegistryError(f"intolerance options unreadable: {exc}") from exc
+    return parse_intolerance_options(raw, load_food_constraint_registry()["ingredient_groups"])
+
+
+def resolve_intolerances(values) -> tuple[list[dict[str, Any]], list[str]]:
+    """Profil intolerans değerleri -> (seçenekler, çözülemeyenler). Tek çözüm noktası: tüm karar yolları buradan geçer."""
+    options = load_intolerance_options()
+    resolved: list[dict[str, Any]] = []
+    unresolved: list[str] = []
+    for value in values or []:
+        text = str(value).strip()
+        if not text:
+            continue
+        option = options.get(text)
+        if option is None:
+            unresolved.append(text)
+        elif option not in resolved:
+            resolved.append(option)
+    return resolved, unresolved

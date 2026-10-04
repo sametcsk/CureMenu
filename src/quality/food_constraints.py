@@ -28,7 +28,7 @@ from typing import Any
 
 from src.quality.ingredient_catalog import IngredientCatalog
 from src.quality.rule_engine import _contains_profile_alias, cozumle_profil, gecerli_onekler
-from src.rules.registry import load_food_constraint_registry
+from src.rules.registry import load_food_constraint_registry, resolve_intolerances
 
 
 @dataclass(frozen=True)
@@ -220,30 +220,23 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
     # hard_avoid'daysa Dikkat listesine eklenmez. Çözülemeyen metin sessizce düşmez (değişmez 5).
     intoleranslar = _clean(profile.get("intoleranslar"))
     if intoleranslar:
-        i_cozum = cozumle_profil({"alerjiler": intoleranslar, "hastaliklar": []}, registry=registry, catalog=catalog)
+        # Görev 20: değerler seçim listesindeki id'lerdir; her biri bir malzeme grubuna bağlıdır.
+        # En sıkı karar kazanır: hard_avoid'daki terim Dikkat'e düşmez.
         kesin_terimler = {t.casefold() for t in hard_avoid}
-        i_dikkat: list[str] = []
-        for eslesme in i_cozum.kurallar:
-            rule = eslesme.kural
-            group = groups.get(rule.get("ingredient_group")) if rule.get("ingredient_group") else None
-            terms = _clean(group.get("aliases")) if group else []
-            i_dikkat.extend(terms)
-            evidence.append({
-                "rule_id": rule.get("rule_id"),
-                "ingredient_group": rule.get("ingredient_group"),
-                "level": "CAUTION",
-                "source_type": "deterministic_registry",
-                "terms": terms,
-                "intolerance": True,
-            })
-        for value in intoleranslar:
-            katalog = [m for igne in i_cozum.igneler if igne.kaynak == value for m in igne.katalog]
-            if value not in i_cozum.eslesen_degerler and not katalog:
-                unresolved.append(value)
-                continue
-            for canonical, alias in dict.fromkeys((m.canonical_name, m.matched_alias) for m in katalog):
-                i_dikkat.extend((canonical, alias))
-        caution.extend(t for t in i_dikkat if t.casefold() not in kesin_terimler)
+        secenekler, i_taninmayan = resolve_intolerances(intoleranslar)
+        unresolved.extend(i_taninmayan)
+        for secenek in secenekler:
+            for group_name in secenek["ingredient_groups"]:
+                terms = _clean(groups[group_name].get("aliases"))
+                caution.extend(t for t in terms if t.casefold() not in kesin_terimler)
+                evidence.append({
+                    "rule_id": f"intolerance-{secenek['id']}:v1",
+                    "ingredient_group": group_name,
+                    "level": "CAUTION",
+                    "source_type": "deterministic_registry",
+                    "terms": terms,
+                    "intolerance": True,
+                })
 
     condition_aliases = registry.get("condition_aliases", {})
     all_known_conditions: list[str] = []
