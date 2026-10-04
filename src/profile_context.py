@@ -48,6 +48,18 @@ def _profile_fingerprint(members: list[AileUyesi]) -> str:
             "goal": str(member.hedef or ""),
             "medical_history": str(member.tibbi_gecmis or ""),
             "notes": str(member.notlar or ""),
+            # Görev 19 alanları yalnız doluysa girer: boş profillerin parmak izi (ve hafıza
+            # alan adı) değişmez.
+            **{
+                anahtar: deger
+                for anahtar, deger in (
+                    ("intolerances", sorted(_dedupe(member.intoleranslar or []), key=str.casefold)),
+                    ("supplements", sorted(_dedupe(member.takviyeler or []), key=str.casefold)),
+                    ("meal_pattern", member.ogun_duzeni.value if member.ogun_duzeni else ""),
+                    ("cooking", member.yemek_hazirlama.value if member.yemek_hazirlama else ""),
+                )
+                if deger
+            },
         }
         for member in members
     ]
@@ -91,6 +103,10 @@ class ResolvedProfileSnapshot:
     family_member_id: str | None
     profile_summary: str
     relationship: str = ""
+    intolerances: tuple[str, ...] = ()
+    supplements: tuple[str, ...] = ()
+    meal_pattern: tuple[str, ...] = ()
+    cooking_ability: tuple[str, ...] = ()
 
     @property
     def memory_namespace(self) -> str:
@@ -102,6 +118,7 @@ class ResolvedProfileSnapshot:
             "hastaliklar": list(self.diseases),
             "alerjiler": list(self.allergies),
             "ilaclar": list(self.medications),
+            "intoleranslar": list(self.intolerances),
             "yas": min(self.ages) if self.ages else 30,
             "cinsiyet": self.genders[0] if len(self.genders) == 1 else "",
             "hedef": ", ".join(self.goals),
@@ -130,6 +147,8 @@ class ResolvedProfileSnapshot:
             "medical_history": list(self.medical_history),
             "notes": list(self.notes),
             "family_member_id": self.family_member_id,
+            # Yalnız doluysa: boş profillerin payload'ı değişmez.
+            **({"intolerances": list(self.intolerances)} if self.intolerances else {}),
         }
 
 
@@ -242,6 +261,10 @@ def resolve_profile_snapshot_from_profile(
         family_member_id=family_member_id,
         profile_summary=summary,
         relationship=(members[0].yakinlik or "") if target_scope == "member" and members else "",
+        intolerances=_dedupe([value for member in members for value in (member.intoleranslar or [])]),
+        supplements=_dedupe([value for member in members for value in (member.takviyeler or [])]),
+        meal_pattern=_dedupe([member.ogun_duzeni.value for member in members if member.ogun_duzeni]),
+        cooking_ability=_dedupe([member.yemek_hazirlama.value for member in members if member.yemek_hazirlama]),
     )
 
 

@@ -135,6 +135,7 @@ def _quality_profile_from_snapshot(snapshot: dict | None) -> dict:
         "alerjiler": list(data.get("allergies") or []),
         "hastaliklar": list(data.get("diseases") or []),
         "ilaclar": list(data.get("medications") or []),
+        "intoleranslar": list(data.get("intolerances") or []),
         "yas": min(ages) if ages else 30,
         "cinsiyet": genders[0] if len(genders) == 1 else "",
         "hedef": ", ".join(data.get("goals") or []),
@@ -1029,6 +1030,7 @@ def aile_ortak_menu_olustur(
         quality_profile = {
             "alerjiler": [*(a for p in family_profiles or () for a in p.get("alerjiler") or ()), *combined_constraints.hard_avoid_ingredients],
             "hastaliklar": list(combined_constraints.profile_health_labels),
+            "intoleranslar": [i for p in family_profiles or () for i in p.get("intoleranslar") or ()],
         }
         rule_result = RuleEngine().check_rules(quality_profile, "", [menu_text])
         if rule_result.get("found_risks"):

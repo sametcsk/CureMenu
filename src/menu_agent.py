@@ -37,6 +37,7 @@ def _profil_kisitlari(snapshot):
         "hastaliklar": list(snapshot.diseases),
         "alerjiler": list(snapshot.allergies),
         "ilaclar": list(snapshot.medications),
+        "intoleranslar": list(getattr(snapshot, "intolerances", ())),
     })
 
 
@@ -62,7 +63,8 @@ def _yemek_denetimi(parcalar: list[str], snapshot, fc=None) -> tuple[list[str], 
     # Kullanıcının yazdığı alerji verilir: katalogda karşılığı olmayan parça ("susam, fındık" -> susam)
     # yalnız ham iğne yolunda görülür. hard_avoid terimleri yukarıda etiket muafiyetiyle denetlendi.
     kural = RuleEngine().check_rules(
-        {"alerjiler": list(snapshot.allergies), "hastaliklar": list(fc.profile_health_labels)}, "", parcalar,
+        {"alerjiler": list(snapshot.allergies), "hastaliklar": list(fc.profile_health_labels),
+         "intoleranslar": list(getattr(snapshot, "intolerances", ()))}, "", parcalar,
     )
     ihlaller.extend(kural.get("found_risks") or [])
     dikkat = dikkat or bool(kural.get("found_warnings"))
