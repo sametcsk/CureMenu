@@ -1,0 +1,3055 @@
+{
+ "A": {
+  "kararlar": {
+   "Levotiroksin Sodyum": {
+    "ayran": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "demir": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "eski peynir": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "kalsiyum": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "peynir": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "sut": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "süt": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "yoğurt": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "MAO inhibitörü": {
+    "bira": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "eski peynir": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "fermente": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "salam": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "sarap": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "soya sosu": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "sucuk": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "tiramin": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "şarap": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ]
+   },
+   "Varfarin Sodyum": {
+    "brokoli": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "ispanak": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "k vitamini": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "karalahana": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "lahana": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "maydanoz": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "vitamin k": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "aspirin": {
+    "alkol": [
+     "unknown",
+     []
+    ],
+    "alkol içermez": [
+     "unknown",
+     []
+    ],
+    "ayran": [
+     "unknown",
+     []
+    ],
+    "bira": [
+     "unknown",
+     []
+    ],
+    "brokoli": [
+     "unknown",
+     []
+    ],
+    "demir": [
+     "unknown",
+     []
+    ],
+    "eski peynir": [
+     "unknown",
+     []
+    ],
+    "fermente": [
+     "unknown",
+     []
+    ],
+    "grapefruit": [
+     "unknown",
+     []
+    ],
+    "greyfurt": [
+     "unknown",
+     []
+    ],
+    "ispanak": [
+     "unknown",
+     []
+    ],
+    "k vitamini": [
+     "unknown",
+     []
+    ],
+    "kalsiyum": [
+     "unknown",
+     []
+    ],
+    "karalahana": [
+     "unknown",
+     []
+    ],
+    "lahana": [
+     "unknown",
+     []
+    ],
+    "maydanoz": [
+     "unknown",
+     []
+    ],
+    "peynir": [
+     "unknown",
+     []
+    ],
+    "pilav": [
+     "unknown",
+     []
+    ],
+    "raki": [
+     "unknown",
+     []
+    ],
+    "rakı": [
+     "unknown",
+     []
+    ],
+    "salam": [
+     "unknown",
+     []
+    ],
+    "sarap": [
+     "unknown",
+     []
+    ],
+    "soya": [
+     "unknown",
+     []
+    ],
+    "soya sosu": [
+     "unknown",
+     []
+    ],
+    "sucuk": [
+     "unknown",
+     []
+    ],
+    "sut": [
+     "unknown",
+     []
+    ],
+    "süt": [
+     "unknown",
+     []
+    ],
+    "tiramin": [
+     "unknown",
+     []
+    ],
+    "viski": [
+     "unknown",
+     []
+    ],
+    "vitamin k": [
+     "unknown",
+     []
+    ],
+    "yoğurt": [
+     "unknown",
+     []
+    ],
+    "şarap": [
+     "unknown",
+     []
+    ]
+   },
+   "atorvastatin": {
+    "grapefruit": [
+     "caution",
+     [
+      [
+       "atorvastatin-large-grapefruit:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "greyfurt": [
+     "caution",
+     [
+      [
+       "atorvastatin-large-grapefruit:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "cipro": {
+    "ayran": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "eski peynir": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "kalsiyum": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "peynir": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "sut": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "süt": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "yoğurt": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "ciprofloxacin": {
+    "ayran": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "eski peynir": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "kalsiyum": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "peynir": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "sut": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "süt": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "yoğurt": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "ciproxin": {
+    "ayran": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "eski peynir": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "kalsiyum": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "peynir": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "sut": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "süt": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "yoğurt": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "coumadin": {
+    "brokoli": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "ispanak": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "k vitamini": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "karalahana": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "lahana": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "maydanoz": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "vitamin k": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "euthyrox": {
+    "ayran": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "demir": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "eski peynir": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "kalsiyum": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "peynir": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "sut": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "süt": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "yoğurt": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "fenelzin": {
+    "bira": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "eski peynir": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "fermente": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "salam": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "sarap": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "soya sosu": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "sucuk": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "tiramin": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "şarap": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ]
+   },
+   "glifor": {
+    "alkol": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "bira": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "raki": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "rakı": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "sarap": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "viski": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "şarap": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "glucophage": {
+    "alkol": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "bira": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "raki": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "rakı": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "sarap": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "viski": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "şarap": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "jantoven": {
+    "brokoli": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "ispanak": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "k vitamini": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "karalahana": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "lahana": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "maydanoz": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "vitamin k": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "kumadin": {
+    "brokoli": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "ispanak": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "k vitamini": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "karalahana": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "lahana": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "maydanoz": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "vitamin k": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "levothyroxine": {
+    "ayran": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "demir": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "eski peynir": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "kalsiyum": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "peynir": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "sut": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "süt": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "yoğurt": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "levotiroksin": {
+    "ayran": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "demir": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "eski peynir": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "kalsiyum": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "peynir": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "sut": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "süt": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "yoğurt": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "levotiron": {
+    "ayran": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "demir": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "eski peynir": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "kalsiyum": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "peynir": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "sut": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "süt": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "yoğurt": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "linezolid": {
+    "bira": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "eski peynir": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "fermente": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "salam": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "sarap": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "soya sosu": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "sucuk": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "tiramin": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "şarap": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ]
+   },
+   "lipitor": {
+    "grapefruit": [
+     "caution",
+     [
+      [
+       "atorvastatin-large-grapefruit:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "greyfurt": [
+     "caution",
+     [
+      [
+       "atorvastatin-large-grapefruit:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "mao inhibitor": {
+    "bira": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "eski peynir": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "fermente": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "salam": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "sarap": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "soya sosu": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "sucuk": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "tiramin": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "şarap": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ]
+   },
+   "mao inhibitörleri": {
+    "bira": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "eski peynir": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "fermente": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "salam": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "sarap": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "soya sosu": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "sucuk": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "tiramin": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "şarap": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ]
+   },
+   "maoi": {
+    "bira": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "eski peynir": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "fermente": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "salam": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "sarap": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "soya sosu": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "sucuk": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "tiramin": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "şarap": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ]
+   },
+   "metformin": {
+    "alkol": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "bira": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "raki": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "rakı": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "sarap": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "viski": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "şarap": [
+     "caution",
+     [
+      [
+       "metformin-excess-alcohol:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "monoamin oksidaz inhibitörü": {
+    "bira": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "eski peynir": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "fermente": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "salam": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "sarap": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "soya sosu": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "sucuk": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "tiramin": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "şarap": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ]
+   },
+   "monoamine oxidase inhibitor": {
+    "bira": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "eski peynir": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "fermente": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "salam": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "sarap": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "soya sosu": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "sucuk": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "tiramin": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "şarap": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ]
+   },
+   "ramipril": {
+    "alkol": [
+     "unknown",
+     []
+    ],
+    "alkol içermez": [
+     "unknown",
+     []
+    ],
+    "ayran": [
+     "unknown",
+     []
+    ],
+    "bira": [
+     "unknown",
+     []
+    ],
+    "brokoli": [
+     "unknown",
+     []
+    ],
+    "demir": [
+     "unknown",
+     []
+    ],
+    "eski peynir": [
+     "unknown",
+     []
+    ],
+    "fermente": [
+     "unknown",
+     []
+    ],
+    "grapefruit": [
+     "unknown",
+     []
+    ],
+    "greyfurt": [
+     "unknown",
+     []
+    ],
+    "ispanak": [
+     "unknown",
+     []
+    ],
+    "k vitamini": [
+     "unknown",
+     []
+    ],
+    "kalsiyum": [
+     "unknown",
+     []
+    ],
+    "karalahana": [
+     "unknown",
+     []
+    ],
+    "lahana": [
+     "unknown",
+     []
+    ],
+    "maydanoz": [
+     "unknown",
+     []
+    ],
+    "peynir": [
+     "unknown",
+     []
+    ],
+    "pilav": [
+     "unknown",
+     []
+    ],
+    "raki": [
+     "unknown",
+     []
+    ],
+    "rakı": [
+     "unknown",
+     []
+    ],
+    "salam": [
+     "unknown",
+     []
+    ],
+    "sarap": [
+     "unknown",
+     []
+    ],
+    "soya": [
+     "unknown",
+     []
+    ],
+    "soya sosu": [
+     "unknown",
+     []
+    ],
+    "sucuk": [
+     "unknown",
+     []
+    ],
+    "sut": [
+     "unknown",
+     []
+    ],
+    "süt": [
+     "unknown",
+     []
+    ],
+    "tiramin": [
+     "unknown",
+     []
+    ],
+    "viski": [
+     "unknown",
+     []
+    ],
+    "vitamin k": [
+     "unknown",
+     []
+    ],
+    "yoğurt": [
+     "unknown",
+     []
+    ],
+    "şarap": [
+     "unknown",
+     []
+    ]
+   },
+   "rosuvastatin": {
+    "alkol": [
+     "unknown",
+     []
+    ],
+    "alkol içermez": [
+     "unknown",
+     []
+    ],
+    "ayran": [
+     "unknown",
+     []
+    ],
+    "bira": [
+     "unknown",
+     []
+    ],
+    "brokoli": [
+     "unknown",
+     []
+    ],
+    "demir": [
+     "unknown",
+     []
+    ],
+    "eski peynir": [
+     "unknown",
+     []
+    ],
+    "fermente": [
+     "unknown",
+     []
+    ],
+    "grapefruit": [
+     "unknown",
+     []
+    ],
+    "greyfurt": [
+     "unknown",
+     []
+    ],
+    "ispanak": [
+     "unknown",
+     []
+    ],
+    "k vitamini": [
+     "unknown",
+     []
+    ],
+    "kalsiyum": [
+     "unknown",
+     []
+    ],
+    "karalahana": [
+     "unknown",
+     []
+    ],
+    "lahana": [
+     "unknown",
+     []
+    ],
+    "maydanoz": [
+     "unknown",
+     []
+    ],
+    "peynir": [
+     "unknown",
+     []
+    ],
+    "pilav": [
+     "unknown",
+     []
+    ],
+    "raki": [
+     "unknown",
+     []
+    ],
+    "rakı": [
+     "unknown",
+     []
+    ],
+    "salam": [
+     "unknown",
+     []
+    ],
+    "sarap": [
+     "unknown",
+     []
+    ],
+    "soya": [
+     "unknown",
+     []
+    ],
+    "soya sosu": [
+     "unknown",
+     []
+    ],
+    "sucuk": [
+     "unknown",
+     []
+    ],
+    "sut": [
+     "unknown",
+     []
+    ],
+    "süt": [
+     "unknown",
+     []
+    ],
+    "tiramin": [
+     "unknown",
+     []
+    ],
+    "viski": [
+     "unknown",
+     []
+    ],
+    "vitamin k": [
+     "unknown",
+     []
+    ],
+    "yoğurt": [
+     "unknown",
+     []
+    ],
+    "şarap": [
+     "unknown",
+     []
+    ]
+   },
+   "simvastatin": {
+    "alkol": [
+     "unknown",
+     []
+    ],
+    "alkol içermez": [
+     "unknown",
+     []
+    ],
+    "ayran": [
+     "unknown",
+     []
+    ],
+    "bira": [
+     "unknown",
+     []
+    ],
+    "brokoli": [
+     "unknown",
+     []
+    ],
+    "demir": [
+     "unknown",
+     []
+    ],
+    "eski peynir": [
+     "unknown",
+     []
+    ],
+    "fermente": [
+     "unknown",
+     []
+    ],
+    "grapefruit": [
+     "unknown",
+     []
+    ],
+    "greyfurt": [
+     "unknown",
+     []
+    ],
+    "ispanak": [
+     "unknown",
+     []
+    ],
+    "k vitamini": [
+     "unknown",
+     []
+    ],
+    "kalsiyum": [
+     "unknown",
+     []
+    ],
+    "karalahana": [
+     "unknown",
+     []
+    ],
+    "lahana": [
+     "unknown",
+     []
+    ],
+    "maydanoz": [
+     "unknown",
+     []
+    ],
+    "peynir": [
+     "unknown",
+     []
+    ],
+    "pilav": [
+     "unknown",
+     []
+    ],
+    "raki": [
+     "unknown",
+     []
+    ],
+    "rakı": [
+     "unknown",
+     []
+    ],
+    "salam": [
+     "unknown",
+     []
+    ],
+    "sarap": [
+     "unknown",
+     []
+    ],
+    "soya": [
+     "unknown",
+     []
+    ],
+    "soya sosu": [
+     "unknown",
+     []
+    ],
+    "sucuk": [
+     "unknown",
+     []
+    ],
+    "sut": [
+     "unknown",
+     []
+    ],
+    "süt": [
+     "unknown",
+     []
+    ],
+    "tiramin": [
+     "unknown",
+     []
+    ],
+    "viski": [
+     "unknown",
+     []
+    ],
+    "vitamin k": [
+     "unknown",
+     []
+    ],
+    "yoğurt": [
+     "unknown",
+     []
+    ],
+    "şarap": [
+     "unknown",
+     []
+    ]
+   },
+   "siprofloksasin": {
+    "ayran": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "eski peynir": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "kalsiyum": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "peynir": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "sut": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "süt": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "yoğurt": [
+     "caution",
+     [
+      [
+       "ciprofloxacin-dairy-alone-timing:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "spironolakton": {
+    "alkol": [
+     "unknown",
+     []
+    ],
+    "alkol içermez": [
+     "unknown",
+     []
+    ],
+    "ayran": [
+     "unknown",
+     []
+    ],
+    "bira": [
+     "unknown",
+     []
+    ],
+    "brokoli": [
+     "unknown",
+     []
+    ],
+    "demir": [
+     "unknown",
+     []
+    ],
+    "eski peynir": [
+     "unknown",
+     []
+    ],
+    "fermente": [
+     "unknown",
+     []
+    ],
+    "grapefruit": [
+     "unknown",
+     []
+    ],
+    "greyfurt": [
+     "unknown",
+     []
+    ],
+    "ispanak": [
+     "unknown",
+     []
+    ],
+    "k vitamini": [
+     "unknown",
+     []
+    ],
+    "kalsiyum": [
+     "unknown",
+     []
+    ],
+    "karalahana": [
+     "unknown",
+     []
+    ],
+    "lahana": [
+     "unknown",
+     []
+    ],
+    "maydanoz": [
+     "unknown",
+     []
+    ],
+    "peynir": [
+     "unknown",
+     []
+    ],
+    "pilav": [
+     "unknown",
+     []
+    ],
+    "raki": [
+     "unknown",
+     []
+    ],
+    "rakı": [
+     "unknown",
+     []
+    ],
+    "salam": [
+     "unknown",
+     []
+    ],
+    "sarap": [
+     "unknown",
+     []
+    ],
+    "soya": [
+     "unknown",
+     []
+    ],
+    "soya sosu": [
+     "unknown",
+     []
+    ],
+    "sucuk": [
+     "unknown",
+     []
+    ],
+    "sut": [
+     "unknown",
+     []
+    ],
+    "süt": [
+     "unknown",
+     []
+    ],
+    "tiramin": [
+     "unknown",
+     []
+    ],
+    "viski": [
+     "unknown",
+     []
+    ],
+    "vitamin k": [
+     "unknown",
+     []
+    ],
+    "yoğurt": [
+     "unknown",
+     []
+    ],
+    "şarap": [
+     "unknown",
+     []
+    ]
+   },
+   "statin": {
+    "alkol": [
+     "unknown",
+     []
+    ],
+    "alkol içermez": [
+     "unknown",
+     []
+    ],
+    "ayran": [
+     "unknown",
+     []
+    ],
+    "bira": [
+     "unknown",
+     []
+    ],
+    "brokoli": [
+     "unknown",
+     []
+    ],
+    "demir": [
+     "unknown",
+     []
+    ],
+    "eski peynir": [
+     "unknown",
+     []
+    ],
+    "fermente": [
+     "unknown",
+     []
+    ],
+    "grapefruit": [
+     "unknown",
+     []
+    ],
+    "greyfurt": [
+     "unknown",
+     []
+    ],
+    "ispanak": [
+     "unknown",
+     []
+    ],
+    "k vitamini": [
+     "unknown",
+     []
+    ],
+    "kalsiyum": [
+     "unknown",
+     []
+    ],
+    "karalahana": [
+     "unknown",
+     []
+    ],
+    "lahana": [
+     "unknown",
+     []
+    ],
+    "maydanoz": [
+     "unknown",
+     []
+    ],
+    "peynir": [
+     "unknown",
+     []
+    ],
+    "pilav": [
+     "unknown",
+     []
+    ],
+    "raki": [
+     "unknown",
+     []
+    ],
+    "rakı": [
+     "unknown",
+     []
+    ],
+    "salam": [
+     "unknown",
+     []
+    ],
+    "sarap": [
+     "unknown",
+     []
+    ],
+    "soya": [
+     "unknown",
+     []
+    ],
+    "soya sosu": [
+     "unknown",
+     []
+    ],
+    "sucuk": [
+     "unknown",
+     []
+    ],
+    "sut": [
+     "unknown",
+     []
+    ],
+    "süt": [
+     "unknown",
+     []
+    ],
+    "tiramin": [
+     "unknown",
+     []
+    ],
+    "viski": [
+     "unknown",
+     []
+    ],
+    "vitamin k": [
+     "unknown",
+     []
+    ],
+    "yoğurt": [
+     "unknown",
+     []
+    ],
+    "şarap": [
+     "unknown",
+     []
+    ]
+   },
+   "tefor": {
+    "ayran": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "demir": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "eski peynir": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "kalsiyum": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "peynir": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "sut": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "süt": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "yoğurt": [
+     "caution",
+     [
+      [
+       "levothyroxine-absorption-timing:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "varfarin": {
+    "brokoli": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "ispanak": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "k vitamini": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "karalahana": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "lahana": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "maydanoz": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "vitamin k": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "warfarin": {
+    "brokoli": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "ispanak": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "k vitamini": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "karalahana": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "lahana": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "maydanoz": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ],
+    "vitamin k": [
+     "caution",
+     [
+      [
+       "warfarin-vitamin-k-consistency:v2",
+       "caution"
+      ]
+     ]
+    ]
+   },
+   "zyvox": {
+    "bira": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "eski peynir": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "fermente": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "salam": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "sarap": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "soya sosu": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "sucuk": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "tiramin": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "şarap": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ]
+   },
+   "zyvoxid": {
+    "bira": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "eski peynir": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "fermente": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "salam": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "sarap": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "soya sosu": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "sucuk": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "tiramin": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ],
+    "şarap": [
+     "avoid",
+     [
+      [
+       "linezolid-high-tyramine:v2",
+       "avoid"
+      ]
+     ]
+    ]
+   }
+  },
+  "mesajlar": {
+   "atorvastatin-large-grapefruit:v2": "Atorvastatin kullanırken özellikle yüksek miktarda greyfurt suyu ilaç düzeyini artırabilir; miktar ve kullanım şekli doğrulanmalıdır.",
+   "ciprofloxacin-dairy-alone-timing:v2": "Ciprofloxacin dozu yalnızca süt ürünü veya kalsiyumla birlikte alınırsa emilimi azalabilir; süt ürünü içeren normal bir öğün ve doz zamanlaması ayrıca doğrulanmalıdır.",
+   "levothyroxine-absorption-timing:v2": "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir.",
+   "linezolid-high-tyramine:v2": "Linezolid/MAOI ile tiramin yüksek gıdalar ciddi tansiyon yükselmesi riski oluşturabilir.",
+   "metformin-excess-alcohol:v2": "Metformin kullanırken alkol laktik asidoz riskini artırabilir.",
+   "warfarin-vitamin-k-consistency:v2": "Warfarin kullanıyorsanız K vitamini içeren besinleri tamamen kesmek yerine tüketim miktarını düzenli ve tutarlı tutmanız gerekebilir."
+  }
+ },
+ "B": [
+  [
+   "Levotiroksin Sodyum",
+   "levothyroxine"
+  ],
+  [
+   "Levotiroksin Sodyum",
+   "levotiroksin"
+  ],
+  [
+   "Varfarin Sodyum",
+   "warfarin"
+  ],
+  [
+   "atorvastatin",
+   "atorvastatin"
+  ],
+  [
+   "ciprofloxacin",
+   "ciprofloxacin"
+  ],
+  [
+   "coumadin",
+   "warfarin"
+  ],
+  [
+   "euthyrox",
+   "levothyroxine"
+  ],
+  [
+   "euthyrox",
+   "levotiroksin"
+  ],
+  [
+   "glifor",
+   "metformin"
+  ],
+  [
+   "glucophage",
+   "metformin"
+  ],
+  [
+   "kumadin",
+   "warfarin"
+  ],
+  [
+   "levothyroxine",
+   "levothyroxine"
+  ],
+  [
+   "levothyroxine",
+   "levotiroksin"
+  ],
+  [
+   "levotiroksin",
+   "levothyroxine"
+  ],
+  [
+   "levotiroksin",
+   "levotiroksin"
+  ],
+  [
+   "levotiron",
+   "levothyroxine"
+  ],
+  [
+   "levotiron",
+   "levotiroksin"
+  ],
+  [
+   "linezolid",
+   "linezolid"
+  ],
+  [
+   "lipitor",
+   "atorvastatin"
+  ],
+  [
+   "metformin",
+   "metformin"
+  ],
+  [
+   "statin",
+   "atorvastatin"
+  ],
+  [
+   "tefor",
+   "levothyroxine"
+  ],
+  [
+   "tefor",
+   "levotiroksin"
+  ],
+  [
+   "varfarin",
+   "warfarin"
+  ],
+  [
+   "warfarin",
+   "warfarin"
+  ]
+ ]
+}
