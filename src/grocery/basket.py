@@ -29,6 +29,7 @@ def build_basket_summary(
     allergies: list[str],
     diseases: list[str],
     medications: list[str] | None = None,
+    intolerances: list[str] | None = None,
     location_context: str | None = None,
 ) -> dict:
     items = []
@@ -47,6 +48,7 @@ def build_basket_summary(
             allergies=allergies,
             diseases=diseases,
             medications=medications or [],
+            intolerances=intolerances or [],
         )
         status_counts[health.status] += 1
 

@@ -115,6 +115,7 @@ def llm_kisit_ozeti(snapshot) -> KisitOzeti:
         "hastaliklar": hastaliklar,
         "alerjiler": _alan(snapshot, "allergies"),
         "ilaclar": ilaclar,
+        "intoleranslar": _alan(snapshot, "intolerances"),
     })
 
     kurallar = {k.get("rule_id"): k for k in load_food_constraint_registry().get("profile_rules", [])}

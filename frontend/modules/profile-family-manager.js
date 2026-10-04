@@ -122,6 +122,7 @@ async function showOnboarding(mode = 'create') {
 
     renderIlacChips('ob_ilac_chips', 'ob_ilaclar', metinler.yaygin_ilaclar || ILAC_SECENEKLERI_FALLBACK);
     setGuvenCumlesi();
+    await renderIntoleransSecimi('ob_intoleranslar', []);
 
     modal.classList.remove('hidden');
 }
@@ -131,6 +132,56 @@ const GUVEN_CUMLESI = 'Girdiğiniz bilgiler, beslenme önerilerinin size özel s
 function setGuvenCumlesi() {
     const el = document.getElementById('ob_guven');
     if (el) el.textContent = GUVEN_CUMLESI;
+}
+
+const INTOLERANS_NOT_SATIRI = 'Listede olmayan bir intoleransınız varsa Notlar bölümüne yazabilirsiniz; bu bilgi önerilerde dikkate alınır ama otomatik kontrol yapılmaz.';
+let intoleransSecenekleri = null;
+
+// Seçim listesi sunucudan gelir (tek kaynak: src/rules/intolerance_options.json). Ana profil ve aile
+// üyesi formu aynı iki fonksiyonu kullanır.
+async function renderIntoleransSecimi(kapId, secili) {
+    const kap = document.getElementById(kapId);
+    if (!kap) return;
+    // Aynı kapta eşzamanlı iki çağrı olursa son ÇAĞRI kazanır (sıfırlama render'ı seçili render'ı ezmesin).
+    const sira = (kap._intoleransSira = (kap._intoleransSira || 0) + 1);
+    if (!intoleransSecenekleri) {
+        const { res, data } = await safeFetchJson(API + '/api/profile/intolerance-options');
+        intoleransSecenekleri = res.ok && data ? data.secenekler || [] : [];
+    }
+    if (sira !== kap._intoleransSira) return;
+    kap.innerHTML = '';
+    intoleransSecenekleri.forEach(secenek => {
+        const satir = document.createElement('label');
+        satir.className = 'flex items-start gap-2';
+        const kutu = document.createElement('input');
+        kutu.type = 'checkbox';
+        kutu.value = secenek.id;
+        kutu.checked = (secili || []).includes(secenek.id);
+        const metin = document.createElement('span');
+        const baslik = document.createElement('span');
+        baslik.className = 'font-medium';
+        baslik.textContent = secenek.etiket;
+        const aciklama = document.createElement('span');
+        aciklama.className = 'block text-xs text-on-surface-variant';
+        aciklama.textContent = secenek.aciklama;
+        metin.append(baslik, aciklama);
+        satir.append(kutu, metin);
+        kap.appendChild(satir);
+    });
+    const not = document.createElement('p');
+    not.className = 'text-xs text-on-surface-variant';
+    not.textContent = INTOLERANS_NOT_SATIRI;
+    kap.appendChild(not);
+}
+
+function okuIntoleransSecimi(kapId) {
+    return Array.from(document.querySelectorAll(`#${kapId} input[type=checkbox]:checked`)).map(k => k.value);
+}
+
+// Listede olmayan (eski serbest metin) değer sessizce düşmesin: notlara taşınır.
+function listeDisiIntoleransNotu(degerler) {
+    const bilinen = new Set((intoleransSecenekleri || []).map(s => s.id));
+    return (degerler || []).filter(d => !bilinen.has(d)).map(d => `Önceki intolerans girişi: ${d}`).join(' ');
 }
 
 async function openProfileEditor() {
@@ -171,12 +222,12 @@ async function openProfileEditor() {
     setValue('ob_hastaliklar', (profil.hastaliklar || []).join(', '));
     setValue('ob_alerjiler', (profil.alerjiler || []).join(', '));
     setValue('ob_ilaclar', (profil.ilaclar || []).join(', '));
-    setValue('ob_intoleranslar', (profil.intoleranslar || []).join(', '));
+    await renderIntoleransSecimi('ob_intoleranslar', profil.intoleranslar);
     setValue('ob_takviyeler', (profil.takviyeler || []).join(', '));
     setValue('ob_su', profil.su_tuketimi ?? '');
     setValue('ob_ogun', profil.ogun_duzeni ?? '');
     setValue('ob_hazirlama', profil.yemek_hazirlama ?? '');
-    setValue('ob_notlar', profil.notlar || '');
+    setValue('ob_notlar', [profil.notlar, listeDisiIntoleransNotu(profil.intoleranslar)].filter(Boolean).join(' '));
     setGuvenCumlesi();
     const title = modal.querySelector('h3');
     if (title) title.textContent = 'Sağlık bilgilerini güncelle';
@@ -232,7 +283,7 @@ async function completeOnboarding() {
         hastaliklar: parseListInput(document.getElementById('ob_hastaliklar').value),
         alerjiler: parseListInput(document.getElementById('ob_alerjiler').value),
         ilaclar: parseListInput(document.getElementById('ob_ilaclar').value),
-        intoleranslar: parseListInput(document.getElementById('ob_intoleranslar').value),
+        intoleranslar: okuIntoleransSecimi('ob_intoleranslar'),
         takviyeler: parseListInput(document.getElementById('ob_takviyeler').value),
         su_tuketimi: document.getElementById('ob_su')?.value || null,
         ogun_duzeni: document.getElementById('ob_ogun')?.value || null,
@@ -371,8 +422,9 @@ function _resetMemberForm() {
     if (editEl) editEl.value = '';
     const titleEl = document.getElementById('addModalTitle');
     if (titleEl) titleEl.textContent = 'Yeni kişi ekle';
-    ['m_ad', 'm_yas', 'm_boy', 'm_kilo', 'm_yakinlik', 'm_cinsiyet', 'm_hastaliklar', 'm_alerjiler', 'm_ilaclar', 'm_genetik', 'm_tibbi', 'm_notlar']
+    ['m_ad', 'm_yas', 'm_boy', 'm_kilo', 'm_yakinlik', 'm_cinsiyet', 'm_hastaliklar', 'm_alerjiler', 'm_ilaclar', 'm_genetik', 'm_tibbi', 'm_notlar', 'm_takviyeler', 'm_su', 'm_ogun', 'm_hazirlama']
         .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    renderIntoleransSecimi('m_intoleranslar', []);
     const hedef = document.getElementById('m_hedef');
     if (window.ProfileGoals && hedef) window.ProfileGoals.populateSelect(hedef, '');
 }
@@ -382,10 +434,11 @@ function openAddMember() {
     document.getElementById('addModal')?.classList.remove('hidden');
 }
 
-function editMember(uyeId) {
+async function editMember(uyeId) {
     const member = (window.currentProfile?.aile_uyeleri || []).find(item => item.id === uyeId);
     if (!member) return;
     _resetMemberForm();
+    await renderIntoleransSecimi('m_intoleranslar', member.intoleranslar);
     const setVal = (id, value) => { const el = document.getElementById(id); if (el) el.value = value ?? ''; };
     document.getElementById('m_edit_id').value = uyeId;
     const titleEl = document.getElementById('addModalTitle');
@@ -401,7 +454,11 @@ function editMember(uyeId) {
     setVal('m_ilaclar', (member.ilaclar || []).join(', '));
     setVal('m_genetik', (member.genetik_hastaliklar || []).join(', '));
     setVal('m_tibbi', member.tibbi_gecmis);
-    setVal('m_notlar', member.notlar);
+    setVal('m_notlar', [member.notlar, listeDisiIntoleransNotu(member.intoleranslar)].filter(Boolean).join(' '));
+    setVal('m_takviyeler', (member.takviyeler || []).join(', '));
+    setVal('m_su', member.su_tuketimi);
+    setVal('m_ogun', member.ogun_duzeni);
+    setVal('m_hazirlama', member.yemek_hazirlama);
     const hedef = document.getElementById('m_hedef');
     if (window.ProfileGoals && hedef) window.ProfileGoals.populateSelect(hedef, member.hedef);
     document.getElementById('addModal')?.classList.remove('hidden');
@@ -456,6 +513,11 @@ async function addMember() {
         hastaliklar: parseListInput(document.getElementById('m_hastaliklar').value),
         alerjiler: parseListInput(document.getElementById('m_alerjiler').value),
         ilaclar: parseListInput(document.getElementById('m_ilaclar').value),
+        intoleranslar: okuIntoleransSecimi('m_intoleranslar'),
+        takviyeler: parseListInput(document.getElementById('m_takviyeler').value),
+        su_tuketimi: document.getElementById('m_su')?.value || null,
+        ogun_duzeni: document.getElementById('m_ogun')?.value || null,
+        yemek_hazirlama: document.getElementById('m_hazirlama')?.value || null,
         hedef: document.getElementById('m_hedef').value,
         genetik_hastaliklar: parseListInput(document.getElementById('m_genetik').value),
         tibbi_gecmis: document.getElementById('m_tibbi').value.trim() || null,

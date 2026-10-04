@@ -282,7 +282,7 @@ def _check_tool_output_safety(snapshot: ResolvedProfileSnapshot, output) -> dict
     safety_text = ingredient_text if safety_input.has_structured_ingredients else "\n".join([recommendation, ingredient_text])
     rule_recommendation = "" if safety_input.has_structured_ingredients else recommendation
     rule_result = RuleEngine().check_rules(
-        {"alerjiler": facts.allergies, "hastaliklar": facts.diseases},
+        facts.quality_profile(),
         rule_recommendation,
         ingredients,
         structured_ingredients=safety_input.has_structured_ingredients,
@@ -313,6 +313,7 @@ def _check_tool_output_safety(snapshot: ResolvedProfileSnapshot, output) -> dict
         safety_text,
         allergies=facts.allergies,
         diseases=facts.diseases,
+        intolerances=facts.intolerances,
         medications=[],
     )
     if health_assessment.status == "avoid":

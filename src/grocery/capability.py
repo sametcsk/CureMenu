@@ -42,6 +42,7 @@ def build_smart_grocery(
         allergies=profile_facts.allergies,
         diseases=profile_facts.diseases,
         medications=profile_facts.medications,
+        intolerances=profile_facts.intolerances,
         location_context=location_context,
     )
     included_count = len(basket["items"])

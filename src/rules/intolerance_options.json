@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "options": [
+    {
+      "id": "laktoz",
+      "etiket": "Laktoz",
+      "ingredient_groups": ["lactose_dairy"],
+      "aciklama": "Süt şekeri (laktoz) içeren süt ürünlerinde sindirim güçlüğü. Süt alerjiniz varsa bunu Alerjiler bölümüne yazın."
+    },
+    {
+      "id": "gluten_hassasiyeti",
+      "etiket": "Gluten hassasiyeti",
+      "ingredient_groups": ["gluten"],
+      "aciklama": "Gluten içeren besinlerde rahatsızlık. Çölyak hastalığınız varsa bunu Hastalıklar bölümünden seçin."
+    },
+    {
+      "id": "sulfit",
+      "etiket": "Sülfit",
+      "ingredient_groups": ["sulphite"],
+      "aciklama": "Sülfit içeren kuru meyve, şarap, sirke, turşu gibi ürünlerde rahatsızlık. Sülfit alerjiniz varsa bunu Alerjiler bölümüne yazın."
+    }
+  ]
+}

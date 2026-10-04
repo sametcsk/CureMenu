@@ -4,6 +4,7 @@ from src.medical_knowledge.bioportal_client import BioPortalClient
 from src.medical_knowledge.normalizer import MedicationNormalizer
 from src.medical_knowledge.safety_checker import check_medication_food_safety
 from src.quality.rule_engine import RuleEngine
+from src.rules.registry import resolve_intolerances
 
 
 @dataclass(frozen=True)
@@ -18,8 +19,9 @@ def assess_item_health(
     allergies: list[str],
     diseases: list[str],
     medications: list[str] | None = None,
+    intolerances: list[str] | None = None,
 ) -> HealthAssessment:
-    has_profile_data = bool(allergies or diseases or medications)
+    has_profile_data = bool(allergies or diseases or medications or intolerances)
     medication_assessment: HealthAssessment | None = None
 
     if medications:
@@ -43,7 +45,7 @@ def assess_item_health(
             )
 
     constraint_result = RuleEngine().check_rules(
-        {"alerjiler": allergies, "hastaliklar": diseases},
+        {"alerjiler": allergies, "hastaliklar": diseases, "intoleranslar": intolerances or []},
         item_name,
         [item_name],
     )
@@ -55,6 +57,10 @@ def assess_item_health(
         return HealthAssessment("caution", constraint_result["found_warnings"][0])
     if medication_assessment:
         return medication_assessment
+
+    if resolve_intolerances(intolerances)[1]:
+        # Seçim listesinde olmayan (eski serbest metin) intolerans: kontrol edilemedi, güvenli varsayılmaz.
+        return HealthAssessment("unknown", "Kayıtlı intoleransınız doğrulanamadı; profilinizi güncelleyip listeden seçin.")
 
     if not has_profile_data:
         return HealthAssessment("unknown", "Sağlık profili sınırlı; güvenli olduğu varsayılmadı.")
