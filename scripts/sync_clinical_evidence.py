@@ -21,7 +21,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 DEFAULT_REGISTRY = PROJECT_ROOT / "data" / "clinical_evidence_registry.json"
 DEFAULT_SOURCE_DIR = PROJECT_ROOT / "data" / "rag_candidates" / "official"
-DEFAULT_RULE_PATH = PROJECT_ROOT / "src" / "medical_knowledge" / "data" / "high_risk_medications.json"
+DEFAULT_RULE_PATH = PROJECT_ROOT / "src" / "rules" / "medications_unified.json"
 DEFAULT_REPORT = PROJECT_ROOT / "outputs" / "rag_audit" / "clinical_evidence_sync.json"
 MAX_PDF_BYTES = 50 * 1024 * 1024
 
@@ -83,6 +83,11 @@ def validate_registry_structure(registry: dict[str, Any], rule_path: Path = DEFA
     if rule_path.is_file():
         active = json.loads(rule_path.read_text(encoding="utf-8"))
         active_ids = {str(rule.get("rule_id") or "") for rule in active.get("rules", [])}
+        active_ids |= {
+            str(inter.get("message_key") or "")
+            for med in active.get("medications", [])
+            for inter in med.get("interactions", [])
+        }
         for rule_id in sorted(active_ids - registry_rule_ids):
             issues.append(f"{rule_id}: active rule has no registry evidence")
         for rule_id in sorted(registry_rule_ids - active_ids):

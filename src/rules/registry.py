@@ -7,112 +7,14 @@ from typing import Any
 
 
 RULE_DIR = Path(__file__).resolve().parent
-MEDICATION_FOOD_RULE_PATH = RULE_DIR / "medication_food.yaml"
+MEDICATIONS_UNIFIED_PATH = RULE_DIR / "medications_unified.json"
+SEVERITY_LEVELS = ("info", "caution", "avoid")
 FOOD_CONSTRAINT_RULE_PATH = RULE_DIR / "food_constraints.json"
 INGREDIENT_CATALOG_PATH = RULE_DIR / "ingredient_catalog.json"
 
 
 class RuleRegistryError(RuntimeError):
     """Raised when a rule registry cannot be loaded or validated."""
-
-
-def _strip_inline_comment(line: str) -> str:
-    in_quote: str | None = None
-    for index, char in enumerate(line):
-        if char in ("'", '"'):
-            in_quote = None if in_quote == char else char
-        elif char == "#" and in_quote is None:
-            return line[:index]
-    return line
-
-
-def _parse_scalar(value: str) -> Any:
-    value = value.strip()
-    if value in ("", "null", "None"):
-        return ""
-    if value in ("true", "false"):
-        return value == "true"
-    if (
-        len(value) >= 2
-        and value[0] == value[-1]
-        and value.startswith(("'", '"'))
-    ):
-        return value[1:-1]
-    return value
-
-
-def _parse_simple_yaml(text: str) -> dict[str, Any]:
-    """Parse the limited YAML subset used by our checked-in rule registry.
-
-    PyYAML is preferred in production. This fallback keeps tests and local
-    development deterministic in minimal environments where PyYAML is absent.
-    """
-    data: dict[str, Any] = {}
-    current_rule: dict[str, Any] | None = None
-    active_top_key: str | None = None
-    active_list_key: str | None = None
-
-    for raw_line in text.splitlines():
-        line = _strip_inline_comment(raw_line).rstrip()
-        if not line.strip():
-            continue
-
-        stripped = line.strip()
-        indent = len(line) - len(line.lstrip(" "))
-
-        if indent == 0:
-            current_rule = None
-            active_list_key = None
-            if stripped.endswith(":"):
-                active_top_key = stripped[:-1].strip()
-                data.setdefault(active_top_key, [])
-                continue
-            key, _, value = stripped.partition(":")
-            data[key.strip()] = _parse_scalar(value)
-            active_top_key = key.strip()
-            continue
-
-        if active_top_key == "rules" and stripped.startswith("- "):
-            item = stripped[2:].strip()
-            key, _, value = item.partition(":")
-            current_rule = {key.strip(): _parse_scalar(value)}
-            data.setdefault("rules", []).append(current_rule)
-            active_list_key = None
-            continue
-
-        if current_rule is None:
-            continue
-
-        if stripped.startswith("- ") and active_list_key:
-            current_rule.setdefault(active_list_key, []).append(
-                _parse_scalar(stripped[2:].strip())
-            )
-            continue
-
-        key, _, value = stripped.partition(":")
-        key = key.strip()
-        if value.strip() == "":
-            current_rule[key] = []
-            active_list_key = key
-        else:
-            current_rule[key] = _parse_scalar(value)
-            active_list_key = None
-
-    return data
-
-
-def _load_yaml(path: Path) -> dict[str, Any]:
-    text = path.read_text(encoding="utf-8")
-    try:
-        import yaml  # type: ignore
-    except ModuleNotFoundError:
-        data = _parse_simple_yaml(text)
-    else:
-        data = yaml.safe_load(text) or {}
-
-    if not isinstance(data, dict):
-        raise RuleRegistryError(f"Rule registry must be a mapping: {path}")
-    return data
 
 
 def _as_str_list(value: Any, *, field_name: str) -> list[str]:
@@ -128,45 +30,100 @@ def _as_str_list(value: Any, *, field_name: str) -> list[str]:
     return [item for item in result if item]
 
 
-@lru_cache(maxsize=1)
-def load_medication_food_registry() -> dict[str, Any]:
-    """Return the validated medication-food rule registry."""
-    data = _load_yaml(MEDICATION_FOOD_RULE_PATH)
-    rules = data.get("rules")
-    if not isinstance(rules, list) or not rules:
-        raise RuleRegistryError("medication_food registry must contain rules")
+def parse_medications_unified(raw: Any) -> dict[str, Any]:
+    """Tek ilaç-besin kural kaynağını doğrular (fail-closed: hata varsa açılış durur)."""
+    if not isinstance(raw, dict) or raw.get("schema_version") != 1:
+        raise RuleRegistryError("medications_unified: unsupported schema_version")
+    levels = raw.get("severity_levels")
+    if not isinstance(levels, list) or any(level not in SEVERITY_LEVELS for level in levels) or not levels:
+        raise RuleRegistryError("medications_unified: unknown severity_levels")
+    medications = raw.get("medications")
+    if not isinstance(medications, list) or not medications:
+        raise RuleRegistryError("medications_unified must contain medications")
 
-    validated_rules: list[dict[str, Any]] = []
-    for index, raw_rule in enumerate(rules, start=1):
-        if not isinstance(raw_rule, dict):
-            raise RuleRegistryError(f"Rule #{index} must be a mapping")
-
-        medication = str(raw_rule.get("medication", "")).strip()
-        warning = str(raw_rule.get("warning", "")).strip()
-        if not medication:
-            raise RuleRegistryError(f"Rule #{index} missing medication")
-        if not warning:
-            raise RuleRegistryError(f"Rule #{index} missing warning")
-
-        validated_rules.append(
+    seen_ids: set[str] = set()
+    seen_keys: set[str] = set()
+    validated: list[dict[str, Any]] = []
+    for index, item in enumerate(medications, start=1):
+        if not isinstance(item, dict):
+            raise RuleRegistryError(f"medication #{index} must be a mapping")
+        med_id = str(item.get("id", "")).strip()
+        if not med_id:
+            raise RuleRegistryError(f"medication #{index} missing id")
+        if med_id in seen_ids:
+            raise RuleRegistryError(f"duplicate medication id: {med_id}")
+        seen_ids.add(med_id)
+        names = _as_str_list(item.get("names"), field_name=f"{med_id}.names")
+        if not names:
+            raise RuleRegistryError(f"{med_id}: names must not be empty")
+        raw_interactions = item.get("interactions")
+        if not isinstance(raw_interactions, list) or not raw_interactions:
+            raise RuleRegistryError(f"{med_id}: interactions must not be empty")
+        interactions = []
+        for number, inter in enumerate(raw_interactions, start=1):
+            if not isinstance(inter, dict):
+                raise RuleRegistryError(f"{med_id}: interaction #{number} must be a mapping")
+            severity = str(inter.get("severity", "")).strip()
+            if severity not in levels:
+                raise RuleRegistryError(f"{med_id}: unknown severity {severity!r}")
+            ingredients = _as_str_list(inter.get("ingredients"), field_name=f"{med_id}.ingredients")
+            message_key = str(inter.get("message_key", "")).strip()
+            if not ingredients or not message_key:
+                raise RuleRegistryError(f"{med_id}: interaction #{number} needs ingredients and message_key")
+            if message_key in seen_keys:
+                raise RuleRegistryError(f"duplicate message_key: {message_key}")
+            seen_keys.add(message_key)
+            interactions.append(
+                {
+                    "ingredients": ingredients,
+                    "severity": severity,
+                    "message_key": message_key,
+                    "note": str(inter.get("note", "")).strip(),
+                }
+            )
+        validated.append(
             {
-                "medication": medication,
-                "aliases": _as_str_list(
-                    raw_rule.get("aliases"), field_name=f"{medication}.aliases"
-                ),
-                "risk_terms": _as_str_list(
-                    raw_rule.get("risk_terms"), field_name=f"{medication}.risk_terms"
-                ),
-                "warning": warning,
-                "severity": str(raw_rule.get("severity", "medium")).strip() or "medium",
+                "id": med_id,
+                "names": names,
+                "class": str(item.get("class", "")).strip(),
+                "interactions": interactions,
             }
         )
-
     return {
-        "version": str(data.get("version", "medication_food_rules:unknown")),
-        "description": str(data.get("description", "")),
-        "rules": validated_rules,
+        "version": str(raw.get("version", "medication_rules:unknown")),
+        "severity_levels": list(levels),
+        "medications": validated,
     }
+
+
+@lru_cache(maxsize=1)
+def load_medications_unified() -> dict[str, Any]:
+    """Tek ilaç-besin kural kaynağı; ad eşlemesi ve karar buradan okunur."""
+    try:
+        raw = json.loads(MEDICATIONS_UNIFIED_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise RuleRegistryError(f"medications_unified unreadable: {exc}") from exc
+    return parse_medications_unified(raw)
+
+
+def load_medication_food_registry() -> dict[str, Any]:
+    """Profil ilaç-adı eşlemesi için ilaç görünümü (kaynak: medications_unified.json)."""
+    unified = load_medications_unified()
+    rules = [
+        {
+            "medication": med["id"],
+            "aliases": list(med["names"]),
+            "risk_terms": [term for inter in med["interactions"] for term in inter["ingredients"]],
+            "warning": " ".join(inter["note"] for inter in med["interactions"]),
+            "severity": max(
+                (inter["severity"] for inter in med["interactions"]),
+                key=SEVERITY_LEVELS.index,
+                default="info",
+            ),
+        }
+        for med in unified["medications"]
+    ]
+    return {"version": unified["version"], "description": "", "rules": rules}
 
 
 def medication_food_registry_version() -> str:
@@ -407,7 +364,7 @@ def get_condition_aliases(condition_name: str) -> list[str]:
 
 
 def get_medication_aliases(medication_name: str) -> list[str]:
-    """Return all known aliases for a medication from medication_food.yaml."""
+    """Return all known aliases for a medication from medications_unified.json."""
     registry = load_medication_food_registry()
     aliases: list[str] = []
     target = medication_name.casefold().strip()

@@ -41,10 +41,21 @@ PROFIL_SORGULARI = [
 
 # Görev 18 kararı: yalnız YENİ eşleşme olabilir. Birleşik kaynakta eklenen takma adlar ve
 # yaml'da bulunmayan ilaçların (siprofloksasin, linezolid) kendi adlarıyla sorgulanması.
-BEKLENEN_EKLEMELER: set[tuple[str, str]] = set()
+# Görev 18 kararı: yalnız YENİ eşleşme olabilir. Birleşik kaynakta eklenen takma ad (jantoven) ve
+# yaml'da bulunmayan ilaçların (siprofloksasin, linezolid) kendi adlarıyla sorgulanması.
+BEKLENEN_EKLEMELER = {
+    ("jantoven", "warfarin"),
+    ("cipro", "ciprofloxacin"),
+    ("siprofloksasin", "ciprofloxacin"),
+    ("zyvox", "linezolid"),
+    ("maoi", "linezolid"),
+    ("mao inhibitor", "linezolid"),
+    ("MAO inhibitörü", "linezolid"),
+    ("monoamin oksidaz inhibitörü", "linezolid"),
+    ("monoamine oxidase inhibitor", "linezolid"),
+}
 
-# Görev 18 kararı 4: "statin" takma adı bilinçli olarak eklenmedi (simvastatin/rosuvastatin'i
-# atorvastatin'e bağlardı). Üretimde profile_matches_medication atorvastatin için sorulmuyor.
+# Mevcut hiçbir eşleşme kaybolamaz ("statin" takma adı atorvastatin'e bağlı kalır).
 BEKLENEN_KAYIPLAR: set[tuple[str, str]] = set()
 
 

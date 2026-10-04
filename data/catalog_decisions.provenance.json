@@ -32,11 +32,11 @@
       "kanonik": "warfarin",
       "hedefler": [
         "src/medical_knowledge/normalizer.py:LOCAL_MEDICATION_ALIASES",
-        "src/rules/medication_food.yaml:warfarin.aliases"
+        "src/rules/medications_unified.json:warfarin.names"
       ],
       "etkilenen_kurallar": [
         "warfarin-vitamin-k-consistency:v2",
-        "medication_food_rules:v2#warfarin"
+        "medication_rules:v3#warfarin"
       ],
       "yon": "kisitlama",
       "gerekce": "aynı etken maddenin Türkçe yazımı",
@@ -59,11 +59,11 @@
       "kanonik": "levothyroxine",
       "hedefler": [
         "src/medical_knowledge/normalizer.py:LOCAL_MEDICATION_ALIASES",
-        "src/rules/medication_food.yaml:levotiroksin.aliases"
+        "src/rules/medications_unified.json:levothyroxine.names"
       ],
       "etkilenen_kurallar": [
         "levothyroxine-absorption-timing:v2",
-        "medication_food_rules:v2#levotiroksin"
+        "medication_rules:v3#levothyroxine"
       ],
       "yon": "kisitlama",
       "gerekce": "aynı etken maddenin TR markası (levotiroksin sodyum)",

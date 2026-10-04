@@ -1,15 +1,13 @@
-import json
 import re
 from dataclasses import dataclass
 from functools import lru_cache
-from pathlib import Path
 from typing import Any
 
 from src.medical_knowledge.normalizer import normalize_text
 from src.medical_knowledge.provenance import get_rule_provenance, rule_provenance_version
+from src.rules.registry import load_medications_unified
 
 
-RULE_PATH = Path(__file__).resolve().parent / "data" / "high_risk_medications.json"
 SEVERITY_RANK = {"safe": 0, "unknown": 1, "caution": 2, "avoid": 3}
 
 
@@ -33,23 +31,27 @@ class MedicationFoodRule:
         }
 
 
+def build_decision_rules(unified: dict[str, Any]) -> dict[str, Any]:
+    """Doğrulanmış birleşik kaynaktan karar kurallarını üretir; "info" kararı etkilemez."""
+    rules = [
+        MedicationFoodRule(
+            rule_id=inter["message_key"],
+            medication=med["id"],
+            aliases=list(med["names"]),
+            risk_terms=list(inter["ingredients"]),
+            severity=inter["severity"],
+            explanation=inter["note"],
+        )
+        for med in unified["medications"]
+        for inter in med["interactions"]
+        if inter["severity"] != "info"
+    ]
+    return {"version": unified["version"], "rules": rules}
+
+
 @lru_cache(maxsize=1)
 def load_high_risk_medication_rules() -> dict[str, Any]:
-    with RULE_PATH.open("r", encoding="utf-8") as fh:
-        raw = json.load(fh)
-    rules = []
-    for item in raw.get("rules", []):
-        rules.append(
-            MedicationFoodRule(
-                rule_id=str(item["rule_id"]).strip(),
-                medication=str(item["medication"]).strip(),
-                aliases=[str(alias).strip() for alias in item.get("aliases", []) if str(alias).strip()],
-                risk_terms=[str(term).strip() for term in item.get("risk_terms", []) if str(term).strip()],
-                severity=str(item.get("severity", "caution")).strip() or "caution",
-                explanation=str(item.get("explanation", "")).strip(),
-            )
-        )
-    return {"version": str(raw.get("version", "high_risk_medications:unknown")), "rules": rules}
+    return build_decision_rules(load_medications_unified())
 
 
 def high_risk_rules_version() -> str:

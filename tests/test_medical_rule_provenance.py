@@ -44,7 +44,7 @@ def test_warfarin_match_carries_exact_fda_page(monkeypatch):
 def test_component_versions_expose_rule_and_official_rag_versions():
     versions = get_component_versions()
 
-    assert versions["high_risk_medications"] == "high_risk_medications:v2"
+    assert versions["medication_rules"] == "medication_rules:v3"
     assert versions["medication_rule_provenance"] == "medication_rule_provenance:v1"
     assert versions["official_clinical_scope"] == "official_clinical_scope:v1"
     assert versions["clinical_evidence_registry"] == "clinical_evidence_registry:v1"

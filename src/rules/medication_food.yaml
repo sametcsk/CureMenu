@@ -1,3 +1,4 @@
+# DEPRECATED: src/rules/medications_unified.json kullanılır. Bu dosyayı hiçbir kod okumaz.
 version: medication_food_rules:v2
 description: Deterministic high-risk medication-food safety rules.
 rules:

@@ -2,7 +2,7 @@
 CureMenu - hybrid medication-food safety layer.
 
 The primary deterministic rule source is
-src/medical_knowledge/data/high_risk_medications.json. Broader clinical context
+src/rules/medications_unified.json. Broader clinical context
 can still come from RAG, but critical safety is not delegated to retrieval alone.
 """
 

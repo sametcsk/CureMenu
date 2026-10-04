@@ -125,7 +125,7 @@ def test_condition_aliases_from_registry():
 
 
 def test_medication_aliases_from_registry():
-    """Medication aliases are loaded dynamically from medication_food.yaml."""
+    """Medication aliases are loaded dynamically from medications_unified.json."""
     levo_aliases = get_medication_aliases("levothyroxine")
     assert any("levotiroksin" in alias.lower() for alias in levo_aliases)
     assert any("euthyrox" in alias.lower() for alias in levo_aliases)
