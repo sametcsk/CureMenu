@@ -164,6 +164,22 @@ def test_saglik_var_yurtdisi_yok_deterministik_calisir_curebot_403(client):
     assert r.status_code == 403 and r.json()["missing"] == ["yurtdisi"]
 
 
+def test_alerji_kural_motoru_yurtdisi_rizasi_olmadan_calisir(client, monkeypatch):
+    """Deterministik alerjen kontrolü LLM'siz: yalnız `saglik` rızasıyla 200 döner ve yumurtayı eler."""
+    import src.llm as llm
+
+    monkeypatch.setattr(llm, "invoke_with_model_fallback", lambda *_a, **_k: pytest.fail("LLM çağrıldı"))
+    _kayit(client)
+    _ver(client, "saglik")
+    r = client.post("/api/profile/save", json={
+        "kullanici_adi": "Kapı", "ad": "Kapı", "yas": 40, "cinsiyet": "kadın", "alerjiler": ["yumurta"],
+    })
+    assert r.status_code == 200, r.text
+    r = client.post("/api/smart-grocery", json={"shopping_items": [{"name": "Yumurta", "quantity": "10 adet"}]})
+    assert r.status_code == 200, r.text
+    assert r.json()["avoid_items"] == 1 and r.json()["excluded_items"][0]["health_status"] == "avoid"
+
+
 def test_yurtdisi_verilince_curebot_kapisi_acilir(client):
     _kayit(client)
     _ver(client, "saglik")
