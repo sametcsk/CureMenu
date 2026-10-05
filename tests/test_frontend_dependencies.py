@@ -1,104 +1,84 @@
+"""Frontend bağımlılıkları: hepsi yerel ve sürüm sabitli (KVKK Görev 21b: üçüncü tarafa IP/User-Agent sızmaz)."""
+import re
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlparse
 
 
 FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"
+VENDOR_DIR = FRONTEND_DIR / "vendor"
+SAYFALAR = sorted(p.name for p in FRONTEND_DIR.glob("*.html"))
 
 
-class ExternalAssetParser(HTMLParser):
+class VarlikAyristirici(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.assets: list[str] = []
+        self.varliklar: list[str] = []
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
-        url = values.get("src") if tag == "script" else values.get("href") if tag == "link" else None
-        if url and url.startswith("https://"):
-            self.assets.append(url)
+        url = values.get("src") if tag in {"script", "img", "iframe"} else values.get("href") if tag == "link" else None
+        if url:
+            self.varliklar.append(url)
 
 
-def _external_assets(filename: str) -> list[str]:
-    parser = ExternalAssetParser()
-    parser.feed((FRONTEND_DIR / filename).read_text(encoding="utf-8"))
-    return parser.assets
+def _varliklar(dosya: str) -> list[str]:
+    ayristirici = VarlikAyristirici()
+    ayristirici.feed((FRONTEND_DIR / dosya).read_text(encoding="utf-8"))
+    return ayristirici.varliklar
 
 
-EXPECTED_EXTERNAL_ASSETS = {
-    "dashboard.html": [
-        "https://cdn.tailwindcss.com/3.4.17?plugins=forms,container-queries,typography",
-        "https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js",
-        "https://cdn.jsdelivr.net/npm/dompurify@3.4.12/dist/purify.min.js",
-        "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js",
-        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap",
-        "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap",
-    ],
-    "giris.html": [
-        "https://cdn.tailwindcss.com/3.4.17?plugins=forms,container-queries",
-        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap",
-        "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap",
-    ],
-    "guven.html": [
-        "https://cdn.tailwindcss.com/3.4.17?plugins=forms,container-queries",
-        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap",
-        "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap",
-        "https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js",
-        "https://cdn.jsdelivr.net/npm/dompurify@3.4.12/dist/purify.min.js",
-    ],
-    "index.html": [
-        "https://cdn.tailwindcss.com/3.4.17?plugins=forms,container-queries,typography",
-        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap",
-        "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap",
-        "https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js",
-        "https://cdn.jsdelivr.net/npm/dompurify@3.4.12/dist/purify.min.js",
-    ],
-    "kayit.html": [
-        "https://cdn.tailwindcss.com/3.4.17?plugins=forms,container-queries",
-        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap",
-        "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap",
-        "https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js",
-        "https://cdn.jsdelivr.net/npm/dompurify@3.4.12/dist/purify.min.js",
-    ],
+# sayfa -> yerel varlıklar (sıra önemli değil, küme)
+BEKLENEN_YEREL = {
+    "dashboard.html": {
+        "/static/vendor/tailwind-3.4.17.js", "/static/vendor/marked-12.0.2.min.js",
+        "/static/vendor/dompurify-3.4.12.min.js", "/static/vendor/chart-4.4.7.umd.min.js",
+        "/static/vendor/html5-qrcode-2.3.8.min.js", "/static/vendor/fonts.css",
+    },
+    "giris.html": {"/static/vendor/tailwind-3.4.17.js", "/static/vendor/fonts.css"},
+    "guven.html": {
+        "/static/vendor/tailwind-3.4.17.js", "/static/vendor/fonts.css",
+        "/static/vendor/marked-12.0.2.min.js", "/static/vendor/dompurify-3.4.12.min.js",
+    },
+    "index.html": {
+        "/static/vendor/tailwind-3.4.17.js", "/static/vendor/fonts.css",
+        "/static/vendor/marked-12.0.2.min.js", "/static/vendor/dompurify-3.4.12.min.js",
+    },
+    "kayit.html": {
+        "/static/vendor/tailwind-3.4.17.js", "/static/vendor/fonts.css",
+        "/static/vendor/marked-12.0.2.min.js", "/static/vendor/dompurify-3.4.12.min.js",
+    },
 }
 
 
-def test_external_frontend_assets_are_known_and_version_pinned():
-    for filename, expected in EXPECTED_EXTERNAL_ASSETS.items():
-        actual = _external_assets(filename)
-        if filename == "dashboard.html" and "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" in actual:
-            expected = [
-                *expected[:3],
-                "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js",
-                *expected[3:],
-            ]
-        assert actual == expected
+def test_html_sayfalarinda_harici_varlik_yok():
+    for dosya in SAYFALAR:
+        for varlik in _varliklar(dosya):
+            assert not re.match(r"(https?:)?//", varlik), f"{dosya}: harici varlık {varlik}"
+
+
+def test_beklenen_yerel_varliklar_mevcut_ve_baglanmis():
+    for dosya, beklenen in BEKLENEN_YEREL.items():
+        yerel = {v for v in _varliklar(dosya) if v.startswith("/static/vendor/")}
+        assert beklenen <= yerel, f"{dosya}: eksik {beklenen - yerel}"
+        for v in yerel:
+            assert (FRONTEND_DIR / v.removeprefix("/static/")).is_file(), f"{dosya}: dosya yok {v}"
 
 
 def test_dashboard_uses_local_pinned_qr_scanner():
     html = (FRONTEND_DIR / "dashboard.html").read_text(encoding="utf-8")
-    vendor = FRONTEND_DIR / "vendor" / "html5-qrcode-2.3.8.min.js"
-
-    if vendor.is_file():
-        assert 'src="/static/vendor/html5-qrcode-2.3.8.min.js"' in html
-        assert vendor.stat().st_size > 100_000
-    else:
-        assert (
-            'src="/static/vendor/html5-qrcode-2.3.8.min.js"' in html
-            or "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" in html
-        )
+    vendor = VENDOR_DIR / "html5-qrcode-2.3.8.min.js"
+    assert 'src="/static/vendor/html5-qrcode-2.3.8.min.js"' in html
+    assert vendor.stat().st_size > 100_000
 
 
-def test_non_google_cdn_assets_are_version_pinned():
-    for filename in EXPECTED_EXTERNAL_ASSETS:
-        for asset in _external_assets(filename):
-            parsed = urlparse(asset)
-            if parsed.netloc == "fonts.googleapis.com":
-                continue
-            if parsed.netloc == "cdn.tailwindcss.com":
-                assert parsed.path.startswith("/3.4.17")
-            elif parsed.netloc == "cdn.jsdelivr.net":
-                assert "@" in parsed.path
-            elif parsed.netloc == "unpkg.com":
-                assert "@" in parsed.path
-            else:
-                raise AssertionError(f"Unexpected external asset host in {filename}: {asset}")
+def test_yazi_tipi_css_yalniz_yerel_dosyalara_bakar():
+    css = (VENDOR_DIR / "fonts.css").read_text(encoding="utf-8")
+    adresler = re.findall(r"url\(([^)]+)\)", css)
+    assert adresler and all(a.startswith("fonts/") and (VENDOR_DIR / a).is_file() for a in adresler)
+    assert "googleapis" not in css and "gstatic" not in css
+
+
+def test_js_ve_css_dosyalarinda_harici_kaynak_cagrisi_yok():
+    desen = re.compile(r"""(?:src|href)\s*=\s*["']https?://|@import\s+url\(["']?https?://|importScripts\(["']https?://""")
+    for yol in list(FRONTEND_DIR.glob("modules/*.js")) + list(FRONTEND_DIR.glob("*.js")) + list(VENDOR_DIR.glob("fonts.css")):
+        assert not desen.search(yol.read_text(encoding="utf-8")), yol.name

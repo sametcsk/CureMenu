@@ -3,7 +3,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend"
-DOMPURIFY_URL = "https://cdn.jsdelivr.net/npm/dompurify@3.4.12/dist/purify.min.js"
+DOMPURIFY_URL = "/static/vendor/dompurify-3.4.12.min.js"  # yerel, sürüm sabitli (KVKK Görev 21b)
 
 
 def test_all_dompurify_pages_use_the_same_patched_version():
