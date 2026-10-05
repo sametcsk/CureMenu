@@ -255,7 +255,7 @@ def test_yemek_geri_bildirimi_mevcut_frontend_contractini_karsilar(client):
     memory_add.assert_called_once()
 
 
-def test_lokal_http_cookie_profile_akisini_engellemez(test_db_path):
+def test_lokal_http_cookie_profile_akisini_engellemez(test_db_path, riza_ver_istemci):
     """Düz HTTP'de çerezin `Secure` işaretlenmediğini doğrular.
 
     `client` fixture'ı `https://testserver` taban adresine bağlı olduğu için bu
@@ -275,6 +275,7 @@ def test_lokal_http_cookie_profile_akisini_engellemez(test_db_path):
         res = local_client.post("/api/login", json={"telefon": "5551112244", "sifre": "123456"})
         assert res.status_code == 200
         assert "Secure" not in res.headers.get("set-cookie", "")
+        riza_ver_istemci(local_client)  # KVKK: sağlık rızası verilmiş kullanıcı
 
         res = local_client.post(
             "/api/profile/save",

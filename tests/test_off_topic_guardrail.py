@@ -12,12 +12,13 @@ from api import app
 from src.auth import get_current_user, get_current_account_id
 
 @pytest.fixture
-def mock_auth():
+def mock_auth(riza_ver_hesaba):
     # Söküm yalnızca kendi koyduğu iki anahtarı kaldırır. Sözlüğün tamamını
     # `{}` ile değiştiren bir sürüm, `app` süreç genelinde tekil olduğu için
     # dış kapsamdaki başka bir ezmeyi de sessizce siler.
     app.dependency_overrides[get_current_user] = lambda: "05000000000"
     app.dependency_overrides[get_current_account_id] = lambda: "test-account-id-1234"
+    riza_ver_hesaba("test-account-id-1234")  # KVKK rıza kapısı açık kalır; gerçek rıza satırları
     yield
     app.dependency_overrides.pop(get_current_user, None)
     app.dependency_overrides.pop(get_current_account_id, None)

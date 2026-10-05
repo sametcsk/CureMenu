@@ -1,7 +1,10 @@
 """Sürümlü, yalnız eklemeli rıza kaydı ve API (Görev 21c, Adım 2)."""
 import sqlite3
 
+
 import pytest
+
+pytestmark = pytest.mark.rizasiz  # rızasız hesaptan başlar
 
 from src.db.profiles import account_id_cozumle
 

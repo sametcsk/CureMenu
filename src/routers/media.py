@@ -16,6 +16,7 @@ import sqlite3
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from src.privacy.consent import saglik_rizasi_sart
 from src.auth import get_current_user
 from src.database import get_db, media_getir, media_kaydet
 from src.logger import get_logger, log_failure
@@ -61,7 +62,7 @@ def _decode(image_base64: str) -> tuple[bytes, str]:
     return data, content_type
 
 
-@router.post("/api/media")
+@router.post("/api/media", dependencies=[Depends(saglik_rizasi_sart)])
 @limiter.limit("30/minute", key_func=authenticated_user_or_ip)
 async def save_media(
     request: Request,
@@ -83,7 +84,7 @@ async def save_media(
     return {"success": True, "media_type": req.media_type, "byte_size": len(data)}
 
 
-@router.get("/api/media")
+@router.get("/api/media", dependencies=[Depends(saglik_rizasi_sart)])
 async def load_media(
     media_type: str,
     kimin_icin: str = "kendim",

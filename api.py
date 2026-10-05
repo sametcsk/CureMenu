@@ -18,7 +18,9 @@ from functools import lru_cache
 
 load_dotenv()
 
+from src import messages
 from src.config import settings
+from src.privacy.consent import RizaGerekli
 from src.messages import (
     COK_FAZLA_ISTEK, kota_asildi_metni, kullanici_hatasi, POSITIONING_TAGLINE,
     TIBBI_FERAGAT, TIBBI_FERAGAT_KISA, ONBOARDING_ORNEK_SORULAR
@@ -139,6 +141,14 @@ async def kota_asildi_handler(request: Request, exc: KotaAsildi):
     return JSONResponse(
         status_code=429,
         content={"detail": kota_asildi_metni(exc.islem, exc.sifirlanma_tarihi)},
+    )
+
+@app.exception_handler(RizaGerekli)
+async def riza_gerekli_handler(request: Request, exc: RizaGerekli):
+    mesaj = messages.RIZA_GEREKLI_YURTDISI if "yurtdisi" in exc.missing else messages.RIZA_GEREKLI_SAGLIK
+    return JSONResponse(
+        status_code=403,
+        content={"code": "consent_required", "missing": exc.missing, "detail": mesaj},
     )
 
 @app.exception_handler(StarletteHTTPException)

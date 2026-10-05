@@ -4,6 +4,7 @@ import sqlite3
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 
+from src.privacy.consent import saglik_rizasi_sart
 from src.auth import get_current_user
 from src.database import artifact_getir, artifact_kaydet, etkilesim_logla, get_db, klinik_karar_kaydet
 from src.logger import get_logger, log_failure
@@ -25,7 +26,7 @@ def _plan_ref(weekly_plan: str) -> str:
     return hashlib.sha256((weekly_plan or "").encode("utf-8")).hexdigest()[:16]
 
 
-@router.post("/api/smart-grocery", response_model=SmartGroceryResponse)
+@router.post("/api/smart-grocery", response_model=SmartGroceryResponse, dependencies=[Depends(saglik_rizasi_sart)])
 async def smart_grocery(
     req: SmartGroceryRequest,
     bg_tasks: BackgroundTasks,
@@ -85,7 +86,7 @@ async def smart_grocery(
     return result
 
 
-@router.get("/api/smart-grocery/saved")
+@router.get("/api/smart-grocery/saved", dependencies=[Depends(saglik_rizasi_sart)])
 async def smart_grocery_saved(
     kimin_icin: str = "kendim",
     plan_ref: str = "",

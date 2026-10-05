@@ -3,8 +3,12 @@ import json
 import re
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import JSONResponse
 import sqlite3
 
+from src.db.consent import riza_ekle_db
+from src.privacy.consent import saglik_rizasi_sart
+from src.privacy.legal import guncel_surum, surum_gecerli_mi
 from src.models import (
     AileUyesi, AileUyesiEkleRequest, AlternativeMealsPayload, HedefOzeti, KullaniciProfili,
     MakroKayitRequest, OgunDegistirRequest, OgunDurumuRequest, ProfilKaydetRequest,
@@ -29,6 +33,8 @@ from src.db.macros import makro_ekle_db, makro_ozeti_db
 from src.db.profiles import profil_getir_by_account_db
 from src.auth import get_current_account_id, get_current_user
 from src.messages import (
+    AILE_BEYANI_GEREKLI,
+    RIZA_SURUMU_ESKI,
     ALTERNATIF_GECERSIZ,
     ALTERNATIF_PLANA_UYMUYOR,
     DOGRULANMIS_TARIF_YOK,
@@ -110,7 +116,7 @@ def _biyometriyi_birlestir(hedef_veri: dict, istek, mevcut: AileUyesi | None) ->
         elif mevcut is not None and getattr(mevcut, alan, None) is not None:
             hedef_veri[alan] = getattr(mevcut, alan)
 
-@router.get("/api/profile/me")
+@router.get("/api/profile/me", dependencies=[Depends(saglik_rizasi_sart)])
 async def get_profile(telefon: str = Depends(get_current_user), db: sqlite3.Connection = Depends(get_db)):
     """Profil bilgisini JWT içindeki kullanıcıya göre getir."""
     profil = profil_getir_db(telefon, conn=db)
@@ -133,7 +139,7 @@ async def get_intolerance_options(_: str = Depends(get_current_user)):
     ]}
 
 
-@router.post("/api/profile/save")
+@router.post("/api/profile/save", dependencies=[Depends(saglik_rizasi_sart)])
 async def save_profile(req: ProfilKaydetRequest, telefon: str = Depends(get_current_user), db: sqlite3.Connection = Depends(get_db)):
     """Ana kullanıcı profilini kaydet."""
     profil = profil_getir_db(telefon, conn=db)
@@ -209,7 +215,7 @@ def _hedef_ozeti(uye: AileUyesi) -> tuple[dict, MetabolikHedef]:
     return veri, hedef
 
 
-@router.get("/api/profile/goals")
+@router.get("/api/profile/goals", dependencies=[Depends(saglik_rizasi_sart)])
 async def get_goals(
     account_id: str = Depends(get_current_account_id),
     db: sqlite3.Connection = Depends(get_db),
@@ -253,13 +259,18 @@ async def get_goals(
     }
 
 
-@router.post("/api/family/add")
-async def add_family_member(req: AileUyesiEkleRequest, telefon: str = Depends(get_current_user), db: sqlite3.Connection = Depends(get_db)):
-    """Aile üyesi ekle."""
+@router.post("/api/family/add", dependencies=[Depends(saglik_rizasi_sart)])
+async def add_family_member(req: AileUyesiEkleRequest, telefon: str = Depends(get_current_user), account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
+    """Aile üyesi ekle. Güncel aile beyanı (aile-beyan-vN) zorunlu; her üye için ayrı rıza satırı yazılır."""
+    if not req.aile_beyan_surumu:
+        raise HTTPException(status_code=422, detail=AILE_BEYANI_GEREKLI)
+    if not surum_gecerli_mi("aile_beyan", req.aile_beyan_surumu):
+        return JSONResponse(status_code=409, content={"code": "consent_version_mismatch", "detail": RIZA_SURUMU_ESKI,
+                                                      "guncel_surum": guncel_surum("aile-beyan")})
     profil = profil_getir_db(telefon, conn=db)
     if profil is None:
         raise HTTPException(status_code=404, detail=ONCE_PROFIL_OLUSTUR)
-    
+
     uye_verisi = dict(
         ad=req.ad,
         yas=req.yas,
@@ -277,10 +288,11 @@ async def add_family_member(req: AileUyesiEkleRequest, telefon: str = Depends(ge
     uye = AileUyesi(**uye_verisi)
     profil.aile_uyeleri.append(uye)
     profil_kaydet_db(telefon, "", profil, conn=db)
-    
+    riza_ekle_db(account_id, "aile_beyan", req.aile_beyan_surumu, True, "profil", uye.id, conn=db)
+
     return {"success": True, "message": f"{req.ad} aileye eklendi", "uye_id": uye.id}
 
-@router.put("/api/family/{uye_id}")
+@router.put("/api/family/{uye_id}", dependencies=[Depends(saglik_rizasi_sart)])
 async def update_family_member(uye_id: str, req: AileUyesiEkleRequest, telefon: str = Depends(get_current_user), db: sqlite3.Connection = Depends(get_db)):
     """Mevcut aile üyesinin düzenlenebilir alanlarını (yakinlik dahil) güncelle.
 
@@ -314,16 +326,19 @@ async def update_family_member(uye_id: str, req: AileUyesiEkleRequest, telefon: 
     return {"success": True, "message": f"{req.ad} güncellendi", "uye_id": mevcut.id}
 
 
-@router.delete("/api/family/{uye_id}")
-async def delete_family_member(uye_id: str, telefon: str = Depends(get_current_user), db: sqlite3.Connection = Depends(get_db)):
-    """Aile üyesini sil."""
+@router.delete("/api/family/{uye_id}", dependencies=[Depends(saglik_rizasi_sart)])
+async def delete_family_member(uye_id: str, telefon: str = Depends(get_current_user), account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
+    """Aile üyesini sil; üyenin aile beyanı geri alınmış (granted=0) olarak kaydedilir."""
     profil = profil_getir_db(telefon, conn=db)
     if profil is None:
         raise HTTPException(status_code=404, detail=PROFIL_BULUNAMADI)
-    
+
+    uye_vardi = any(u.id == uye_id for u in profil.aile_uyeleri)
     profil.aile_uyeleri = [u for u in profil.aile_uyeleri if u.id != uye_id]
     profil_kaydet_db(telefon, "", profil, conn=db)
-    
+    if uye_vardi:
+        riza_ekle_db(account_id, "aile_beyan", guncel_surum("aile-beyan"), False, "profil", uye_id, conn=db)
+
     return {"success": True, "message": "Üye silindi"}
 
 
@@ -349,7 +364,7 @@ def _tarihi_coz(tarih: str | None) -> str:
         raise HTTPException(status_code=422, detail=GECERSIZ_TARIH)
 
 
-@router.get("/api/macros/summary")
+@router.get("/api/macros/summary", dependencies=[Depends(saglik_rizasi_sart)])
 async def get_macro_summary(
     target_key: str = "self",
     tarih: str | None = None,
@@ -374,7 +389,7 @@ async def get_macro_summary(
     }
 
 
-@router.post("/api/macros/entry")
+@router.post("/api/macros/entry", dependencies=[Depends(saglik_rizasi_sart)])
 async def add_macro_entry(
     req: MakroKayitRequest,
     tarih: str | None = None,
@@ -465,7 +480,7 @@ def _plan_durum_ozeti(account_id: str, target_key: str, plan: dict, db) -> dict:
     }
 
 
-@router.get("/api/weekly-plan/meal-status")
+@router.get("/api/weekly-plan/meal-status", dependencies=[Depends(saglik_rizasi_sart)])
 async def plan_ogun_durumlari(
     kimin_icin: str = "kendim",
     telefon: str = Depends(get_current_user),
@@ -476,7 +491,7 @@ async def plan_ogun_durumlari(
     return {"success": True, **_plan_durum_ozeti(account_id, snapshot.target_key, plan, db)}
 
 
-@router.put("/api/weekly-plan/meal-status")
+@router.put("/api/weekly-plan/meal-status", dependencies=[Depends(saglik_rizasi_sart)])
 async def plan_ogun_durumu_kaydet(
     req: OgunDurumuRequest,
     telefon: str = Depends(get_current_user),
@@ -531,7 +546,7 @@ def plan_ogun_degisimini_uygula(
     }
 
 
-@router.post("/api/weekly-plan/meal-swap")
+@router.post("/api/weekly-plan/meal-swap", dependencies=[Depends(saglik_rizasi_sart)])
 def plan_ogun_degistir_uc(
     req: OgunDegistirRequest,
     telefon: str = Depends(get_current_user),
@@ -551,7 +566,7 @@ def plan_ogun_degistir_uc(
     return {"success": True, **sonuc, **_plan_durum_ozeti(account_id, snapshot.target_key, sonuc["plan"], db)}
 
 
-@router.get("/api/weekly-plan/meal-detail")
+@router.get("/api/weekly-plan/meal-detail", dependencies=[Depends(saglik_rizasi_sart)])
 async def plan_ogun_detayi(
     gun: int,
     ogun: str,

@@ -1,19 +1,20 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 import sqlite3
 
+from src.privacy.consent import saglik_rizasi_sart
 from src.database import get_db, klinik_kpi_getir, klinik_kararlari_getir, klinik_karar_getir, log_sayisi_getir_db, loglari_getir_db
 from src.auth import get_current_account_id, get_current_user
 
 router = APIRouter()
 
-@router.get("/api/clinical-kpis")
+@router.get("/api/clinical-kpis", dependencies=[Depends(saglik_rizasi_sart)])
 async def get_clinical_kpis(telefon: str = Depends(get_current_user), db: sqlite3.Connection = Depends(get_db)):
     """Operasyonel kontrol ve izlenebilirlik KPI'larını döndürür."""
     # Sadece kendi telefon numarasının verilerini döndür (Multitenant safety)
     kpis = klinik_kpi_getir(telefon, conn=db)
     return {"success": True, "kpis": kpis}
 
-@router.get("/api/clinical-decisions")
+@router.get("/api/clinical-decisions", dependencies=[Depends(saglik_rizasi_sart)])
 async def list_clinical_decisions(
     limit: int = 50, 
     offset: int = 0,
@@ -23,7 +24,7 @@ async def list_clinical_decisions(
     decisions = klinik_kararlari_getir(telefon, limit, offset, conn=db)
     return {"success": True, "decisions": decisions}
 
-@router.get("/api/clinical-decisions/{decision_id}")
+@router.get("/api/clinical-decisions/{decision_id}", dependencies=[Depends(saglik_rizasi_sart)])
 async def get_clinical_decision(
     decision_id: str,
     account_id: str = Depends(get_current_account_id),
@@ -40,7 +41,7 @@ async def get_clinical_decision(
         raise HTTPException(status_code=403, detail="Erişim reddedildi")
     return {"success": True, "decision": decision}
 
-@router.get("/api/history")
+@router.get("/api/history", dependencies=[Depends(saglik_rizasi_sart)])
 async def get_history(
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1, le=50),

@@ -7,6 +7,7 @@ from fastapi.concurrency import run_in_threadpool
 import sqlite3
 from dataclasses import dataclass
 
+from src.privacy.consent import yurtdisi_rizasi_sart
 from src.models import ChatRequest
 from src.database import (
     get_db,
@@ -945,7 +946,7 @@ def _artifact_followup_decision(context: CureBotResponseContext) -> ResponseDeci
     )
 
 
-@router.post("/api/chat")
+@router.post("/api/chat", dependencies=[Depends(yurtdisi_rizasi_sart)])
 @limiter.limit("12/minute", key_func=authenticated_user_or_ip)
 async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, telefon: str = Depends(get_current_user), account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
     # Fail-closed target resolution: the message itself decides the person when it
