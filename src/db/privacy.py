@@ -86,7 +86,7 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
             return None
         profile_row = _conn.execute(
             """
-            SELECT telefon, kullanici_adi, profil_data, kayit_tarihi, son_guncelleme
+            SELECT telefon, email, kullanici_adi, profil_data, kayit_tarihi, son_guncelleme
             FROM profiles WHERE account_id = ?
             """,
             (account_id,),
@@ -94,7 +94,7 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
         if not profile_row:
             return None
 
-        profile_columns = ["telefon", "kullanici_adi", "profil_data", "kayit_tarihi", "son_guncelleme"]
+        profile_columns = ["telefon", "email", "kullanici_adi", "profil_data", "kayit_tarihi", "son_guncelleme"]
         profile = dict(zip(profile_columns, profile_row))
         try:
             profile["profil_data"] = json.loads(profile["profil_data"] or "{}")
@@ -245,7 +245,7 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
             dietitian_profile = dietitian_row[0] if dietitian_row else None
 
         return {
-            "schema_version": "3",
+            "schema_version": "4",
             "exported_at": datetime.now().isoformat(),
             "profile": profile,
             "interactions": interactions,

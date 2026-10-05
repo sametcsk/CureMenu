@@ -320,3 +320,40 @@ def profil_kaydet_db(
         if onceki:
             _bayatlayan_hedefleri_gecersizlestir(_conn, account_id, onceki[0], profil)
         _conn.commit()
+
+
+class EpostaCakismasi(ValueError):
+    """Yeni e-posta başka bir hesapta kayıtlı."""
+
+
+def iletisim_guncelle_db(
+    account_id: str,
+    *,
+    email: str | None = None,
+    kullanici_adi: str | None = None,
+    conn: sqlite3.Connection = None,
+) -> dict:
+    """E-posta ve/veya hesap adını günceller. Boş (None) alan değişmez; e-posta SİLİNEMEZ.
+
+    Döner: `{"email_degisti": bool}`. E-posta başka hesaptaysa `EpostaCakismasi`.
+    """
+    _ensure_db()
+    yeni_eposta = _eposta_normalize(email)
+    with get_connection(conn) as _conn:
+        if yeni_eposta:
+            sahibi = kimlik_cozumle(_conn, yeni_eposta)
+            if sahibi and sahibi != account_id:
+                raise EpostaCakismasi("Bu e-posta adresi zaten kayıtlı.")
+        mevcut = _conn.execute("SELECT email FROM profiles WHERE account_id = ?", (account_id,)).fetchone()
+        if mevcut is None:
+            raise ValueError("hesap bulunamadı")
+        try:
+            if yeni_eposta:
+                _conn.execute("UPDATE profiles SET email = ? WHERE account_id = ?", (yeni_eposta, account_id))
+            if kullanici_adi:
+                _conn.execute("UPDATE profiles SET kullanici_adi = ? WHERE account_id = ?", (kullanici_adi, account_id))
+            _conn.commit()
+        except sqlite3.IntegrityError as exc:  # yarış: UNIQUE indeks
+            _conn.rollback()
+            raise EpostaCakismasi("Bu e-posta adresi zaten kayıtlı.") from exc
+    return {"email_degisti": bool(yeni_eposta) and yeni_eposta != (mevcut[0] or "").lower()}

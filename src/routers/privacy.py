@@ -22,11 +22,13 @@ from src.db.dietitians import (
 )
 from src.analytics import pseudonymous_account_id
 from src.logger import get_logger, log_failure
-from src.memory import build_memory_namespace, delete_account_memory
-from src.models import AccountDeletionRequest
+from src.memory import build_memory_namespace, delete_account_memory, export_account_memory
+from src.models import AccountDeletionRequest, IletisimGuncelleRequest
 from src.profile_context import resolve_profile_snapshot_from_profile
 from src.rate_limit import authenticated_user_or_ip, limiter
-from src.routers.auth import verify_password
+from src.auth import create_tokens
+from src.db.profiles import EpostaCakismasi, iletisim_guncelle_db, login_kimligi_by_account_id
+from src.routers.auth import _set_auth_cookies, verify_password
 
 
 router = APIRouter()
@@ -76,7 +78,45 @@ async def export_account_data(
     export = account_export_db(telefon, conn=db)
     if export is None:
         raise HTTPException(status_code=404, detail="Hesap bulunamadı.")
+    # Vektör hafızası (tercih notları, tahlil özetleri) silmedeki aynı ad alanlarıyla bulunur.
+    # Eksik bir dışa aktarma sessizce verilmez: hafıza okunamazsa 503.
+    profile = profil_getir_db(telefon, conn=db)
+    namespaces = _current_memory_namespaces(telefon, profile)
+    namespaces.update(
+        _historical_memory_namespaces(telefon, account_memory_metadata_db(telefon, conn=db))
+    )
+    try:
+        export["user_memory"] = export_account_memory(telefon, namespaces)
+    except Exception as exc:
+        log_failure(logger, "account_memory_export", exc, component="privacy")
+        raise HTTPException(status_code=503, detail="Hafıza kayıtları okunamadığı için dışa aktarma tamamlanamadı.") from exc
     return export
+
+
+@router.put("/api/account/contact")
+@limiter.limit("5/hour", key_func=authenticated_user_or_ip)
+async def update_account_contact(
+    request: Request,
+    response: Response,
+    req: IletisimGuncelleRequest,
+    telefon: str = Depends(get_current_user),
+    account_id: str = Depends(get_current_account_id),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """E-posta ve/veya hesap adını günceller (şifre doğrulamalı). Şifre değiştirme burada YOK."""
+    if not verify_password(req.sifre, sifre_hash_getir(telefon, conn=db) or ""):
+        raise HTTPException(status_code=401, detail="Şifre doğrulanamadı.")
+    try:
+        sonuc = iletisim_guncelle_db(account_id, email=req.email, kullanici_adi=req.kullanici_adi, conn=db)
+    except EpostaCakismasi:
+        raise HTTPException(status_code=409, detail="Bu e-posta adresi zaten kayıtlı.")
+    if sonuc["email_degisti"]:
+        # Telefonsuz hesapta JWT `sub` e-postadır: yenisiyle oturumu yeniden kur, eski kimlik düşer.
+        yeni_kimlik = login_kimligi_by_account_id(account_id, conn=db)
+        if yeni_kimlik and yeni_kimlik != telefon:
+            access_token, refresh_token = create_tokens(user_id=yeni_kimlik)
+            _set_auth_cookies(request, response, access_token, refresh_token)
+    return {"success": True, **sonuc}
 
 
 @router.get("/api/account/export/media/{media_id}")

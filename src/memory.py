@@ -152,6 +152,31 @@ def delete_expired_user_memory(cutoff_epoch: int, *, apply: bool = False) -> int
         collection.delete(where=where)
     return count
 
+def export_account_memory(account_id: str, namespaces: set[str] | None = None) -> list[dict]:
+    """Hesabın vektör hafızası kayıtları (tercih notu, tahlil özeti): metin + oluşma zamanı.
+
+    Gömme vektörü ve ham metadata dışa verilmez; kullanıcının okuyabileceği içerik yeterlidir.
+    """
+    import chromadb
+
+    client = chromadb.PersistentClient(path=CHROMA_DIR)
+    names = {getattr(c, "name", str(c)) for c in client.list_collections()}
+    if "kullanici_hafizasi" not in names:
+        return []
+    collection = client.get_collection("kullanici_hafizasi")
+    filtreler = [{"account_key": build_account_memory_key(account_id)}]
+    filtreler += [{"kullanici_id": ns} for ns in sorted(namespaces or ()) if _is_memory_namespace(ns)]
+    gorulen: dict[str, dict] = {}
+    for where in filtreler:
+        sonuc = collection.get(where=where, include=["documents", "metadatas"])
+        for kayit_id, belge, meta in zip(sonuc.get("ids") or [], sonuc.get("documents") or [], sonuc.get("metadatas") or []):
+            gorulen.setdefault(kayit_id, {
+                "metin": belge,
+                "olusturma_epoch": (meta or {}).get("created_at_epoch"),
+            })
+    return sorted(gorulen.values(), key=lambda k: k.get("olusturma_epoch") or 0)
+
+
 def delete_orphan_user_memory(valid_account_ids: list[str], *, apply: bool = False) -> int:
     """Hesabı artık olmayan kullanıcı hafızası kayıtlarını sayar ya da siler.
 

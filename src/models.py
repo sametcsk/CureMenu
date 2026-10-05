@@ -285,6 +285,20 @@ class RegisterRequest(BaseModel):
         return self.telefon or self.email or ""
 
 
+class IletisimGuncelleRequest(BaseModel):
+    """Hesap iletişim/ad güncelleme (Görev 21b). Şifre doğrulaması zorunlu: e-posta hesap kurtarma anahtarıdır."""
+
+    sifre: str = Field(..., min_length=6, max_length=256)
+    email: Optional[str] = Field(default=None, max_length=254, pattern=_EMAIL_DESENI)
+    kullanici_adi: Optional[str] = Field(default=None, min_length=2, max_length=40, pattern=r"^[A-Za-zÇçĞğİıÖöŞşÜü\s]+$")
+
+    @model_validator(mode="after")
+    def _en_az_bir_alan(self):
+        if self.email is None and self.kullanici_adi is None:
+            raise ValueError("E-posta veya ad gereklidir.")
+        return self
+
+
 class AccountDeletionRequest(BaseModel):
     sifre: str = Field(..., min_length=6, max_length=256)
     confirmation: Literal["DELETE"]
