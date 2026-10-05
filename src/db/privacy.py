@@ -32,7 +32,7 @@ KVKK_TABLO_SINIFI: dict[str, tuple[str, str | None, str]] = {
     "dietitian_clients": (EXPORT_SIL, "dietitian_consents", "Danışan olarak verilen rıza kayıtları; diyetisyen olarak alınanlar diyetisyen kaydıyla birlikte silinir."),
     "dietitians": (EXPORT_SIL, "dietitian_profile", "Hesap bir diyetisyen kaydıysa ad, durum ve diploma özeti."),
     "analytics_events": (SADECE_SIL, None, "Takma kimlikli ürün analitiği; hesap silinirken `analytics_delete_account_db` siler. Dışa aktarma ham takma kimliği çoğaltırdı."),
-    "llm_usage": (HARIC, None, "Yalnız sayaç ve metrik (sıfır-PHI telemetri); kullanıcı kimliği HMAC ile anonim, kişiye geri çözülemez."),
+    "llm_usage": (SADECE_SIL, None, "Yalnız sayaç ve metrik (sıfır-PHI telemetri); kimlik HMAC ile TAKMA ADLIDIR (anonim değil, anahtar sunucuda). Hesap silinirken `llm_usage_hesap_sil_db` siler, 12 ay saklanır."),
     "revoked_refresh_tokens": (HARIC, None, "Yalnız token özeti ve son kullanma anı; hesap kimliği içermez, süresi dolunca temizlenir."),
     "core_foods": (HARIC, None, "Besin kataloğu; kullanıcı verisi değil."),
     "verified_recipes": (HARIC, None, "Doğrulanmış tarif kataloğu; kullanıcı verisi değil."),

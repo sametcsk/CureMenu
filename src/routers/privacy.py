@@ -13,6 +13,8 @@ from src.database import (
     analytics_delete_account_db,
 )
 from src.db.privacy import account_media_export_db
+from src.db.telemetry import llm_usage_hesap_sil_db
+from src.llm_telemetry import anonymize_account
 from src.db.dietitians import (
     danisan_onami_geri_al_by_consent_id,
     danisan_onami_ver,
@@ -134,12 +136,14 @@ async def delete_account(
         deleted_analytics = 0
     else:
         deleted_analytics = analytics_delete_account_db(anonymous_id, conn=db)
+    deleted_llm_usage = llm_usage_hesap_sil_db(anonymize_account(telefon), conn=db)
     _clear_auth_cookies(response)
     return {
         "success": True,
         "deleted": {
             "user_memory_records": deleted_memory_records,
             "analytics_events": deleted_analytics,
+            "llm_usage": deleted_llm_usage,
             **deleted_relational,
         },
     }
