@@ -273,7 +273,6 @@ def seed_authenticated_user(page, context, base_url: str) -> dict[str, str]:
             "hastaliklar": ["hipertansiyon"],
             "alerjiler": ["fistik"],
             "ilaclar": ["warfarin"],
-            "genetik_hastaliklar": [],
             "tibbi_gecmis": None,
         },
     )

@@ -206,10 +206,6 @@
                                     <span class="mt-1 block text-xs text-muted">Varsa yazman yeterli; riskli eşleşmelerde daha dikkatli davranırız.</span>
                                 </label>
                                 <label class="block">
-                                    <span class="mb-1 block text-sm font-bold">Aile / genetik hastalık geçmişi</span>
-                                    <input id="familyHistory" class="input-field" placeholder="Örn. ailede kalp hastalığı, diyabet" />
-                                </label>
-                                <label class="block">
                                     <span class="mb-1 block text-sm font-bold">Tıbbi operasyon geçmişi</span>
                                     <textarea id="medicalHistory" class="input-field min-h-[96px]" placeholder="Geçirdiğin operasyonlar, önemli sağlık notları veya özellikle dikkat etmek istediğin konular"></textarea>
                                 </label>
@@ -387,7 +383,6 @@
                     hastaliklar: parseList(document.getElementById('conditions').value),
                     alerjiler: parseList(document.getElementById('allergies').value),
                     ilaclar: parseList(document.getElementById('medications').value),
-                    genetik_hastaliklar: parseList(document.getElementById('familyHistory').value),
                     tibbi_gecmis: document.getElementById('medicalHistory').value.trim() || null,
                     notlar: document.getElementById('additionalNotes').value.trim() || null,
                 };

@@ -422,7 +422,7 @@ function _resetMemberForm() {
     if (editEl) editEl.value = '';
     const titleEl = document.getElementById('addModalTitle');
     if (titleEl) titleEl.textContent = 'Yeni kişi ekle';
-    ['m_ad', 'm_yas', 'm_boy', 'm_kilo', 'm_yakinlik', 'm_cinsiyet', 'm_hastaliklar', 'm_alerjiler', 'm_ilaclar', 'm_genetik', 'm_tibbi', 'm_notlar', 'm_takviyeler', 'm_su', 'm_ogun', 'm_hazirlama']
+    ['m_ad', 'm_yas', 'm_boy', 'm_kilo', 'm_yakinlik', 'm_cinsiyet', 'm_hastaliklar', 'm_alerjiler', 'm_ilaclar', 'm_tibbi', 'm_notlar', 'm_takviyeler', 'm_su', 'm_ogun', 'm_hazirlama']
         .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
     renderIntoleransSecimi('m_intoleranslar', []);
     const hedef = document.getElementById('m_hedef');
@@ -452,7 +452,6 @@ async function editMember(uyeId) {
     setVal('m_hastaliklar', (member.hastaliklar || []).join(', '));
     setVal('m_alerjiler', (member.alerjiler || []).join(', '));
     setVal('m_ilaclar', (member.ilaclar || []).join(', '));
-    setVal('m_genetik', (member.genetik_hastaliklar || []).join(', '));
     setVal('m_tibbi', member.tibbi_gecmis);
     setVal('m_notlar', [member.notlar, listeDisiIntoleransNotu(member.intoleranslar)].filter(Boolean).join(' '));
     setVal('m_takviyeler', (member.takviyeler || []).join(', '));
@@ -519,7 +518,6 @@ async function addMember() {
         ogun_duzeni: document.getElementById('m_ogun')?.value || null,
         yemek_hazirlama: document.getElementById('m_hazirlama')?.value || null,
         hedef: document.getElementById('m_hedef').value,
-        genetik_hastaliklar: parseListInput(document.getElementById('m_genetik').value),
         tibbi_gecmis: document.getElementById('m_tibbi').value.trim() || null,
         notlar: document.getElementById('m_notlar').value.trim() || null,
     };

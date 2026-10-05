@@ -146,7 +146,6 @@ async def save_profile(req: ProfilKaydetRequest, telefon: str = Depends(get_curr
         cinsiyet=req.cinsiyet,
         hastaliklar=req.hastaliklar,
         alerjiler=req.alerjiler,
-        genetik_hastaliklar=req.genetik_hastaliklar,
         tibbi_gecmis=req.tibbi_gecmis,
         ilaclar=req.ilaclar,
         hedef=req.hedef,
@@ -157,7 +156,6 @@ async def save_profile(req: ProfilKaydetRequest, telefon: str = Depends(get_curr
         main_profile_data["id"] = existing_main.id
         # Profil güncelleme formu bu alanları yönetmiyor; kayıtlı değerleri
         # koru ki güncelleme sırasında sessizce sıfırlanmasınlar.
-        main_profile_data["genetik_hastaliklar"] = existing_main.genetik_hastaliklar
         main_profile_data["tibbi_gecmis"] = existing_main.tibbi_gecmis
     _biyometriyi_birlestir(main_profile_data, req, existing_main)
     ana_kullanici = AileUyesi(**main_profile_data)
@@ -269,7 +267,6 @@ async def add_family_member(req: AileUyesiEkleRequest, telefon: str = Depends(ge
         yakinlik=req.yakinlik,
         hastaliklar=req.hastaliklar,
         alerjiler=req.alerjiler,
-        genetik_hastaliklar=req.genetik_hastaliklar,
         tibbi_gecmis=req.tibbi_gecmis,
         ilaclar=req.ilaclar,
         hedef=req.hedef,
@@ -304,7 +301,6 @@ async def update_family_member(uye_id: str, req: AileUyesiEkleRequest, telefon: 
         yakinlik=req.yakinlik,
         hastaliklar=req.hastaliklar,
         alerjiler=req.alerjiler,
-        genetik_hastaliklar=req.genetik_hastaliklar,
         tibbi_gecmis=req.tibbi_gecmis,
         ilaclar=req.ilaclar,
         hedef=req.hedef,

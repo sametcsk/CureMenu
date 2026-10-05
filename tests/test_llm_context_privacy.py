@@ -31,7 +31,7 @@ YASAKLI = (
 def _profil() -> KullaniciProfili:
     ana = AileUyesi(
         id="ana-1", ad=ANA_AD, yas=64, cinsiyet=Cinsiyet.KADIN, boy=211, kilo=187.3,
-        genetik_hastaliklar=["GENETIKSENTINEL"], hastaliklar=["diyabet"], alerjiler=["fıstık"],
+        hastaliklar=["diyabet"], alerjiler=["fıstık"],
         tibbi_gecmis="Operasyon yok, iletişim kanarya@example.test 05559990097",
         notlar="Adım Zorbelia Kanaryaoglu, sabah yürüyüşü severim",
     )
@@ -77,8 +77,9 @@ def test_yas_araligi():
 
 def test_model_alanlari_bilincli_siniflandirilmis():
     """AileUyesi'ye yeni alan eklenirse bu test kırılır: LLM'e girer mi diye karar verilmeli."""
+    assert "genetik_hastaliklar" not in AileUyesi.model_fields  # Görev 21b: alan kaldırıldı
     assert set(AileUyesi.model_fields) == set(LLM_ALAN_SINIFI)
-    for kimlik_alani in ("ad", "id", "genetik_hastaliklar", "boy", "kilo"):
+    for kimlik_alani in ("ad", "id", "boy", "kilo"):
         assert LLM_ALAN_SINIFI[kimlik_alani] is False
 
 

@@ -27,7 +27,7 @@ LLM_YASAKLI_ALANLAR = frozenset({
 
 # `AileUyesi` alanı -> LLM'e girer mi? True: bilgi bağlamı olarak girer, False: girmez.
 LLM_ALAN_SINIFI: dict[str, bool] = {
-    "id": False, "ad": False, "genetik_hastaliklar": False,
+    "id": False, "ad": False,
     "boy": False, "kilo": False,
     "yas": True, "cinsiyet": True, "yakinlik": True, "tibbi_gecmis": True, "hastaliklar": True,
     "alerjiler": True, "ilaclar": True, "hedef": True, "aktivite_duzeyi": True, "notlar": True,

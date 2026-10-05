@@ -159,7 +159,6 @@ class AileUyesi(YapilandirilmisProfilAlanlari):
     yakinlik: Yakinlik = Field(default=None, description="Hesap sahibine göre normalize yakınlık")
     boy: int = Field(default=170, description="cm", ge=1, le=250)
     kilo: float = Field(default=70, description="kg", ge=1, le=200)
-    genetik_hastaliklar: list[str] = Field(default_factory=list)
     tibbi_gecmis: Optional[str] = None
     hastaliklar: list[str] = Field(default_factory=list)
     alerjiler: list[str] = Field(default_factory=list)
@@ -306,7 +305,6 @@ class ProfilKaydetRequest(IstekProfilAlanlari):
     )
     hastaliklar: list[str] = Field(default_factory=list)
     alerjiler: list[str] = Field(default_factory=list)
-    genetik_hastaliklar: list[str] = Field(default_factory=list)
     tibbi_gecmis: Optional[str] = None
     ilaclar: list[str] = Field(default_factory=list)
     hedef: str = BeslenmeHedefi.GENEL.value
@@ -324,7 +322,6 @@ class AileUyesiEkleRequest(IstekProfilAlanlari):
     )
     hastaliklar: list[str] = Field(default_factory=list)
     alerjiler: list[str] = Field(default_factory=list)
-    genetik_hastaliklar: list[str] = Field(default_factory=list)
     tibbi_gecmis: Optional[str] = None
     ilaclar: list[str] = Field(default_factory=list)
     hedef: str = BeslenmeHedefi.GENEL.value
