@@ -126,3 +126,20 @@ def test_medya_dosyasi_yalniz_sahibine_verilir(client):
     client.cookies.clear()
     client.post("/api/register", json={"telefon": "5558222004", "kullanici_adi": "Baska Kisi", "sifre": "123456"})
     assert client.get(yol).status_code == 404
+
+
+def test_hesap_silme_llm_usage_satirlarini_siler(client):
+    """Görev 21b: takma adlı LLM kullanım satırları hesapla birlikte gider; başkasınınki kalır."""
+    from src.db.telemetry import llm_usage_hesap_sil_db, llm_usage_kaydet
+    from src.llm_telemetry import anonymize_account
+
+    telefon, baska = "5558222003", "5558222004"
+    base = {"ts": "2026-10-01T00:00:00", "feature": "curebot", "model": "m"}
+    llm_usage_kaydet({**base, "anon_user_id": anonymize_account(telefon)})
+    llm_usage_kaydet({**base, "anon_user_id": anonymize_account(telefon)})
+    llm_usage_kaydet({**base, "anon_user_id": anonymize_account(baska)})
+
+    assert llm_usage_hesap_sil_db(anonymize_account(telefon)) == 2
+    with get_connection() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM llm_usage WHERE anon_user_id = ?", (anonymize_account(telefon),)).fetchone()[0] == 0
+        assert conn.execute("SELECT COUNT(*) FROM llm_usage WHERE anon_user_id = ?", (anonymize_account(baska),)).fetchone()[0] == 1

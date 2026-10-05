@@ -161,13 +161,23 @@ def test_limit_is_capped_server_side(client, admin_on):
     assert res["limit"] == 100
 
 
-def test_search_matches_redacted_input_output_only(client, admin_on):
+def test_admin_yanitinda_sohbet_metni_yok(client, admin_on):
+    """KVKK (Görev 21b): liste, konuşma ve arama; ham girdi/cevap metni dönmez."""
     _seed()
-    hit = client.get("/api/admin/beta/interactions?search=filtre&limit=100", headers=ADMIN).json()
-    assert hit["total"] >= 1
-    assert all("filtre" in (i["input"] + i["output"]).lower() for i in hit["items"])
-    miss = client.get("/api/admin/beta/interactions?search=zzznotfoundzzz", headers=ADMIN).json()
-    assert miss["total"] == 0 and miss["items"] == []
+    _seed_conversation()
+    liste = client.get("/api/admin/beta/interactions?limit=100", headers=ADMIN).json()
+    konusma = client.get("/api/admin/beta/conversation?conversation_id=conv-x", headers=ADMIN).json()
+    for yanit in (liste, konusma):
+        ogeler = yanit.get("items") or yanit.get("turns")
+        assert ogeler
+        for oge in ogeler:
+            assert "input" not in oge and "output" not in oge
+            assert isinstance(oge["input_chars"], int) and isinstance(oge["output_chars"], int)
+    blob = json.dumps(konusma, ensure_ascii=False)
+    assert "merhaba ilk mesaj" not in blob and "ilk cevap" not in blob
+    # metin arama (içerik sızdıran oracle) kaldırıldı: parametre yok sayılır, filtre uygulamaz
+    tum = client.get("/api/admin/beta/interactions?limit=100", headers=ADMIN).json()["total"]
+    assert client.get("/api/admin/beta/interactions?search=zzznotfoundzzz", headers=ADMIN).json()["total"] == tum
 
 
 def test_user_pseudonym_filter(client, admin_on):
@@ -272,7 +282,7 @@ def test_conversation_groups_by_id_chronologically(client, admin_on):
     data = client.get("/api/admin/beta/conversation?conversation_id=conv-x", headers=ADMIN).json()
     turns = data["turns"]
     assert len(turns) == 2  # only conv-x, not conv-y
-    assert "merhaba" in turns[0]["input"] and "peki" in turns[1]["input"]  # chronological
+    assert turns[0]["input_chars"] == len("merhaba ilk mesaj")  # chronological
     assert turns[0]["id"] < turns[1]["id"]
     assert data["pseudonymous_user_id"] == pseudonymous_user_label(PHONE_A)
 
@@ -289,10 +299,10 @@ def test_output_truncation_flag(client, admin_on):
                     json.dumps({"conversation_id": "conv-t"}, ensure_ascii=False))
     etkilesim_logla(PHONE_A, "N", "CureBot", "kisa", "kisa cevap",
                     json.dumps({"conversation_id": "conv-s"}, ensure_ascii=False))
-    items = {i["input"]: i for i in client.get("/api/admin/beta/interactions?limit=100", headers=ADMIN).json()["items"]}
-    assert items["uzun cevap istegi"]["output_truncated"] is True
-    assert items["uzun cevap istegi"]["response_log_limit"] == 3000
-    assert items["kisa"]["output_truncated"] is False
+    items = {i["conversation_id"]: i for i in client.get("/api/admin/beta/interactions?limit=100", headers=ADMIN).json()["items"]}
+    assert items["conv-t"]["output_truncated"] is True
+    assert items["conv-t"]["response_log_limit"] == 3000
+    assert items["conv-s"]["output_truncated"] is False
 
 
 def test_error_status_derived_from_metadata(client, admin_on):
@@ -300,9 +310,9 @@ def test_error_status_derived_from_metadata(client, admin_on):
                     json.dumps({"conversation_id": "conv-e", "response_path": "error_fallback"}, ensure_ascii=False))
     etkilesim_logla(PHONE_B, "N", "CureBot", "normal", "normal cevap",
                     json.dumps({"conversation_id": "conv-n", "response_path": "natural"}, ensure_ascii=False))
-    items = {i["input"]: i for i in client.get("/api/admin/beta/interactions?limit=100", headers=ADMIN).json()["items"]}
-    assert items["hata ureten"]["error_status"] == "error_fallback"
-    assert items["normal"]["error_status"] == ""
+    items = {i["conversation_id"]: i for i in client.get("/api/admin/beta/interactions?limit=100", headers=ADMIN).json()["items"]}
+    assert items["conv-e"]["error_status"] == "error_fallback"
+    assert items["conv-n"]["error_status"] == ""
 
 
 def test_existing_analytics_admin_still_reachable(client, admin_on, monkeypatch):

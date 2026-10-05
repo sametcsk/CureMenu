@@ -4,10 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CureMenu - Kayıt Ol ve Profil</title>
-    <script src="https://cdn.tailwindcss.com/3.4.17?plugins=forms,container-queries"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
-    <script>
+    <script src="/static/vendor/tailwind-3.4.17.js"></script>
+    <link href="/static/vendor/fonts.css" rel="stylesheet"/>
+<script>
         tailwind.config = {
             theme: {
                 extend: {
@@ -54,8 +53,8 @@
             box-shadow: 0 0 0 4px rgba(0, 92, 85, 0.10);
         }
     </style>
-    <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.4.12/dist/purify.min.js"></script>
+    <script src="/static/vendor/marked-12.0.2.min.js"></script>
+    <script src="/static/vendor/dompurify-3.4.12.min.js"></script>
 </head>
 <body class="min-h-screen bg-canvas text-ink font-body antialiased">
     <main class="grid min-h-screen lg:grid-cols-[0.9fr_1.1fr]">
@@ -204,10 +203,6 @@
                                     <span class="mb-1 block text-sm font-bold">Kullandığın ilaçlar</span>
                                     <input id="medications" class="input-field" placeholder="Örn. metformin, warfarin, atorvastatin" />
                                     <span class="mt-1 block text-xs text-muted">Varsa yazman yeterli; riskli eşleşmelerde daha dikkatli davranırız.</span>
-                                </label>
-                                <label class="block">
-                                    <span class="mb-1 block text-sm font-bold">Aile / genetik hastalık geçmişi</span>
-                                    <input id="familyHistory" class="input-field" placeholder="Örn. ailede kalp hastalığı, diyabet" />
                                 </label>
                                 <label class="block">
                                     <span class="mb-1 block text-sm font-bold">Tıbbi operasyon geçmişi</span>
@@ -387,7 +382,6 @@
                     hastaliklar: parseList(document.getElementById('conditions').value),
                     alerjiler: parseList(document.getElementById('allergies').value),
                     ilaclar: parseList(document.getElementById('medications').value),
-                    genetik_hastaliklar: parseList(document.getElementById('familyHistory').value),
                     tibbi_gecmis: document.getElementById('medicalHistory').value.trim() || null,
                     notlar: document.getElementById('additionalNotes').value.trim() || null,
                 };

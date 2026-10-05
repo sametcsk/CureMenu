@@ -84,7 +84,6 @@ def beta_interactions_ara(
     module: str = None,
     date_from: str = None,
     date_to: str = None,
-    search: str = None,
     telefonlar: list = None,
     limit: int = 50,
     offset: int = 0,
@@ -107,10 +106,6 @@ def beta_interactions_ara(
     if date_to:
         where.append("substr(l.tarih, 1, 10) <= ?")
         params.append(date_to)
-    if search:
-        where.append("(l.istek LIKE ? OR l.cevap LIKE ?)")
-        like = f"%{search}%"
-        params.extend([like, like])
     if telefonlar is not None:
         # 0007 sonrası satırlar `account_id` ile anahtarlı. Çağıran hâlâ telefon
         # listesi veriyor (takma ad telefondan hash'leniyor), çeviriyi alt sorgu

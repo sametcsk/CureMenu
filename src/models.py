@@ -159,7 +159,6 @@ class AileUyesi(YapilandirilmisProfilAlanlari):
     yakinlik: Yakinlik = Field(default=None, description="Hesap sahibine göre normalize yakınlık")
     boy: int = Field(default=170, description="cm", ge=1, le=250)
     kilo: float = Field(default=70, description="kg", ge=1, le=200)
-    genetik_hastaliklar: list[str] = Field(default_factory=list)
     tibbi_gecmis: Optional[str] = None
     hastaliklar: list[str] = Field(default_factory=list)
     alerjiler: list[str] = Field(default_factory=list)
@@ -286,6 +285,20 @@ class RegisterRequest(BaseModel):
         return self.telefon or self.email or ""
 
 
+class IletisimGuncelleRequest(BaseModel):
+    """Hesap iletişim/ad güncelleme (Görev 21b). Şifre doğrulaması zorunlu: e-posta hesap kurtarma anahtarıdır."""
+
+    sifre: str = Field(..., min_length=6, max_length=256)
+    email: Optional[str] = Field(default=None, max_length=254, pattern=_EMAIL_DESENI)
+    kullanici_adi: Optional[str] = Field(default=None, min_length=2, max_length=40, pattern=r"^[A-Za-zÇçĞğİıÖöŞşÜü\s]+$")
+
+    @model_validator(mode="after")
+    def _en_az_bir_alan(self):
+        if self.email is None and self.kullanici_adi is None:
+            raise ValueError("E-posta veya ad gereklidir.")
+        return self
+
+
 class AccountDeletionRequest(BaseModel):
     sifre: str = Field(..., min_length=6, max_length=256)
     confirmation: Literal["DELETE"]
@@ -306,7 +319,6 @@ class ProfilKaydetRequest(IstekProfilAlanlari):
     )
     hastaliklar: list[str] = Field(default_factory=list)
     alerjiler: list[str] = Field(default_factory=list)
-    genetik_hastaliklar: list[str] = Field(default_factory=list)
     tibbi_gecmis: Optional[str] = None
     ilaclar: list[str] = Field(default_factory=list)
     hedef: str = BeslenmeHedefi.GENEL.value
@@ -324,7 +336,6 @@ class AileUyesiEkleRequest(IstekProfilAlanlari):
     )
     hastaliklar: list[str] = Field(default_factory=list)
     alerjiler: list[str] = Field(default_factory=list)
-    genetik_hastaliklar: list[str] = Field(default_factory=list)
     tibbi_gecmis: Optional[str] = None
     ilaclar: list[str] = Field(default_factory=list)
     hedef: str = BeslenmeHedefi.GENEL.value

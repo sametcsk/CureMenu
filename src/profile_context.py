@@ -15,7 +15,7 @@ from src.database import profil_getir_db
 from src.memory import build_memory_namespace
 from src.messages import PROFIL_BULUNAMADI, PROFIL_GEREKLI
 from src.models import AileUyesi, KullaniciProfili
-from src.privacy.redaction import redact_text
+from src.privacy.llm_context import llm_icin_maskele, uye_etiketi, uye_etiketleri
 from src.profil_utils import aile_profil_ozeti_olustur, profil_ozeti_olustur
 from src.target_resolution import TargetResolution, parse_multi_key, resolve_target_from_message
 
@@ -221,7 +221,7 @@ def resolve_profile_snapshot_from_profile(
     goals = _dedupe([member.hedef for member in members if member.hedef])
     medical_history = _dedupe([member.tibbi_gecmis for member in members if member.tibbi_gecmis])
     notes = _dedupe([
-        redact_text(member.notlar, max_length=1000)
+        llm_icin_maskele(member.notlar)[:1000]
         for member in members
         if member.notlar
     ])
@@ -233,7 +233,9 @@ def resolve_profile_snapshot_from_profile(
         # the deterministic RuleEngine; this text lets the model word per-person
         # adaptations without losing anyone's restriction.
         lines = ["SEÇİLİ KİŞİLER ORTAK İSTEĞİ:"]
-        lines.extend(f"- {profil_ozeti_olustur(member)}" for member in members)
+        ana_id = profile.ana_kullanici.id if profile.ana_kullanici else None
+        etiketler = uye_etiketleri(members, ana_id)
+        lines.extend(f"- {profil_ozeti_olustur(member, etiketler[member.id])}" for member in members)
         lines.append(
             "Öneri, seçili kişilerin TÜM alerji/hastalık/ilaç kısıtlarına AYNI ANDA uymalı. "
             "Ortak güvenli bir taban seçenek öner; gerekiyorsa kişi bazlı küçük uyarlama belirt. "
@@ -241,7 +243,8 @@ def resolve_profile_snapshot_from_profile(
         )
         summary = "\n".join(lines)
     else:
-        summary = profil_ozeti_olustur(members[0])
+        ana = profile.ana_kullanici is not None and members[0].id == profile.ana_kullanici.id
+        summary = profil_ozeti_olustur(members[0], uye_etiketi(members[0], ana_kullanici=ana))
     return ResolvedProfileSnapshot(
         account_id=account_id,
         target_id=target_id,

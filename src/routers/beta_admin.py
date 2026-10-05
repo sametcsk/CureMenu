@@ -132,7 +132,7 @@ def _is_truncated(output: str, module: str) -> bool:
 
 
 def _serialize_interaction(row: dict[str, Any]) -> dict[str, Any]:
-    """Explicit, safe projection of a raw interaction_logs row.
+    """Explicit, safe projection of a raw interaction_logs row (sayısal/toplu alanlar; metin YOK).
 
     Note: `telefon` and `kullanici_adi` are intentionally never included.
     """
@@ -145,8 +145,9 @@ def _serialize_interaction(row: dict[str, Any]) -> dict[str, Any]:
         "timestamp": row.get("tarih"),
         "pseudonymous_user_id": pseudonymous_user_label(row.get("telefon")),
         "module": module,
-        "input": row.get("istek") or "",
-        "output": output,
+        # KVKK (Görev 21b): ham sohbet metni admin'e dönmez; yalnız boyut.
+        "input_chars": len(row.get("istek") or ""),
+        "output_chars": len(output),
         "output_truncated": _is_truncated(output, module),
         "response_log_limit": CHAT_HISTORY_RESPONSE_LIMIT,
         "error_status": response_path if response_path in ERROR_STATUS_PATHS else "",
@@ -225,7 +226,6 @@ async def beta_interactions(
     module: str = "",
     date_from: str = "",
     date_to: str = "",
-    search: str = "",
     user: str = "",
     limit: int = DEFAULT_PAGE_SIZE,
     offset: int = 0,
@@ -258,7 +258,6 @@ async def beta_interactions(
         module=module or None,
         date_from=date_from or None,
         date_to=date_to or None,
-        search=search or None,
         telefonlar=telefonlar,
         limit=limit,
         offset=offset,

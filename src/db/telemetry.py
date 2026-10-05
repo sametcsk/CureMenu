@@ -58,3 +58,25 @@ def llm_usage_ozet(date_from: str = None, conn: sqlite3.Connection = None) -> di
         cursor.execute(f"SELECT COUNT(*), COUNT(DISTINCT anon_user_id) FROM llm_usage{where}", params)
         total_calls, total_users = cursor.fetchone()
     return {"by_feature": by_feature, "total_calls": int(total_calls or 0), "total_users": int(total_users or 0)}
+
+
+def llm_usage_hesap_sil_db(anon_user_id: str, conn: sqlite3.Connection = None) -> int:
+    """Bir hesabın takma kimlikli LLM kullanım satırlarını siler (hesap silme, KVKK md.7)."""
+    _ensure_db()
+    if not anon_user_id:
+        return 0
+    with get_connection(conn) as _conn:
+        silinen = _conn.execute("DELETE FROM llm_usage WHERE anon_user_id = ?", (anon_user_id,)).rowcount
+        _conn.commit()
+        return int(silinen or 0)
+
+
+def llm_usage_retention_db(cutoff_iso: str, *, apply: bool = False, conn: sqlite3.Connection = None) -> int:
+    """Süresi dolan `llm_usage` satırlarını sayar ya da siler (`ts` ISO metin)."""
+    _ensure_db()
+    with get_connection(conn) as _conn:
+        sayi = int(_conn.execute("SELECT COUNT(*) FROM llm_usage WHERE ts < ?", (cutoff_iso,)).fetchone()[0])
+        if apply and sayi:
+            _conn.execute("DELETE FROM llm_usage WHERE ts < ?", (cutoff_iso,))
+            _conn.commit()
+        return sayi

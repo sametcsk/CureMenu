@@ -95,12 +95,10 @@
     const from = byId('f-from').value;
     const to = byId('f-to').value;
     const user = byId('f-user').value.trim();
-    const search = byId('f-search').value.trim();
     if (module) params.set('module', module);
     if (from) params.set('date_from', from);
     if (to) params.set('date_to', to);
     if (user) params.set('user', user);
-    if (search) params.set('search', search);
     params.set('limit', String(ixLimit));
     params.set('offset', String(offset));
     return params.toString();
@@ -153,12 +151,11 @@
       </div>
       <div class="meta-line" style="margin-top:.3rem">${chips}</div>
       <div style="margin-top:.3rem">
-        <button class="toggle" data-toggle>İçeriği göster</button>
+        <button class="toggle" data-toggle>Ayrıntı</button>
         ${convBtn}
       </div>
       <div class="ix-content hidden">
-        <pre>${esc(item.input)}</pre>
-        <pre>${esc(item.output)}</pre>
+        <p class="note">Girdi: ${esc(item.input_chars)} karakter · Cevap: ${esc(item.output_chars)} karakter (metin yönetici panelinde gösterilmez)</p>
         ${truncationNote(item)}
       </div>
     </div>`;
@@ -203,8 +200,8 @@
   }
 
   function renderTurn(turn) {
-    return `<div class="turn user"><div class="who">${esc(turn.timestamp || '')} · kullanıcı</div><pre>${esc(turn.input)}</pre></div>
-      <div class="turn bot"><div class="who">CureMenu ${errorBadge(turn)}</div><pre>${esc(turn.output)}</pre>${truncationNote(turn)}</div>`;
+    return `<div class="turn user"><div class="who">${esc(turn.timestamp || '')} · kullanıcı</div><div class="note">${esc(turn.input_chars)} karakter</div></div>
+      <div class="turn bot"><div class="who">CureMenu ${errorBadge(turn)}</div><div class="note">${esc(turn.output_chars)} karakter</div>${truncationNote(turn)}</div>`;
   }
 
   function closeThread() {

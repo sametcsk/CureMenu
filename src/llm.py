@@ -18,6 +18,7 @@ from pydantic import BaseModel, ValidationError
 from src.config import settings
 from src.llm_telemetry import extract_usage, record_llm_usage
 from src.logger import get_logger
+from src.privacy.llm_context import llm_payload_maskele
 
 load_dotenv()
 
@@ -96,6 +97,7 @@ def invoke_with_model_fallback(
     """
     if tools and response_schema is not None:
         raise ValueError("tools and response_schema cannot be combined")
+    payload = llm_payload_maskele(payload)  # KVKK: tek çıkış kapısı; yalnız LLM'e giden kopya maskelenir
     models = _dedupe(
         [
             preferred_model or settings.text_model_name,

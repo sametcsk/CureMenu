@@ -4,13 +4,12 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>CureMenu - Klinik Beslenme Konsolu</title>
-<script src="https://cdn.tailwindcss.com/3.4.17?plugins=forms,container-queries,typography"></script>
-<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.4.12/dist/purify.min.js"></script>
+<script src="/static/vendor/tailwind-3.4.17.js"></script>
+<script src="/static/vendor/marked-12.0.2.min.js"></script>
+<script src="/static/vendor/dompurify-3.4.12.min.js"></script>
 <script src="/static/vendor/html5-qrcode-2.3.8.min.js" type="text/javascript"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet"/>
+<script src="/static/vendor/chart-4.4.7.umd.min.js"></script>
+<link href="/static/vendor/fonts.css" rel="stylesheet"/>
 <script>
 tailwind.config={darkMode:"class",theme:{extend:{
 colors:{primary:"#005c55","on-primary":"#ffffff","primary-container":"#e6f5f2","on-primary-container":"#003d39",secondary:"#2f6f9f","on-secondary":"#ffffff","secondary-container":"#eef6fb","on-secondary-container":"#1d4e70",background:"#f6faf9","on-background":"#102033",surface:"#ffffff","on-surface":"#102033","surface-container-low":"#f6faf9","surface-container-lowest":"#ffffff","surface-container":"#edf5f3","surface-container-high":"#e2ece9","on-surface-variant":"#607470","outline":"#6d7f7b","outline-variant":"#d9e6e3",error:"#ba1a1a","on-error":"#ffffff","error-container":"#ffdad6","on-error-container":"#93000a",warning:"#9b7418","warning-container":"#fff5d8"},
@@ -212,6 +211,20 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
     </div>
     <p class="mt-2 text-xs text-on-surface-variant">Dosya JSON biçimindedir. Yüklediğin görüntüler dosyada bağlantı olarak listelenir.</p>
     <div class="mt-6 border-t border-outline-variant pt-5">
+      <h4 class="font-bold">İletişim bilgilerim</h4>
+      <p class="mt-2 text-sm text-on-surface-variant">E-posta adresini ya da hesap adını güncelleyebilirsin. Değişiklik için şifreni girmen gerekir.</p>
+      <div class="mt-4 grid gap-3 sm:max-w-md">
+        <label class="text-sm font-bold" for="contactEmail">Yeni e-posta <span class="font-normal text-on-surface-variant">(isteğe bağlı)</span></label>
+        <input id="contactEmail" type="email" autocomplete="email" maxlength="254" class="input-field" />
+        <label class="text-sm font-bold" for="contactName">Hesap adı <span class="font-normal text-on-surface-variant">(isteğe bağlı)</span></label>
+        <input id="contactName" type="text" autocomplete="name" minlength="2" maxlength="40" class="input-field" />
+        <label class="text-sm font-bold" for="contactPassword">Şifren</label>
+        <input id="contactPassword" type="password" autocomplete="current-password" class="input-field" minlength="6" />
+        <button id="contactSaveBtn" type="button" class="btn-secondary px-5 py-3 font-bold">Bilgilerimi güncelle</button>
+        <p id="contactMsg" class="text-sm text-on-surface-variant" role="status"></p>
+      </div>
+    </div>
+    <div class="mt-6 border-t border-outline-variant pt-5">
       <h4 class="font-bold">Hesabımı sil</h4>
       <p class="mt-2 text-sm text-on-surface-variant">Hesabını silersen şunlar kaldırılır: profil ve aile bilgilerin, sohbet ve karar geçmişin, haftalık planların ve kayıtlı raporların, yüklediğin görüntüler, hedef ve öğün kayıtların, abonelik ve kullanım kayıtların ile diyetisyenlere verdiğin izinler. Bu işlem geri alınamaz.</p>
       <div class="mt-4 grid gap-3 sm:max-w-md">
@@ -310,7 +323,6 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
 <div><label class="mb-1 block font-bold">Günlük ortalama su tüketimi <span class="font-normal text-on-surface-variant">(isteğe bağlı)</span></label><select id="m_su" class="w-full rounded-lg border-outline-variant p-3"><option value="">Seçiniz</option><option value="az_1l">1 litreden az</option><option value="1_2l">1–2 litre</option><option value="2_3l">2–3 litre</option><option value="fazla_3l">3 litreden fazla</option></select></div>
 <div><label class="mb-1 block font-bold">Öğün düzeni <span class="font-normal text-on-surface-variant">(isteğe bağlı)</span></label><select id="m_ogun" class="w-full rounded-lg border-outline-variant p-3"><option value="">Seçiniz</option><option value="2_ogun">2 öğün</option><option value="3_ogun">3 öğün</option><option value="degisken">Değişken</option></select></div>
 <div><label class="mb-1 block font-bold">Yemek hazırlama <span class="font-normal text-on-surface-variant">(isteğe bağlı)</span></label><select id="m_hazirlama" class="w-full rounded-lg border-outline-variant p-3"><option value="">Seçiniz</option><option value="evet">Evde pişirebiliyorum</option><option value="kismen">Kısmen</option><option value="hayir">Pişiremiyorum</option></select></div>
-<div><label class="mb-1 block font-bold">Genetik geçmiş</label><textarea id="m_genetik" class="w-full rounded-lg border-outline-variant p-3" rows="2"></textarea></div>
 <div><label class="mb-1 block font-bold">Tıbbi geçmiş</label><textarea id="m_tibbi" class="w-full rounded-lg border-outline-variant p-3" rows="2"></textarea></div>
 <div><label class="mb-1 block font-bold">Ek not <span class="font-normal text-on-surface-variant">(isteğe bağlı)</span></label><textarea id="m_notlar" class="w-full rounded-lg border-outline-variant p-3" maxlength="1000" rows="3" placeholder="Sevmediği yiyecekler, günlük düzeni veya önerilerde dikkate alınacak başka bir konu"></textarea></div>
 </div>

@@ -99,7 +99,9 @@ class Settings(BaseSettings):
     CUREMENU_RETENTION_DAYS: int = 365
     # Product analytics is first-party, opt-in, and isolated from clinical logs.
     CUREMENU_ANALYTICS_ENABLED: bool = False
-    CUREMENU_ANALYTICS_RETENTION_DAYS: int = 90
+    CUREMENU_ANALYTICS_RETENTION_DAYS: int = 365  # 12 ay (Görev 21b)
+    # Günlük saklama işi uygulama içinde koşar (Render cron diske erişemez). Varsayılan kapalı: testler/yerel.
+    CUREMENU_RETENTION_SCHEDULER: bool = False
     CUREMENU_ANALYTICS_HASH_KEY: Optional[str] = None
     CUREMENU_ANALYTICS_ADMIN_TOKEN: Optional[str] = None
     CLINICAL_RAG_COLLECTION: str = "klinik_kutuphane_v2"

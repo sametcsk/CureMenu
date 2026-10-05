@@ -87,7 +87,7 @@ window.AuthManager = {
         } catch(e) {}
 
         clearAccountHealthCaches(accountKey);
-        ['cm_telefon', 'cm_kullanici_adi', 'cm_has_profile', 'cm_onboarding_done', 'cm_disclaimer_ok', 'cm_active_tab'].forEach(k => localStorage.removeItem(k));
+        ['cm_telefon', 'cm_kullanici_adi', 'cm_has_profile', 'cm_onboarding_done', 'cm_disclaimer_ok', 'cm_active_tab', 'cm_analytics_anonymous', 'cm_research_cohort'].forEach(k => localStorage.removeItem(k));
         window.location.href = hedef;
     }
 };

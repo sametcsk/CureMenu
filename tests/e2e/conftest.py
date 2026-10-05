@@ -26,10 +26,6 @@ except ImportError:
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DOMPURIFY_SOURCE = (REPO_ROOT / "tests" / "fixtures" / "dompurify-3.4.12.min.js").read_text(encoding="utf-8")
-MARKED_SOURCE = (REPO_ROOT / "tests" / "fixtures" / "marked-12.0.2.min.js").read_text(encoding="utf-8")
-TAILWIND_SOURCE = (REPO_ROOT / "tests" / "fixtures" / "tailwindcdn-3.4.17.js").read_text(encoding="utf-8")
-TAILWIND_TYPOGRAPHY_SOURCE = (REPO_ROOT / "tests" / "fixtures" / "tailwindcdn-3.4.17-typography.js").read_text(encoding="utf-8")
 _PHONE_SEQUENCE = itertools.count(1001)
 
 
@@ -169,6 +165,10 @@ def browser():
         instance.close()
 
 
+# Sayfaların atmaya çalıştığı alan dışı istekler (test başına temizlenir).
+DISARI_ISTEKLER: list[str] = []
+
+
 def _external_asset_handler(base_url: str):
     base_origin = urlparse(base_url).netloc
 
@@ -179,39 +179,9 @@ def _external_asset_handler(base_url: str):
             route.continue_()
             return
 
-        if "cdn.tailwindcss.com" in parsed.netloc:
-            # Gerçek Tailwind 3.4.17 çalışma zamanı (yerel kopya): taklit CSS yerine tarayıcı
-            # sınıfları gerçekten derler, böylece görünürlük/üst üste binme hataları yakalanır.
-            route.fulfill(
-                status=200,
-                content_type="application/javascript",
-                body=TAILWIND_TYPOGRAPHY_SOURCE if "typography" in parsed.query else TAILWIND_SOURCE,
-            )
-        elif "marked" in url:
-            route.fulfill(
-                status=200,
-                content_type="application/javascript",
-                body=MARKED_SOURCE,
-            )
-        elif "dompurify" in url:
-            route.fulfill(
-                status=200,
-                content_type="application/javascript",
-                body=DOMPURIFY_SOURCE,
-            )
-        elif "chart" in url:
-            route.fulfill(
-                status=200,
-                content_type="application/javascript",
-                body="window.Chart=function(){this.destroy=function(){}};",
-            )
-        elif "html5-qrcode" in url:
-            # QR fallback is part of the E2E contract when the optional CDN is unavailable.
-            route.fulfill(status=200, content_type="application/javascript", body="")
-        elif parsed.path.endswith(".css"):
-            route.fulfill(status=200, content_type="text/css", body="")
-        else:
-            route.abort()
+        # KVKK (Görev 21b): sayfalar hiçbir üçüncü tarafa istek atmamalı. Kayıt tutulur ve reddedilir.
+        DISARI_ISTEKLER.append(url)
+        route.abort()
 
     return handle
 
@@ -224,6 +194,7 @@ def browser_page(e2e_base_url: str, browser):
         geolocation={"latitude": 41.0082, "longitude": 28.9784},
         permissions=["geolocation"],
     )
+    DISARI_ISTEKLER.clear()
     context.route("**/*", _external_asset_handler(e2e_base_url))
     # CUREMENU_E2E_TRACE=1: her test için .tmp/traces/<test>.zip (npx playwright show-trace ile açılır).
     trace_dir = os.getenv("CUREMENU_E2E_TRACE", "").lower() in {"1", "true", "yes"}
@@ -273,7 +244,6 @@ def seed_authenticated_user(page, context, base_url: str) -> dict[str, str]:
             "hastaliklar": ["hipertansiyon"],
             "alerjiler": ["fistik"],
             "ilaclar": ["warfarin"],
-            "genetik_hastaliklar": [],
             "tibbi_gecmis": None,
         },
     )

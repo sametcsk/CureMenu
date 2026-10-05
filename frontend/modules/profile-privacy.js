@@ -32,6 +32,35 @@
         }
     }
 
+    async function saveContact() {
+        const btn = $('contactSaveBtn');
+        const email = $('contactEmail').value.trim();
+        const kullanici_adi = $('contactName').value.trim();
+        if (!email && !kullanici_adi) { say('contactMsg', 'E-posta veya hesap adı gir.'); return; }
+        btn.disabled = true;
+        say('contactMsg', '');
+        try {
+            const body = { sifre: $('contactPassword').value };
+            if (email) body.email = email;
+            if (kullanici_adi) body.kullanici_adi = kullanici_adi;
+            const res = await fetch((window.API || '') + '/api/account/contact', {
+                method: 'PUT', credentials: 'include',
+                headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+            });
+            if (res.status === 401) { say('contactMsg', 'Şifre doğrulanamadı.'); return; }
+            if (res.status === 409) { say('contactMsg', 'Bu e-posta adresi başka bir hesapta kayıtlı.'); return; }
+            if (res.status === 422) { say('contactMsg', 'Girdiğin bilgiyi kontrol et.'); return; }
+            if (!res.ok) { say('contactMsg', 'Güncellenemedi. Biraz sonra tekrar dene.'); return; }
+            if (kullanici_adi) localStorage.setItem('cm_kullanici_adi', kullanici_adi);
+            $('contactPassword').value = '';
+            say('contactMsg', 'Bilgilerin güncellendi.');
+        } catch (_) {
+            say('contactMsg', 'Bağlantı kurulamadı.');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
     function syncDeleteButton() {
         $('privacyDeleteBtn').disabled =
             !phraseOk($('privacyDeleteConfirm').value) ||$('privacyDeletePassword').value.length < 6;
@@ -61,6 +90,7 @@
     function init() {
         if (!$('privacyPanel')) return;
         $('privacyExportBtn').addEventListener('click', downloadMyData);
+        $('contactSaveBtn').addEventListener('click', saveContact);
         $('privacyDeleteBtn').addEventListener('click', deleteMyAccount);
         $('privacyDeletePassword').addEventListener('input', syncDeleteButton);
         const confirm = $('privacyDeleteConfirm');

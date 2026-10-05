@@ -32,7 +32,7 @@ KVKK_TABLO_SINIFI: dict[str, tuple[str, str | None, str]] = {
     "dietitian_clients": (EXPORT_SIL, "dietitian_consents", "Danışan olarak verilen rıza kayıtları; diyetisyen olarak alınanlar diyetisyen kaydıyla birlikte silinir."),
     "dietitians": (EXPORT_SIL, "dietitian_profile", "Hesap bir diyetisyen kaydıysa ad, durum ve diploma özeti."),
     "analytics_events": (SADECE_SIL, None, "Takma kimlikli ürün analitiği; hesap silinirken `analytics_delete_account_db` siler. Dışa aktarma ham takma kimliği çoğaltırdı."),
-    "llm_usage": (HARIC, None, "Yalnız sayaç ve metrik (sıfır-PHI telemetri); kullanıcı kimliği HMAC ile anonim, kişiye geri çözülemez."),
+    "llm_usage": (SADECE_SIL, None, "Yalnız sayaç ve metrik (sıfır-PHI telemetri); kimlik HMAC ile TAKMA ADLIDIR (anonim değil, anahtar sunucuda). Hesap silinirken `llm_usage_hesap_sil_db` siler, 12 ay saklanır."),
     "revoked_refresh_tokens": (HARIC, None, "Yalnız token özeti ve son kullanma anı; hesap kimliği içermez, süresi dolunca temizlenir."),
     "core_foods": (HARIC, None, "Besin kataloğu; kullanıcı verisi değil."),
     "verified_recipes": (HARIC, None, "Doğrulanmış tarif kataloğu; kullanıcı verisi değil."),
@@ -86,7 +86,7 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
             return None
         profile_row = _conn.execute(
             """
-            SELECT telefon, kullanici_adi, profil_data, kayit_tarihi, son_guncelleme
+            SELECT telefon, email, kullanici_adi, profil_data, kayit_tarihi, son_guncelleme
             FROM profiles WHERE account_id = ?
             """,
             (account_id,),
@@ -94,7 +94,7 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
         if not profile_row:
             return None
 
-        profile_columns = ["telefon", "kullanici_adi", "profil_data", "kayit_tarihi", "son_guncelleme"]
+        profile_columns = ["telefon", "email", "kullanici_adi", "profil_data", "kayit_tarihi", "son_guncelleme"]
         profile = dict(zip(profile_columns, profile_row))
         try:
             profile["profil_data"] = json.loads(profile["profil_data"] or "{}")
@@ -245,7 +245,7 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
             dietitian_profile = dietitian_row[0] if dietitian_row else None
 
         return {
-            "schema_version": "3",
+            "schema_version": "4",
             "exported_at": datetime.now().isoformat(),
             "profile": profile,
             "interactions": interactions,

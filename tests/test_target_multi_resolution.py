@@ -280,7 +280,9 @@ def test_multi_summary_has_per_person_breakdown():
                     owner=_owner(hastaliklar=["çölyak"]))
     snap = resolve_profile_snapshot_from_profile("acct", prof, multi_key(["kendim", "anne-1"]))
     assert "SEÇİLİ KİŞİLER" in snap.profile_summary
-    assert "Ayşe" in snap.profile_summary and "Fatma" in snap.profile_summary
+    # KVKK (Görev 21b): özet ad taşımaz, rol taşır.
+    assert "Ayşe" not in snap.profile_summary and "Fatma" not in snap.profile_summary
+    assert "kullanıcı" in snap.profile_summary and "anne" in snap.profile_summary
 
 
 # ---- PROFILE CONFLICT (registered constraint denied in chat) -----------------
