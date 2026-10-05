@@ -36,6 +36,14 @@ AI_YAPILANDIRMA_HATASI = (
     "API anahtarlarının doğru yapılandırıldığından emin olun."
 )
 ZAMAN_ASIMI = "İstek zaman aşımına uğradı. Lütfen tekrar deneyin."
+RIZA_GEREKLI_SAGLIK = "Bu özelliği kullanmak için sağlık verisi açık rızanız gerekli. Ayarlar → Gizlilik bölümünden verebilirsiniz."
+RIZA_GEREKLI_YURTDISI = (
+    "Bu özellik yapay zekâ hizmetini kullanır; yurt dışına aktarım rızanız gerekli. "
+    "CureBot, plan üretimi, fotoğraf ve tahlil okuma bu rıza olmadan kapalıdır. "
+    "Ayarlar → Gizlilik bölümünden verebilirsiniz."
+)
+RIZA_SURUMU_ESKI = "Metin güncellendi; lütfen güncel sürümü okuyup yeniden onaylayın."
+AILE_BEYANI_GEREKLI = "Aile üyesi eklemek için aile üyesi ekleme beyanını onaylamalısınız."
 BAGLANTI_HATASI = "Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edin."
 COK_FAZLA_ISTEK = "Çok fazla istek gönderdiniz. Lütfen biraz bekleyip tekrar deneyin."
 MENU_BOS = "Menü okunamadı veya sayfa boş."

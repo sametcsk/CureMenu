@@ -31,6 +31,7 @@ KVKK_TABLO_SINIFI: dict[str, tuple[str, str | None, str]] = {
     "user_quotas": (EXPORT_SIL, "quotas", "Kullanım kotası sayaçları."),
     "dietitian_clients": (EXPORT_SIL, "dietitian_consents", "Danışan olarak verilen rıza kayıtları; diyetisyen olarak alınanlar diyetisyen kaydıyla birlikte silinir."),
     "dietitians": (EXPORT_SIL, "dietitian_profile", "Hesap bir diyetisyen kaydıysa ad, durum ve diploma özeti."),
+    "consent_records": (EXPORT_SIL, "consent_history", "KVKK rıza geçmişi (tür, sürüm, verildi/geri alındı, zaman). Hesap silinince gider; ispat yükü için saklama avukata sorulacak (Görev 21c)."),
     "analytics_events": (SADECE_SIL, None, "Takma kimlikli ürün analitiği; hesap silinirken `analytics_delete_account_db` siler. Dışa aktarma ham takma kimliği çoğaltırdı."),
     "llm_usage": (SADECE_SIL, None, "Yalnız sayaç ve metrik (sıfır-PHI telemetri); kimlik HMAC ile TAKMA ADLIDIR (anonim değil, anahtar sunucuda). Hesap silinirken `llm_usage_hesap_sil_db` siler, 12 ay saklanır."),
     "revoked_refresh_tokens": (HARIC, None, "Yalnız token özeti ve son kullanma anı; hesap kimliği içermez, süresi dolunca temizlenir."),
@@ -148,6 +149,7 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
         media: list[dict] = []
         consents: list[dict] = []
         dietitian_profile: dict | None = None
+        consent_history: list[dict] = []
         if account_id:
             goal_cursor = _conn.execute(
                 """
@@ -243,9 +245,17 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
                 account_id,
             )
             dietitian_profile = dietitian_row[0] if dietitian_row else None
+            consent_history = _satirlar(
+                _conn,
+                "SELECT id, consent_type, version, granted, created_at, member_id, source "
+                "FROM consent_records WHERE user_id = ? ORDER BY id",
+                account_id,
+            )
+            for kayit in consent_history:
+                kayit["granted"] = bool(kayit["granted"])
 
         return {
-            "schema_version": "4",
+            "schema_version": "5",
             "exported_at": datetime.now().isoformat(),
             "profile": profile,
             "interactions": interactions,
@@ -260,6 +270,7 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
             "media_assets": media,
             "dietitian_consents": consents,
             "dietitian_profile": dietitian_profile,
+            "consent_history": consent_history,
         }
 
 
@@ -329,6 +340,7 @@ def delete_account_relational_db(telefon: str, conn: sqlite3.Connection = None) 
                     decision_ids,
                 ).rowcount
             decision_count = interaction_count = macro_count = consent_count = 0
+            riza_kaydi_count = 0
             artifact_count = media_count = dietitian_count = 0
             goal_count = subscription_count = quota_count = meal_status_count = 0
             if account_id:
@@ -389,6 +401,10 @@ def delete_account_relational_db(telefon: str, conn: sqlite3.Connection = None) 
                 quota_count = _conn.execute(
                     "DELETE FROM user_quotas WHERE account_id = ?", (account_id,)
                 ).rowcount
+                # KVKK rıza geçmişi de hesapla gider (ispat yükü için saklama: avukat sorusu, Görev 21c).
+                riza_kaydi_count = _conn.execute(
+                    "DELETE FROM consent_records WHERE user_id = ?", (account_id,)
+                ).rowcount
             # Profil satırı da `account_id` ile silinir. `WHERE telefon = ?`
             # bırakmak telefonsuz (e-posta ile kayıtlı) bir hesapta sıfır satır
             # siler: diğer yedi tablo temizlendiği için istek başarılı görünür,
@@ -419,6 +435,7 @@ def delete_account_relational_db(telefon: str, conn: sqlite3.Connection = None) 
         "meal_status": meal_status_count,
         "users_premium": subscription_count,
         "user_quotas": quota_count,
+        "consent_records": riza_kaydi_count,
     }
 
 

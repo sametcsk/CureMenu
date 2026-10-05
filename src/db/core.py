@@ -840,6 +840,31 @@ def _ensure_db() -> None:
         )
     """)
 
+    # KVKK rıza kaydı (Görev 21c): YALNIZ EKLEME. Geri alma = granted=0 yeni satır; güncel durum,
+    # (user_id, consent_type, member_id) için en yüksek id'li satırdır. `user_id` = account_id.
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS consent_records (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT NOT NULL,
+            consent_type TEXT NOT NULL CHECK (consent_type IN
+                ('aydinlatma_okundu', 'kullanim_kosullari', 'saglik', 'yurtdisi', 'aile_beyan')),
+            version TEXT NOT NULL,
+            granted INTEGER NOT NULL CHECK (granted IN (0, 1)),
+            created_at TEXT NOT NULL,
+            member_id TEXT,
+            source TEXT NOT NULL CHECK (source IN ('kayit', 'profil', 'ayarlar'))
+        )
+    """)
+    cursor.execute(
+        "CREATE INDEX IF NOT EXISTS idx_consent_records_user "
+        "ON consent_records (user_id, consent_type, member_id, id)"
+    )
+    cursor.execute(
+        "CREATE TRIGGER IF NOT EXISTS consent_records_no_update "
+        "BEFORE UPDATE ON consent_records "
+        "BEGIN SELECT RAISE(ABORT, 'consent_records yalniz eklemelidir'); END"
+    )
+
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS analytics_events (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
