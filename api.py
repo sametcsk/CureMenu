@@ -2,6 +2,9 @@
 CureMenu — FastAPI Backend API
 Refactored to use routers for modularity.
 """
+import asyncio
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -35,7 +38,23 @@ load_intolerance_options()  # fail-closed: bozuk seçim listesiyle uygulama aç�
 if settings.QUOTA_BYPASS:
     logger.warning("QUOTA_BYPASS açık — test modu")
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Günlük saklama işi (KVKK): yalnız CUREMENU_RETENTION_SCHEDULER=true iken, tek örnekli diskte."""
+    gorev = None
+    if settings.CUREMENU_RETENTION_SCHEDULER:
+        from src.retention import gunluk_dongu
+
+        gorev = asyncio.create_task(gunluk_dongu())
+    try:
+        yield
+    finally:
+        if gorev is not None:
+            gorev.cancel()
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="CureMenu API",
     version="1.0.0",
     debug=settings.DEBUG,

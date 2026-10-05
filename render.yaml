@@ -54,5 +54,7 @@ services:
         value: "false"
       - key: EMBEDDINGS_LOCAL_ONLY
         value: "true"
+      - key: CUREMENU_RETENTION_SCHEDULER
+        value: "true"
       - key: LOG_LEVEL
         value: INFO
