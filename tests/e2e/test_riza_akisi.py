@@ -12,6 +12,8 @@ GEREKLI_METIN = "yurt dışına aktarım rızanız gerekli"
 
 def _sohbet_gonder(page, mesaj: str) -> int:
     """CureBot'a mesaj yollar, /api/chat yanıtının durum kodunu döndürür."""
+    # Önceki istek akışı bitene kadar widget girdiyi kilitler (setBusy); durum bazlı bekle.
+    page.wait_for_selector("[data-cm-assistant-send]:not([aria-busy='true']):not([disabled])", timeout=120_000)
     with page.expect_response(lambda r: r.url.endswith("/api/chat") and r.request.method == "POST") as bilgi:
         page.fill("[data-cm-assistant-input]", mesaj)
         page.locator("[data-cm-assistant-form]").evaluate("form => form.requestSubmit()")
