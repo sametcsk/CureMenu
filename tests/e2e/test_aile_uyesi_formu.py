@@ -24,6 +24,17 @@ def test_aile_uyesi_yeni_alanlar_kaydedilir_ve_yenilemede_durur(authenticated_pa
     page.locator("#m_su").select_option("1_2l")
     page.locator("#m_ogun").select_option("3_ogun")
     page.locator("#m_hazirlama").select_option("hayir")
+    # KVKK aile beyanı (Görev 21c): zorunlu, önceden işaretsiz; 18 yaş altında veli/vasi cümlesi vurgulanır.
+    page.wait_for_selector("#m_aile_beyan_alani:not(.hidden)")
+    page.wait_for_function("document.getElementById('m_aile_beyan_etiket').textContent.length > 20")
+    assert not page.is_checked("#m_aile_beyan")
+    assert page.locator("#m_aile_beyan_etiket strong").inner_text() == "18 yaşından küçükse velisi/vasisiyim"
+    uyarilar: list[str] = []
+    page.once("dialog", lambda dialog: (uyarilar.append(dialog.message), dialog.accept()))
+    page.evaluate("window.ProfileManager.addMember()")
+    assert uyarilar and "beyanını onaylamalısın" in uyarilar[0]
+    assert page.evaluate("!document.getElementById('addModal').classList.contains('hidden')")
+    page.check("#m_aile_beyan")
     page.evaluate("window.ProfileManager.addMember()")
     page.wait_for_function(
         "() => document.getElementById('addModal').classList.contains('hidden')", timeout=15_000

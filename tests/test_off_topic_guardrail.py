@@ -10,6 +10,8 @@ from unittest.mock import patch, MagicMock
 from api import app
 
 from src.auth import get_current_user, get_current_account_id
+from src.db.profiles import profil_olustur_db
+from src.models import AileUyesi, KullaniciProfili
 
 @pytest.fixture
 def mock_auth(riza_ver_hesaba):
@@ -18,7 +20,13 @@ def mock_auth(riza_ver_hesaba):
     # dış kapsamdaki başka bir ezmeyi de sessizce siler.
     app.dependency_overrides[get_current_user] = lambda: "05000000000"
     app.dependency_overrides[get_current_account_id] = lambda: "test-account-id-1234"
-    riza_ver_hesaba("test-account-id-1234")  # KVKK rıza kapısı açık kalır; gerçek rıza satırları
+    # KVKK rıza kapısı kimliği gerçek hesaba çevirir: ezilen telefon için hesap açılır ve ona GERÇEK rıza satırları eklenir.
+    hesap = profil_olustur_db(
+        kullanici_adi="Test User",
+        profil=KullaniciProfili(ana_kullanici=AileUyesi(ad="Test User", yas=30, cinsiyet="kadın")),
+        telefon="05000000000",
+    )
+    riza_ver_hesaba(hesap)
     yield
     app.dependency_overrides.pop(get_current_user, None)
     app.dependency_overrides.pop(get_current_account_id, None)

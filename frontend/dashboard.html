@@ -210,6 +210,12 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
       <span id="privacyExportMsg" class="text-sm text-on-surface-variant" role="status"></span>
     </div>
     <p class="mt-2 text-xs text-on-surface-variant">Dosya JSON biçimindedir. Yüklediğin görüntüler dosyada bağlantı olarak listelenir.</p>
+    <div id="consentPanel" class="mt-6 border-t border-outline-variant pt-5">
+      <h4 class="font-bold">Rızalarım</h4>
+      <p class="mt-2 text-sm text-on-surface-variant">Verdiğin rızaları, hangi metin sürümüyle ve ne zaman verdiğini görebilir, istediğin zaman geri alabilirsin. Metinler: <a class="underline" href="/aydinlatma" target="_blank" rel="noopener">Aydınlatma Metni</a>, <a class="underline" href="/gizlilik" target="_blank" rel="noopener">Gizlilik Politikası</a>, <a class="underline" href="/kullanim-kosullari" target="_blank" rel="noopener">Kullanım Koşulları</a>.</p>
+      <ul id="consentList" class="mt-4 space-y-3"></ul>
+      <p id="consentMsg" class="mt-2 text-sm text-on-surface-variant" role="status"></p>
+    </div>
     <div class="mt-6 border-t border-outline-variant pt-5">
       <h4 class="font-bold">İletişim bilgilerim</h4>
       <p class="mt-2 text-sm text-on-surface-variant">E-posta adresini ya da hesap adını güncelleyebilirsin. Değişiklik için şifreni girmen gerekir.</p>
@@ -325,6 +331,7 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
 <div><label class="mb-1 block font-bold">Yemek hazırlama <span class="font-normal text-on-surface-variant">(isteğe bağlı)</span></label><select id="m_hazirlama" class="w-full rounded-lg border-outline-variant p-3"><option value="">Seçiniz</option><option value="evet">Evde pişirebiliyorum</option><option value="kismen">Kısmen</option><option value="hayir">Pişiremiyorum</option></select></div>
 <div><label class="mb-1 block font-bold">Tıbbi geçmiş</label><textarea id="m_tibbi" class="w-full rounded-lg border-outline-variant p-3" rows="2"></textarea></div>
 <div><label class="mb-1 block font-bold">Ek not <span class="font-normal text-on-surface-variant">(isteğe bağlı)</span></label><textarea id="m_notlar" class="w-full rounded-lg border-outline-variant p-3" maxlength="1000" rows="3" placeholder="Sevmediği yiyecekler, günlük düzeni veya önerilerde dikkate alınacak başka bir konu"></textarea></div>
+<div id="m_aile_beyan_alani" class="hidden rounded-lg border border-outline-variant p-3"><div class="flex items-start gap-3"><input id="m_aile_beyan" type="checkbox" class="mt-1 h-5 w-5"/><label for="m_aile_beyan" id="m_aile_beyan_etiket" class="text-sm"></label></div><p id="m_aile_beyan_uyari" class="mt-2 hidden text-sm font-semibold" role="status"></p><p id="m_aile_beyan_surum" class="mt-1 text-xs text-on-surface-variant"></p></div>
 </div>
 <div class="flex justify-end gap-3 border-t border-outline-variant p-5"><button onclick="document.getElementById('addModal').classList.add('hidden')" class="btn-secondary px-5 py-2 font-bold">Vazgeç</button><button onclick="window.ProfileManager.addMember()" class="btn-primary px-5 py-2 font-bold">Kaydet</button></div>
 </div>
@@ -405,23 +412,24 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
 <button type="button" data-tab="buzdolabi" onclick="switchTab('buzdolabi')" class="mobile-tab-btn flex flex-col items-center gap-0.5 text-on-surface-variant text-[10px] font-bold"><span class="material-symbols-outlined text-[22px]">kitchen</span>Buzdolabı</button>
 </nav>
 
-<script src="/static/modules/api-client.js?v=15"></script>
+<script src="/static/modules/api-client.js?v=16"></script>
+<script src="/static/modules/consent-gate.js?v=2"></script>
 <script src="/static/modules/ui-utils.js"></script>
 <script src="/static/modules/auth-manager.js"></script>
 <script src="/static/modules/analytics.js?v=1"></script>
-<script src="/static/modules/chat-widget.js?v=22"></script>
+<script src="/static/modules/chat-widget.js?v=23"></script>
 <script src="/static/modules/chat-governance-panel.js?v=12"></script>
 <script src="/static/modules/weekly-plan-manager.js?v=18"></script>
 <script src="/static/modules/smart-grocery.js?v=14"></script>
 <script src="/static/modules/weekly-actions.js?v=2"></script>
 <script src="/static/modules/profile-goals.js?v=12"></script>
-<script src="/static/modules/profile-family-manager.js?v=18"></script>
-<script src="/static/modules/profile-privacy.js?v=1"></script>
+<script src="/static/modules/profile-family-manager.js?v=19"></script>
+<script src="/static/modules/profile-privacy.js?v=2"></script>
 <script src="/static/modules/menu-scanner.js?v=18"></script>
 <script src="/static/modules/lab-upload.js?v=16"></script>
 <script src="/static/modules/governance-dashboard.js"></script>
 <script src="/static/modules/goal-card.js?v=1"></script>
-<script src="/static/app.js?v=15"></script>
+<script src="/static/app.js?v=17"></script>
 <script>
 function toggleSidebar() {
     document.body.classList.toggle('is-collapsed');

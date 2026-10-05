@@ -28,7 +28,7 @@ window.AuthManager = {
 
     requireAuth() {
         const user = this.getUser();
-        if (!user.telefon || localStorage.getItem('cm_disclaimer_ok') !== 'true') {
+        if (!user.telefon) {
             window.location.href = '/giris';
             return null;
         }
@@ -52,7 +52,6 @@ window.AuthManager = {
         localStorage.setItem('cm_telefon', telefon);
         localStorage.setItem('cm_kullanici_adi', loginData.kullanici_adi || '');
         localStorage.setItem('cm_has_profile', loginData.has_profile ? 'true' : 'false');
-        localStorage.setItem('cm_disclaimer_ok', 'true');
         localStorage.removeItem('cm_active_tab');
         
         return loginData;

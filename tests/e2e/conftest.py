@@ -216,7 +216,19 @@ def next_phone() -> str:
     return f"0500000{next(_PHONE_SEQUENCE):04d}"
 
 
-def seed_authenticated_user(page, context, base_url: str) -> dict[str, str]:
+def seed_consents(context, base_url: str, *, yurtdisi: bool = True) -> None:
+    """Oturumu açık hesap için GERÇEK rıza satırları ekler (güncel sürümlerle, API üzerinden)."""
+    surumler = context.request.get(f"{base_url}/api/consent").json()["guncel_surumler"]
+    turler = ["aydinlatma_okundu", "kullanim_kosullari", "saglik"] + (["yurtdisi"] if yurtdisi else [])
+    for tur in turler:
+        sonuc = context.request.post(
+            f"{base_url}/api/consent",
+            data={"consent_type": tur, "version": surumler[tur], "granted": True, "source": "kayit"},
+        )
+        assert sonuc.ok, sonuc.text()
+
+
+def seed_authenticated_user(page, context, base_url: str, *, yurtdisi: bool = True) -> dict[str, str]:
     phone = next_phone()
     password = "E2ePass123"
     name = "Test Kullanici"
@@ -231,6 +243,7 @@ def seed_authenticated_user(page, context, base_url: str) -> dict[str, str]:
             data={"telefon": phone, "kullanici_adi": name, "sifre": password},
         )
     assert register.ok, register.text()
+    seed_consents(context, base_url, yurtdisi=yurtdisi)
     profile = context.request.post(
         f"{base_url}/api/profile/save",
         data={
@@ -253,7 +266,6 @@ def seed_authenticated_user(page, context, base_url: str) -> dict[str, str]:
         "cm_kullanici_adi": name,
         "cm_has_profile": "true",
         "cm_onboarding_done": "true",
-        "cm_disclaimer_ok": "true",
     }
     page.add_init_script(
         "const values = " + json.dumps(values) + ";"
@@ -268,4 +280,7 @@ def authenticated_page(browser_page, e2e_base_url: str):
     user = seed_authenticated_user(page, context, e2e_base_url)
     page.goto(f"{e2e_base_url}/dashboard", wait_until="domcontentloaded")
     page.wait_for_function("window.AuthManager && window.WeeklyPlanManager && window.SmartGrocery")
+    # Rıza denetimi profil yüklemesinden önce çalışır (Görev 21c): testler gerçek profil yüklenince başlar,
+    # yoksa yüklemenin geç bitmesi testin kendi `window.currentProfile` ezmesini silerdi.
+    page.wait_for_function("window.currentProfile && window.currentProfile.ana_kullanici")
     return page, context, runtime_errors, user

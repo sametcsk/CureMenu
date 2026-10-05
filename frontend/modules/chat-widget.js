@@ -549,6 +549,17 @@ window.ChatWidget = {
                 signal: this.controller.signal
             });
 
+            if (response.status === 403) {
+                // KVKK (Görev 21c): eksik rıza -> sunucunun açıklaması gösterilir (rıza ekranı api-client'ta açılır).
+                try {
+                    const rizaHatasi = await response.json();
+                    if (rizaHatasi && rizaHatasi.code === 'consent_required' && rizaHatasi.detail) {
+                        this.showError(rizaHatasi.detail);
+                        this.appendCachedMessage("soft", rizaHatasi.detail);
+                        return;
+                    }
+                } catch (_) { /* gövde okunamadı: genel hata */ }
+            }
             if (!response.ok || !response.body) {
                 throw new Error(response.status === 401 ? "Oturumunu yenilememiz gerekiyor." : "Şu an yanıtı hazırlayamadım.");
             }

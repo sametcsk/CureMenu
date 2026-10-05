@@ -87,8 +87,63 @@
         }
     }
 
+    // --- KVKK rıza durumu (Görev 21c): tür, tarih, sürüm; sağlık ve yurt dışı rızası geri alınabilir ---
+    const RIZA_SATIRLARI = [
+        ['saglik', 'Sağlık verisi (açık rıza)', true],
+        ['yurtdisi', 'Yurt dışına aktarım — yapay zekâ özellikleri (açık rıza)', true],
+        ['aydinlatma_okundu', 'Aydınlatma Metni okundu', false],
+        ['kullanim_kosullari', 'Kullanım Koşulları kabul edildi', false],
+    ];
+
+    function rizaMetni(bilgi) {
+        if (!bilgi) return 'Verilmedi';
+        const tarih = new Date(bilgi.created_at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+        const durum = bilgi.granted ? (bilgi.gecerli ? 'Verildi' : 'Verildi (metin güncellendi, yeniden onay gerekli)') : 'Geri alındı';
+        return `${durum} · ${tarih} · ${bilgi.version}`;
+    }
+
+    async function rizaListesiniYenile() {
+        const liste = $('consentList');
+        if (!liste || !window.ConsentGate) return;
+        const durum = await window.ConsentGate.durum();
+        if (!durum) { say('consentMsg', 'Rıza durumu alınamadı.'); return; }
+        say('consentMsg', '');
+        const satirlar = RIZA_SATIRLARI.map(([tur, baslik, geriAlinabilir]) => {
+            const bilgi = (durum.durumlar || {})[tur];
+            const metin = document.createElement('div');
+            const b = document.createElement('strong');
+            b.textContent = baslik;
+            const d = document.createElement('div');
+            d.className = 'text-sm text-on-surface-variant';
+            d.dataset.consentStatus = tur;
+            d.textContent = rizaMetni(bilgi);
+            metin.append(b, d);
+            const li = document.createElement('li');
+            li.className = 'flex flex-wrap items-center justify-between gap-3';
+            li.append(metin);
+            const dugme = document.createElement('button');
+            dugme.type = 'button';
+            dugme.className = 'btn-secondary px-4 py-2 font-bold';
+            if (bilgi && bilgi.gecerli && geriAlinabilir) {
+                dugme.id = `consent-geri-al-${tur}`;
+                dugme.textContent = 'Rızayı geri al';
+                dugme.addEventListener('click', () => window.ConsentGate.geriAl(tur));
+                li.append(dugme);
+            } else if (!(bilgi && bilgi.gecerli)) {
+                dugme.id = `consent-ver-${tur}`;
+                dugme.textContent = 'Rıza ver';
+                dugme.addEventListener('click', () => window.ConsentGate.ac({ turler: [tur], engelleyici: false, kaynak: 'ayarlar' }));
+                li.append(dugme);
+            }
+            return li;
+        });
+        liste.replaceChildren(...satirlar);
+    }
+
     function init() {
         if (!$('privacyPanel')) return;
+        rizaListesiniYenile();
+        window.addEventListener('cm-consent-changed', rizaListesiniYenile);
         $('privacyExportBtn').addEventListener('click', downloadMyData);
         $('contactSaveBtn').addEventListener('click', saveContact);
         $('privacyDeleteBtn').addEventListener('click', deleteMyAccount);
