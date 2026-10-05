@@ -26,7 +26,7 @@ from src.messages import (
 from src.db.billing import KotaAsildi
 from src.quota_gate import iade_gerekir_mi, istek_fis_defteri_ac, kota_iade_et
 from src.ilac_etkilesim import YAYGIN_ILACLAR
-from src.routers import analytics, auth, profile, chat, tools, governance, grocery, privacy, beta_admin, media, dietitians
+from src.routers import analytics, auth, profile, chat, tools, governance, grocery, privacy, beta_admin, media, dietitians, legal
 from src.logger import get_logger, log_failure
 from src.rate_limit import limiter
 from src.readiness import collect_readiness
@@ -180,6 +180,12 @@ async def serve_kayit():
 async def serve_dashboard():
     return FileResponse("frontend/dashboard.html")
 
+@app.get("/aydinlatma")
+@app.get("/gizlilik")
+@app.get("/kullanim-kosullari")
+async def serve_yasal():
+    return FileResponse("frontend/yasal.html")
+
 @app.get("/guven")
 async def serve_guven():
     return FileResponse("frontend/guven.html")
@@ -238,3 +244,4 @@ app.include_router(analytics.router)
 app.include_router(beta_admin.router)
 app.include_router(media.router)
 app.include_router(dietitians.router)
+app.include_router(legal.router)

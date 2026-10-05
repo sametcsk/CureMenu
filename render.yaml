@@ -58,3 +58,18 @@ services:
         value: "true"
       - key: LOG_LEVEL
         value: INFO
+      # Hukuki metin alanları (Görev 21c): boş/yer tutucu kalırsa uygulama açılmaz.
+      - key: LEGAL_CONTROLLER_NAME
+        sync: false
+      - key: LEGAL_CONTROLLER_ADDRESS
+        sync: false
+      - key: LEGAL_CONTACT_EMAIL
+        sync: false
+      - key: HOSTING_PROVIDER
+        sync: false
+      - key: HOSTING_COUNTRY
+        sync: false
+      - key: AI_TRANSFER_REGION
+        sync: false
+      - key: AI_TRANSFER_BASIS
+        sync: false
