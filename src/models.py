@@ -340,6 +340,8 @@ class AileUyesiEkleRequest(IstekProfilAlanlari):
     ilaclar: list[str] = Field(default_factory=list)
     hedef: str = BeslenmeHedefi.GENEL.value
     notlar: Optional[str] = Field(default=None, max_length=1000)
+    # KVKK aile beyanı (Görev 21c): yalnız /api/family/add okur; güncel sürüm kimliği gönderilir.
+    aile_beyan_surumu: Optional[str] = Field(default=None, max_length=64)
 
 class ChatRequest(BaseModel):
     mesaj: str

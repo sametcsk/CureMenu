@@ -147,7 +147,6 @@ def test_family_target_selectors_and_chat_payload(browser_page, e2e_base_url: st
         "localStorage.setItem('cm_kullanici_adi', 'Test Kullanıcı');"
         "localStorage.setItem('cm_has_profile', 'true');"
         "localStorage.setItem('cm_onboarding_done', 'true');"
-        "localStorage.setItem('cm_disclaimer_ok', 'true');"
     )
     page.goto(f"{e2e_base_url}/dashboard", wait_until="domcontentloaded")
     page.wait_for_function("window.currentProfile && window.currentProfile.aile_uyeleri.length === 1")
@@ -190,8 +189,16 @@ def test_register_wrong_password_login_and_logout(browser_page, e2e_base_url: st
     page.fill("#allergies", "fistik")
     page.fill("#medications", "warfarin")
     page.click("#nextBtn")
-    page.check("#disclaimerCheck")
+    for kutu in ("#aydinlatmaCheck", "#kosullarCheck", "#yasCheck"):
+        assert not page.is_checked(kutu)  # önceden işaretli olamaz
+        page.check(kutu)
     page.click("#submitBtn")
+    # Kayıttan sonra, profil oluşturmadan ÖNCE sağlık rızası ekranı (kapatılamaz); yurt dışı isteğe bağlı.
+    page.locator("#cmRiza_saglik").wait_for()
+    assert not page.is_checked("#cmRiza_saglik") and not page.is_checked("#cmRiza_yurtdisi")
+    assert page.locator("#cmRizaKaydet").is_disabled()
+    page.check("#cmRiza_saglik")
+    page.click("#cmRizaKaydet")
     page.wait_for_url("**/dashboard", timeout=15_000)
     assert page.evaluate("localStorage.getItem('cm_has_profile')") == "true"
     page.wait_for_function("window.currentProfile && window.currentProfile.ana_kullanici")

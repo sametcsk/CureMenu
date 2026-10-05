@@ -285,14 +285,80 @@ def test_db_path(_yalitim_zarfi):
     return _yalitim_zarfi
 
 
+def riza_ver(test_client, *, yurtdisi: bool = True) -> None:
+    """Oturumu açık kullanıcı için GERÇEK rıza satırları ekler (güncel sürümlerle, API üzerinden).
+
+    Kapıyı atlamaz ve kapatan bir bayrak değildir: kullanıcı gerçekten rıza vermiş olur.
+    Rızayı sınayan testler `@pytest.mark.rizasiz` ile bu yardımcıyı devre dışı bırakır.
+    """
+    surumler = test_client.get("/api/consent").json()["guncel_surumler"]
+    turler = ["aydinlatma_okundu", "kullanim_kosullari", "saglik"] + (["yurtdisi"] if yurtdisi else [])
+    for tur in turler:
+        test_client.post(
+            "/api/consent",
+            json={"consent_type": tur, "version": surumler[tur], "granted": True, "source": "kayit"},
+        )
+
+
 @pytest.fixture()
-def client(test_db_path):
+def riza_ver_istemci():
+    """`riza_ver` yardımcısı: kendi TestClient'ini kuran test, oturum açtıktan sonra çağırır."""
+    return riza_ver
+
+
+@pytest.fixture()
+def riza_ver_hesaba(test_db_path):
+    """Kimlik ezmesiyle (`dependency_overrides`) çalışan testler için: `account_id`'ye GERÇEK rıza satırları ekler."""
+
+    def ver(account_id: str, *, yurtdisi: bool = True) -> None:
+        from src.db.consent import riza_ekle_db
+        from src.privacy.legal import riza_guncel_surumleri
+
+        surumler = riza_guncel_surumleri()
+        turler = ["aydinlatma_okundu", "kullanim_kosullari", "saglik"] + (["yurtdisi"] if yurtdisi else [])
+        for tur in turler:
+            riza_ekle_db(account_id, tur, surumler[tur], True, "kayit")
+
+    return ver
+
+
+@pytest.fixture()
+def client(request, test_db_path):
+    """Kayıt/girişten sonra kullanıcı rıza vermiş sayılır (`riza_ver`); `@pytest.mark.rizasiz` ile kapanır."""
     from fastapi.testclient import TestClient
     from api import app
     from src.rate_limit import limiter
 
     limiter.reset()
+    otomatik_riza = request.node.get_closest_marker("rizasiz") is None
     with TestClient(app, base_url="https://testserver") as test_client:
+        asil_request = test_client.request
+        igne = {"/api/register", "/api/login"}
+
+        def request_ve_riza(method, url, *args, **kwargs):
+            if (
+                otomatik_riza
+                and str(method).upper() == "POST"
+                and str(url).split("?")[0] == "/api/family/add"
+                and isinstance(kwargs.get("json"), dict)
+                and "aile_beyan_surumu" not in kwargs["json"]
+            ):
+                # Aile beyanı kutusu işaretlenmiş kullanıcı (güncel sürüm); sunucu satırı gerçekten yazar.
+                surum = asil_request("GET", "/api/consent").json()["guncel_surumler"]["aile_beyan"]
+                kwargs["json"] = {**kwargs["json"], "aile_beyan_surumu": surum}
+            yanit = asil_request(method, url, *args, **kwargs)
+            if (
+                otomatik_riza
+                and str(method).upper() == "POST"
+                and str(url).split("?")[0] in igne
+                and yanit.status_code == 200
+            ):
+                durum = asil_request("GET", "/api/consent")
+                if durum.status_code == 200 and durum.json()["eksik_zorunlu"]:
+                    riza_ver(test_client)
+            return yanit
+
+        test_client.request = request_ve_riza
         yield test_client
     limiter.reset()
 

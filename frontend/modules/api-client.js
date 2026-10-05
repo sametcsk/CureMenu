@@ -48,6 +48,15 @@ function renderTextState(container, message, className = '', tagName = 'div') {
     return node;
 }
 
+// KVKK (Görev 21c): 403 consent_required -> rıza ekranı açılır; çağıran yine hata yanıtını görür.
+async function rizaKontrol(res) {
+    if (res.status !== 403) return;
+    try {
+        const govde = await res.clone().json();
+        if (govde && govde.code === 'consent_required') window.ConsentGate?.istendi(govde.missing);
+    } catch (_) { /* gövde JSON değil */ }
+}
+
 async function safeFetchJson(url, options = {}) {
     options.credentials = 'include'; // Ensure HttpOnly cookies are sent
     let res = await fetch(url, options);
@@ -64,6 +73,7 @@ async function safeFetchJson(url, options = {}) {
         }
     }
     
+    await rizaKontrol(res);
     let data = null;
     try {
         data = await res.json();
@@ -99,6 +109,7 @@ async function safeFetchStream(url, options = {}) {
             return res;
         }
     }
+    await rizaKontrol(res);
     return res;
 }
 

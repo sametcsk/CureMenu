@@ -429,8 +429,55 @@ function _resetMemberForm() {
     if (window.ProfileGoals && hedef) window.ProfileGoals.populateSelect(hedef, '');
 }
 
+// KVKK aile beyanı (Görev 21c): yeni aile üyesi eklerken zorunlu, önceden işaretsiz; metin sunucudan sürümüyle gelir.
+let _aileBeyani = null;
+
+function _beyanEtiketiYaz() {
+    const etiket = document.getElementById('m_aile_beyan_etiket');
+    const uyari = document.getElementById('m_aile_beyan_uyari');
+    if (!etiket || !_aileBeyani) return;
+    const yas = parseInt(document.getElementById('m_yas')?.value, 10);
+    const kucuk = Number.isFinite(yas) && yas < 18;
+    // Yaşa göre ilgili cümle kalın yazılır; metnin kendisi değişmez.
+    const vurgu = kucuk
+        ? '18 yaşından küçükse velisi/vasisiyim'
+        : 'kendisini bu Aydınlatma Metni hakkında bilgilendirdim ve verilerinin bu amaçla işlenmesine açık rızasını aldım';
+    const metin = _aileBeyani.metin;
+    const i = metin.indexOf(vurgu);
+    if (i < 0) { etiket.textContent = metin; } else {
+        const kalin = document.createElement('strong');
+        kalin.textContent = vurgu;
+        etiket.replaceChildren(metin.slice(0, i), kalin, metin.slice(i + vurgu.length));
+    }
+    uyari.textContent = kucuk ? 'Bu kişi 18 yaşından küçük: yalnızca velisi veya vasisi olarak ekleyebilirsin.' : '';
+    uyari.classList.toggle('hidden', !kucuk);
+    document.getElementById('m_aile_beyan_surum').textContent = `Metin sürümü: ${_aileBeyani.surum}`;
+}
+
+async function _beyanHazirla(goster) {
+    const alan = document.getElementById('m_aile_beyan_alani');
+    if (!alan) return;
+    alan.classList.toggle('hidden', !goster);
+    const kutu = document.getElementById('m_aile_beyan');
+    if (kutu) kutu.checked = false; // önceden işaretli olamaz
+    if (!goster) return;
+    if (!_aileBeyani) {
+        try {
+            const res = await fetch(API + '/api/legal/aile-beyan');
+            if (res.ok) _aileBeyani = await res.json();
+        } catch (_) { /* metin yüklenemezse kutu işaretlenemez, ekleme yapılamaz */ }
+    }
+    _beyanEtiketiYaz();
+    const yasKutusu = document.getElementById('m_yas');
+    if (yasKutusu && !yasKutusu.dataset.beyanDinleyici) {
+        yasKutusu.dataset.beyanDinleyici = '1';
+        yasKutusu.addEventListener('input', _beyanEtiketiYaz);
+    }
+}
+
 function openAddMember() {
     _resetMemberForm();
+    _beyanHazirla(!!(window.currentProfile && window.currentProfile.ana_kullanici));
     document.getElementById('addModal')?.classList.remove('hidden');
 }
 
@@ -438,6 +485,7 @@ async function editMember(uyeId) {
     const member = (window.currentProfile?.aile_uyeleri || []).find(item => item.id === uyeId);
     if (!member) return;
     _resetMemberForm();
+    _beyanHazirla(false);
     await renderIntoleransSecimi('m_intoleranslar', member.intoleranslar);
     const setVal = (id, value) => { const el = document.getElementById(id); if (el) el.value = value ?? ''; };
     document.getElementById('m_edit_id').value = uyeId;
@@ -502,7 +550,14 @@ async function addMember() {
         return;
     }
 
+    const aileEkleniyor = endpoint === '/api/family/add';
+    if (aileEkleniyor && (!_aileBeyani || !document.getElementById('m_aile_beyan')?.checked)) {
+        alert('Aile üyesi eklemek için aile üyesi ekleme beyanını onaylamalısın.');
+        return;
+    }
+
     const body = {
+        ...(aileEkleniyor ? { aile_beyan_surumu: _aileBeyani.surum } : {}),
         ad: ad_val,
         yas: yas_val,
         cinsiyet: cinsiyet_val,

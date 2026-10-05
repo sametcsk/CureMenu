@@ -1,7 +1,7 @@
 import os
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from typing import List, Optional
+from typing import ClassVar, List, Optional
 
 
 _TRUTHY_VALUES = {"1", "true", "yes", "on"}
@@ -104,6 +104,19 @@ class Settings(BaseSettings):
     CUREMENU_RETENTION_SCHEDULER: bool = False
     CUREMENU_ANALYTICS_HASH_KEY: Optional[str] = None
     CUREMENU_ANALYTICS_ADMIN_TOKEN: Optional[str] = None
+    # Hukuki metinlerdeki {{ALAN}} yer tutucuları (docs/legal/*.md). Geliştirmede köşeli parantezli
+    # yer tutucu görünür; gerçek kullanıcı ortamında boş/yer tutucu değerle uygulama AÇILMAZ.
+    LEGAL_CONTROLLER_NAME: str = "[VERİ SORUMLUSU ADI]"
+    LEGAL_CONTROLLER_ADDRESS: str = "[VERİ SORUMLUSU ADRESİ]"
+    LEGAL_CONTACT_EMAIL: str = "[İLETİŞİM E-POSTASI]"
+    HOSTING_PROVIDER: str = "[BARINDIRMA SAĞLAYICISI]"
+    HOSTING_COUNTRY: str = "[BARINDIRMA ÜLKESİ]"
+    AI_TRANSFER_REGION: str = "[YAPAY ZEKÂ AKTARIM ÜLKE/BÖLGESİ]"
+    AI_TRANSFER_BASIS: str = "[GEMİNİ AKTARIM DAYANAĞI]"
+    # Saklama süreleri (avukat onayı bekler); aydınlatma metnine yazılır.
+    LEGAL_ACCOUNT_DELETE_DAYS: int = 30
+    LEGAL_LOG_RETENTION_DAYS: int = 90
+    LEGAL_ANALYTICS_RETENTION_MONTHS: int = 12
     CLINICAL_RAG_COLLECTION: str = "klinik_kutuphane_v2"
     CLINICAL_OFFICIAL_RAG_COLLECTION: str = "clinical_official_evidence_v1"
     EMBEDDINGS_LOCAL_ONLY: bool = True
@@ -176,6 +189,25 @@ class Settings(BaseSettings):
         self.LANGSMITH_TRACING_V2 = enabled_value
         return enabled
 
+    LEGAL_TEXT_FIELDS: ClassVar[tuple[str, ...]] = (
+        "LEGAL_CONTROLLER_NAME",
+        "LEGAL_CONTROLLER_ADDRESS",
+        "LEGAL_CONTACT_EMAIL",
+        "HOSTING_PROVIDER",
+        "HOSTING_COUNTRY",
+        "AI_TRANSFER_REGION",
+        "AI_TRANSFER_BASIS",
+    )
+
+    def legal_placeholder_fields(self) -> list[str]:
+        """Boş ya da köşeli parantezli yer tutucu kalmış hukuki alanların adları."""
+        eksik = []
+        for ad in self.LEGAL_TEXT_FIELDS:
+            deger = str(getattr(self, ad, "") or "").strip()
+            if not deger or "[" in deger or "]" in deger or "{{" in deger:
+                eksik.append(ad)
+        return eksik
+
     @property
     def jwt_secret_key(self) -> str:
         if self.JWT_SECRET_KEY:
@@ -221,6 +253,13 @@ class Settings(BaseSettings):
                     )
                 raise ValueError(
                     "Multi-instance production is not supported while CureMenu uses SQLite."
+                )
+        if self.is_real_user_environment:
+            eksik = self.legal_placeholder_fields()
+            if eksik:
+                raise ValueError(
+                    "Hukuki metin alanları doldurulmadan gerçek kullanıcı ortamı açılamaz: "
+                    + ", ".join(eksik)
                 )
 
     @property

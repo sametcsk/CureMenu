@@ -11,6 +11,7 @@ import time
 import unicodedata
 import uuid
 
+from src.privacy.consent import saglik_rizasi_sart, yurtdisi_kontrol, yurtdisi_rizasi_sart
 from src.models import AlternativeMealsPayload, FridgeScanRequest, GeriBildirimRequest, HaftalikPlanRequest, PlanActionRequest, RecipeRecommendation, ScanMenuImageRequest, ScanMenuRequest, SnackSuggestionsPayload
 from src.database import get_db, etkilesim_logla, klinik_karar_kaydet, artifact_kaydet, artifact_getir, media_kaydet
 from src.auth import get_current_account_id, get_current_user
@@ -580,7 +581,7 @@ def _geri_bildirimi_hafizaya_ekle(account_id: str, kullanici_id: str, mesaj: str
         log_failure(logger, "feedback_memory_write", exc, component="tools")
 
 
-@router.post("/api/feedback")
+@router.post("/api/feedback", dependencies=[Depends(saglik_rizasi_sart)])
 async def feedback(
     req: GeriBildirimRequest,
     bg_tasks: BackgroundTasks,
@@ -606,7 +607,7 @@ async def feedback(
     return {"success": True, "message": "Geri bildiriminiz kaydedildi."}
 
 
-@router.post("/api/weekly-plan")
+@router.post("/api/weekly-plan", dependencies=[Depends(yurtdisi_rizasi_sart)])
 @limiter.limit("6/minute", key_func=authenticated_user_or_ip)
 async def weekly_plan(request: Request, req: HaftalikPlanRequest, bg_tasks: BackgroundTasks, telefon: str = Depends(get_current_user), account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
     set_llm_context(feature="weekly_plan", account_id=telefon)
@@ -750,7 +751,7 @@ async def weekly_plan(request: Request, req: HaftalikPlanRequest, bg_tasks: Back
             }
         })
 
-@router.get("/api/weekly-plan/saved")
+@router.get("/api/weekly-plan/saved", dependencies=[Depends(saglik_rizasi_sart)])
 async def weekly_plan_saved(
     kimin_icin: str = "kendim",
     telefon: str = Depends(get_current_user),
@@ -776,7 +777,7 @@ async def weekly_plan_saved(
     return {"ok": True, "saved": payload, "updated_at": saved["updated_at"], "profile_changed": profile_changed}
 
 
-@router.post("/api/shopping-list")
+@router.post("/api/shopping-list", dependencies=[Depends(yurtdisi_rizasi_sart)])
 @limiter.limit("6/minute", key_func=authenticated_user_or_ip)
 async def shopping_list(request: Request, req: ShoppingListRequest, telefon: str = Depends(get_current_user), account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
     set_llm_context(feature="shopping_list", account_id=telefon)
@@ -809,7 +810,7 @@ async def shopping_list(request: Request, req: ShoppingListRequest, telefon: str
         return JSONResponse(status_code=503, content={"success": False, "detail": "Alışveriş listesi şu anda oluşturulamadı. Lütfen birazdan tekrar deneyin."})
 
 
-@router.get("/api/shopping-list/saved")
+@router.get("/api/shopping-list/saved", dependencies=[Depends(saglik_rizasi_sart)])
 async def shopping_list_saved(
     kimin_icin: str = "kendim",
     plan_ref: str = "",
@@ -836,7 +837,7 @@ async def shopping_list_saved(
         payload = None
     return {"success": True, "saved": payload, "updated_at": saved["updated_at"], "plan_ref": saved.get("ref_id")}
 
-@router.post("/api/scan-menu")
+@router.post("/api/scan-menu", dependencies=[Depends(yurtdisi_rizasi_sart)])
 @limiter.limit("6/minute", key_func=authenticated_user_or_ip)
 async def scan_menu(request: Request, req: ScanMenuRequest, bg_tasks: BackgroundTasks, telefon: str = Depends(get_current_user), account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
     set_llm_context(feature="menu_analysis", account_id=telefon)
@@ -898,7 +899,7 @@ async def scan_menu(request: Request, req: ScanMenuRequest, bg_tasks: Background
             },
         )
 
-@router.post("/api/scan-menu-image")
+@router.post("/api/scan-menu-image", dependencies=[Depends(yurtdisi_rizasi_sart)])
 @limiter.limit("6/minute", key_func=authenticated_user_or_ip)
 async def scan_menu_image(request: Request, req: ScanMenuImageRequest, bg_tasks: BackgroundTasks, telefon: str = Depends(get_current_user), account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
     set_llm_context(feature="menu_analysis", account_id=telefon)
@@ -992,7 +993,7 @@ def _persist_preview_media(telefon: str, media_type: str, preview_base64: str) -
         return None, data_url
 
 
-@router.post("/api/fridge-scan")
+@router.post("/api/fridge-scan", dependencies=[Depends(yurtdisi_rizasi_sart)])
 @limiter.limit("6/minute", key_func=authenticated_user_or_ip)
 async def fridge_scan(request: Request, req: FridgeScanRequest, bg_tasks: BackgroundTasks, telefon: str = Depends(get_current_user), account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
     set_llm_context(feature="fridge_analysis", account_id=telefon)
@@ -1121,7 +1122,7 @@ async def fridge_scan(request: Request, req: FridgeScanRequest, bg_tasks: Backgr
         log_failure(logger, "fridge_image_scan", e, component="tools")
         return JSONResponse(status_code=503, content={"success": False, "detail": BUZDOLABI_FOTO_OKUNAMADI})
 
-@router.post("/api/upload-health-record")
+@router.post("/api/upload-health-record", dependencies=[Depends(yurtdisi_rizasi_sart)])
 @limiter.limit("4/minute", key_func=authenticated_user_or_ip)
 async def upload_health_record(
     request: Request,
@@ -1232,7 +1233,7 @@ async def upload_health_record(
         log_failure(logger, "health_record_upload", e, component="tools")
         return JSONResponse(status_code=503, content={"success": False, "detail": "Tahlil şu anda okunamadı. Lütfen dosyayı kontrol edip birazdan tekrar deneyin."})
 
-@router.post("/api/plan-action")
+@router.post("/api/plan-action", dependencies=[Depends(saglik_rizasi_sart)])
 @limiter.limit("6/minute", key_func=authenticated_user_or_ip)
 async def plan_action(request: Request, req: PlanActionRequest, bg_tasks: BackgroundTasks, telefon: str = Depends(get_current_user), account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
     set_llm_context(feature="recipe_generation", account_id=telefon)
@@ -1272,6 +1273,7 @@ async def plan_action(request: Request, req: PlanActionRequest, bg_tasks: Backgr
             return {"success": True, "result": metin, "kaynak": "dogrulanmis"}
     # Klinik 422 geçildi, üç daldan hiçbiri henüz LLM çağırmadı. Kapı `try`'ın dışında;
     # bir aksiyon isteği kaç LLM turu döndürürse döndürsün kullanıcı için tek kullanımdır.
+    await yurtdisi_kontrol(account_id)  # doğrulanmış tarif dalı yukarıda döndü; buradan sonrası LLM
     kota_tuket_veya_reddet(account_id, "chat", db)
     plan_hard_avoid = list(food_constraints.hard_avoid_ingredients)
 

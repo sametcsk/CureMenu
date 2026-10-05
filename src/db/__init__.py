@@ -41,6 +41,11 @@ from src.db.clinical import (
     klinik_kararlari_getir,
     klinik_kpi_getir,
 )
+from src.db.consent import (
+    riza_ekle_db,
+    riza_gecmisi_db,
+    riza_guncel_durumlar_db,
+)
 from src.db.core import (
     _connect,
     _db_initialized,
@@ -130,6 +135,10 @@ __all__ = [
     "account_id_cozumle",
     "login_kimligi_by_account_id",
     "profil_getir_by_account_db",
+    # consent (Görev 21c)
+    "riza_ekle_db",
+    "riza_gecmisi_db",
+    "riza_guncel_durumlar_db",
     # goals (Faz 2)
     "hedef_kaydet_db",
     "hedef_getir_db",

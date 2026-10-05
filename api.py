@@ -18,7 +18,9 @@ from functools import lru_cache
 
 load_dotenv()
 
+from src import messages
 from src.config import settings
+from src.privacy.consent import RizaGerekli
 from src.messages import (
     COK_FAZLA_ISTEK, kota_asildi_metni, kullanici_hatasi, POSITIONING_TAGLINE,
     TIBBI_FERAGAT, TIBBI_FERAGAT_KISA, ONBOARDING_ORNEK_SORULAR
@@ -26,7 +28,7 @@ from src.messages import (
 from src.db.billing import KotaAsildi
 from src.quota_gate import iade_gerekir_mi, istek_fis_defteri_ac, kota_iade_et
 from src.ilac_etkilesim import YAYGIN_ILACLAR
-from src.routers import analytics, auth, profile, chat, tools, governance, grocery, privacy, beta_admin, media, dietitians
+from src.routers import analytics, auth, profile, chat, tools, governance, grocery, privacy, beta_admin, media, dietitians, legal, consent
 from src.logger import get_logger, log_failure
 from src.rate_limit import limiter
 from src.readiness import collect_readiness
@@ -141,6 +143,14 @@ async def kota_asildi_handler(request: Request, exc: KotaAsildi):
         content={"detail": kota_asildi_metni(exc.islem, exc.sifirlanma_tarihi)},
     )
 
+@app.exception_handler(RizaGerekli)
+async def riza_gerekli_handler(request: Request, exc: RizaGerekli):
+    mesaj = messages.RIZA_GEREKLI_YURTDISI if "yurtdisi" in exc.missing else messages.RIZA_GEREKLI_SAGLIK
+    return JSONResponse(
+        status_code=403,
+        content={"code": "consent_required", "missing": exc.missing, "detail": mesaj},
+    )
+
 @app.exception_handler(StarletteHTTPException)
 async def http_exception_handler(request: Request, exc: StarletteHTTPException):
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
@@ -179,6 +189,12 @@ async def serve_kayit():
 @app.get("/dashboard")
 async def serve_dashboard():
     return FileResponse("frontend/dashboard.html")
+
+@app.get("/aydinlatma")
+@app.get("/gizlilik")
+@app.get("/kullanim-kosullari")
+async def serve_yasal():
+    return FileResponse("frontend/yasal.html")
 
 @app.get("/guven")
 async def serve_guven():
@@ -238,3 +254,5 @@ app.include_router(analytics.router)
 app.include_router(beta_admin.router)
 app.include_router(media.router)
 app.include_router(dietitians.router)
+app.include_router(legal.router)
+app.include_router(consent.router)

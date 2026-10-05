@@ -20,7 +20,7 @@ def test_account_export_is_scoped_and_excludes_password_material(client):
     assert payload["profile"]["telefon"] == "5558111001"
     # Faz 2'de ihraç şekli büyüdü (user_goals / subscription / quotas), sürüm de onunla
     # birlikte arttı: bir KVKK ihracını okuyan taraf şeklin değiştiğini bilmelidir.
-    assert payload["schema_version"] == "4"
+    assert payload["schema_version"] == "5"  # 5: consent_history (Görev 21c)
     assert "sifre_hash" not in response.text
     assert "123456" not in response.text
 

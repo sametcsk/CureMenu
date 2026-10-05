@@ -35,6 +35,10 @@ BEKLENEN_YEREL = {
         "/static/vendor/html5-qrcode-2.3.8.min.js", "/static/vendor/fonts.css",
     },
     "giris.html": {"/static/vendor/tailwind-3.4.17.js", "/static/vendor/fonts.css"},
+    "yasal.html": {
+        "/static/vendor/tailwind-3.4.17.js", "/static/vendor/fonts.css",
+        "/static/vendor/marked-12.0.2.min.js", "/static/vendor/dompurify-3.4.12.min.js",
+    },
     "guven.html": {
         "/static/vendor/tailwind-3.4.17.js", "/static/vendor/fonts.css",
         "/static/vendor/marked-12.0.2.min.js", "/static/vendor/dompurify-3.4.12.min.js",

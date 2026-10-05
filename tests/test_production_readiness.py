@@ -103,11 +103,35 @@ def _set_safe_production_config(monkeypatch):
     monkeypatch.setattr(settings, "CUREMENU_DB_PATH", "C:/data/curemenu.db")
     monkeypatch.setattr(settings, "CUREMENU_INSTANCE_COUNT", 1)
     monkeypatch.setattr(settings, "RATE_LIMIT_STORAGE_URI", None)
+    _set_legal_fields(monkeypatch)
+
+
+def _set_legal_fields(monkeypatch):
+    for ad in settings.LEGAL_TEXT_FIELDS:
+        monkeypatch.setattr(settings, ad, f"configured-{ad.lower()}")
 
 
 def test_production_config_accepts_explicit_safe_values(monkeypatch):
     _set_safe_production_config(monkeypatch)
 
+    settings.validate_startup_security()
+
+
+@pytest.mark.parametrize("app_env", ["production", "staging", "beta"])
+@pytest.mark.parametrize("bad_value", ["", "   ", "[VERİ SORUMLUSU ADI]", "{{LEGAL_CONTROLLER_NAME}}"])
+def test_real_user_environment_refuses_empty_or_placeholder_legal_fields(monkeypatch, app_env, bad_value):
+    _set_safe_production_config(monkeypatch)
+    monkeypatch.setattr(settings, "APP_ENV", app_env)
+    for ad in settings.LEGAL_TEXT_FIELDS:
+        monkeypatch.setattr(settings, ad, bad_value)
+        with pytest.raises(ValueError, match=ad):
+            settings.validate_startup_security()
+        _set_legal_fields(monkeypatch)
+
+
+def test_development_allows_legal_placeholders(monkeypatch):
+    monkeypatch.setattr(settings, "APP_ENV", "development")
+    assert settings.legal_placeholder_fields()  # varsayılanlar yer tutucu
     settings.validate_startup_security()
 
 

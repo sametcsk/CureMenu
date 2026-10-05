@@ -668,6 +668,13 @@ SQLite üzerinde çoklu istek yarışlarını engellemek için dört katmanlı k
 | `20260920_0007` | **CONTRACT** — 7 tablo yeniden inşa edildi, `telefon` kolonu **düşürüldü**, UNIQUE kısıtları `account_id`'ye bağlandı. |
 | `7137a31` | **B2B: diyetisyen diploma doğrulaması + KVKK danışan rıza kapısı.** `src/routers/dietitians.py` (394 satır), `scripts/dietitian_verify.py` onay/ret CLI'ı, `tests/test_dietitian_consent_gate.py` (583 satır). Diploma yüklemesi `src/scanner.py::_validate_base64_image` üzerinden magic byte + MIME eşleşmesi + piksel/boyut limiti + cv2 çözülebilirlik denetiminden geçer. (9 dosya, +1992/−5) |
 
+### 8.1 KVKK rıza kaydı ve rıza kapısı (Görev 21c)
+
+- **Metinler:** `docs/legal/<ad>-v<N>.md` (aydinlatma, kullanim-kosullari, gizlilik, riza-saglik, riza-yurtdisi, aile-beyan). Yayımlanmış sürüm DEĞİŞTİRİLMEZ (`tests/test_legal_texts.py` v1 özetlerini sabitler); değişiklik = yeni `-vN+1` dosyası, en yüksek sürüm güncel sayılır ve eski sürümlü rıza geçersizleşir. `{{ALAN}}` yer tutucuları `settings`ten dolar (`LEGAL_*`, `HOSTING_*`, `AI_TRANSFER_*`); `APP_ENV` prod/staging/beta iken boş ya da `[...]` yer tutucu kalırsa uygulama AÇILMAZ (`Settings.validate_startup_security`). Sayfalar: `/aydinlatma`, `/gizlilik`, `/kullanim-kosullari`; API: `GET /api/legal/{sayfa}`.
+- **Kayıt:** `consent_records` (Alembic `20261005_0014`), yalnız ekleme (UPDATE tetikleyicisi engeller), güncel durum = (tür, üye) için son satır. `GET/POST /api/consent`; sürüm uyuşmazsa 409. Hesap silinince satırlar da silinir; dışa aktarma `consent_history` (schema_version 5).
+- **Kapı:** `src/privacy/consent.py`. Uç nokta kapısı (`saglik_rizasi_sart`, `yurtdisi_rizasi_sart`) 403 `{"code":"consent_required","missing":[...]}`; LLM merkezi (`invoke_with_model_fallback` → `llm_izni_kontrol`) her model çağrısından önce `yurtdisi`yi denetler (bağlam değişkeni uç nokta kapısından gelir; hesapsız çağrı gerçek ortamda reddedilir, betikler `sistem_cagrisi()` ile işaretlenir). Kapıyı kapatan bayrak YOKTUR. Yeni uç nokta `tests/test_consent_gate.py::KAPI_HARITASI`'na yazılmadan test geçmez.
+- **Testler:** `client` fixture'ı kayıt/girişten sonra GERÇEK rıza satırları ekler (`riza_ver`); rızayı sınayan test `@pytest.mark.rizasiz` kullanır. Kimlik ezmesi kullanan testler `riza_ver_hesaba` fixture'ını alır.
+
 **Kimlik göçünün açık kalan tek parçası:** JWT `sub` alanı hâlâ login kimliğidir (`account_id` değil). Sahadaki token'ları geçersiz kılmamak için çift-okuma penceresine ertelendi.
 
 ---

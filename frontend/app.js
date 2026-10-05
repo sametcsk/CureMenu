@@ -59,12 +59,15 @@ function initApp() {
     const user = window.AuthManager.requireAuth();
     if (!user) return; // requireAuth handles the redirect
 
-    window.WeeklyPlanManager?.init?.();
-
     document.getElementById('sidebarUser').textContent = user.kullanici_adi;
     document.getElementById('sidebarPhone').textContent = user.telefon;
     loadPublicMetinler();
-    loadProfile().then(() => {
+    // KVKK (Görev 21c): güncel sürümde zorunlu rıza yoksa profil yüklenmeden önce rıza ekranı açılır.
+    const rizaHazir = window.ConsentGate ? window.ConsentGate.zorunluKontrol() : Promise.resolve();
+    rizaHazir.then(() => {
+        window.WeeklyPlanManager?.init?.();
+        return loadProfile();
+    }).then(() => {
         checkOnboarding();
         switchTab(getStoredDashboardTab());
     });
