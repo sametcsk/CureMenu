@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "durum": "taslak_diyetisyen_onayi_bekliyor",
+  "aciklama": "Hastalığa göre günlük besin sınırları. TASLAK: diyetisyen onaylayana kadar değerler karar destek amaçlıdır, tanı/tedavi/doz değildir.",
+  "kaynaklar": {
+    "who_sodyum_2012": "WHO, Guideline: Sodium intake for adults and children (2012): yetişkinde <2 g sodyum/gün (<5 g tuz)",
+    "aha_2021": "AHA, Dietary Guidance to Improve Cardiovascular Health (2021): ideal sınır 1500 mg sodyum/gün",
+    "who_seker_2015": "WHO, Guideline: Sugars intake for adults and children (2015): serbest şeker <%10 enerji; koşullu öneri <%5",
+    "kdigo_2024": "KDIGO 2024 CKD Guideline: sodyum <2 g/gün; potasyum ve evre bağımlı kısıtlar bireysel belirlenir",
+    "taslak_ilke": "Diyetisyen onayı bekleyen taslak ilke (değer diyetisyen tarafından belirlenecek; yayımlanmış bir kılavuz değerini temsil etmez)"
+  },
+  "birimler": {
+    "sodyum_mg_ust": "mg/gün",
+    "eklenmis_seker_kcal_yuzdesi": "günlük kalorinin yüzdesi; gram = kcal * yüzde / 100 / 4",
+    "potasyum_mg_ust": "mg/gün"
+  },
+  "varsayilan": {
+    "sodyum_mg_ust": {
+      "deger": 2000,
+      "kaynak": "who_sodyum_2012"
+    },
+    "eklenmis_seker_kcal_yuzdesi": {
+      "deger": 10,
+      "kaynak": "who_seker_2015"
+    },
+    "potasyum_mg_ust": null
+  },
+  "hastaliklar": {
+    "hypertension": {
+      "sodyum_mg_ust": {
+        "deger": 1500,
+        "kaynak": "aha_2021"
+      },
+      "not": "Şeker sınırı varsayılandan gelir."
+    },
+    "diabetes": {
+      "sodyum_mg_ust": {
+        "deger": 2000,
+        "kaynak": "who_sodyum_2012"
+      },
+      "eklenmis_seker_kcal_yuzdesi": {
+        "deger": 5,
+        "kaynak": "taslak_ilke"
+      },
+      "not": "Tip 1 ve tip 2 aynı sınırı kullanır. %5 değeri diyabet için DOĞRUDAN bir WHO önerisi değildir; WHO 2015'in genel nüfus için koşullu %5 önerisinden alınmış taslak uyarlamadır. WHO 'serbest şeker' büyüklüğüdür; eklenmiş şeker verisi henüz yüklenmedi (Görev 23a-2)."
+    },
+    "kidney": {
+      "sodyum_mg_ust": {
+        "deger": 2000,
+        "kaynak": "kdigo_2024"
+      },
+      "potasyum_mg_ust": null,
+      "not": "evreye göre değişir — diyetisyen/hekim belirlemeli"
+    },
+    "gout": {
+      "not": "Sayısal günlük sınır yok; pürin kural motorunda (food_constraints) kalır."
+    }
+  },
+  "ek_takma_adlar": {
+    "kidney": [
+      "kbh"
+    ],
+    "diabetes": [
+      "dm",
+      "diyabetik"
+    ],
+    "hypertension": [
+      "ht",
+      "hipertansif"
+    ]
+  }
+}
