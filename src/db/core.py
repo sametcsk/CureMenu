@@ -748,6 +748,89 @@ def _faz0011_ogun_durumu_ve_hedef_onayi(cursor: sqlite3.Cursor) -> None:
             cursor.execute(f"ALTER TABLE user_goals ADD COLUMN {kolon} {tanim}")
 
 
+# Günlük beslenme bütçesi (Görev 23a). `alembic/versions/20261006_0015_*.py` ile AYNI şema.
+# `budget_portions.oran` alt sınırı (%70) veritabanı düzeyinde de zorlanır: uygulama katmanı
+# bir hata yapsa bile %70'in altına küçültme yazılamaz.
+_BUTCE_DDL: tuple[str, ...] = (
+    """
+    CREATE TABLE IF NOT EXISTS budget_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        account_id TEXT NOT NULL,
+        target_key TEXT NOT NULL,
+        tarih TEXT NOT NULL,
+        ad TEXT NOT NULL,
+        kalori REAL,
+        sodyum_mg REAL,
+        yaklasik INTEGER NOT NULL DEFAULT 0,
+        kaynak TEXT NOT NULL CHECK (kaynak IN ('atistirmalik', 'plan_disi')),
+        created_at TEXT NOT NULL
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_budget_items_gun ON budget_items (account_id, target_key, tarih)",
+    """
+    CREATE TABLE IF NOT EXISTS budget_suggestions (
+        oneri_id TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL,
+        target_key TEXT NOT NULL,
+        tarih TEXT NOT NULL,
+        plan_ref TEXT,
+        tur TEXT NOT NULL CHECK (tur IN ('porsiyon_kucult', 'yemek_degistir', 'bilgi')),
+        payload_json TEXT NOT NULL,
+        durum TEXT NOT NULL DEFAULT 'bekliyor' CHECK (durum IN ('bekliyor', 'uygulandi')),
+        olusturma_at TEXT NOT NULL,
+        son_gecerlilik_at TEXT NOT NULL,
+        uygulama_at TEXT
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_budget_suggestions_hesap ON budget_suggestions (account_id, target_key, tarih)",
+    """
+    CREATE TABLE IF NOT EXISTS budget_portions (
+        account_id TEXT NOT NULL,
+        target_key TEXT NOT NULL,
+        plan_ref TEXT NOT NULL,
+        gun INTEGER NOT NULL,
+        ogun TEXT NOT NULL,
+        oran REAL NOT NULL CHECK (oran >= 0.7 AND oran <= 1.0),
+        updated_at TEXT NOT NULL
+    )
+    """,
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_budget_portions_slot "
+    "ON budget_portions (account_id, target_key, plan_ref, gun, ogun)",
+    """
+    CREATE TABLE IF NOT EXISTS budget_habits (
+        habit_id TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL,
+        target_key TEXT NOT NULL,
+        ad TEXT NOT NULL,
+        kalori REAL,
+        sodyum_mg REAL,
+        saat_dilimi TEXT NOT NULL CHECK (saat_dilimi IN ('sabah', 'ogle', 'aksam', 'gece')),
+        siklik TEXT NOT NULL CHECK (siklik IN ('her_gun', 'hafta_ici', 'hafta_sonu')),
+        onay_at TEXT NOT NULL,
+        created_at TEXT NOT NULL
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_budget_habits_hesap ON budget_habits (account_id, target_key)",
+    """
+    CREATE TABLE IF NOT EXISTS budget_overrides (
+        account_id TEXT NOT NULL,
+        target_key TEXT NOT NULL,
+        alan TEXT NOT NULL CHECK (alan IN ('sodyum_mg_ust', 'eklenmis_seker_g_ust', 'potasyum_mg_ust')),
+        deger REAL NOT NULL CHECK (deger > 0),
+        dietitian_id TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (account_id, target_key, alan)
+    )
+    """,
+)
+
+
+def _faz0015_butce(cursor: sqlite3.Cursor) -> None:
+    for ifade in _BUTCE_DDL:
+        cursor.execute(ifade)
+
+
+
 def _tablo_yeniden_insa(
     cursor: sqlite3.Cursor, tablo: str, ddl: str, indeksler: tuple[str, ...]
 ) -> None:
@@ -979,6 +1062,8 @@ def _ensure_db() -> None:
     _faz0009_besin_detay_json(cursor)
 
     _faz0011_ogun_durumu_ve_hedef_onayi(cursor)
+
+    _faz0015_butce(cursor)
 
     conn.commit()
     conn.close()

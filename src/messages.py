@@ -322,3 +322,17 @@ def makro_eksik_notu(hesaplanamayan_alanlar: dict[str, int]) -> str:
     if not parcalar:
         return ""
     return "; ".join(parcalar) + "; toplam eksik."
+
+
+# ── Günlük beslenme bütçesi (Görev 23a) ──
+BUTCE_KALORI_HEDEFI_BELIRLENMEDI = "Kalori hedefi belirlenmedi — hekim/diyetisyen belirlemeli."
+BUTCE_POTASYUM_SINIR_BELIRLENMEDI = "Potasyum sınırı belirlenmedi; bu sınırsız anlamına gelmez, diyetisyen/hekime danışın."
+BUTCE_ONERI_BULUNAMADI = "Öneri bulunamadı."
+BUTCE_ONERI_SURESI_DOLDU = "Önerinin süresi doldu; yeniden önizleme isteyin."
+BUTCE_ONERI_UYGULANMIS = "Bu öneri daha önce uygulandı."
+BUTCE_PLAN_DEGISTI = "Plan değişti; öneri artık geçerli değil, yeniden önizleme isteyin."
+BUTCE_ALISKANLIK_ONAY_GEREKLI = "Alışkanlık yalnız açık onayla kaydedilir."
+BUTCE_KALEM_GUVENLIK = "Bu kalem güncel profilinizdeki bir güvenlik kuralına takılıyor; kaydedilmedi."
+BUTCE_OGUN_DURUMU_DEGISTI = "Öğün durumu değişti; öneri artık geçerli değil, yeniden önizleme isteyin."
+BUTCE_ALISKANLIK_BULUNAMADI = "Alışkanlık bulunamadı."
+BUTCE_ALISKANLIK_GUVENLIK = "Bu alışkanlık güvenlik kuralına takıldığı için güne yerleştirilmedi."

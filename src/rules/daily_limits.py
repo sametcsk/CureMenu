@@ -45,7 +45,7 @@ _TR_KATLA = str.maketrans({"İ": "i", "I": "ı", "ı": "i", "ş": "s", "Ş": "s"
                            "ö": "o", "Ö": "o", "ç": "c", "Ç": "c"})
 
 
-def _katla(metin: Any) -> str:
+def katla(metin: Any) -> str:
     """Türkçe harf katlama: büyük/küçük harf ve diakritik farkı eşleşmeyi bozmaz ("HİPERTANSİYON" = "hipertansiyon")."""
     return str(metin or "").translate(_TR_KATLA).casefold().strip()
 
@@ -125,12 +125,12 @@ def _hastalik_eslesmesi(hastaliklar: list[str] | None) -> tuple[list[str], list[
     kodlar: list[str] = []
     cozulemeyen: list[str] = []
     for metin in hastaliklar or []:
-        temiz = _katla(metin)
+        temiz = katla(metin)
         if not temiz:
             continue
         bulundu = False
         for kod, terimler in aliaslar.items():
-            if any(re.search(rf"(?<!\w){re.escape(_katla(t))}(?!\w)", temiz) for t in terimler):
+            if any(re.search(rf"(?<!\w){re.escape(katla(t))}(?!\w)", temiz) for t in terimler):
                 bulundu = True
                 if kod not in kodlar:
                     kodlar.append(kod)

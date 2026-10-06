@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
 import sqlite3
 
+from src.db.budget import butce_uye_verisini_sil_db
 from src.db.consent import riza_ekle_db
 from src.privacy.consent import saglik_rizasi_sart
 from src.privacy.legal import guncel_surum, surum_gecerli_mi
@@ -337,6 +338,7 @@ async def delete_family_member(uye_id: str, telefon: str = Depends(get_current_u
     profil.aile_uyeleri = [u for u in profil.aile_uyeleri if u.id != uye_id]
     profil_kaydet_db(telefon, "", profil, conn=db)
     if uye_vardi:
+        butce_uye_verisini_sil_db(account_id, uye_id, conn=db)
         riza_ekle_db(account_id, "aile_beyan", guncel_surum("aile-beyan"), False, "profil", uye_id, conn=db)
 
     return {"success": True, "message": "Üye silindi"}
