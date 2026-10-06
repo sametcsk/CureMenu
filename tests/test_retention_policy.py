@@ -99,3 +99,36 @@ def test_gunde_bir_kez_isareti(tmp_path, monkeypatch):
     (tmp_path / "son").write_text("1000.0")
     assert retention.bugun_calisti_mi(simdi=1000.0 + 3600) is True
     assert retention.bugun_calisti_mi(simdi=1000.0 + 90000) is False
+
+
+def _oneri(c, acc, oneri_id: str, son_gecerlilik: str) -> None:
+    c.execute(
+        "INSERT INTO budget_suggestions (oneri_id, account_id, target_key, tarih, plan_ref, tur, payload_json, olusturma_at, son_gecerlilik_at) "
+        "VALUES (?,?,?,?,?,?,?,?,?)",
+        (oneri_id, acc, "kendim", "2026-09-20", "ref", "bilgi", "{}", _gun(20), son_gecerlilik),
+    )
+
+
+def test_suresi_dolan_butce_onerisi_7_gun_sonra_silinir_yenisi_kalir(veri):
+    yol, acc = veri
+    with sqlite3.connect(yol) as c:
+        _oneri(c, acc, "eski-10-gun", _gun(10))  # süresi 10 gün önce doldu -> silinir
+        _oneri(c, acc, "yeni-3-gun", _gun(3))  # süresi doldu ama 7 günlük pay içinde -> kalır
+        _oneri(c, acc, "gelecek", (SIMDI + timedelta(days=1)).isoformat())  # hâlâ geçerli -> kalır
+        _oneri(c, acc, "uygulanmis-eski", _gun(9))
+        c.execute("UPDATE budget_suggestions SET durum='uygulandi' WHERE oneri_id='uygulanmis-eski'")
+    kuru = retention.uygula(apply=False, simdi=SIMDI)
+    assert kuru["butce_oneriler"] == 2 and kuru["sureler_gun"]["butce_oneri"] == 7
+    assert _say(yol, "SELECT COUNT(*) FROM budget_suggestions") == 4  # kuru çalışma silmez
+    retention.uygula(apply=True, simdi=SIMDI)
+    kalan = {r[0] for r in sqlite3.connect(yol).execute("SELECT oneri_id FROM budget_suggestions")}
+    assert kalan == {"yeni-3-gun", "gelecek"}
+    assert retention.uygula(apply=False, simdi=SIMDI)["butce_oneriler"] == 0  # idempotent
+
+
+def test_silinmis_hesabin_butce_artigi_yetim_supurmesiyle_gider(veri):
+    yol, _ = veri
+    with sqlite3.connect(yol) as c:
+        c.execute("INSERT INTO budget_items (account_id, target_key, tarih, ad, kaynak, created_at) VALUES ('silinmis-hesap','kendim','2026-10-01','kek','atistirmalik','x')")
+    retention.uygula(apply=True, simdi=SIMDI)
+    assert _say(yol, "SELECT COUNT(*) FROM budget_items WHERE account_id='silinmis-hesap'") == 0

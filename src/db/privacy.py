@@ -27,6 +27,11 @@ KVKK_TABLO_SINIFI: dict[str, tuple[str, str | None, str]] = {
     "media_assets": (EXPORT_SIL, "media_assets", "Kullanıcının yüklediği görüntüler (menü fotoğrafı, lab raporu, diploma)."),
     "user_goals": (EXPORT_SIL, "user_goals", "Hesaplanan kalori ve makro hedefi."),
     "meal_status": (EXPORT_SIL, "meal_status", "Öğün yedim/yemedim işaretleri."),
+    "budget_items": (EXPORT_SIL, "budget_items", "Kullanıcının günlük bütçeye eklediği atıştırmalık/plan dışı kalemler."),
+    "budget_suggestions": (EXPORT_SIL, "budget_suggestions", "Kullanıcıya sunulan porsiyon/yemek önerileri ve uygulanma durumu."),
+    "budget_portions": (EXPORT_SIL, "budget_portions", "Onaylanan porsiyon küçültme oranları (plan slotuna bağlı)."),
+    "budget_habits": (EXPORT_SIL, "budget_habits", "Kullanıcının onayladığı alışkanlıklar (ör. sabah kahvesi)."),
+    "budget_overrides": (EXPORT_SIL, "budget_overrides", "Diyetisyenin hesaba özel günlük besin sınırı değerleri."),
     "users_premium": (EXPORT_SIL, "subscription", "Abonelik durumu; ödeme sağlayıcı referansları bilerek dışarıda."),
     "user_quotas": (EXPORT_SIL, "quotas", "Kullanım kotası sayaçları."),
     "dietitian_clients": (EXPORT_SIL, "dietitian_consents", "Danışan olarak verilen rıza kayıtları; diyetisyen olarak alınanlar diyetisyen kaydıyla birlikte silinir."),
@@ -40,6 +45,11 @@ KVKK_TABLO_SINIFI: dict[str, tuple[str, str | None, str]] = {
     "expert_rules": (HARIC, None, "Uzman kural kataloğu; kullanıcı verisi değil."),
     "icd11_cache": (HARIC, None, "Dış sözlük önbelleği; kullanıcı verisi değil."),
 }
+
+
+_BUTCE_TABLOLARI: tuple[str, ...] = (
+    "budget_items", "budget_suggestions", "budget_portions", "budget_habits", "budget_overrides",
+)
 
 
 def _account_id_of(conn: sqlite3.Connection, telefon: str) -> str | None:
@@ -150,7 +160,12 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
         consents: list[dict] = []
         dietitian_profile: dict | None = None
         consent_history: list[dict] = []
+        butce: dict[str, list[dict]] = {t: [] for t in _BUTCE_TABLOLARI}
         if account_id:
+            for tablo in _BUTCE_TABLOLARI:
+                butce[tablo] = _satirlar(
+                    _conn, f"SELECT * FROM {tablo} WHERE account_id = ?", account_id, atla=("id", "account_id"),
+                )
             goal_cursor = _conn.execute(
                 """
                 SELECT target_key, hedef_kodu, aktivite_duzeyi, bmr_kcal, tdee_kcal,
@@ -271,6 +286,7 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
             "dietitian_consents": consents,
             "dietitian_profile": dietitian_profile,
             "consent_history": consent_history,
+            **butce,
         }
 
 
@@ -341,6 +357,7 @@ def delete_account_relational_db(telefon: str, conn: sqlite3.Connection = None) 
                 ).rowcount
             decision_count = interaction_count = macro_count = consent_count = 0
             riza_kaydi_count = 0
+            butce_sayilari = {t: 0 for t in _BUTCE_TABLOLARI}
             artifact_count = media_count = dietitian_count = 0
             goal_count = subscription_count = quota_count = meal_status_count = 0
             if account_id:
@@ -401,6 +418,10 @@ def delete_account_relational_db(telefon: str, conn: sqlite3.Connection = None) 
                 quota_count = _conn.execute(
                     "DELETE FROM user_quotas WHERE account_id = ?", (account_id,)
                 ).rowcount
+                for tablo in _BUTCE_TABLOLARI:  # günlük bütçe verisi de aynı transaction'da gider
+                    butce_sayilari[tablo] = _conn.execute(
+                        f"DELETE FROM {tablo} WHERE account_id = ?", (account_id,)
+                    ).rowcount
                 # KVKK rıza geçmişi de hesapla gider (ispat yükü için saklama: avukat sorusu, Görev 21c).
                 riza_kaydi_count = _conn.execute(
                     "DELETE FROM consent_records WHERE user_id = ?", (account_id,)
@@ -436,6 +457,7 @@ def delete_account_relational_db(telefon: str, conn: sqlite3.Connection = None) 
         "users_premium": subscription_count,
         "user_quotas": quota_count,
         "consent_records": riza_kaydi_count,
+        **butce_sayilari,
     }
 
 

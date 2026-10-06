@@ -14,6 +14,7 @@ from src.config import settings
 from src.db.analytics import analytics_retention_summary_db
 from src.db.privacy import retention_summary_db
 from src.db.retention import (
+    butce_oneri_retention_db,
     fotograf_retention_db,
     gecerli_hesap_idleri_db,
     yetim_hesap_retention_db,
@@ -27,6 +28,7 @@ logger = get_logger(__name__)
 # Sabit süreler (gün). Değiştirmek için yalnız bu satırlar.
 FOTOGRAF_SAKLAMA_GUN = 7          # menü/buzdolabı/öğün fotoğrafı, yüklemeden sonra
 LLM_USAGE_SAKLAMA_GUN = 365       # 12 ay
+BUTCE_ONERI_SAKLAMA_GUN = 7       # günlük bütçe önerisi: süresi dolduktan (aynı gün sonu) 7 gün sonra silinir
 SILINMIS_HESAP_EN_GEC_GUN = 30    # silinmiş hesabın artığı; günlük süpürme bunu garanti eder
 LOG_SAKLAMA_GUN = 90              # bilgi: platform logları (dosya logu yok)
 DONGU_SANIYE = 24 * 3600
@@ -48,6 +50,7 @@ def uygula(apply: bool = False, simdi: datetime | None = None) -> dict:
         ),
         "llm_usage": llm_usage_retention_db(kesim(LLM_USAGE_SAKLAMA_GUN), apply=apply),
         "fotograflar": fotograf_retention_db(kesim(FOTOGRAF_SAKLAMA_GUN), apply=apply),
+        "butce_oneriler": butce_oneri_retention_db(kesim(BUTCE_ONERI_SAKLAMA_GUN), apply=apply),
         "silinmis_hesap_satirlari": yetim_hesap_retention_db(apply=apply),
     }
     gecerli = gecerli_hesap_idleri_db()
@@ -58,6 +61,7 @@ def uygula(apply: bool = False, simdi: datetime | None = None) -> dict:
         "analytics_events": settings.CUREMENU_ANALYTICS_RETENTION_DAYS,
         "llm_usage": LLM_USAGE_SAKLAMA_GUN,
         "fotograf": FOTOGRAF_SAKLAMA_GUN,
+        "butce_oneri": BUTCE_ONERI_SAKLAMA_GUN,
         "silinmis_hesap_en_gec": SILINMIS_HESAP_EN_GEC_GUN,
         "log_platform": LOG_SAKLAMA_GUN,
     }

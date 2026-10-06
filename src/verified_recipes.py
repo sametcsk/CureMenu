@@ -119,6 +119,9 @@ def suz_tarifleri(
             "protein_g": recipe["protein_g"] if sayilar_acik else None,
             "karbonhidrat_g": recipe["karbonhidrat_g"] if sayilar_acik else None,
             "yag_g": recipe["yag_g"] if sayilar_acik else None,
+            # Sodyum NULL = "bilinmiyor" (0 değil); günlük bütçe motoru (Görev 23a) bunu 0 saymaz.
+            "sodyum_mg": recipe.get("sodyum_mg") if sayilar_acik else None,
+            "icerik_kaynagi": recipe.get("icerik_kaynagi") or "",
             "yaklasik": yaklasik,
             "besin_kaynagi": recipe.get("besin_kaynagi"),
             "uyarilar": [*uyarilar, *(result.get("found_warnings") or [])],

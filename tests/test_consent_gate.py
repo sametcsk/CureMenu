@@ -25,7 +25,7 @@ from src.privacy.consent import (
 pytestmark = pytest.mark.rizasiz
 
 ROUTER_ADLARI = (
-    "auth profile chat tools governance grocery privacy analytics beta_admin media dietitians legal consent"
+    "auth profile chat tools governance grocery privacy analytics beta_admin media dietitians legal consent budget"
 ).split()
 
 # (yöntem, yol) -> kapı. Yeni uç nokta bu haritaya yazılmadan testi geçemez: karar bilinçli verilir.
@@ -50,6 +50,13 @@ KAPI_HARITASI = {
     ("DELETE", "/api/family/{uye_id}"): SAGLIK,
     ("GET", "/api/macros/summary"): SAGLIK,
     ("POST", "/api/macros/entry"): SAGLIK,
+    ("GET", "/api/budget/today"): SAGLIK,  # Görev 23a: günlük bütçe, LLM'siz
+    ("POST", "/api/budget/snack-preview"): SAGLIK,
+    ("POST", "/api/budget/apply-suggestion"): SAGLIK,
+    ("GET", "/api/budget/week"): SAGLIK,
+    ("GET", "/api/budget/habits"): SAGLIK,
+    ("POST", "/api/budget/habits"): SAGLIK,
+    ("DELETE", "/api/budget/habits/{habit_id}"): SAGLIK,
     ("GET", "/api/weekly-plan/meal-status"): SAGLIK,
     ("PUT", "/api/weekly-plan/meal-status"): SAGLIK,
     ("POST", "/api/weekly-plan/meal-swap"): SAGLIK,
