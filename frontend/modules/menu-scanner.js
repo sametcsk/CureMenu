@@ -6,6 +6,7 @@ let fridgeHistoryRecords = [];
 let html5QrcodeScanner = null;
 let menuScanInFlight = false;
 let fridgeScanInFlight = false;
+let fridgeHistorySeq = 0;
 
 function isAllowedImageFile(file) {
     if (!file || typeof file.size !== 'number') return false;
@@ -661,8 +662,11 @@ async function loadFridgeHistory(fallbackRecord = null) {
     } else {
         root.innerHTML = '<p class="text-on-surface-variant">Buzdolabı geçmişi yükleniyor...</p>';
     }
+    const seq = ++fridgeHistorySeq;
     try {
         const history = await fetchHistoryRecords({ limit: 25, maxPages: 4 });
+        // Eski bir yükleme daha yeni bir taramanın/yüklemenin sonucunu ezmesin.
+        if (seq !== fridgeHistorySeq) return;
         if (!history.ok) {
             console.warn('[CureMenu] Buzdolabı geçmişi API hatası.', {
                 status: history.status,
