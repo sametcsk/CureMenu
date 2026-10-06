@@ -12,10 +12,26 @@ GEREKLI_METIN = "yurt dışına aktarım rızanız gerekli"
 
 def _sohbet_gonder(page, mesaj: str) -> int:
     """CureBot'a mesaj yollar, /api/chat yanıtının durum kodunu döndürür."""
+    # Önceki istek akışı bitene kadar widget girdiyi kilitler (setBusy); durum bazlı bekle.
+    page.wait_for_selector("[data-cm-assistant-send]:not([aria-busy='true']):not([disabled])", timeout=120_000)
     with page.expect_response(lambda r: r.url.endswith("/api/chat") and r.request.method == "POST") as bilgi:
         page.fill("[data-cm-assistant-input]", mesaj)
         page.locator("[data-cm-assistant-form]").evaluate("form => form.requestSubmit()")
     return bilgi.value.status
+
+
+def _sohbet_istegi_gitti(page, mesaj: str) -> None:
+    """Kapı açıkken: widget isteği gerçekten yollar. Yanıtı (LLM gecikmesi) beklemez, akışı durdurur."""
+    page.wait_for_selector("[data-cm-assistant-send]:not([aria-busy='true']):not([disabled])", timeout=120_000)
+    with page.expect_request(lambda r: r.url.endswith("/api/chat") and r.method == "POST"):
+        page.fill("[data-cm-assistant-input]", mesaj)
+        page.locator("[data-cm-assistant-form]").evaluate("form => form.requestSubmit()")
+    page.evaluate("window.ChatWidget.stopGeneration()")
+
+
+def _kapi_durumu(context, base_url: str) -> int:
+    """/api/chat ile aynı `yurtdisi_rizasi_sart` kapısına sahip, LLM'siz uç: 403 = kapalı, 422 = kapı geçildi."""
+    return context.request.post(f"{base_url}/api/shopping-list", data={}).status
 
 
 def _rıza_penceresini_kapat(page) -> None:
@@ -75,7 +91,8 @@ def test_riza_akisi_kayittan_geri_almaya(browser_page, e2e_base_url: str) -> Non
     assert "riza-yurtdisi-v1" in page.locator("[data-consent-status='yurtdisi']").inner_text()
 
     # 4) CureBot kapısı açık.
-    assert _sohbet_gonder(page, "Bugün ne yiyebilirim?") != 403
+    assert _kapi_durumu(context, e2e_base_url) != 403
+    _sohbet_istegi_gitti(page, "Bugün ne yiyebilirim?")
 
     # 5) Geri al: onay penceresi neyin kapanacağını söyler.
     page.click("#consent-geri-al-yurtdisi")

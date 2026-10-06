@@ -27,6 +27,34 @@ except ImportError:
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 _PHONE_SEQUENCE = itertools.count(1001)
+DISAG_LOG = Path(tempfile.gettempdir()) / f"curemenu-e2e-disag-{os.getpid()}.log"
+_TEST_PENCERELERI: list[tuple[str, float, float]] = []
+
+
+@pytest.fixture(autouse=True)
+def _test_penceresi(request):
+    """Sunucudan çıkan dış istekleri teste bağlamak için her testin zaman penceresini tutar."""
+    t0 = time.time()
+    yield
+    _TEST_PENCERELERI.append((request.node.name, t0, time.time()))
+
+
+def pytest_sessionfinish(session, exitstatus):
+    """.tmp/reports/gorev22_dis_ag.txt: sunucudan çıkan TÜM dış istekler (test | host | adet)."""
+    sayac: dict[tuple[str, str], int] = {}
+    kayitlar = DISAG_LOG.read_text(encoding="utf-8").splitlines() if DISAG_LOG.exists() else []
+    for satir in kayitlar:
+        zaman, _, host = satir.partition("\t")
+        t = float(zaman)
+        test = next((ad for ad, a, b in _TEST_PENCERELERI if a <= t <= b), "(test dışı / açılış)")
+        sayac[(test, host)] = sayac.get((test, host), 0) + 1
+    cikti = REPO_ROOT / ".tmp" / "reports" / "gorev22_dis_ag.txt"
+    cikti.parent.mkdir(parents=True, exist_ok=True)
+    satirlar = ["test | host | adet"] + [f"{t} | {h} | {n}" for (t, h), n in sorted(sayac.items())]
+    if not sayac:
+        satirlar.append("(sunucudan çıkan loopback-dışı DNS çözümlemesi yok)")
+    cikti.write_text("\n".join(satirlar) + "\n", encoding="utf-8")
+    DISAG_LOG.unlink(missing_ok=True)
 
 
 def _free_port() -> int:
@@ -98,6 +126,11 @@ def e2e_base_url() -> str:
                 "CUREMENU_COOKIE_SECURE": "false",
                 "LANGCHAIN_TRACING_V2": "false",
                 "EMBEDDINGS_LOCAL_ONLY": "true",
+                # Dış ağ gözlemcisi (tests/e2e/_dis_ag/sitecustomize.py): yalnız host adı kaydedilir.
+                "CUREMENU_E2E_DISAG_LOG": str(DISAG_LOG),
+                "PYTHONPATH": os.pathsep.join(
+                    [str(Path(__file__).parent / "_dis_ag"), env.get("PYTHONPATH", "")]
+                ).rstrip(os.pathsep),
             }
         )
 
@@ -186,8 +219,19 @@ def _external_asset_handler(base_url: str):
     return handle
 
 
+_RAPOR_ANAHTARI = pytest.StashKey[dict]()
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    sonuc = yield
+    rapor = sonuc.get_result()
+    if rapor.when == "call":
+        item.stash[_RAPOR_ANAHTARI] = {"call_failed": rapor.failed}
+
+
 @pytest.fixture()
-def browser_page(e2e_base_url: str, browser):
+def browser_page(request, e2e_base_url: str, browser):
     context = browser.new_context(
         locale="tr-TR",
         viewport={"width": 1440, "height": 1000},
@@ -196,20 +240,31 @@ def browser_page(e2e_base_url: str, browser):
     )
     DISARI_ISTEKLER.clear()
     context.route("**/*", _external_asset_handler(e2e_base_url))
-    # CUREMENU_E2E_TRACE=1: her test için .tmp/traces/<test>.zip (npx playwright show-trace ile açılır).
-    trace_dir = os.getenv("CUREMENU_E2E_TRACE", "").lower() in {"1", "true", "yes"}
-    if trace_dir:
-        context.tracing.start(screenshots=True, snapshots=True, sources=True)
+    # İz her testte tutulur; yalnız başarısız testte .tmp/reports/e2e_failures/<test>/ altına yazılır.
+    context.tracing.start(screenshots=True, snapshots=True, sources=True)
     page = context.new_page()
     runtime_errors: list[str] = []
+    console_lines: list[str] = []
     page.on("pageerror", lambda error: runtime_errors.append(str(error)))
+    page.on("console", lambda msg: console_lines.append(f"[{msg.type}] {msg.text}"))
     yield page, context, runtime_errors
-    if trace_dir:
-        out = REPO_ROOT / ".tmp" / "traces"
+    name = os.environ.get("PYTEST_CURRENT_TEST", "test").split("::")[-1].split(" ")[0]
+    failed = bool(request.node.stash.get(_RAPOR_ANAHTARI, {}).get("call_failed"))
+    if failed:
+        out = REPO_ROOT / ".tmp" / "reports" / "e2e_failures" / name
         out.mkdir(parents=True, exist_ok=True)
-        name = os.environ.get("PYTEST_CURRENT_TEST", "test").split("::")[-1].split(" ")[0]
-        context.tracing.stop(path=str(out / f"{name}.zip"))
+        try:
+            page.screenshot(path=str(out / "ekran.png"), full_page=True)
+        except playwright_sync.Error:
+            pass
+        (out / "konsol.log").write_text("\n".join(console_lines), encoding="utf-8")
+        (out / "disari_istekler.txt").write_text("\n".join(DISARI_ISTEKLER), encoding="utf-8")
+        context.tracing.stop(path=str(out / "trace.zip"))
+    else:
+        context.tracing.stop()
     context.close()
+    # KVKK: beklenmeyen dış istek test hatasıdır (üçüncü tarafa IP/User-Agent sızar).
+    assert DISARI_ISTEKLER == [], f"Beklenmeyen dış istek: {DISARI_ISTEKLER}"
 
 
 def next_phone() -> str:
