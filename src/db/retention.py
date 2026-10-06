@@ -9,6 +9,7 @@ from src.db.core import _ensure_db, get_connection
 YETIM_TABLOLAR = (
     "interaction_logs", "clinical_decisions", "daily_macros", "saved_artifacts", "media_assets",
     "user_goals", "meal_status", "users_premium", "user_quotas", "dietitian_clients",
+    "budget_items", "budget_suggestions", "budget_portions", "budget_habits", "budget_overrides",
 )
 
 
@@ -20,6 +21,21 @@ def fotograf_retention_db(cutoff_iso: str, *, apply: bool = False, conn: sqlite3
         sayi = int(_conn.execute(f"SELECT COUNT(*) FROM media_assets WHERE {kosul}", (cutoff_iso,)).fetchone()[0])
         if apply and sayi:
             _conn.execute(f"DELETE FROM media_assets WHERE {kosul}", (cutoff_iso,))
+            _conn.commit()
+        return sayi
+
+
+def butce_oneri_retention_db(cutoff_iso: str, *, apply: bool = False, conn: sqlite3.Connection = None) -> int:
+    """Süresi dolmuş günlük bütçe önerilerini (uygulanmış ya da uygulanmamış) sayar ya da siler.
+
+    `cutoff_iso` = şimdi - 7 gün: öneri en geç kendi gününün sonunda dolar (`son_gecerlilik_at`); bu 7 günlük pay,
+    saat dilimi farkını ve "dün ne önerilmişti" bakışını rahatça karşılar.
+    """
+    _ensure_db()
+    with get_connection(conn) as _conn:
+        sayi = int(_conn.execute("SELECT COUNT(*) FROM budget_suggestions WHERE son_gecerlilik_at < ?", (cutoff_iso,)).fetchone()[0])
+        if apply and sayi:
+            _conn.execute("DELETE FROM budget_suggestions WHERE son_gecerlilik_at < ?", (cutoff_iso,))
             _conn.commit()
         return sayi
 
