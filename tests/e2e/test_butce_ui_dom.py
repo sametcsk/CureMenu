@@ -135,3 +135,24 @@ def test_eslenemeyen_yemekte_deger_uydurulmaz_neden_gosterilir(browser) -> None:
     sayfa.locator("#snackAd").fill("simit")
     sayfa.wait_for_selector("#snackOneri li")
     assert "kaynaklı veri yok" in sayfa.locator("#snackOneri").text_content() and sayfa.locator("#snackOneri button").count() == 0
+
+
+def test_taslak_yemekte_sayi_yok_onay_bekliyor_bilgisi_gorunur(browser) -> None:
+    sayfa, _ozet = _ciz(browser, {"foods/search": {"success": True, "sonuclar": [], "eslenemeyen": None, "engellenen": None,
+                                                  "taslak": {"ad": "Simit", "mesaj": "Bu yemek için değerler diyetisyen onayı bekliyor; onaylanana kadar sayı gösterilmez."}},
+                                  "today": _gun(_hedef()), "week": {"veri_gunu": 0}, "habits": {"aliskanliklar": []}})
+    sayfa.locator("#budgetSnackOpen").click()
+    sayfa.locator("#snackAd").fill("simit")
+    sayfa.wait_for_selector("[data-taslak-yemek]")
+    assert "onayı bekliyor" in sayfa.locator("[data-taslak-yemek]").text_content()
+    assert sayfa.locator("#snackOneri button").count() == 0  # seçilebilir sonuç yok: sayı gösterilmedi
+
+
+def test_engellenen_yemekte_neden_gorunur_deger_yok(browser) -> None:
+    sayfa, _ozet = _ciz(browser, {"foods/search": {"success": True, "sonuclar": [], "eslenemeyen": None, "taslak": None,
+                                                  "engellenen": {"ad": "Menemen", "neden": "Bu yemek profilindeki bir kısıt nedeniyle gösterilmiyor."}},
+                                  "today": _gun(_hedef()), "week": {"veri_gunu": 0}, "habits": {"aliskanliklar": []}})
+    sayfa.locator("#budgetSnackOpen").click()
+    sayfa.locator("#snackAd").fill("menemen")
+    sayfa.wait_for_selector("[data-engellenen-yemek]")
+    assert "kısıt" in sayfa.locator("[data-engellenen-yemek]").text_content() and sayfa.locator("#snackOneri button").count() == 0

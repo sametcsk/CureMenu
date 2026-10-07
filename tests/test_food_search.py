@@ -33,15 +33,16 @@ def test_haslanmis_yumurta_usda_degerleri_porsiyonla_olceklenir(besin):
     assert y["kaynak"] == "usda_sr_legacy_v1" and y["food_id"] == "01129" and y["yaklasik"] is False and y["bilinmeyen"] == []
 
 
-def test_simit_eslenemedi_tahmin_edilmez(besin):
+def test_simit_taslak_sayi_donmez_onay_bekliyor_bilgisi_doner(besin):
     r = _ara(besin, "simit").json()
-    assert r["sonuclar"] == [] and r["eslenemeyen"]["ad"] == "simit" and r["mesaj"]
+    assert r["sonuclar"] == [] and r["taslak"]["ad"] == "Simit" and "onayı bekliyor" in r["taslak"]["mesaj"] and r["mesaj"] == r["taslak"]["mesaj"]
+    assert r["eslenemeyen"] is None  # artık "eşlenemedi" değil: tanımlı ama onaysız
 
 
-def test_mercimek_corbasi_1_kase_eslenemedi_ham_mercimek_donmez(besin):
+def test_mercimek_corbasi_1_kase_taslak_ham_mercimek_donmez(besin):
     r = _ara(besin, "1 kase mercimek çorbası").json()
     assert r["sorgu_ozeti"] == {"ad": "mercimek çorbası", "miktar": 1.0, "birim": "kase"}
-    assert r["sonuclar"] == [] and r["eslenemeyen"]["ad"] == "mercimek çorbası"  # çiğ mercimek değerleri çorba diye sunulmaz
+    assert r["sonuclar"] == [] and r["taslak"]["ad"] == "Mercimek çorbası"  # çiğ mercimek değerleri çorba diye sunulmaz, sayı yok
 
 
 def test_tarifi_varsa_mercimek_corbasi_tarif_olarak_doner_llm_ise_yaklasik(besin):

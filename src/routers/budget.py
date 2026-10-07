@@ -170,14 +170,14 @@ def atistirmalik_onizleme(req: AtistirmalikIstegi, kimlik: str = Depends(get_cur
                           account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
     kalem = {"ad": req.ad, "kalori": req.kalori, "sodyum_mg": req.sodyum_mg}  # serbest giriş: kullanıcı beyanı, K/P bilinmiyor
     if req.arama_ref:
-        snapshot = resolve_profile_snapshot(kimlik, req.kimin_icin, db=db) if req.arama_ref.startswith("t:") else None
+        snapshot = resolve_profile_snapshot(kimlik, req.kimin_icin, db=db) if req.arama_ref.startswith(("t:", "s:")) else None
         secilen = ref_coz(db, req.arama_ref, snapshot=snapshot)
         if secilen is None:
             raise HTTPException(status_code=422, detail=BUTCE_ARAMA_REF_GECERSIZ)
         kalem = {
             "ad": secilen["ad"], "kalori": secilen["kalori"], "sodyum_mg": secilen["sodyum_mg"],
             "potasyum_mg": secilen["potasyum_mg"], "fosfor_mg": secilen["fosfor_mg"], "yaklasik": secilen["yaklasik"],
-            "besin_kaynagi": f"{secilen['kaynak']}:{secilen['food_id'] or secilen['recipe_id']}",
+            "besin_kaynagi": f"{secilen['kaynak']}:{secilen['food_id'] or secilen['recipe_id'] or secilen.get('standart_yemek_id')}",
         }
     return {"success": True, **servis.atistirmalik_onizle(_baglam(kimlik, account_id, req.kimin_icin, db), _tarih(req.tarih), kalem)}
 
