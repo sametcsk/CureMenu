@@ -72,11 +72,13 @@ def test_bos_ya_da_cok_uzun_sorgu_422(besin, q):
     assert _ara(besin, q).status_code == 422
 
 
-def test_katalog_baska_ada_indirirse_yaklasik_cozulen_ad_ve_alt_sinir(besin):
+def test_salca_kendi_usda_kaydina_cozulur_domatese_inmez_sodyum_bilinmiyor(besin):
     r = _ara(besin, "domates salçası").json()["sonuclar"][0]
-    assert r["yaklasik"] is True and r["alt_sinir"] is True and r["cozulen_ad"] == "domates"
-    assert "domates salçası" in r["uyari"] and "domates" in r["uyari"]  # sessiz değil
-    assert r["ref"] == "m:domates:100:v:domates salçası"
+    assert r["ad"] == "domates salçası" and r["cozulen_ad"] is None and r["yaklasik"] is False  # genel ada İNMEZ
+    assert r["food_id"] == "11546"  # USDA tomato paste (82 kcal), domates (18) DEĞİL
+    assert r["kalori"] == 82.0 and r["potasyum_mg"] == 1014.0
+    assert r["sodyum_mg"] is None and "sodyum_mg" in r["bilinmeyen"] and "Sodyum bilinmiyor" in r["uyari"]  # tuzsuz kayıt: 59 mg GÖSTERİLMEZ
+    assert r["ref"] == "m:domates salçası:100:v:domates salçası"
 
 
 def test_dogrudan_eslesen_malzeme_yaklasik_degil(besin):
@@ -190,9 +192,10 @@ def test_bozuk_ve_kurcalanmis_ref_none_doner_500_degil(besin, test_db_path):
     c = sqlite3.connect(test_db_path)
     for ref in ("m:yok:100:n:x", "m:domates:100", "m:domates:100:v", "m:domates:abc:n:x", "y:haslanmis_yumurta", "y::", "t:", ":", ""):
         assert ref_coz(c, ref) is None, ref
-    saglam = ref_coz(c, "m:domates:100:v:domates salçası")  # yaklaşık bayrağı AD FARKINDAN yeniden türer
-    assert saglam["yaklasik"] is True and saglam["alt_sinir"] is True and saglam["sorgu_adi"] == "domates salçası"
-    assert "100 g" in saglam["uyari"]  # varsayılan porsiyon uyarısı da korunur
+    assert ref_coz(c, "m:domates:100:v:domates salçası") is None  # ref, sorgu adının çözümüyle uyuşmuyor: kurcalanmış
+    saglam = ref_coz(c, "m:domates salçası:100:v:domates salçası")
+    assert saglam["yaklasik"] is False and saglam["sodyum_mg"] is None and saglam["kalori"] == 82.0
+    assert "100 g" in saglam["uyari"] and "Sodyum bilinmiyor" in saglam["uyari"]  # varsayılan porsiyon + sodyum uyarısı korunur
     c.close()
 
 

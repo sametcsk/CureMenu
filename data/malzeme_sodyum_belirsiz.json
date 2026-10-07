@@ -1,0 +1,44 @@
+{
+  "surum": "2026-10-08",
+  "aciklama": "Sodyumu 'bilinmiyor' sayılan malzemeler (Görev 24a). İLKE: yanlış bir yaklaşık değer 'bilinmiyor'dan KÖTÜDÜR; sodyum hipertansiyon/KBH kısıtlarını besler. Bu girişlerde kalori/makro/K/P USDA kaydından gelir, SODYUM gelmez (tarifte sodyum_bilinmiyor=true). Tuz durumu ya da ürün türü Türkçe adda belirtilmediği için USDA kaydı sodyumu DÜŞÜK (ya da belirsiz) gösterebilir. Her satır kaynaklıdır (USDA kaydı adı + Na/100 g). Satır eklemek/çıkarmak diyetisyen kararıdır.",
+  "kaynak": "USDA FoodData Central -- SR Legacy 2018-04 (data/core_foods_usda_sr_legacy.csv); eşleme: data/ingredient_nutrition_map.json",
+  "turler": {
+    "tuzsuz_kayit": "USDA kaydı 'without salt' (tuzsuz); Türkçe ad tuz durumunu belirtmiyor ve ticari ürün genellikle tuzludur -> USDA sodyumu eksik gösterir.",
+    "analog_urun": "USDA'daki kayıt aynı ürün değil, yakın bir analog (ör. kaşar ~ cheddar, lor/quark ~ cottage cheese); sodyum tuzlama/yöntem farkıyla en çok değişen besin öğesidir -> tahmin edilmez."
+  },
+  "girisler": [
+    {"ad": "domates salçası", "tur": "tuzsuz_kayit", "usda_kaydi": "Tomato products, canned, paste, without salt added", "usda_na_100g": 59, "gerekce": "Ticari salça tuzludur; USDA kaydı tuzsuz."},
+    {"ad": "karışık salça", "tur": "tuzsuz_kayit", "usda_kaydi": "Tomato products, canned, paste, without salt added", "usda_na_100g": 59, "gerekce": "Ticari salça tuzludur; USDA kaydı tuzsuz."},
+    {"ad": "salça", "tur": "tuzsuz_kayit", "usda_kaydi": "Tomato products, canned, paste, without salt added", "usda_na_100g": 59, "gerekce": "Ticari salça tuzludur; USDA kaydı tuzsuz."},
+    {"ad": "domates püresi", "tur": "tuzsuz_kayit", "usda_kaydi": "Tomato products, canned, puree, without salt added", "usda_na_100g": 28, "gerekce": "Tuz durumu belirtilmemiş; USDA kaydı tuzsuz."},
+    {"ad": "fıstık ezmesi", "tur": "tuzsuz_kayit", "usda_kaydi": "Peanut butter, smooth style, without salt", "usda_na_100g": 17, "gerekce": "Ticari fıstık ezmesi çoğunlukla tuzludur; USDA kaydı tuzsuz."},
+    {"ad": "yer fıstığı ezmesi", "tur": "tuzsuz_kayit", "usda_kaydi": "Peanut butter, smooth style, without salt", "usda_na_100g": 17, "gerekce": "Tuz durumu belirtilmemiş; USDA kaydı tuzsuz."},
+    {"ad": "şekersiz fıstık ezmesi", "tur": "tuzsuz_kayit", "usda_kaydi": "Peanut butter, smooth style, without salt", "usda_na_100g": 17, "gerekce": "'Şekersiz' tuz hakkında bilgi vermez; USDA kaydı tuzsuz."},
+    {"ad": "badem ezmesi", "tur": "tuzsuz_kayit", "usda_kaydi": "Nuts, almond butter, plain, without salt added", "usda_na_100g": 7, "gerekce": "Tuz durumu belirtilmemiş; USDA kaydı tuzsuz."},
+    {"ad": "fındık ezmesi", "tur": "tuzsuz_kayit", "usda_kaydi": "Nuts, hazelnuts or filberts", "usda_na_100g": 0, "gerekce": "Kayıt HAM fındıktır (Na 0), ezme değildir; ticari ezme tuz/katkı içerebilir."},
+    {"ad": "kaşar peyniri", "tur": "analog_urun", "usda_kaydi": "Cheese, cheddar, sharp, sliced", "usda_na_100g": 644, "gerekce": "Kaşar cheddar değildir; sodyumu tuzlama/olgunlaşmaya göre değişir."},
+    {"ad": "lor peyniri", "tur": "analog_urun", "usda_kaydi": "Cheese, cottage, nonfat, uncreamed, dry, large or small curd", "usda_na_100g": 372, "gerekce": "Lor cottage cheese değildir; tuz oranı üreticiye göre çok değişir."},
+    {"ad": "yağsız lor peyniri", "tur": "analog_urun", "usda_kaydi": "Cheese, cottage, nonfat, uncreamed, dry, large or small curd", "usda_na_100g": 372, "gerekce": "Lor cottage cheese değildir; tuz oranı üreticiye göre çok değişir."},
+    {"ad": "az yağlı lor peyniri", "tur": "analog_urun", "usda_kaydi": "Cheese, cottage, lowfat, 2% milkfat", "usda_na_100g": 308, "gerekce": "Lor cottage cheese değildir; tuz oranı üreticiye göre çok değişir."},
+    {"ad": "yarım yağlı lor peyniri", "tur": "analog_urun", "usda_kaydi": "Cheese, cottage, lowfat, 2% milkfat", "usda_na_100g": 308, "gerekce": "Lor cottage cheese değildir; tuz oranı üreticiye göre çok değişir."},
+    {"ad": "quark", "tur": "analog_urun", "usda_kaydi": "Cheese, cottage, lowfat, 2% milkfat", "usda_na_100g": 308, "gerekce": "Quark cottage cheese değildir (quark sodyumu çok daha düşüktür); tahmin edilmez."},
+    {"ad": "sade quark", "tur": "analog_urun", "usda_kaydi": "Cheese, cottage, lowfat, 2% milkfat", "usda_na_100g": 308, "gerekce": "Quark cottage cheese değildir; tahmin edilmez."},
+    {"ad": "protein quark", "tur": "analog_urun", "usda_kaydi": "Cheese, cottage, lowfat, 1% milkfat", "usda_na_100g": 406, "gerekce": "Quark cottage cheese değildir; tahmin edilmez."},
+    {"ad": "yüksek proteinli quark", "tur": "analog_urun", "usda_kaydi": "Cheese, cottage, lowfat, 1% milkfat", "usda_na_100g": 406, "gerekce": "Quark cottage cheese değildir; tahmin edilmez."},
+    {"ad": "labne", "tur": "analog_urun", "usda_kaydi": "Cheese, cream", "usda_na_100g": 314, "gerekce": "Labne krem peynir değildir; tuz oranı değişir."},
+    {"ad": "labne peyniri", "tur": "analog_urun", "usda_kaydi": "Cheese, cream", "usda_na_100g": 314, "gerekce": "Labne krem peynir değildir; tuz oranı değişir."},
+    {"ad": "peynir", "tur": "analog_urun", "usda_kaydi": "Cheese, feta", "usda_na_100g": 1139, "gerekce": "Cinsi belirtilmemiş genel 'peynir' feta değildir; sodyum çeşide göre ~100-1500 mg arasında değişir."},
+    {"ad": "süzme peynir", "tur": "analog_urun", "usda_kaydi": "Cheese, feta", "usda_na_100g": 1139, "gerekce": "Süzme peynir feta değildir; tuz oranı değişir."}
+  ],
+  "guvenli_kayitlar_aciklama": "Haritada 'peynir/ezme/salça/püre/quark/labne' geçen ama sodyumu BİLİNİR sayılan girişler: USDA kaydı aynı ürün. Yeni bir eşleme eklenirse girisler YA DA bu listede olmalıdır (test zorlar).",
+  "guvenli_kayitlar": [
+    {"ad": "beyaz peynir", "usda_kaydi": "Cheese, feta", "gerekce": "Beyaz peynir ~ feta: iki yaygın salamura beyaz peynir; USDA kaydı gerçek ürün ve sodyumu yüksek (muhafazakâr)."},
+    {"ad": "feta peyniri", "usda_kaydi": "Cheese, feta", "gerekce": "Aynı ürün."},
+    {"ad": "cheddar peyniri", "usda_kaydi": "Cheese, cheddar", "gerekce": "Gerçek cheddar kaydı."},
+    {"ad": "light cheddar peyniri", "usda_kaydi": "Cheese, cheddar, reduced fat", "gerekce": "Gerçek light cheddar kaydı."},
+    {"ad": "mozzarella peyniri", "usda_kaydi": "Cheese, mozzarella, whole milk", "gerekce": "Gerçek mozzarella kaydı."},
+    {"ad": "yağsız taze ricotta peyniri", "usda_kaydi": "Cheese, ricotta, part skim milk", "gerekce": "Gerçek ricotta kaydı."},
+    {"ad": "hurma ezmesi", "usda_kaydi": "Dates, deglet noor", "gerekce": "Meyve ezmesi; tuz içermez, ham meyve kaydı sodyum açısından yeterli."},
+    {"ad": "yulaf ezmesi", "usda_kaydi": "Cereals, oats, regular and quick, not fortified, dry", "gerekce": "Yulaf ezmesi = yulaf ezmesi (tahıl); tuzsuz doğal ürün."}
+  ]
+}

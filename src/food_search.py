@@ -19,14 +19,16 @@ from pathlib import Path
 from typing import Any
 
 from src.messages import arama_yaklasik_uyarisi
-from src.quality.ingredient_catalog import IngredientCatalog, normalize_catalog_text
+from src.quality.ingredient_catalog import normalize_catalog_text
 from src.quality.measurements import get_measurement_converter
+from src.quality.nutrition import _clean_and_resolve_ingredient_name, sodyum_belirsiz_adlar
 from src.verified_recipes import suz_tarifleri
 
 BESIN_KAYNAGI = "usda_sr_legacy_v1"
 MAX_SORGU = 80
 VARSAYILAN_SONUC = 8
 _ESLEME_YOLU = Path(__file__).resolve().parent.parent / "data" / "yemek_eslemeleri.json"
+_ES_ANLAMLI_YOLU = Path(__file__).resolve().parent.parent / "data" / "malzeme_es_anlamlilari.json"
 _BIRIMLER = (
     "su bardağı", "çay bardağı", "yemek kaşığı", "tatlı kaşığı", "çay kaşığı", "porsiyon", "bardak", "kase", "dilim", "adet",
     "avuç", "gram", "kg", "ml", "gr", "lt", "g",
@@ -51,8 +53,20 @@ def _esleme() -> dict[str, Any]:
 
 
 @lru_cache(maxsize=1)
-def _katalog() -> IngredientCatalog:
-    return IngredientCatalog()
+def _es_anlamlilar() -> dict[str, dict[str, str]]:
+    """`data/malzeme_es_anlamlilari.json`: yazılan ad -> {hedef, gerekce, kaynak}. Yalnız TANIMLI ve KAYNAKLI satırlar."""
+    return es_anlamlilari_dogrula(json.loads(_ES_ANLAMLI_YOLU.read_text(encoding="utf-8")))
+
+
+def es_anlamlilari_dogrula(veri: dict[str, Any]) -> dict[str, dict[str, str]]:
+    """Her satır `ad`, `hedef`, `gerekce`, `kaynak` taşımak ZORUNDA: kaynaksız eş anlamlı sessizce kabul edilmez."""
+    sonuc: dict[str, dict[str, str]] = {}
+    for g in veri["esanlamlilar"]:
+        eksik = [a for a in ("ad", "hedef", "gerekce", "kaynak") if not str(g.get(a) or "").strip()]
+        if eksik:
+            raise ValueError(f"malzeme_es_anlamlilari.json: satırda zorunlu alan eksik {eksik}: {g!r}")
+        sonuc[_kucuk(g["ad"]).strip()] = g
+    return sonuc
 
 
 def _kucuk(metin: str) -> str:
@@ -70,7 +84,10 @@ def sorguyu_ayristir(sorgu: str) -> tuple[str, float | None, str | None]:
         raise AramaSorguHatasi("gecersiz_sorgu")
     miktar_metni = birim = None
     ad = metin
-    for desen, sira in ((_BASTA, (1, 2, 3)), (_SONDA, (2, 3, 1))):
+    desenler = ((_BASTA, (1, 2, 3)), (_SONDA, (2, 3, 1)))
+    if re.match(r"^(yarım|yarim) (yağlı|yagli)", metin):  # "yarım yağlı süt" bir ürün adıdır, yarım adet değil
+        desenler = desenler[1:]
+    for desen, sira in desenler:
         m = desen.match(metin)
         if m:
             miktar_metni, birim, ad = (m.group(i) for i in sira)
@@ -164,26 +181,47 @@ def _eslenemeyen(ad_norm: str) -> dict[str, str] | None:
     return None
 
 
-def _malzeme_kaydi(conn: sqlite3.Connection, ad: str, miktar, birim) -> dict[str, Any] | None:
-    """Motorun yolu: katalog çözümleme -> eşleme tablosu -> core_foods. Sorgudan farklıysa `yaklasik` + çözülen ad."""
+def _anahtar_coz(ad: str) -> tuple[str | None, dict[str, str] | None]:
+    """Besin çözümlemesi (KESİN): tam ad (motorun kendi yolu) -> tanımlı eş anlamlı -> yoksa None (bilinmiyor).
+    Genel ada GERİ DÜŞÜLMEZ ("domates salçası" -> "domates" yok). Alerjen kataloğu bu yolda KULLANILMAZ."""
     esleme = get_measurement_converter().ingredient_map
-    eslesen = _katalog().resolve(ad)
-    anahtar = _kucuk(eslesen.canonical_name) if eslesen else (ad if ad in esleme else None)
-    if anahtar is None or anahtar not in esleme:
+    anahtar = _clean_and_resolve_ingredient_name(ad, get_measurement_converter())
+    if anahtar in esleme:
+        return anahtar, None
+    es = _es_anlamlilar().get(_kucuk(ad).strip())
+    if es and es["hedef"] in esleme:
+        return es["hedef"], es
+    return None, None
+
+
+def _sodyumu_bilinmez_yap(kayit: dict[str, Any], anahtar: str) -> None:
+    """Tuzsuz/analog USDA kaydı: sodyum bilinmiyor (kcal/makro/K/P geçerli). Politika: data/malzeme_sodyum_belirsiz.json."""
+    gerekce = sodyum_belirsiz_adlar().get(anahtar)
+    if gerekce is None:
+        return
+    kayit["sodyum_mg"] = None
+    kayit["bilinmeyen"] = [k for k in ("kalori", "sodyum_mg", "potasyum_mg", "fosfor_mg") if kayit[k] is None]
+    kayit["uyari"] = ((kayit["uyari"] + " ") if kayit["uyari"] else "") + f"Sodyum bilinmiyor: {gerekce}"
+
+
+def _malzeme_kaydi(conn: sqlite3.Connection, ad: str, miktar, birim) -> dict[str, Any] | None:
+    esleme = get_measurement_converter().ingredient_map
+    anahtar, es = _anahtar_coz(ad)
+    if anahtar is None:
         return None
     giris = esleme[anahtar]
     if giris.get("status") != "mapped" or not giris.get("food_id"):
         return _kayit(f"m:{anahtar}", "malzeme", anahtar, sorgu_adi=ad,
                       uyari="USDA'da bu malzeme için doğrudan karşılık yok; değerler bilinmiyor.", yaklasik=False)
     gram, metin, varsayilan = _gram_ve_metin(anahtar, miktar, birim)
-    farkli = _norm(anahtar) != _norm(ad)
-    ref = f"m:{anahtar}:{gram:g}:{'v' if varsayilan else 'n'}:{ad}"  # ref_coz yaklaşık bayrağını ad farkından YENİDEN türetir
+    ref = f"m:{anahtar}:{gram:g}:{'v' if varsayilan else 'n'}:{ad}"
     kayit = _besin_kaydi(conn, ref, "malzeme", anahtar, giris["food_id"], gram, metin, varsayilan)
     if kayit is None:
         return None
     kayit["sorgu_adi"] = ad
-    if farkli:
-        kayit.update(cozulen_ad=anahtar, yaklasik=True, alt_sinir=True, uyari=arama_yaklasik_uyarisi(ad, anahtar))
+    if es:  # tanımlı eş anlamlı: yaklaşık DEĞİL, ama kaynaklı ve görünür
+        kayit.update(cozulen_ad=anahtar, uyari=f"'{ad}' → '{anahtar}' (tanımlı eş anlamlı: {es['gerekce']}).")
+    _sodyumu_bilinmez_yap(kayit, anahtar)
     if varsayilan:
         kayit["uyari"] = ((kayit["uyari"] + " ") if kayit["uyari"] else "") + "Porsiyon çevrilemedi; 100 g gösteriliyor."
     return kayit
@@ -265,12 +303,17 @@ def ref_coz(conn: sqlite3.Connection, ref: str, snapshot: Any = None) -> dict[st
             giris = get_measurement_converter().ingredient_map.get(kimlik)
             if not giris or giris.get("status") != "mapped" or not giris.get("food_id"):
                 return None
-            if len(kalan) < 2 or not kalan[1]:  # sorgu adı olmadan yaklaşık bayrağı türetilemez: bozuk/kurcalanmış ref reddedilir
+            if len(kalan) < 2 or not kalan[1]:  # sorgu adı olmadan eşleşme doğrulanamaz: bozuk/kurcalanmış ref reddedilir
                 return None
             sorgu_adi = kalan[1]
+            cozulen, es = _anahtar_coz(sorgu_adi)
+            if cozulen != kimlik:  # ref, bu sorgu adının çözümüyle uyuşmuyor (kurcalanmış)
+                return None
             kayit = _besin_kaydi(conn, ref, "malzeme", kimlik, giris["food_id"], gram, metin, varsayilan, sorgu_adi=sorgu_adi)
-            if kayit and _norm(kimlik) != _norm(sorgu_adi):  # katalog sorgudan farklı bir ada indirmişti: bayrak sunucuda yeniden türer
-                kayit.update(cozulen_ad=kimlik, yaklasik=True, alt_sinir=True, uyari=arama_yaklasik_uyarisi(sorgu_adi, kimlik))
+            if kayit and es:
+                kayit.update(cozulen_ad=kimlik, uyari=f"'{sorgu_adi}' → '{kimlik}' (tanımlı eş anlamlı: {es['gerekce']}).")
+            if kayit:
+                _sodyumu_bilinmez_yap(kayit, kimlik)
             if kayit and varsayilan:
                 kayit["uyari"] = ((kayit["uyari"] + " ") if kayit["uyari"] else "") + "Porsiyon çevrilemedi; 100 g gösteriliyor."
             return kayit
