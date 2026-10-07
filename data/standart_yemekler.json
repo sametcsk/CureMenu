@@ -1,0 +1,16 @@
+{
+  "surum": "2026-10-08",
+  "aciklama": "Temel Türk yemekleri için standart tarif tanımları (Görev 24b). İLKE: gramaj bir girdidir; diyetisyen onaylamadan (durum='onayli') kullanıcıya gösterilmez ve hiçbir hesaba girmez. Değerler malzemelerden USDA ile deterministik hesaplanır (LLM sayı üretmez). porsiyon değeri = tarifin toplam besini x (porsiyon_gram / pismis_toplam_gram); pismis_toplam_gram yoksa porsiyon hesabı YOK (bilinmiyor).",
+  "alanlar": {
+    "id": "küçük harf/rakam/alt çizgi, benzersiz",
+    "es_adlar": "arama eş adları",
+    "porsiyon_tanimi": "ör. '1 adet', '1 kase (250 ml)'",
+    "porsiyon_gram": "bir porsiyonun PİŞMİŞ gramı",
+    "pismis_toplam_gram": "tarifin PİŞMİŞ toplam gramı (su/pişirme kaybı dahil); null = bilinmiyor",
+    "malzemeler": "[{ham_ad, gram, not}] çiğ/girdi gramı; tuz AYRI satır",
+    "cozulemeyen_malzemeler": "malzeme haritasında olmayan/USDA karşılığı olmayan ham_ad listesi (hesap kısmi/bilinmiyor olur)",
+    "durum": "taslak | onayli | reddedildi",
+    "onaylayan / onay_tarihi": "yalnız onaylı yemekte zorunlu"
+  },
+  "yemekler": []
+}
