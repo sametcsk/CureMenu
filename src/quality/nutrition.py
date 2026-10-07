@@ -92,6 +92,8 @@ class IngredientNutritionBreakdown:
     lif_g: float | None
     sodyum_mg: float | None
     reason: str | None = None
+    potasyum_mg: float | None = None  # Görev 23a-2; None = bilinmiyor (0 DEĞİL)
+    fosfor_mg: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -114,6 +116,9 @@ class RecipeNutritionResult:
     porsiyon_sayisi: int | None
     yaklasik: bool = False
     kapsama_orani: float | None = None
+    potasyum_mg: float | None = None  # porsiyon başı; None = bilinmiyor
+    fosfor_mg: float | None = None
+    mineral_alt_sinir: bool = False  # True: K/P eksik malzeme/önemsiz kalem yüzünden bir ALT SINIRDIR (az göstermek riskli yön)
 
 
 # Önemsiz malzeme kuralı: miktarı "yeteri kadar / tutam / az / isteğe göre" olan bu kuru baharat ve
@@ -434,7 +439,8 @@ def _fetch_core_food(
         cursor = conn.execute(
             """
             SELECT food_id, name_en, name_tr, kalori_100g, protein_100g,
-                   karbonhidrat_100g, yag_100g, lif_100g, sodyum_100g
+                   karbonhidrat_100g, yag_100g, lif_100g, sodyum_100g,
+                   potasyum_100g, fosfor_100g
             FROM core_foods
             WHERE food_id = ? AND aktif = 1
             """,
@@ -457,6 +463,8 @@ def _fetch_core_food(
                 "yag_100g": row[6],
                 "lif_100g": row[7],
                 "sodyum_100g": row[8],
+                "potasyum_100g": row[9],
+                "fosfor_100g": row[10],
             }
 
         if cache is not None:
@@ -495,6 +503,11 @@ def calculate_recipe_nutrition(
     kismi_lif: float = 0.0
     kismi_sodyum: float = 0.0
     sodyum_bilinmiyor = False  # tuz önemsiz sayıldıysa sodyum 0 DEĞİL, bilinmiyor
+    kismi_potasyum: float = 0.0
+    kismi_fosfor: float = 0.0
+    onemsiz_kalem_var = False  # önemsiz sayılan kalemler K/P'ye 0 katar: toplam alt sınır olabilir
+    potasyum_bilinmiyor = False  # çözülen bir malzemenin USDA kaydında K/P ölçülmemişse 0 DEĞİL, bilinmiyor
+    fosfor_bilinmiyor = False
     kapsanmayan_gram: float = 0.0  # hesaplanamayan ama kütlesi bilinen malzemelerin gramı
     kutle_bilinmiyor = False  # hesaplanamayan bir malzemenin kütlesi bilinmiyorsa kapsama hesaplanamaz
     yuksek_enerjili_eksik = False  # hesaplanamayan malzeme yağ/şeker/un... sınıfındaysa yaklaşık verilmez
@@ -565,6 +578,7 @@ def calculate_recipe_nutrition(
 
         # Önemsiz malzeme kuralı: kuru baharat / taze yeşillik + belirsiz miktar -> 0 kcal katkı.
         if onemsiz_malzeme_mi(converter.resolve_ingredient_name(ad), miktar):
+            onemsiz_kalem_var = True
             if converter.resolve_ingredient_name(ad) in TUZ_MALZEMELERI:
                 sodyum_bilinmiyor = True
             malzeme_dokumu.append(
@@ -655,6 +669,19 @@ def calculate_recipe_nutrition(
         ing_fat = (core_food.get("yag_100g") or 0.0) * ratio
         ing_fiber = (core_food.get("lif_100g") or 0.0) * ratio
         ing_sod = (core_food.get("sodyum_100g") or 0.0) * ratio
+        # USDA ölçmediyse (NULL) değer 0 sayılmaz: o besin öğesi tarif için "bilinmiyor" olur.
+        if core_food.get("sodyum_100g") is None:
+            sodyum_bilinmiyor = True
+        ing_pot = None if core_food.get("potasyum_100g") is None else core_food["potasyum_100g"] * ratio
+        ing_fos = None if core_food.get("fosfor_100g") is None else core_food["fosfor_100g"] * ratio
+        if ing_pot is None:
+            potasyum_bilinmiyor = True
+        else:
+            kismi_potasyum += ing_pot
+        if ing_fos is None:
+            fosfor_bilinmiyor = True
+        else:
+            kismi_fosfor += ing_fos
 
         kismi_kalori += ing_cal
         kismi_protein += ing_prot
@@ -677,6 +704,8 @@ def calculate_recipe_nutrition(
                 lif_g=round(ing_fiber, 2),
                 sodyum_mg=round(ing_sod, 1),
                 reason=veya_notu,
+                potasyum_mg=None if ing_pot is None else round(ing_pot, 1),
+                fosfor_mg=None if ing_fos is None else round(ing_fos, 1),
             )
         )
 
@@ -688,12 +717,17 @@ def calculate_recipe_nutrition(
         portion_fat = round(kismi_yag / parsed_portion, 2)
         portion_fiber = round(kismi_lif / parsed_portion, 2)
         portion_sod = None if sodyum_bilinmiyor else round(kismi_sodyum / parsed_portion, 1)
+        portion_pot = None if potasyum_bilinmiyor else round(kismi_potasyum / parsed_portion, 1)
+        portion_fos = None if fosfor_bilinmiyor else round(kismi_fosfor / parsed_portion, 1)
 
         besin_detay_json = {
             "tam_hesaplandi": True,
             "yaklasik": False,
             "kapsama_orani": 1.0,
             "sodyum_bilinmiyor": sodyum_bilinmiyor,
+            "potasyum_bilinmiyor": potasyum_bilinmiyor,
+            "fosfor_bilinmiyor": fosfor_bilinmiyor,
+            "mineral_alt_sinir": onemsiz_kalem_var,
             "eksik_malzemeler": [],
             "porsiyon_sayisi": parsed_portion,
             "toplam_gramaj": round(toplam_gramaj, 2),
@@ -705,6 +739,8 @@ def calculate_recipe_nutrition(
                 "yag_g": portion_fat,
                 "lif_g": portion_fiber,
                 "sodyum_mg": portion_sod,
+                "potasyum_mg": portion_pot,
+                "fosfor_mg": portion_fos,
             },
         }
 
@@ -716,6 +752,9 @@ def calculate_recipe_nutrition(
             yag_g=portion_fat,
             lif_g=portion_fiber,
             sodyum_mg=portion_sod,
+            potasyum_mg=portion_pot,
+            fosfor_mg=portion_fos,
+            mineral_alt_sinir=onemsiz_kalem_var,
             besin_kaynagi=PROVENANCE_FULL,
             eksik_malzemeler=[],
             malzeme_dokumu=malzeme_dokumu,
@@ -747,6 +786,10 @@ def calculate_recipe_nutrition(
             "yaklasik": True,
             "kapsama_orani": kapsama_orani,
             "sodyum_bilinmiyor": True,
+            "potasyum_bilinmiyor": potasyum_bilinmiyor,
+            "fosfor_bilinmiyor": fosfor_bilinmiyor,
+            # Kapsanmayan malzemenin K/P'si eksiktir: yaklaşık K/P bir ALT SINIRDIR (az göstermek riskli yöndür).
+            "mineral_alt_sinir": True,
             "eksik_malzemeler": eksik_malzemeler,
             "porsiyon_sayisi": parsed_portion,
             "toplam_gramaj": round(toplam_gramaj, 2),
@@ -758,6 +801,8 @@ def calculate_recipe_nutrition(
                 "yag_g": round(kismi_yag / parsed_portion, 2),
                 "lif_g": round(kismi_lif / parsed_portion, 2),
                 "sodyum_mg": None,
+                "potasyum_mg": None if potasyum_bilinmiyor else round(kismi_potasyum / parsed_portion, 1),
+                "fosfor_mg": None if fosfor_bilinmiyor else round(kismi_fosfor / parsed_portion, 1),
             },
         }
         return RecipeNutritionResult(
@@ -768,6 +813,9 @@ def calculate_recipe_nutrition(
             yag_g=round(kismi_yag / parsed_portion, 2),
             lif_g=round(kismi_lif / parsed_portion, 2),
             sodyum_mg=None,  # kapsanmayan malzemenin sodyumu bilinmiyor
+            potasyum_mg=None if potasyum_bilinmiyor else round(kismi_potasyum / parsed_portion, 1),
+            fosfor_mg=None if fosfor_bilinmiyor else round(kismi_fosfor / parsed_portion, 1),
+            mineral_alt_sinir=True,
             besin_kaynagi=PROVENANCE_PARTIAL,
             eksik_malzemeler=eksik_malzemeler,
             malzeme_dokumu=malzeme_dokumu,
@@ -794,6 +842,8 @@ def calculate_recipe_nutrition(
             "yag_g": round(kismi_yag, 2) if kismi_yag > 0 else None,
             "lif_g": round(kismi_lif, 2) if kismi_lif > 0 else None,
             "sodyum_mg": round(kismi_sodyum, 1) if kismi_sodyum > 0 else None,
+            "potasyum_mg": round(kismi_potasyum, 1) if kismi_potasyum > 0 and not potasyum_bilinmiyor else None,
+            "fosfor_mg": round(kismi_fosfor, 1) if kismi_fosfor > 0 and not fosfor_bilinmiyor else None,
         },
     }
 
