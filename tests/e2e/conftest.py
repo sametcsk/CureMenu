@@ -111,6 +111,7 @@ def e2e_base_url() -> str:
 
     with tempfile.TemporaryDirectory(prefix="curemenu-e2e-", dir=temp_root) as temp_dir:
         runtime_dir = Path(temp_dir)
+        os.environ["CUREMENU_E2E_DB"] = str(runtime_dir / "e2e.db")  # tohumlama gerektiren testler için (Görev 23b)
         port = _free_port()
         base_url = f"http://127.0.0.1:{port}"
         env = os.environ.copy()

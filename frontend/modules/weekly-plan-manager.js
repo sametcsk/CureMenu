@@ -385,12 +385,17 @@ window.WeeklyPlanManager = {
         } catch (_e) { /* durumlar yüklenemezse hücreler "Girilmedi" kalır */ }
     },
 
-    async setMealStatus(gun, ogun, durum) {
+    async setMealStatus(gun, ogun, durum, ek = false) {
         const { res, data } = await safeFetchJson(`${API}/api/weekly-plan/meal-status`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ kimin_icin: this.selectedTarget(), gun, ogun, durum }),
+            body: JSON.stringify({ kimin_icin: this.selectedTarget(), gun, ogun, durum, ek }),
         });
+        if (res?.status === 409 && data?.detail?.code === 'ogun_zaten_kayitli') {
+            const hata = new Error(data.detail.message);
+            hata.cakisma = data.detail; // çift sayım: ön yüz iki seçenek sunar (sil + işaretle / ek olarak say)
+            throw hata;
+        }
         if (!res?.ok || !data?.success) {
             throw new Error(window.apiHataMesaji?.(data, 'Öğün durumu kaydedilemedi.') || 'Öğün durumu kaydedilemedi.');
         }
@@ -479,7 +484,37 @@ window.WeeklyPlanManager = {
             if (mesaj) mesaj.textContent = durum ? 'Kaydedildi.' : 'Öğün "girilmedi" olarak bırakıldı.';
         } catch (e) {
             if (mesaj) mesaj.textContent = e.message;
+            if (e.cakisma && mesaj) this.cakismaSecenekleri(refs, gun, ogun, e.cakisma, mesaj);
         }
+    },
+
+    cakismaSecenekleri(refs, gun, ogun, cakisma, mesaj) {
+        const kutu = document.createElement('div');
+        kutu.className = 'mt-3 flex flex-col gap-2';
+        kutu.dataset.cakismaSecenekleri = '';
+        const dugme = (metin, tur, calis) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `${tur} px-4 py-2 font-bold text-left`;
+            b.textContent = metin;
+            b.addEventListener('click', calis);
+            kutu.appendChild(b);
+        };
+        dugme('Takip kaydını sil ve planı işaretle', 'btn-primary', async () => {
+            for (const id of cakisma.kayit_idleri || []) {
+                await safeFetchJson(`${API}/api/macros/entry/${encodeURIComponent(id)}`, { method: 'DELETE' });
+            }
+            kutu.remove();
+            await this.onStatusClick(refs, gun, ogun, 'yedim');
+        });
+        dugme('İkisi de ayrı, ek olarak say', 'btn-secondary', async () => {
+            kutu.remove();
+            try {
+                await this.setMealStatus(gun, ogun, 'yedim', true);
+                this.renderPhotoStep(refs, gun, ogun);
+            } catch (err) { mesaj.textContent = err.message; }
+        });
+        mesaj.after(kutu);
     },
 
     renderPhotoStep(refs, gun, ogun) {

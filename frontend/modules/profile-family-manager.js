@@ -305,6 +305,7 @@ async function completeOnboarding() {
             document.getElementById('onboardingModal').classList.add('hidden');
             await loadProfile();
             if (isEdit) return;
+            await window.BudgetUI?.onboardingAliskanligiKaydet?.();
             const metinler = await loadPublicMetinler();
             const ornek = (metinler.ornek_sorular || [])[0];
             openCureBotWidget(ornek || undefined);
