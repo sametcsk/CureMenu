@@ -5,7 +5,7 @@
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 import hashlib
 import json
 import secrets
@@ -33,6 +33,18 @@ def makro_plan_ogunu_mu(makro_ogun: str, plan_ogun: str) -> bool:
     if makro_ogun == "ara_ogun":
         return plan_ogun.startswith("snack_")
     return _MAKRO_PLAN_OGUN.get(makro_ogun) == plan_ogun
+
+
+def yedim_bu_tarih_icin_mi(updated_at: str | None, tarih: date) -> bool:
+    """Plan öğün durumu tarihsizdir (plan_ref + gün indeksi). "Yedim" yalnız, o tarihte ya da en geç 6 gün
+    sonrasına kadar işaretlendiyse o TARİH için geçerlidir; geçen haftanın "yedim"i bugünü engellemez."""
+    try:
+        gun = datetime.fromisoformat(updated_at).date() if updated_at else None
+    except ValueError:
+        gun = None
+    if gun is None:
+        return True  # işaret zamanı okunamıyorsa çakışma KAÇIRILMAZ (çift sayım yönünde güvenli)
+    return 0 <= (gun - tarih).days < 7
 
 
 def plan_ogun_yuvalari(plan: dict[str, Any]) -> list[dict[str, Any]]:

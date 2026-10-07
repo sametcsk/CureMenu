@@ -50,6 +50,7 @@ KAPI_HARITASI = {
     ("DELETE", "/api/family/{uye_id}"): SAGLIK,
     ("GET", "/api/macros/summary"): SAGLIK,
     ("POST", "/api/macros/entry"): SAGLIK,
+    ("DELETE", "/api/macros/entry/{kayit_id}"): SAGLIK,
     ("GET", "/api/budget/today"): SAGLIK,  # Görev 23a: günlük bütçe, LLM'siz
     ("POST", "/api/budget/snack-preview"): SAGLIK,
     ("POST", "/api/budget/apply-suggestion"): SAGLIK,

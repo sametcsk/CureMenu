@@ -71,11 +71,37 @@ def makro_ogun_kayitlari_db(
     with get_connection(conn) as _conn:
         yer = ",".join("?" for _ in tarihler)
         rows = _conn.execute(
-            f"SELECT tarih, ogun, ek FROM daily_macros WHERE account_id = ? AND target_key = ? AND kaynak = 'takip_karti' "
+            f"SELECT id, tarih, ogun, ek FROM daily_macros WHERE account_id = ? AND target_key = ? AND kaynak = 'takip_karti' "
             f"AND tarih IN ({yer})",
             (kimlik_cozumle(_conn, telefon), target_key, *tarihler),
         ).fetchall()
-    return [{"tarih": r[0], "ogun": r[1], "ek": bool(r[2])} for r in rows]
+    return [{"id": r[0], "tarih": r[1], "ogun": r[2], "ek": bool(r[3])} for r in rows]
+
+
+def makro_ek_yap_db(telefon: str, target_key: str, idler: list[int], conn: sqlite3.Connection = None) -> None:
+    """Kullanıcı "ikisi de ayrı" dediğinde mevcut takip kayıtlarını EK olarak işaretler (ikisi de sayılır)."""
+    if not idler:
+        return
+    _ensure_db()
+    with get_connection(conn) as _conn:
+        yer = ",".join("?" for _ in idler)
+        _conn.execute(
+            f"UPDATE daily_macros SET ek = 1 WHERE account_id = ? AND target_key = ? AND id IN ({yer})",
+            (kimlik_cozumle(_conn, telefon), target_key, *idler),
+        )
+        _conn.commit()
+
+
+def makro_sil_db(telefon: str, target_key: str, kayit_id: int, conn: sqlite3.Connection = None) -> bool:
+    """YALNIZ çağıranın kendi (hesap + kişi) kaydını siler; başkasınınki/olmayan için False."""
+    _ensure_db()
+    with get_connection(conn) as _conn:
+        imlec = _conn.execute(
+            "DELETE FROM daily_macros WHERE id = ? AND account_id = ? AND target_key = ?",
+            (kayit_id, kimlik_cozumle(_conn, telefon), target_key),
+        )
+        _conn.commit()
+        return imlec.rowcount > 0
 
 
 def makro_ozeti_db(
@@ -113,7 +139,7 @@ def makro_ozeti_db(
         )
         totals = cursor.fetchone()
         cursor.execute(
-            "SELECT ogun, aciklama, kalori, protein_g, karbonhidrat_g, yag_g, ek FROM daily_macros "
+            "SELECT ogun, aciklama, kalori, protein_g, karbonhidrat_g, yag_g, ek, id FROM daily_macros "
             "WHERE account_id = ? AND target_key = ? AND tarih = ? ORDER BY id",
             (kimlik_cozumle(_conn, telefon), target_key, tarih),
         )
@@ -143,6 +169,7 @@ def makro_ozeti_db(
                 "karbonhidrat_g": row[4],
                 "yag_g": row[5],
                 "ek": bool(row[6]),
+                "id": row[7],
             }
             for row in rows
         ],

@@ -381,6 +381,8 @@ class OgunDurumuRequest(BaseModel):
     ogun: str = Field(..., min_length=1, max_length=32, pattern=r"^[a-z_0-9]+$")
     # None → "girilmedi"ye geri al
     durum: Optional[Literal["yedim", "farkli", "yemedim"]] = None
+    # "yedim" yazılırken aynı öğün için takip kaydı varsa: True = ikisi de ayrı, ikisi de sayılır.
+    ek: bool = False
 
 class OgunDegistirRequest(BaseModel):
     """Öğün içeriği bilerek taşınmaz: yalnız sunucunun ürettiği alternatifin kimliği gelir."""

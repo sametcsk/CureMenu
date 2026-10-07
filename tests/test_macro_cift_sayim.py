@@ -186,3 +186,80 @@ def test_curebot_aracinin_takip_disi_kaydi_plana_yedimi_engellemez(client):
     makro_ekle_db("05554440010", "self", date.today().isoformat(), "ogle", "x", None, kaynak="hesaplanamadi")
 
     assert _yedim(client, "lunch").status_code == 200
+
+
+def _durum_tarihini_gerilet(telefon_hesap_icin_gun: int, ogun: str, gun_once: int) -> None:
+    from datetime import datetime, timedelta
+    from src.db.core import get_connection
+    with get_connection() as c:
+        c.execute("UPDATE meal_status SET updated_at = ? WHERE gun = ? AND ogun = ?",
+                  ((datetime.now() - timedelta(days=gun_once)).isoformat(), telefon_hesap_icin_gun, ogun))
+        c.commit()
+
+
+def test_gecen_haftanin_yedimi_bugunku_takip_kaydini_engellemez(client):
+    login_with_profile(client, "05554440011", "Cift Sayim K")
+    _plan("05554440011")
+    assert _yedim(client, "lunch").status_code == 200
+    _durum_tarihini_gerilet(BUGUN_GUN, "lunch", 8)  # geçen haftanın aynı gün indeksi
+
+    assert _makro(client, "ogle").status_code == 200  # 409 YOK
+
+
+def test_bugunku_yedim_hala_engeller(client):
+    login_with_profile(client, "05554440012", "Cift Sayim L")
+    _plan("05554440012")
+    _yedim(client, "lunch")
+
+    assert _makro(client, "ogle").status_code == 409
+
+
+def test_ters_yonde_ek_true_takip_kaydini_ek_yapar_ikisi_de_sayilir(client):
+    login_with_profile(client, "05554440013", "Cift Sayim M")
+    _plan("05554440013")
+    assert _makro(client, "ogle").status_code == 200
+
+    r = _yedim(client, "lunch")
+    assert r.status_code == 409 and len(r.json()["detail"]["kayit_idleri"]) == 1
+
+    r = client.put("/api/weekly-plan/meal-status",
+                   json={"gun": BUGUN_GUN, "ogun": "lunch", "durum": "yedim", "ek": True})
+    assert r.status_code == 200
+    kayit = client.get("/api/macros/summary").json()["ozet"]["ogunler"][0]
+    assert kayit["ek"] is True
+    d = gunluk_durum("2026-10-07", _hedef(), [_ogun("yedim")], _ozet(("ogle", 200.0, True)), [], [])
+    assert d["tuketilen"]["kalori"] == 500.0  # plan 300 + ek 200
+
+
+def test_silip_isaretle_akisi_ve_butceden_duser(client):
+    login_with_profile(client, "05554440014", "Cift Sayim N")
+    _plan("05554440014")
+    _makro(client, "ogle")
+    kid = client.get("/api/macros/summary").json()["ozet"]["ogunler"][0]["id"]
+
+    assert client.delete(f"/api/macros/entry/{kid}").status_code == 200
+    assert client.get("/api/macros/summary").json()["ozet"]["kayit_sayisi"] == 0
+    assert _yedim(client, "lunch").status_code == 200
+
+
+def test_baskasinin_kaydi_silinemez_404(client):
+    login_with_profile(client, "05554440015", "Cift Sayim O")
+    _makro(client, "ogle")
+    kid = client.get("/api/macros/summary").json()["ozet"]["ogunler"][0]["id"]
+    client.post("/api/logout")
+    login_with_profile(client, "05554440016", "Cift Sayim P")
+
+    assert client.delete(f"/api/macros/entry/{kid}").status_code == 404
+    assert client.delete("/api/macros/entry/999999").status_code == 404
+
+
+def test_yedim_bu_tarih_icin_mi_sinirlari():
+    from datetime import datetime, timedelta
+    from src.db.meal_status import yedim_bu_tarih_icin_mi
+    t = date.today()
+    simdi = datetime.now()
+    assert yedim_bu_tarih_icin_mi(simdi.isoformat(), t) is True
+    assert yedim_bu_tarih_icin_mi((simdi - timedelta(days=8)).isoformat(), t) is False
+    assert yedim_bu_tarih_icin_mi((simdi + timedelta(days=3)).isoformat(), t) is True  # t'den sonra işaretlendi
+    assert yedim_bu_tarih_icin_mi((simdi - timedelta(days=1)).isoformat(), t) is False  # t'den ÖNCE işaretlendi
+    assert yedim_bu_tarih_icin_mi(None, t) is True and yedim_bu_tarih_icin_mi("bozuk", t) is True
