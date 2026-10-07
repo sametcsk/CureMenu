@@ -382,11 +382,12 @@
     }
 
     // ── 4. Alışkanlıklar ──
-    function habitMesaj(metin, nedenler) {
+    function habitMesaj(metin, nedenler, teknik) {
         const kok = el('habitMesaj');
         if (!kok) return;
         kok.replaceChildren(h('p', 'text-sm', metin, { role: 'alert' }));
         (nedenler || []).forEach((n) => kok.appendChild(h('p', 'text-sm text-on-surface-variant', String(n))));
+        (teknik || []).forEach((k) => kok.appendChild(h('p', 'text-xs text-on-surface-variant', `Kural: ${k}`)));
     }
 
     async function alisklariYukle() {
@@ -413,19 +414,19 @@
         });
     }
 
-    // Sebep: sunucu açıklaması (nedenler) varsa o; yoksa kural kimliği ("Kural: ...") gösterilir.
+    // Sebep: kural motorunun okunur açıklaması (aciklamalar → nedenler); kural kimliği yalnız küçük teknik ayrıntı.
     function nedenListesi(d) {
         if (!d) return [];
-        if (Array.isArray(d.nedenler) && d.nedenler.length) return d.nedenler;
-        return (Array.isArray(d.kural_idleri) ? d.kural_idleri : []).map((k) => `Kural: ${k}`);
+        if (Array.isArray(d.aciklamalar) && d.aciklamalar.length) return d.aciklamalar;
+        return Array.isArray(d.nedenler) ? d.nedenler : [];
     }
 
     async function alisklikGonder(govde) {
         const { res, data } = await api('habits', json({ kimin_icin: durum.kimin, onay: true, ...govde }));
         if (res && res.ok) return { ok: true };
         const d = data && data.detail;
-        return { ok: false, mesaj: res && res.status === 422 && d && (d.nedenler || d.kural_idleri) ? METIN.habitReddedildi : hataMetni(data, METIN.hata),
-                 nedenler: nedenListesi(d) };
+        return { ok: false, mesaj: res && res.status === 422 && d && (d.aciklamalar || d.nedenler || d.kural_idleri) ? METIN.habitReddedildi : hataMetni(data, METIN.hata),
+                 nedenler: nedenListesi(d), teknik: d && Array.isArray(d.kural_idleri) ? d.kural_idleri : [] };
     }
 
     function habitFormuKur() {
@@ -458,7 +459,7 @@
             evet.addEventListener('click', async () => {
                 const sonuc = await alisklikGonder(v);
                 alan.replaceChildren();
-                if (sonuc.ok) { f.reset(); habitMesaj(METIN.habitKaydedildi); alisklariYukle(); bugunuYukle(); } else { habitMesaj(sonuc.mesaj, sonuc.nedenler); }
+                if (sonuc.ok) { f.reset(); habitMesaj(METIN.habitKaydedildi); alisklariYukle(); bugunuYukle(); } else { habitMesaj(sonuc.mesaj, sonuc.nedenler, sonuc.teknik); }
             });
             onay.append(evet, vazgec);
             alan.replaceChildren(onay);

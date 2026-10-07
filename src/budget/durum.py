@@ -6,6 +6,7 @@ döner (`*_bilinmeyen_kalem`) ve bu sayı > 0 iken toplam bir ALT SINIRDIR.
 from __future__ import annotations
 
 from datetime import date
+import re
 from typing import Any, Callable
 
 from src.db.meal_status import makro_plan_ogunu_mu
@@ -22,7 +23,8 @@ def gun_indeksi(plan: dict[str, Any], tarih: date) -> int | None:
     gunler = plan.get("days") or []
     ad = _HAFTA_GUNLERI[tarih.weekday()]
     for i, gun in enumerate(gunler):
-        if isinstance(gun, dict) and ad in katla(gun.get("day")):
+        # Kelime sınırı: alt dize eşleşmesi "pazar"ı "pazartesi" içinde bulur ve Pazar'ı Pazartesi planına götürürdü.
+        if isinstance(gun, dict) and re.search(rf"\b{ad}\b", katla(gun.get("day"))):
             return i
     return tarih.weekday() if tarih.weekday() < len(gunler) else None
 

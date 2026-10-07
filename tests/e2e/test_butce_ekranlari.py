@@ -195,7 +195,9 @@ def test_c_aliskanlik_eklenir_listelenir_cakisan_reddedilir_sebep_gorunur(butce_
     ekle("greyfurt")
     page.wait_for_function("document.getElementById('habitMesaj').textContent.includes('Kaydedilmedi')")
     assert "greyfurt" not in page.locator("#habitList").text_content()
-    assert "Kural:" in page.locator("#habitMesaj").text_content()  # sebep (kural kimliği) görünür
+    mesaj = page.locator("#habitMesaj").text_content()
+    assert "Atorvastatin kullanırken" in mesaj and "greyfurt" in mesaj  # okunur kural açıklaması
+    assert "Kural: medication_food:atorvastatin" in mesaj  # kimlik yalnız küçük teknik ayrıntı
 
 
 def test_d_cift_sayim_takip_kaydi_varken_plana_yedim_iki_secenek(butce_sayfasi, e2e_base_url: str) -> None:
