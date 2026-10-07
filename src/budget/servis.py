@@ -23,7 +23,7 @@ from src.db.budget import (
 )
 from src.db.macros import makro_ozeti_db
 from src.privacy.redaction import redact_text
-from src.db.meal_status import ogun_durumlari_getir_db, plan_ogun_yuvalari
+from src.db.meal_status import ogun_durumlari_getir_db, plan_ogun_yuvalari, yedim_bu_tarih_icin_mi
 from src.quality.metabolic import KaloriSinirlari
 
 
@@ -61,7 +61,11 @@ def gun_durumu(b: Baglam, tarih: date) -> dict[str, Any]:
     ogunler: list[dict[str, Any]] = []
     gun = gun_indeksi(b.plan, tarih) if b.plan else None
     if gun is not None and b.plan_ref:
-        durumlar = {(d["gun"], d["ogun"]): d["durum"] for d in ogun_durumlari_getir_db(b.account_id, b.target_key, b.plan_ref, conn=b.db)}
+        # Öğün durumu tarihsizdir (plan_ref + gün indeksi): yalnız İSTENEN TARİH için işaretlenmiş olanlar sayılır;
+        # geçen haftanın aynı gün indeksindeki "yedim"i bugünün tüketimine girmez (409 kontrolüyle aynı eşleme).
+        durumlar = {(d["gun"], d["ogun"]): d["durum"]
+                    for d in ogun_durumlari_getir_db(b.account_id, b.target_key, b.plan_ref, conn=b.db)
+                    if yedim_bu_tarih_icin_mi(d["updated_at"], tarih)}
         porsiyonlar = porsiyonlar_getir_db(b.account_id, b.target_key, b.plan_ref, conn=b.db)
         ogunler = ogun_degerleri(plan_ogun_yuvalari(b.plan), gun, durumlar, porsiyonlar, b.tarif_cozucu)
     yerlesen, reddedilen = alsk.yerlestir(aliskanliklar_getir_db(b.account_id, b.target_key, conn=b.db), tarih, b.denetle)
@@ -109,7 +113,9 @@ def oneriyi_uygula(b: Baglam, oneri_id: str) -> dict[str, Any]:
     if b.kalem_denetle(kalem["ad"]).get("blocked"):
         raise ButceHatasi("kalem_guvenlik")
     if kayit["tur"] == "porsiyon_kucult":
-        girilmis = {(d["gun"], d["ogun"]) for d in ogun_durumlari_getir_db(b.account_id, b.target_key, b.plan_ref, conn=b.db)}
+        oneri_tarihi = date.fromisoformat(kayit["tarih"])  # gun_durumu ile AYNI tarih süzgeci
+        girilmis = {(d["gun"], d["ogun"]) for d in ogun_durumlari_getir_db(b.account_id, b.target_key, b.plan_ref, conn=b.db)
+                    if yedim_bu_tarih_icin_mi(d["updated_at"], oneri_tarihi)}
         if any((d["gun"], d["ogun"]) in girilmis for d in degisiklikler):
             raise ButceHatasi("ogun_durumu_degisti")  # hedef öğün bu arada işaretlendi (yenmiş/yenmemiş)
     if not oneri_uygulandi_isaretle_db(b.account_id, oneri_id, conn=b.db):
@@ -137,7 +143,8 @@ def aliskanlik_kaydet(b: Baglam, ad: str, kalori: float | None, sodyum_mg: float
         raise ButceHatasi("onay_gerekli")
     karar = b.denetle(ad)
     if karar.get("blocked"):
-        raise ButceHatasi("aliskanlik_guvenlik", {"kural_idleri": karar.get("kural_idleri") or [], "nedenler": karar.get("nedenler") or []})
+        raise ButceHatasi("aliskanlik_guvenlik", {"kural_idleri": karar.get("kural_idleri") or [], "nedenler": karar.get("nedenler") or [],
+                                              "aciklamalar": karar.get("aciklamalar") or []})
     return {"habit_id": aliskanlik_ekle_db(b.account_id, b.target_key, ad, kalori, sodyum_mg, saat_dilimi, siklik, conn=b.db),
             "uyari": karar.get("uyari") or None}
 

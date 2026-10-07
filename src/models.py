@@ -381,6 +381,8 @@ class OgunDurumuRequest(BaseModel):
     ogun: str = Field(..., min_length=1, max_length=32, pattern=r"^[a-z_0-9]+$")
     # None → "girilmedi"ye geri al
     durum: Optional[Literal["yedim", "farkli", "yemedim"]] = None
+    # "yedim" yazılırken aynı öğün için takip kaydı varsa: True = ikisi de ayrı, ikisi de sayılır.
+    ek: bool = False
 
 class OgunDegistirRequest(BaseModel):
     """Öğün içeriği bilerek taşınmaz: yalnız sunucunun ürettiği alternatifin kimliği gelir."""
@@ -428,6 +430,8 @@ class MakroKayitRequest(BaseModel):
     target_key: str = Field(default="self", min_length=1, max_length=64)
     ogun: OgunAdi
     aciklama: str = Field(default="", max_length=200)
+    # Planda aynı öğün "yedim" iken kullanıcı bunun ÖĞÜNE EK olduğunu açıkça söylerse True (ayrı sayılır).
+    ek: bool = False
     kalori: float = Field(..., ge=0, le=5_000)
     protein_g: float = Field(default=0, ge=0, le=1_000)
     karbonhidrat_g: float = Field(default=0, ge=0, le=1_000)

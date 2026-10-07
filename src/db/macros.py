@@ -22,6 +22,7 @@ def makro_ekle_db(
     yag_g: float = None,
     recipe_id: str = None,
     kaynak: str = "curebot_tool",
+    ek: bool = False,
     conn: sqlite3.Connection = None,
 ) -> None:
     """Append one macro entry after masking direct personal identifiers in the note."""
@@ -38,8 +39,8 @@ def makro_ekle_db(
         _conn.execute(
             """
             INSERT INTO daily_macros (account_id, target_key, tarih, ogun, kaynak, recipe_id, aciklama,
-                                      kalori, protein_g, karbonhidrat_g, yag_g, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                      kalori, protein_g, karbonhidrat_g, yag_g, created_at, ek)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 account_id,
@@ -54,9 +55,53 @@ def makro_ekle_db(
                 karbonhidrat_g,
                 yag_g,
                 datetime.now().isoformat(),
+                1 if ek else 0,
             ),
         )
         _conn.commit()
+
+
+def makro_ogun_kayitlari_db(
+    telefon: str, target_key: str, tarihler: list[str], conn: sqlite3.Connection = None,
+) -> list[dict]:
+    """Verilen günlerdeki (tarih, ogun, ek) kayıtları; plan "yedim" çakışması kontrolü için."""
+    if not tarihler:
+        return []
+    _ensure_db()
+    with get_connection(conn) as _conn:
+        yer = ",".join("?" for _ in tarihler)
+        rows = _conn.execute(
+            f"SELECT id, tarih, ogun, ek FROM daily_macros WHERE account_id = ? AND target_key = ? AND kaynak = 'takip_karti' "
+            f"AND tarih IN ({yer})",
+            (kimlik_cozumle(_conn, telefon), target_key, *tarihler),
+        ).fetchall()
+    return [{"id": r[0], "tarih": r[1], "ogun": r[2], "ek": bool(r[3])} for r in rows]
+
+
+def makro_ek_yap_db(telefon: str, target_key: str, idler: list[int], conn: sqlite3.Connection = None) -> None:
+    """Kullanıcı "ikisi de ayrı" dediğinde mevcut takip kayıtlarını EK olarak işaretler (ikisi de sayılır)."""
+    if not idler:
+        return
+    _ensure_db()
+    with get_connection(conn) as _conn:
+        yer = ",".join("?" for _ in idler)
+        _conn.execute(
+            f"UPDATE daily_macros SET ek = 1 WHERE account_id = ? AND target_key = ? AND id IN ({yer})",
+            (kimlik_cozumle(_conn, telefon), target_key, *idler),
+        )
+        _conn.commit()
+
+
+def makro_sil_db(telefon: str, target_key: str, kayit_id: int, conn: sqlite3.Connection = None) -> bool:
+    """YALNIZ çağıranın kendi (hesap + kişi) kaydını siler; başkasınınki/olmayan için False."""
+    _ensure_db()
+    with get_connection(conn) as _conn:
+        imlec = _conn.execute(
+            "DELETE FROM daily_macros WHERE id = ? AND account_id = ? AND target_key = ?",
+            (kayit_id, kimlik_cozumle(_conn, telefon), target_key),
+        )
+        _conn.commit()
+        return imlec.rowcount > 0
 
 
 def makro_ozeti_db(
@@ -94,7 +139,7 @@ def makro_ozeti_db(
         )
         totals = cursor.fetchone()
         cursor.execute(
-            "SELECT ogun, aciklama, kalori, protein_g, karbonhidrat_g, yag_g FROM daily_macros "
+            "SELECT ogun, aciklama, kalori, protein_g, karbonhidrat_g, yag_g, ek, id FROM daily_macros "
             "WHERE account_id = ? AND target_key = ? AND tarih = ? ORDER BY id",
             (kimlik_cozumle(_conn, telefon), target_key, tarih),
         )
@@ -123,6 +168,8 @@ def makro_ozeti_db(
                 "protein_g": row[3],
                 "karbonhidrat_g": row[4],
                 "yag_g": row[5],
+                "ek": bool(row[6]),
+                "id": row[7],
             }
             for row in rows
         ],

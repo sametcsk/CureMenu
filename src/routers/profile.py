@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 import json
 import re
 
@@ -22,6 +22,8 @@ from src.db.meal_status import (
     ogun_durumlarini_tasi_db,
     plan_ogun_degistir,
     ogun_durumlari_getir_db,
+    makro_plan_ogunu_mu,
+    yedim_bu_tarih_icin_mi,
     ogun_durumu_kaydet_db,
     plan_ogun_yuvalari,
     plan_ref,
@@ -30,7 +32,8 @@ from src.db.meal_status import (
 from src.profile_context import resolve_profile_snapshot
 from src.verified_recipes import guvenli_dogrulanmis_tarif
 from src.db.goals import hedef_getir_db, hedef_kaydet_db
-from src.db.macros import makro_ekle_db, makro_ozeti_db
+from src.budget.durum import gun_indeksi
+from src.db.macros import makro_ek_yap_db, makro_ekle_db, makro_ogun_kayitlari_db, makro_ozeti_db, makro_sil_db
 from src.db.profiles import profil_getir_by_account_db
 from src.auth import get_current_account_id, get_current_user
 from src.messages import (
@@ -43,6 +46,9 @@ from src.messages import (
     KAYITLI_PLAN_YOK,
     OGUN_BULUNAMADI,
     OGUN_KAYDEDILDI,
+    OGUN_KAYDI_BULUNAMADI,
+    OGUN_ZATEN_KAYITLI,
+    OGUN_ZATEN_YEDIM,
     ONCE_PROFIL_OLUSTUR,
     PROFIL_BULUNAMADI,
     TIBBI_FERAGAT_KISA,
@@ -391,11 +397,29 @@ async def get_macro_summary(
     }
 
 
+@router.delete("/api/macros/entry/{kayit_id}", dependencies=[Depends(saglik_rizasi_sart)])
+async def delete_macro_entry(
+    kayit_id: int,
+    target_key: str = "self",
+    telefon: str = Depends(get_current_user),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """Yalnız çağıranın kendi takip kaydını siler (başkasınınki 404); silinen kayıt bütçeden de düşer."""
+    profil = profil_getir_db(telefon, conn=db)
+    if profil is None:
+        raise HTTPException(status_code=404, detail=PROFIL_BULUNAMADI)
+    _hedef_anahtari_dogrula(profil, target_key)
+    if not makro_sil_db(telefon, target_key, kayit_id, conn=db):
+        raise HTTPException(status_code=404, detail=OGUN_KAYDI_BULUNAMADI)
+    return {"success": True}
+
+
 @router.post("/api/macros/entry", dependencies=[Depends(saglik_rizasi_sart)])
 async def add_macro_entry(
     req: MakroKayitRequest,
     tarih: str | None = None,
     telefon: str = Depends(get_current_user),
+    account_id: str = Depends(get_current_account_id),
     db: sqlite3.Connection = Depends(get_db),
 ):
     """Tek bir öğünü günlük kayda ekler.
@@ -410,6 +434,8 @@ async def add_macro_entry(
     _hedef_anahtari_dogrula(profil, req.target_key)
 
     gun = _tarihi_coz(tarih)
+    if not req.ek:
+        _plan_yedim_cakismasi_engelle(telefon, account_id, req.target_key, req.ogun, gun, db)
     # `aciklama` serbest metindir; maskeleme `makro_ekle_db` içinde yapılır.
     makro_ekle_db(
         telefon,
@@ -422,6 +448,7 @@ async def add_macro_entry(
         req.karbonhidrat_g,
         req.yag_g,
         kaynak="takip_karti",
+        ek=req.ek,
         conn=db,
     )
 
@@ -482,6 +509,45 @@ def _plan_durum_ozeti(account_id: str, target_key: str, plan: dict, db) -> dict:
     }
 
 
+def _makro_anahtari(snapshot) -> str:
+    """Takip kartı kendi profilini "self" anahtarıyla saklar; plan ise ana kullanıcının kimliğiyle."""
+    return "self" if snapshot.target_scope == "self" else snapshot.target_key
+
+
+def _plan_yedim_cakismasi_engelle(telefon: str, account_id: str, target_key: str, ogun: str, tarih: str,
+                                  db: sqlite3.Connection) -> None:
+    """Aynı gün + kişi + öğün planda "yedim" iken EK olmayan takip kartı kaydı: 409 (çift sayım)."""
+    try:
+        snapshot, plan = _kayitli_plan(telefon, "kendim" if target_key == "self" else target_key, db)
+    except HTTPException:
+        return  # kayıtlı plan yok: çakışacak bir plan öğünü de yok
+    gun = gun_indeksi(plan, date.fromisoformat(tarih))
+    if gun is None:
+        return
+    durumlar = ogun_durumlari_getir_db(account_id, snapshot.target_key, plan_ref(plan), conn=db)
+    gun_tarihi = date.fromisoformat(tarih)
+    if any(d["gun"] == gun and d["durum"] == "yedim" and makro_plan_ogunu_mu(ogun, d["ogun"])
+           and yedim_bu_tarih_icin_mi(d["updated_at"], gun_tarihi) for d in durumlar):
+        raise HTTPException(status_code=409, detail={"code": "ogun_zaten_yedim", "message": OGUN_ZATEN_YEDIM})
+
+
+def _makro_kaydi_cakismasi_engelle(telefon: str, snapshot, plan: dict, gun: int, ogun: str, ek: bool,
+                                   db: sqlite3.Connection) -> tuple[str, list[int]] | None:
+    """Plana "yedim" yazılırken aynı kişi + öğün + TARİH için son 7 günde EK olmayan takip kartı kaydı varsa 409.
+    `ek=True` ise o kayıtlar EK olarak işaretlenir (ikisi de sayılır) ve yazma devam eder."""
+    bugun = date.today()
+    tarihler = [t.isoformat() for t in (bugun - timedelta(days=i) for i in range(7)) if gun_indeksi(plan, t) == gun]
+    anahtar = _makro_anahtari(snapshot)
+    kayitlar = [k for k in makro_ogun_kayitlari_db(telefon, anahtar, tarihler, conn=db)
+                if not k["ek"] and makro_plan_ogunu_mu(k["ogun"], ogun)]
+    if not kayitlar:
+        return None
+    if ek:
+        return anahtar, [k["id"] for k in kayitlar]
+    raise HTTPException(status_code=409, detail={"code": "ogun_zaten_kayitli", "message": OGUN_ZATEN_KAYITLI,
+                                                  "kayit_idleri": [k["id"] for k in kayitlar]})
+
+
 @router.get("/api/weekly-plan/meal-status", dependencies=[Depends(saglik_rizasi_sart)])
 async def plan_ogun_durumlari(
     kimin_icin: str = "kendim",
@@ -503,7 +569,13 @@ async def plan_ogun_durumu_kaydet(
     snapshot, plan = _kayitli_plan(telefon, req.kimin_icin, db)
     if not any(y["gun"] == req.gun and y["ogun"] == req.ogun for y in plan_ogun_yuvalari(plan)):
         raise HTTPException(status_code=422, detail=OGUN_BULUNAMADI)
+    if req.durum == "yedim":
+        ek_isaret = _makro_kaydi_cakismasi_engelle(telefon, snapshot, plan, req.gun, req.ogun, req.ek, db)
+    else:
+        ek_isaret = None
     ogun_durumu_kaydet_db(account_id, snapshot.target_key, plan_ref(plan), req.gun, req.ogun, req.durum, conn=db)
+    if ek_isaret:  # "yedim" yazıldıktan SONRA: yazım başarısızsa kayıtlar ek=1 olarak yarım kalmaz
+        makro_ek_yap_db(telefon, ek_isaret[0], ek_isaret[1], conn=db)
     return {"success": True, **_plan_durum_ozeti(account_id, snapshot.target_key, plan, db)}
 
 

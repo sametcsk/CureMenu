@@ -23,6 +23,7 @@ from src.messages import (
 from src.models import RecipeRecommendation
 from src.privacy.consent import saglik_rizasi_sart
 from src.profile_context import resolve_profile_snapshot
+from src.quality.evidence import render_finding
 from src.routers.profile import _kalori_sinirlari, plan_ogun_degisimini_uygula
 from src.routers.tools import _check_tool_output_safety
 from src.verified_recipes import guvenli_dogrulanmis_tarif, suz_tarifleri
@@ -83,7 +84,9 @@ def _denetim_sonucu(snapshot, model: RecipeRecommendation) -> dict[str, Any]:
     kural_idleri = [f"{f.get('restriction_type')}:{f.get('restriction_identifier')}" for f in (s.get("evidence_findings") or [])]
     nedenler = list(s.get("reasons") or [])
     return {"blocked": bool(s["blocked"]), "takildi": bool(s["blocked"] or kural_idleri), "kural_idleri": kural_idleri,
-            "nedenler": nedenler, "uyari": s.get("warning") or ""}
+            "nedenler": nedenler, "uyari": s.get("warning") or "",
+            # Kural motorunun kullanıcıya okunur açıklaması (ör. ilaç–besin etkileşimi); kimlik yalnız teknik ayrıntıdır.
+            "aciklamalar": list(dict.fromkeys(a for a in (render_finding(f) for f in (s.get("evidence_findings") or [])) if a.strip()))}
 
 
 def _siki(karar: dict[str, Any]) -> dict[str, Any]:
