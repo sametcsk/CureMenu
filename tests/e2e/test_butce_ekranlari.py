@@ -249,3 +249,29 @@ def test_f_rizasiz_kullanici_riza_penceresini_gorur(browser_page, e2e_base_url: 
     page.wait_for_function("window.BudgetUI")
     page.wait_for_selector("dialog[open]", timeout=15_000)  # rıza penceresi (ConsentGate)
     assert "rıza" in page.locator("#budgetSummary").text_content()
+
+
+def test_g_arama_ile_secilen_kalem_kaynakli_yazilir_potasyum_fosfor_gorunur(butce_sayfasi, e2e_base_url: str) -> None:
+    from scripts.build_core_foods_dataset import VARSAYILAN_CIKTI
+    from scripts.seed_core_foods import core_foods_yukle
+
+    page, context, _errors, user = butce_sayfasi
+    _hazirla(page, context, e2e_base_url, user, plan=False)
+    core_foods_yukle(VARSAYILAN_CIKTI, os.environ["CUREMENU_E2E_DB"])
+    _ekrani_ac(page)
+
+    page.locator("#budgetSnackOpen").click()
+    page.locator("#snackAd").fill("haşlanmış yumurta")
+    page.wait_for_selector("#snackOneri button")
+    page.locator("#snackOneri button").first.click()
+    assert "USDA (01129)" in page.locator("#snackSecilen").text_content()
+    page.get_by_role("button", name="Etkisini göster").click()
+    page.wait_for_selector("[data-oneri-tur]")
+    assert "kaynak: USDA" in page.locator("#snackSonuc").text_content()
+    page.get_by_role("button", name="Kaydet").or_(page.get_by_role("button", name="Uygula")).click()
+    page.wait_for_selector("#budgetSnack.hidden", state="attached")
+    page.wait_for_function("document.getElementById('budgetSummary').textContent.includes('63 mg')")
+
+    d = _bugun(context, e2e_base_url)
+    assert d["potasyum"]["tuketilen_mg"] == 63.0 and d["fosfor"]["tuketilen_mg"] == 86.0  # 1 adet = 50 g (USDA food_portion)
+    _goruntu(page, "arama_potasyum_fosfor.png")

@@ -16,13 +16,14 @@ from src.budget.servis import Baglam, ButceHatasi
 from src.database import artifact_getir, get_db, profil_getir_db
 from src.db.meal_status import plan_ref
 from src.messages import (
-    BUTCE_ALISKANLIK_BULUNAMADI, BUTCE_ALISKANLIK_GUVENLIK, BUTCE_ALISKANLIK_ONAY_GEREKLI, BUTCE_KALEM_GUVENLIK,
+    BUTCE_ALISKANLIK_BULUNAMADI, BUTCE_ALISKANLIK_GUVENLIK, BUTCE_ARAMA_REF_GECERSIZ, BUTCE_ALISKANLIK_ONAY_GEREKLI, BUTCE_KALEM_GUVENLIK,
     BUTCE_OGUN_DURUMU_DEGISTI, BUTCE_ONERI_BULUNAMADI,
     BUTCE_ONERI_SURESI_DOLDU, BUTCE_ONERI_UYGULANMIS, BUTCE_PLAN_DEGISTI, GECERSIZ_TARIH, PROFIL_BULUNAMADI,
 )
 from src.models import RecipeRecommendation
 from src.privacy.consent import saglik_rizasi_sart
 from src.profile_context import resolve_profile_snapshot
+from src.food_search import ref_coz
 from src.quality.evidence import render_finding
 from src.routers.profile import _kalori_sinirlari, plan_ogun_degisimini_uygula
 from src.routers.tools import _check_tool_output_safety
@@ -53,6 +54,8 @@ class AtistirmalikIstegi(BaseModel):
     ad: str = Field(..., min_length=2, max_length=120)
     kalori: float | None = Field(default=None, ge=0, le=5000)
     sodyum_mg: float | None = Field(default=None, ge=0, le=20000)
+    # Arama sonucundan seçildiyse: değerler ISTEMCİDEN DEĞİL, `ref` sunucuda yeniden çözülerek alınır (kaynak etiketi sahte olamaz).
+    arama_ref: str | None = Field(default=None, max_length=220)
 
 
 class OneriUygulaIstegi(BaseModel):
@@ -165,7 +168,17 @@ def bugun(kimin_icin: str = "kendim", tarih: str | None = None, kimlik: str = De
 @router.post("/snack-preview")
 def atistirmalik_onizleme(req: AtistirmalikIstegi, kimlik: str = Depends(get_current_user),
                           account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
-    kalem = {"ad": req.ad, "kalori": req.kalori, "sodyum_mg": req.sodyum_mg}
+    kalem = {"ad": req.ad, "kalori": req.kalori, "sodyum_mg": req.sodyum_mg}  # serbest giriş: kullanıcı beyanı, K/P bilinmiyor
+    if req.arama_ref:
+        snapshot = resolve_profile_snapshot(kimlik, req.kimin_icin, db=db) if req.arama_ref.startswith("t:") else None
+        secilen = ref_coz(db, req.arama_ref, snapshot=snapshot)
+        if secilen is None:
+            raise HTTPException(status_code=422, detail=BUTCE_ARAMA_REF_GECERSIZ)
+        kalem = {
+            "ad": secilen["ad"], "kalori": secilen["kalori"], "sodyum_mg": secilen["sodyum_mg"],
+            "potasyum_mg": secilen["potasyum_mg"], "fosfor_mg": secilen["fosfor_mg"], "yaklasik": secilen["yaklasik"],
+            "besin_kaynagi": f"{secilen['kaynak']}:{secilen['food_id'] or secilen['recipe_id']}",
+        }
     return {"success": True, **servis.atistirmalik_onizle(_baglam(kimlik, account_id, req.kimin_icin, db), _tarih(req.tarih), kalem)}
 
 

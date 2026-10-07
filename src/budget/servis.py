@@ -127,7 +127,8 @@ def oneriyi_uygula(b: Baglam, oneri_id: str) -> dict[str, Any]:
             elif kayit["tur"] == "yemek_degistir" and b.plan_degistirici is not None:
                 b.plan_degistirici(d["gun"], d["ogun"], [{"eski": d["eski_ad"], "yeni": d["yeni_ad"], "ingredients": d["yeni_malzemeler"]}])
         kalem_ekle_db(b.account_id, b.target_key, kayit["tarih"], kalem["ad"], kalem.get("kalori"), kalem.get("sodyum_mg"),
-                      False, "atistirmalik", conn=b.db)
+                      bool(kalem.get("yaklasik")), "atistirmalik", conn=b.db, potasyum_mg=kalem.get("potasyum_mg"),
+                      fosfor_mg=kalem.get("fosfor_mg"), besin_kaynagi=kalem.get("besin_kaynagi"))
     except Exception:
         oneri_isaretini_geri_al_db(b.account_id, oneri_id, conn=b.db)
         raise
