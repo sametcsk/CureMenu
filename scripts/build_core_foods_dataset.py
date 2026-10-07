@@ -46,6 +46,9 @@ BESIN_OGELERI: dict[str, str] = {
     "1004": "yag_100g",
     "1079": "lif_100g",
     "1093": "sodyum_100g",
+    # Görev 23a-2: böbrek/hipertansiyon bütçesi için. İkisi de MG/100 g; dönüştürülmez.
+    "1092": "potasyum_100g",
+    "1091": "fosfor_100g",
 }
 
 # Kolon adları `_100g` ile biter ama birim her kolonda gram değildir:
@@ -63,6 +66,8 @@ CIKTI_ALANLARI: tuple[str, ...] = (
     "yag_100g",
     "lif_100g",
     "sodyum_100g",
+    "potasyum_100g",
+    "fosfor_100g",
 )
 
 

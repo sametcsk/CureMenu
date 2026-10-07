@@ -3,21 +3,26 @@
   "surum": "2018-04 (yayin 2019-04-01)",
   "adres": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip",
   "lisans": "Public domain (17 U.S.C. 105) -- ticari kullanim serbest, atif zorunlu degil",
-  "uretildigi_tarih": "2026-09-21",
+  "uretildigi_tarih": "2026-10-07",
   "ureten_arac": "scripts/build_core_foods_dataset.py",
   "satir_sayisi": 7793,
-  "sha256": "24e5ac6ca05638b0c626bfe4186f7e287fa5d8e981e9834497b2a51534b0737a",
+  "sha256": "8372c3a25dd4b274e8c716568d8021f05778697decd2ce477dbd50cb8af5e18d",
   "birimler": {
     "kalori_100g": "kcal / 100 g (USDA nutrient 1008)",
     "protein_100g": "g / 100 g (1003)",
     "karbonhidrat_100g": "g / 100 g (1005, by difference)",
     "yag_100g": "g / 100 g (1004)",
     "lif_100g": "g / 100 g (1079)",
-    "sodyum_100g": "mg / 100 g (1093) -- kolon adi _100g, birim MG"
+    "sodyum_100g": "mg / 100 g (1093) -- kolon adi _100g, birim MG",
+    "potasyum_100g": "mg / 100 g (1092) -- kolon adi _100g, birim MG",
+    "fosfor_100g": "mg / 100 g (1091) -- kolon adi _100g, birim MG"
   },
   "bos_hucre_anlami": "USDA tarafindan olculmemis. SIFIR DEGILDIR; hesaplamada \"hesaplanamadi\" olarak isaretlenir.",
   "olculmemis_sayilari": {
     "lif_100g": 562,
-    "sodyum_100g": 84
-  }
+    "sodyum_100g": 84,
+    "potasyum_100g": 277,
+    "fosfor_100g": 326
+  },
+  "guncelleme_notu": "2026-10-07 (Gorev 23a-2): potasyum_100g ve fosfor_100g eklendi; mevcut kolonlar birebir ayni."
 }

@@ -31,6 +31,8 @@ EXPECTED_CORE_FOODS_COLUMNS = {
     "yag_100g",
     "lif_100g",
     "sodyum_100g",
+    "potasyum_100g",
+    "fosfor_100g",
     "aktif",
     "created_at",
 }
