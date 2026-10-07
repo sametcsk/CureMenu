@@ -106,3 +106,58 @@ def test_validate_and_save_recipe_apply(test_db_path):
     existing_ids = get_existing_recipe_ids()
     assert "tiktok_mercimek_01" in existing_ids
 
+
+
+def _taslak(*malzemeler):
+    return ParsedRecipeDraft(ad="Ham Ad Testi", kategori="kahvaltı", malzemeler=list(malzemeler), hazirlanis="x", porsiyon="1 porsiyon",
+                             kalori=100.0, protein_g=1.0, karbonhidrat_g=1.0, yag_g=1.0)
+
+
+def test_ham_ad_zorunlu_bos_malzeme_adi_kayit_reddedilir_ve_yazilmaz(test_db_path):
+    """Görev 24a: ham_ad boşsa kayıt REDDEDİLİR (fail-closed); sessizce katalog adına düşülmez; DB'ye yazılmaz."""
+    from scripts.tiktok_recipe_harvester import HamAdEksikHatasi
+
+    raw = {"id": "hamsiz_1", "webpage_url": "https://tiktok.com/@t/1"}
+    kotu = _taslak(RecipeIngredient(ad="yulaf ezmesi", miktar="50 g"), RecipeIngredient(ad="   ", miktar="1 adet"))
+    for apply in (False, True):
+        with pytest.raises(HamAdEksikHatasi):
+            validate_and_save_recipe(kotu, raw, apply=apply)
+    assert [r for r in dogrulanmis_tarifleri_getir() if r["recipe_id"] == "tiktok_hamsiz_1"] == []
+    with pytest.raises(HamAdEksikHatasi):  # malzemesiz tarif de reddedilir
+        validate_and_save_recipe(_taslak(), raw, apply=True)
+
+
+def test_ham_ad_dolu_malzeme_kabul_edilir_ve_ham_ad_saklanir(test_db_path):
+    raw = {"id": "hamli_1", "webpage_url": "https://tiktok.com/@t/2"}
+    kayit = validate_and_save_recipe(_taslak(RecipeIngredient(ad="domates salçası", miktar="1 yemek kaşığı")), raw, apply=True)
+    malzeme = json.loads(kayit["malzemeler_json"])[0]
+    assert malzeme["ham_ad"] == "domates salçası" and malzeme["ad"]  # katalog adı alerjen için saklanır, ham_ad besin içindir
+
+
+def test_ham_ad_eksikleri_birim():
+    from src.verified_recipes import ham_ad_eksikleri
+
+    assert ham_ad_eksikleri([{"ad": "x", "ham_ad": "x"}]) == [] and ham_ad_eksikleri([]) == []
+    assert len(ham_ad_eksikleri([{"ad": "x"}, {"ad": "y", "ham_ad": ""}, {"ad": "z", "ham_ad": "  "}, "düz metin"])) == 4
+
+
+def test_mevcut_verified_recipes_malzemelerinin_hepsinde_ham_ad_var():
+    """Yerel veritabanındaki (healmenu.db) TÜM malzemelerde ham_ad olmalı; yoksa besin motoru katalog adına düşer. DB yoksa atlanır."""
+    import sqlite3
+    from pathlib import Path
+
+    from src.verified_recipes import ham_ad_eksikleri
+
+    yol = Path(__file__).resolve().parents[1] / "healmenu.db"
+    if not yol.exists():
+        pytest.skip("yerel healmenu.db yok")
+    # immutable=1: WAL/-shm dosyası oluşturmaz (test izolasyon bekçisi gerçek depoya dokunuşu yakalar); yalnız okur.
+    c = sqlite3.connect(f"file:{yol.as_posix()}?mode=ro&immutable=1", uri=True)
+    try:
+        tablo = c.execute("SELECT name FROM sqlite_master WHERE name = 'verified_recipes'").fetchone()
+        if tablo is None:
+            pytest.skip("verified_recipes tablosu yok")
+        kotu = {rid: ham_ad_eksikleri(json.loads(mj or "[]")) for rid, mj in c.execute("SELECT recipe_id, malzemeler_json FROM verified_recipes")}
+    finally:
+        c.close()
+    assert {k: v for k, v in kotu.items() if v} == {}

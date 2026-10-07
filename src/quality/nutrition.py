@@ -19,10 +19,13 @@ Fail-Closed & Sıfır Tahmin Güvenlik Sözleşmesi:
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 import sqlite3
 from dataclasses import asdict, dataclass
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 from src.quality.measurements import (
@@ -254,6 +257,19 @@ def parse_portion_count(porsiyon: int | float | str | None) -> int | None:
         return val if val >= 1 else None
 
     return None
+
+
+_SODYUM_POLITIKASI_YOLU = Path(__file__).resolve().parents[2] / "data" / "malzeme_sodyum_belirsiz.json"
+
+
+@lru_cache(maxsize=1)
+def sodyum_belirsiz_adlar() -> dict[str, str]:
+    """Sodyumu "bilinmiyor" sayılan malzeme adları -> gerekçe (`data/malzeme_sodyum_belirsiz.json`, Görev 24a).
+
+    USDA kaydı tuzsuz ya da analog ürün olduğunda sodyum DÜŞÜK/yanlış çıkar; yanlış bir sayı "bilinmiyor"dan kötüdür.
+    Yalnız sodyum etkilenir (kalori/makro/K/P kayıttan gelir). Dosya okunamazsa HATA verir (sessizce gevşemez)."""
+    veri = json.loads(_SODYUM_POLITIKASI_YOLU.read_text(encoding="utf-8"))
+    return {g["ad"].strip().lower(): g["gerekce"] for g in veri["girisler"]}
 
 
 def _clean_and_resolve_ingredient_name(
@@ -669,6 +685,9 @@ def calculate_recipe_nutrition(
         ing_fat = (core_food.get("yag_100g") or 0.0) * ratio
         ing_fiber = (core_food.get("lif_100g") or 0.0) * ratio
         ing_sod = (core_food.get("sodyum_100g") or 0.0) * ratio
+        sodyum_belirsiz = ad in sodyum_belirsiz_adlar()  # tuzsuz/analog kayıt: sodyum bilinmiyor (K/P/kcal geçerli)
+        if sodyum_belirsiz:
+            sodyum_bilinmiyor = True
         # USDA ölçmediyse (NULL) değer 0 sayılmaz: o besin öğesi tarif için "bilinmiyor" olur.
         if core_food.get("sodyum_100g") is None:
             sodyum_bilinmiyor = True
@@ -688,7 +707,8 @@ def calculate_recipe_nutrition(
         kismi_karbonhidrat += ing_carb
         kismi_yag += ing_fat
         kismi_lif += ing_fiber
-        kismi_sodyum += ing_sod
+        if not sodyum_belirsiz:
+            kismi_sodyum += ing_sod
 
         malzeme_dokumu.append(
             IngredientNutritionBreakdown(
@@ -702,7 +722,7 @@ def calculate_recipe_nutrition(
                 karbonhidrat_g=round(ing_carb, 2),
                 yag_g=round(ing_fat, 2),
                 lif_g=round(ing_fiber, 2),
-                sodyum_mg=round(ing_sod, 1),
+                sodyum_mg=None if sodyum_belirsiz else round(ing_sod, 1),
                 reason=veya_notu,
                 potasyum_mg=None if ing_pot is None else round(ing_pot, 1),
                 fosfor_mg=None if ing_fos is None else round(ing_fos, 1),

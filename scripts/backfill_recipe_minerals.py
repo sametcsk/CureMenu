@@ -45,13 +45,14 @@ def _katla(metin: str) -> str:
 
 
 def _katalog_farklari(malzemeler: list) -> list[str]:
-    """`ad` ≠ `ham_ad` ya da `ham_ad` hiç yok: eşlemenin doğruluğu doğrulanamaz -> yazılmaz."""
+    """`ham_ad` hiç yoksa motor kataloğun GENEL adına (`ad`) düşer: eşleme doğrulanamaz -> yazılmaz.
+
+    `ad` ≠ `ham_ad` TEK BAŞINA sorun DEĞİLDİR (Görev 24a kök neden): motor `ham_ad`'ı kullanır ve kendi USDA kaydına çözer
+    ya da çözemez (bilinmiyor); katalog adına inmez (src/quality/nutrition.py `_extract_ingredient_and_amount`)."""
     farklar = []
     for m in malzemeler:
         if not isinstance(m, dict) or not m.get("ham_ad"):
             farklar.append(f"{m.get('ad') if isinstance(m, dict) else m}: ham_ad yok")
-        elif _katla(str(m.get("ad"))) != _katla(str(m["ham_ad"])):
-            farklar.append(f"{m['ham_ad']} -> {m['ad']}")
     return farklar
 
 
@@ -69,7 +70,7 @@ def hesapla(conn: sqlite3.Connection) -> list[dict]:
     sonuc = []
     # LLM tariflerinin sayısal kolonları BİLEREK seçilmez: yalnız kimlik, malzeme ve kaynak okunur.
     for r in conn.execute(
-        "SELECT recipe_id, ad, malzemeler_json, porsiyon, besin_kaynagi FROM verified_recipes WHERE aktif = 1 ORDER BY recipe_id"
+        "SELECT recipe_id, ad, malzemeler_json, porsiyon, besin_kaynagi, mineral_kaynagi FROM verified_recipes WHERE aktif = 1 ORDER BY recipe_id"
     ).fetchall():
         usda = r["besin_kaynagi"] == USDA_KAYNAGI
         try:
@@ -81,13 +82,28 @@ def hesapla(conn: sqlite3.Connection) -> list[dict]:
         farklar = _katalog_farklari(malzemeler)
         degerler = {"sodyum_mg": motor.sodyum_mg, "potasyum_mg": motor.potasyum_mg, "fosfor_mg": motor.fosfor_mg}
         aykirilar = [k for k, e in ESIKLER.items() if _aykiri_mi(degerler[k], e, sifir_supheli=k != "sodyum_mg")]
-        eski_na = None
-        if usda:  # yalnız motor kaynaklı tarifin eski sodyumu okunur (karşılaştırma için)
-            eski_na = conn.execute("SELECT sodyum_mg FROM verified_recipes WHERE recipe_id = ?", (r["recipe_id"],)).fetchone()[0]
+        # ESKİ değerler yalnız MOTOR kaynaklı satırlarda okunur (usda tarif ya da önceki backfill'in yazdığı mineral kolonları);
+        # LLM tahminli kalori/makro/sodyum asla okunmaz.
+        onceki_motor = usda or r["mineral_kaynagi"] is not None
+        eski = {"kalori": None, "sodyum_mg": None, "potasyum_mg": None, "fosfor_mg": None}
+        if onceki_motor:
+            # Motor kaynaklı (usda) satırda kalori/sodyum okunur; LLM tarifinde SODYUM/KALORİ OKUNMAZ (LLM tahmini olabilir),
+            # yalnız K/P (LLM'in hiç yazmadığı kolonlar) okunur.
+            kolon = "kalori, sodyum_mg, potasyum_mg, fosfor_mg" if usda else "NULL, NULL, potasyum_mg, fosfor_mg"
+            satir = conn.execute(f"SELECT {kolon} FROM verified_recipes WHERE recipe_id = ?", (r["recipe_id"],)).fetchone()
+            eski = dict(zip(("kalori", "sodyum_mg", "potasyum_mg", "fosfor_mg"), satir))
+        eski_na = eski["sodyum_mg"]
         yazilir = durum == "tam" and not aykirilar and not farklar
+        # SIKILAŞMA her zaman yazılır: motor sodyumu artık bilinmiyor sayıyor ama kayıtta eski (daha düşük/yanlış) sodyum var.
+        # usda: kayıttaki sodyum motorun eski hesabıdır, okunur. LLM satırı: sodyum okunmaz; motor "bilinmiyor" diyorsa NULL'lanır.
+        # `durum` ne olursa olsun (kısmi/yaklaşık/çözülemez dahil) motor sodyumu bilinmiyorsa eski değer temizlenir.
+        sodyum_temizle = onceki_motor and motor.sodyum_mg is None and (eski_na is not None if usda else True)
         sonuc.append({
             "recipe_id": r["recipe_id"], "ad": r["ad"], "kaynak": r["besin_kaynagi"] if usda else "llm_estimate/diger",
             "durum": durum, "yazilir": yazilir, "aykirilar": aykirilar, "katalog_farki": farklar, "eski_sodyum_mg": eski_na,
+            "onceki_motor": onceki_motor, "sodyum_temizle": sodyum_temizle,
+            "eski_kalori": eski["kalori"], "eski_potasyum_mg": eski["potasyum_mg"], "eski_fosfor_mg": eski["fosfor_mg"],
+            "yeni_kalori": motor.kalori,
             **degerler, "detay": motor.besin_detay_json,
             "kapsama": motor.kapsama_orani,
         })
@@ -99,12 +115,28 @@ def uygula(conn: sqlite3.Connection, sonuclar: list[dict]) -> int:
     yazilan = 0
     with conn:
         for s in sonuclar:
+            if s["sodyum_temizle"] and not s["yazilir"]:
+                # Aykırı/ham_ad'sız olsa da sıkılaşma yazılır: eski sodyum motorun artık "bilinmiyor" saydığı değerdir.
+                # Tam çözülmeyen satırda önceki K/P de bayattır: bilinmiyor'a çekilir.
+                conn.execute(
+                    "UPDATE verified_recipes SET sodyum_mg = NULL, potasyum_mg = CASE WHEN ? THEN potasyum_mg ELSE NULL END, "
+                    "fosfor_mg = CASE WHEN ? THEN fosfor_mg ELSE NULL END WHERE recipe_id = ?",
+                    (s["durum"] == "tam", s["durum"] == "tam", s["recipe_id"]),
+                )
+                yazilan += 1
+                continue
             if not s["yazilir"]:
                 continue
             if s["kaynak"] == USDA_KAYNAGI:
+                # Motor kaynaklı: sodyum motorun değeridir (bilinmiyorsa NULL); eski değer motorun eski (gevşek) hesabıdır.
                 conn.execute(
-                    "UPDATE verified_recipes SET sodyum_mg = COALESCE(?, sodyum_mg), potasyum_mg = ?, fosfor_mg = ?, besin_detay_json = ?, mineral_kaynagi = ? WHERE recipe_id = ?",
+                    "UPDATE verified_recipes SET sodyum_mg = ?, potasyum_mg = ?, fosfor_mg = ?, besin_detay_json = ?, mineral_kaynagi = ? WHERE recipe_id = ?",
                     (s["sodyum_mg"], s["potasyum_mg"], s["fosfor_mg"], json.dumps(s["detay"], ensure_ascii=False), MINERAL_KAYNAGI, s["recipe_id"]),
+                )
+            elif s["onceki_motor"]:  # önceki backfill'in yazdığı satır: motor değeriyle eşitlenir (bilinmiyorsa NULL)
+                conn.execute(
+                    "UPDATE verified_recipes SET sodyum_mg = ?, potasyum_mg = ?, fosfor_mg = ?, mineral_kaynagi = ? WHERE recipe_id = ?",
+                    (s["sodyum_mg"], s["potasyum_mg"], s["fosfor_mg"], MINERAL_KAYNAGI, s["recipe_id"]),
                 )
             else:
                 conn.execute(
@@ -134,7 +166,8 @@ def ozet(sonuclar: list[dict]) -> dict:
 
 def rapor_yaz(sonuclar: list[dict], yol: str) -> None:
     os.makedirs(os.path.dirname(yol) or ".", exist_ok=True)
-    alanlar = ["recipe_id", "ad", "kaynak", "durum", "yazilir", "kapsama", "eski_sodyum_mg", "sodyum_mg", "potasyum_mg", "fosfor_mg",
+    alanlar = ["recipe_id", "ad", "kaynak", "durum", "yazilir", "sodyum_temizle", "kapsama", "eski_kalori", "yeni_kalori",
+               "eski_sodyum_mg", "sodyum_mg", "eski_potasyum_mg", "potasyum_mg", "eski_fosfor_mg", "fosfor_mg",
                "aykirilar", "katalog_farki"]
     with open(yol, "w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=alanlar, extrasaction="ignore")

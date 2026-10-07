@@ -1,0 +1,6 @@
+{
+  "surum": "2026-10-08",
+  "aciklama": "Yemek/malzeme ARAMASI için tanımlı eş anlamlılar (Görev 24a). Çözümleme sırası: tam ad (ingredient_nutrition_map anahtarı) -> BU tablo -> yoksa 'bilinmiyor'. Genel ada (ör. domates salçası -> domates) geri düşülmez. Bir satır YALNIZ zararsız ve besince aynı ürün olan yazım/ad farkları içindir (ör. 'yumurta akı' = 'yumurta beyazı'); her satır kaynaklı ve gerekçelidir. Eklemek diyetisyen/klinik kararıdır; ALERJEN eşleşmesini ETKİLEMEZ (alerjen yolu ayrı ve geniştir).",
+  "alanlar": {"ad": "kullanıcının yazdığı (küçük harf)", "hedef": "ingredient_nutrition_map.json anahtarı", "gerekce": "neden aynı ürün", "kaynak": "dayanak (USDA kaydı adı / yayın)"},
+  "esanlamlilar": []
+}

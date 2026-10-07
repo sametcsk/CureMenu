@@ -1,0 +1,73 @@
+ham_ad,harvester_ad,harita_anahtari,usda_kaydi,karar,sodyum_politikasi,etkilenen_tarif_sayisi,gerekce
+süzme yoğurt,yoğurt,süzme yoğurt,"Yogurt, Greek, plain, whole milk",b,-,14,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+yarım yağlı süt,süt,yarım yağlı süt,"Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D",b,-,14,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+fıstık ezmesi,yer fıstığı ezmesi,fıstık ezmesi,"Peanut butter, smooth style, without salt",b,tuzsuz_kayit,12,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez. Sodyum bilinmiyor sayılır (tuzsuz_kayit).
+tam buğday lavaş,buğday,tam buğday lavaş,"Tortillas, ready-to-bake or -fry, whole wheat",b,-,11,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+yulaf unu,yulaf,yulaf unu,"Oat flour, partially debranned",b,-,11,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+kaşar peyniri,peynir,kaşar peyniri,"Cheese, cheddar, sharp, sliced",b,analog_urun,10,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez. Sodyum bilinmiyor sayılır (analog_urun).
+elma suyu konsantresi,elma,elma suyu konsantresi,,c,-,9,"USDA SR Legacy'de doğrudan karşılığı yok (no_usda_equivalent): bilinmiyor, tahmin edilmez."
+ceviz içi,ceviz,ceviz içi,"Nuts, walnuts, english",b,-,8,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+domates salçası,domates,domates salçası,"Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)",b,tuzsuz_kayit,8,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez. Sodyum bilinmiyor sayılır (tuzsuz_kayit).
+tam buğday unu,buğday,tam buğday unu,"Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)",b,-,7,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+tavuk göğsü,tavuk,tavuk göğsü,"Chicken, broilers or fryers, breast, meat only, cooked, roasted",b,-,7,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+cheddar peyniri,peynir,cheddar peyniri,"Cheese, cheddar (Includes foods for USDA's Food Distribution Program)",b,-,6,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+pirinç yufkası,pirinç,pirinç yufkası,,c,-,6,"USDA SR Legacy'de doğrudan karşılığı yok (no_usda_equivalent): bilinmiyor, tahmin edilmez."
+karabuğday patlağı,karabuğday,karabuğday patlağı,"Buckwheat groats, roasted, dry",b,-,4,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+Hindistan cevizi,ceviz,hindistan cevizi,"Nuts, coconut meat, dried (desiccated), not sweetened",b,-,3,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+domates sosu,domates,domates sosu,,c,-,3,"USDA SR Legacy'de doğrudan karşılığı yok (no_usda_equivalent): bilinmiyor, tahmin edilmez."
+hindistan cevizi,ceviz,hindistan cevizi,"Nuts, coconut meat, dried (desiccated), not sweetened",b,-,3,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+kırmızı elma,elma,kırmızı elma,"Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",b,-,3,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+yumurta beyazı,yumurta,yumurta beyazı,"Egg, white, raw, fresh",b,-,3,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+şekersiz fıstık ezmesi,yer fıstığı ezmesi,şekersiz fıstık ezmesi,"Peanut butter, smooth style, without salt",b,tuzsuz_kayit,3,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez. Sodyum bilinmiyor sayılır (tuzsuz_kayit).
+Hindistan cevizi rendesi,ceviz,hindistan cevizi rendesi,"Nuts, coconut meat, dried (desiccated), not sweetened",b,-,2,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+badem unu,badem,badem unu,"Nuts, almonds, blanched",b,-,2,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+beyaz peynir,peynir,beyaz peynir,"Cheese, feta",b,-,2,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+cherry domates,domates,cherry domates,"Tomatoes, red, ripe, raw, year round average",b,-,2,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+glutensiz yulaf unu,glutensiz yulaf,glutensiz yulaf unu,"Oat flour, partially debranned",b,-,2,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+haşlanmış nohut,nohut,haşlanmış nohut,"Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",b,-,2,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+hindistan cevizi yağı,ceviz,hindistan cevizi yağı,"Oil, coconut",b,-,2,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+lor peyniri,peynir,lor peyniri,"Cheese, cottage, nonfat, uncreamed, dry, large or small curd",b,analog_urun,2,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez. Sodyum bilinmiyor sayılır (analog_urun).
+pirinç patlağı,pirinç,pirinç patlağı,"Cereals ready-to-eat, rice, puffed, fortified",b,-,2,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+sade kefir,kefir,sade kefir,,c,-,2,"USDA SR Legacy'de doğrudan karşılığı yok (no_usda_equivalent): bilinmiyor, tahmin edilmez."
+tam buğday ekmeği,normal ekmek,tam buğday ekmeği,"Bread, whole-wheat, commercially prepared",b,-,2,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+whey protein tozu,whey proteini,,,c,-,2,"Eşleme tablosunda yok (ya da 'X veya Y' alternatifi): çözülemez, bilinmiyor."
+yumurta akı,yumurta,yumurta akı,"Egg, white, raw, fresh",b,-,2,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+çiğ badem,badem,çiğ badem,"Nuts, almonds",b,-,2,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+Hindistan cevizi tozu,ceviz,hindistan cevizi tozu,"Nuts, coconut meat, dried (desiccated), not sweetened",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+Hindistan cevizi yağı,ceviz,hindistan cevizi yağı,"Oil, coconut",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+Hindistan cevizi yağı veya zeytinyağı,ceviz,,,c,-,1,"Eşleme tablosunda yok (ya da 'X veya Y' alternatifi): çözülemez, bilinmiyor."
+az yağlı lor peyniri,peynir,az yağlı lor peyniri,"Cheese, cottage, lowfat, 2% milkfat",b,analog_urun,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez. Sodyum bilinmiyor sayılır (analog_urun).
+bal veya elma konsantresi,elma,,,c,-,1,"Eşleme tablosunda yok (ya da 'X veya Y' alternatifi): çözülemez, bilinmiyor."
+beyaz kinoa,kinoa,beyaz kinoa,"Quinoa, uncooked",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+domates püresi,domates,domates püresi,"Tomato products, canned, puree, without salt added",b,tuzsuz_kayit,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez. Sodyum bilinmiyor sayılır (tuzsuz_kayit).
+haşlanmış karabuğday,karabuğday,haşlanmış karabuğday,"Buckwheat groats, roasted, cooked",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+haşlanmış tavuk göğsü,tavuk,haşlanmış tavuk göğsü,"Chicken, broilers or fryers, breast, meat only, cooked, stewed",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+haşlanmış yumurta,yumurta,haşlanmış yumurta,"Egg, whole, cooked, hard-boiled",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+hindi füme,hindi,hindi füme,"Turkey breast, sliced, prepackaged",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+hindistan cevizi rendesi,ceviz,hindistan cevizi rendesi,"Nuts, coconut meat, dried (desiccated), not sweetened",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+hindistan cevizi tozu,ceviz,hindistan cevizi tozu,"Nuts, coconut meat, dried (desiccated), not sweetened",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+kabak çekirdeği,kabak,kabak çekirdeği,"Seeds, pumpkin and squash seed kernels, dried",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+kabak çekirdeği içi,kabak,kabak çekirdeği içi,"Seeds, pumpkin and squash seed kernels, dried",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+kavrulmuş fındık,fındık,,,c,-,1,"Eşleme tablosunda yok (ya da 'X veya Y' alternatifi): çözülemez, bilinmiyor."
+kırmızı mercimek,mercimek,kırmızı mercimek,"Lentils, raw",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+labne peyniri,peynir,labne peyniri,"Cheese, cream",b,analog_urun,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez. Sodyum bilinmiyor sayılır (analog_urun).
+light cheddar peyniri,peynir,light cheddar peyniri,"Cheese, cheddar, reduced fat (Includes foods for USDA's Food Distribution Program)",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+mozarella veya kaşar peyniri,peynir,,,c,-,1,"Eşleme tablosunda yok (ya da 'X veya Y' alternatifi): çözülemez, bilinmiyor."
+mozzarella peyniri,peynir,mozzarella peyniri,"Cheese, mozzarella, whole milk",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+olgun muz,muz,olgun muz,"Bananas, raw",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+portakal kabuğu rendesi,portakal,portakal kabuğu rendesi,"Orange peel, raw",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+portakal suyu,portakal,portakal suyu,"Orange juice, raw (Includes foods for USDA's Food Distribution Program)",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+probiyotik yoğurt,yoğurt,probiyotik yoğurt,"Yogurt, plain, whole milk",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+süzme yoğurt veya quark,yoğurt,,,c,-,1,"Eşleme tablosunda yok (ya da 'X veya Y' alternatifi): çözülemez, bilinmiyor."
+tam buğday mini tortilla,buğday,tam buğday mini tortilla,"Tortillas, ready-to-bake or -fry, whole wheat",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+tatlı patates,patates,tatlı patates,"Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+tavuk bonfile,tavuk,tavuk bonfile,"Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+yarım yağlı lor peyniri,peynir,yarım yağlı lor peyniri,"Cheese, cottage, lowfat, 2% milkfat",b,analog_urun,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez. Sodyum bilinmiyor sayılır (analog_urun).
+yarım yağlı yoğurt,yoğurt,yarım yağlı yoğurt,"Yogurt, plain, low fat",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+yağsız lor peyniri,peynir,yağsız lor peyniri,"Cheese, cottage, nonfat, uncreamed, dry, large or small curd",b,analog_urun,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez. Sodyum bilinmiyor sayılır (analog_urun).
+yağsız taze ricotta peyniri,peynir,yağsız taze ricotta peyniri,"Cheese, ricotta, part skim milk",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+yeşil elma,elma,yeşil elma,"Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+yumurta sarısı,yumurta,yumurta sarısı,"Egg, yolk, raw, fresh",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+çiğ fındık,fındık,çiğ fındık,"Nuts, hazelnuts or filberts",b,-,1,ham_ad haritada kendi USDA kaydına çözülür; genel ada inmez.
+örgü peynir,peynir,örgü peynir,,c,-,1,"USDA SR Legacy'de doğrudan karşılığı yok (no_usda_equivalent): bilinmiyor, tahmin edilmez."
+şekersiz hindistan cevizi sütü,hindistan cevizi sütü,şekersiz hindistan cevizi sütü,,c,-,1,"USDA SR Legacy'de doğrudan karşılığı yok (no_usda_equivalent): bilinmiyor, tahmin edilmez."

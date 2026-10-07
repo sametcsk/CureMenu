@@ -135,6 +135,16 @@ def suz_tarifleri(
     return uygun
 
 
+def ham_ad_eksikleri(malzemeler: list) -> list[str]:
+    """`ham_ad`'ı olmayan/boş malzemelerin açıklaması (Görev 24a). Besin motoru `ham_ad`'a göre hesaplar; `ham_ad` yoksa katalogun
+    GENEL adına (`ad`) düşer (ör. "domates salçası" -> "domates") ve yanlış değer üretir. Ingest bu listeyi BOŞ görmek zorundadır."""
+    eksik = []
+    for sira, m in enumerate(malzemeler or []):
+        if not isinstance(m, dict) or not str(m.get("ham_ad") or "").strip():
+            eksik.append(f"#{sira}: {m.get('ad') if isinstance(m, dict) else m!r}")
+    return eksik
+
+
 def dogrulanmis_tarif_bul(snapshot, ad: str, *, conn=None) -> dict | None:
     """Tam ad eşleşmesiyle, yalnız bu profilin kısıtlarından geçen doğrulanmış tarif; yoksa None."""
     if not _normalize(ad or ""):
