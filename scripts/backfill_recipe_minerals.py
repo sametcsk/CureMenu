@@ -9,7 +9,7 @@ Kurallar
 - Tam çözülmeyen (yaklaşık/kısmi) tarifte K/P/Na YAZILMAZ: bilinmiyor kalır (0 değil, alt sınır da değil).
 - Aykırı değer (porsiyon başı Na > 2000 mg, K > 2000 mg, P > 1000 mg ya da 0 < değer < 1) ve katalog eşleme farkı
   (`ad` ≠ `ham_ad`: yanlış malzemeden hesap riski) YAZILMAZ; incelemeye listelenir.
-- `besin_kaynagi` BU betikte değişmez; kaynak değişimi önerisi raporda (karar kurucunun).
+- `besin_kaynagi` (kalori/makro kaynağı) DEĞİŞMEZ; K/P/Na kaynağı ayrı `mineral_kaynagi` kolonuna yazılır (kurucu kararı A).
 
 Kullanım:
     python scripts/backfill_recipe_minerals.py --db .tmp/kopya.db --rapor .tmp/reports/gorev23a2_backfill_kuru.csv
@@ -32,6 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.quality.nutrition import calculate_recipe_nutrition  # noqa: E402
 
 USDA_KAYNAGI = "usda_sr_legacy_v1"
+MINERAL_KAYNAGI = "usda_sr_legacy_v1"  # K/P/Na kaynağı; `besin_kaynagi` (kalori/makro) bu betikte DEĞİŞMEZ
 ESIKLER = {"sodyum_mg": 2000.0, "potasyum_mg": 2000.0, "fosfor_mg": 1000.0}  # porsiyon başı
 
 
@@ -62,8 +63,8 @@ def _aykiri_mi(deger: float | None, esik: float, sifir_supheli: bool = False) ->
 def hesapla(conn: sqlite3.Connection) -> list[dict]:
     """Her aktif tarif için motor sonucu + karar. DB'ye YAZMAZ."""
     kolonlar = {r[1] for r in conn.execute("PRAGMA table_info(verified_recipes)")}
-    if not {"potasyum_mg", "fosfor_mg"} <= kolonlar:
-        raise MineralBackfillHatasi("verified_recipes.potasyum_mg/fosfor_mg yok: önce alembic 0017")
+    if not {"potasyum_mg", "fosfor_mg", "mineral_kaynagi"} <= kolonlar:
+        raise MineralBackfillHatasi("verified_recipes.potasyum_mg/fosfor_mg/mineral_kaynagi yok: önce alembic 0017")
     onbellek: dict = {}
     sonuc = []
     # LLM tariflerinin sayısal kolonları BİLEREK seçilmez: yalnız kimlik, malzeme ve kaynak okunur.
@@ -102,13 +103,13 @@ def uygula(conn: sqlite3.Connection, sonuclar: list[dict]) -> int:
                 continue
             if s["kaynak"] == USDA_KAYNAGI:
                 conn.execute(
-                    "UPDATE verified_recipes SET sodyum_mg = COALESCE(?, sodyum_mg), potasyum_mg = ?, fosfor_mg = ?, besin_detay_json = ? WHERE recipe_id = ?",
-                    (s["sodyum_mg"], s["potasyum_mg"], s["fosfor_mg"], json.dumps(s["detay"], ensure_ascii=False), s["recipe_id"]),
+                    "UPDATE verified_recipes SET sodyum_mg = COALESCE(?, sodyum_mg), potasyum_mg = ?, fosfor_mg = ?, besin_detay_json = ?, mineral_kaynagi = ? WHERE recipe_id = ?",
+                    (s["sodyum_mg"], s["potasyum_mg"], s["fosfor_mg"], json.dumps(s["detay"], ensure_ascii=False), MINERAL_KAYNAGI, s["recipe_id"]),
                 )
             else:
                 conn.execute(
-                    "UPDATE verified_recipes SET sodyum_mg = COALESCE(sodyum_mg, ?), potasyum_mg = ?, fosfor_mg = ? WHERE recipe_id = ?",
-                    (s["sodyum_mg"], s["potasyum_mg"], s["fosfor_mg"], s["recipe_id"]),
+                    "UPDATE verified_recipes SET sodyum_mg = COALESCE(sodyum_mg, ?), potasyum_mg = ?, fosfor_mg = ?, mineral_kaynagi = ? WHERE recipe_id = ?",
+                    (s["sodyum_mg"], s["potasyum_mg"], s["fosfor_mg"], MINERAL_KAYNAGI, s["recipe_id"]),
                 )
             yazilan += 1
     return yazilan

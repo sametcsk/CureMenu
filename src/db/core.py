@@ -847,7 +847,7 @@ def _faz0017_mineraller(cursor: sqlite3.Cursor) -> None:
 
 _FAZ0017_KOLONLARI: dict[str, tuple[tuple[str, str], ...]] = {
     "core_foods": (("potasyum_100g", "REAL"), ("fosfor_100g", "REAL")),
-    "verified_recipes": (("potasyum_mg", "REAL"), ("fosfor_mg", "REAL")),
+    "verified_recipes": (("potasyum_mg", "REAL"), ("fosfor_mg", "REAL"), ("mineral_kaynagi", "TEXT")),
     "budget_items": (("potasyum_mg", "REAL"), ("fosfor_mg", "REAL"), ("besin_kaynagi", "TEXT")),
 }
 

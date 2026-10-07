@@ -45,9 +45,10 @@ def test_kuru_calistirma_yazmaz_llm_tarifinde_yalniz_mineraller_yazilir_kaynak_v
     assert conn.execute("SELECT potasyum_mg FROM verified_recipes WHERE recipe_id = 't_tam'").fetchone()[0] is None  # kuru: yazmadı
 
     assert uygula(conn, sonuc) == 1
-    t = conn.execute("SELECT potasyum_mg, fosfor_mg, sodyum_mg, kalori, besin_kaynagi FROM verified_recipes WHERE recipe_id = 't_tam'").fetchone()
+    t = conn.execute("SELECT potasyum_mg, fosfor_mg, sodyum_mg, kalori, besin_kaynagi, mineral_kaynagi FROM verified_recipes WHERE recipe_id = 't_tam'").fetchone()
     assert t["potasyum_mg"] > 0 and t["fosfor_mg"] > 0 and t["sodyum_mg"] is not None
     assert t["kalori"] == 111.0 and t["besin_kaynagi"] == "llm_estimate"  # LLM sayısına/kaynağına dokunulmadı
+    assert t["mineral_kaynagi"] == "usda_sr_legacy_v1"  # K/P/Na kaynağı ayrı alanda
     assert conn.execute("SELECT potasyum_mg FROM verified_recipes WHERE recipe_id = 't_cozulemedi'").fetchone()[0] is None  # 0 değil
     assert ozet(sonuc)["llm_yazilacak"] == 1
 

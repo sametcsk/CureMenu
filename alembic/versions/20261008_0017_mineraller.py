@@ -5,6 +5,7 @@ Revises: 20261007_0016
 Create Date: 2026-10-08
 
 `_ensure_db()` (src/db/core.py `_faz0017_mineraller`) ile AYNI şema. Boş = ölçülmedi/bilinmiyor, 0 değil.
+`verified_recipes.mineral_kaynagi`: K/P/Na'nın hangi kaynaktan geldiği (ör. usda_sr_legacy_v1); `besin_kaynagi` kalori/makro içindir ve DEĞİŞMEZ.
 Mevcut satırlar NULL kalır; değerler `scripts/seed_core_foods.py` ve `scripts/backfill_recipe_minerals.py` ile doldurulur.
 """
 
@@ -21,7 +22,7 @@ depends_on = None
 
 _KOLONLAR = {
     "core_foods": (("potasyum_100g", "REAL"), ("fosfor_100g", "REAL")),
-    "verified_recipes": (("potasyum_mg", "REAL"), ("fosfor_mg", "REAL")),
+    "verified_recipes": (("potasyum_mg", "REAL"), ("fosfor_mg", "REAL"), ("mineral_kaynagi", "TEXT")),
     "budget_items": (("potasyum_mg", "REAL"), ("fosfor_mg", "REAL"), ("besin_kaynagi", "TEXT")),
 }
 
