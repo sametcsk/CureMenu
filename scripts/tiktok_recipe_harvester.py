@@ -40,6 +40,7 @@ from src.database import _ensure_db, get_connection
 from src.llm import invoke_with_model_fallback, parse_llm_response
 from src.logger import get_logger
 from src.quality.ingredient_catalog import IngredientCatalog
+from src.verified_recipes import ham_ad_eksikleri
 
 logger = get_logger(__name__)
 
@@ -286,6 +287,10 @@ def get_existing_recipe_ids() -> set[str]:
         return set()
 
 
+class HamAdEksikHatasi(ValueError):
+    """Malzeme `ham_ad`'sız: kayıt REDDEDİLİR (fail-closed); sessizce katalog adına düşülmez (Görev 24a)."""
+
+
 def validate_and_save_recipe(
     draft: ParsedRecipeDraft,
     raw_meta: dict[str, Any],
@@ -316,6 +321,10 @@ def validate_and_save_recipe(
             "miktar": miktar_str,
         })
 
+    eksik_ham_ad = ham_ad_eksikleri(ingredient_dicts)
+    if not draft.malzemeler or eksik_ham_ad:
+        raise HamAdEksikHatasi(f"{draft.ad!r}: malzemede ham_ad eksik/boş ya da malzeme yok -> kayıt reddedildi: {eksik_ham_ad}")
+
     katalog_cozuldu = 1 if not unresolved else 0
     recipe_id = f"tiktok_{raw_meta.get('id') or uuid.uuid4().hex[:12]}"
     source_url = raw_meta.get("webpage_url") or raw_meta.get("url") or "https://www.tiktok.com/@dyt.eminolcekci"
@@ -343,6 +352,9 @@ def validate_and_save_recipe(
     }
 
     if apply:
+        # Yazmadan hemen önce son kapı: saklanacak JSON'da her malzemenin ham_ad'ı olmalı.
+        if ham_ad_eksikleri(json.loads(record["malzemeler_json"])):
+            raise HamAdEksikHatasi(f"{record['recipe_id']}: yazılacak malzeme listesinde ham_ad eksik")
         sql = """
             INSERT OR REPLACE INTO verified_recipes (
                 recipe_id, ad, kategori, malzemeler_json, hazirlanis, porsiyon,
@@ -451,7 +463,11 @@ def run_harvester(
             continue
 
         parsed_count += 1
-        record = validate_and_save_recipe(draft, vid, expert_name=expert_name, apply=apply)
+        try:
+            record = validate_and_save_recipe(draft, vid, expert_name=expert_name, apply=apply)
+        except HamAdEksikHatasi as hata:
+            print(f"  [-] REDDEDİLDİ (ham_ad zorunlu): {hata}")
+            continue
 
         print(f"  [+] Yemek Adı: {record['ad']} ({record['kategori']})")
         print(f"  [+] Porsiyon: {record['porsiyon']} | Kalori: {record['kalori'] or 'Bilinmiyor'} kcal")
