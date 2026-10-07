@@ -31,6 +31,28 @@ DISAG_LOG = Path(tempfile.gettempdir()) / f"curemenu-e2e-disag-{os.getpid()}.log
 _TEST_PENCERELERI: list[tuple[str, float, float]] = []
 
 
+_KAYIT_ZAMANLARI: list[float] = []
+
+
+@pytest.fixture(autouse=True)
+def _kayit_kotasi(request):
+    """Kayıt ucu 8/dakika sınırlıdır (üretim değeri, değişmez). Her test en fazla 1-2 hesap açabildiğinden son 60 sn'de
+    5 testten fazla başlamışsa en eskisi pencereden çıkana kadar BEKLENİR (koşul: pencere kayması, sabit bekleme değil).
+    Böylece test sayısı/süresi değişince kayıt akışı testleri aralıklı 429 almaz."""
+    if "browser_page" not in request.fixturenames:  # hesap açabilen testler tarayıcı sayfası kullanır
+        yield
+        return
+    pencere, ust = 60.0, 6
+    while True:
+        simdi = time.monotonic()
+        _KAYIT_ZAMANLARI[:] = [t for t in _KAYIT_ZAMANLARI if simdi - t < pencere]
+        if len(_KAYIT_ZAMANLARI) < ust:
+            break
+        time.sleep(max(0.5, pencere - (simdi - _KAYIT_ZAMANLARI[0]) + 0.1))
+    _KAYIT_ZAMANLARI.append(time.monotonic())
+    yield
+
+
 @pytest.fixture(autouse=True)
 def _test_penceresi(request):
     """Sunucudan çıkan dış istekleri teste bağlamak için her testin zaman penceresini tutar."""
