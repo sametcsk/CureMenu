@@ -121,6 +121,10 @@ def suz_tarifleri(
             "yag_g": recipe["yag_g"] if sayilar_acik else None,
             # Sodyum NULL = "bilinmiyor" (0 değil); günlük bütçe motoru (Görev 23a) bunu 0 saymaz.
             "sodyum_mg": recipe.get("sodyum_mg") if sayilar_acik else None,
+            # Potasyum/fosfor NULL = bilinmiyor (Görev 23a-2); kaynak ayrı alanda (besin_kaynagi kalori/makro içindir).
+            "potasyum_mg": recipe.get("potasyum_mg") if sayilar_acik else None,
+            "fosfor_mg": recipe.get("fosfor_mg") if sayilar_acik else None,
+            "mineral_kaynagi": recipe.get("mineral_kaynagi"),
             "icerik_kaynagi": recipe.get("icerik_kaynagi") or "",
             "yaklasik": yaklasik,
             "besin_kaynagi": recipe.get("besin_kaynagi"),
