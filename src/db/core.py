@@ -825,6 +825,14 @@ _BUTCE_DDL: tuple[str, ...] = (
 )
 
 
+def _faz0016_makro_ek(cursor: sqlite3.Cursor) -> None:
+    """`daily_macros.ek` (Görev 23b): kullanıcı "plandaki öğüne EK olarak yedim" dediyse 1.
+
+    `alembic/versions/20261007_0016_*.py` ile AYNI şemayı üretmek zorundadır."""
+    if "ek" not in _tablo_kolonlari(cursor, "daily_macros"):
+        cursor.execute("ALTER TABLE daily_macros ADD COLUMN ek INTEGER NOT NULL DEFAULT 0")
+
+
 def _faz0015_butce(cursor: sqlite3.Cursor) -> None:
     for ifade in _BUTCE_DDL:
         cursor.execute(ifade)
@@ -1064,6 +1072,8 @@ def _ensure_db() -> None:
     _faz0011_ogun_durumu_ve_hedef_onayi(cursor)
 
     _faz0015_butce(cursor)
+
+    _faz0016_makro_ek(cursor)
 
     conn.commit()
     conn.close()

@@ -335,4 +335,6 @@ BUTCE_ALISKANLIK_ONAY_GEREKLI = "Alışkanlık yalnız açık onayla kaydedilir.
 BUTCE_KALEM_GUVENLIK = "Bu kalem güncel profilinizdeki bir güvenlik kuralına takılıyor; kaydedilmedi."
 BUTCE_OGUN_DURUMU_DEGISTI = "Öğün durumu değişti; öneri artık geçerli değil, yeniden önizleme isteyin."
 BUTCE_ALISKANLIK_BULUNAMADI = "Alışkanlık bulunamadı."
+OGUN_ZATEN_YEDIM = "Bu öğün planında zaten 'yedim' olarak işaretli. Bu, öğüne EK olarak mı yendi (ör. tatlı)?"
+OGUN_ZATEN_KAYITLI = "Bu öğün için takip kartında kayıt var; aynı öğünü planda ayrıca 'yedim' işaretlemek çift sayım olur."
 BUTCE_ALISKANLIK_GUVENLIK = "Bu alışkanlık güvenlik kuralına takıldığı için güne yerleştirilmedi."

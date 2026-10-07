@@ -428,6 +428,8 @@ class MakroKayitRequest(BaseModel):
     target_key: str = Field(default="self", min_length=1, max_length=64)
     ogun: OgunAdi
     aciklama: str = Field(default="", max_length=200)
+    # Planda aynı öğün "yedim" iken kullanıcı bunun ÖĞÜNE EK olduğunu açıkça söylerse True (ayrı sayılır).
+    ek: bool = False
     kalori: float = Field(..., ge=0, le=5_000)
     protein_g: float = Field(default=0, ge=0, le=1_000)
     karbonhidrat_g: float = Field(default=0, ge=0, le=1_000)

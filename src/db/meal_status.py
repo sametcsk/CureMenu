@@ -25,6 +25,16 @@ def plan_ref(plan: dict[str, Any]) -> str:
     return hashlib.sha256(kanonik.encode("utf-8")).hexdigest()[:16]
 
 
+_MAKRO_PLAN_OGUN = {"kahvalti": "breakfast", "ogle": "lunch", "aksam": "dinner"}
+
+
+def makro_plan_ogunu_mu(makro_ogun: str, plan_ogun: str) -> bool:
+    """Takip kartı öğün adı plandaki hangi yuvaya denk gelir: ara_ogun ↔ HERHANGİ bir snack_N."""
+    if makro_ogun == "ara_ogun":
+        return plan_ogun.startswith("snack_")
+    return _MAKRO_PLAN_OGUN.get(makro_ogun) == plan_ogun
+
+
 def plan_ogun_yuvalari(plan: dict[str, Any]) -> list[dict[str, Any]]:
     """Plandaki her işaretlenebilir öğün. Anahtarlar sabit değil, plandan okunur:
     `meal_details` (yoksa düz öğün alanları) + her ara öğün için `snack_<i>`."""

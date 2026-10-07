@@ -8,6 +8,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any, Callable
 
+from src.db.meal_status import makro_plan_ogunu_mu
 from src.rules.daily_limits import katla
 
 _HAFTA_GUNLERI = ("pazartesi", "sali", "carsamba", "persembe", "cuma", "cumartesi", "pazar")
@@ -102,11 +103,33 @@ def gunluk_durum(
             t.ekle("plan", o["ad"], o["kalori"], o["sodyum_mg"], o["yaklasik"])
         elif o["durum"] == "farkli":
             t.ekle("plan_farkli", o["ad"], None, None)  # ne yendiği bilinmiyor: ikisi de bilinmiyor
-    if makro_ozeti and makro_ozeti.get("kayit_sayisi"):
+    yedim_ogunler = [o for o in ogunler if o["durum"] == "yedim"]
+    cakisan: list[dict[str, Any]] = []
+    makro_satirlari = []
+    for satir in (makro_ozeti or {}).get("ogunler") or []:
+        # Eski çakışma (ek bayrağı yok + plan aynı öğünde "yedim"): plan değeri sayılır, takip kaydı
+        # silinmeden "çakışma" olarak raporlanır. Yeni kayıtlarda bu durum sunucu kuralıyla oluşamaz.
+        # Kalorisi bilinmeyen satır çakışma sayılmaz (bilinmeyen olarak sayılmaya devam eder).
+        eslesen = [o for o in yedim_ogunler if makro_plan_ogunu_mu(satir["ogun"], o["ogun"])]
+        if not satir.get("ek") and eslesen and satir.get("kalori") is not None:
+            cakisan.append({"ogun": satir["ogun"], "aciklama": satir.get("aciklama"), "kalori": satir.get("kalori")})
+            # Muhafazakâr: plandan fazla girilen kalori düşülmez (tüketilen asla eskisinden az çıkmaz).
+            t.kalori += max(0.0, float(satir["kalori"]) - float(eslesen[0]["kalori"] or 0))
+        else:
+            makro_satirlari.append(satir)
+    if makro_ozeti and makro_ozeti.get("kayit_sayisi") and "ogunler" not in makro_ozeti:
+        # Satırsız (yalnız toplam veren) özet: çakışma ayıklanamaz, eski toplama yolu.
         t.kalori += float(makro_ozeti.get("toplam_kalori") or 0)
         t.kalori_bilinmeyen += int((makro_ozeti.get("hesaplanamayan_alanlar") or {}).get("kalori") or 0)
-        t.sodyum_bilinmeyen += int(makro_ozeti["kayit_sayisi"])  # takip kartında sodyum alanı yok
-        t.kalemler.append({"kaynak": "takip_karti", "ad": f"{makro_ozeti['kayit_sayisi']} kayıt", "kalori": makro_ozeti.get("toplam_kalori"),
+        t.sodyum_bilinmeyen += int(makro_ozeti["kayit_sayisi"])
+        t.kalemler.append({"kaynak": "takip_karti", "ad": f"{makro_ozeti['kayit_sayisi']} kayıt",
+                           "kalori": makro_ozeti.get("toplam_kalori"), "sodyum_mg": None, "yaklasik": False})
+    elif makro_satirlari:
+        t.kalori += sum(float(s["kalori"]) for s in makro_satirlari if s.get("kalori") is not None)
+        t.kalori_bilinmeyen += sum(1 for s in makro_satirlari if s.get("kalori") is None)
+        t.sodyum_bilinmeyen += len(makro_satirlari)  # takip kartında sodyum alanı yok
+        t.kalemler.append({"kaynak": "takip_karti", "ad": f"{len(makro_satirlari)} kayıt",
+                           "kalori": sum(float(s["kalori"]) for s in makro_satirlari if s.get("kalori") is not None),
                            "sodyum_mg": None, "yaklasik": False})
     for k in kalemler:
         t.ekle(k["kaynak"], k["ad"], k["kalori"], k["sodyum_mg"], bool(k.get("yaklasik")))
@@ -146,6 +169,7 @@ def gunluk_durum(
             "kalori": None if kcal is None else round(max(0.0, t.kalori - kcal), 1),
             "sodyum_mg": None if sodyum_ust is None else round(max(0.0, t.sodyum_mg - sodyum_ust), 1),
         },
+        "cakisan_takip_kayitlari": cakisan,
         "potasyum": {"durum": "bilinmiyor", "tuketilen_mg": None},  # veri yüklemesi: Görev 23a-2
         "eklenmis_seker": {"durum": "bilinmiyor", "tuketilen_g": None},
     }
