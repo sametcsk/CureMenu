@@ -22,13 +22,15 @@ def _simdi() -> str:
 
 # ── Eklenen kalemler (atıştırmalık / plan dışı) ──
 def kalem_ekle_db(account_id: str, target_key: str, tarih: str, ad: str, kalori: float | None,
-                  sodyum_mg: float | None, yaklasik: bool, kaynak: str, conn: sqlite3.Connection = None) -> int:
+                  sodyum_mg: float | None, yaklasik: bool, kaynak: str, conn: sqlite3.Connection = None,
+                  potasyum_mg: float | None = None, fosfor_mg: float | None = None, besin_kaynagi: str | None = None) -> int:
     _ensure_db()
     with get_connection(conn) as _conn:
         cur = _conn.execute(
-            "INSERT INTO budget_items (account_id, target_key, tarih, ad, kalori, sodyum_mg, yaklasik, kaynak, created_at) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (account_id, target_key, tarih, redact_text(ad or ""), kalori, sodyum_mg, int(bool(yaklasik)), kaynak, _simdi()),
+            "INSERT INTO budget_items (account_id, target_key, tarih, ad, kalori, sodyum_mg, yaklasik, kaynak, created_at, "
+            "potasyum_mg, fosfor_mg, besin_kaynagi) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (account_id, target_key, tarih, redact_text(ad or ""), kalori, sodyum_mg, int(bool(yaklasik)), kaynak, _simdi(),
+             potasyum_mg, fosfor_mg, besin_kaynagi),
         )
         _conn.commit()
         return int(cur.lastrowid)
@@ -38,11 +40,12 @@ def kalemler_getir_db(account_id: str, target_key: str, tarih: str, conn: sqlite
     _ensure_db()
     with get_connection(conn) as _conn:
         rows = _conn.execute(
-            "SELECT id, ad, kalori, sodyum_mg, yaklasik, kaynak FROM budget_items "
+            "SELECT id, ad, kalori, sodyum_mg, yaklasik, kaynak, potasyum_mg, fosfor_mg, besin_kaynagi FROM budget_items "
             "WHERE account_id = ? AND target_key = ? AND tarih = ? ORDER BY id",
             (account_id, target_key, tarih),
         ).fetchall()
-    return [{"id": r[0], "ad": r[1], "kalori": r[2], "sodyum_mg": r[3], "yaklasik": bool(r[4]), "kaynak": r[5]} for r in rows]
+    return [{"id": r[0], "ad": r[1], "kalori": r[2], "sodyum_mg": r[3], "yaklasik": bool(r[4]), "kaynak": r[5],
+             "potasyum_mg": r[6], "fosfor_mg": r[7], "besin_kaynagi": r[8]} for r in rows]
 
 
 # ── Öneriler ──

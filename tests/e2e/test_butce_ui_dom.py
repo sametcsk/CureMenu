@@ -52,7 +52,7 @@ def test_bilinmeyen_ve_yaklasik_dogru_gosterilir(browser) -> None:
     metin = ozet.text_content()
     assert "~500 kcal" in metin and "en az" in metin  # yaklaşık "~", bilinmeyen kalemli toplam alt sınır
     assert "2 kalemin sodyumu bilinmiyor" in metin
-    assert metin.count("Veri henüz yok") == 2  # potasyum + eklenmiş şeker: gizlenmez, 0 yazılmaz
+    assert metin.count("Veri henüz yok") == 3  # potasyum + fosfor + eklenmiş şeker: gizlenmez, 0 yazılmaz
     sayfa.wait_for_selector("#habitList [data-habit-id]")
     liste = sayfa.locator("#habitList").text_content()
     assert "bilinmiyor" in liste and not re.search(r"(?<![\d.])0 (kcal|mg)", liste)
@@ -88,3 +88,50 @@ def test_haftalik_veri_olmayan_gun_bos_sifir_degil(browser) -> None:
     maddeler = sayfa.locator("#budgetWeek ul.sr-only li").all_text_contents()
     assert len(maddeler) == 7 and all("kayıt yok" in m for m in maddeler[3:]) and not any(re.search(r"(?<![\d.])0 kcal", m) for m in maddeler)
     assert json.dumps(sayfa.locator("#budgetWeek canvas").get_attribute("role")) == '"img"'
+
+
+def test_potasyum_fosfor_tuketimi_gosterilir_alt_sinir_ve_yaklasik(browser) -> None:
+    gun = _gun(_hedef(), alt_sinir=False)
+    gun["potasyum"] = {"durum": "kismen", "tuketilen_mg": 800.0, "bilinmeyen_kalem": 1, "alt_sinir": True, "yaklasik": True}
+    gun["fosfor"] = {"durum": "bilinen", "tuketilen_mg": 300.0, "yaklasik": False}
+    sayfa, ozet = _ciz(browser, {"today": gun, "week": {"veri_gunu": 0}, "habits": {"aliskanliklar": []}})
+    metin = ozet.text_content()
+    assert "Potasyumen az ~800 mg (1 kalemin değeri bilinmiyor)" in metin
+    assert "Fosfor300 mg" in metin and metin.count("Veri henüz yok") == 1  # yalnız eklenmiş şeker
+
+
+def test_kbh_potasyum_tuketimi_varken_sinir_belirlenmedi_yazar(browser) -> None:
+    hedef = _hedef()
+    hedef["potasyum_mesaj"] = "Potasyum sınırı belirlenmedi"
+    gun = _gun(hedef, alt_sinir=False)
+    gun["potasyum"] = {"durum": "bilinen", "tuketilen_mg": 126.0, "yaklasik": False}
+    sayfa, ozet = _ciz(browser, {"today": gun, "week": {"veri_gunu": 0}, "habits": {"aliskanliklar": []}})
+    assert "126 mg. Sınır belirlenmedi — hekiminize danışın" in ozet.text_content()  # takip var, sınır yok
+
+
+def test_arama_onerisi_yaklasik_cozulen_adi_gosterir_secilince_kaynakli_ve_kilitli(browser) -> None:
+    oneri = {"ref": "m:11529:100:y", "tur": "malzeme", "ad": "domates", "sorgu_adi": "domates salçası", "cozulen_ad": "domates",
+             "yaklasik": True, "alt_sinir": True, "uyari": "'domates salçası' → 'domates' olarak hesaplandı (yaklaşık).",
+             "porsiyon": {"metin": "100 g", "gram": 100.0, "varsayilan": True}, "kalori": 18.0, "sodyum_mg": 5.0,
+             "potasyum_mg": 237.0, "fosfor_mg": 24.0, "kaynak": "usda_sr_legacy_v1", "food_id": "11529"}
+    sayfa, _ozet = _ciz(browser, {"foods/search": {"success": True, "sonuclar": [oneri], "eslenemeyen": None},
+                                  "today": _gun(_hedef()), "week": {"veri_gunu": 0}, "habits": {"aliskanliklar": []}})
+    sayfa.locator("#budgetSnackOpen").click()
+    sayfa.locator("#snackAd").fill("domates salçası")
+    sayfa.wait_for_selector("#snackOneri button")
+    assert "domates salçası → domates olarak hesaplandı" in sayfa.locator("#snackOneri").text_content()  # sessiz değil
+    sayfa.locator("#snackOneri button").click()
+    assert sayfa.locator("#snackKalori").input_value() == "18" and sayfa.locator("#snackKalori").evaluate("e => e.readOnly")
+    sec = sayfa.locator("#snackSecilen").text_content()
+    assert "Kaynak: USDA (11529)" in sec and "~237 mg" in sec and "yaklaşık" in sec
+    sayfa.locator("#snackAd").fill("başka")  # ad değişince seçim düşer, serbest giriş döner
+    assert not sayfa.locator("#snackKalori").evaluate("e => e.readOnly") and sayfa.locator("#snackSecilen").text_content() == ""
+
+
+def test_eslenemeyen_yemekte_deger_uydurulmaz_neden_gosterilir(browser) -> None:
+    sayfa, _ozet = _ciz(browser, {"foods/search": {"success": True, "sonuclar": [], "eslenemeyen": {"ad": "simit", "neden": "USDA'da açık karşılığı yok"}},
+                                  "today": _gun(_hedef()), "week": {"veri_gunu": 0}, "habits": {"aliskanliklar": []}})
+    sayfa.locator("#budgetSnackOpen").click()
+    sayfa.locator("#snackAd").fill("simit")
+    sayfa.wait_for_selector("#snackOneri li")
+    assert "kaynaklı veri yok" in sayfa.locator("#snackOneri").text_content() and sayfa.locator("#snackOneri button").count() == 0

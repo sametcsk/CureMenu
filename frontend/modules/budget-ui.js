@@ -26,6 +26,8 @@
         riza: 'Bütçeyi görmek için sağlık verisi rızası gerekli.',
         snackAc: 'Bir şey yedim / yiyeceğim',
         snackBeyan: 'Girdiğin değerler kullanıcı beyanı olarak işaretlenir (~). Boş bıraktığın değer "bilinmiyor" sayılır.',
+        aramaYok: 'Eşleşen kayıt yok; adı ve isteğe bağlı değerleri kendin girebilirsin (girmediğin değer "bilinmiyor" sayılır).',
+        aramaEslenemedi: 'Bu yemek için kaynaklı veri yok; değerleri kendin girebilirsin',
         uygula: 'Uygula', kaydet: 'Kaydet', simdiDegil: 'Şimdilik değil',
         suresiDoldu: 'Önerinin süresi doldu ya da plan değişti. Güncel durumla yeniden hesaplıyorum.',
         hipoglisemi: 'İlaçlarınız nedeniyle porsiyon küçültme önerilmiyor; diyetisyeninize danışın.',
@@ -95,6 +97,15 @@
     }
     function mg(v, yaklasik) {
         return v == null ? METIN.bilinmiyor : `${yaklasik ? '~' : ''}${sayi(v)} mg`;
+    }
+
+    // Potasyum/fosfor tüketimi (API: {durum, tuketilen_mg, bilinmeyen_kalem, alt_sinir, yaklasik}). Bilinen değer yoksa "Veri henüz yok".
+    function mineralMetni(blok, ust) {
+        if (!blok || blok.durum === 'bilinmiyor' || blok.tuketilen_mg == null) return METIN.veriYok;
+        let metin = `${blok.alt_sinir ? 'en az ' : ''}${mg(blok.tuketilen_mg, blok.yaklasik)}`;
+        if (ust != null) metin += ` / ${mg(ust)}`;
+        if (blok.bilinmeyen_kalem) metin += ` (${blok.bilinmeyen_kalem} kalemin değeri ${METIN.bilinmiyor})`;
+        return metin;
     }
 
     // ── 1. Günlük özet kartı ──
@@ -185,8 +196,10 @@
             ek.appendChild(k);
         };
         const pot = hedef.potasyum_mg_ust || {};
-        kalem('Potasyum', pot.deger == null && hedef.potasyum_mesaj ? `${METIN.veriYok}. ${METIN.potasyumKBH}` : METIN.veriYok);
-        kalem('Eklenmiş şeker', METIN.veriYok);
+        const potMetni = mineralMetni(d.potasyum, pot.deger);
+        kalem('Potasyum', pot.deger == null && hedef.potasyum_mesaj ? `${potMetni}. ${METIN.potasyumKBH}` : potMetni);
+        kalem('Fosfor', mineralMetni(d.fosfor, null));
+        kalem('Eklenmiş şeker', METIN.veriYok);  // toplam şekerle doldurulmaz: veri yok
         kok.appendChild(ek);
 
         const taslak = [hedef.sodyum_mg_ust, hedef.potasyum_mg_ust, hedef.eklenmis_seker_g_ust].some((x) => x && x.taslak)
@@ -226,9 +239,33 @@
         kok.classList.remove('hidden');
         const f = h('form', 'quiet-card space-y-3 p-4', null, { 'aria-label': 'Atıştırmalık ekle' });
         f.appendChild(h('p', 'text-xs text-on-surface-variant', METIN.snackBeyan));
-        const ad = alanEtiket(f, 'Ne yedin / yiyeceksin?', h('input', '', null, { type: 'text', maxlength: '120', required: '', id: 'snackAd' }));
+        const ad = alanEtiket(f, 'Ne yedin / yiyeceksin?', h('input', '', null, { type: 'text', maxlength: '120', required: '', id: 'snackAd', autocomplete: 'off' }));
+        const oneriKutu = h('ul', 'space-y-1', null, { id: 'snackOneri', 'aria-label': 'Öneriler' });
+        const secilenKutu = h('div', 'text-xs text-on-surface-variant', null, { id: 'snackSecilen', 'aria-live': 'polite' });
+        f.append(oneriKutu, secilenKutu);
         const k = alanEtiket(f, 'Kalori (kcal, isteğe bağlı)', h('input', '', null, { type: 'number', min: '0', max: '5000', step: '1', id: 'snackKalori' }));
         const s = alanEtiket(f, 'Sodyum (mg, isteğe bağlı)', h('input', '', null, { type: 'number', min: '0', max: '20000', step: '1', id: 'snackSodyum' }));
+        durum.secilen = null;
+        let zamanlayici = null;
+        // Öneri seçilirse değerler aramadan (kaynaklı) gelir; alanlar kilitlenir. Ad değişirse seçim düşer, serbest giriş geri döner.
+        const sec = (oneri) => {
+            durum.secilen = oneri;
+            ad.value = oneri.ad;
+            k.value = oneri.kalori == null ? '' : String(oneri.kalori);
+            s.value = oneri.sodyum_mg == null ? '' : String(oneri.sodyum_mg);
+            k.readOnly = s.readOnly = true;
+            oneriKutu.replaceChildren();
+            secilenKutu.replaceChildren(h('p', '', `Kaynak: ${kaynakEtiketi(oneri)} · ${oneri.porsiyon ? oneri.porsiyon.metin : ''}`),
+                h('p', '', `Potasyum: ${mg(oneri.potasyum_mg, oneri.yaklasik)} · Fosfor: ${mg(oneri.fosfor_mg, oneri.yaklasik)}`));
+            if (oneri.uyari) secilenKutu.appendChild(h('p', '', oneri.uyari, { role: 'status' }));
+        };
+        ad.addEventListener('input', () => {
+            if (durum.secilen) { durum.secilen = null; k.readOnly = s.readOnly = false; k.value = s.value = ''; secilenKutu.replaceChildren(); }
+            clearTimeout(zamanlayici);
+            const q = ad.value.trim();
+            if (q.length < 2) { oneriKutu.replaceChildren(); return; }
+            zamanlayici = setTimeout(() => oneriAra(q, oneriKutu, sec), 250);
+        });
         const alt = h('div', 'flex gap-2');
         alt.appendChild(h('button', 'btn-primary px-5 py-2 font-bold', 'Etkisini göster', { type: 'submit' }));
         const iptal = h('button', 'btn-secondary px-5 py-2 font-bold', 'Vazgeç', { type: 'button' });
@@ -239,17 +276,48 @@
         f.addEventListener('submit', (e) => {
             e.preventDefault();
             const sayiOrNull = (i) => (i.value.trim() === '' ? null : Number(i.value));
-            durum.sonKalem = { ad: ad.value.trim(), kalori: sayiOrNull(k), sodyum_mg: sayiOrNull(s) };
+            durum.sonKalem = durum.secilen
+                ? { ad: durum.secilen.ad, arama_ref: durum.secilen.ref, secilen: durum.secilen }
+                : { ad: ad.value.trim(), kalori: sayiOrNull(k), sodyum_mg: sayiOrNull(s) };
             onizle();
         });
         kok.appendChild(f);
         ad.focus();
     }
 
+    function kaynakEtiketi(o) {
+        if (o.kaynak === 'usda_sr_legacy_v1') return o.food_id ? `USDA (${o.food_id})` : 'USDA';
+        return o.tur === 'tarif' ? 'tarif kaydı (tahmin içerebilir)' : String(o.kaynak || METIN.bilinmiyor);
+    }
+
+    // Yemek adı arama (deterministik, LLM yok): sonuç listesi; eşlenemeyen yemekte nedeni gösterir, değer UYDURMAZ.
+    async function oneriAra(q, kutu, sec) {
+        let data = null;
+        try { ({ data } = await safeFetchJson(`${API}/api/foods/search?q=${encodeURIComponent(q)}`)); } catch (_e) { data = null; }
+        kutu.replaceChildren();
+        if (!data || !data.success) return;
+        (data.sonuclar || []).forEach((o) => {
+            const li = h('li');
+            const b = h('button', 'btn-secondary w-full px-3 py-2 text-left text-sm', null, { type: 'button' });
+            b.appendChild(h('span', 'font-bold', o.ad));
+            b.appendChild(document.createTextNode(` · ${o.porsiyon ? o.porsiyon.metin : ''} · ${kcal(o.kalori, o.yaklasik)}`
+                + (o.cozulen_ad ? ` · ${o.sorgu_adi} → ${o.cozulen_ad} olarak hesaplandı` : '')));
+            b.addEventListener('click', () => sec(o));
+            li.appendChild(b);
+            kutu.appendChild(li);
+        });
+        if (data.eslenemeyen) {
+            kutu.appendChild(h('li', 'text-xs text-on-surface-variant', `${METIN.aramaEslenemedi} (${data.eslenemeyen.neden})`));
+        } else if (!(data.sonuclar || []).length) {
+            kutu.appendChild(h('li', 'text-xs text-on-surface-variant', METIN.aramaYok));
+        }
+    }
+
     async function onizle() {
         const sonuc = el('snackSonuc');
         sonuc.textContent = METIN.yukleniyor;
-        const govde = { kimin_icin: durum.kimin, ...durum.sonKalem };
+        const { secilen: _secilen, ...gonderilecek } = durum.sonKalem;  // seçilen kaydın değerleri GÖNDERİLMEZ; sunucu ref'ten çözer
+        const govde = { kimin_icin: durum.kimin, ...gonderilecek };
         Object.keys(govde).forEach((x) => { if (govde[x] === null) delete govde[x]; });
         const { res, data } = await api('snack-preview', json(govde));
         if (!res || !res.ok || !data) { sonuc.textContent = hataMetni(data, METIN.hata); return; }
@@ -282,7 +350,14 @@
         const kalem = durum.sonKalem;
         const etki = h('div', 'mt-3 space-y-1');
         etki.appendChild(h('p', 'text-sm font-bold', 'Etkisi'));
-        etkiSatiri(etki, `${kalem.ad} (kullanıcı beyanı)`, `${kcal(kalem.kalori, true)} · ${mg(kalem.sodyum_mg, true)}`);
+        if (kalem.secilen) {  // arama sonucu: kaynaklı değer; "~" yalnız yaklaşık bayraklıysa
+            const sc = kalem.secilen;
+            etkiSatiri(etki, `${sc.ad} (kaynak: ${kaynakEtiketi(sc)})`, `${kcal(sc.kalori, sc.yaklasik)} · ${mg(sc.sodyum_mg, sc.yaklasik)}`);
+            etkiSatiri(etki, 'Potasyum · Fosfor', `${mg(sc.potasyum_mg, sc.yaklasik)} · ${mg(sc.fosfor_mg, sc.yaklasik)}`);
+        } else {
+            etkiSatiri(etki, `${kalem.ad} (kullanıcı beyanı)`, `${kcal(kalem.kalori, true)} · ${mg(kalem.sodyum_mg, true)}`);
+            etkiSatiri(etki, 'Potasyum · Fosfor', `${METIN.bilinmiyor} · ${METIN.bilinmiyor}`);
+        }
         const s = o.durum_sonrasi || {};
         etkiSatiri(etki, 'Gün sonu tahmini kalori', `${s.kalori_alt_sinir ? 'en az ' : ''}${kcal(s.kalori)}`);
         etkiSatiri(etki, 'Gün sonu tahmini sodyum', `${s.sodyum_alt_sinir ? 'en az ' : ''}${mg(s.sodyum_mg)}`);

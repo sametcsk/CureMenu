@@ -339,3 +339,15 @@ OGUN_KAYDI_BULUNAMADI = "Takip kaydı bulunamadı."
 OGUN_ZATEN_YEDIM = "Bu öğün planında zaten 'yedim' olarak işaretli. Bu, öğüne EK olarak mı yendi (ör. tatlı)?"
 OGUN_ZATEN_KAYITLI = "Bu öğün için takip kartında kayıt var; aynı öğünü planda ayrıca 'yedim' işaretlemek çift sayım olur."
 BUTCE_ALISKANLIK_GUVENLIK = "Bu alışkanlık güvenlik kuralına takıldığı için güne yerleştirilmedi."
+
+
+# Yemek adı arama (Görev 23a-2)
+ARAMA_SORGU_GECERSIZ = "Arama metni boş/çok uzun (en fazla 80 karakter) ya da miktar geçersiz (0 < miktar ≤ 5000)."
+ARAMA_ESLESME_YOK = "Eşleşen kayıt yok. Adı ve isteğe bağlı değerleri kendin girebilirsin; girmediğin değer 'bilinmiyor' sayılır."
+
+
+def arama_yaklasik_uyarisi(ham: str, cozulen: str) -> str:
+    return (f"'{ham}' → '{cozulen}' olarak hesaplandı (yaklaşık). Gerçek ürünün değerleri farklı olabilir; "
+            "sodyum ve diğer değerler daha yüksek olabilir.")
+
+BUTCE_ARAMA_REF_GECERSIZ = "Seçilen arama sonucu geçersiz ya da eskimiş; aramayı yenile ya da değerleri kendin gir."

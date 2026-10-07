@@ -833,6 +833,25 @@ def _faz0016_makro_ek(cursor: sqlite3.Cursor) -> None:
         cursor.execute("ALTER TABLE daily_macros ADD COLUMN ek INTEGER NOT NULL DEFAULT 0")
 
 
+def _faz0017_mineraller(cursor: sqlite3.Cursor) -> None:
+    """Potasyum/fosfor (Görev 23a-2): `core_foods` (mg/100 g), `verified_recipes` (porsiyon başı mg) ve
+    `budget_items` (+ besin kaynağı). Boş = ölçülmedi/bilinmiyor, ASLA 0 değil.
+
+    `alembic/versions/20261008_0017_*.py` ile AYNI şemayı üretmek zorundadır."""
+    for tablo, kolonlar in _FAZ0017_KOLONLARI.items():
+        mevcut = _tablo_kolonlari(cursor, tablo)
+        for kolon, tanim in kolonlar:
+            if kolon not in mevcut:
+                cursor.execute(f"ALTER TABLE {tablo} ADD COLUMN {kolon} {tanim}")
+
+
+_FAZ0017_KOLONLARI: dict[str, tuple[tuple[str, str], ...]] = {
+    "core_foods": (("potasyum_100g", "REAL"), ("fosfor_100g", "REAL")),
+    "verified_recipes": (("potasyum_mg", "REAL"), ("fosfor_mg", "REAL"), ("mineral_kaynagi", "TEXT")),
+    "budget_items": (("potasyum_mg", "REAL"), ("fosfor_mg", "REAL"), ("besin_kaynagi", "TEXT")),
+}
+
+
 def _faz0015_butce(cursor: sqlite3.Cursor) -> None:
     for ifade in _BUTCE_DDL:
         cursor.execute(ifade)
@@ -1074,6 +1093,8 @@ def _ensure_db() -> None:
     _faz0015_butce(cursor)
 
     _faz0016_makro_ek(cursor)
+
+    _faz0017_mineraller(cursor)
 
     conn.commit()
     conn.close()

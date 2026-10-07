@@ -382,3 +382,19 @@ def test_islenen_veri_setinde_olculmemis_ile_sifir_ayri_kalir(provenans):
     assert olculmemis == provenans["olculmemis_sayilari"]["lif_100g"]
     assert olculmus_sifir > 0, "ölçülmüş sıfırlar da boşa çevrilmiş"
     assert len(satirlar) == provenans["satir_sayisi"]
+
+
+def test_gercek_veri_setinde_potasyum_fosfor_usda_kaydiyla_birebir_olcumsuz_bos():
+    """Görev 23a-2: değerler USDA SR Legacy kaydıyla birebir (mg/100 g); USDA ölçmediyse boş (0 DEĞİL)."""
+    veri = _csv_oku(VERI_SETI_YOLU)
+    beklenen = {  # food_id: (sodyum, potasyum, fosfor)
+        "01001": ("643.0", "24.0", "24.0"),     # Butter, salted
+        "01123": ("142.0", "138.0", "198.0"),   # Egg, whole, raw, fresh
+        "11529": ("5.0", "237.0", "24.0"),      # Tomatoes, red, ripe, raw
+        "16069": ("6.0", "677.0", "281.0"),     # Lentils, raw
+        "09003": ("1.0", "107.0", "11.0"),      # Apples, raw, with skin
+    }
+    for food_id, (na, k, p) in beklenen.items():
+        satir = veri[food_id]
+        assert (satir["sodyum_100g"], satir["potasyum_100g"], satir["fosfor_100g"]) == (na, k, p), food_id
+    assert veri["01064"]["potasyum_100g"] == ""  # Greek yogurt (apricot): USDA K ölçmemiş -> bilinmiyor

@@ -38,6 +38,8 @@ SAYISAL_ALANLAR: tuple[str, ...] = (
     "yag_100g",
     "lif_100g",
     "sodyum_100g",
+    "potasyum_100g",
+    "fosfor_100g",
 )
 
 
@@ -112,8 +114,8 @@ def core_foods_yukle(csv_yolu: str, db_yolu: str) -> SeedRaporu:
                 INSERT INTO core_foods (
                     food_id, name_en, name_tr, kategori,
                     kalori_100g, protein_100g, karbonhidrat_100g,
-                    yag_100g, lif_100g, sodyum_100g, aktif, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+                    yag_100g, lif_100g, sodyum_100g, potasyum_100g, fosfor_100g, aktif, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
                 ON CONFLICT(food_id) DO UPDATE SET
                     name_en = excluded.name_en,
                     name_tr = excluded.name_tr,
@@ -124,6 +126,8 @@ def core_foods_yukle(csv_yolu: str, db_yolu: str) -> SeedRaporu:
                     yag_100g = excluded.yag_100g,
                     lif_100g = excluded.lif_100g,
                     sodyum_100g = excluded.sodyum_100g,
+                    potasyum_100g = excluded.potasyum_100g,
+                    fosfor_100g = excluded.fosfor_100g,
                     aktif = 1
                 """,
                 [satir + (simdi,) for satir in satirlar],
