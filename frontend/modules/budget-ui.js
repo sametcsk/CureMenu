@@ -206,7 +206,7 @@
         if (!res) { kok.textContent = METIN.hata; return; }
         if (res.status === 403) { kok.textContent = METIN.riza; return; }
         if (res.status === 404) { kok.textContent = METIN.profilYok; return; }
-        if (!res.ok || !data?.success) { kok.textContent = hataMetni(data, METIN.hata); return; }
+        if (!res.ok || !data?.success || !data.hedef || !data.tuketilen) { kok.textContent = hataMetni(data, METIN.hata); return; }
         ozetCiz(data);
     }
 
@@ -330,7 +330,7 @@
         if (!kok) return;
         const { res, data } = await api(`week?kimin_icin=${encodeURIComponent(durum.kimin)}`);
         kok.replaceChildren();
-        if (!res || !res.ok || !data) return;
+        if (!res || !res.ok || !data || !Array.isArray(data.gunler)) return;
         kok.appendChild(h('h4', 'font-display text-lg font-bold', 'Son 7 gün'));
         if (!data.veri_gunu) {
             kok.appendChild(h('p', 'text-sm text-on-surface-variant', 'Henüz kayıtlı gün yok.'));
@@ -394,7 +394,7 @@
         if (!kok) return;
         const { res, data } = await api(`habits?kimin_icin=${encodeURIComponent(durum.kimin)}`);
         kok.replaceChildren();
-        if (!res || !res.ok || !data) return;
+        if (!res || !res.ok || !data || !Array.isArray(data.aliskanliklar)) return;
         if (!data.aliskanliklar.length) { kok.appendChild(h('p', 'text-sm text-on-surface-variant', METIN.habitBos)); return; }
         data.aliskanliklar.forEach((a) => {
             const satir = h('div', 'flex items-center justify-between gap-3 rounded-lg border border-outline-variant p-3', null, { 'data-habit-id': a.id || a.habit_id || '' });

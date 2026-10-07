@@ -23,6 +23,54 @@ _TARIFLER = [
 ]
 
 
+_TEMIZLENECEK = ("meal_status", "budget_items", "budget_suggestions", "budget_portions", "budget_habits", "budget_overrides",
+                 "daily_macros", "saved_artifacts")
+
+
+@pytest.fixture(scope="module")
+def butce_hesabi(e2e_base_url: str) -> dict:
+    """Modül başına TEK hesap: kayıt ucu 8/dakika sınırlı; her teste yeni hesap açmak diğer testleri 429'a düşürür."""
+    import httpx
+    from conftest import next_phone
+
+    telefon, sifre, ad = next_phone(), "E2ePass123", "Butce Kullanici"
+    with httpx.Client(base_url=e2e_base_url) as c:
+        r = c.post("/api/register", json={"telefon": telefon, "kullanici_adi": ad, "sifre": sifre})
+        assert r.status_code == 200, r.text
+        surumler = c.get("/api/consent").json()["guncel_surumler"]
+        for tur in ("aydinlatma_okundu", "kullanim_kosullari", "saglik", "yurtdisi"):
+            assert c.post("/api/consent", json={"consent_type": tur, "version": surumler[tur], "granted": True, "source": "kayit"}).is_success
+        assert c.post("/api/profile/save", json={"kullanici_adi": ad, "ad": ad, "yas": 30, "cinsiyet": "kadın", "boy": 165,
+                                                 "kilo": 60, "aktivite_duzeyi": "orta", "hastaliklar": [], "alerjiler": [], "ilaclar": []}).is_success
+    return {"phone": telefon, "password": sifre, "name": ad}
+
+
+@pytest.fixture()
+def butce_sayfasi(browser_page, e2e_base_url: str, butce_hesabi: dict):
+    page, context, errors = browser_page
+    giris = context.request.post(f"{e2e_base_url}/api/login", data={"telefon": butce_hesabi["phone"], "sifre": butce_hesabi["password"]})
+    assert giris.ok, giris.text()
+    db_yolu = os.environ.get("CUREMENU_E2E_DB")
+    if not db_yolu:
+        pytest.skip("E2E DB yolu yok (harici sunucu)")
+    conn = sqlite3.connect(db_yolu)
+    try:  # önceki testin durumu bu teste sızmasın
+        account_id = kimlik_cozumle(conn, butce_hesabi["phone"])
+        for tablo in _TEMIZLENECEK:
+            conn.execute(f"DELETE FROM {tablo} WHERE account_id = ?", (account_id,))
+        conn.commit()
+    finally:
+        conn.close()
+    page.add_init_script(
+        "const v = %s; for (const [k, x] of Object.entries(v)) localStorage.setItem(k, x);" % json.dumps({
+            "cm_telefon": butce_hesabi["phone"], "cm_kullanici_adi": butce_hesabi["name"],
+            "cm_has_profile": "true", "cm_onboarding_done": "true"})
+    )
+    page.goto(f"{e2e_base_url}/dashboard", wait_until="domcontentloaded")
+    page.wait_for_function("window.currentProfile && window.currentProfile.ana_kullanici")
+    return page, context, errors, butce_hesabi
+
+
 def _hazirla(page, context, base_url: str, user: dict, *, hastaliklar=(), ilaclar=(), plan: bool = True) -> None:
     """Profili kaloriyi hesaplatacak biçimde yeniden kaydeder; plan + tarifleri sunucu DB'sine yazar."""
     db_yolu = os.environ.get("CUREMENU_E2E_DB")
@@ -88,8 +136,8 @@ def _snack_onizle(page, ad: str, kalori: float, sodyum: float) -> None:
     page.wait_for_selector("[data-oneri-tur]")
 
 
-def _porsiyon_senaryosu(authenticated_page, e2e_base_url: str):
-    page, context, _errors, user = authenticated_page
+def _porsiyon_senaryosu(butce_sayfasi, e2e_base_url: str):
+    page, context, _errors, user = butce_sayfasi
     _hazirla(page, context, e2e_base_url, user)
     assert _yedim(context, e2e_base_url, "breakfast").ok and _yedim(context, e2e_base_url, "lunch").ok
     k = _bugun(context, e2e_base_url)["hedef"]["kcal"]
@@ -97,8 +145,8 @@ def _porsiyon_senaryosu(authenticated_page, e2e_base_url: str):
     return page, context, int(k - 1800 + 100)
 
 
-def test_a_atistirmalik_porsiyon_onerisi_uygula_ozet_degisir(authenticated_page, e2e_base_url: str) -> None:
-    page, context, snack_kcal = _porsiyon_senaryosu(authenticated_page, e2e_base_url)
+def test_a_atistirmalik_porsiyon_onerisi_uygula_ozet_degisir(butce_sayfasi, e2e_base_url: str) -> None:
+    page, context, snack_kcal = _porsiyon_senaryosu(butce_sayfasi, e2e_base_url)
     once = page.locator("#budgetSummary").text_content()
 
     _snack_onizle(page, "Kek", snack_kcal, 50)
@@ -115,8 +163,8 @@ def test_a_atistirmalik_porsiyon_onerisi_uygula_ozet_degisir(authenticated_page,
     assert d["tuketilen"]["kalori"] == pytest.approx(1200 + snack_kcal)
 
 
-def test_b_simdilik_degil_plani_degistirmez(authenticated_page, e2e_base_url: str) -> None:
-    page, context, snack_kcal = _porsiyon_senaryosu(authenticated_page, e2e_base_url)
+def test_b_simdilik_degil_plani_degistirmez(butce_sayfasi, e2e_base_url: str) -> None:
+    page, context, snack_kcal = _porsiyon_senaryosu(butce_sayfasi, e2e_base_url)
     once = _bugun(context, e2e_base_url)
 
     _snack_onizle(page, "Kek", snack_kcal, 50)
@@ -127,8 +175,8 @@ def test_b_simdilik_degil_plani_degistirmez(authenticated_page, e2e_base_url: st
     assert sonra["tuketilen"] == once["tuketilen"] and sonra["planlanan_kalan"] == once["planlanan_kalan"]
 
 
-def test_c_aliskanlik_eklenir_listelenir_cakisan_reddedilir_sebep_gorunur(authenticated_page, e2e_base_url: str) -> None:
-    page, context, _errors, user = authenticated_page
+def test_c_aliskanlik_eklenir_listelenir_cakisan_reddedilir_sebep_gorunur(butce_sayfasi, e2e_base_url: str) -> None:
+    page, context, _errors, user = butce_sayfasi
     _hazirla(page, context, e2e_base_url, user, ilaclar=["atorvastatin"], plan=False)
     page.reload(wait_until="domcontentloaded")
     page.wait_for_selector("#habitForm form", state="attached")
@@ -150,8 +198,8 @@ def test_c_aliskanlik_eklenir_listelenir_cakisan_reddedilir_sebep_gorunur(authen
     assert "Kural:" in page.locator("#habitMesaj").text_content()  # sebep (kural kimliği) görünür
 
 
-def test_d_cift_sayim_takip_kaydi_varken_plana_yedim_iki_secenek(authenticated_page, e2e_base_url: str) -> None:
-    page, context, _errors, user = authenticated_page
+def test_d_cift_sayim_takip_kaydi_varken_plana_yedim_iki_secenek(butce_sayfasi, e2e_base_url: str) -> None:
+    page, context, _errors, user = butce_sayfasi
     _hazirla(page, context, e2e_base_url, user)
     kayit = context.request.post(f"{e2e_base_url}/api/macros/entry", data={"ogun": "ogle", "kalori": 400, "aciklama": "çorba"})
     assert kayit.ok
@@ -173,8 +221,8 @@ def test_d_cift_sayim_takip_kaydi_varken_plana_yedim_iki_secenek(authenticated_p
     assert "takip_karti" not in {k["kaynak"] for k in d["tuketilen"]["kalemler"]}
 
 
-def test_e_kbh_kalori_halkasi_yok_sodyum_var(authenticated_page, e2e_base_url: str) -> None:
-    page, context, _errors, user = authenticated_page
+def test_e_kbh_kalori_halkasi_yok_sodyum_var(butce_sayfasi, e2e_base_url: str) -> None:
+    page, context, _errors, user = butce_sayfasi
     _hazirla(page, context, e2e_base_url, user, hastaliklar=["kronik böbrek hastalığı"], plan=False)
     _ekrani_ac(page)
 
