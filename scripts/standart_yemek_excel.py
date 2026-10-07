@@ -39,7 +39,7 @@ YONERGE = [
 
 def surum_kodu(yemek: dict) -> str:
     """Yemeğin içeriğinin kısa özeti: Excel dışa aktarıldıktan sonra yemek değiştiyse geri okuma REDDEDİLİR (eski onay yeni içeriğe geçmesin)."""
-    ozet = {k: yemek.get(k) for k in ("malzemeler", "porsiyon_gram", "pismis_toplam_gram", "porsiyon_tanimi")}
+    ozet = {k: yemek.get(k) for k in ("ad", "es_adlar", "malzemeler", "porsiyon_gram", "pismis_toplam_gram", "porsiyon_tanimi", "pisirme_notu")}
     return hashlib.sha256(json.dumps(ozet, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:12]
 
 

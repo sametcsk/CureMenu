@@ -135,6 +135,13 @@ def suz_tarifleri(
     return uygun
 
 
+def malzeme_kisit_degerlendirmesi(snapshot, terimler: list[str]) -> tuple[list[str], list[str]]:
+    """(riskler, uyarılar): riskler ENGELLER (gösterilmez), uyarılar (ör. ilaç-besin 'dikkat') kayıtta görünür. `suz_tarifleri` ile AYNI motor."""
+    facts = grocery_profile_facts(snapshot)
+    sonuc = RuleEngine().check_rules(facts.quality_profile(), "", list(terimler), structured_ingredients=True)
+    return list(sonuc.get("found_risks") or []), list(dict.fromkeys(sonuc.get("found_warnings") or []))
+
+
 def malzeme_kisit_riskleri(snapshot, terimler: list[str]) -> list[str]:
     """Profil kısıtlarına (alerji/hastalık/ilaç) göre bu malzeme adlarında RİSK bulgusu; boş liste = temiz.
     `suz_tarifleri` ile AYNI motor ve profil görünümü (`check_rules`): ikinci bir kısıt kapısı DEĞİL."""

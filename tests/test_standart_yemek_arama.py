@@ -95,7 +95,7 @@ def test_miktar_adet_ve_gram_carpani(besin, monkeypatch):
     yarim = besin.get("/api/foods/search", params={"q": "130 g menemen"}).json()["sonuclar"][0]
     assert iki["kalori"] == pytest.approx(bir["kalori"] * 2, abs=0.2) and iki["porsiyon"]["gram"] == 520.0
     assert yarim["kalori"] == pytest.approx(bir["kalori"] / 2, abs=0.2) and yarim["porsiyon"]["gram"] == 130.0
-    assert besin.get("/api/foods/search", params={"q": "99 adet menemen"}).status_code == 422  # makul sınır
+    assert besin.get("/api/foods/search", params={"q": "99 tabak menemen"}).status_code == 422  # makul sınır
 
 
 def test_salcali_onayli_yemekte_sodyum_bilinmiyor_politika_aynen(besin, monkeypatch):
@@ -190,3 +190,74 @@ def test_onay_betigi_yalniz_taslagi_onaylar_ve_veriyi_gecerli_tutar(tmp_path):
     assert main(["--id", "menemen", "--onaylayan", "  ", "--dosya", str(dosya)]) == 1
     assert main(["--id", "menemen", "--onaylayan", "X", "--tarih", "dün", "--dosya", str(dosya)]) == 1
     assert next(y for y in yukle(dosya) if y["id"] == "menemen")["durum"] == "taslak"  # hatalı çağrı dosyayı bozmadı
+
+
+# ── İnceleme düzeltmeleri (Görev 24b tur 1) ──
+def test_birim_porsiyon_tanimiyla_uyusmuyorsa_olceklenmez_uyari_verir(besin, monkeypatch):
+    _onayla(monkeypatch, _onayli("mercimek_corbasi"), _onayli("mucver"))
+    s = besin.get("/api/foods/search", params={"q": "2 su bardağı mercimek çorbası"}).json()["sonuclar"][0]
+    assert s["porsiyon"]["gram"] == 250.0 and s["porsiyon"]["varsayilan"] is True  # 2x ÇARPILMADI (hacim tahmin edilmez)
+    assert "uyuşmadığı" in s["uyari"]
+    kase = besin.get("/api/foods/search", params={"q": "2 kase mercimek çorbası"}).json()["sonuclar"][0]
+    assert kase["porsiyon"]["gram"] == 500.0 and kase["porsiyon"]["varsayilan"] is False  # tanımın birimi: ölçeklenir
+    mucver = besin.get("/api/foods/search", params={"q": "2 adet mücver"}).json()["sonuclar"][0]  # tanım: 3 adet (150 g)
+    assert mucver["porsiyon"]["gram"] == 100.0  # 2/3 porsiyon
+
+
+def test_onay_geri_alininca_surec_yeniden_baslamadan_sayi_donmez(besin, tmp_path, monkeypatch):
+    import os
+    import shutil
+
+    from scripts.standart_yemek_onayla import onayla
+
+    gecici = tmp_path / "standart.json"
+    shutil.copy(standart_yemek.VERI_YOLU, gecici)
+    monkeypatch.setattr(standart_yemek, "VERI_YOLU", gecici)
+    standart_yemek._oku.cache_clear()
+    onayla(gecici, "menemen", "Dyt. Test", "2026-10-08")
+    assert besin.get("/api/foods/search", params={"q": "menemen"}).json()["sonuclar"][0]["tur"] == "standart_yemek"
+    veri = json.loads(gecici.read_text(encoding="utf-8"))
+    for y in veri["yemekler"]:
+        if y["id"] == "menemen":
+            y.update(durum="reddedildi", onaylayan=None, onay_tarihi=None)
+    gecici.write_text(json.dumps(veri, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.utime(gecici, ns=(1, 2_000_000_000_000_000_000))  # mtime kesin değişsin
+    r = besin.get("/api/foods/search", params={"q": "menemen"}).json()
+    assert r["sonuclar"] == [] and r["eslenemeyen"]["neden"].startswith("Diyetisyen tarafından reddedildi")  # eski onaylı sayı SIZMAZ
+
+
+def test_kisit_uyarilari_kayda_yansir(besin, monkeypatch):
+    from src import food_search
+
+    _onayla(monkeypatch, _onayli("cacik"))
+    monkeypatch.setattr(food_search, "malzeme_kisit_degerlendirmesi", lambda s, t: ([], ["İlaç-besin dikkat: kontrol edin."]))
+    s = besin.get("/api/foods/search", params={"q": "cacık"}).json()["sonuclar"][0]
+    assert "İlaç-besin dikkat" in s["uyari"]
+    monkeypatch.setattr(food_search, "malzeme_kisit_degerlendirmesi", lambda s, t: (["risk"], []))
+    r = besin.get("/api/foods/search", params={"q": "cacık"}).json()
+    assert r["sonuclar"] == [] and r["engellenen"]
+
+
+def test_butce_alt_sinir_standart_yemek_degerleri_bilinmiyor_girer(besin, monkeypatch):
+    _onayla(monkeypatch, _onayli("ezogelin_corbasi"))
+    ara_sonuc = besin.get("/api/foods/search", params={"q": "ezogelin"}).json()["sonuclar"][0]
+    assert ara_sonuc["alt_sinir"] is True and ara_sonuc["kalori"] is not None  # aramada alt sınır görünür
+    r = besin.post("/api/budget/snack-preview", json={"ad": "Ezogelin", "arama_ref": ara_sonuc["ref"]})
+    assert r.status_code == 200, r.text
+    assert besin.post("/api/budget/apply-suggestion", json={"oneri_id": r.json()["oneri_id"]}).status_code == 200
+    d = besin.get("/api/budget/today").json()
+    assert d["tuketilen"]["kalori"] == 0 and d["tuketilen"]["kalori_bilinmeyen_kalem"] == 1 and d["tuketilen"]["alt_sinir"] is True  # sayı GİRMEDİ
+
+
+def test_onay_betigi_kod_uyusmuyorsa_reddeder(tmp_path):
+    import shutil
+
+    from scripts.standart_yemek_excel import surum_kodu
+    from scripts.standart_yemek_onayla import main
+
+    dosya = tmp_path / "s.json"
+    shutil.copy(standart_yemek.VERI_YOLU, dosya)
+    simit = next(y for y in standart_yemek.yukle(dosya) if y["id"] == "simit")
+    assert main(["--id", "simit", "--onaylayan", "Dyt. T", "--kod", "yanlis0000000", "--dosya", str(dosya)]) == 1
+    assert next(y for y in standart_yemek.yukle(dosya) if y["id"] == "simit")["durum"] == "taslak"
+    assert main(["--id", "simit", "--onaylayan", "Dyt. T", "--kod", surum_kodu(simit), "--dosya", str(dosya)]) == 0

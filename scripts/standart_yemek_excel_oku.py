@@ -92,15 +92,18 @@ def planla(satirlar: list[list], yemekler: list[dict], onaylayan: str | None, ta
     kimlik = {y["id"]: y for y in yeni}
     eski = {y["id"]: y for y in yemekler}
     bloklar: dict[str, dict] = {}
+    yinelenen: list[str] = []
     for satir in satirlar:
         tur = _hucre(satir, "satir")
         yid = _hucre(satir, "id")
         if tur == "YEMEK" and yid:
+            if str(yid) in bloklar:
+                yinelenen.append(str(yid))
             bloklar[str(yid)] = {"yemek": satir, "malzemeler": []}
         elif tur == "MALZEME" and yid and str(yid) in bloklar:
             bloklar[str(yid)]["malzemeler"].append(satir)
     plan: list[str] = []
-    hatalar: list[str] = []
+    hatalar: list[str] = [f"{y}: Excel'de yinelenen YEMEK satırı (blok ezilirdi)" for y in dict.fromkeys(yinelenen)]
     for yid, blok in bloklar.items():
         ys = blok["yemek"]
         karar_ham = _hucre(ys, "onay")

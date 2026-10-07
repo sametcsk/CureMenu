@@ -23,7 +23,7 @@ from src.messages import ARAMA_KISIT_MESAJI, ARAMA_PROFIL_GEREKLI, ARAMA_TASLAK_
 from src.quality.ingredient_catalog import normalize_catalog_text
 from src.quality.measurements import get_measurement_converter
 from src.quality.nutrition import _clean_and_resolve_ingredient_name, sodyum_belirsiz_adlar
-from src.verified_recipes import malzeme_kisit_riskleri, suz_tarifleri
+from src.verified_recipes import malzeme_kisit_degerlendirmesi, suz_tarifleri
 
 BESIN_KAYNAGI = "usda_sr_legacy_v1"
 MAX_SORGU = 80
@@ -252,21 +252,29 @@ def _tarif_kayitlari(conn: sqlite3.Connection, ad_norm: str, limit: int, snapsho
     return sonuc
 
 
-_ADET_BIRIMLERI = {None, "adet", "porsiyon", "kase", "dilim", "bardak", "su bardağı", "tabak"}
 MAX_ADET = 20.0
 
 
 def _standart_adet(yemek: dict[str, Any], miktar: float | None, birim: str | None) -> tuple[float, bool]:
-    """(porsiyon adedi, varsayılan_mi). Gram verilirse porsiyon_gram'a oranlanır; tanınmayan birimde 1 porsiyon (varsayılan)."""
+    """(porsiyon adedi, varsayılan_mi). Gram verilirse porsiyon_gram'a oranlanır. Başka birim ('kase', 'adet', 'bardak'...) YALNIZ
+    porsiyon tanımının birimiyle AYNIYSA ölçeklenir ('3 adet (150 g)' için '2 adet' = 2/3 porsiyon); 'porsiyon' kelimesi adet sayar.
+    Uyuşmayan birimde (ör. '2 su bardağı' vs '1 kase') ÖLÇEKLENMEZ: 1 porsiyon + varsayılan uyarısı (hacim tahmin edilmez)."""
+    n, tanim_birimi = _standart.porsiyon_birimi(yemek)
     if birim in _GRAM_BIRIMLERI and miktar:
         adet = float(miktar) / float(yemek["porsiyon_gram"])
-    elif birim in _ADET_BIRIMLERI:
+    elif birim == "porsiyon":
         adet = float(miktar) if miktar else 1.0
+    elif birim is not None and birim == tanim_birimi:
+        adet = (float(miktar) if miktar else 1.0) / n
+    elif birim is None and not miktar:
+        return 1.0, True
+    elif birim is None and miktar and tanim_birimi:  # "2 menemen": sayı porsiyon tanımının birimine göre
+        adet = float(miktar) / n
     else:
         return 1.0, True
     if not 0 < adet <= MAX_ADET:
         raise AramaSorguHatasi("gecersiz_miktar")
-    return round(adet, 3), False if (miktar or birim) else True
+    return round(adet, 6), False
 
 
 def _standart_kaydi(conn: sqlite3.Connection, yemek: dict[str, Any], adet: float, varsayilan: bool, sorgu_adi: str | None) -> dict[str, Any]:
@@ -281,7 +289,7 @@ def _standart_kaydi(conn: sqlite3.Connection, yemek: dict[str, Any], adet: float
     if h["sodyum_mg"] is None and h["durum"] != "bilinmiyor":
         uyarilar.append("Sodyum bilinmiyor" + (f": tuzsuz/analog USDA kaydı ({', '.join(h['sodyum_belirsiz'])})." if h["sodyum_belirsiz"] else "."))
     if varsayilan:
-        uyarilar.append("Porsiyon belirtilmediği için 1 porsiyon gösteriliyor.")
+        uyarilar.append("Miktar/birim porsiyon tanımıyla uyuşmadığı ya da belirtilmediği için 1 porsiyon (" + yemek["porsiyon_tanimi"] + ") gösteriliyor.")
     gram = round(float(yemek["porsiyon_gram"]) * adet, 2)
     return _kayit(
         f"s:{yemek['id']}:{adet:g}", "standart_yemek", yemek["ad"], sorgu_adi=sorgu_adi, standart_yemek_id=yemek["id"],
@@ -301,10 +309,14 @@ def _standart_sonuc(conn: sqlite3.Connection, yemek: dict[str, Any], ozet: dict[
         return {**bos, "eslenemeyen": {"ad": yemek["ad"], "neden": "Diyetisyen tarafından reddedildi; değer yok."}}
     if snapshot is None:  # fail-closed: kısıt denetimi yapılamıyorsa onaylı yemek de gösterilmez
         return {**bos, "engellenen": {"ad": yemek["ad"], "neden": ARAMA_PROFIL_GEREKLI}}
-    if malzeme_kisit_riskleri(snapshot, [m["ham_ad"] for m in yemek["malzemeler"]]):
+    riskler, kisit_uyarilari = malzeme_kisit_degerlendirmesi(snapshot, [m["ham_ad"] for m in yemek["malzemeler"]])
+    if riskler:
         return {**bos, "engellenen": {"ad": yemek["ad"], "neden": ARAMA_KISIT_MESAJI}}
     adet, varsayilan = _standart_adet(yemek, miktar, birim)
-    return {**bos, "sonuclar": [_standart_kaydi(conn, yemek, adet, varsayilan, ozet["ad"])]}
+    kayit = _standart_kaydi(conn, yemek, adet, varsayilan, ozet["ad"])
+    if kisit_uyarilari:  # engel değil ama dikkat gerektiren kural çıktıları (ör. ilaç-besin) görünür
+        kayit["uyari"] = ((kayit["uyari"] + " ") if kayit["uyari"] else "") + " ".join(kisit_uyarilari)
+    return {**bos, "sonuclar": [kayit]}
 
 
 def ara(conn: sqlite3.Connection, sorgu: str, limit: int = VARSAYILAN_SONUC, snapshot: Any = None) -> dict[str, Any]:
@@ -358,9 +370,13 @@ def ref_coz(conn: sqlite3.Connection, ref: str, snapshot: Any = None) -> dict[st
             adet = float(adet_metni)
             if yemek is None or snapshot is None or not 0 < adet <= MAX_ADET:
                 return None
-            if malzeme_kisit_riskleri(snapshot, [m["ham_ad"] for m in yemek["malzemeler"]]):
+            riskler, kisit_uyarilari = malzeme_kisit_degerlendirmesi(snapshot, [m["ham_ad"] for m in yemek["malzemeler"]])
+            if riskler:
                 return None
-            return _standart_kaydi(conn, yemek, adet, False, None)
+            kayit = _standart_kaydi(conn, yemek, adet, False, None)
+            if kisit_uyarilari:
+                kayit["uyari"] = ((kayit["uyari"] + " ") if kayit["uyari"] else "") + " ".join(kisit_uyarilari)
+            return kayit
         kimlik, gram_metni, *kalan = geri.split(":", 3 if tur == "m" else 2)
         gram = float(gram_metni)
         if not 0 < gram <= MAX_GRAM:

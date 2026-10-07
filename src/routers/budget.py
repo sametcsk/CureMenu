@@ -179,6 +179,9 @@ def atistirmalik_onizleme(req: AtistirmalikIstegi, kimlik: str = Depends(get_cur
             "potasyum_mg": secilen["potasyum_mg"], "fosfor_mg": secilen["fosfor_mg"], "yaklasik": secilen["yaklasik"],
             "besin_kaynagi": f"{secilen['kaynak']}:{secilen['food_id'] or secilen['recipe_id'] or secilen.get('standart_yemek_id')}",
         }
+        if secilen.get("alt_sinir"):
+            # Eksik (çözülemeyen) malzemeli yemeğin değeri ALT SINIRDIR; bütçeye gerçek değermiş gibi girmez: bilinmiyor.
+            kalem.update(kalori=None, sodyum_mg=None, potasyum_mg=None, fosfor_mg=None)
     return {"success": True, **servis.atistirmalik_onizle(_baglam(kimlik, account_id, req.kimin_icin, db), _tarih(req.tarih), kalem)}
 
 

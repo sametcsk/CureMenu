@@ -25,7 +25,7 @@ def yaz(dosya: Path, veri: dict) -> None:
     dosya.write_text(json.dumps(veri, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
-def onayla(dosya: Path, yemek_id: str, onaylayan: str, tarih: str | None = None) -> dict:
+def onayla(dosya: Path, yemek_id: str, onaylayan: str, tarih: str | None = None, kod: str | None = None) -> dict:
     veri = json.loads(dosya.read_text(encoding="utf-8"))
     yemek = next((y for y in veri["yemekler"] if y["id"] == yemek_id), None)
     if yemek is None:
@@ -34,6 +34,11 @@ def onayla(dosya: Path, yemek_id: str, onaylayan: str, tarih: str | None = None)
         raise StandartYemekHatasi(f"{yemek_id!r} durumu {yemek['durum']!r}: yalnız 'taslak' onaylanabilir")
     if not onaylayan.strip():
         raise StandartYemekHatasi("onaylayan boş olamaz")
+    if kod is not None:  # Excel'deki 'Sürüm kodu': incelenen içerik ile şimdiki içerik aynı mı
+        from scripts.standart_yemek_excel import surum_kodu
+
+        if kod != surum_kodu(yemek):
+            raise StandartYemekHatasi(f"{yemek_id!r}: sürüm kodu uyuşmuyor (incelenen içerik değişmiş); onay REDDEDİLDİ")
     yemek.update(durum="onayli", onaylayan=onaylayan.strip(), onay_tarihi=tarih or date.today().isoformat(),
                  kaynak="standart ev tarifi; diyetisyen onaylı")
     yaz(dosya, veri)
@@ -46,9 +51,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--onaylayan", required=True)
     ap.add_argument("--tarih", help="YYYY-MM-DD (varsayılan: bugün)")
     ap.add_argument("--dosya", default=str(VERI_YOLU))
+    ap.add_argument("--kod", help="Excel'deki 'Sürüm kodu' (verilirse içerik değişmişse onay reddedilir; ÖNERİLİR)")
     a = ap.parse_args(argv)
     try:
-        y = onayla(Path(a.dosya), a.id, a.onaylayan, a.tarih)
+        y = onayla(Path(a.dosya), a.id, a.onaylayan, a.tarih, a.kod)
     except (StandartYemekHatasi, ValueError) as e:
         print("HATA:", e, file=sys.stderr)
         return 1

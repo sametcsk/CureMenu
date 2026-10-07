@@ -109,10 +109,27 @@ def yukle(yol: Path | str | None = None) -> list[dict[str, Any]]:
     return dogrula(veri)
 
 
-@lru_cache(maxsize=1)
-def yemekler() -> tuple[dict[str, Any], ...]:
-    """Varsayılan dosya, açılışta bir kez doğrulanıp önbelleğe alınır."""
+@lru_cache(maxsize=2)
+def _oku(mtime_ns: int, boyut: int) -> tuple[dict[str, Any], ...]:
     return tuple(yukle())
+
+
+def yemekler() -> tuple[dict[str, Any], ...]:
+    """Varsayılan dosya doğrulanıp önbelleğe alınır; dosya DEĞİŞİNCE (onay iptali/düzeltme) önbellek geçersiz olur:
+    geri çekilmiş bir 'onaylı' yemek süreç yeniden başlamadan da gösterilmeye devam ETMEZ. Bozuk dosya -> hata (sessiz eski veri yok)."""
+    try:
+        durum = VERI_YOLU.stat()
+    except OSError as e:
+        raise StandartYemekHatasi(f"standart_yemekler.json okunamadı: {e}") from e
+    return _oku(durum.st_mtime_ns, durum.st_size)
+
+
+def porsiyon_birimi(yemek: dict[str, Any]) -> tuple[float, str | None]:
+    """`porsiyon_tanimi` başındaki (sayı, birim): '3 adet (150 g)' -> (3, 'adet'); '1 kase (250 ml)' -> (1, 'kase'). Tanınmazsa (1, None)."""
+    m = re.match(r"^\s*(\d+(?:[.,]\d+)?)\s*([^\d(]+?)\s*(?:\(|$)", yemek["porsiyon_tanimi"])
+    if not m:
+        return 1.0, None
+    return float(m.group(1).replace(",", ".")), m.group(2).strip().lower()
 
 
 # ── Hesap (deterministik; LLM yok) ──

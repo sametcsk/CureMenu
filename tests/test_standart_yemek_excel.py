@@ -211,3 +211,18 @@ def test_eski_excel_surum_kodu_uyusmuyorsa_reddedilir(conn, tmp_path, dosya):
     yemekler = standart_yemek.yukle(dosya)
     _yeni, _plan, hatalar = planla(xlsx.oku(str(yol)), yemekler, "Dyt. Test", None)
     assert any("Excel güncel değil" in h for h in hatalar)
+
+
+def test_yinelenen_yemek_satiri_hata_sayilir(conn, tmp_path, dosya):
+    yol = _excel(conn, tmp_path, dosya)
+    satirlar = xlsx.oku(str(yol))
+    ilk = next(s for s in satirlar if len(s) > SUTUN["satir"] and s[SUTUN["satir"]] == "YEMEK" and s[SUTUN["id"]] == "simit")
+    satirlar.append(list(ilk))
+    xlsx.yaz(str(yol), satirlar)
+    _yeni, _plan, hatalar = planla(xlsx.oku(str(yol)), standart_yemek.yukle(dosya), "Dyt. T", None)
+    assert any("yinelenen" in h for h in hatalar)
+
+
+def test_surum_kodu_ad_ve_es_adlari_da_kapsar():
+    y = {"ad": "A", "es_adlar": ["a"], "malzemeler": [], "porsiyon_gram": 1, "pismis_toplam_gram": 2, "porsiyon_tanimi": "1 adet", "pisirme_notu": "x"}
+    assert surum_kodu(y) != surum_kodu({**y, "ad": "B"}) and surum_kodu(y) != surum_kodu({**y, "es_adlar": ["b"]})
