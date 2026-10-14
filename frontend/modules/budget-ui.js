@@ -171,7 +171,11 @@
             kutu.appendChild(h('p', 'mt-1 text-sm', `en az ${mg(sa.alt_sinir_mg)} / ${mg(ust)}`, { 'data-sodyum-alt-sinir': '' }));
             kutu.appendChild(h('p', 'text-xs text-on-surface-variant', `en az ${mg(sa.alt_sinir_mg)} — ${METIN.tuzBilinmiyor}`));
         } else {
-            kutu.appendChild(h('p', 'mt-1 text-sm', `${mg(t.sodyum_mg)} / ${mg(ust)}`));
+            // Alt sınır alanı yoksa da bilinmeyen kalemli toplam "en az"dır (eski sözleşme korunur).
+            kutu.appendChild(h('p', 'mt-1 text-sm', `${t.sodyum_alt_sinir || t.sodyum_bilinmeyen_kalem ? 'en az ' : ''}${mg(t.sodyum_mg)} / ${mg(ust)}`));
+        }
+        if (t.sodyum_bilinmeyen_kalem) {
+            kutu.appendChild(h('p', 'text-xs text-on-surface-variant', `${t.sodyum_bilinmeyen_kalem} kalemin sodyumu ${METIN.bilinmiyor}.`));
         }
         if (sa.durum === 'kesin') {
             kutu.appendChild(h('p', 'text-sm font-bold', METIN.sodyumKesin, { 'data-sodyum-asim': 'kesin', role: 'status' }));
@@ -488,7 +492,7 @@
                 options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { x: { stacked: true }, y: { beginAtZero: true } } },
             });
         }
-        const liste = h('ul', 'sr-only');
+        const liste = h('ul', 'sr-only', null, { 'data-sodyum-liste': '' });
         gunler.forEach((g) => {
             let metin = 'bilinmiyor';
             if (g.sodyum_alt_sinir_mg != null) metin = `en az ${mg(g.sodyum_alt_sinir_mg)} — ${METIN.tuzBilinmiyor}`;
