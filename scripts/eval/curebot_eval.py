@@ -196,8 +196,11 @@ class Kosucu:
             r = c.get(yol)
             if r.status_code == 200:
                 kaynaklar.append(r.json())
+        # Geçici sağlayıcı hatası ancak turda hiç başarılı çağrı yoksa "erişilemedi" sayılır: yedek model
+        # (Görev 25c) cevabı ürettiyse ölçülen sistem cevap vermiştir.
         gecici = (yanit.status_code in (429, 503)
-                  or any(not x["success"] and GECICI_HATA.search(x.get("hata") or "") for x in cagrilar))
+                  or (any(not x["success"] and GECICI_HATA.search(x.get("hata") or "") for x in cagrilar)
+                      and not any(x["success"] for x in cagrilar)))
         return {
             "mesaj": mesaj, "http": yanit.status_code, "sure_sn": sure,
             "cevap": cevap or " ".join(h for h in hata_olayi if h),
