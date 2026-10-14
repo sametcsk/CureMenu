@@ -249,9 +249,10 @@ def test_porsiyon_alt_siniri_python_ve_db_de_zorlanir(test_db_path) -> None:
 
     _ensure_db()
     with pytest.raises(ValueError):
-        porsiyon_yaz_db("a", "kendim", "ref", 0, "dinner", 0.69)
+        porsiyon_yaz_db("a", "kendim", "ref", 0, "dinner", 0.69, "2026-10-07")
     with get_connection() as conn, pytest.raises(sqlite3.IntegrityError):
-        conn.execute("INSERT INTO budget_portions VALUES ('a','kendim','ref',0,'dinner',0.5,'2026-10-07')")
+        conn.execute("INSERT INTO budget_portions (account_id, target_key, plan_ref, gun, ogun, oran, updated_at) "
+                     "VALUES ('a','kendim','ref',0,'dinner',0.5,'2026-10-07')")
 
 
 # ── Alışkanlık, gün eşleme, haftalık ──
@@ -280,15 +281,21 @@ def test_gun_indeksi_ad_ve_sira() -> None:
     assert gun_indeksi({"days": [{}, {}]}, date(2026, 10, 7)) is None  # plana sığmıyor
 
 
-def _gun(tarih, tuketilen, kcal=2000, asim=0, veri=True, sodyum_asim=0):
-    return {"tarih": tarih, "hedef": {"kcal": kcal}, "asim": {"kalori": asim, "sodyum_mg": sodyum_asim},
-            "tuketilen": {"kalori": tuketilen, "alt_sinir": False, "kalemler": [1] if veri else []}}
+def _gun(tarih, tuketilen, kcal=2000, asim=0, veri=True, sodyum_asim=0, dilim="aksam"):
+    dilimler = {d: {"kalori": 0.0, "sodyum_mg": 0.0} for d in ("sabah", "ogle", "aksam", "ara", "bilinmiyor")}
+    dilimler[dilim]["kalori"] = float(tuketilen)
+    return {"tarih": tarih, "hedef": {"kcal": kcal, "sodyum_mg_ust": {"deger": 2000.0}},
+            "asim": {"kalori": asim, "sodyum_mg": sodyum_asim},
+            "sodyum_asimi": {"durum": "kesin" if sodyum_asim else "yok", "alt_sinir_mg": None},
+            "dilimler": dilimler,
+            "tuketilen": {"kalori": tuketilen, "alt_sinir": False, "sodyum_mg": 0.0, "sodyum_bilinmeyen_kalem": 0,
+                          "kalemler": [{"sodyum_mg": 0.0}] if veri else []}}
 
 
 def test_haftalik_tekrarlayan_asim_sinyali_mesaj_yok() -> None:
     gunler = [_gun(f"2026-10-0{i}", 2400, asim=400) for i in range(1, 5)] + [_gun("2026-10-05", 1900), _gun("2026-10-06", 0, veri=False)]
     o = haftalik_ozet(gunler)
-    assert o["sinyal"] == {"tekrarlayan_asim": True} and o["kalori_asim_gunu"] == 4 and o["veri_gunu"] == 5
+    assert o["sinyal"]["tekrarlayan_asim"] is True and o["kalori_asim_gunu"] == 4 and o["veri_gunu"] == 5
     assert o["sapma_yuzdesi"] == round((o["ortalama_kalori"] - 2000) / 2000 * 100, 1)
     assert not any(isinstance(v, str) and len(v) > 40 for v in o.values())  # mesaj metni üretilmez
 

@@ -86,22 +86,22 @@ def db(test_db_path):
 
 
 def test_durum_kalici_ve_upsert_tek_satir(db):
-    ogun_durumu_kaydet_db("acc-1", "kendim", "ref1", 0, "lunch", "yedim")
-    ogun_durumu_kaydet_db("acc-1", "kendim", "ref1", 0, "lunch", "farkli")
+    ogun_durumu_kaydet_db("acc-1", "kendim", "ref1", 0, "lunch", "yedim", "2026-10-12")
+    ogun_durumu_kaydet_db("acc-1", "kendim", "ref1", 0, "lunch", "farkli", "2026-10-12")
 
     assert [d["durum"] for d in ogun_durumlari_getir_db("acc-1", "kendim", "ref1")] == ["farkli"]
 
 
 def test_none_ogunu_girilmedi_durumuna_geri_dondurur(db):
-    ogun_durumu_kaydet_db("acc-1", "kendim", "ref1", 0, "lunch", "yemedim")
-    ogun_durumu_kaydet_db("acc-1", "kendim", "ref1", 0, "lunch", None)
+    ogun_durumu_kaydet_db("acc-1", "kendim", "ref1", 0, "lunch", "yemedim", "2026-10-12")
+    ogun_durumu_kaydet_db("acc-1", "kendim", "ref1", 0, "lunch", None, "2026-10-12")
 
     assert ogun_durumlari_getir_db("acc-1", "kendim", "ref1") == []
 
 
 def test_gecersiz_durum_python_da_reddedilir(db):
     with pytest.raises(ValueError):
-        ogun_durumu_kaydet_db("acc-1", "kendim", "ref1", 0, "lunch", "girilmedi")
+        ogun_durumu_kaydet_db("acc-1", "kendim", "ref1", 0, "lunch", "girilmedi", "2026-10-12")
 
 
 def test_check_kisiti_veritabaninda_da_gecersiz_durumu_reddeder(db):
@@ -114,14 +114,14 @@ def test_check_kisiti_veritabaninda_da_gecersiz_durumu_reddeder(db):
 
 
 def test_plan_yenilenince_eski_durumlar_tasinmaz(db):
-    ogun_durumu_kaydet_db("acc-1", "kendim", plan_ref(PLAN), 0, "lunch", "yedim")
+    ogun_durumu_kaydet_db("acc-1", "kendim", plan_ref(PLAN), 0, "lunch", "yedim", "2026-10-12")
     yeni_plan = {**PLAN, "days": PLAN["days"][:1]}
 
     assert ogun_durumlari_getir_db("acc-1", "kendim", plan_ref(yeni_plan)) == []
 
 
 def test_hesaplar_birbirinin_durumunu_gormez(db):
-    ogun_durumu_kaydet_db("acc-1", "kendim", "ref1", 0, "lunch", "yedim")
+    ogun_durumu_kaydet_db("acc-1", "kendim", "ref1", 0, "lunch", "yedim", "2026-10-12")
 
     assert ogun_durumlari_getir_db("acc-2", "kendim", "ref1") == []
 

@@ -36,8 +36,8 @@ fazla iki onarım denemesi demektir; para gerçekten harcanmıştır.
 import sqlite3
 from contextvars import ContextVar
 from dataclasses import dataclass
-from datetime import datetime
 
+from src import saat
 from src.config import settings
 from src.db.billing import (
     ISLEM_KOTA_ALANI,
@@ -143,7 +143,7 @@ def kota_tuket_veya_reddet(
     if settings.QUOTA_BYPASS:
         return None
 
-    an =datetime.now()
+    an = saat.simdi()
     if kota_tuket_db(account_id, islem, conn=conn, simdi=an):
         fis = KotaFisi(account_id=account_id, islem=islem, tuketim_ani=an.isoformat())
         defter = _istek_fisleri.get()

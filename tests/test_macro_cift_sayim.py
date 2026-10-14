@@ -195,8 +195,8 @@ def _durum_tarihini_gerilet(telefon_hesap_icin_gun: int, ogun: str, gun_once: in
     from datetime import timedelta
     from src.db.core import get_connection
     with get_connection() as c:
-        c.execute("UPDATE meal_status SET updated_at = ? WHERE gun = ? AND ogun = ?",
-                  ((simdi() - timedelta(days=gun_once)).isoformat(), telefon_hesap_icin_gun, ogun))
+        c.execute("UPDATE meal_status SET updated_at = ?, tarih = date(tarih, ?) WHERE gun = ? AND ogun = ?",
+                  ((simdi() - timedelta(days=gun_once)).isoformat(), f"-{gun_once} days", telefon_hesap_icin_gun, ogun))
         c.commit()
 
 
@@ -204,7 +204,7 @@ def test_gecen_haftanin_yedimi_bugunku_takip_kaydini_engellemez(client):
     login_with_profile(client, "05554440011", "Cift Sayim K")
     _plan("05554440011")
     assert _yedim(client, "lunch").status_code == 200
-    _durum_tarihini_gerilet(BUGUN_GUN, "lunch", 8)  # geçen haftanın aynı gün indeksi
+    _durum_tarihini_gerilet(BUGUN_GUN, "lunch", 7)  # geçen haftanın aynı gün indeksi
 
     assert _makro(client, "ogle").status_code == 200  # 409 YOK
 
@@ -256,13 +256,13 @@ def test_baskasinin_kaydi_silinemez_404(client):
     assert client.delete("/api/macros/entry/999999").status_code == 404
 
 
-def test_yedim_bu_tarih_icin_mi_sinirlari():
-    from datetime import datetime, timedelta
-    from src.db.meal_status import yedim_bu_tarih_icin_mi
-    t = SABIT_GUN
-    an = datetime(2026, 10, 14, 12, 0)
-    assert yedim_bu_tarih_icin_mi(an.isoformat(), t) is True
-    assert yedim_bu_tarih_icin_mi((an - timedelta(days=8)).isoformat(), t) is False
-    assert yedim_bu_tarih_icin_mi((an + timedelta(days=3)).isoformat(), t) is True  # t'den sonra işaretlendi
-    assert yedim_bu_tarih_icin_mi((an - timedelta(days=1)).isoformat(), t) is False  # t'den ÖNCE işaretlendi
-    assert yedim_bu_tarih_icin_mi(None, t) is True and yedim_bu_tarih_icin_mi("bozuk", t) is True
+def test_dongu_tarihi_son_yedi_gunde_tek_tarih():
+    from datetime import date
+    from src.budget.durum import dongu_tarihi
+    adlar = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
+    plan = {"days": [{"day": a} for a in adlar]}
+    bugun = date(2026, 10, 14)  # Çarşamba
+    assert dongu_tarihi(plan, 2, bugun) == bugun
+    assert dongu_tarihi(plan, 0, bugun) == date(2026, 10, 12)  # bu haftanın Pazartesisi
+    assert dongu_tarihi(plan, 4, bugun) == date(2026, 10, 9)  # Cuma henüz gelmedi: geçen Cuma
+    assert dongu_tarihi(plan, 9, bugun) is None  # plana sığmayan gün

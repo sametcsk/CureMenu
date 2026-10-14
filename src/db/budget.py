@@ -4,6 +4,7 @@ Burada iş kuralı YOK: yalnız parametreli okuma/yazma. Kurallar `src/budget/` 
 """
 from __future__ import annotations
 
+from datetime import date
 import json
 import secrets
 import sqlite3
@@ -93,33 +94,37 @@ def oneri_uygulandi_isaretle_db(account_id: str, oneri_id: str, conn: sqlite3.Co
 
 
 # ── Porsiyon oranları (plan slotuna bağlı) ──
-def porsiyon_yaz_db(account_id: str, target_key: str, plan_ref: str, gun: int, ogun: str, oran: float,
+def porsiyon_yaz_db(account_id: str, target_key: str, plan_ref: str, gun: int, ogun: str, oran: float, tarih: str,
                     conn: sqlite3.Connection = None) -> None:
+    """Onaylı porsiyon oranı YALNIZ o tarih için (ertesi haftanın aynı günü %100 başlar)."""
     if not PORSIYON_ALT_SINIRI <= oran <= 1.0:
         raise ValueError("porsiyon_orani_aralik_disi")
+    date.fromisoformat(tarih)  # geçersiz tarih yazılmaz
     _ensure_db()
     with get_connection(conn) as _conn:
         if oran >= 1.0:  # 1.0 = varsayılan: satırı tutmak yerine sil
             _conn.execute(
-                "DELETE FROM budget_portions WHERE account_id = ? AND target_key = ? AND plan_ref = ? AND gun = ? AND ogun = ?",
-                (account_id, target_key, plan_ref, gun, ogun),
+                "DELETE FROM budget_portions WHERE account_id = ? AND target_key = ? AND plan_ref = ? AND tarih = ? AND ogun = ?",
+                (account_id, target_key, plan_ref, tarih, ogun),
             )
         else:
             _conn.execute(
-                "INSERT INTO budget_portions (account_id, target_key, plan_ref, gun, ogun, oran, updated_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(account_id, target_key, plan_ref, gun, ogun) "
-                "DO UPDATE SET oran = excluded.oran, updated_at = excluded.updated_at",
-                (account_id, target_key, plan_ref, gun, ogun, round(oran, 4), _simdi()),
+                "INSERT INTO budget_portions (account_id, target_key, plan_ref, gun, ogun, oran, updated_at, tarih, tarih_kaynagi) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'isaret') ON CONFLICT(account_id, target_key, plan_ref, tarih, ogun) "
+                "DO UPDATE SET gun = excluded.gun, oran = excluded.oran, updated_at = excluded.updated_at",
+                (account_id, target_key, plan_ref, gun, ogun, round(oran, 4), _simdi(), tarih),
             )
         _conn.commit()
 
 
-def porsiyonlar_getir_db(account_id: str, target_key: str, plan_ref: str, conn: sqlite3.Connection = None) -> dict[tuple[int, str], float]:
+def porsiyonlar_getir_db(account_id: str, target_key: str, plan_ref: str, tarih: str,
+                         conn: sqlite3.Connection = None) -> dict[tuple[int, str], float]:
+    """O TARİHİN onaylı oranları; tarihsiz eski kayıtlar hesaba girmez."""
     _ensure_db()
     with get_connection(conn) as _conn:
         rows = _conn.execute(
-            "SELECT gun, ogun, oran FROM budget_portions WHERE account_id = ? AND target_key = ? AND plan_ref = ?",
-            (account_id, target_key, plan_ref),
+            "SELECT gun, ogun, oran FROM budget_portions WHERE account_id = ? AND target_key = ? AND plan_ref = ? AND tarih = ?",
+            (account_id, target_key, plan_ref, tarih),
         ).fetchall()
     return {(r[0], r[1]): r[2] for r in rows}
 

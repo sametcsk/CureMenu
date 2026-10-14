@@ -2,10 +2,15 @@
 
 "Girilmedi" bir satır değil, satırın yokluğudur. Uyum oranı yalnızca girilmiş
 öğünlerden hesaplanır; girilmemiş öğün ne paydaya ne paya girer, ayrı sayılır.
+
+Görev 23c: her işaret gerçek bir TARİH taşır (aynı plan günü ertesi hafta yeni satırdır) ve
+"yedim" anında öğünün besin değerleri satıra KOPYALANIR; plan sonradan değişse de geçmiş gün
+değişmez. `tarih_kaynagi`: 'isaret' (işaret anında), 'turetilen' (göç betiği), 'eski_kayit'
+(tarih bilinmiyor: tarihli hesaplara girmez).
 """
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 import hashlib
 import json
 import secrets
@@ -36,16 +41,47 @@ def makro_plan_ogunu_mu(makro_ogun: str, plan_ogun: str) -> bool:
     return _MAKRO_PLAN_OGUN.get(makro_ogun) == plan_ogun
 
 
-def yedim_bu_tarih_icin_mi(updated_at: str | None, tarih: date) -> bool:
-    """Plan öğün durumu tarihsizdir (plan_ref + gün indeksi). "Yedim" yalnız, o tarihte ya da en geç 6 gün
-    sonrasına kadar işaretlendiyse o TARİH için geçerlidir; geçen haftanın "yedim"i bugünü engellemez."""
+def besin_kopyasi(deger: dict[str, Any]) -> dict[str, Any]:
+    """`ogun_degerleri` satırından "yedim" anı kopyası. Bilinmeyen değer None kalır (0 DEĞİL) ve bayrakta adıyla durur."""
+    sayilar = {"kcal": deger.get("kalori"), "sodyum_mg": deger.get("sodyum_mg"),
+               "potasyum_mg": deger.get("potasyum_mg"), "fosfor_mg": deger.get("fosfor_mg")}
+    bayraklar = {
+        "dogrulanmis_tarif": bool(deger.get("dogrulanmis_tarif")),
+        "yaklasik": bool(deger.get("yaklasik")),
+        "bilinmiyor": [k for k, v in sayilar.items() if v is None],
+        "sodyum_alt_sinir_mg": deger.get("sodyum_alt_sinir_mg"),
+    }
+    return {
+        **sayilar,
+        "ogun_adi": deger.get("ad"),
+        "besin_bayraklari_json": json.dumps(bayraklar, ensure_ascii=False, sort_keys=True),
+        "tarif_ref": deger.get("recipe_id"),
+        "besin_kaynagi": deger.get("besin_kaynagi"),
+        "porsiyon_orani": deger.get("porsiyon_orani"),
+    }
+
+
+def kopya_degerleri(satir: dict[str, Any]) -> dict[str, Any] | None:
+    """Satırdaki kopyayı `ogun_degerleri` biçimine çevirir; kopya yoksa None (çağıran karar verir)."""
+    if not satir.get("besin_bayraklari_json"):
+        return None
     try:
-        gun = datetime.fromisoformat(updated_at).date() if updated_at else None
-    except ValueError:
-        gun = None
-    if gun is None:
-        return True  # işaret zamanı okunamıyorsa çakışma KAÇIRILMAZ (çift sayım yönünde güvenli)
-    return 0 <= (gun - tarih).days < 7
+        bayraklar = json.loads(satir["besin_bayraklari_json"])
+    except (TypeError, ValueError):
+        bayraklar = {}
+    return {
+        "ad": satir.get("ogun_adi") or "",
+        "porsiyon_orani": satir.get("porsiyon_orani"),
+        "recipe_id": satir.get("tarif_ref"),
+        "kalori": satir.get("kcal"),
+        "sodyum_mg": satir.get("sodyum_mg"),
+        "potasyum_mg": satir.get("potasyum_mg"),
+        "fosfor_mg": satir.get("fosfor_mg"),
+        "sodyum_alt_sinir_mg": bayraklar.get("sodyum_alt_sinir_mg"),
+        "yaklasik": bool(bayraklar.get("yaklasik")),
+        "dogrulanmis_tarif": bool(bayraklar.get("dogrulanmis_tarif")),
+        "besin_kaynagi": satir.get("besin_kaynagi"),
+    }
 
 
 def plan_ogun_yuvalari(plan: dict[str, Any]) -> list[dict[str, Any]]:
@@ -84,29 +120,43 @@ def ogun_durumu_kaydet_db(
     gun: int,
     ogun: str,
     durum: str | None,
+    tarih: str,
+    kopya: dict[str, Any] | None = None,
     conn: sqlite3.Connection = None,
 ) -> None:
-    """Bir öğünün durumunu yazar. `durum=None` öğünü "girilmedi"ye geri döndürür."""
+    """Bir öğünün o TARİHTEKİ durumunu yazar. `durum=None` öğünü "girilmedi"ye geri döndürür.
+
+    `kopya` (`besin_kopyasi`) yalnız "yedim"de saklanır; farkli/yemedim besin taşımaz."""
     if durum is not None and durum not in OGUN_DURUMLARI:
         raise ValueError("gecersiz_ogun_durumu")
+    date.fromisoformat(tarih)  # geçersiz tarih yazılmaz
     _ensure_db()
     with get_connection(conn) as _conn:
         if durum is None:
             _conn.execute(
                 "DELETE FROM meal_status WHERE account_id = ? AND target_key = ? "
-                "AND plan_ref = ? AND gun = ? AND ogun = ?",
-                (account_id, target_key, plan_ref, gun, ogun),
+                "AND plan_ref = ? AND tarih = ? AND ogun = ?",
+                (account_id, target_key, plan_ref, tarih, ogun),
             )
         else:
+            k = (kopya or {}) if durum == "yedim" else {}
             _conn.execute(
                 """
-                INSERT INTO meal_status (account_id, target_key, plan_ref, gun, ogun, durum, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(account_id, target_key, plan_ref, gun, ogun) DO UPDATE SET
-                    durum = excluded.durum,
-                    updated_at = excluded.updated_at
+                INSERT INTO meal_status (account_id, target_key, plan_ref, gun, ogun, durum, updated_at,
+                    tarih, tarih_kaynagi, ogun_adi, kcal, sodyum_mg, potasyum_mg, fosfor_mg,
+                    besin_bayraklari_json, tarif_ref, besin_kaynagi, porsiyon_orani)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'isaret', ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(account_id, target_key, plan_ref, tarih, ogun) DO UPDATE SET
+                    gun = excluded.gun, durum = excluded.durum, updated_at = excluded.updated_at,
+                    tarih_kaynagi = excluded.tarih_kaynagi, ogun_adi = excluded.ogun_adi,
+                    kcal = excluded.kcal, sodyum_mg = excluded.sodyum_mg, potasyum_mg = excluded.potasyum_mg,
+                    fosfor_mg = excluded.fosfor_mg, besin_bayraklari_json = excluded.besin_bayraklari_json,
+                    tarif_ref = excluded.tarif_ref, besin_kaynagi = excluded.besin_kaynagi,
+                    porsiyon_orani = excluded.porsiyon_orani
                 """,
-                (account_id, target_key, plan_ref, gun, ogun, durum, simdi().isoformat()),
+                (account_id, target_key, plan_ref, gun, ogun, durum, simdi().isoformat(), tarih,
+                 k.get("ogun_adi"), k.get("kcal"), k.get("sodyum_mg"), k.get("potasyum_mg"), k.get("fosfor_mg"),
+                 k.get("besin_bayraklari_json"), k.get("tarif_ref"), k.get("besin_kaynagi"), k.get("porsiyon_orani")),
             )
         _conn.commit()
 
@@ -117,15 +167,34 @@ def ogun_durumlari_getir_db(
     plan_ref: str,
     conn: sqlite3.Connection = None,
 ) -> list[dict[str, Any]]:
-    """Bir plana ait girilmiş öğün durumlarını döner (girilmemişler listede yoktur)."""
+    """Bir plana ait girilmiş öğün durumlarını döner (girilmemişler listede yoktur; tüm tarihler)."""
+    return _satirlar("plan_ref = ?", (account_id, target_key, plan_ref), conn)
+
+
+def tarihli_durumlar_getir_db(
+    account_id: str,
+    target_key: str,
+    tarih: str,
+    conn: sqlite3.Connection = None,
+) -> list[dict[str, Any]]:
+    """O TARİHİN işaretleri, hangi plandan olursa olsun (plan yeniden üretilse de geçmiş görünür)."""
+    return _satirlar("tarih = ?", (account_id, target_key, tarih), conn)
+
+
+_SATIR_KOLONLARI = ("id", "plan_ref", "gun", "ogun", "durum", "updated_at", "tarih", "tarih_kaynagi", "ogun_adi",
+                    "kcal", "sodyum_mg", "potasyum_mg", "fosfor_mg", "besin_bayraklari_json", "tarif_ref",
+                    "besin_kaynagi", "porsiyon_orani")
+
+
+def _satirlar(kosul: str, parametreler: tuple, conn: sqlite3.Connection | None) -> list[dict[str, Any]]:
     _ensure_db()
     with get_connection(conn) as _conn:
         rows = _conn.execute(
-            "SELECT gun, ogun, durum, updated_at FROM meal_status "
-            "WHERE account_id = ? AND target_key = ? AND plan_ref = ? ORDER BY gun, ogun",
-            (account_id, target_key, plan_ref),
+            f"SELECT {', '.join(_SATIR_KOLONLARI)} FROM meal_status "
+            f"WHERE account_id = ? AND target_key = ? AND {kosul} ORDER BY tarih, gun, ogun, id",
+            parametreler,
         ).fetchall()
-    return [{"gun": r[0], "ogun": r[1], "durum": r[2], "updated_at": r[3]} for r in rows]
+    return [dict(zip(_SATIR_KOLONLARI, r)) for r in rows]
 
 
 _ALT_TURU = "weekly_plan_alt"
@@ -198,24 +267,30 @@ def ogun_durumlarini_tasi_db(
     target_key: str,
     eski_ref: str,
     yeni_ref: str,
-    degisen_yuvalar: Iterable[tuple[int, str]],
+    degisen_yuvalar: Iterable[tuple[int, str, str]],
     conn: sqlite3.Connection = None,
 ) -> None:
-    """Öğün değişince plan parmak izi değişir. Değişen yuvaların işareti silinir (eski işaret
-    yeni yemeğe ait değil; satır yok = girilmedi), diğerleri yeni parmak izine taşınır."""
+    """Öğün değişince plan parmak izi değişir. `degisen_yuvalar`: (gun, ogun, aktif döngü tarihi).
+
+    Değişen yuvanın yalnız AKTİF DÖNGÜ TARİHİNDEKİ işareti silinir (o gün artık yeni yemek var;
+    satır yok = girilmedi). O yuvanın geçmiş tarihli işaretleri SİLİNMEZ ve eski parmak izinde
+    kalır: kendi besin kopyalarıyla doğru kalırlar, yeni yemeğe bağlanmazlar. Diğer işaretler yeni
+    parmak izine taşınır."""
+    degisen = list(degisen_yuvalar)
     _ensure_db()
     with get_connection(conn) as _conn:
-        for gun, ogun in degisen_yuvalar:
+        for gun, ogun, tarih in degisen:
             _conn.execute(
                 "DELETE FROM meal_status WHERE account_id = ? AND target_key = ? "
-                "AND plan_ref = ? AND gun = ? AND ogun = ?",
-                (account_id, target_key, eski_ref, gun, ogun),
+                "AND plan_ref = ? AND gun = ? AND ogun = ? AND tarih = ?",
+                (account_id, target_key, eski_ref, gun, ogun, tarih),
             )
         if eski_ref != yeni_ref:
+            haric = " ".join("AND NOT (gun = ? AND ogun = ?)" for _ in degisen)
             _conn.execute(
                 "UPDATE OR REPLACE meal_status SET plan_ref = ? "
-                "WHERE account_id = ? AND target_key = ? AND plan_ref = ?",
-                (yeni_ref, account_id, target_key, eski_ref),
+                f"WHERE account_id = ? AND target_key = ? AND plan_ref = ? {haric}",
+                (yeni_ref, account_id, target_key, eski_ref, *[x for g, o, _ in degisen for x in (g, o)]),
             )
         _conn.commit()
 

@@ -12,7 +12,7 @@ import sqlite3
 from typing import Any, Callable
 
 from src.budget import aliskanlik as alsk
-from src.budget.durum import TarifCozucu, gun_indeksi, gunluk_durum, ogun_degerleri
+from src.budget.durum import TarifCozucu, gun_indeksi, gunluk_durum, kopyali_ogunler, ogun_degerleri
 from src.budget.haftalik import haftalik_ozet
 from src.budget.hedef import gunluk_hedef
 from src.budget.oneri import AdayGetirici, atistirmalik_etkisi
@@ -23,7 +23,7 @@ from src.db.budget import (
 )
 from src.db.macros import makro_ozeti_db
 from src.privacy.redaction import redact_text
-from src.db.meal_status import ogun_durumlari_getir_db, plan_ogun_yuvalari, yedim_bu_tarih_icin_mi
+from src.db.meal_status import plan_ogun_yuvalari, tarihli_durumlar_getir_db
 from src.quality.metabolic import KaloriSinirlari
 
 
@@ -61,13 +61,12 @@ def gun_durumu(b: Baglam, tarih: date) -> dict[str, Any]:
     ogunler: list[dict[str, Any]] = []
     gun = gun_indeksi(b.plan, tarih) if b.plan else None
     if gun is not None and b.plan_ref:
-        # Öğün durumu tarihsizdir (plan_ref + gün indeksi): yalnız İSTENEN TARİH için işaretlenmiş olanlar sayılır;
-        # geçen haftanın aynı gün indeksindeki "yedim"i bugünün tüketimine girmez (409 kontrolüyle aynı eşleme).
-        durumlar = {(d["gun"], d["ogun"]): d["durum"]
-                    for d in ogun_durumlari_getir_db(b.account_id, b.target_key, b.plan_ref, conn=b.db)
-                    if yedim_bu_tarih_icin_mi(d["updated_at"], tarih)}
-        porsiyonlar = porsiyonlar_getir_db(b.account_id, b.target_key, b.plan_ref, conn=b.db)
-        ogunler = ogun_degerleri(plan_ogun_yuvalari(b.plan), gun, durumlar, porsiyonlar, b.tarif_cozucu)
+        porsiyonlar = porsiyonlar_getir_db(b.account_id, b.target_key, b.plan_ref, iso, conn=b.db)
+        ogunler = ogun_degerleri(plan_ogun_yuvalari(b.plan), gun, {}, porsiyonlar, b.tarif_cozucu)
+    # İşaretler TARİHLE okunur (her plandan): "yedim" kopyası plandaki canlı değerin yerine geçer, böylece
+    # plan değişse/yeniden üretilse de geçmiş gün değişmez. Tarihsiz eski kayıtlar buraya hiç girmez.
+    ogunler = kopyali_ogunler(ogunler, tarihli_durumlar_getir_db(b.account_id, b.target_key, iso, conn=b.db),
+                              b.plan_ref, gun)
     yerlesen, reddedilen = alsk.yerlestir(aliskanliklar_getir_db(b.account_id, b.target_key, conn=b.db), tarih, b.denetle)
     durum = gunluk_durum(
         iso, hedef, ogunler, makro_ozeti_db(b.kimlik, b.makro_key, iso, conn=b.db),
@@ -113,9 +112,8 @@ def oneriyi_uygula(b: Baglam, oneri_id: str) -> dict[str, Any]:
     if b.kalem_denetle(kalem["ad"]).get("blocked"):
         raise ButceHatasi("kalem_guvenlik")
     if kayit["tur"] == "porsiyon_kucult":
-        oneri_tarihi = date.fromisoformat(kayit["tarih"])  # gun_durumu ile AYNI tarih süzgeci
-        girilmis = {(d["gun"], d["ogun"]) for d in ogun_durumlari_getir_db(b.account_id, b.target_key, b.plan_ref, conn=b.db)
-                    if yedim_bu_tarih_icin_mi(d["updated_at"], oneri_tarihi)}
+        girilmis = {(d["gun"], d["ogun"]) for d in tarihli_durumlar_getir_db(b.account_id, b.target_key, kayit["tarih"], conn=b.db)
+                    if d["plan_ref"] == b.plan_ref}  # gun_durumu ile AYNI tarih süzgeci
         if any((d["gun"], d["ogun"]) in girilmis for d in degisiklikler):
             raise ButceHatasi("ogun_durumu_degisti")  # hedef öğün bu arada işaretlendi (yenmiş/yenmemiş)
     if not oneri_uygulandi_isaretle_db(b.account_id, oneri_id, conn=b.db):
@@ -123,7 +121,7 @@ def oneriyi_uygula(b: Baglam, oneri_id: str) -> dict[str, Any]:
     try:
         for d in degisiklikler:
             if kayit["tur"] == "porsiyon_kucult":
-                porsiyon_yaz_db(b.account_id, b.target_key, b.plan_ref, d["gun"], d["ogun"], d["yeni_oran"], conn=b.db)
+                porsiyon_yaz_db(b.account_id, b.target_key, b.plan_ref, d["gun"], d["ogun"], d["yeni_oran"], kayit["tarih"], conn=b.db)
             elif kayit["tur"] == "yemek_degistir" and b.plan_degistirici is not None:
                 b.plan_degistirici(d["gun"], d["ogun"], [{"eski": d["eski_ad"], "yeni": d["yeni_ad"], "ingredients": d["yeni_malzemeler"]}])
         kalem_ekle_db(b.account_id, b.target_key, kayit["tarih"], kalem["ad"], kalem.get("kalori"), kalem.get("sodyum_mg"),

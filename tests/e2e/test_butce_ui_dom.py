@@ -85,9 +85,41 @@ def test_haftalik_veri_olmayan_gun_bos_sifir_degil(browser) -> None:
                  for i in range(1, 8)]}
     sayfa, _ozet = _ciz(browser, {"today": _gun(_hedef()), "week": hafta, "habits": {"aliskanliklar": []}})
     sayfa.wait_for_selector("#budgetWeek ul.sr-only li")
-    maddeler = sayfa.locator("#budgetWeek ul.sr-only li").all_text_contents()
+    maddeler = sayfa.locator("#budgetWeek ul.sr-only:not([data-sodyum-liste]) li").all_text_contents()
     assert len(maddeler) == 7 and all("kayıt yok" in m for m in maddeler[3:]) and not any(re.search(r"(?<![\d.])0 kcal", m) for m in maddeler)
-    assert json.dumps(sayfa.locator("#budgetWeek canvas").get_attribute("role")) == '"img"'
+    # Sodyum serisi (Görev 23c): alanı olmayan/veri olmayan gün "bilinmiyor", asla 0 mg değil.
+    sodyum = sayfa.locator("#budgetWeek ul[data-sodyum-liste] li").all_text_contents()
+    assert len(sodyum) == 7 and all("bilinmiyor" in m for m in sodyum) and not any(re.search(r"(?<![\d.])0 mg", m) for m in sodyum)
+    roller = sayfa.locator("#budgetWeek canvas").evaluate_all("cs => cs.map(c => c.getAttribute('role'))")
+    assert json.dumps(roller) == '["img", "img"]'  # kalori + sodyum grafiği
+
+
+def test_haftalik_sodyum_alt_sinir_ve_dilim_notu(browser) -> None:
+    gunler = [{"tarih": "2026-10-01", "veri_var": True, "kalori": 2400.0, "asim_kalori": 400.0, "asim_sodyum_mg": 0.0,
+               "sodyum_mg": 900.0, "sodyum_alt_sinir_mg": None, "sodyum_bilinmiyor": False, "sodyum_asim": "yok"},
+              {"tarih": "2026-10-02", "veri_var": True, "kalori": 2400.0, "asim_kalori": 400.0, "asim_sodyum_mg": 0.0,
+               "sodyum_mg": None, "sodyum_alt_sinir_mg": 2600.0, "sodyum_bilinmiyor": True, "sodyum_asim": "kesin"}]
+    hafta = {"veri_gunu": 2, "hedef_kalori": 2000, "kalori_asim_gunu": 2, "sodyum_asim_gunu": 1, "alt_sinir": True,
+             "sodyum_ust_mg": 2000.0, "gunler": gunler,
+             "sinyal": {"tekrarlayan_asim": False, "dilim": {"kalori": {"asim_gunu": 2, "pay": {}, "yogun_dilim": "aksam"},
+                                                             "sodyum": {"asim_gunu": 1, "pay": {}, "yogun_dilim": None}}}}
+    sayfa, _ozet = _ciz(browser, {"today": _gun(_hedef()), "week": hafta, "habits": {"aliskanliklar": []}})
+    sayfa.wait_for_selector("#budgetWeek ul[data-sodyum-liste] li")
+    sodyum = sayfa.locator("#budgetWeek ul[data-sodyum-liste] li").all_text_contents()
+    assert "900 mg" in sodyum[0] and "en az 2.600 mg — bazı malzemelerin tuzu bilinmiyor" in sodyum[1]
+    assert sayfa.locator("[data-dilim-notu='kalori']").text_content().endswith("akşam diliminde.")
+    assert sayfa.locator("[data-dilim-notu='sodyum']").count() == 0
+
+
+def test_gunluk_sodyum_alt_sinir_kesin_ve_kaynak_adi(browser) -> None:
+    gun = _gun(_hedef(deger=2000, kaynak_etiketi={"durum": "taslak", "hastaliklar": ["hypertension"],
+                                                   "metin": "Hipertansiyon için taslak sınır"}), sodyum_mg=0.0, sodyum_bilinmeyen_kalem=1)
+    gun["sodyum_asimi"] = {"durum": "kesin", "alt_sinir_mg": 2600.0, "ust_sinir_mg": 2000.0, "bilinmeyen_kalem": 1}
+    sayfa, ozet = _ciz(browser, {"today": gun, "week": {"veri_gunu": 0}, "habits": {"aliskanliklar": []}})
+    metin = ozet.text_content()
+    assert "en az 2.600 mg — bazı malzemelerin tuzu bilinmiyor" in metin
+    assert sayfa.locator("[data-sodyum-asim='kesin']").count() == 1
+    assert sayfa.locator("[data-sinir-kaynagi]").text_content() == "Hipertansiyon için taslak sınır"
 
 
 def test_potasyum_fosfor_tuketimi_gosterilir_alt_sinir_ve_yaklasik(browser) -> None:

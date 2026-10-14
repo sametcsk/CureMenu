@@ -82,6 +82,8 @@ Serbest Türkçe metinden klinik sayı (kalori, makro, doz) regex ile çıkarıl
 
 These files already exceed the 800-line ceiling (verified 27 Sep 2026 with `wc -l`): `src/routers/chat.py` (1646), `src/routers/tools.py` (1462), `src/nodes.py` (1188 — was 1026 on 20 Sep; grew with security fix `5dd5859` and the 27 Sep auditor fixes), `src/curebot_intent.py` (1058). Flag only changes that make them **longer**.
 
+Added 14 Oct 2026 (Görev 23c): `src/db/core.py` (1156 — 800 sınırı üstü; `_ensure_db` göç paritesi fazlara bölünmeli). Taslak eşikler diyetisyen onayı bekliyor: `src/budget/haftalik.py` "yoğun dilim" (`DILIM_MIN_ASIM_GUNU`, `DILIM_YOGUNLUK_ESIGI`) ve "tekrarlayan aşım" (`TEKRARLAYAN_ASIM_ESIGI`, `MIN_VERI_GUNU`).
+
 `src/database.py` is **no longer debt** — it is a 130-line façade over the `src/db/` package (18 modules). Never edit it directly; change the module under `src/db/` and re-export from `src/db/__init__.py` if needed.
 
 Also known: routers re-implement the bounded repair loop inline instead of calling `generate_with_safety_repair`. Converge it when touching that code; do not copy the pattern further. Note there are now **two** signatures of that contract — `generate_with_safety_repair` (async) and `generate_with_safety_repair_sync` (for the synchronous classic graph in `src/nodes.py`). Changing one obliges changing the other.

@@ -69,7 +69,7 @@ def _tohumla(client, telefon: str) -> str:
     media_kaydet(telefon, "self", "menu_photo", b"\xff\xd8\xff\xe0sahte")
     abonelik_kaydet_db(acc, tier="plus", bitis_at="2030-01-01T00:00:00")
     kota_tuket_db(acc, "chat")
-    ogun_durumu_kaydet_db(acc, "kendim", "ref1", 0, "lunch", "yedim")
+    ogun_durumu_kaydet_db(acc, "kendim", "ref1", 0, "lunch", "yedim", "2026-10-12")
     diyetisyen_kaydet(dietitian_id="dyt_kvkk1", telefon=telefon, ad_soyad="Dyt. Kvkk", dogrulama_durumu=DURUM_ONAYLI, account_id=acc)
     cid = danisan_daveti_olustur("dyt_kvkk1", acc, "self", json.dumps({"alanlar": ["ad"]}), "v1")
     danisan_onami_ver(cid, acc)

@@ -178,9 +178,11 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
             goal_columns = [column[0] for column in goal_cursor.description]
             goals = [dict(zip(goal_columns, row)) for row in goal_cursor.fetchall()]
             meal_statuses = [
-                dict(zip(["target_key", "plan_ref", "gun", "ogun", "durum", "updated_at"], row))
+                dict(zip(["target_key", "plan_ref", "gun", "ogun", "durum", "updated_at", "tarih", "tarih_kaynagi",
+                          "ogun_adi", "kcal", "sodyum_mg", "potasyum_mg", "fosfor_mg"], row))
                 for row in _conn.execute(
-                    "SELECT target_key, plan_ref, gun, ogun, durum, updated_at FROM meal_status "
+                    "SELECT target_key, plan_ref, gun, ogun, durum, updated_at, tarih, tarih_kaynagi, "
+                    "ogun_adi, kcal, sodyum_mg, potasyum_mg, fosfor_mg FROM meal_status "
                     "WHERE account_id = ? ORDER BY updated_at",
                     (account_id,),
                 ).fetchall()

@@ -327,6 +327,17 @@ def makro_eksik_notu(hesaplanamayan_alanlar: dict[str, int]) -> str:
 # ── Günlük beslenme bütçesi (Görev 23a) ──
 BUTCE_KALORI_HEDEFI_BELIRLENMEDI = "Kalori hedefi belirlenmedi — hekim/diyetisyen belirlemeli."
 BUTCE_POTASYUM_SINIR_BELIRLENMEDI = "Potasyum sınırı belirlenmedi; bu sınırsız anlamına gelmez, diyetisyen/hekime danışın."
+# Sınır kaynağı etiketi (Görev 23c): hangi hastalığın sınırı + durumu. Tanı/yorum değil, yalnız kaynağın adı.
+BUTCE_SINIR_HASTALIK_ADLARI = {
+    "hypertension": "Hipertansiyon",
+    "diabetes": "Diyabet",
+    "kidney": "Kronik böbrek hastalığı",
+    "gout": "Gut",
+}
+BUTCE_SINIR_DURUM_ADLARI = {"taslak": "taslak", "onayli": "onaylı"}
+BUTCE_SINIR_HASTALIK = "{hastaliklar} için {durum} sınır"
+BUTCE_SINIR_GENEL = "Genel {durum} sınır"
+BUTCE_SINIR_DIYETISYEN = "Diyetisyeninizin belirlediği sınır"
 BUTCE_ONERI_BULUNAMADI = "Öneri bulunamadı."
 BUTCE_ONERI_SURESI_DOLDU = "Önerinin süresi doldu; yeniden önizleme isteyin."
 BUTCE_ONERI_UYGULANMIS = "Bu öneri daha önce uygulandı."
