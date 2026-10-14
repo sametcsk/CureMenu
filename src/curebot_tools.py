@@ -14,7 +14,6 @@ import asyncio
 import base64
 import json
 from dataclasses import dataclass, field, replace
-from datetime import datetime
 
 from fastapi import HTTPException
 from fastapi.concurrency import run_in_threadpool
@@ -47,6 +46,7 @@ from src.quality.food_constraints import (
 from src.quality.llm_constraints import llm_kisit_metni, llm_kisit_ozeti
 from src.verified_recipes import suz_tarifleri
 from src.presentation import klinik_sayilari_temizle_derin
+from src.saat import bugun as saat_bugun
 
 logger = get_logger(__name__)
 
@@ -84,7 +84,8 @@ GORME_ANAHTARI = "__gorme__"
 
 
 def _bugun() -> str:
-    return datetime.now().strftime("%Y-%m-%d")
+    # Takip kartıyla aynı gün: tek saat kaynağı (APP_TZ), sunucunun UTC günü değil.
+    return saat_bugun().isoformat()
 
 
 def _snapshot(ctx: CureBotContext):
