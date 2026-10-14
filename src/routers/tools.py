@@ -1404,9 +1404,9 @@ WARNING: Provide your response ONLY in the following JSON format. Do not use mar
         return {"success": True, "result": data}
 
     elif req.action_type == "snack":
-        import datetime
+        from src import saat
         gunler = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
-        bugun = gunler[datetime.datetime.now().weekday()]
+        bugun = gunler[saat.bugun().weekday()]
 
         instruction = f"""The user stated they are currently craving a snack/dessert.
 CURRENT SYSTEM DAY: Today is {bugun}. Please use the menu for {bugun} as your reference point.

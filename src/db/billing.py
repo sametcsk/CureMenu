@@ -23,6 +23,7 @@ from pathlib import Path
 import sqlite3
 from typing import Any
 
+from src import saat
 from src.db.core import _ensure_db, get_connection, immediate_transaction
 
 logger = logging.getLogger("healmenu.db.billing")
@@ -126,7 +127,7 @@ def etkin_tier(abonelik: dict[str, Any] | None, simdi: datetime | None = None) -
     bitis = abonelik.get("bitis_at")
     if bitis:
         try:
-            if datetime.fromisoformat(bitis) <= (simdi or datetime.now()):
+            if datetime.fromisoformat(bitis) <= (simdi or saat.simdi()):
                 return VARSAYILAN_TIER
         except (TypeError, ValueError):
             # An unparseable expiry is treated as expired, not as never-expiring.
@@ -185,7 +186,7 @@ def abonelik_kaydet_db(
     database, its logs, or its telemetry.
     """
     _ensure_db()
-    simdi = datetime.now().isoformat()
+    simdi = saat.simdi().isoformat()
 
     with immediate_transaction(conn) as _conn:
         cursor = _conn.cursor()
@@ -267,7 +268,7 @@ def kota_tuket_db(
         raise ValueError(f"bilinmeyen kota islemi: {islem}")
 
     _ensure_db()
-    an = simdi or datetime.now()
+    an = simdi or saat.simdi()
     an_iso = an.isoformat()
 
     with immediate_transaction(conn) as _conn:
@@ -328,7 +329,7 @@ def kota_iade_et_db(
                AND {alan} > 0
                AND donem_baslangic <= ?
             """,
-            (datetime.now().isoformat(), account_id, tuketim_ani),
+            (saat.simdi().isoformat(), account_id, tuketim_ani),
         )
         iade_edildi = cursor.rowcount == 1
 
@@ -344,7 +345,7 @@ def kota_durumu_db(
     fresh allowance rather than last period's exhausted one.
     """
     _ensure_db()
-    an = simdi or datetime.now()
+    an = simdi or saat.simdi()
 
     with get_connection(conn) as _conn:
         cursor = _conn.cursor()

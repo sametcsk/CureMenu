@@ -1120,6 +1120,40 @@ def test_snack_explicit_safe_substitutes_are_not_blocked(mock_llm, client):
     assert "Chia pudingi" in response.json()["result"]["snack_onerileri"]
 
 
+@pytest.mark.parametrize(
+    ("utc_gun", "beklenen", "utc_gun_adi"),
+    # İki farklı gün: gerçek saati okuyan eski kod ikisini birden geçemez.
+    [(13, "Çarşamba", "Salı"), (14, "Perşembe", "Çarşamba")],
+)
+@patch("src.routers.tools.invoke_with_model_fallback")
+def test_snack_gunu_istanbul_gunune_gore(mock_llm, client, sabit_saat, utc_gun, beklenen, utc_gun_adi):
+    """22:30 UTC = İstanbul'da ertesi gün 01:30; öneri İstanbul gününün menüsüne bakmalı."""
+    from datetime import datetime, timezone
+
+    sabit_saat.ayarla(datetime(2026, 10, utc_gun, 22, 30, tzinfo=timezone.utc))
+    login_with_profile(client, "5554445576", "Snack Gun Test")
+    mock_llm.return_value = type(
+        "Response",
+        (),
+        {
+            "content": (
+                '{"snacks": [{"name":"Yoğurt kasesi","ingredients":["yoğurt"],'
+                '"preparation":"Kaseye alın.","why_it_fits":"Porsiyon kontrollüdür."}]}'
+            )
+        },
+    )()
+
+    response = client.post(
+        "/api/plan-action",
+        json={"action_type": "snack", "meal_text": "Snack Request", "plan_text": "Çarşamba: plan", "kimin_icin": "kendim"},
+    )
+
+    assert response.status_code == 200
+    istem = str(mock_llm.call_args_list[0])
+    assert f"Today is {beklenen}" in istem
+    assert f"Today is {utc_gun_adi}" not in istem
+
+
 def test_chat_explicit_allergy_conflict_returns_without_model(client, monkeypatch):
     login_with_profile(
         client,

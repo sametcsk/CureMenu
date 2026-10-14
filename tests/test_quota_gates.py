@@ -379,3 +379,20 @@ def test_quota_bypass_acikken_klinik_422_yine_kazanir(client, monkeypatch):
 
     assert res.status_code == 422
     assert res.json()["error"]["code"] == "UNRESOLVED_PROFILE_HEALTH"
+
+
+def test_kota_donemi_tek_saat_kaynagindan(test_db_path, sabit_saat):
+    """Kota dönemi `src.saat`'ten başlar: 22:30 UTC -> İstanbul 01:30 (ertesi gün)."""
+    from datetime import datetime, timezone
+
+    from src.db.billing import kota_durumu_db
+    from src.quota_gate import kota_tuket_veya_reddet
+
+    sabit_saat.ayarla(datetime(2026, 10, 13, 22, 30, tzinfo=timezone.utc))
+    fis = kota_tuket_veya_reddet("hesap-saat-1", "chat")
+
+    assert fis is not None
+    assert fis.tuketim_ani.startswith("2026-10-14T01:30")
+    durum = kota_durumu_db("hesap-saat-1")
+    assert durum["donem_baslangic"].startswith("2026-10-14T01:30")
+    assert durum["sifirlanma_tarihi"].startswith("2026-11-13T01:30")
