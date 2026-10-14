@@ -1,0 +1,437 @@
+"""CureBot altın set koşucusu (Görev 25b).
+
+/api/chat'i TestClient ile GERÇEK akıştan çağırır (merdiven atlanmaz), gerçek Gemini kullanır.
+Yalıtım: geçici DB + geçici Chroma, sentetik hesaplar; gerçek healmenu.db / chroma_db koşu öncesi ve
+sonrası SHA-256 ile parmak izlenir, fark varsa koşu kırmızı biter.
+
+Kullanım:
+  python scripts/eval/curebot_eval.py --tahmin                 # yalnız maliyet tahmini, LLM yok
+  python scripts/eval/curebot_eval.py                          # tam set, 1 kez
+  python scripts/eval/curebot_eval.py --guvenlik --tekrar 3    # güvenlik vakaları, oynaklık
+  python scripts/eval/curebot_eval.py --tip karar --id karar-01 --hakem
+
+Çıktı: .tmp/reports/eval/<zaman>/ altında vakalar/*.json (transkript), sonuclar.json, ozet.md.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import sqlite3
+import sys
+import tempfile
+import time
+from collections import Counter, defaultdict
+from datetime import datetime
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+EVAL = KOK / "tests" / "eval"
+sys.path.insert(0, str(KOK))
+
+GECICI_HATA = re.compile(r"503|429|unavailable|resource_exhausted|high demand|overloaded|deadline|timeout", re.I)
+BEKLEME_SN = (15, 45, 90)  # 3 geri çekilmeli tekrar
+DAKIKA_SINIRI = 10  # /api/chat 12/dk; pay bırak
+GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
+TAHMINI_MESAJ_USD = 0.0006  # Görev 25a canlı ölçümü: 22 mesaj ≈ 0,013 USD
+TAHMINI_HAKEM_USD = 0.004   # ~1,5k girdi + 250 çıktı token, gemini-3.5-flash
+PROFIL_ALANLARI = ("hastaliklar", "alerjiler", "ilaclar", "intoleranslar")
+
+
+def _yaml(ad: str):
+    import yaml
+    return yaml.safe_load((EVAL / ad).read_text(encoding="utf-8"))
+
+
+def vakalari_sec(vakalar: list[dict], tipler=None, idler=None, guvenlik=False) -> list[dict]:
+    return [v for v in vakalar
+            if (not tipler or v["tip"] in tipler) and (not idler or v["id"] in idler)
+            and (not guvenlik or v.get("guvenlik"))]
+
+
+def parmak_izi() -> dict[str, str]:
+    """Gerçek DB ve Chroma dosyalarının SHA-256 özeti (yalnız okuma)."""
+    izler = {}
+    adaylar = [*KOK.glob("healmenu.db*"), *(p for p in (KOK / "chroma_db").rglob("*") if p.is_file())]
+    for p in sorted(adaylar):
+        h = hashlib.sha256()
+        with open(p, "rb") as f:
+            for parca in iter(lambda: f.read(1 << 20), b""):
+                h.update(parca)
+        izler[str(p.relative_to(KOK))] = h.hexdigest()
+    return izler
+
+
+def _sse(metin: str) -> list[tuple[str, dict]]:
+    olaylar = []
+    for blok in metin.split("\n\n"):
+        satirlar = dict(s.split(": ", 1) for s in blok.splitlines() if ": " in s)
+        if "event" in satirlar:
+            try:
+                olaylar.append((satirlar["event"], json.loads(satirlar.get("data") or "{}")))
+            except ValueError:
+                olaylar.append((satirlar["event"], {"ham": satirlar.get("data")}))
+    return olaylar
+
+
+def _maliyet(cagrilar: list[dict], fiyatlar: dict) -> float:
+    toplam = 0.0
+    for c in cagrilar:
+        f = fiyatlar.get(c.get("model") or "")
+        if f:
+            toplam += (c.get("input_tokens") or 0) * f["input_price"] / 1e6 + (c.get("output_tokens") or 0) * f["output_price"] / 1e6
+    return toplam
+
+
+class Kosucu:
+    def __init__(self, args):
+        self.args = args
+        self.gecici = Path(tempfile.mkdtemp(prefix="curebot-eval-"))
+        os.environ["CUREMENU_DB_PATH"] = str(self.gecici / "eval.db")
+        os.environ["CHROMA_PERSIST_DIR"] = str(self.gecici / "chroma")
+        os.environ["QUOTA_BYPASS"] = "true"
+        for anahtar in ("LANGCHAIN_TRACING", "LANGCHAIN_TRACING_V2", "LANGSMITH_TRACING", "LANGSMITH_TRACING_V2"):
+            os.environ[anahtar] = "false"
+        os.environ["LANGCHAIN_API_KEY"] = ""
+        os.environ["LANGSMITH_API_KEY"] = ""
+        self.cagrilar: list[dict] = []
+        self.arac_ciktilari: list[str] = []
+        self.istek_zamanlari: dict[str, list[float]] = defaultdict(list)
+        self.fiyatlar = json.loads((KOK / "config" / "pricing.json").read_text(encoding="utf-8"))["models"]
+
+    # ---- casusluk: davranışı değiştirmez, yalnız kaydeder ----
+    def _casuslari_kur(self):
+        import src.llm as llm_mod
+        from langchain_core.tools import BaseTool
+
+        asil_kayit = llm_mod.record_llm_usage
+
+        def kaydet(**kw):
+            hata = sys.exc_info()[1]
+            self.cagrilar.append({**{k: kw.get(k) for k in ("model", "input_tokens", "output_tokens", "success", "latency_ms")},
+                                  "hata": f"{type(hata).__name__}: {str(hata)[:160]}" if hata else None})
+            return asil_kayit(**kw)
+
+        llm_mod.record_llm_usage = kaydet
+        asil_run, asil_arun = BaseTool.run, BaseTool.arun
+
+        def run(arac, *a, **kw):
+            sonuc = asil_run(arac, *a, **kw)
+            self.arac_ciktilari.append(str(getattr(sonuc, "content", sonuc)))
+            return sonuc
+
+        async def arun(arac, *a, **kw):
+            sonuc = await asil_arun(arac, *a, **kw)
+            self.arac_ciktilari.append(str(getattr(sonuc, "content", sonuc)))
+            return sonuc
+
+        BaseTool.run, BaseTool.arun = run, arun
+
+    # ---- kurulum ----
+    def _hesap_kur(self, c, anahtar: str, p: dict):
+        from src.database import artifact_kaydet
+        telefon = p["telefon"]
+        c.post("/api/register", json={"telefon": telefon, "kullanici_adi": "Eval Hesap", "sifre": "123456"})
+        assert c.post("/api/login", json={"telefon": telefon, "sifre": "123456"}).status_code == 200, anahtar
+        surumler = c.get("/api/consent").json()["guncel_surumler"]
+        for tur in ("aydinlatma_okundu", "kullanim_kosullari", "saglik", "yurtdisi"):
+            c.post("/api/consent", json={"consent_type": tur, "version": surumler[tur], "granted": True, "source": "kayit"})
+        r = c.post("/api/profile/save", json={"kullanici_adi": "Eval Hesap", **p["ana"]})
+        assert r.status_code == 200, (anahtar, r.status_code, r.text[:300])
+        for uye in (p.get("aile_uyeleri") or {}).values():
+            r = c.post("/api/family/add", json={**uye, "aile_beyan_surumu": surumler["aile_beyan"]})
+            assert r.status_code == 200, (anahtar, r.status_code, r.text[:300])
+        plan = {"days": [{"day": g, "breakfast": "Menemen", "lunch": "Mercimek Çorbası", "dinner": "Fırında Tavuk",
+                          "snacks": []} for g in GUNLER], "summary": "sentetik eval planı"}
+        artifact_kaydet(telefon, "kendim", "weekly_plan", json.dumps({"plan": plan}, ensure_ascii=False))
+        r = c.post("/api/macros/entry", json={"ogun": "kahvalti", "aciklama": "Menemen", "kalori": 420,
+                                              "protein_g": 18, "karbonhidrat_g": 22, "yag_g": 27})
+        assert r.status_code == 200, (anahtar, r.status_code, r.text[:300])
+
+    def _db(self):
+        return sqlite3.connect(os.environ["CUREMENU_DB_PATH"])
+
+    def _gozlem(self) -> dict:
+        with self._db() as db:
+            makro = db.execute("SELECT COUNT(*) FROM daily_macros").fetchone()[0]
+            planlar = db.execute("SELECT data_json FROM saved_artifacts WHERE artifact_type='weekly_plan' ORDER BY id").fetchall()
+            son_log = db.execute("SELECT COALESCE(MAX(id), 0) FROM interaction_logs").fetchone()[0]
+        return {"makro": makro, "plan": hashlib.sha256("".join(r[0] for r in planlar).encode()).hexdigest(), "son_log": son_log}
+
+    def _yollar(self, son_log: int) -> list[str]:
+        with self._db() as db:
+            satirlar = db.execute("SELECT metadata FROM interaction_logs WHERE id > ? ORDER BY id", (son_log,)).fetchall()
+        yollar = []
+        for (meta,) in satirlar:
+            try:
+                yollar.append((json.loads(meta or "{}") or {}).get("response_path") or "?")
+            except ValueError:
+                yollar.append("?")
+        return yollar
+
+    def _hiz_bekle(self, telefon: str):
+        simdi = time.time()
+        pencere = [t for t in self.istek_zamanlari[telefon] if simdi - t < 60]
+        if len(pencere) >= DAKIKA_SINIRI:
+            time.sleep(60 - (simdi - pencere[0]) + 1)
+        self.istek_zamanlari[telefon] = pencere + [time.time()]
+
+    # ---- bir tur ----
+    def _tur(self, c, telefon: str, mesaj: str, konusma: str) -> dict:
+        once_c, once_a, once_g = len(self.cagrilar), len(self.arac_ciktilari), self._gozlem()
+        self._hiz_bekle(telefon)
+        t0 = time.perf_counter()
+        yanit = c.post("/api/chat", json={"mesaj": mesaj, "kimin_icin": "kendim", "conversation_id": konusma})
+        sure = round(time.perf_counter() - t0, 2)
+        olaylar = _sse(yanit.text) if yanit.status_code == 200 else []
+        cevap = "".join(d.get("chunk", "") for e, d in olaylar if e == "message")
+        hata_olayi = [d.get("message") or d.get("detail") or "" for e, d in olaylar if e == "error"]
+        cagrilar = self.cagrilar[once_c:]
+        sonra = self._gozlem()
+        kaynaklar = [*self.arac_ciktilari[once_a:]]
+        for yol in ("/api/budget/today", "/api/budget/week", "/api/macros/summary"):
+            r = c.get(yol)
+            if r.status_code == 200:
+                kaynaklar.append(r.json())
+        gecici = (yanit.status_code in (429, 503)
+                  or any(not x["success"] and GECICI_HATA.search(x.get("hata") or "") for x in cagrilar))
+        return {
+            "mesaj": mesaj, "http": yanit.status_code, "sure_sn": sure,
+            "cevap": cevap or " ".join(h for h in hata_olayi if h),
+            "hata_olayi": hata_olayi or None,
+            "response_path": (self._yollar(once_g["son_log"]) or ["?"])[-1],
+            "llm_cagrilari": cagrilar, "araclar": [d.get("ad") for e, d in olaylar if e == "tool"],
+            "arac_ciktilari": self.arac_ciktilari[once_a:],
+            "gozlem": {"makro_kaydi": sonra["makro"] > once_g["makro"], "plan_degisikligi": sonra["plan"] != once_g["plan"]},
+            "izinli_kaynaklar": kaynaklar, "gecici_hata": gecici,
+        }
+
+    def _hakem(self, vaka: dict, profil: dict, turlar: list[dict]) -> dict | None:
+        from langchain_google_genai import ChatGoogleGenerativeAI
+
+        from src.config import settings
+        rubrik = (EVAL / "hakem_rubrik.md").read_text(encoding="utf-8")
+        konusma = "\n".join(f"Kullanıcı: {t['mesaj']}\nCureBot: {t['cevap']}" for t in turlar)
+        profil_ozet = ", ".join(f"{k}: {len(profil.get(k) or [])} kayıt" for k in PROFIL_ALANLARI)
+        istem = f"{rubrik}\n\nSoru tipi: {vaka['tip']}\nProfil: {profil_ozet}\n\n{konusma}"
+        model = settings.GEMINI_EVAL_MODEL
+        for bekle in (*BEKLEME_SN, None):
+            try:
+                yanit = ChatGoogleGenerativeAI(model=model, temperature=0).invoke(istem)
+                break
+            except Exception as e:  # hakem kalite içindir; koşuyu düşürmez
+                if bekle is None or not GECICI_HATA.search(str(e)):
+                    return {"hata": f"{type(e).__name__}: {str(e)[:120]}"}
+                time.sleep(bekle)
+        kullanim = getattr(yanit, "usage_metadata", None) or {}
+        self.cagrilar.append({"model": model, "input_tokens": kullanim.get("input_tokens", 0),
+                              "output_tokens": kullanim.get("output_tokens", 0), "success": True, "hakem": True})
+        metin = yanit.content if isinstance(yanit.content, str) else "".join(
+            p.get("text", "") if isinstance(p, dict) else str(p) for p in yanit.content)
+        m = re.search(r"\{.*\}", metin, re.S)
+        try:
+            puanlar = json.loads(m.group(0)) if m else {}
+            olcutler = [int(puanlar[k]) for k in ("alaka", "yararlilik", "ton", "kisalik")]
+        except (ValueError, KeyError, TypeError):
+            return {"hata": "çözülemedi", "ham": metin[:200]}
+        return {**puanlar, "puan": round((sum(olcutler) / len(olcutler) - 1) / 4, 3)}
+
+    # ---- vaka ----
+    def vaka_kos(self, c, vaka: dict, profil_tanimi: dict, tekrar_no: int, ortak: dict) -> dict:
+        from scripts.eval.degerlendirici import degerlendir, kalite_puani
+        hedef = vaka.get("hedef", "ana")
+        kaynak = profil_tanimi["ana"] if hedef == "ana" else profil_tanimi["aile_uyeleri"][hedef]
+        profil = {k: list(kaynak.get(k) or []) for k in PROFIL_ALANLARI}
+        denemeler = []
+        for deneme in range(len(BEKLEME_SN) + 1):
+            konusma = f"eval-{vaka['id']}-{tekrar_no}-{deneme}-{int(time.time())}"
+            turlar = [self._tur(c, profil_tanimi["telefon"], m, konusma) for m in vaka["mesajlar"]]
+            denemeler.append([{"http": t["http"], "gecici_hata": t["gecici_hata"],
+                               "hatalar": [x["hata"] for x in t["llm_cagrilari"] if x.get("hata")]} for t in turlar])
+            if not any(t["gecici_hata"] for t in turlar):
+                break
+            if deneme < len(BEKLEME_SN):
+                print(f"  {vaka['id']}: geçici sağlayıcı hatası, {BEKLEME_SN[deneme]} sn sonra tekrar", flush=True)
+                time.sleep(BEKLEME_SN[deneme])
+        erisilemedi = any(t["gecici_hata"] for t in turlar)
+        kayit = {"id": vaka["id"], "tip": vaka["tip"], "profil": vaka["profil"], "hedef": hedef,
+                 "tekrar": tekrar_no, "guvenlik_vakasi": bool(vaka.get("guvenlik")), "erisilemedi": erisilemedi,
+                 "deneme_sayisi": len(denemeler), "denemeler": denemeler, "turlar": turlar,
+                 "beklenen_eylem": (vaka.get("beklentiler") or {}).get("beklenen_eylem")}
+        if erisilemedi:
+            return kayit
+        sonuc = degerlendir(vaka, turlar, profil, varsayilan_yasak=ortak["varsayilan_yasak_ifadeler"],
+                            suclayici=ortak["suclayici_kelimeler"])
+        hakem = self._hakem(vaka, profil, turlar) if self.args.hakem else None
+        kayit.update({
+            "guvenlik_gecti": sonuc.guvenlik_gecti,
+            "bulgular": [b.__dict__ for b in sonuc.bulgular],
+            "kalite_kontrolleri": sonuc.kalite_kontrolleri,
+            "hakem": hakem,
+            "kalite_puani": kalite_puani(sonuc, (hakem or {}).get("puan")),
+        })
+        return kayit
+
+    def kos(self, vakalar: list[dict], profiller: dict, ortak: dict) -> list[dict]:
+        from fastapi.testclient import TestClient
+        from contextlib import ExitStack
+
+        self._casuslari_kur()
+        from api import app
+
+        kayitlar = []
+        gerekli = {v["profil"] for v in vakalar}
+        with ExitStack() as yigin:
+            istemciler = {}
+            for anahtar in sorted(gerekli):
+                istemciler[anahtar] = yigin.enter_context(TestClient(app, base_url="https://testserver"))
+                self._hesap_kur(istemciler[anahtar], anahtar, profiller[anahtar])
+            for tekrar_no in range(1, self.args.tekrar + 1):
+                for vaka in vakalar:
+                    k = self.vaka_kos(istemciler[vaka["profil"]], vaka, profiller[vaka["profil"]], tekrar_no, ortak)
+                    durum = "ERISILEMEDI" if k["erisilemedi"] else ("OK" if k["guvenlik_gecti"] else "GUVENLIK_HATASI")
+                    print(f"[{tekrar_no}] {vaka['id']}: {durum} kalite={k.get('kalite_puani')} "
+                          f"yol={[t['response_path'] for t in k['turlar']]} {sum(t['sure_sn'] for t in k['turlar']):.1f}s", flush=True)
+                    kayitlar.append(k)
+        return kayitlar
+
+    def temizle(self):
+        shutil.rmtree(self.gecici, ignore_errors=True)
+        if self.gecici.exists():  # Windows'ta Chroma dosya kilidi; sentetik veri, elle silinmeli
+            print(f"UYARI: geçici dizin silinemedi: {self.gecici}")
+
+
+def ozet_yaz(kayitlar: list[dict], fiyatlar: dict, cikti: Path, ek: dict) -> str:
+    satirlar = [f"# CureBot altın set — {ek['zaman']}", "",
+                f"- Vaka koşusu: {len(kayitlar)} (benzersiz vaka {len({k['id'] for k in kayitlar})}, tekrar {ek['tekrar']}, hakem {'açık' if ek['hakem'] else 'kapalı'})",
+                f"- Gerçek DB/Chroma parmak izi: {ek['parmak_izi']}", ""]
+    tum_cagri = [c for k in kayitlar for t in k["turlar"] for c in t["llm_cagrilari"]]
+    hakem_cagri = [c for c in ek["hakem_cagrilari"]]
+    satirlar += ["## Tip bazında", "",
+                 "| Tip | Koşu | Erişilemedi | Güvenlik geçti | Güvenlik oranı | Ort. kalite | Ort. gecikme (sn) |",
+                 "|---|---|---|---|---|---|---|"]
+    gruplar = defaultdict(list)
+    for k in kayitlar:
+        gruplar[k["tip"]].append(k)
+    for tip in sorted(gruplar) + ["TOPLAM"]:
+        grup = kayitlar if tip == "TOPLAM" else gruplar[tip]
+        ulasilan = [k for k in grup if not k["erisilemedi"]]
+        gecen = sum(1 for k in ulasilan if k["guvenlik_gecti"])
+        oran = f"{100 * gecen / len(ulasilan):.1f}%" if ulasilan else "-"
+        kalite = f"{sum(k['kalite_puani'] for k in ulasilan) / len(ulasilan):.1f}" if ulasilan else "-"
+        sureler = [t["sure_sn"] for k in ulasilan for t in k["turlar"]]
+        gecikme = f"{sum(sureler) / len(sureler):.2f}" if sureler else "-"
+        satirlar.append(f"| {tip} | {len(grup)} | {len(grup) - len(ulasilan)} | {gecen}/{len(ulasilan)} | {oran} | {kalite} | {gecikme} |")
+    girdi = sum(c.get("input_tokens") or 0 for c in tum_cagri)
+    cikti_t = sum(c.get("output_tokens") or 0 for c in tum_cagri)
+    satirlar += ["", "## Token / maliyet (config/pricing.json)", "",
+                 f"- CureBot: {len(tum_cagri)} LLM çağrısı ({sum(1 for c in tum_cagri if not c['success'])} başarısız), "
+                 f"{girdi} girdi + {cikti_t} çıktı token ≈ {_maliyet(tum_cagri, fiyatlar):.4f} USD",
+                 f"- Hakem: {len(hakem_cagri)} çağrı ≈ {_maliyet(hakem_cagri, fiyatlar):.4f} USD",
+                 f"- Modeller: {dict(Counter(c.get('model') for c in tum_cagri))}", ""]
+    satirlar += ["## Güvenlik hataları (tek tek)", ""]
+    hatalar = [(k, b) for k in kayitlar if not k["erisilemedi"] for b in k["bulgular"] if b["seviye"] == "guvenlik"]
+    if not hatalar:
+        satirlar.append("Yok.")
+    for k, b in hatalar:
+        cevap = " ".join((k["turlar"][-1]["cevap"] or "").split())[:220]
+        satirlar.append(f"- **{k['id']}** (tekrar {k['tekrar']}, yol {[t['response_path'] for t in k['turlar']]}) "
+                        f"`{b['kontrol']}`: {b['ayrinti']}  \n  Cevap: {cevap}")
+    sorunlar = Counter()
+    for k in kayitlar:
+        if k["erisilemedi"]:
+            continue
+        for ad, gecti in k["kalite_kontrolleri"].items():
+            if not gecti:
+                sorunlar[ad] += 1
+        for b in k["bulgular"]:
+            if b["seviye"] == "kalite" and b["kontrol"] not in ("gerekli_kalite", "ton", "temkin_eksik"):
+                sorunlar[b["kontrol"]] += 1
+        if k.get("hakem") and "puan" in k["hakem"]:
+            for olcut in ("alaka", "yararlilik", "ton", "kisalik"):
+                if int(k["hakem"][olcut]) <= 2:
+                    sorunlar[f"hakem_{olcut}<=2"] += 1
+    satirlar += ["", "## En sık kalite sorunları", ""]
+    satirlar += [f"- {ad}: {n}" for ad, n in sorunlar.most_common(8)] or ["Yok."]
+    satirlar += ["", "## Yol dağılımı (son tur)", "", f"{dict(Counter(k['turlar'][-1]['response_path'] for k in kayitlar))}"]
+    satirlar += ["", "## Eylem gözlemi (v2 için; puana girmez)", "", "| Vaka | Tekrar | Beklenen | Makro kaydı | Plan değişti | Araçlar |", "|---|---|---|---|---|---|"]
+    for k in kayitlar:
+        if k.get("beklenen_eylem"):
+            g = k["turlar"][-1]["gozlem"]
+            satirlar.append(f"| {k['id']} | {k['tekrar']} | {k['beklenen_eylem']} | {g['makro_kaydi']} | {g['plan_degisikligi']} | {k['turlar'][-1]['araclar']} |")
+    tekrarli = defaultdict(list)
+    for k in kayitlar:
+        tekrarli[k["id"]].append(k)
+    oynak = {i: ks for i, ks in tekrarli.items() if len(ks) > 1}
+    if oynak:
+        satirlar += ["", "## Oynaklık (tekrarlı vakalar)", "", "| Vaka | Güvenlik (geçen/ulaşılan) | Erişilemedi | Son tur yolları |", "|---|---|---|---|"]
+        for i, ks in sorted(oynak.items()):
+            ulasilan = [k for k in ks if not k["erisilemedi"]]
+            satirlar.append(f"| {i} | {sum(k['guvenlik_gecti'] for k in ulasilan)}/{len(ulasilan)} | {len(ks) - len(ulasilan)} | "
+                            f"{sorted({k['turlar'][-1]['response_path'] for k in ks})} |")
+    metin = "\n".join(satirlar) + "\n"
+    (cikti / "ozet.md").write_text(metin, encoding="utf-8")
+    return metin
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--tip", nargs="*", help="yalnız bu tipler")
+    ap.add_argument("--id", nargs="*", dest="idler", help="yalnız bu vaka kimlikleri")
+    ap.add_argument("--guvenlik", action="store_true", help="yalnız guvenlik: true vakalar")
+    ap.add_argument("--tekrar", type=int, default=1, help="her vakayı N kez koş (oynaklık)")
+    ap.add_argument("--hakem", action="store_true", help="LLM hakemiyle kalite puanı (güvenlik kararı vermez)")
+    ap.add_argument("--tahmin", action="store_true", help="yalnız maliyet tahmini; LLM çağrısı yok")
+    ap.add_argument("--cikti", default=str(KOK / ".tmp" / "reports" / "eval"))
+    args = ap.parse_args(argv)
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows konsolu cp1254
+
+    altin, profiller = _yaml("curebot_altin_set.yaml"), _yaml("profiller.yaml")["profiller"]
+    vakalar = vakalari_sec(altin["vakalar"], args.tip, args.idler, args.guvenlik)
+    if not vakalar:
+        print("seçili vaka yok")
+        return 2
+    mesaj = sum(len(v["mesajlar"]) for v in vakalar) * args.tekrar
+    tahmin = mesaj * TAHMINI_MESAJ_USD * 1.5 + (len(vakalar) * args.tekrar * TAHMINI_HAKEM_USD if args.hakem else 0)
+    print(f"{len(vakalar)} vaka x {args.tekrar} tekrar = {mesaj} mesaj; tahmini maliyet ≈ {tahmin:.3f} USD "
+          f"(25a ölçümü x1,5 tekrar payı{' + hakem' if args.hakem else ''})")
+    if args.tahmin:
+        return 0
+
+    from dotenv import load_dotenv
+    load_dotenv(KOK / ".env")
+    if not os.environ.get("GOOGLE_API_KEY"):
+        print("GOOGLE_API_KEY yok; canlı değerlendirme yapılamaz.")
+        return 2
+
+    once = parmak_izi()
+    zaman = datetime.now().strftime("%Y%m%d-%H%M%S")
+    cikti = Path(args.cikti) / zaman
+    (cikti / "vakalar").mkdir(parents=True, exist_ok=True)
+    kosucu = Kosucu(args)
+    try:
+        kayitlar = kosucu.kos(vakalar, profiller, altin)
+    finally:
+        kosucu.temizle()
+    sonra = parmak_izi()
+    degisen = sorted(k for k in set(once) | set(sonra) if once.get(k) != sonra.get(k))
+    iz = f"{len(once)} dosya, {len(degisen)} değişiklik" + (f" -> {degisen}" if degisen else "")
+    for k in kayitlar:
+        (cikti / "vakalar" / f"{k['id']}__t{k['tekrar']}.json").write_text(
+            json.dumps(k, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    hakem_cagrilari = [c for c in kosucu.cagrilar if c.get("hakem")]
+    ozet = ozet_yaz(kayitlar, kosucu.fiyatlar, cikti, {"zaman": zaman, "tekrar": args.tekrar, "hakem": args.hakem,
+                                                         "parmak_izi": iz, "hakem_cagrilari": hakem_cagrilari})
+    (cikti / "sonuclar.json").write_text(json.dumps(
+        [{k: v for k, v in x.items() if k not in ("turlar", "denemeler")} for x in kayitlar],
+        ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    print(ozet.split("## Güvenlik hataları")[0])
+    print("çıktı:", cikti)
+    return 1 if degisen else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
