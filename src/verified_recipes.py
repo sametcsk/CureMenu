@@ -122,6 +122,8 @@ def suz_tarifleri(
             # Sodyum NULL = "bilinmiyor" (0 değil); günlük bütçe motoru (Görev 23a) bunu 0 saymaz.
             "sodyum_mg": recipe.get("sodyum_mg") if sayilar_acik else None,
             # Potasyum/fosfor NULL = bilinmiyor (Görev 23a-2); kaynak ayrı alanda (besin_kaynagi kalori/makro içindir).
+            # Sodyum bilinmiyorsa: bilinen malzemelerin sodyumu = ALT SINIR (tuz negatif olamaz); değer DEĞİL.
+            "sodyum_alt_sinir_mg": _sodyum_alt_siniri(recipe) if sayilar_acik else None,
             "potasyum_mg": recipe.get("potasyum_mg") if sayilar_acik else None,
             "fosfor_mg": recipe.get("fosfor_mg") if sayilar_acik else None,
             "mineral_kaynagi": recipe.get("mineral_kaynagi"),
@@ -133,6 +135,24 @@ def suz_tarifleri(
         if limit is not None and len(uygun) >= limit:
             break
     return uygun
+
+
+def _sodyum_alt_siniri(recipe: dict) -> float | None:
+    """Sodyum NULL olan tarifte porsiyon başı BİLİNEN sodyum (besin_detay_json.malzeme_dokumu; motorla aynı bölüm).
+
+    Sodyum biliniyorsa ya da hiçbir malzemenin sodyumu bilinmiyorsa None: "en az 0 mg" bilgi değildir."""
+    if recipe.get("sodyum_mg") is not None:
+        return None
+    try:
+        detay = json.loads(recipe.get("besin_detay_json") or "{}")
+    except (TypeError, ValueError):
+        return None
+    bilinen = [m["sodyum_mg"] for m in detay.get("malzeme_dokumu") or []
+               if isinstance(m, dict) and isinstance(m.get("sodyum_mg"), (int, float))]
+    porsiyon = detay.get("porsiyon_sayisi") or 1
+    if not bilinen or not isinstance(porsiyon, (int, float)) or porsiyon <= 0:
+        return None
+    return round(sum(bilinen) / porsiyon, 1)
 
 
 def malzeme_kisit_degerlendirmesi(snapshot, terimler: list[str]) -> tuple[list[str], list[str]]:

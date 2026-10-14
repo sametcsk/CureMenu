@@ -20,6 +20,9 @@
         sinirYok: 'Sınır belirlenmedi',
         potasyumKBH: 'Sınır belirlenmedi — hekiminize danışın',
         altSinir: 'Bazı kalemlerin değeri bilinmediği için gerçek değer en az bu kadardır.',
+        tuzBilinmiyor: 'bazı malzemelerin tuzu bilinmiyor',
+        sodyumKesin: 'Sodyum bugün üst sınırın üzerinde (bilinen kısım bile sınırı aşıyor).',
+        sodyumBilinmiyor: 'Sınırın aşılıp aşılmadığı bilinmiyor.',
         yukleniyor: 'Yükleniyor…',
         profilYok: 'Önce profilini oluştur; bütçe profil bilgilerine göre hesaplanır.',
         hata: 'Bütçe şu an gösterilemiyor. Birazdan tekrar dene.',
@@ -135,7 +138,7 @@
         return svg;
     }
 
-    function sodyumCubugu(t, hedef) {
+    function sodyumCubugu(t, hedef, asimi) {
         const s = hedef.sodyum_mg_ust;
         const kutu = h('div', 'min-w-0 flex-1');
         kutu.appendChild(h('p', 'text-sm font-bold', 'Sodyum'));
@@ -144,20 +147,29 @@
             kutu.appendChild(h('p', 'text-sm text-on-surface-variant', METIN.sinirYok));
             return kutu;
         }
-        const oran = Math.min(100, Math.max(0, (t.sodyum_mg / ust) * 100)); // yalnız çizim
+        // Bilinmeyen kalem varsa gösterilen sayı ALT SINIRDIR (API: sodyum_asimi.alt_sinir_mg); yoksa kesin toplam.
+        const sa = asimi || {};
+        const deger = sa.alt_sinir_mg != null ? sa.alt_sinir_mg : t.sodyum_mg;
+        const oran = Math.min(100, Math.max(0, (deger / ust) * 100)); // yalnız çizim
         const cubuk = h('div', 'mt-1 h-3 w-full overflow-hidden rounded-full bg-surface-container-high', null, {
             role: 'progressbar', 'aria-label': 'Sodyum tüketimi', 'aria-valuemin': '0',
-            'aria-valuemax': String(ust), 'aria-valuenow': String(t.sodyum_mg),
-            'aria-valuetext': `${mg(t.sodyum_mg)} / ${mg(ust)}`,
+            'aria-valuemax': String(ust), 'aria-valuenow': String(deger),
+            'aria-valuetext': `${sa.alt_sinir_mg != null ? 'en az ' : ''}${mg(deger)} / ${mg(ust)}`,
         });
         const dolgu = h('div', 'h-full rounded-full bg-primary');
         dolgu.style.width = `${oran}%`;
         cubuk.appendChild(dolgu);
         kutu.appendChild(cubuk);
-        let metin = `${t.sodyum_alt_sinir || t.sodyum_bilinmeyen_kalem ? 'en az ' : ''}${mg(t.sodyum_mg)} / ${mg(ust)}`;
-        kutu.appendChild(h('p', 'mt-1 text-sm', metin));
-        if (t.sodyum_bilinmeyen_kalem) {
-            kutu.appendChild(h('p', 'text-xs text-on-surface-variant', `${t.sodyum_bilinmeyen_kalem} kalemin sodyumu ${METIN.bilinmiyor}.`));
+        if (sa.alt_sinir_mg != null) {
+            kutu.appendChild(h('p', 'mt-1 text-sm', `en az ${mg(sa.alt_sinir_mg)} / ${mg(ust)}`, { 'data-sodyum-alt-sinir': '' }));
+            kutu.appendChild(h('p', 'text-xs text-on-surface-variant', `en az ${mg(sa.alt_sinir_mg)} — ${METIN.tuzBilinmiyor}`));
+        } else {
+            kutu.appendChild(h('p', 'mt-1 text-sm', `${mg(t.sodyum_mg)} / ${mg(ust)}`));
+        }
+        if (sa.durum === 'kesin') {
+            kutu.appendChild(h('p', 'text-sm font-bold', METIN.sodyumKesin, { 'data-sodyum-asim': 'kesin', role: 'status' }));
+        } else if (sa.durum === 'bilinmiyor') {
+            kutu.appendChild(h('p', 'text-xs text-on-surface-variant', METIN.sodyumBilinmiyor, { 'data-sodyum-asim': 'bilinmiyor' }));
         }
         const kaynak = s.kaynak_turu === 'diyetisyen' ? METIN.kaynakDiyetisyen : (s.taslak ? METIN.kaynakTaslak : METIN.kaynakKayitli);
         kutu.appendChild(h('p', 'text-xs text-on-surface-variant', kaynak));
@@ -184,7 +196,7 @@
             m.appendChild(h('p', 'text-sm', hedef.kcal_mesaj || ''));
             satir.appendChild(m);
         }
-        satir.appendChild(sodyumCubugu(t, hedef));
+        satir.appendChild(sodyumCubugu(t, hedef, d.sodyum_asimi));
         kok.appendChild(satir);
         if (t.alt_sinir) kok.appendChild(h('p', 'mt-3 text-xs text-on-surface-variant', METIN.altSinir));
 
