@@ -1,59 +1,91 @@
 {
   "surum": "2026-10-08",
-  "aciklama": "Yemek adı arama (GET /api/foods/search) için insan okunur Türkçe ad -> USDA SR Legacy kaydı eşlemesi. YALNIZ açık karşılığı olanlar yazılır; belirsiz olanlar 'eslenemeyen' bölümündedir ve TAHMİN EDİLMEZ. Değerler core_foods tablosundan okunur; porsiyon gramajı USDA food_portion kaydındandır (not alanı).",
+  "aciklama": "Yemek adı arama (GET /api/foods/search) için insan okunur Türkçe ad -> USDA SR Legacy kaydı eşlemesi. YALNIZ açık karşılığı olanlar yazılır; belirsiz olanlar 'eslenemeyen' bölümündedir ve TAHMİN EDİLMEZ. Değerler core_foods tablosundan okunur; porsiyon gramajı USDA food_portion kaydındandır (not alanı). (Görev 24b: simit, mercimek çorbası, menemen, kuru fasulye, pilav, ayran, lahmacun, pide artık data/standart_yemekler.json'da; diyetisyen onayına kadar 'taslak'.)",
   "kaynak": "USDA FoodData Central -- SR Legacy 2018-04 (kamu malı)",
   "yemekler": [
     {
       "id": "haslanmis_yumurta",
       "ad": "haşlanmış yumurta",
-      "takma_adlar": ["haşlama yumurta", "yumurta haşlanmış"],
+      "takma_adlar": [
+        "haşlama yumurta",
+        "yumurta haşlanmış"
+      ],
       "food_id": "01129",
       "usda_adi": "Egg, whole, cooked, hard-boiled",
-      "birimler": {"adet": 50.0, "yumurta": 50.0},
-      "varsayilan_porsiyon": {"metin": "1 adet", "gram": 50.0},
+      "birimler": {
+        "adet": 50.0,
+        "yumurta": 50.0
+      },
+      "varsayilan_porsiyon": {
+        "metin": "1 adet",
+        "gram": 50.0
+      },
       "not": "USDA food_portion: 1 large = 50 g"
     },
     {
       "id": "tam_bugday_ekmegi",
       "ad": "tam buğday ekmeği",
-      "takma_adlar": ["tam buğday ekmek", "kepekli ekmek"],
+      "takma_adlar": [
+        "tam buğday ekmek",
+        "kepekli ekmek"
+      ],
       "food_id": "18075",
       "usda_adi": "Bread, whole-wheat, commercially prepared",
-      "birimler": {"dilim": 32.0},
-      "varsayilan_porsiyon": {"metin": "1 dilim", "gram": 32.0},
+      "birimler": {
+        "dilim": 32.0
+      },
+      "varsayilan_porsiyon": {
+        "metin": "1 dilim",
+        "gram": 32.0
+      },
       "not": "USDA food_portion: 1 slice = 32 g (ticari dilimli ekmek; ev/fırın ekmeği farklı olabilir)"
     },
     {
       "id": "beyaz_ekmek",
       "ad": "beyaz ekmek",
-      "takma_adlar": ["ekmek"],
+      "takma_adlar": [
+        "ekmek"
+      ],
       "food_id": "18069",
       "usda_adi": "Bread, white, commercially prepared",
-      "birimler": {"dilim": 29.0},
-      "varsayilan_porsiyon": {"metin": "1 dilim", "gram": 29.0},
+      "birimler": {
+        "dilim": 29.0
+      },
+      "varsayilan_porsiyon": {
+        "metin": "1 dilim",
+        "gram": 29.0
+      },
       "not": "USDA food_portion: 1 slice = 29 g (ticari dilimli ekmek; ev/fırın ekmeği farklı olabilir)"
     },
     {
       "id": "sekersiz_cay",
       "ad": "şekersiz çay",
-      "takma_adlar": ["çay", "demlenmiş çay", "siyah çay"],
+      "takma_adlar": [
+        "çay",
+        "demlenmiş çay",
+        "siyah çay"
+      ],
       "food_id": "14355",
       "usda_adi": "Beverages, tea, black, brewed, prepared with tap water",
-      "birimler": {"bardak": 237.0, "su bardağı": 237.0},
-      "varsayilan_porsiyon": {"metin": "1 bardak", "gram": 237.0},
+      "birimler": {
+        "bardak": 237.0,
+        "su bardağı": 237.0
+      },
+      "varsayilan_porsiyon": {
+        "metin": "1 bardak",
+        "gram": 237.0
+      },
       "not": "USDA food_portion: 1 cup (8 fl oz) = 237 g. Şeker/süt YOKTUR; eklenirse ayrı kalem girilmelidir."
     }
   ],
   "eslenemeyen": [
-    {"ad": "simit", "neden": "USDA'da açık karşılığı yok (susam, pekmez, hamur oranı değişken); tahmin edilmez"},
-    {"ad": "mercimek çorbası", "neden": "Ev yapımı çorba tarife bağlıdır; USDA'daki hazır çorba kayıtları aynı yemek değildir"},
-    {"ad": "lahmacun", "neden": "USDA'da açık karşılığı yok"},
-    {"ad": "pide", "neden": "USDA'da açık karşılığı yok (çeşit/iç harç değişken)"},
-    {"ad": "börek", "neden": "USDA'da açık karşılığı yok (çeşit/yağ oranı değişken)"},
-    {"ad": "baklava", "neden": "USDA'da açık karşılığı yok"},
-    {"ad": "ayran", "neden": "Tuz oranı değişken; USDA'da doğrudan karşılığı yok"},
-    {"ad": "kuru fasulye", "neden": "Tarife (et, sos, yağ) bağlıdır"},
-    {"ad": "pilav", "neden": "Tarife (yağ, tuz, su oranı) bağlıdır"},
-    {"ad": "menemen", "neden": "Tarife (yağ, tuz) bağlıdır"}
+    {
+      "ad": "börek",
+      "neden": "USDA'da açık karşılığı yok (çeşit/yağ oranı değişken)"
+    },
+    {
+      "ad": "baklava",
+      "neden": "USDA'da açık karşılığı yok"
+    }
   ]
 }

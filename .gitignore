@@ -39,6 +39,8 @@ data/rag_candidates/
 *.bak
 
 # Pytest tmp directories
+# `.tmp/` daha once yalniz `*.tmp` deseniyle dolayli hariçti; gecici DB kopyalari (PHI) burada birikir.
+.tmp/
 pytest-of-*/
 .pytest-final-tmp/
 

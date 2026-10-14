@@ -22,6 +22,7 @@ from src.messages import (
 )
 from src.models import RecipeRecommendation
 from src.privacy.consent import saglik_rizasi_sart
+from src.saat import bugun as saat_bugun
 from src.profile_context import resolve_profile_snapshot
 from src.food_search import ref_coz
 from src.quality.evidence import render_finding
@@ -75,7 +76,7 @@ class AliskanlikIstegi(BaseModel):
 
 def _tarih(tarih: str | None) -> date:
     if not tarih:
-        return date.today()
+        return saat_bugun()
     try:
         return date.fromisoformat(tarih)
     except ValueError:
@@ -170,15 +171,18 @@ def atistirmalik_onizleme(req: AtistirmalikIstegi, kimlik: str = Depends(get_cur
                           account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
     kalem = {"ad": req.ad, "kalori": req.kalori, "sodyum_mg": req.sodyum_mg}  # serbest giriş: kullanıcı beyanı, K/P bilinmiyor
     if req.arama_ref:
-        snapshot = resolve_profile_snapshot(kimlik, req.kimin_icin, db=db) if req.arama_ref.startswith("t:") else None
+        snapshot = resolve_profile_snapshot(kimlik, req.kimin_icin, db=db) if req.arama_ref.startswith(("t:", "s:")) else None
         secilen = ref_coz(db, req.arama_ref, snapshot=snapshot)
         if secilen is None:
             raise HTTPException(status_code=422, detail=BUTCE_ARAMA_REF_GECERSIZ)
         kalem = {
             "ad": secilen["ad"], "kalori": secilen["kalori"], "sodyum_mg": secilen["sodyum_mg"],
             "potasyum_mg": secilen["potasyum_mg"], "fosfor_mg": secilen["fosfor_mg"], "yaklasik": secilen["yaklasik"],
-            "besin_kaynagi": f"{secilen['kaynak']}:{secilen['food_id'] or secilen['recipe_id']}",
+            "besin_kaynagi": f"{secilen['kaynak']}:{secilen['food_id'] or secilen['recipe_id'] or secilen.get('standart_yemek_id')}",
         }
+        if secilen.get("alt_sinir"):
+            # Eksik (çözülemeyen) malzemeli yemeğin değeri ALT SINIRDIR; bütçeye gerçek değermiş gibi girmez: bilinmiyor.
+            kalem.update(kalori=None, sodyum_mg=None, potasyum_mg=None, fosfor_mg=None)
     return {"success": True, **servis.atistirmalik_onizle(_baglam(kimlik, account_id, req.kimin_icin, db), _tarih(req.tarih), kalem)}
 
 
@@ -194,7 +198,7 @@ def oneriyi_uygula(req: OneriUygulaIstegi, kimlik: str = Depends(get_current_use
 @router.get("/week")
 def hafta(kimin_icin: str = "kendim", kimlik: str = Depends(get_current_user),
           account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
-    return {"success": True, **servis.hafta(_baglam(kimlik, account_id, kimin_icin, db), date.today())}
+    return {"success": True, **servis.hafta(_baglam(kimlik, account_id, kimin_icin, db), saat_bugun())}
 
 
 @router.get("/habits")

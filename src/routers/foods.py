@@ -44,4 +44,7 @@ def yemek_ara(request: Request, q: str = "", limit: int = 8, kimin_icin: str = "
         sonuc = ara(db, q, limit=max(1, min(int(limit), 15)), snapshot=snapshot)
     except AramaSorguHatasi:
         raise HTTPException(status_code=422, detail=ARAMA_SORGU_GECERSIZ)
-    return {"success": True, **sonuc, "mesaj": None if sonuc["sonuclar"] else ARAMA_ESLESME_YOK}
+    mesaj = None
+    if not sonuc["sonuclar"]:
+        mesaj = (sonuc["taslak"] or sonuc["engellenen"] or {}).get("mesaj") or (sonuc["engellenen"] or {}).get("neden") or ARAMA_ESLESME_YOK
+    return {"success": True, **sonuc, "mesaj": mesaj}

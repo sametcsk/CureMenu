@@ -14,6 +14,7 @@ from typing import Any, Iterable
 
 from src.db.artifacts import artifact_getir, artifact_kaydet, artifact_sil
 from src.db.core import _ensure_db, get_connection
+from src.saat import simdi
 
 OGUN_DURUMLARI: tuple[str, ...] = ("yedim", "farkli", "yemedim")
 _ANA_OGUNLER: tuple[str, ...] = ("breakfast", "lunch", "dinner")
@@ -105,7 +106,7 @@ def ogun_durumu_kaydet_db(
                     durum = excluded.durum,
                     updated_at = excluded.updated_at
                 """,
-                (account_id, target_key, plan_ref, gun, ogun, durum, datetime.now().isoformat()),
+                (account_id, target_key, plan_ref, gun, ogun, durum, simdi().isoformat()),
             )
         _conn.commit()
 
@@ -137,7 +138,7 @@ def alternatif_sakla(telefon: str, target_key: str, degisimler: list[dict[str, A
     kimlik = secrets.token_urlsafe(16)
     veri = {
         "id": kimlik,
-        "bitis": (datetime.now() + ALT_OMRU).isoformat(),
+        "bitis": (simdi() + ALT_OMRU).isoformat(),
         "degisen_ogunler": degisimler,
     }
     artifact_kaydet(telefon, target_key, _ALT_TURU, json.dumps(veri, ensure_ascii=False), conn=conn)
@@ -151,7 +152,7 @@ def alternatif_getir(telefon: str, target_key: str, kimlik: str, conn=None) -> l
         return None
     try:
         veri = json.loads(kayit["data_json"])
-        gecerli = secrets.compare_digest(str(veri["id"]), kimlik) and veri["bitis"] > datetime.now().isoformat()
+        gecerli = secrets.compare_digest(str(veri["id"]), kimlik) and veri["bitis"] > simdi().isoformat()
     except (TypeError, ValueError, KeyError):
         return None
     return veri["degisen_ogunler"] if gecerli else None

@@ -1,0 +1,1793 @@
+{
+  "surum": "2026-10-08",
+  "aciklama": "Temel Türk yemekleri için standart tarif tanımları (Görev 24b). İLKE: gramaj bir girdidir; diyetisyen onaylamadan (durum='onayli') kullanıcıya gösterilmez ve hiçbir hesaba girmez. Değerler malzemelerden USDA ile deterministik hesaplanır (LLM sayı üretmez). porsiyon değeri = tarifin toplam besini x (porsiyon_gram / pismis_toplam_gram); pismis_toplam_gram yoksa porsiyon hesabı YOK (bilinmiyor).",
+  "alanlar": {
+    "id": "küçük harf/rakam/alt çizgi, benzersiz",
+    "es_adlar": "arama eş adları",
+    "porsiyon_tanimi": "ör. '1 adet', '1 kase (250 ml)'",
+    "porsiyon_gram": "bir porsiyonun PİŞMİŞ gramı",
+    "pismis_toplam_gram": "tarifin PİŞMİŞ toplam gramı (su/pişirme kaybı dahil); null = bilinmiyor",
+    "malzemeler": "[{ham_ad, gram, not}] çiğ/girdi gramı; tuz AYRI satır",
+    "cozulemeyen_malzemeler": "malzeme haritasında olmayan/USDA karşılığı olmayan ham_ad listesi (hesap kısmi/bilinmiyor olur)",
+    "durum": "taslak | onayli | reddedildi",
+    "onaylayan / onay_tarihi": "yalnız onaylı yemekte zorunlu"
+  },
+  "yemekler": [
+    {
+      "id": "simit",
+      "ad": "Simit",
+      "es_adlar": [
+        "simit",
+        "susamlı simit",
+        "gevrek simit"
+      ],
+      "porsiyon_tanimi": "1 adet",
+      "porsiyon_gram": 110,
+      "pismis_toplam_gram": 110,
+      "malzemeler": [
+        {
+          "ham_ad": "beyaz un",
+          "gram": 80,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 45,
+          "not": null
+        },
+        {
+          "ham_ad": "kuru maya",
+          "gram": 1,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 1,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        },
+        {
+          "ham_ad": "pekmez",
+          "gram": 15,
+          "not": "banyo; kısmı hamura geçer"
+        },
+        {
+          "ham_ad": "susam",
+          "gram": 8,
+          "not": "çiğ/girdi ağırlığı"
+        }
+      ],
+      "pisirme_notu": "Fırında pişmiş ağırlık (pişme kaybı dahil); 1 simit tarifi.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "pogaca_peynirli",
+      "ad": "Poğaça (peynirli)",
+      "es_adlar": [
+        "poğaça",
+        "peynirli poğaça"
+      ],
+      "porsiyon_tanimi": "1 adet",
+      "porsiyon_gram": 56,
+      "pismis_toplam_gram": 560,
+      "malzemeler": [
+        {
+          "ham_ad": "beyaz un",
+          "gram": 300,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "yoğurt",
+          "gram": 60,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "ayçiçek yağı",
+          "gram": 60,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "yumurta",
+          "gram": 50,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "kabartma tozu",
+          "gram": 5,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 3,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        },
+        {
+          "ham_ad": "beyaz peynir",
+          "gram": 100,
+          "not": "iç harç"
+        },
+        {
+          "ham_ad": "maydanoz",
+          "gram": 10,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "yumurta sarısı",
+          "gram": 20,
+          "not": "üzeri"
+        }
+      ],
+      "pisirme_notu": "10 poğaça; fırında pişmiş toplam ağırlık.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "acma",
+      "ad": "Açma",
+      "es_adlar": [
+        "açma"
+      ],
+      "porsiyon_tanimi": "1 adet",
+      "porsiyon_gram": 74,
+      "pismis_toplam_gram": 590,
+      "malzemeler": [
+        {
+          "ham_ad": "beyaz un",
+          "gram": 400,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "süt",
+          "gram": 120,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "ayçiçek yağı",
+          "gram": 60,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "tereyağı",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "kuru maya",
+          "gram": 7,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 6,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        },
+        {
+          "ham_ad": "yumurta sarısı",
+          "gram": 20,
+          "not": "üzeri"
+        }
+      ],
+      "pisirme_notu": "8 açma; fırında pişmiş toplam ağırlık. Şeker yok (haritada karşılığı yok; diyetisyen eklenecek miktarı belirler).",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "menemen",
+      "ad": "Menemen",
+      "es_adlar": [
+        "menemen"
+      ],
+      "porsiyon_tanimi": "1 tabak (2 yumurtalı)",
+      "porsiyon_gram": 260,
+      "pismis_toplam_gram": 260,
+      "malzemeler": [
+        {
+          "ham_ad": "yumurta",
+          "gram": 100,
+          "not": "2 adet"
+        },
+        {
+          "ham_ad": "domates",
+          "gram": 150,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "sivri biber",
+          "gram": 50,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "tereyağı",
+          "gram": 10,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 1.5,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        },
+        {
+          "ham_ad": "karabiber",
+          "gram": 0.3,
+          "not": "çiğ/girdi ağırlığı"
+        }
+      ],
+      "pisirme_notu": "1 kişilik; pişmiş toplam ağırlık (su kaybı dahil).",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "mercimek_corbasi",
+      "ad": "Mercimek çorbası",
+      "es_adlar": [
+        "mercimek çorbası",
+        "kırmızı mercimek çorbası"
+      ],
+      "porsiyon_tanimi": "1 kase (250 ml)",
+      "porsiyon_gram": 250,
+      "pismis_toplam_gram": 1100,
+      "malzemeler": [
+        {
+          "ham_ad": "kırmızı mercimek",
+          "gram": 120,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "soğan",
+          "gram": 80,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "havuç",
+          "gram": 60,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "patates",
+          "gram": 80,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "tereyağı",
+          "gram": 15,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "ayçiçek yağı",
+          "gram": 15,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 900,
+          "not": null
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 6,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        },
+        {
+          "ham_ad": "kimyon",
+          "gram": 1,
+          "not": "çiğ/girdi ağırlığı"
+        }
+      ],
+      "pisirme_notu": "4-5 kase; pişmiş toplam ağırlık (buharlaşma sonrası). Salçasız tarif.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "ezogelin_corbasi",
+      "ad": "Ezogelin çorbası",
+      "es_adlar": [
+        "ezogelin",
+        "ezo gelin çorbası"
+      ],
+      "porsiyon_tanimi": "1 kase (250 ml)",
+      "porsiyon_gram": 250,
+      "pismis_toplam_gram": 1300,
+      "malzemeler": [
+        {
+          "ham_ad": "kırmızı mercimek",
+          "gram": 100,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "bulgur",
+          "gram": 30,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "pirinç",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "soğan",
+          "gram": 80,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "tereyağı",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "domates salçası",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "salça",
+          "gram": 10,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "kuru nane",
+          "gram": 2,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "pul biber",
+          "gram": 2,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 1200,
+          "not": null
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 6,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        }
+      ],
+      "pisirme_notu": "5 kase; pişmiş toplam ağırlık. Bulgur haritada yok.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "tarhana_corbasi",
+      "ad": "Tarhana çorbası",
+      "es_adlar": [
+        "tarhana",
+        "tarhana çorbası"
+      ],
+      "porsiyon_tanimi": "1 kase (250 ml)",
+      "porsiyon_gram": 250,
+      "pismis_toplam_gram": 900,
+      "malzemeler": [
+        {
+          "ham_ad": "tarhana",
+          "gram": 60,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "tereyağı",
+          "gram": 10,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "domates salçası",
+          "gram": 10,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 800,
+          "not": null
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 3,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        },
+        {
+          "ham_ad": "kuru nane",
+          "gram": 1,
+          "not": "çiğ/girdi ağırlığı"
+        }
+      ],
+      "pisirme_notu": "3-4 kase; pişmiş toplam ağırlık. Tarhana haritada yok.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [
+        "tarhana"
+      ],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "yayla_corbasi",
+      "ad": "Yayla çorbası",
+      "es_adlar": [
+        "yayla çorbası",
+        "yayla"
+      ],
+      "porsiyon_tanimi": "1 kase (250 ml)",
+      "porsiyon_gram": 250,
+      "pismis_toplam_gram": 1200,
+      "malzemeler": [
+        {
+          "ham_ad": "yoğurt",
+          "gram": 200,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "pirinç",
+          "gram": 40,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "yumurta sarısı",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "beyaz un",
+          "gram": 15,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "tereyağı",
+          "gram": 15,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "kuru nane",
+          "gram": 2,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 1000,
+          "not": null
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 5,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        }
+      ],
+      "pisirme_notu": "4-5 kase; pişmiş toplam ağırlık.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "domates_corbasi",
+      "ad": "Domates çorbası",
+      "es_adlar": [
+        "domates çorbası"
+      ],
+      "porsiyon_tanimi": "1 kase (250 ml)",
+      "porsiyon_gram": 250,
+      "pismis_toplam_gram": 1100,
+      "malzemeler": [
+        {
+          "ham_ad": "domates",
+          "gram": 500,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "soğan",
+          "gram": 80,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "beyaz un",
+          "gram": 30,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "tereyağı",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "süt",
+          "gram": 150,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 600,
+          "not": null
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 6,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        },
+        {
+          "ham_ad": "karabiber",
+          "gram": 0.5,
+          "not": "çiğ/girdi ağırlığı"
+        }
+      ],
+      "pisirme_notu": "4-5 kase; pişmiş toplam ağırlık. Salçasız tarif.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "kuru_fasulye",
+      "ad": "Kuru fasulye",
+      "es_adlar": [
+        "kuru fasulye",
+        "etsiz kuru fasulye"
+      ],
+      "porsiyon_tanimi": "1 porsiyon (250 g)",
+      "porsiyon_gram": 250,
+      "pismis_toplam_gram": 1000,
+      "malzemeler": [
+        {
+          "ham_ad": "kuru fasulye",
+          "gram": 250,
+          "not": "çiğ (kuru) ağırlık"
+        },
+        {
+          "ham_ad": "soğan",
+          "gram": 100,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "domates salçası",
+          "gram": 25,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "tereyağı",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "ayçiçek yağı",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 1000,
+          "not": null
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 8,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        }
+      ],
+      "pisirme_notu": "4 porsiyon; pişmiş toplam ağırlık (fasulye suyu çekmiş).",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "nohut_yemegi",
+      "ad": "Nohut yemeği",
+      "es_adlar": [
+        "nohut yemeği",
+        "etsiz nohut"
+      ],
+      "porsiyon_tanimi": "1 porsiyon (250 g)",
+      "porsiyon_gram": 250,
+      "pismis_toplam_gram": 1000,
+      "malzemeler": [
+        {
+          "ham_ad": "nohut",
+          "gram": 250,
+          "not": "çiğ (kuru) ağırlık"
+        },
+        {
+          "ham_ad": "soğan",
+          "gram": 100,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "domates salçası",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "tereyağı",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "ayçiçek yağı",
+          "gram": 15,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 900,
+          "not": null
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 6,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        }
+      ],
+      "pisirme_notu": "4 porsiyon; pişmiş toplam ağırlık.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "etli_taze_fasulye",
+      "ad": "Etli taze fasulye",
+      "es_adlar": [
+        "etli taze fasulye",
+        "etli fasulye"
+      ],
+      "porsiyon_tanimi": "1 porsiyon (250 g)",
+      "porsiyon_gram": 250,
+      "pismis_toplam_gram": 1000,
+      "malzemeler": [
+        {
+          "ham_ad": "taze fasulye",
+          "gram": 500,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "dana kuşbaşı",
+          "gram": 250,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "soğan",
+          "gram": 120,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "domates",
+          "gram": 200,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "domates salçası",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "ayçiçek yağı",
+          "gram": 30,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 300,
+          "not": null
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 8,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        }
+      ],
+      "pisirme_notu": "4 porsiyon; pişmiş toplam ağırlık.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "zeytinyagli_taze_fasulye",
+      "ad": "Zeytinyağlı taze fasulye",
+      "es_adlar": [
+        "zeytinyağlı taze fasulye",
+        "zeytinyağlı fasulye"
+      ],
+      "porsiyon_tanimi": "1 porsiyon (190 g)",
+      "porsiyon_gram": 190,
+      "pismis_toplam_gram": 750,
+      "malzemeler": [
+        {
+          "ham_ad": "taze fasulye",
+          "gram": 500,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "soğan",
+          "gram": 100,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "domates",
+          "gram": 200,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "sızma zeytinyağı",
+          "gram": 60,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 200,
+          "not": null
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 6,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        }
+      ],
+      "pisirme_notu": "4 porsiyon; soğuk/ılık servis; pişmiş toplam ağırlık. Şeker yok.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "karniyarik",
+      "ad": "Karnıyarık",
+      "es_adlar": [
+        "karnıyarık",
+        "karni yarik"
+      ],
+      "porsiyon_tanimi": "1 adet (310 g)",
+      "porsiyon_gram": 310,
+      "pismis_toplam_gram": 1250,
+      "malzemeler": [
+        {
+          "ham_ad": "patlıcan",
+          "gram": 800,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "dana kıyma",
+          "gram": 250,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "soğan",
+          "gram": 100,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "domates",
+          "gram": 200,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "sivri biber",
+          "gram": 60,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "ayçiçek yağı",
+          "gram": 60,
+          "not": "kızartma; emilen kısım"
+        },
+        {
+          "ham_ad": "domates salçası",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 150,
+          "not": null
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 8,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        },
+        {
+          "ham_ad": "karabiber",
+          "gram": 1,
+          "not": "çiğ/girdi ağırlığı"
+        }
+      ],
+      "pisirme_notu": "4 adet; pişmiş toplam ağırlık.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "imam_bayildi",
+      "ad": "İmam bayıldı",
+      "es_adlar": [
+        "imam bayıldı"
+      ],
+      "porsiyon_tanimi": "1 adet (275 g)",
+      "porsiyon_gram": 275,
+      "pismis_toplam_gram": 1100,
+      "malzemeler": [
+        {
+          "ham_ad": "patlıcan",
+          "gram": 800,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "soğan",
+          "gram": 300,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "domates",
+          "gram": 300,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "sarımsak",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "sızma zeytinyağı",
+          "gram": 120,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "maydanoz",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 100,
+          "not": null
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 8,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        }
+      ],
+      "pisirme_notu": "4 adet; pişmiş toplam ağırlık.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "izmir_kofte",
+      "ad": "İzmir köfte",
+      "es_adlar": [
+        "izmir köfte",
+        "izmir köfte (patatesli)"
+      ],
+      "porsiyon_tanimi": "1 porsiyon (275 g)",
+      "porsiyon_gram": 275,
+      "pismis_toplam_gram": 1100,
+      "malzemeler": [
+        {
+          "ham_ad": "dana kıyma",
+          "gram": 400,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "ekmek",
+          "gram": 50,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "soğan",
+          "gram": 60,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "yumurta",
+          "gram": 50,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "patates",
+          "gram": 400,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "sivri biber",
+          "gram": 100,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "domates",
+          "gram": 300,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "ayçiçek yağı",
+          "gram": 60,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "domates salçası",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 200,
+          "not": null
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 8,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        },
+        {
+          "ham_ad": "karabiber",
+          "gram": 1,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "kimyon",
+          "gram": 2,
+          "not": "çiğ/girdi ağırlığı"
+        }
+      ],
+      "pisirme_notu": "4 porsiyon; pişmiş toplam ağırlık.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "izgara_kofte",
+      "ad": "Izgara köfte",
+      "es_adlar": [
+        "ızgara köfte",
+        "köfte",
+        "kasap köfte"
+      ],
+      "porsiyon_tanimi": "5 adet (85 g)",
+      "porsiyon_gram": 85,
+      "pismis_toplam_gram": 340,
+      "malzemeler": [
+        {
+          "ham_ad": "dana kıyma",
+          "gram": 400,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "soğan",
+          "gram": 80,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "ekmek",
+          "gram": 40,
+          "not": "iç"
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 6,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        },
+        {
+          "ham_ad": "karabiber",
+          "gram": 1,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "kimyon",
+          "gram": 2,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "maydanoz",
+          "gram": 10,
+          "not": "çiğ/girdi ağırlığı"
+        }
+      ],
+      "pisirme_notu": "20 köfte; ızgarada pişmiş toplam ağırlık (yaklaşık %20 kayıp).",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "tavuk_sote",
+      "ad": "Tavuk sote",
+      "es_adlar": [
+        "tavuk sote",
+        "tavuk sote (sebzeli)"
+      ],
+      "porsiyon_tanimi": "1 porsiyon (190 g)",
+      "porsiyon_gram": 190,
+      "pismis_toplam_gram": 750,
+      "malzemeler": [
+        {
+          "ham_ad": "çiğ tavuk göğsü",
+          "gram": 500,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "soğan",
+          "gram": 100,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "yeşil biber",
+          "gram": 120,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "domates",
+          "gram": 250,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "ayçiçek yağı",
+          "gram": 40,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 50,
+          "not": null
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 6,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        },
+        {
+          "ham_ad": "karabiber",
+          "gram": 1,
+          "not": "çiğ/girdi ağırlığı"
+        }
+      ],
+      "pisirme_notu": "4 porsiyon; pişmiş toplam ağırlık.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "sulu_kofte",
+      "ad": "Sulu köfte",
+      "es_adlar": [
+        "sulu köfte"
+      ],
+      "porsiyon_tanimi": "1 porsiyon (350 g)",
+      "porsiyon_gram": 350,
+      "pismis_toplam_gram": 1400,
+      "malzemeler": [
+        {
+          "ham_ad": "dana kıyma",
+          "gram": 300,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "pirinç",
+          "gram": 40,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "soğan",
+          "gram": 60,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "patates",
+          "gram": 300,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "havuç",
+          "gram": 100,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "ayçiçek yağı",
+          "gram": 30,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "domates salçası",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "beyaz un",
+          "gram": 30,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 900,
+          "not": null
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 8,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        }
+      ],
+      "pisirme_notu": "4 porsiyon; pişmiş toplam ağırlık. Şeker yok.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "manti",
+      "ad": "Mantı",
+      "es_adlar": [
+        "mantı",
+        "yoğurtlu mantı"
+      ],
+      "porsiyon_tanimi": "1 porsiyon (300 g)",
+      "porsiyon_gram": 300,
+      "pismis_toplam_gram": 900,
+      "malzemeler": [
+        {
+          "ham_ad": "beyaz un",
+          "gram": 250,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "yumurta",
+          "gram": 50,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 100,
+          "not": null
+        },
+        {
+          "ham_ad": "dana kıyma",
+          "gram": 150,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "soğan",
+          "gram": 40,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "yoğurt",
+          "gram": 300,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "sarımsak",
+          "gram": 10,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "tereyağı",
+          "gram": 30,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "pul biber",
+          "gram": 3,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "karabiber",
+          "gram": 0.5,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 6,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı (hamur 2 + iç 2 + sos 2)"
+        }
+      ],
+      "pisirme_notu": "3 porsiyon (haşlanmış mantı + yoğurtlu sos); pişmiş toplam ağırlık.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "lahmacun",
+      "ad": "Lahmacun",
+      "es_adlar": [
+        "lahmacun"
+      ],
+      "porsiyon_tanimi": "1 adet (140 g)",
+      "porsiyon_gram": 140,
+      "pismis_toplam_gram": 560,
+      "malzemeler": [
+        {
+          "ham_ad": "beyaz un",
+          "gram": 250,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 130,
+          "not": null
+        },
+        {
+          "ham_ad": "kuru maya",
+          "gram": 4,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "dana kıyma",
+          "gram": 160,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "soğan",
+          "gram": 100,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "domates",
+          "gram": 100,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "sivri biber",
+          "gram": 40,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "maydanoz",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "domates salçası",
+          "gram": 25,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "ayçiçek yağı",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "pul biber",
+          "gram": 3,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 7,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        },
+        {
+          "ham_ad": "karabiber",
+          "gram": 0.5,
+          "not": "çiğ/girdi ağırlığı"
+        }
+      ],
+      "pisirme_notu": "4 adet; fırında pişmiş toplam ağırlık.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "pide_kiymali",
+      "ad": "Pide (kıymalı)",
+      "es_adlar": [
+        "kıymalı pide",
+        "pide"
+      ],
+      "porsiyon_tanimi": "1 adet (400 g)",
+      "porsiyon_gram": 400,
+      "pismis_toplam_gram": 800,
+      "malzemeler": [
+        {
+          "ham_ad": "beyaz un",
+          "gram": 300,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 170,
+          "not": null
+        },
+        {
+          "ham_ad": "kuru maya",
+          "gram": 5,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "ayçiçek yağı",
+          "gram": 10,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "dana kıyma",
+          "gram": 200,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "soğan",
+          "gram": 80,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "sivri biber",
+          "gram": 40,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "domates",
+          "gram": 80,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "domates salçası",
+          "gram": 15,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "yumurta",
+          "gram": 50,
+          "not": "üzeri"
+        },
+        {
+          "ham_ad": "tereyağı",
+          "gram": 10,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 7,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        }
+      ],
+      "pisirme_notu": "2 adet; fırında pişmiş toplam ağırlık.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "pirinc_pilavi",
+      "ad": "Pirinç pilavı",
+      "es_adlar": [
+        "pirinç pilavı",
+        "pilav",
+        "sade pilav"
+      ],
+      "porsiyon_tanimi": "1 porsiyon (150 g)",
+      "porsiyon_gram": 150,
+      "pismis_toplam_gram": 500,
+      "malzemeler": [
+        {
+          "ham_ad": "pirinç",
+          "gram": 200,
+          "not": "çiğ ağırlık"
+        },
+        {
+          "ham_ad": "tereyağı",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "ayçiçek yağı",
+          "gram": 10,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 360,
+          "not": null
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 5,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        }
+      ],
+      "pisirme_notu": "Yaklaşık 3 porsiyon; pişmiş toplam ağırlık.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "bulgur_pilavi",
+      "ad": "Bulgur pilavı",
+      "es_adlar": [
+        "bulgur pilavı"
+      ],
+      "porsiyon_tanimi": "1 porsiyon (150 g)",
+      "porsiyon_gram": 150,
+      "pismis_toplam_gram": 600,
+      "malzemeler": [
+        {
+          "ham_ad": "bulgur",
+          "gram": 200,
+          "not": "çiğ ağırlık"
+        },
+        {
+          "ham_ad": "soğan",
+          "gram": 50,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "domates salçası",
+          "gram": 15,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "ayçiçek yağı",
+          "gram": 30,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 500,
+          "not": null
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 4,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        }
+      ],
+      "pisirme_notu": "4 porsiyon; pişmiş toplam ağırlık. Bulgur haritada yok.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "cacik",
+      "ad": "Cacık",
+      "es_adlar": [
+        "cacık"
+      ],
+      "porsiyon_tanimi": "1 kase (200 g)",
+      "porsiyon_gram": 200,
+      "pismis_toplam_gram": 560,
+      "malzemeler": [
+        {
+          "ham_ad": "yoğurt",
+          "gram": 300,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "salatalık",
+          "gram": 150,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "sarımsak",
+          "gram": 5,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "kuru nane",
+          "gram": 1,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "sızma zeytinyağı",
+          "gram": 10,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 100,
+          "not": null
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 2,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        }
+      ],
+      "pisirme_notu": "Soğuk; 2-3 kase; toplam ağırlık.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "coban_salata",
+      "ad": "Çoban salata",
+      "es_adlar": [
+        "çoban salata",
+        "çoban salatası"
+      ],
+      "porsiyon_tanimi": "1 tabak (190 g)",
+      "porsiyon_gram": 190,
+      "pismis_toplam_gram": 573,
+      "malzemeler": [
+        {
+          "ham_ad": "domates",
+          "gram": 250,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "salatalık",
+          "gram": 150,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "soğan",
+          "gram": 60,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "yeşil biber",
+          "gram": 50,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "maydanoz",
+          "gram": 10,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "sızma zeytinyağı",
+          "gram": 30,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "limon suyu",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 3,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        }
+      ],
+      "pisirme_notu": "3 porsiyon; çiğ, toplam ağırlık.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "piyaz",
+      "ad": "Piyaz",
+      "es_adlar": [
+        "piyaz",
+        "fasulye piyazı"
+      ],
+      "porsiyon_tanimi": "1 tabak (195 g)",
+      "porsiyon_gram": 195,
+      "pismis_toplam_gram": 583,
+      "malzemeler": [
+        {
+          "ham_ad": "kuru fasulye",
+          "gram": 150,
+          "not": "çiğ (kuru) ağırlık"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 400,
+          "not": null
+        },
+        {
+          "ham_ad": "soğan",
+          "gram": 80,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "maydanoz",
+          "gram": 15,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "sızma zeytinyağı",
+          "gram": 30,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "limon suyu",
+          "gram": 15,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "elma sirkesi",
+          "gram": 10,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "yumurta",
+          "gram": 100,
+          "not": "haşlanmış"
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 3,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        }
+      ],
+      "pisirme_notu": "3 tabak; fasulye haşlanmış, toplam ağırlık.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "ayran",
+      "ad": "Ayran",
+      "es_adlar": [
+        "ayran"
+      ],
+      "porsiyon_tanimi": "1 su bardağı (200 ml)",
+      "porsiyon_gram": 200,
+      "pismis_toplam_gram": 201,
+      "malzemeler": [
+        {
+          "ham_ad": "yoğurt",
+          "gram": 100,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "su",
+          "gram": 100,
+          "not": null
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 1,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        }
+      ],
+      "pisirme_notu": "1 bardak; tuz miktarı üreticiye göre çok değişir (en çok düzeltilecek satır).",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "sutlac",
+      "ad": "Sütlaç",
+      "es_adlar": [
+        "sütlaç",
+        "fırın sütlaç"
+      ],
+      "porsiyon_tanimi": "1 kase (200 g)",
+      "porsiyon_gram": 200,
+      "pismis_toplam_gram": 1000,
+      "malzemeler": [
+        {
+          "ham_ad": "süt",
+          "gram": 1000,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "pirinç",
+          "gram": 60,
+          "not": "çiğ"
+        },
+        {
+          "ham_ad": "şeker",
+          "gram": 100,
+          "not": "haritada karşılığı yok"
+        },
+        {
+          "ham_ad": "mısır nişastası",
+          "gram": 20,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 0.5,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        }
+      ],
+      "pisirme_notu": "5 kase; pişmiş toplam ağırlık (buharlaşma sonrası). Şeker haritada yok.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    },
+    {
+      "id": "mucver",
+      "ad": "Mücver",
+      "es_adlar": [
+        "mücver",
+        "kabak mücveri"
+      ],
+      "porsiyon_tanimi": "3 adet (150 g)",
+      "porsiyon_gram": 150,
+      "pismis_toplam_gram": 900,
+      "malzemeler": [
+        {
+          "ham_ad": "kabak",
+          "gram": 600,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "yumurta",
+          "gram": 100,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "beyaz un",
+          "gram": 60,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "beyaz peynir",
+          "gram": 100,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "dereotu",
+          "gram": 10,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "maydanoz",
+          "gram": 10,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "soğan",
+          "gram": 60,
+          "not": "çiğ/girdi ağırlığı"
+        },
+        {
+          "ham_ad": "ayçiçek yağı",
+          "gram": 60,
+          "not": "kızartma; emilen kısım"
+        },
+        {
+          "ham_ad": "tuz",
+          "gram": 4,
+          "not": "TUZ: diyetisyen en çok bunu düzeltecek; gram açık yazıldı"
+        }
+      ],
+      "pisirme_notu": "6 porsiyon; pişmiş toplam ağırlık.",
+      "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
+      "cozulemeyen_malzemeler": [],
+      "durum": "taslak",
+      "onaylayan": null,
+      "onay_tarihi": null
+    }
+  ]
+}

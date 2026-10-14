@@ -1,11 +1,11 @@
 """Daily macros tracking database operations."""
-from datetime import datetime
 import logging
 import sqlite3
 
 from src.db.core import _ensure_db, kimlik_cozumle, get_connection
 from src.messages import makro_eksik_notu
 from src.privacy.redaction import redact_text
+from src.saat import simdi
 
 logger = logging.getLogger("healmenu.db.macros")
 
@@ -54,7 +54,7 @@ def makro_ekle_db(
                 protein_g,
                 karbonhidrat_g,
                 yag_g,
-                datetime.now().isoformat(),
+                simdi().isoformat(),
                 1 if ek else 0,
             ),
         )

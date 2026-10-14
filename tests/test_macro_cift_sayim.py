@@ -4,18 +4,21 @@ plandan tekrar eklenemez; kullanıcı "EK olarak" derse (ek=true) ayrı sayılı
 Öğün sözlüğü: kahvalti↔breakfast, ogle↔lunch, aksam↔dinner, ara_ogun↔HERHANGİ bir snack_N.
 """
 import json
-from datetime import date
 
 import pytest
+from conftest import SABIT_GUN
 
 from src.budget.durum import gunluk_durum
 from src.db.artifacts import artifact_kaydet
 from src.db.meal_status import makro_plan_ogunu_mu
+from src.saat import simdi
 from test_api import login_with_profile
+
+pytestmark = pytest.mark.usefixtures("sabit_saat")
 
 _GUN = {"breakfast": "Menemen", "lunch": "Mercimek Çorbası", "dinner": "Fırında Tavuk", "snacks": ["Elma", "Ceviz"]}
 PLAN = {"days": [{"day": f"G{i}", **_GUN} for i in range(7)], "summary": "test"}
-BUGUN_GUN = date.today().weekday()  # gün adı eşleşmezse gun_indeksi haftanın günü sırasına düşer
+BUGUN_GUN = SABIT_GUN.weekday()  # gün adı eşleşmezse gun_indeksi haftanın günü sırasına düşer
 
 
 def _plan(telefon: str) -> None:
@@ -183,17 +186,17 @@ def test_curebot_aracinin_takip_disi_kaydi_plana_yedimi_engellemez(client):
 
     login_with_profile(client, "05554440010", "Cift Sayim J")
     _plan("05554440010")
-    makro_ekle_db("05554440010", "self", date.today().isoformat(), "ogle", "x", None, kaynak="hesaplanamadi")
+    makro_ekle_db("05554440010", "self", SABIT_GUN.isoformat(), "ogle", "x", None, kaynak="hesaplanamadi")
 
     assert _yedim(client, "lunch").status_code == 200
 
 
 def _durum_tarihini_gerilet(telefon_hesap_icin_gun: int, ogun: str, gun_once: int) -> None:
-    from datetime import datetime, timedelta
+    from datetime import timedelta
     from src.db.core import get_connection
     with get_connection() as c:
         c.execute("UPDATE meal_status SET updated_at = ? WHERE gun = ? AND ogun = ?",
-                  ((datetime.now() - timedelta(days=gun_once)).isoformat(), telefon_hesap_icin_gun, ogun))
+                  ((simdi() - timedelta(days=gun_once)).isoformat(), telefon_hesap_icin_gun, ogun))
         c.commit()
 
 
@@ -256,10 +259,10 @@ def test_baskasinin_kaydi_silinemez_404(client):
 def test_yedim_bu_tarih_icin_mi_sinirlari():
     from datetime import datetime, timedelta
     from src.db.meal_status import yedim_bu_tarih_icin_mi
-    t = date.today()
-    simdi = datetime.now()
-    assert yedim_bu_tarih_icin_mi(simdi.isoformat(), t) is True
-    assert yedim_bu_tarih_icin_mi((simdi - timedelta(days=8)).isoformat(), t) is False
-    assert yedim_bu_tarih_icin_mi((simdi + timedelta(days=3)).isoformat(), t) is True  # t'den sonra işaretlendi
-    assert yedim_bu_tarih_icin_mi((simdi - timedelta(days=1)).isoformat(), t) is False  # t'den ÖNCE işaretlendi
+    t = SABIT_GUN
+    an = datetime(2026, 10, 14, 12, 0)
+    assert yedim_bu_tarih_icin_mi(an.isoformat(), t) is True
+    assert yedim_bu_tarih_icin_mi((an - timedelta(days=8)).isoformat(), t) is False
+    assert yedim_bu_tarih_icin_mi((an + timedelta(days=3)).isoformat(), t) is True  # t'den sonra işaretlendi
+    assert yedim_bu_tarih_icin_mi((an - timedelta(days=1)).isoformat(), t) is False  # t'den ÖNCE işaretlendi
     assert yedim_bu_tarih_icin_mi(None, t) is True and yedim_bu_tarih_icin_mi("bozuk", t) is True

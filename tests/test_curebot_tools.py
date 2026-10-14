@@ -174,6 +174,27 @@ def test_sohbetten_hicbir_kalori_sayisi_kaydedilmez(hazir_db, aciklama):
     assert "takip kart" in cevap.casefold()
 
 
+def test_tarihsiz_makro_kaydi_takip_kartiyla_ayni_gune_yazilir(hazir_db, sabit_saat):
+    """22:30 UTC İstanbul'da ertesi gün 01:30'dur: CureBot kaydı UTC gününe değil,
+    takip kartının (`/api/macros/summary`, tarihsiz) gördüğü İstanbul gününe düşer."""
+    from datetime import datetime, timezone
+
+    from src.routers.profile import _tarihi_coz
+
+    sabit_saat.ayarla(datetime(2026, 10, 14, 22, 30, tzinfo=timezone.utc))
+    _hesap_hazirla()
+    ctx = CureBotContext(telefon=HESAP, target_key="kendim")
+
+    _araci_calistir("makro_ekle", {"ogun": "ara_ogun", "aciklama": "elma"}, ctx)
+
+    conn = sqlite3.connect(hazir_db)
+    gunler = [r[0] for r in conn.execute("SELECT tarih FROM daily_macros")]
+    conn.close()
+    assert gunler == ["2026-10-15"]
+    assert gunler[0] == _tarihi_coz(None)
+    assert "2026-10-15" in _araci_calistir("makro_ozeti", {}, ctx)
+
+
 def test_modelin_gonderdigi_eski_alinti_argumani_yok_sayilir(hazir_db):
     """Model hâlâ eski `kullanici_ifadesi` alanını (artık şemada olmayan bir
     argüman) göndermeye çalışsa da yok sayılır -- hiçbir sayı kaydedilmez."""

@@ -27,6 +27,7 @@ import hashlib
 import os
 import struct
 import tempfile
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -283,6 +284,31 @@ def test_db_path(_yalitim_zarfi):
     mevcut testlerin imzasını korur.
     """
     return _yalitim_zarfi
+
+
+# Tarihe bağlı testlerin "şu an"ı: Europe/Istanbul 2026-10-14 12:00 (çarşamba). Gerçek saatten
+# bağımsızdır; uzun koşu gece yarısını geçse de test ile uygulama aynı günü görür.
+SABIT_AN = datetime(2026, 10, 14, 9, 0, tzinfo=timezone.utc)
+SABIT_GUN = date(2026, 10, 14)
+
+
+class _SabitSaat:
+    def __init__(self, an: datetime):
+        self.an = an
+
+    def ayarla(self, an: datetime) -> None:
+        """Saati ileri/geri alır; `an` aware olmalı (src.saat sözleşmesi)."""
+        self.an = an
+
+
+@pytest.fixture()
+def sabit_saat(monkeypatch):
+    """`src.saat` kaynağını SABIT_AN'a sabitler; `ayarla(an)` ile değiştirilir."""
+    import src.saat
+
+    saat = _SabitSaat(SABIT_AN)
+    monkeypatch.setattr(src.saat, "_kaynak", lambda: saat.an)
+    return saat
 
 
 def riza_ver(test_client, *, yurtdisi: bool = True) -> None:

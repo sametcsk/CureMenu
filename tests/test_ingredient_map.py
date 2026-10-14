@@ -232,3 +232,13 @@ class TestCoreIngredientsCoverage:
                 assert (
                     0.1 <= tsp_g <= 10.0
                 ), f"'{tr_ad}' density_tsp_g={tsp_g} fiziksel limitlerin dışında"
+
+
+@pytest.mark.parametrize("ad,food_id,usda_adi", [
+    ("bulgur", "20012", "Bulgur, dry"),  # tarif gramajı çiğ (kuru) bulgur; pişmiş 20013 DEĞİL
+    ("şeker", "19335", "Sugars, granulated"),
+    ("toz şeker", "19335", "Sugars, granulated"),
+])
+def test_gorev24b_bulgur_ve_seker_kendi_usda_kaydina_eslenir(map_data, ad, food_id, usda_adi):
+    giris = map_data[ad]
+    assert (giris["status"], giris["food_id"], giris["food_name_en"]) == ("mapped", food_id, usda_adi)

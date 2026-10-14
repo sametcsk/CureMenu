@@ -306,7 +306,11 @@
             li.appendChild(b);
             kutu.appendChild(li);
         });
-        if (data.eslenemeyen) {
+        if (data.taslak) {  // tanımlı ama diyetisyen onayı bekliyor: sayı YOK, yalnız bilgi
+            kutu.appendChild(h('li', 'text-xs text-on-surface-variant', data.taslak.mesaj, { 'data-taslak-yemek': '' }));
+        } else if (data.engellenen) {
+            kutu.appendChild(h('li', 'text-xs text-on-surface-variant', data.engellenen.neden, { 'data-engellenen-yemek': '' }));
+        } else if (data.eslenemeyen) {
             kutu.appendChild(h('li', 'text-xs text-on-surface-variant', `${METIN.aramaEslenemedi} (${data.eslenemeyen.neden})`));
         } else if (!(data.sonuclar || []).length) {
             kutu.appendChild(h('li', 'text-xs text-on-surface-variant', METIN.aramaYok));

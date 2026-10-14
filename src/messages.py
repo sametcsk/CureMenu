@@ -351,3 +351,8 @@ def arama_yaklasik_uyarisi(ham: str, cozulen: str) -> str:
             "sodyum ve diğer değerler daha yüksek olabilir.")
 
 BUTCE_ARAMA_REF_GECERSIZ = "Seçilen arama sonucu geçersiz ya da eskimiş; aramayı yenile ya da değerleri kendin gir."
+
+# Standart yemekler (Görev 24b)
+ARAMA_TASLAK_MESAJI = "Bu yemek için değerler diyetisyen onayı bekliyor; onaylanana kadar sayı gösterilmez. Kendi değerlerini girebilirsin."
+ARAMA_KISIT_MESAJI = "Bu yemek profilindeki bir kısıt (alerji/hastalık/ilaç) nedeniyle gösterilmiyor."
+ARAMA_PROFIL_GEREKLI = "Standart yemek değerleri için önce profilini oluştur."

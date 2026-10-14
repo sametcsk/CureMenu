@@ -80,6 +80,8 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "un": r"^wheat flour, whole-grain \(includes",
     "beyaz un": r"^wheat flour, white, all-purpose",
     "irmik": r"^semolina, unenriched$",
+    # Görev 24b: tarif gramajı çiğ (kuru) bulgurdur -> 20012 "Bulgur, dry" (pişmiş 20013 değil).
+    "bulgur": r"^bulgur, dry$",
     "galeta unu": r"^bread, white, commercially prepared \(includes soft bread crumbs\)",
     # Panko, galeta unu ile aynı USDA ekmek kırıntısı kaydına düşer.
     "panko": r"^bread, white, commercially prepared \(includes soft bread crumbs\)",
@@ -182,6 +184,9 @@ MALZEME_DESENLERI: dict[str, str | None] = {
 
     # --- Tatlandırıcılar ve Kuru Meyveler ---
     "bal": r"^honey$",
+    # Görev 24b: tariflerde "şeker" = beyaz toz şeker -> 19335 "Sugars, granulated".
+    "şeker": r"^sugars, granulated$",
+    "toz şeker": r"^sugars, granulated$",
     "pekmez": r"^molasses$",
     "harnup pekmezi": r"^molasses$",
     "keçiboynuzu pekmezi": r"^molasses$",
