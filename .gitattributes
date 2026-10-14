@@ -1,2 +1,4 @@
 # Git hook'ları sh betiğidir; CRLF shebang'i ("#!/bin/sh\r") Windows dışında bozar.
 .githooks/* text eol=lf
+# SHA256 kilitli veri: yerel CRLF dönüşümü provenans özetini bozar (Görev 23c; autocrlf=true makinede kırmızı test).
+data/ingredient_nutrition_map.json text eol=lf
