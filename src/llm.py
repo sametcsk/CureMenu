@@ -8,6 +8,7 @@ fallbacks and response parsing stay consistent across text, vision and fast chat
 import json
 import time
 from collections.abc import Iterable
+from contextvars import ContextVar
 from functools import lru_cache
 from typing import Any
 
@@ -26,20 +27,56 @@ load_dotenv()
 logger = get_logger(__name__)
 
 
-def build_llm(model_name: str, temperature: float = 0.7) -> ChatGoogleGenerativeAI:
+def build_llm(model_name: str, temperature: float = 0.7, timeout: float | None = None) -> ChatGoogleGenerativeAI:
     """Create a Gemini chat model for one role.
 
     `timeout` ve `max_retries` açıkça verilir; ikisi de kütüphane varsayılanından
     (`None` ve `6`) daraltır, yani sessizce doğru olmazlar. Gerekçe alanların
-    yanında, `src/config.py` içinde duruyor.
+    yanında, `src/config.py` içinde duruyor. `timeout` verilirse (istek son tarihinin
+    kalanı) ayardan küçük olan kullanılır.
     """
     return ChatGoogleGenerativeAI(
         model=model_name,
         temperature=temperature,
         google_api_key=settings.GOOGLE_API_KEY,
-        timeout=settings.LLM_TIMEOUT_SECONDS,
-        max_retries=settings.LLM_MAX_RETRIES,
+        timeout=min(settings.LLM_TIMEOUT_SECONDS, timeout) if timeout else settings.LLM_TIMEOUT_SECONDS,
+        # Son tarih varken kütüphane içi yeniden deneme yok: süreyi aşabilir; geçici hatayı kapı yedek modelle yönetir.
+        max_retries=0 if timeout else settings.LLM_MAX_RETRIES,
     )
+
+
+# Görev 25c: istek başına toplam süre. Sohbet isteği başında kurulur; LLM kapısı kalan süreden uzun
+# çağrı açmaz, süre bitince yeni deneme başlatmaz. Kurulmamışsa (diğer uç noktalar) sınır yok.
+_ISTEK_SON_TARIHI: ContextVar[float | None] = ContextVar("istek_son_tarihi", default=None)
+GECICI_HATA_DENEME = 2  # geçici hatada yedek modelle en fazla 2 ek deneme
+_GERI_CEKILME_SN = 0.5  # üstel: 0.5, 1.0
+_GECICI_DESEN = ("503", "504", "429", "unavailable", "resource_exhausted", "deadline", "timed out", "timeout", "overloaded")
+
+
+class LLMSureAsimi(TimeoutError):
+    """İsteğin toplam süresi doldu; yeni model denemesi başlatılmadı."""
+
+
+def istek_suresi_baslat(saniye: float):
+    """İstek son tarihini kurar; dönen belirteç `istek_suresi_bitir` ile geri alınır."""
+    return _ISTEK_SON_TARIHI.set(time.monotonic() + saniye)
+
+
+def istek_suresi_bitir(belirtec) -> None:
+    _ISTEK_SON_TARIHI.reset(belirtec)
+
+
+def kalan_sure() -> float | None:
+    son = _ISTEK_SON_TARIHI.get()
+    return None if son is None else son - time.monotonic()
+
+
+def gecici_hata_mi(error: BaseException) -> bool:
+    """Sağlayıcının geçici hatası: 503/504/429, aşırı yük, zaman aşımı. Bunlarda yedek modele geçilir."""
+    if isinstance(error, TimeoutError):
+        return True
+    metin = f"{type(error).__name__} {error}".lower()
+    return any(parca in metin for parca in _GECICI_DESEN)
 
 
 llm = build_llm(settings.text_model_name)
@@ -85,7 +122,10 @@ def invoke_with_model_fallback(
 ):
     """
     Invoke Gemini and transparently retry with configured fallbacks when a model
-    has been deprecated or disabled by the provider.
+    has been deprecated or disabled by the provider, or (Görev 25c) when it fails
+    transiently (503/504/429/timeout): exponential backoff, then the next model,
+    at most `GECICI_HATA_DENEME` extra attempts and never past the request deadline.
+    Consent is re-checked before EVERY attempt; every attempt gets the same masked payload.
 
     With `tools`, the model is bound to them and the returned AIMessage may carry
     `.tool_calls` instead of text -- callers running a tool loop must read that
@@ -109,11 +149,16 @@ def invoke_with_model_fallback(
     last_error: Exception | None = None
     image_count = _count_images(payload)
     retry = 0
+    gecici = 0
 
     for model_name in models:
+        kalan = kalan_sure()
+        if kalan is not None and kalan <= 1.0:
+            raise LLMSureAsimi("istek süresi doldu") from last_error
+        llm_izni_kontrol()  # her denemede: rıza istek ortasında geri alınmışsa yedek model de çağrılmaz
         started = time.perf_counter()
         try:
-            client = build_llm(model_name, temperature=temperature)
+            client = build_llm(model_name, temperature=temperature, **({"timeout": kalan} if kalan is not None else {}))
             if tools:
                 client = client.bind_tools(list(tools))
             if response_schema is not None:
@@ -145,7 +190,16 @@ def invoke_with_model_fallback(
                 retry_count=retry,
                 image_count=image_count,
             )
-            raise
+            if not (gecici_hata_mi(error) and gecici < GECICI_HATA_DENEME):
+                raise
+            bekle = _GERI_CEKILME_SN * (2 ** gecici)
+            kalan = kalan_sure()
+            if kalan is not None:
+                bekle = min(bekle, max(0.0, kalan - 1.0))
+            gecici += 1
+            retry += 1
+            logger.warning("event=llm_transient_fallback attempt=%s error_type=%s", gecici, type(error).__name__)
+            time.sleep(bekle)
 
     record_llm_usage(model=models[-1] if models else "", success=False, retry_count=retry, image_count=image_count)
     assert last_error is not None

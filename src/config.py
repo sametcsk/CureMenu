@@ -73,6 +73,8 @@ class Settings(BaseSettings):
     # üzerine yük bindirir; iki deneme geçici bir hatayı toparlamaya yeter.
     LLM_TIMEOUT_SECONDS: int = 45
     LLM_MAX_RETRIES: int = 2
+    # Görev 25c: /api/chat isteğinin toplam üst süresi (sn). Aşımda niyete uygun nötr cevap döner.
+    CHAT_TOPLAM_SURE_SN: float = 30.0
     TAVILY_API_KEY: Optional[str] = None
     
     # LangSmith Observability
