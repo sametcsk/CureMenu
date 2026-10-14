@@ -190,3 +190,18 @@ def guvenli_dogrulanmis_tarif(snapshot, meal_text: str, conn=None) -> tuple[dict
         portion=tarif["porsiyon"] or "",
     )
     return tarif, _check_tool_output_safety(snapshot, model)
+
+
+def guvenli_tarif_cozucu(snapshot, conn=None):
+    """Öğün adı -> güvenli doğrulanmış tarif (engelliyse/yoksa None), istek içi önbellekli.
+
+    Bütçe ekranı ve "yedim" besin kopyası AYNI çözücüden geçer; kopya ekrandakiyle aynı sayıyı yazar."""
+    onbellek: dict[str, dict | None] = {}
+
+    def coz(ad: str) -> dict | None:
+        if ad not in onbellek:
+            tarif, safety = guvenli_dogrulanmis_tarif(snapshot, ad, conn=conn)
+            onbellek[ad] = None if tarif is None or (safety is not None and safety["blocked"]) else tarif
+        return onbellek[ad]
+
+    return coz

@@ -5,11 +5,11 @@ döner (`*_bilinmeyen_kalem`) ve bu sayı > 0 iken toplam bir ALT SINIRDIR.
 """
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 import re
 from typing import Any, Callable
 
-from src.db.meal_status import makro_plan_ogunu_mu
+from src.db.meal_status import kopya_degerleri, makro_plan_ogunu_mu
 from src.rules.daily_limits import katla
 
 _HAFTA_GUNLERI = ("pazartesi", "sali", "carsamba", "persembe", "cuma", "cumartesi", "pazar")
@@ -27,6 +27,64 @@ def gun_indeksi(plan: dict[str, Any], tarih: date) -> int | None:
         if isinstance(gun, dict) and re.search(rf"\b{ad}\b", katla(gun.get("day"))):
             return i
     return tarih.weekday() if tarih.weekday() < len(gunler) else None
+
+
+def dongu_tarihi(plan: dict[str, Any], gun: int, bugun: date) -> date | None:
+    """Plan gününün AKTİF DÖNGÜDEKİ tarihi: son 7 günde (bugün dahil) bu güne düşen TEK tarih; yoksa None.
+
+    Yeni işaretin tarihi budur (istemci tarih göndermez); 7 günlük adlı planda her gün tam bir kez düşer."""
+    adaylar = [t for t in (bugun - timedelta(days=i) for i in range(7)) if gun_indeksi(plan, t) == gun]
+    return adaylar[0] if len(adaylar) == 1 else None
+
+
+def dongu_durumlari(plan: dict[str, Any], durumlar: list[dict[str, Any]], bugun: date) -> list[dict[str, Any]]:
+    """Plan ekranı / uyum: her plan gününün yalnız AKTİF DÖNGÜ tarihindeki işareti (tarihsiz eski kayıt hariç)."""
+    tarihler = {g: dongu_tarihi(plan, g, bugun) for g in {d["gun"] for d in durumlar}}
+    return [d for d in durumlar if d.get("tarih") and tarihler[d["gun"]] is not None
+            and d["tarih"] == tarihler[d["gun"]].isoformat()]
+
+
+def kopyali_ogunler(
+    canli: list[dict[str, Any]],
+    satirlar: list[dict[str, Any]],
+    plan_ref: str | None,
+    gun: int | None,
+) -> list[dict[str, Any]]:
+    """O tarihin öğünleri: işaret + "yedim" kopyası, plandaki canlı değerin YERİNE geçer.
+
+    `canli`: güncel planın o güne düşen yuvaları (`ogun_degerleri`, durum=None). `satirlar`: o TARİHİN
+    işaretleri (her plandan). Aynı öğün için birden çok satır varsa güncel plana ait olan, yoksa en yenisi.
+    Kopyası olmayan "yedim" (göçle tarihi türetilmiş eski kayıt): aynı plandaysa canlı değer, değilse
+    değerler BİLİNMİYOR (0 değil). Güncel planda karşılığı olmayan işaret (plan değişti) kopyasıyla eklenir."""
+    tekil: dict[str, dict[str, Any]] = {}
+    for s in sorted(satirlar, key=lambda s: (s["plan_ref"] == plan_ref, s.get("updated_at") or "", s.get("id") or 0)):
+        tekil[s["ogun"]] = s
+    sonuc = []
+    for o in canli:
+        satir = tekil.pop(o["ogun"], None)
+        if satir is None:
+            sonuc.append(o)
+            continue
+        ayni_plan = satir["plan_ref"] == plan_ref and satir["gun"] == gun
+        sonuc.append({**o, **_isaret_degeri(satir, o if ayni_plan else None)})
+    for satir in tekil.values():
+        sonuc.append({"gun": satir["gun"], "ogun": satir["ogun"], **_isaret_degeri(satir, None)})
+    return sonuc
+
+
+_BILINMIYOR = {"ad": "", "porsiyon_orani": None, "recipe_id": None, "kalori": None, "sodyum_mg": None,
+               "potasyum_mg": None, "fosfor_mg": None, "sodyum_alt_sinir_mg": None, "yaklasik": False,
+               "dogrulanmis_tarif": False, "besin_kaynagi": None}
+
+
+def _isaret_degeri(satir: dict[str, Any], canli: dict[str, Any] | None) -> dict[str, Any]:
+    if satir["durum"] != "yedim":
+        deger = {**_BILINMIYOR, **(canli or {}), "ad": (canli or {}).get("ad") or satir.get("ogun_adi") or ""}
+    else:
+        deger = kopya_degerleri(satir) or ({k: canli[k] for k in _BILINMIYOR if k in canli} if canli else dict(_BILINMIYOR))
+        if not deger.get("ad"):
+            deger["ad"] = (canli or {}).get("ad") or satir.get("ogun_adi") or ""
+    return {**deger, "durum": satir["durum"]}
 
 
 def yaklasik_mi(tarif: dict[str, Any] | None) -> bool:
@@ -66,6 +124,7 @@ def ogun_degerleri(
             "fosfor_mg": _olcekle(tarif.get("fosfor_mg"), oran) if tarif else None,
             "yaklasik": yaklasik_mi(tarif),
             "dogrulanmis_tarif": tarif is not None,
+            "besin_kaynagi": tarif.get("besin_kaynagi") if tarif else None,
         })
     return sonuc
 

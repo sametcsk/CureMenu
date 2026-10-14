@@ -741,7 +741,9 @@ def _faz0011_ogun_durumu_ve_hedef_onayi(cursor: sqlite3.Cursor) -> None:
     `alembic/versions/20260930_0011_*.py` ile aynı şemayı üretmek zorundadır.
     """
     cursor.execute(_MEAL_STATUS_DDL)
-    cursor.execute(_MEAL_STATUS_INDEKSI)
+    if "tarih" not in _tablo_kolonlari(cursor, "meal_status"):
+        # 0018 sonrası eski (gün indeksli) benzersizlik geri gelmemeli: tarihli satırlar onu ihlal eder.
+        cursor.execute(_MEAL_STATUS_INDEKSI)
     kolonlar = _tablo_kolonlari(cursor, "user_goals")
     for kolon, tanim in _USER_GOALS_0011_KOLONLARI:
         if kolon not in kolonlar:
@@ -850,6 +852,37 @@ _FAZ0017_KOLONLARI: dict[str, tuple[tuple[str, str], ...]] = {
     "verified_recipes": (("potasyum_mg", "REAL"), ("fosfor_mg", "REAL"), ("mineral_kaynagi", "TEXT")),
     "budget_items": (("potasyum_mg", "REAL"), ("fosfor_mg", "REAL"), ("besin_kaynagi", "TEXT")),
 }
+
+
+# Tarihli öğün durumu + "yedim" anındaki besin anlık görüntüsü (Görev 23c).
+# `alembic/versions/20261014_0018_*.py` ile AYNI şema. Boş = bilinmiyor, 0 değil.
+_FAZ0018_MEAL_STATUS_KOLONLARI: tuple[tuple[str, str], ...] = (
+    ("tarih", "TEXT"),
+    ("tarih_kaynagi", "TEXT NOT NULL DEFAULT 'eski_kayit'"),
+    ("ogun_adi", "TEXT"),
+    ("kcal", "REAL"),
+    ("sodyum_mg", "REAL"),
+    ("potasyum_mg", "REAL"),
+    ("fosfor_mg", "REAL"),
+    ("besin_bayraklari_json", "TEXT"),
+    ("tarif_ref", "TEXT"),
+    ("besin_kaynagi", "TEXT"),
+    ("porsiyon_orani", "REAL"),
+)
+
+
+def _faz0018_ogun_durumu_tarih(cursor: sqlite3.Cursor) -> None:
+    """`meal_status.tarih` + besin anlık görüntüsü; benzersizlik (plan_ref, tarih, ogun)."""
+    mevcut = _tablo_kolonlari(cursor, "meal_status")
+    for kolon, tanim in _FAZ0018_MEAL_STATUS_KOLONLARI:
+        if kolon not in mevcut:
+            cursor.execute(f"ALTER TABLE meal_status ADD COLUMN {kolon} {tanim}")
+    cursor.execute("DROP INDEX IF EXISTS idx_meal_status_slot")
+    cursor.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_meal_status_slot_tarih "
+        "ON meal_status (account_id, target_key, plan_ref, tarih, ogun)"
+    )
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_meal_status_tarih ON meal_status (account_id, target_key, tarih)")
 
 
 def _faz0015_butce(cursor: sqlite3.Cursor) -> None:
@@ -1095,6 +1128,8 @@ def _ensure_db() -> None:
     _faz0016_makro_ek(cursor)
 
     _faz0017_mineraller(cursor)
+
+    _faz0018_ogun_durumu_tarih(cursor)
 
     conn.commit()
     conn.close()

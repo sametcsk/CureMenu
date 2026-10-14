@@ -28,7 +28,7 @@ from src.food_search import ref_coz
 from src.quality.evidence import render_finding
 from src.routers.profile import _kalori_sinirlari, plan_ogun_degisimini_uygula
 from src.routers.tools import _check_tool_output_safety
-from src.verified_recipes import guvenli_dogrulanmis_tarif, suz_tarifleri
+from src.verified_recipes import guvenli_tarif_cozucu, suz_tarifleri
 
 router = APIRouter(prefix="/api/budget", tags=["budget"], dependencies=[Depends(saglik_rizasi_sart)])
 
@@ -114,7 +114,6 @@ def _baglam(kimlik: str, account_id: str, kimin_icin: str, db: sqlite3.Connectio
     except (TypeError, ValueError, KeyError):
         plan = None
     plan = plan if isinstance(plan, dict) else None
-    onbellek: dict[str, dict | None] = {}
 
     def kalem_denetle(ad: str) -> dict[str, Any]:
         return _denetim_sonucu(snapshot, RecipeRecommendation(name=ad, ingredients=[ad], preparation="Bütçe kalemi.", portion=""))
@@ -122,11 +121,7 @@ def _baglam(kimlik: str, account_id: str, kimin_icin: str, db: sqlite3.Connectio
     def denetle(ad: str) -> dict[str, Any]:
         return _siki(kalem_denetle(ad))
 
-    def tarif_cozucu(ad: str):
-        if ad not in onbellek:
-            tarif, safety = guvenli_dogrulanmis_tarif(snapshot, ad, conn=db)
-            onbellek[ad] = None if tarif is None or (safety is not None and safety["blocked"]) else tarif
-        return onbellek[ad]
+    tarif_cozucu = guvenli_tarif_cozucu(snapshot, conn=db)
 
     def aday_getir(slot: dict[str, Any]):
         kategori = _KATEGORI.get(slot["ogun"], _ARA_OGUN)

@@ -41,6 +41,8 @@ from src.db.dietitians import (
 from src.db.artifacts import artifact_getir
 from src.db.goals import hedef_getir_db, hedef_onayla_db
 from src.db.meal_status import ogun_durumlari_getir_db, plan_ogun_yuvalari, plan_ref, uyum_ozeti
+from src.budget.durum import dongu_durumlari
+from src import saat
 from src.db.media import media_kaydet
 from src.db.profiles import profil_getir_by_account_db
 from src.logger import get_logger, log_failure
@@ -500,7 +502,8 @@ async def danisan_ogun_durumu(
         plan = None
     if not isinstance(plan, dict):
         return {"success": True, "ozet": None}
-    durumlar = ogun_durumlari_getir_db(client_account_id, "kendim", plan_ref(plan), conn=db)
+    # Uyum AKTİF DÖNGÜ üzerinden: geçmiş haftaların işaretleri paya/paydaya karışmaz.
+    durumlar = dongu_durumlari(plan, ogun_durumlari_getir_db(client_account_id, "kendim", plan_ref(plan), conn=db), saat.bugun())
     return {"success": True, "ozet": uyum_ozeti(durumlar, len(plan_ogun_yuvalari(plan)))}
 
 

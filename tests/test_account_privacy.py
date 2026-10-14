@@ -219,7 +219,7 @@ def test_account_deletion_removes_phase2_rows(client):
     )
     abonelik_kaydet_db(account_id, tier="plus", bitis_at="2030-01-01T00:00:00")
     assert kota_tuket_db(account_id, "chat") is True
-    ogun_durumu_kaydet_db(account_id, "kendim", "ref1", 0, "lunch", "yedim")
+    ogun_durumu_kaydet_db(account_id, "kendim", "ref1", 0, "lunch", "yedim", "2026-10-12")
 
     sonuc = delete_account_relational_db("5558111007")
 

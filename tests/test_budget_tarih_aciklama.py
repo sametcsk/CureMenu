@@ -14,8 +14,8 @@ pytestmark = pytest.mark.usefixtures("sabit_saat")
 
 def _isaret_tarihini_gerilet(ogun: str, gun_once: int) -> None:
     with get_connection() as c:
-        c.execute("UPDATE meal_status SET updated_at = ? WHERE gun = ? AND ogun = ?",
-                  ((simdi() - timedelta(days=gun_once)).isoformat(), GUN, ogun))
+        c.execute("UPDATE meal_status SET updated_at = ?, tarih = date(tarih, ?) WHERE gun = ? AND ogun = ?",
+                  ((simdi() - timedelta(days=gun_once)).isoformat(), f"-{gun_once} days", GUN, ogun))
         c.commit()
 
 
@@ -24,7 +24,7 @@ def test_gecen_haftanin_ayni_gun_indeksi_yedimi_bugunun_tuketimine_eklenmez(clie
     _yedim(client, "lunch")
     assert client.get("/api/budget/today").json()["tuketilen"]["kalori"] == 700  # bugün işaretlendi: sayılır
 
-    _isaret_tarihini_gerilet("lunch", 8)  # aynı plan günü indeksi, geçen hafta işaretlenmiş
+    _isaret_tarihini_gerilet("lunch", 7)  # aynı plan günü indeksi, geçen hafta işaretlenmiş
 
     d = client.get("/api/budget/today").json()
     assert d["tuketilen"]["kalori"] == 0 and d["tuketilen"]["kalemler"] == []
