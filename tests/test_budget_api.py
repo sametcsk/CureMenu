@@ -297,7 +297,8 @@ def test_sonradan_eklenen_ilac_eski_aliskanligi_gunden_cikarir(client):
 def test_hafta_ozeti_sinyal_var_mesaj_yok(client):
     _hazirla(client, "5554440015", "Butce OnBes")
     o = client.get("/api/budget/week").json()
-    assert o["gun_sayisi"] == 7 and o["sinyal"] == {"tekrarlayan_asim": False}
+    assert o["gun_sayisi"] == 7 and o["sinyal"]["tekrarlayan_asim"] is False
+    assert o["sinyal"]["dilim"]["kalori"] == {"asim_gunu": 0, "pay": dict.fromkeys(["sabah", "ogle", "aksam", "ara", "bilinmiyor"]), "yogun_dilim": None}
     assert "mesaj" not in o
 
 

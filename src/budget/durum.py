@@ -130,6 +130,17 @@ def ogun_degerleri(
     return sonuc
 
 
+DILIMLER: tuple[str, ...] = ("sabah", "ogle", "aksam", "ara")
+_PLAN_DILIM = {"breakfast": "sabah", "lunch": "ogle", "dinner": "aksam"}
+_MAKRO_DILIM = {"kahvalti": "sabah", "ogle": "ogle", "aksam": "aksam", "ara_ogun": "ara"}
+_ALISKANLIK_DILIM = {"sabah": "sabah", "ogle": "ogle", "aksam": "aksam", "gece": "aksam"}  # gece akşam dilimine sayılır
+
+
+def plan_dilimi(ogun: str) -> str:
+    """Plan yuvası -> öğün dilimi; bilinmeyen yuva adı 'bilinmiyor' (tahmin edilmez)."""
+    return "ara" if ogun.startswith("snack_") else _PLAN_DILIM.get(ogun, "bilinmiyor")
+
+
 class _Toplam:
     def __init__(self) -> None:
         self.kalori = 0.0
@@ -137,6 +148,8 @@ class _Toplam:
         self.kalori_bilinmeyen = 0
         self.sodyum_bilinmeyen = 0
         self.sodyum_alt_ek = 0.0  # sodyumu bilinmeyen kalemlerin BİLİNEN kısmı (alt sınıra eklenir, toplama değil)
+        # Öğün dilimi başına BİLİNEN kalori/sodyum (Görev 23c "akşamları" sinyali; yalnız sayı).
+        self.dilim = {d: {"kalori": 0.0, "sodyum_mg": 0.0} for d in (*DILIMLER, "bilinmiyor")}
         # Potasyum/fosfor (Görev 23a-2): bilinen toplam + bilinmeyen kalem sayısı; yaklaşık bayrağı bilinen değerlerden.
         self.mineral = {"potasyum_mg": [0.0, 0, 0, False], "fosfor_mg": [0.0, 0, 0, False]}  # [toplam, bilinen, bilinmeyen, yaklaşık]
         self.yaklasik = False
@@ -154,13 +167,17 @@ class _Toplam:
 
     def ekle(self, kaynak: str, ad: str, kalori: float | None, sodyum_mg: float | None, yaklasik: bool = False,
              potasyum_mg: float | None = None, fosfor_mg: float | None = None,
-             sodyum_alt_sinir_mg: float | None = None) -> None:
+             sodyum_alt_sinir_mg: float | None = None, dilim: str = "bilinmiyor") -> None:
         self.mineral_ekle("potasyum_mg", potasyum_mg, yaklasik)
         self.mineral_ekle("fosfor_mg", fosfor_mg, yaklasik)
+        dilim = dilim if dilim in self.dilim else "bilinmiyor"
         if kalori is None:
             self.kalori_bilinmeyen += 1
         else:
             self.kalori += float(kalori)
+            self.dilim[dilim]["kalori"] += float(kalori)
+        if sodyum_mg is not None:
+            self.dilim[dilim]["sodyum_mg"] += float(sodyum_mg)
         alt = None
         if sodyum_mg is None:
             self.sodyum_bilinmeyen += 1
@@ -213,9 +230,10 @@ def gunluk_durum(
     for o in ogunler:
         if o["durum"] == "yedim":
             t.ekle("plan", o["ad"], o["kalori"], o["sodyum_mg"], o["yaklasik"],
-                   potasyum_mg=o.get("potasyum_mg"), fosfor_mg=o.get("fosfor_mg"), sodyum_alt_sinir_mg=o.get("sodyum_alt_sinir_mg"))
+                   potasyum_mg=o.get("potasyum_mg"), fosfor_mg=o.get("fosfor_mg"), sodyum_alt_sinir_mg=o.get("sodyum_alt_sinir_mg"),
+                   dilim=plan_dilimi(o["ogun"]))
         elif o["durum"] == "farkli":
-            t.ekle("plan_farkli", o["ad"], None, None)  # ne yendiği bilinmiyor: ikisi de bilinmiyor
+            t.ekle("plan_farkli", o["ad"], None, None, dilim=plan_dilimi(o["ogun"]))  # ne yendiği bilinmiyor
     yedim_ogunler = [o for o in ogunler if o["durum"] == "yedim"]
     cakisan: list[dict[str, Any]] = []
     makro_satirlari = []
@@ -227,12 +245,15 @@ def gunluk_durum(
         if not satir.get("ek") and eslesen and satir.get("kalori") is not None:
             cakisan.append({"ogun": satir["ogun"], "aciklama": satir.get("aciklama"), "kalori": satir.get("kalori")})
             # Muhafazakâr: plandan fazla girilen kalori düşülmez (tüketilen asla eskisinden az çıkmaz).
-            t.kalori += max(0.0, float(satir["kalori"]) - float(eslesen[0]["kalori"] or 0))
+            fazla = max(0.0, float(satir["kalori"]) - float(eslesen[0]["kalori"] or 0))
+            t.kalori += fazla
+            t.dilim[_MAKRO_DILIM.get(satir["ogun"], "bilinmiyor")]["kalori"] += fazla
         else:
             makro_satirlari.append(satir)
     if makro_ozeti and makro_ozeti.get("kayit_sayisi") and "ogunler" not in makro_ozeti:
         # Satırsız (yalnız toplam veren) özet: çakışma ayıklanamaz, eski toplama yolu.
         t.kalori += float(makro_ozeti.get("toplam_kalori") or 0)
+        t.dilim["bilinmiyor"]["kalori"] += float(makro_ozeti.get("toplam_kalori") or 0)
         t.kalori_bilinmeyen += int((makro_ozeti.get("hesaplanamayan_alanlar") or {}).get("kalori") or 0)
         t.sodyum_bilinmeyen += int(makro_ozeti["kayit_sayisi"])
         for alan in t.mineral:  # takip kartında potasyum/fosfor alanı yok: bilinmiyor
@@ -241,6 +262,9 @@ def gunluk_durum(
                            "kalori": makro_ozeti.get("toplam_kalori"), "sodyum_mg": None, "yaklasik": False})
     elif makro_satirlari:
         t.kalori += sum(float(s["kalori"]) for s in makro_satirlari if s.get("kalori") is not None)
+        for s in makro_satirlari:
+            if s.get("kalori") is not None:
+                t.dilim[_MAKRO_DILIM.get(s["ogun"], "bilinmiyor")]["kalori"] += float(s["kalori"])
         t.kalori_bilinmeyen += sum(1 for s in makro_satirlari if s.get("kalori") is None)
         t.sodyum_bilinmeyen += len(makro_satirlari)  # takip kartında sodyum alanı yok
         for alan in t.mineral:
@@ -250,9 +274,9 @@ def gunluk_durum(
                            "sodyum_mg": None, "yaklasik": False})
     for k in kalemler:
         t.ekle(k["kaynak"], k["ad"], k["kalori"], k["sodyum_mg"], bool(k.get("yaklasik")),
-               potasyum_mg=k.get("potasyum_mg"), fosfor_mg=k.get("fosfor_mg"))
+               potasyum_mg=k.get("potasyum_mg"), fosfor_mg=k.get("fosfor_mg"), dilim="ara")  # bütçe kalemi = atıştırmalık
     for a in aliskanliklar:
-        t.ekle("aliskanlik", a["ad"], a["kalori"], a["sodyum_mg"])
+        t.ekle("aliskanlik", a["ad"], a["kalori"], a["sodyum_mg"], dilim=_ALISKANLIK_DILIM.get(a.get("saat_dilimi"), "bilinmiyor"))
 
     kalan_ogunler = [o for o in ogunler if o["durum"] is None]
     planli_kalori = sum(o["kalori"] for o in kalan_ogunler if o["kalori"] is not None)
@@ -289,6 +313,7 @@ def gunluk_durum(
             "sodyum_mg": None if sodyum_ust is None else round(max(0.0, t.sodyum_mg - sodyum_ust), 1),
         },
         "sodyum_asimi": sodyum_asim_durumu(t, sodyum_ust),
+        "dilimler": {d: {k: round(v, 1) for k, v in deger.items()} for d, deger in t.dilim.items()},  # bilinen değerler
         "cakisan_takip_kayitlari": cakisan,
         "potasyum": _mineral_ozeti(t, "potasyum_mg"),
         "fosfor": _mineral_ozeti(t, "fosfor_mg"),

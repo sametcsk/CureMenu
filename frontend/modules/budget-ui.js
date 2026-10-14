@@ -53,6 +53,13 @@
     });
     const SAAT = Object.freeze({ sabah: 'Sabah', ogle: 'Öğle', aksam: 'Akşam', gece: 'Gece' });
     const SIKLIK = Object.freeze({ her_gun: 'Her gün', hafta_ici: 'Hafta içi', hafta_sonu: 'Hafta sonu' });
+    // Sabit, nötr cümleler (Görev 23c): yalnız hangi dilimde yoğunlaştığını söyler; telafi/yargı yok.
+    const DILIM_NOTU = Object.freeze({
+        sabah: 'hedefin üzerine çıkılan günlerde tüketimin çoğu sabah diliminde.',
+        ogle: 'hedefin üzerine çıkılan günlerde tüketimin çoğu öğle diliminde.',
+        aksam: 'hedefin üzerine çıkılan günlerde tüketimin çoğu akşam diliminde.',
+        ara: 'hedefin üzerine çıkılan günlerde tüketimin çoğu ara öğünlerde.',
+    });
     const NEDEN = Object.freeze({
         hipoglisemi_riskli_ilac: METIN.hipoglisemi,
         asim_olacak: METIN.asimBilgi,
@@ -415,6 +422,7 @@
 
     // ── 3. Haftalık eğilim ──
     let grafik = null;
+    let sodyumGrafik = null;
 
     async function haftayiYukle() {
         const kok = el('budgetWeek');
@@ -448,10 +456,52 @@
         const liste = h('ul', 'sr-only');
         gunler.forEach((g) => liste.appendChild(h('li', '', `${etiket(g.tarih)}: ${g.veri_var ? kcal(g.kalori) : 'kayıt yok'}`)));
         kok.appendChild(liste);
+        sodyumGrafigi(kok, gunler, etiket, data.sodyum_ust_mg);
+        dilimNotu(kok, data.sinyal && data.sinyal.dilim);
         kok.appendChild(h('p', 'mt-2 text-sm text-on-surface-variant',
             `Sodyum üst sınırının üzerinde olan gün: ${data.sodyum_asim_gunu} · Kalori hedefinin üzerinde olan gün: ${data.kalori_asim_gunu}`));
         if (data.alt_sinir) kok.appendChild(h('p', 'text-xs text-on-surface-variant', METIN.altSinir));
         if (data.sinyal && data.sinyal.tekrarlayan_asim) await asimKutusu(kok);
+    }
+
+    // Günlük sodyum: bilinen toplam koyu çubuk; yalnız alt sınırı bilinen gün açık çubuk ("en az"); bilinmeyen gün BOŞ (0 değil).
+    function sodyumGrafigi(kok, gunler, etiket, ust) {
+        kok.appendChild(h('h5', 'mt-4 text-sm font-bold', 'Sodyum (son 7 gün)'));
+        const tuval = h('canvas', 'mt-2 max-h-56 w-full', null, {
+            role: 'img', 'aria-label': 'Son 7 günün sodyum grafiği; ayrıntılar aşağıdaki listede.', 'data-sodyum-grafik': '',
+        });
+        kok.appendChild(tuval);
+        if (window.Chart) {
+            if (sodyumGrafik) sodyumGrafik.destroy();
+            sodyumGrafik = new window.Chart(tuval, {
+                type: 'bar',
+                data: {
+                    labels: gunler.map((g) => etiket(g.tarih)),
+                    datasets: [
+                        { label: 'Sodyum', data: gunler.map((g) => (g.sodyum_alt_sinir_mg == null ? g.sodyum_mg : null)), backgroundColor: '#00897b' },
+                        { label: 'En az (bazı tuzlar bilinmiyor)', data: gunler.map((g) => g.sodyum_alt_sinir_mg), backgroundColor: '#9fd3cb' },
+                        { type: 'line', label: 'Üst sınır', data: gunler.map(() => ust), borderColor: '#9a6b00', pointRadius: 0, borderDash: [6, 4] },
+                    ],
+                },
+                options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { x: { stacked: true }, y: { beginAtZero: true } } },
+            });
+        }
+        const liste = h('ul', 'sr-only');
+        gunler.forEach((g) => {
+            let metin = 'bilinmiyor';
+            if (g.sodyum_alt_sinir_mg != null) metin = `en az ${mg(g.sodyum_alt_sinir_mg)} — ${METIN.tuzBilinmiyor}`;
+            else if (g.sodyum_mg != null) metin = mg(g.sodyum_mg);
+            liste.appendChild(h('li', '', `${etiket(g.tarih)}: ${metin}`));
+        });
+        kok.appendChild(liste);
+    }
+
+    // Aşımın yoğunlaştığı dilim: API yalnız sayı/anahtar verir; metin sabit ve nötr (telafi önerilmez).
+    function dilimNotu(kok, dilim) {
+        const k = dilim && dilim.kalori && dilim.kalori.yogun_dilim;
+        const s = dilim && dilim.sodyum && dilim.sodyum.yogun_dilim;
+        if (k && DILIM_NOTU[k]) kok.appendChild(h('p', 'mt-2 text-sm', `Kalori: ${DILIM_NOTU[k]}`, { 'data-dilim-notu': 'kalori' }));
+        if (s && DILIM_NOTU[s]) kok.appendChild(h('p', 'mt-2 text-sm', `Sodyum: ${DILIM_NOTU[s]}`, { 'data-dilim-notu': 'sodyum' }));
     }
 
     async function asimKutusu(kok) {
