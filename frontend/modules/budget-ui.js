@@ -178,8 +178,10 @@
         } else if (sa.durum === 'bilinmiyor') {
             kutu.appendChild(h('p', 'text-xs text-on-surface-variant', METIN.sodyumBilinmiyor, { 'data-sodyum-asim': 'bilinmiyor' }));
         }
-        const kaynak = s.kaynak_turu === 'diyetisyen' ? METIN.kaynakDiyetisyen : (s.taslak ? METIN.kaynakTaslak : METIN.kaynakKayitli);
-        kutu.appendChild(h('p', 'text-xs text-on-surface-variant', kaynak));
+        // API etiketi: hangi hastalığın sınırı + durum (taslak/onaylı/diyetisyen). Yoksa eski genel etiket.
+        const kaynak = (s.kaynak_etiketi && s.kaynak_etiketi.metin)
+            || (s.kaynak_turu === 'diyetisyen' ? METIN.kaynakDiyetisyen : (s.taslak ? METIN.kaynakTaslak : METIN.kaynakKayitli));
+        kutu.appendChild(h('p', 'text-xs text-on-surface-variant', kaynak, { 'data-sinir-kaynagi': '' }));
         return kutu;
     }
 
