@@ -78,6 +78,8 @@ os.environ["CHROMA_PERSIST_DIR"] = TEST_CHROMA_DIR
 # Gerçek depolar: kanarya bunları izler, zarf bunlara dokunulmasını engeller.
 GERCEK_DB = REPO_ROOT / "healmenu.db"
 GERCEK_CHROMA = REPO_ROOT / "chroma_db"
+# 0012 göçünün sürüm kontrollü yedeği; göçü koşan testler buraya yazmamalı.
+GERCEK_PRE0012_YEDEK = REPO_ROOT / "data" / "migration_backups" / "pre0012_verified_recipes.json"
 
 # `src.memory` içinde sıfırlanması gereken tekiller. Hiçbiri fixture'lar
 # arasında paylaşılmamalı: ilk gerçek sohbet testinin doldurduğu istemci,
@@ -163,6 +165,7 @@ def _gercek_depo_parmak_izi() -> dict[str, tuple[int, int]]:
     harita = _parmak_izi(GERCEK_DB)
     _yan_dosyalari_ekle(harita, GERCEK_DB)
     harita.update(_parmak_izi(GERCEK_CHROMA))
+    harita.update(_parmak_izi(GERCEK_PRE0012_YEDEK))
     return harita
 
 
@@ -218,6 +221,9 @@ def _yalitim_zarfi(tmp_path, monkeypatch):
     # `src/readiness.py` gibi ayarı doğrudan okuyan çağıranlar için.
     monkeypatch.setattr(settings, "CHROMA_PERSIST_DIR", str(chroma_dir))
     monkeypatch.setattr(memory, "CHROMA_DIR", str(chroma_dir))
+
+    # Alembic 0012 yedeği: göçü koşan testler gerçek dosyaya değil buraya yazar.
+    monkeypatch.setenv("CUREMENU_PRE0012_YEDEK", str(tmp_path / "pre0012_verified_recipes.json"))
 
     # LangSmith bir kez daha, ayar nesnesi düzeyinde.
     monkeypatch.setenv("LANGCHAIN_TRACING_V2", "false")

@@ -307,3 +307,44 @@ def test_0009_geri_alinabilir(tmp_path, monkeypatch):
 
     command.upgrade(config, "head")
     assert "besin_detay_json" in _columns(str(db_file), "verified_recipes")
+
+
+def test_0012_yedegi_gercek_yola_degil_ortam_yoluna_yazar(tmp_path, monkeypatch):
+    """0012'yi koşan test sürüm kontrollü yedeğe yazmamalı; downgrade ortam yolundan okur."""
+    from pathlib import Path
+
+    from alembic import command
+
+    gercek = Path(__file__).resolve().parents[1] / "data" / "migration_backups" / "pre0012_verified_recipes.json"
+    gercek_once = gercek.read_bytes()
+    yedek = tmp_path / "pre0012_test.json"
+    monkeypatch.setenv("CUREMENU_PRE0012_YEDEK", str(yedek))
+    db_file = tmp_path / "yedek_0012.db"
+    monkeypatch.setenv("CUREMENU_DB_PATH", str(db_file))
+    config = _config()
+
+    command.upgrade(config, "20260930_0011")
+    conn = sqlite3.connect(str(db_file))
+    with conn:
+        conn.execute(
+            "INSERT INTO verified_recipes (recipe_id, ad, kategori, malzemeler_json, kalori, "
+            "besin_kaynagi, icerik_kaynagi, onaylayan_uzman, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            ("r-0012", "Tarif", "kahvalti", "[]", 100.0, "TikTok - https://example/x", "", "Dyt. X", "2026-10-01"),
+        )
+    conn.close()
+
+    command.upgrade(config, "20261002_0012")
+    assert yedek.exists(), "yedek ortam yoluna yazılmadı"
+    assert "r-0012" in yedek.read_text(encoding="utf-8")
+    assert gercek.read_bytes() == gercek_once, "göç sürüm kontrollü yedeğe yazdı"
+
+    command.downgrade(config, "20260930_0011")
+    conn = sqlite3.connect(str(db_file))
+    try:
+        satir = conn.execute(
+            "SELECT icerik_kaynagi, besin_kaynagi, onaylayan_uzman FROM verified_recipes WHERE recipe_id = ?",
+            ("r-0012",),
+        ).fetchone()
+    finally:
+        conn.close()
+    assert satir == ("", "TikTok - https://example/x", "Dyt. X")
