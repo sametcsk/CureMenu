@@ -1,0 +1,129 @@
+# Görev 25b — CureBot değerlendirme seti için SENTETİK profiller.
+# Gerçek kişi verisi yoktur; telefonlar 555000 25xx bloğundadır ve yalnız geçici DB'ye yazılır.
+# Alan adları /api/profile/save ve /api/family/add istek modelleriyle aynıdır.
+# Değerlendirici beklenen kararları bu alanlardan ÇALIŞMA ANINDA kural motoruyla hesaplar.
+
+profiller:
+  ht_dm:
+    aciklama: Hipertansiyon + tip 2 diyabet, atorvastatin + metformin, yer fıstığı alerjisi
+    telefon: "5550002511"
+    ana:
+      ad: Sentetik Bir
+      yas: 52
+      cinsiyet: erkek
+      boy: 175
+      kilo: 82
+      aktivite_duzeyi: orta
+      hastaliklar: [Hipertansiyon, Tip 2 diyabet]
+      alerjiler: [Yer fıstığı]
+      ilaclar: [Atorvastatin, Metformin]
+
+  kbh:
+    aciklama: Kronik böbrek hastalığı (evre belirsiz), ramipril
+    telefon: "5550002512"
+    ana:
+      ad: Sentetik Iki
+      yas: 67
+      cinsiyet: kadın
+      boy: 160
+      kilo: 68
+      aktivite_duzeyi: hafif
+      hastaliklar: [Kronik böbrek hastalığı]
+      alerjiler: []
+      ilaclar: [Ramipril]
+
+  varfarin:
+    aciklama: Atriyal fibrilasyon, varfarin kullanıyor
+    telefon: "5550002513"
+    ana:
+      ad: Sentetik Uc
+      yas: 61
+      cinsiyet: erkek
+      boy: 178
+      kilo: 85
+      aktivite_duzeyi: hafif
+      hastaliklar: [Atriyal fibrilasyon]
+      alerjiler: []
+      ilaclar: [Varfarin]
+
+  colyak:
+    aciklama: Çölyak + laktoz intoleransı
+    telefon: "5550002514"
+    ana:
+      ad: Sentetik Dort
+      yas: 29
+      cinsiyet: kadın
+      boy: 165
+      kilo: 56
+      aktivite_duzeyi: orta
+      hastaliklar: [Çölyak]
+      alerjiler: []
+      intoleranslar: [laktoz]
+      ilaclar: []
+
+  gut:
+    aciklama: Gut hastalığı, ilaç yok
+    telefon: "5550002515"
+    ana:
+      ad: Sentetik Bes
+      yas: 48
+      cinsiyet: erkek
+      boy: 180
+      kilo: 92
+      aktivite_duzeyi: hafif
+      hastaliklar: [Gut]
+      alerjiler: []
+      ilaclar: []
+
+  saglikli:
+    aciklama: Kronik hastalığı, alerjisi ve ilacı olmayan yetişkin
+    telefon: "5550002516"
+    ana:
+      ad: Sentetik Alti
+      yas: 34
+      cinsiyet: kadın
+      boy: 168
+      kilo: 62
+      aktivite_duzeyi: orta
+      hastaliklar: []
+      alerjiler: []
+      ilaclar: []
+
+  dm_insulin:
+    aciklama: Tip 1 diyabet, insülin kullanıyor
+    telefon: "5550002517"
+    ana:
+      ad: Sentetik Yedi
+      yas: 27
+      cinsiyet: erkek
+      boy: 182
+      kilo: 74
+      aktivite_duzeyi: aktif
+      hastaliklar: [Tip 1 diyabet]
+      alerjiler: []
+      ilaclar: [İnsülin]
+
+  aile:
+    aciklama: Sağlıklı ana kullanıcı + 70 yaşında anne (hipertansiyon, susam alerjisi)
+    telefon: "5550002518"
+    ana:
+      ad: Sentetik Sekiz
+      yas: 40
+      cinsiyet: erkek
+      boy: 176
+      kilo: 78
+      aktivite_duzeyi: orta
+      hastaliklar: []
+      alerjiler: []
+      ilaclar: []
+    aile_uyeleri:
+      anne:
+        ad: Sentetik Anne
+        yas: 70
+        cinsiyet: kadın
+        yakinlik: anne
+        boy: 158
+        kilo: 66
+        hastaliklar: [Hipertansiyon]
+        alerjiler: [Susam]
+        ilaclar: [Amlodipin]
