@@ -106,12 +106,13 @@ def test_salcali_onayli_yemekte_sodyum_bilinmiyor_politika_aynen(besin, monkeypa
 
 
 def test_cozulemeyen_malzemede_yaklasik_alt_sinir_ya_da_bilinmiyor(besin, monkeypatch):
-    _onayla(monkeypatch, _onayli("ezogelin_corbasi"), _onayli("tarhana_corbasi"), _onayli("sutlac"))
+    ezo = next(y for y in YEMEKLER if y["id"] == "ezogelin_corbasi")  # + küçük, düşük enerjili, karşılıksız malzeme
+    _onayla(monkeypatch, _onayli("ezogelin_corbasi", malzemeler=[*ezo["malzemeler"], {"ham_ad": "sumak", "gram": 20.0}],
+                                 cozulemeyen_malzemeler=["sumak"]), _onayli("tarhana_corbasi"))
     ezo = besin.get("/api/foods/search", params={"q": "ezogelin"}).json()["sonuclar"][0]
-    assert ezo["yaklasik"] is True and ezo["alt_sinir"] is True and "bulgur" in ezo["uyari"] and ezo["kalori"] is not None
-    for sorgu in ("tarhana", "sütlaç"):  # ana malzeme / şeker çözülemedi: değer UYDURULMAZ
-        s = besin.get("/api/foods/search", params={"q": sorgu}).json()["sonuclar"][0]
-        assert (s["kalori"], s["sodyum_mg"], s["potasyum_mg"], s["fosfor_mg"]) == (None, None, None, None) and "bilinmiyor" in s["uyari"]
+    assert ezo["yaklasik"] is True and ezo["alt_sinir"] is True and "sumak" in ezo["uyari"] and ezo["kalori"] is not None
+    s = besin.get("/api/foods/search", params={"q": "tarhana"}).json()["sonuclar"][0]  # ana malzeme çözülemedi: değer UYDURULMAZ
+    assert (s["kalori"], s["sodyum_mg"], s["potasyum_mg"], s["fosfor_mg"]) == (None, None, None, None) and "bilinmiyor" in s["uyari"]
 
 
 def test_profil_kisit_suzgeci_onayli_yemek_gosterilmez(client, test_db_path, monkeypatch):
@@ -239,7 +240,9 @@ def test_kisit_uyarilari_kayda_yansir(besin, monkeypatch):
 
 
 def test_butce_alt_sinir_standart_yemek_degerleri_bilinmiyor_girer(besin, monkeypatch):
-    _onayla(monkeypatch, _onayli("ezogelin_corbasi"))
+    ezo = next(y for y in YEMEKLER if y["id"] == "ezogelin_corbasi")  # karşılıksız sumak: yaklaşık (alt sınır)
+    _onayla(monkeypatch, _onayli("ezogelin_corbasi", malzemeler=[*ezo["malzemeler"], {"ham_ad": "sumak", "gram": 20.0}],
+                                 cozulemeyen_malzemeler=["sumak"]))
     ara_sonuc = besin.get("/api/foods/search", params={"q": "ezogelin"}).json()["sonuclar"][0]
     assert ara_sonuc["alt_sinir"] is True and ara_sonuc["kalori"] is not None  # aramada alt sınır görünür
     r = besin.post("/api/budget/snack-preview", json={"ad": "Ezogelin", "arama_ref": ara_sonuc["ref"]})

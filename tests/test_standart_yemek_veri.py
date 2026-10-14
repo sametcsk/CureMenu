@@ -25,8 +25,8 @@ def test_cozulemeyen_malzemeler_haritayla_tutarli():
     for y in YEMEKLER:
         beklenen = sorted({m["ham_ad"] for m in y["malzemeler"] if harita.get(m["ham_ad"], {}).get("status") != "mapped"})
         assert y["cozulemeyen_malzemeler"] == beklenen, y["id"]
-    assert {y["id"]: y["cozulemeyen_malzemeler"] for y in YEMEKLER if y["cozulemeyen_malzemeler"]} == {
-        "ezogelin_corbasi": ["bulgur"], "tarhana_corbasi": ["tarhana"], "bulgur_pilavi": ["bulgur"], "sutlac": ["şeker"]}
+    # bulgur (20012 Bulgur, dry) ve şeker (19335 Sugars, granulated) haritaya eklendi; tarhana karşılıksız kalır.
+    assert {y["id"]: y["cozulemeyen_malzemeler"] for y in YEMEKLER if y["cozulemeyen_malzemeler"]} == {"tarhana_corbasi": ["tarhana"]}
 
 
 def test_es_adlar_benzersiz_ve_zorunlu_yemekler_var():

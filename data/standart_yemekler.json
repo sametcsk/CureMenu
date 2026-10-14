@@ -361,9 +361,7 @@
       ],
       "pisirme_notu": "5 kase; pişmiş toplam ağırlık. Bulgur haritada yok.",
       "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
-      "cozulemeyen_malzemeler": [
-        "bulgur"
-      ],
+      "cozulemeyen_malzemeler": [],
       "durum": "taslak",
       "onaylayan": null,
       "onay_tarihi": null
@@ -1469,9 +1467,7 @@
       ],
       "pisirme_notu": "4 porsiyon; pişmiş toplam ağırlık. Bulgur haritada yok.",
       "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
-      "cozulemeyen_malzemeler": [
-        "bulgur"
-      ],
+      "cozulemeyen_malzemeler": [],
       "durum": "taslak",
       "onaylayan": null,
       "onay_tarihi": null
@@ -1724,9 +1720,7 @@
       ],
       "pisirme_notu": "5 kase; pişmiş toplam ağırlık (buharlaşma sonrası). Şeker haritada yok.",
       "kaynak": "taslak — standart ev tarifi; diyetisyen onayı bekliyor",
-      "cozulemeyen_malzemeler": [
-        "şeker"
-      ],
+      "cozulemeyen_malzemeler": [],
       "durum": "taslak",
       "onaylayan": null,
       "onay_tarihi": null

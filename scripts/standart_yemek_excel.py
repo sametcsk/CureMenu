@@ -35,6 +35,13 @@ YONERGE = [
     "Hayır = bu yemek listeden çıkarılsın (reddedildi). TUZ satırını özellikle kontrol edin: gram bilgisi en çok düzeltilecek alandır.",
     "TASLAK HESAP sütunları yalnız bilgidir (USDA, deterministik); 'bilinmiyor' = güvenilir değer yok (değer uydurulmaz).",
 ]
+# Diyetisyenden istenen kaynak değerleri. 'Satır' boş: geri okuyucu bu satırları ATLAR, yanıt elle işlenir (değer + kaynak).
+VERI_ISTEKLERI = [
+    "VERİ İSTEĞİ — Türk domates/biber salçası için 100 g'daki sodyum (mg) — kaynak (etiket/TürKomp). USDA SR Legacy'de yalnız "
+    "tuzsuz salça kaydı var (11546, 59 mg/100 g); bu yüzden salçalı yemeklerde sodyum 'bilinmiyor'. Sarı hücreye: değer; kaynak.",
+    "VERİ İSTEĞİ — tarhana için kaynak/etiket değeri gerekli: 100 g'da kcal, sodyum, potasyum, fosfor (mg) — kaynak (etiket/TürKomp). "
+    "USDA'da karşılığı yok; tarhana çorbası 'bilinmiyor'. Sarı hücreye: değerler; kaynak.",
+]
 
 
 def surum_kodu(yemek: dict) -> str:
@@ -53,6 +60,8 @@ def hesap_notu(h: dict) -> str:
         parcalar.append(h["neden"])
     if h["yaklasik"]:
         parcalar.append(f"yaklaşık (alt sınır); kapsama %{round((h['kapsama'] or 0) * 100)}; çözülemeyen: {', '.join(h['cozulemeyen'])}")
+    if h["cozulemeyen"]:
+        parcalar.append(f"{', '.join(h['cozulemeyen'])} için kaynak/etiket değeri gerekli")
     if h["sodyum_mg"] is None and h["sodyum_belirsiz"]:
         parcalar.append(f"sodyum bilinmiyor (tuzsuz/analog USDA kaydı: {', '.join(h['sodyum_belirsiz'])})")
     return "; ".join(parcalar)
@@ -64,6 +73,12 @@ def sayfa_satirlari(yemekler: list[dict], conn) -> tuple[list[list], dict[str, s
     for metin in YONERGE:
         satir = [None] * len(BASLIKLAR)
         satir[SUTUN["ad"]] = (metin, "kalin")
+        satirlar.append(satir)
+    satirlar.append([None] * len(BASLIKLAR))
+    for metin in VERI_ISTEKLERI:
+        satir = [None] * len(BASLIKLAR)
+        satir[SUTUN["ad"]] = (metin, "kalin")
+        satir[SUTUN["duzeltme"]] = (None, "sari")
         satirlar.append(satir)
     satirlar.append([None] * len(BASLIKLAR))
     onay_hucreleri = []

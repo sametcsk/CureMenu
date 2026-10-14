@@ -1025,6 +1025,26 @@
       }
     ]
   },
+  "bulgur": {
+    "ad": "bulgur",
+    "food_id": "20012",
+    "food_name_en": "Bulgur, dry",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 140.0,
+    "density_tbsp_g": 8.75,
+    "density_tsp_g": 2.9167,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "87084",
+        "amount": 1.0,
+        "modifier": "cup",
+        "gram_weight": 140.0,
+        "gram_per_unit": 140.0
+      }
+    ]
+  },
   "buz": {
     "ad": "buz",
     "food_id": "14429",
@@ -11025,6 +11045,47 @@
       }
     ]
   },
+  "toz şeker": {
+    "ad": "toz şeker",
+    "food_id": "19335",
+    "food_name_en": "Sugars, granulated",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 200.0,
+    "density_tbsp_g": 12.5,
+    "density_tsp_g": 4.2,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "85286",
+        "amount": 1.0,
+        "modifier": "serving packet",
+        "gram_weight": 2.8,
+        "gram_per_unit": 2.8
+      },
+      {
+        "portion_id": "85287",
+        "amount": 1.0,
+        "modifier": "tsp",
+        "gram_weight": 4.2,
+        "gram_per_unit": 4.2
+      },
+      {
+        "portion_id": "85288",
+        "amount": 1.0,
+        "modifier": "cup",
+        "gram_weight": 200.0,
+        "gram_per_unit": 200.0
+      },
+      {
+        "portion_id": "85289",
+        "amount": 1.0,
+        "modifier": "serving 1 cube",
+        "gram_weight": 2.3,
+        "gram_per_unit": 2.3
+      }
+    ]
+  },
   "turna yemişi": {
     "ad": "turna yemişi",
     "food_id": "09079",
@@ -13203,6 +13264,47 @@
         "modifier": "NLEA serving",
         "gram_weight": 147.0,
         "gram_per_unit": 147.0
+      }
+    ]
+  },
+  "şeker": {
+    "ad": "şeker",
+    "food_id": "19335",
+    "food_name_en": "Sugars, granulated",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 200.0,
+    "density_tbsp_g": 12.5,
+    "density_tsp_g": 4.2,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "85286",
+        "amount": 1.0,
+        "modifier": "serving packet",
+        "gram_weight": 2.8,
+        "gram_per_unit": 2.8
+      },
+      {
+        "portion_id": "85287",
+        "amount": 1.0,
+        "modifier": "tsp",
+        "gram_weight": 4.2,
+        "gram_per_unit": 4.2
+      },
+      {
+        "portion_id": "85288",
+        "amount": 1.0,
+        "modifier": "cup",
+        "gram_weight": 200.0,
+        "gram_per_unit": 200.0
+      },
+      {
+        "portion_id": "85289",
+        "amount": 1.0,
+        "modifier": "serving 1 cube",
+        "gram_weight": 2.3,
+        "gram_per_unit": 2.3
       }
     ]
   },

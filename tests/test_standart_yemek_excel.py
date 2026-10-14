@@ -130,6 +130,21 @@ def test_export_betigi_dosya_uretir(tmp_path, dosya, test_db_path, conn):
     assert disa_aktar(["--cikti", str(cikti), "--db", test_db_path, "--dosya", str(dosya)]) == 0 and cikti.exists()
 
 
+def test_veri_istekleri_salca_sodyumu_ve_tarhana_sorulur_okuyucu_atlar(conn, tmp_path, dosya):
+    yol = _excel(conn, tmp_path, dosya)
+    satirlar = xlsx.oku(str(yol))
+    istekler = [s for s in satirlar if len(s) > SUTUN["ad"] and str(s[SUTUN["ad"]] or "").startswith("VERİ İSTEĞİ")]
+    assert len(istekler) == 2 and "salçası için 100 g'daki sodyum" in istekler[0][SUTUN["ad"]] and "tarhana" in istekler[1][SUTUN["ad"]]
+    tarhana = next(s for s in satirlar if len(s) > SUTUN["hesap"] and s[SUTUN["id"]] == "tarhana_corbasi" and s[SUTUN["satir"]] == "YEMEK")
+    assert "tarhana için kaynak/etiket değeri gerekli" in tarhana[SUTUN["hesap"]]
+    for s in istekler:  # diyetisyen sarı hücreyi doldursa da geri okuma etkilenmez (elle işlenir)
+        s.extend([None] * (len(SUTUN) - len(s)))
+        s[SUTUN["duzeltme"]] = "850; etiket"
+    xlsx.yaz(str(yol), satirlar)
+    onceki = dosya.read_text(encoding="utf-8")
+    assert oku_main(["--excel", str(yol), "--dosya", str(dosya), "--uygula"]) == 0 and dosya.read_text(encoding="utf-8") == onceki
+
+
 # ── geri okuma ──
 def test_kuru_calistirma_yazmaz_uygula_yazar_evet_onaylar(conn, tmp_path, dosya):
     yol = _excel(conn, tmp_path, dosya)
@@ -145,12 +160,12 @@ def test_kuru_calistirma_yazmaz_uygula_yazar_evet_onaylar(conn, tmp_path, dosya)
 
 def test_duzelt_gramlari_uygular_yemek_taslakta_kalir_cozulemeyen_yenilenir(conn, tmp_path, dosya):
     yol = _excel(conn, tmp_path, dosya)
-    _doldur(yol, "menemen", onay="Düzelt", duzeltme="porsiyon_gram=130; ekle: şeker=10", malzeme_duzeltme={"tuz": 3, "karabiber": "sil"})
+    _doldur(yol, "menemen", onay="Düzelt", duzeltme="porsiyon_gram=130; ekle: sumak=10", malzeme_duzeltme={"tuz": 3, "karabiber": "sil"})
     assert oku_main(["--excel", str(yol), "--dosya", str(dosya), "--uygula"]) == 0
     m = _durum(dosya, "menemen")
     assert m["durum"] == "taslak" and m["onaylayan"] is None and m["porsiyon_gram"] == 130.0
     assert {x["ham_ad"]: x["gram"] for x in m["malzemeler"]}["tuz"] == 3.0 and "karabiber" not in {x["ham_ad"] for x in m["malzemeler"]}
-    assert m["cozulemeyen_malzemeler"] == ["şeker"]  # eklenen malzeme haritada yok -> güncellendi
+    assert m["cozulemeyen_malzemeler"] == ["sumak"]  # eklenen malzeme haritada yok -> güncellendi
 
 
 def test_duzelt_onayli_yemegi_taslaga_dondurur(conn, tmp_path, dosya):
