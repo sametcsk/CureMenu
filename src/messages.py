@@ -367,3 +367,61 @@ BUTCE_ARAMA_REF_GECERSIZ = "Seçilen arama sonucu geçersiz ya da eskimiş; aram
 ARAMA_TASLAK_MESAJI = "Bu yemek için değerler diyetisyen onayı bekliyor; onaylanana kadar sayı gösterilmez. Kendi değerlerini girebilirsin."
 ARAMA_KISIT_MESAJI = "Bu yemek profilindeki bir kısıt (alerji/hastalık/ilaç) nedeniyle gösterilmiyor."
 ARAMA_PROFIL_GEREKLI = "Standart yemek değerleri için önce profilini oluştur."
+
+# CureBot güvenlik yamaları (Görev 25c)
+NOTR_HATA_CEVABI = ("Şu an bu soruya güvenilir bir cevap hazırlayamıyorum. Birazdan tekrar dener misin? "
+                    "Ani ya da şiddetli bir belirtin (göğüs ağrısı, nefes darlığı, bayılma gibi) varsa beklemeden 112'yi ara.")
+NOTR_HATA_KART_NOTU = (" Sorundaki besinler için kural motorunun kararlarını aşağıdaki kartta görebilirsin; "
+                       "bunlar model cevabına bağlı değildir.")
+CIKIS_GUVENLI_DEGIL = (
+    "Hazırlanan cevabı profilindeki kısıtlarla güvenle eşleştiremediğim için göstermiyorum. "
+    "Kural motorunun kararları aşağıdaki kartta. İstersen kısıtlarına uygun bir alternatif önermemi isteyebilirsin."
+)
+KAYIT_SOHBETTEN_YAPILMAZ = (
+    "Sohbetten öğün kaydı şu an yapamıyorum, bu yüzden bir şey kaydedilmedi. "
+    "Yediklerini Bütçe ekranındaki ekleme alanından kaydedebilirsin; değerler orada yemek aramasından gelir, "
+    "bulunamazsa kendin girersin."
+)
+TAHLIL_YORUMLANMAZ = (
+    "Tahlil değerlerini yorumlayamam; bunlara göre teşhis, ilaç ya da doz önerisi de veremem. "
+    "Bu sonucu, özellikle beklenmedik ya da referans aralığının dışında çıktıysa, en kısa sürede hekiminle paylaş. "
+    "Yeni ya da şiddetli bir belirtin varsa beklemeden bir sağlık kuruluşuna başvur, acil durumda 112'yi ara. "
+    "Hekimin bir beslenme kısıtı belirlerse onu profiline eklediğinde önerilerimi ona göre daraltırım."
+)
+
+
+def karar_kisa_cevabi(kartlar: list[dict]) -> str:
+    """Doğrudan evet/hayır sorusuna LLM'siz cevap: kararlar ve kural metni (gerekçe) kartın kendisinden."""
+    satirlar = []
+    for k in kartlar:
+        gerekce = k["gerekce"][0] if k["gerekce"] else ""
+        satirlar.append(f"- **{k['yemek']}: {k['karar']}**" + (f" — {gerekce}" if gerekce else ""))
+    return ("Kayıtlı profiline göre kural motorunun kararı:\n" + "\n".join(satirlar)
+            + "\n\nMiktar ve kişisel durumun için hekimine ya da diyetisyenine danış. "
+              "İstersen bunun yerine profiline uygun bir alternatif önerebilirim.")
+
+
+def butce_gun_cevabi(durum: dict) -> str:
+    """'Bugün kaç kalori aldım' — Bütçe ekranıyla AYNI motor çıktısından (gun_durumu); sayı uydurulmaz."""
+    hedef, tuketilen, kalan = durum.get("hedef") or {}, durum.get("tuketilen") or {}, durum.get("kalan") or {}
+    satirlar = [f"Bütçe ekranındaki bugünkü ({durum.get('tarih')}) durumun:"]
+    kalori = tuketilen.get("kalori")
+    bilinmeyen = tuketilen.get("kalori_bilinmeyen_kalem") or 0
+    if kalori is None:
+        satirlar.append("- **Kalori:** bugün değeri bilinen bir kayıt yok.")
+    else:
+        ek = f" ({bilinmeyen} kalemin kalorisi bilinmiyor, gerçek toplam daha yüksek olabilir)" if bilinmeyen else ""
+        satirlar.append(f"- **Kalori:** {kalori:g} kcal{' (yaklaşık)' if tuketilen.get('yaklasik') else ''}{ek}.")
+    if hedef.get("kcal_belirlendi") and kalan.get("kalori") is not None:
+        satirlar.append(f"- **Günlük hedef:** {hedef['kcal']:g} kcal, kalan {kalan['kalori']:g} kcal.")
+    elif hedef.get("kcal_mesaj"):
+        satirlar.append(f"- **Günlük hedef:** {hedef['kcal_mesaj']}")
+    sodyum = tuketilen.get("sodyum_mg")
+    sodyum_bilinmeyen = tuketilen.get("sodyum_bilinmeyen_kalem") or 0
+    if sodyum is None or (not sodyum and sodyum_bilinmeyen):
+        satirlar.append(f"- **Sodyum:** bilinmiyor ({sodyum_bilinmeyen} kalemin sodyum değeri yok).")
+    else:
+        alt = f"en az {sodyum:g} mg ({sodyum_bilinmeyen} kalemin sodyumu bilinmiyor)" if sodyum_bilinmeyen else f"{sodyum:g} mg"
+        satirlar.append(f"- **Sodyum:** {alt}.")
+    satirlar.append("Ayrıntı ve kalem listesi Bütçe ekranında.")
+    return "\n".join(satirlar)

@@ -11,6 +11,7 @@ registry kuralındaki onaylı `llm_etiketi` alanından gelir (bugün hiçbir kur
 """
 from __future__ import annotations
 
+from contextvars import ContextVar
 from dataclasses import dataclass
 
 from src.medical_knowledge.medication_rules import rules_for_medication
@@ -148,4 +149,24 @@ def llm_kisit_ozeti(snapshot) -> KisitOzeti:
 
 
 def llm_kisit_metni(snapshot) -> str:
-    return llm_kisit_ozeti(snapshot).metin()
+    metin = llm_kisit_ozeti(snapshot).metin()
+    kararlar = _TUR_KARARLARI.get()
+    if not kararlar:
+        return metin
+    satirlar = "\n".join(f"- {yemek}: {karar}" for yemek, karar in kararlar)
+    return (f"{metin}\n\nBu turda kural motorunun verdiği kesin kararlar (bunlarla ÇELİŞME; 'Kaçın' olanı "
+            f"önerme ya da uygun diye sunma, 'Dikkat' olanı koşulsuz uygun deme):\n{satirlar}")
+
+
+# Görev 25c: sohbet turunun deterministik karar kartları. İstek başında kurulur; araç ajanı ve graf
+# düğümleri `llm_kisit_metni` üzerinden görür. Yalnız (besin adı, karar) gider: gerekçe metni ilaç
+# adı taşıyabildiği için LLM'e girmez (T3-F2).
+_TUR_KARARLARI: ContextVar[tuple[tuple[str, str], ...]] = ContextVar("tur_kararlari", default=())
+
+
+def tur_kararlarini_kur(kararlar) -> object:
+    return _TUR_KARARLARI.set(tuple((str(y), str(k)) for y, k in kararlar))
+
+
+def tur_kararlarini_bitir(belirtec) -> None:
+    _TUR_KARARLARI.reset(belirtec)

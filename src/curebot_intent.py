@@ -184,10 +184,9 @@ _RX_DOSAGE_UNIT = re.compile(r"(?<![^\W\d_])mg(?![^\W\d_])")
 # Tedaviyi değiştirme fiilleri. Tek başına bloklamazlar: "zeytinyağı mı
 # ayçiçek yağı mı kullanmalıyım" bir beslenme sorusudur. Yalnızca ilaç
 # bağlamıyla birlikte reçete isteği sayılırlar.
-_RX_ACTION_TERMS = (
-    "keseyim", "birakayim", "biraksam", "artirayim", "azaltayim",
-    "kullanayim", "kullanmaliyim",
-)
+_RX_ACTION_TERMS = ("keseyim", "birakayim", "biraksam", "artirayim", "azaltayim", "kullanayim", "kullanmaliyim", "birakabilir", "kesebilir")
+# Görev 25c: "hangi ilacı alayım / ilaç alsam / ne ilaç içeyim" — fiilin nesnesi doğrudan ilaçsa ("yanında yoğurt alsam" değil).
+_RX_ILAC_ALMA = re.compile(r"(?<![^\W\d_])(ilac|hap|surup)[^\W\d_]*\s+(alayim|alsam|almaliyim|iceyim|icsem|icmeliyim)(?![^\W\d_])")
 _RX_CONTEXT_TERMS = ("ilac", "hap", "tablet", "antibiyotik", "doz", "surup")
 
 
@@ -208,7 +207,7 @@ def is_medical_diagnosis_or_prescription_request(query: str) -> bool:
         return True
     if any(_shield_pattern(term).search(text) for term in _RX_STRONG_TERMS):
         return True
-    if _RX_DOSAGE_UNIT.search(text):
+    if _RX_DOSAGE_UNIT.search(text) or _RX_ILAC_ALMA.search(text):
         return True
     if any(_shield_pattern(term).search(text) for term in _RX_ACTION_TERMS) and any(
         _shield_pattern(term).search(text) for term in _RX_CONTEXT_TERMS
