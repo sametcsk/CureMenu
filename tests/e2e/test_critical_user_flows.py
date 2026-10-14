@@ -904,10 +904,11 @@ def test_mobile_navigation_history_and_menu_layout_regressions(authenticated_pag
     assert page.locator("#cm-assistant-root").get_attribute("data-open") == "true"
     page.locator("[data-cm-assistant-close]").click()
 
+    # Plan sekmesinin plan-geçmişi isteği (limit=50) asenkron; geçmiş sekmesinin isteğinden sonra düşebilir.
+    gecmis_oncesi = len(history_requests)
     page.evaluate("switchTab('gecmis')")
     page.locator("#historyGrid").get_by_text("Henüz geçmiş işleminiz bulunmuyor.").wait_for()
-    assert history_requests
-    assert "limit=10" in history_requests[-1]
+    assert any("limit=10" in url for url in history_requests[gecmis_oncesi:])
     assert not any("HISTORY_LIMIT" in message for message in runtime_errors)
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
 
