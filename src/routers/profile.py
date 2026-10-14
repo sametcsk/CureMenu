@@ -10,6 +10,7 @@ from src.db.budget import butce_uye_verisini_sil_db
 from src.db.consent import riza_ekle_db
 from src.privacy.consent import saglik_rizasi_sart
 from src.privacy.legal import guncel_surum, surum_gecerli_mi
+from src.saat import bugun as saat_bugun
 from src.models import (
     AileUyesi, AileUyesiEkleRequest, AlternativeMealsPayload, HedefOzeti, KullaniciProfili,
     MakroKayitRequest, OgunDegistirRequest, OgunDurumuRequest, ProfilKaydetRequest,
@@ -365,7 +366,7 @@ def _hedef_anahtari_dogrula(profil, target_key: str) -> None:
 def _tarihi_coz(tarih: str | None) -> str:
     """Boşsa bugün; doluysa ISO tarih olmalı."""
     if not tarih:
-        return date.today().isoformat()
+        return saat_bugun().isoformat()
     try:
         return date.fromisoformat(tarih).isoformat()
     except ValueError:
@@ -535,7 +536,7 @@ def _makro_kaydi_cakismasi_engelle(telefon: str, snapshot, plan: dict, gun: int,
                                    db: sqlite3.Connection) -> tuple[str, list[int]] | None:
     """Plana "yedim" yazılırken aynı kişi + öğün + TARİH için son 7 günde EK olmayan takip kartı kaydı varsa 409.
     `ek=True` ise o kayıtlar EK olarak işaretlenir (ikisi de sayılır) ve yazma devam eder."""
-    bugun = date.today()
+    bugun = saat_bugun()
     tarihler = [t.isoformat() for t in (bugun - timedelta(days=i) for i in range(7)) if gun_indeksi(plan, t) == gun]
     anahtar = _makro_anahtari(snapshot)
     kayitlar = [k for k in makro_ogun_kayitlari_db(telefon, anahtar, tarihler, conn=db)

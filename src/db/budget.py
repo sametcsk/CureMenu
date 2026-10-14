@@ -4,7 +4,6 @@ Burada iş kuralı YOK: yalnız parametreli okuma/yazma. Kurallar `src/budget/` 
 """
 from __future__ import annotations
 
-from datetime import datetime
 import json
 import secrets
 import sqlite3
@@ -12,12 +11,13 @@ from typing import Any
 
 from src.db.core import _ensure_db, get_connection
 from src.privacy.redaction import redact_text
+from src.saat import simdi
 
 PORSIYON_ALT_SINIRI = 0.70  # ürün kararı: porsiyon en fazla %30 küçültülür (DB CHECK'i de aynısını zorlar)
 
 
 def _simdi() -> str:
-    return datetime.now().isoformat()
+    return simdi().isoformat()
 
 
 # ── Eklenen kalemler (atıştırmalık / plan dışı) ──

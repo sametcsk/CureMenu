@@ -22,6 +22,7 @@ from src.messages import (
 )
 from src.models import RecipeRecommendation
 from src.privacy.consent import saglik_rizasi_sart
+from src.saat import bugun as saat_bugun
 from src.profile_context import resolve_profile_snapshot
 from src.food_search import ref_coz
 from src.quality.evidence import render_finding
@@ -75,7 +76,7 @@ class AliskanlikIstegi(BaseModel):
 
 def _tarih(tarih: str | None) -> date:
     if not tarih:
-        return date.today()
+        return saat_bugun()
     try:
         return date.fromisoformat(tarih)
     except ValueError:
@@ -197,7 +198,7 @@ def oneriyi_uygula(req: OneriUygulaIstegi, kimlik: str = Depends(get_current_use
 @router.get("/week")
 def hafta(kimin_icin: str = "kendim", kimlik: str = Depends(get_current_user),
           account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
-    return {"success": True, **servis.hafta(_baglam(kimlik, account_id, kimin_icin, db), date.today())}
+    return {"success": True, **servis.hafta(_baglam(kimlik, account_id, kimin_icin, db), saat_bugun())}
 
 
 @router.get("/habits")

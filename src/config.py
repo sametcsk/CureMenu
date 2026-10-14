@@ -50,6 +50,8 @@ class Settings(BaseSettings):
     # Test aşaması anahtarı: açıkken yalnız kota/tier limiti uygulanmaz.
     # config/tiers.json değişmez; anahtar kapanınca limitler aynen geri gelir.
     QUOTA_BYPASS: bool = False
+    # "Bugün" bu saat diliminde hesaplanır (src/saat.py). Sunucu UTC'de koşsa da gün Türkiye'ye göre döner.
+    APP_TZ: str = "Europe/Istanbul"
 
     # API Key'ler (canlıda .env ile doldurulmalı)
     GOOGLE_API_KEY: str

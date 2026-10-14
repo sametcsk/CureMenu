@@ -2,16 +2,19 @@
 from __future__ import annotations
 
 import json
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 
 import pytest
+from conftest import SABIT_GUN
 from test_api import login_with_profile
 
 from src.db.artifacts import artifact_getir, artifact_kaydet
 from src.db.core import get_connection
 
+pytestmark = pytest.mark.usefixtures("sabit_saat")
+
 HAFTA = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
-BUGUN = date.today()
+BUGUN = SABIT_GUN
 GUN = BUGUN.weekday()
 
 

@@ -1,17 +1,21 @@
 """Görev 23b düzeltmeleri: (1) plan "yedim"i yalnız istenen TARİH için sayılır; (2) alışkanlık reddinde okunur kural açıklaması."""
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
+import pytest
 from test_budget_api import BUGUN, GUN, _hazirla, _yedim
 
 from src.db.core import get_connection
+from src.saat import simdi
+
+pytestmark = pytest.mark.usefixtures("sabit_saat")
 
 
 def _isaret_tarihini_gerilet(ogun: str, gun_once: int) -> None:
     with get_connection() as c:
         c.execute("UPDATE meal_status SET updated_at = ? WHERE gun = ? AND ogun = ?",
-                  ((datetime.now() - timedelta(days=gun_once)).isoformat(), GUN, ogun))
+                  ((simdi() - timedelta(days=gun_once)).isoformat(), GUN, ogun))
         c.commit()
 
 
@@ -61,3 +65,17 @@ def test_gun_indeksi_pazar_ilk_planda_fallbackin_yanlis_olacagi_durumda_dogru():
     pazartesi = date(2026, 10, 5)  # haftanın günü sırası (fallback) burada YANLIŞ olurdu
     assert [gun_indeksi(plan, pazartesi + timedelta(days=i)) for i in range(7)] == [1, 2, 3, 4, 5, 6, 0]
     assert gun_indeksi({"days": [{"day": "PAZARTESİ - Gün 1"}] + [{"day": "x"}] * 6}, date(2026, 10, 11)) == 6  # Pazar ≠ Pazartesi
+
+
+def test_gece_yarisi_gecisi_gunluk_durum_tutarli(client, sabit_saat):
+    # 23:59'da (İstanbul) işaretlenen öğün o günündür; 00:01'de yeni gün boş başlar, önceki gün aynı kalır.
+    sabit_saat.ayarla(datetime(2026, 10, 14, 20, 59, tzinfo=timezone.utc))  # İstanbul 23:59
+    _hazirla(client, "5554449914", "Tarih Dort")
+    _yedim(client, "lunch")
+    assert client.get("/api/budget/today").json()["tuketilen"]["kalori"] == 700
+
+    sabit_saat.ayarla(datetime(2026, 10, 14, 21, 1, tzinfo=timezone.utc))  # İstanbul 15 Ekim 00:01
+    yeni = client.get("/api/budget/today").json()
+    assert yeni["tuketilen"]["kalori"] == 0 and yeni["tuketilen"]["kalemler"] == []
+    onceki = client.get("/api/budget/today", params={"tarih": BUGUN.isoformat()}).json()
+    assert onceki["tuketilen"]["kalori"] == 700
