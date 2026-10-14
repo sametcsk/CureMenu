@@ -887,7 +887,25 @@ def _faz0018_ogun_durumu_tarih(cursor: sqlite3.Cursor) -> None:
 
 def _faz0015_butce(cursor: sqlite3.Cursor) -> None:
     for ifade in _BUTCE_DDL:
+        # 0019 sonrası eski (gün indeksli) porsiyon benzersizliği geri gelmemeli: tarihli satırlar onu ihlal eder.
+        if "idx_budget_portions_slot " in ifade and "tarih" in _tablo_kolonlari(cursor, "budget_portions"):
+            continue
         cursor.execute(ifade)
+
+
+def _faz0019_porsiyon_tarih(cursor: sqlite3.Cursor) -> None:
+    """`budget_portions.tarih` (Görev 23c): onaylı porsiyon yalnız o tarih için. Mevcut satır 'eski_kayit' (hesaba girmez).
+
+    `alembic/versions/20261014_0019_*.py` ile AYNI şemayı üretmek zorundadır."""
+    mevcut = _tablo_kolonlari(cursor, "budget_portions")
+    for kolon, tanim in (("tarih", "TEXT"), ("tarih_kaynagi", "TEXT NOT NULL DEFAULT 'eski_kayit'")):
+        if kolon not in mevcut:
+            cursor.execute(f"ALTER TABLE budget_portions ADD COLUMN {kolon} {tanim}")
+    cursor.execute("DROP INDEX IF EXISTS idx_budget_portions_slot")
+    cursor.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_budget_portions_slot_tarih "
+        "ON budget_portions (account_id, target_key, plan_ref, tarih, ogun)"
+    )
 
 
 
@@ -1130,6 +1148,8 @@ def _ensure_db() -> None:
     _faz0017_mineraller(cursor)
 
     _faz0018_ogun_durumu_tarih(cursor)
+
+    _faz0019_porsiyon_tarih(cursor)
 
     conn.commit()
     conn.close()

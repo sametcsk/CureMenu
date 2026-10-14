@@ -518,9 +518,9 @@ def _makro_anahtari(snapshot) -> str:
     return "self" if snapshot.target_scope == "self" else snapshot.target_key
 
 
-def _besin_kopyasi(account_id: str, snapshot, plan: dict, gun: int, ogun: str, db: sqlite3.Connection) -> dict:
+def _besin_kopyasi(account_id: str, snapshot, plan: dict, gun: int, ogun: str, tarih: str, db: sqlite3.Connection) -> dict:
     """"Yedim" anındaki besin değerleri: bütçe ekranıyla AYNI çözücü + porsiyon. Tarif yoksa değerler bilinmiyor (0 değil)."""
-    porsiyonlar = porsiyonlar_getir_db(account_id, snapshot.target_key, plan_ref(plan), conn=db)
+    porsiyonlar = porsiyonlar_getir_db(account_id, snapshot.target_key, plan_ref(plan), tarih, conn=db)
     degerler = ogun_degerleri(plan_ogun_yuvalari(plan), gun, {}, porsiyonlar, guvenli_tarif_cozucu(snapshot, conn=db))
     return besin_kopyasi(next(o for o in degerler if o["ogun"] == ogun))
 
@@ -578,7 +578,7 @@ async def plan_ogun_durumu_kaydet(
     kopya = None
     if req.durum == "yedim":
         ek_isaret = _makro_kaydi_cakismasi_engelle(telefon, snapshot, tarih.isoformat(), req.ogun, req.ek, db)
-        kopya = _besin_kopyasi(account_id, snapshot, plan, req.gun, req.ogun, db)
+        kopya = _besin_kopyasi(account_id, snapshot, plan, req.gun, req.ogun, tarih.isoformat(), db)
     else:
         ek_isaret = None
     ogun_durumu_kaydet_db(account_id, snapshot.target_key, plan_ref(plan), req.gun, req.ogun, req.durum,

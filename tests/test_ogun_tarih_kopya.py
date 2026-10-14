@@ -133,6 +133,57 @@ def test_tarihsiz_eski_kayit_hesaba_girmez(client):
     assert ozet["yedim"] == 0
 
 
+def test_0019_mevcut_porsiyonu_silmez_eski_kayit_yapar(tmp_path, monkeypatch):
+    import sqlite3
+
+    from alembic import command
+    from alembic.config import Config
+
+    db_file = tmp_path / "g0019.db"
+    monkeypatch.setenv("CUREMENU_DB_PATH", str(db_file))
+    config = Config()
+    config.set_main_option("script_location", "alembic")
+    command.upgrade(config, "20261014_0018")
+    with sqlite3.connect(str(db_file)) as c:
+        c.execute("INSERT INTO budget_portions (account_id, target_key, plan_ref, gun, ogun, oran, updated_at) "
+                  "VALUES ('a', 'kendim', 'r', 1, 'lunch', 0.8, '2026-10-13T10:00:00')")
+    command.upgrade(config, "20261014_0019")
+    with sqlite3.connect(str(db_file)) as c:
+        assert c.execute("SELECT oran, tarih, tarih_kaynagi FROM budget_portions").fetchall() == [(0.8, None, "eski_kayit")]
+    command.downgrade(config, "20261014_0018")
+    with sqlite3.connect(str(db_file)) as c:
+        assert "tarih" not in {r[1] for r in c.execute("PRAGMA table_info(budget_portions)")}
+        assert c.execute("SELECT COUNT(*) FROM budget_portions").fetchone()[0] == 1
+
+
+def test_onayli_porsiyon_yalniz_o_tarih_icin_gecerli(client, sabit_saat):
+    """Bu hafta %80 onaylandı -> gelecek hafta aynı gün %100; geçmiş günün kopyası %80 ile kalır."""
+    from src.db.budget import porsiyon_yaz_db
+    from src.db.meal_status import plan_ref
+
+    _hazirla(client, "5554452306", "Tarih Kopya Alti")
+    with get_connection() as c:
+        account_id = c.execute("SELECT account_id FROM saved_artifacts WHERE artifact_type = 'weekly_plan'").fetchone()[0]
+        porsiyon_yaz_db(account_id, "kendim", plan_ref(_plan()), GUN, "lunch", 0.8, BUGUN.isoformat(), conn=c)
+        # Tarihsiz eski porsiyon kaydı (göç öncesi) hesaba girmez.
+        c.execute("INSERT INTO budget_portions (account_id, target_key, plan_ref, gun, ogun, oran, updated_at) "
+                  "VALUES (?, 'kendim', ?, ?, 'dinner', 0.7, '2026-10-01T10:00:00')", (account_id, plan_ref(_plan()), GUN))
+        c.commit()
+    _yedim(client, "lunch")
+    bugun = _bugun_durumu(client)
+    assert bugun["tuketilen"]["kalori"] == 560  # 700 x 0.8
+    assert next(o for o in bugun["planlanan_kalan"]["ogunler"] if o["ogun"] == "dinner")["porsiyon_orani"] == 1.0
+
+    sabit_saat.ayarla(SABIT_AN + timedelta(days=7))
+    gelecek = _bugun_durumu(client)
+    ogle = next(o for o in gelecek["planlanan_kalan"]["ogunler"] if o["ogun"] == "lunch")
+    assert ogle["porsiyon_orani"] == 1.0 and ogle["kalori"] == 700
+    gecmis = _bugun_durumu(client, BUGUN.isoformat())
+    assert gecmis["tuketilen"]["kalori"] == 560
+    with get_connection() as c:
+        assert c.execute("SELECT porsiyon_orani FROM meal_status").fetchone()[0] == 0.8
+
+
 @pytest.fixture(autouse=True)
 def _saat(sabit_saat):
     return sabit_saat

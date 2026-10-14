@@ -61,7 +61,7 @@ def gun_durumu(b: Baglam, tarih: date) -> dict[str, Any]:
     ogunler: list[dict[str, Any]] = []
     gun = gun_indeksi(b.plan, tarih) if b.plan else None
     if gun is not None and b.plan_ref:
-        porsiyonlar = porsiyonlar_getir_db(b.account_id, b.target_key, b.plan_ref, conn=b.db)
+        porsiyonlar = porsiyonlar_getir_db(b.account_id, b.target_key, b.plan_ref, iso, conn=b.db)
         ogunler = ogun_degerleri(plan_ogun_yuvalari(b.plan), gun, {}, porsiyonlar, b.tarif_cozucu)
     # İşaretler TARİHLE okunur (her plandan): "yedim" kopyası plandaki canlı değerin yerine geçer, böylece
     # plan değişse/yeniden üretilse de geçmiş gün değişmez. Tarihsiz eski kayıtlar buraya hiç girmez.
@@ -121,7 +121,7 @@ def oneriyi_uygula(b: Baglam, oneri_id: str) -> dict[str, Any]:
     try:
         for d in degisiklikler:
             if kayit["tur"] == "porsiyon_kucult":
-                porsiyon_yaz_db(b.account_id, b.target_key, b.plan_ref, d["gun"], d["ogun"], d["yeni_oran"], conn=b.db)
+                porsiyon_yaz_db(b.account_id, b.target_key, b.plan_ref, d["gun"], d["ogun"], d["yeni_oran"], kayit["tarih"], conn=b.db)
             elif kayit["tur"] == "yemek_degistir" and b.plan_degistirici is not None:
                 b.plan_degistirici(d["gun"], d["ogun"], [{"eski": d["eski_ad"], "yeni": d["yeni_ad"], "ingredients": d["yeni_malzemeler"]}])
         kalem_ekle_db(b.account_id, b.target_key, kayit["tarih"], kalem["ad"], kalem.get("kalori"), kalem.get("sodyum_mg"),

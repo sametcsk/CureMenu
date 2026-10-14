@@ -249,9 +249,10 @@ def test_porsiyon_alt_siniri_python_ve_db_de_zorlanir(test_db_path) -> None:
 
     _ensure_db()
     with pytest.raises(ValueError):
-        porsiyon_yaz_db("a", "kendim", "ref", 0, "dinner", 0.69)
+        porsiyon_yaz_db("a", "kendim", "ref", 0, "dinner", 0.69, "2026-10-07")
     with get_connection() as conn, pytest.raises(sqlite3.IntegrityError):
-        conn.execute("INSERT INTO budget_portions VALUES ('a','kendim','ref',0,'dinner',0.5,'2026-10-07')")
+        conn.execute("INSERT INTO budget_portions (account_id, target_key, plan_ref, gun, ogun, oran, updated_at) "
+                     "VALUES ('a','kendim','ref',0,'dinner',0.5,'2026-10-07')")
 
 
 # ── Alışkanlık, gün eşleme, haftalık ──

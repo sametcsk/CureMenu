@@ -1,4 +1,4 @@
-"""Görev 23c: tarihsiz (eski_kayit) meal_status satırlarına tarih türetir. Varsayılan KURU çalıştırma.
+"""Görev 23c: tarihsiz (eski_kayit) meal_status ve budget_portions satırlarına tarih türetir. Varsayılan KURU çalıştırma.
 
 Kural (çalışma zamanının eski `yedim_bu_tarih_icin_mi` eşlemesinin kalıcı hâli): işaret, `updated_at`
 gününden en çok 6 gün önceki, plan günü (`gun_indeksi`) satırın `gun`üne eşit TEK tarihe aittir.
@@ -75,6 +75,28 @@ def _planlar(conn: sqlite3.Connection) -> dict[tuple[str, str, str], dict]:
     return planlar
 
 
+# Tablo -> satır kimliği kolonu, gereken göç. Aynı kural iki tabloya: öğün işareti ve onaylı porsiyon oranı.
+_TABLOLAR = {"meal_status": ("id", "20261014_0018"), "budget_portions": ("rowid", "20261014_0019")}
+
+
+def _kararlar(conn: sqlite3.Connection, tablo: str, kimlik: str, planlar: dict) -> list[tuple[int, str | None, str]]:
+    satirlar = conn.execute(
+        f"SELECT {kimlik}, account_id, target_key, plan_ref, gun, ogun, updated_at FROM {tablo} "
+        f"WHERE tarih IS NULL AND tarih_kaynagi = 'eski_kayit' ORDER BY {kimlik}"
+    ).fetchall()
+    dolu = {tuple(r) for r in conn.execute(
+        f"SELECT account_id, target_key, plan_ref, tarih, ogun FROM {tablo} WHERE tarih IS NOT NULL")}
+    kararlar = []
+    for id_, account_id, target_key, ref, gun, ogun, updated_at in satirlar:
+        tarih, neden = tarih_turet(planlar.get((account_id, target_key, ref)), gun, updated_at)
+        if tarih is not None and (account_id, target_key, ref, tarih, ogun) in dolu:
+            tarih, neden = None, "cakisma"
+        if tarih is not None:
+            dolu.add((account_id, target_key, ref, tarih, ogun))
+        kararlar.append((id_, tarih, neden))
+    return kararlar
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", required=True)
@@ -83,49 +105,40 @@ def main() -> int:
     args = ap.parse_args()
 
     conn = sqlite3.connect(args.db)
-    kolonlar = {r[1] for r in conn.execute("PRAGMA table_info(meal_status)")}
-    if "tarih" not in kolonlar:
-        print("HATA: meal_status.tarih yok; önce alembic upgrade 20261014_0018")
-        return 2
+    for tablo, (_, goc) in _TABLOLAR.items():
+        if "tarih" not in {r[1] for r in conn.execute(f"PRAGMA table_info({tablo})")}:
+            print(f"HATA: {tablo}.tarih yok; önce alembic upgrade {goc}")
+            return 2
     planlar = _planlar(conn)
-    satirlar = conn.execute(
-        "SELECT id, account_id, target_key, plan_ref, gun, ogun, updated_at FROM meal_status "
-        "WHERE tarih IS NULL AND tarih_kaynagi = 'eski_kayit' ORDER BY id"
-    ).fetchall()
-    dolu = {(r[0], r[1], r[2], r[3], r[4]) for r in conn.execute(
-        "SELECT account_id, target_key, plan_ref, tarih, ogun FROM meal_status WHERE tarih IS NOT NULL")}
+    sonuc = {tablo: _kararlar(conn, tablo, kimlik, planlar) for tablo, (kimlik, _) in _TABLOLAR.items()}
 
-    kararlar: list[tuple[int, str | None, str]] = []
-    for id_, account_id, target_key, ref, gun, ogun, updated_at in satirlar:
-        tarih, neden = tarih_turet(planlar.get((account_id, target_key, ref)), gun, updated_at)
-        if tarih is not None and (account_id, target_key, ref, tarih, ogun) in dolu:
-            tarih, neden = None, "cakisma"
-        if tarih is not None:
-            dolu.add((account_id, target_key, ref, tarih, ogun))
-        kararlar.append((id_, tarih, neden))
-
-    sayac = Counter(n for _, _, n in kararlar)
-    print(f"eski_kayit satir: {len(kararlar)}")
-    print(f"  turetilen: {sayac.get('turetilen', 0)}")
-    print(f"  NULL kalan: {len(kararlar) - sayac.get('turetilen', 0)} " + json.dumps(
-        {k: v for k, v in sorted(sayac.items()) if k != 'turetilen'}, ensure_ascii=False))
+    rapor_satirlari = []
+    for tablo, kararlar in sonuc.items():
+        sayac = Counter(n for _, _, n in kararlar)
+        print(f"{tablo} eski_kayit satir: {len(kararlar)}")
+        print(f"  turetilen: {sayac.get('turetilen', 0)}")
+        print(f"  NULL kalan: {len(kararlar) - sayac.get('turetilen', 0)} " + json.dumps(
+            {k: v for k, v in sorted(sayac.items()) if k != 'turetilen'}, ensure_ascii=False))
+        rapor_satirlari += ["\t".join((tablo, str(i), t or "-", n)) + "\n" for i, t, n in kararlar]
     rapor = Path(args.rapor)
     rapor.parent.mkdir(parents=True, exist_ok=True)
-    rapor.write_text("".join(f"{i}\t{t or '-'}\t{n}\n" for i, t, n in kararlar), encoding="utf-8")
+    rapor.write_text("".join(rapor_satirlari), encoding="utf-8")
     print(f"rapor: {rapor}")
 
     if not args.apply:
         print("KURU CALISTIRMA: hicbir sey yazilmadi")
         return 0
     with conn:
-        for id_, tarih, neden in kararlar:
-            if tarih is not None:
-                conn.execute(
-                    "UPDATE meal_status SET tarih = ?, tarih_kaynagi = 'turetilen' "
-                    "WHERE id = ? AND tarih IS NULL AND tarih_kaynagi = 'eski_kayit'",
-                    (tarih, id_),
-                )
-    print(f"YAZILDI: {sayac.get('turetilen', 0)} satir")
+        for tablo, kararlar in sonuc.items():
+            kimlik = _TABLOLAR[tablo][0]
+            for id_, tarih, _ in kararlar:
+                if tarih is not None:
+                    conn.execute(
+                        f"UPDATE {tablo} SET tarih = ?, tarih_kaynagi = 'turetilen' "
+                        f"WHERE {kimlik} = ? AND tarih IS NULL AND tarih_kaynagi = 'eski_kayit'",
+                        (tarih, id_),
+                    )
+    print("YAZILDI: " + ", ".join(f"{t} {sum(1 for _, x, _ in k if x)}" for t, k in sonuc.items()))
     return 0
 
 
