@@ -4,10 +4,10 @@ Sistemin beynini oluşturan tüm yapay zeka ajanlarımızı (Yönlendirici, Diye
 """
 import json
 import re
-from datetime import date
 
 from fastapi import HTTPException
 
+from src import saat
 from src.llm import invoke_with_model_fallback, parse_llm_response
 from src.agent_state import AgentState
 from src.logger import get_logger, log_failure
@@ -699,7 +699,7 @@ def haftalik_plan_olustur(
     """
     season_by_month = {12: "kış", 1: "kış", 2: "kış", 3: "ilkbahar", 4: "ilkbahar", 5: "ilkbahar",
                        6: "yaz", 7: "yaz", 8: "yaz", 9: "sonbahar", 10: "sonbahar", 11: "sonbahar"}
-    current_season = season_by_month[date.today().month]
+    current_season = season_by_month[saat.bugun().month]
     preference_text = ", ".join(plan_preferences or []) or "none"
     forbidden_text = ", ".join(dict.fromkeys(t for t in (hard_avoid_terms or []) if str(t or "").strip())) or "none"
     prompt = f"""
@@ -728,7 +728,7 @@ def haftalik_plan_olustur(
     - If style is "seasonal", prefer ingredients that are plausible for the current season in Turkey; do not ban off-season foods.
     - If style is "family", prefer shared meals that can be adjusted by portion and garnish rather than separate dishes.
     - For preferences, adapt variety toward quick prep, budget, seasonal produce, Turkish cuisine, or fewer ingredients when requested.
-    - Current date is {date.today().isoformat()} and the current season in Turkey is {current_season}. Prefer seasonally plausible Turkish produce automatically; seasonality is a quality signal, not a strict ban.
+    - Current date is {saat.bugun().isoformat()} and the current season in Turkey is {current_season}. Prefer seasonally plausible Turkish produce automatically; seasonality is a quality signal, not a strict ban.
     - HIGH VARIETY & PSYCHOLOGICAL SUSTAINABILITY: The most important aspect of a diet is adherence. Create a highly varied, engaging, and delicious menu so the patient never feels restricted or bored.
     - DIETARY BALANCE & ENJOYMENT: Leave room for enjoyment. Automatically include safe, profile-compliant desserts, snacks, or comforting meals to keep the patient motivated.
     - Let your clinical intelligence decide the best culinary variety. Do not stick to monotonous or repetitive meal patterns.
