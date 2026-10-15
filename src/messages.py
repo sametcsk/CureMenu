@@ -425,3 +425,7 @@ def butce_gun_cevabi(durum: dict) -> str:
         satirlar.append(f"- **Sodyum:** {alt}.")
     satirlar.append("Ayrıntı ve kalem listesi Bütçe ekranında.")
     return "\n".join(satirlar)
+
+
+# --- CureBot v2 (Görev 25d) ---
+CUREBOT_V2_HENUZ_YOK = "CureBot v2 henüz etkin değil; ajan döngüsü sonraki aşamada eklenecek."

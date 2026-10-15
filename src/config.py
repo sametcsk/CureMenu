@@ -126,6 +126,9 @@ class Settings(BaseSettings):
     EMBEDDINGS_LOCAL_ONLY: bool = True
     LOG_LEVEL: str = "INFO"
     ENABLE_NEMO_GUARDRAILS: bool = False
+    # CureBot v2 (Görev 25d): varsayılan KAPALI; kapalıyken /api/chat/v2 404 döner. v1 merdiveni bayraktan etkilenmez.
+    CUREBOT_V2: bool = False
+    CUREBOT_V2_MAX_ARAC_ADIMI: int = 4
 
     # Kalori hesabı güvenlik sınırları. GEÇİCİ varsayılanlar — diyetisyen onayına kadar.
     KALORI_ALT_SINIR_KADIN_KCAL: float = 1200.0

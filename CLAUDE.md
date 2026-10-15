@@ -86,6 +86,8 @@ Added 14 Oct 2026 (Görev 23c): `src/db/core.py` (1156 — 800 sınırı üstü;
 
 `src/database.py` is **no longer debt** — it is a 130-line façade over the `src/db/` package (18 modules). Never edit it directly; change the module under `src/db/` and re-export from `src/db/__init__.py` if needed.
 
+Added 15 Oct 2026 (Görev 25d-2): `src/chat_guvenlik.py` still imports `_baglam` from `src/routers/budget.py` (a service importing from a router); it should move to `src.budget.baglam.kur`.
+
 Also known: routers re-implement the bounded repair loop inline instead of calling `generate_with_safety_repair`. Converge it when touching that code; do not copy the pattern further. Note there are now **two** signatures of that contract — `generate_with_safety_repair` (async) and `generate_with_safety_repair_sync` (for the synchronous classic graph in `src/nodes.py`). Changing one obliges changing the other.
 
 ## Token ekonomisi

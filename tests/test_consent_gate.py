@@ -25,7 +25,7 @@ from src.privacy.consent import (
 pytestmark = pytest.mark.rizasiz
 
 ROUTER_ADLARI = (
-    "auth profile chat tools governance grocery privacy analytics beta_admin media dietitians legal consent budget foods"
+    "auth profile chat tools governance grocery privacy analytics beta_admin media dietitians legal consent budget foods chat_v2"
 ).split()
 
 # (yöntem, yol) -> kapı. Yeni uç nokta bu haritaya yazılmadan testi geçemez: karar bilinçli verilir.
@@ -35,6 +35,7 @@ ACIK = "acik"
 KAPI_HARITASI = {
     # --- yurtdisi: LLM'e giden uç noktalar (saglik + yurtdisi) ---
     ("POST", "/api/chat"): YURTDISI,
+    ("POST", "/api/chat/v2"): YURTDISI,  # Görev 25d-2: v1 ile ortak kapı
     ("POST", "/api/weekly-plan"): YURTDISI,
     ("POST", "/api/shopping-list"): YURTDISI,
     ("POST", "/api/scan-menu"): YURTDISI,
