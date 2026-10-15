@@ -299,7 +299,7 @@ async def danisan_daveti(
             "mesaj": "Danışan rıza daveti oluşturuldu.",
         }
 
-    riza_bitis = (datetime.now() + timedelta(days=req.sure_gun)).isoformat()
+    riza_bitis = (saat.simdi() + timedelta(days=req.sure_gun)).isoformat()
     temiz_alanlar = [str(a).strip() for a in req.alanlar if str(a).strip()]
     riza_kapsami_json = json.dumps({"alanlar": temiz_alanlar})
     consent_id = danisan_daveti_olustur(

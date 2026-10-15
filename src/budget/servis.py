@@ -11,6 +11,7 @@ from datetime import date, datetime, timedelta
 import sqlite3
 from typing import Any, Callable
 
+from src import saat
 from src.budget import aliskanlik as alsk
 from src.budget.durum import TarifCozucu, gun_indeksi, gunluk_durum, kopyali_ogunler, ogun_degerleri
 from src.budget.haftalik import haftalik_ozet
@@ -52,7 +53,7 @@ class Baglam:
     kalem_denetle: alsk.Denetle  # kullanıcının bildirdiği kalem: yalnız kesin engel
     plan_degistirici: Callable[[int, str, list[dict[str, Any]]], Any] | None
     db: sqlite3.Connection
-    simdi: Callable[[], datetime] = datetime.now
+    simdi: Callable[[], datetime] = saat.simdi
 
 
 def gun_durumu(b: Baglam, tarih: date) -> dict[str, Any]:

@@ -5,6 +5,7 @@ import sqlite3
 import uuid
 
 from src.db.core import _ensure_db, kimlik_cozumle, get_connection
+from src import saat
 
 logger = logging.getLogger("healmenu.db.dietitians")
 
@@ -303,7 +304,7 @@ def danisan_onami_geri_al(
 def diyetisyen_danisanlari(dietitian_id: str, conn: sqlite3.Connection = None) -> list[dict]:
     """Return the targets one dietitian currently holds a live consent for."""
     _ensure_db()
-    now = datetime.now().isoformat()
+    now = saat.simdi().isoformat()
     with get_connection(conn) as _conn:
         cursor = _conn.cursor()
         cursor.execute(
@@ -364,7 +365,7 @@ def danisan_onami_dogrula(
         return None
 
     _ensure_db()
-    now = datetime.now().isoformat()
+    now = saat.simdi().isoformat()
     with get_connection(conn) as _conn:
         cursor = _conn.cursor()
         cursor.execute(
