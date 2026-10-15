@@ -61,7 +61,7 @@ class Settings(BaseSettings):
     GEMINI_VISION_MODEL: str = "gemini-3.1-flash-lite"
     GEMINI_FAST_MODEL: str = "gemini-3.1-flash-lite"
     GEMINI_EVAL_MODEL: str = "gemini-3.5-flash"
-    GEMINI_MODEL_FALLBACKS: str = "gemini-3.5-flash,gemini-2.5-flash,gemini-flash-latest"
+    GEMINI_MODEL_FALLBACKS: str = "gemini-3.5-flash,gemini-2.5-flash"
 
     # Sağlayıcı çağrısının üst sınırları. İkisi de istemci kütüphanesinin
     # varsayılanını (`timeout=None`, `max_retries=6`) bilinçli olarak daraltır.
