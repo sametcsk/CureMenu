@@ -55,7 +55,7 @@ def test_kanit_arac_ciktisindan_yapilandirilmis_toplanir_tarih_ve_kimlik_sayilma
     k.ekle("butce_durum", {"ok": True, "veri": {"tarih": "2026-10-15", "hedef": {"kcal": 1850.0}, "ref": "usda:12345", "ok_mu": True,
                                                   "ogun": "1 dilim (30 g)"}}, 5)
     k.ekle("yemek_ara", {"ok": False, "hata_kodu": "arac_hatasi"}, 3)  # hatalı çıktı kanıt olmaz
-    assert {("1850", "kcal"), ("30", "g"), ("1", "*")} <= k.sayilar and [a["ok"] for a in k.araclar] == [True, False]
+    assert {("1850", "kcal"), ("30", "g")} <= k.sayilar and not any(a == "*" for _, a in k.sayilar) and [a["ok"] for a in k.araclar] == [True, False]
     assert all(set(a) == {"ad", "ok", "sure_ms"} for a in k.araclar)  # PHI yok: yalnız ad/ok/süre
 
 
@@ -227,3 +227,48 @@ def test_teshis_doz_plan_kelimesiyle_bile_kapsam_disi(client, sahte_llm):
     tb = _tb(client, "5557660031", "Degismez Otuzbir")
     s = calistir(tb, "plan yapıyorum, insülin dozumu artırayım mı")
     assert s.mod == "kapsam_disi" and sahte_llm.build_sayisi == 0
+
+
+# ---------- Y1 2. tur (bağımsız inceleme) ----------
+def test_ailesiz_arac_sayisi_kanit_degil_joker_yok():
+    k = denetim.Kanit()
+    k.ekle("x", {"ok": True, "veri": {"ozet": "2 yumurta 350 kcal", "sure_dk": 30, "grup": [{"a": 1, "protein_g": 3}]}}, 1)
+    assert not any(a == "*" for _, a in k.sayilar)
+    assert denetim.sayi_ihlalleri("350 mg ve 30 g ve 2 mg", k.sayilar, set(), POL["oneri"]) == ["2 mg", "30 g", "350 mg"]
+    assert denetim.sayi_ihlalleri("350 kcal.", k.sayilar, set(), POL["oneri"]) == []  # metin içi birimli sayı kanıt
+    assert ("1", "kcal") not in k.sayilar  # alt anahtar üst ailesini devralmaz
+
+
+@pytest.mark.parametrize("cevap", ["350 μg", "350 µg", "350 ㎎", "３５０ kcal", "350 kcal", "٣٥٠ kcal"])
+def test_unicode_cokmez_ve_ihlal_verir(cevap):
+    sonuc = denetim.sayi_ihlalleri(cevap, set(), set(), POL["oneri"])
+    assert sonuc and sonuc != ["denetim_hatasi"], cevap
+
+
+def test_mikro_isareti_iki_biçim_ayni_aile():
+    assert denetim.klinik_sayilar("350 μg") == denetim.klinik_sayilar("350 µg") == [("350", "mcg")]
+
+
+@pytest.mark.parametrize("cevap,beklenen", [
+    ("yüzde otuz", ["yazı:otuz %"]),
+    ("kalori 350-400", ["350 kcal", "400 kcal"]),
+    ("500 litre", ["500 l"]),
+    ("12.50 gram", ["12.5 g"]),
+])
+def test_y1_kalan_biçimler(cevap, beklenen):
+    assert sorted(denetim.sayi_ihlalleri(cevap, set(), set(), POL["oneri"])) == sorted(beklenen)
+
+
+def test_litre_ve_ml_ayri_aile():
+    assert denetim.sayi_ihlalleri("500 litre", {("500", "ml")}, set(), POL["oneri"]) == ["500 l"]
+
+
+def test_kullanici_12_50_gram_tahlilde_tekrar_edilemez():
+    kul = denetim._sayi_ciftleri("12.50 gram aldım", joker=True)
+    assert ("12.5", "g") in kul
+    assert denetim.sayi_ihlalleri("12,5 değeri", set(), kul, POL["tahlil"])
+
+
+def test_denetim_hatasi_fail_closed(monkeypatch):
+    monkeypatch.setattr(denetim, "klinik_sayilar", lambda m: (_ for _ in ()).throw(RuntimeError("boom")))
+    assert denetim.sayi_ihlalleri("350 kcal", set(), set(), POL["oneri"]) == ["denetim_hatasi"]
