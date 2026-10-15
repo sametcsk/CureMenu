@@ -21,7 +21,7 @@ from collections import defaultdict
 from statistics import median, quantiles
 
 from src.database import _ensure_db, get_connection
-from src.pricing import estimate_cost
+from src.pricing import estimate_cost, price_for
 
 # Configurable working assumptions — interactions per active user per month.
 DEFAULT_SCENARIOS = {
@@ -38,6 +38,19 @@ def _p95(values: list[float]) -> float:
     if len(values) < 20:
         return float(max(values))
     return float(quantiles(values, n=20, method="inclusive")[-1])
+
+
+def fiyatsiz_modeller() -> list[str]:
+    """llm_usage'ta görünen ama fiyatı tanımsız modeller (maliyet n/a'ya düşer)."""
+    _ensure_db()
+    with get_connection(None) as conn:
+        rows = conn.execute("SELECT DISTINCT model FROM llm_usage").fetchall()
+    eksik = []
+    for (model,) in rows:
+        fiyat = price_for(str(model or ""))
+        if fiyat.input_price is None or fiyat.output_price is None:
+            eksik.append(str(model or "?"))
+    return sorted(eksik)
 
 
 def per_feature_averages() -> dict[str, dict]:
@@ -156,6 +169,8 @@ def main() -> int:
     if args.scenarios:
         scenarios = json.loads(open(args.scenarios, encoding="utf-8").read())
 
+    for model in fiyatsiz_modeller():
+        print(f"UYARI: '{model}' modelinin fiyatı config/pricing.json'da yok; maliyet n/a.")
     averages = per_feature_averages()
     print("=== Per-feature averages (per interaction) ===")
     if not averages:

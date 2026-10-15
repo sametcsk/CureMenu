@@ -61,7 +61,7 @@ class Settings(BaseSettings):
     GEMINI_VISION_MODEL: str = "gemini-3.1-flash-lite"
     GEMINI_FAST_MODEL: str = "gemini-3.1-flash-lite"
     GEMINI_EVAL_MODEL: str = "gemini-3.5-flash"
-    GEMINI_MODEL_FALLBACKS: str = "gemini-3.5-flash,gemini-2.5-flash,gemini-flash-latest"
+    GEMINI_MODEL_FALLBACKS: str = "gemini-3.5-flash,gemini-2.5-flash"
 
     # Sağlayıcı çağrısının üst sınırları. İkisi de istemci kütüphanesinin
     # varsayılanını (`timeout=None`, `max_retries=6`) bilinçli olarak daraltır.
@@ -73,6 +73,8 @@ class Settings(BaseSettings):
     # üzerine yük bindirir; iki deneme geçici bir hatayı toparlamaya yeter.
     LLM_TIMEOUT_SECONDS: int = 45
     LLM_MAX_RETRIES: int = 2
+    # Görev 25c: /api/chat isteğinin toplam üst süresi (sn). Aşımda niyete uygun nötr cevap döner.
+    CHAT_TOPLAM_SURE_SN: float = 30.0
     TAVILY_API_KEY: Optional[str] = None
     
     # LangSmith Observability

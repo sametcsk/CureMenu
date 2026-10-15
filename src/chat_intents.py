@@ -246,7 +246,7 @@ def intent_fast_answer(snapshot: ResolvedProfileSnapshot, message: str) -> str |
         term in text for term in ("kahvalti", "sabah", "pratik kahvalti", "kisa kahvalti")
     )
     dinner_request = safe_request and any(
-        term in text for term in ("aksam yemegi", "ak?am yeme?i", "aksam", "ak?am", "yemek", "ogun", "???n")
+        term in text for term in ("aksam yemegi", "aksam", "yemek", "ogun")
     )
     safe_request = safe_request and any(
         term in text for term in ("yumurtasiz", "sutsuz", "glutensiz", "diyabete uygun", "tatli iste")

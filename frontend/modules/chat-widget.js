@@ -468,6 +468,32 @@ window.ChatWidget = {
         return;
     },
 
+    // Görev 25c: kural motorunun karar kartları (model metninden bağımsız). Yalnız textContent; HTML yok.
+    showDecisionCards(data) {
+        const kartlar = Array.isArray(data && data.kartlar) ? data.kartlar : [];
+        if (!kartlar.length || !this.root) return;
+        const body = this.root.querySelector("[data-cm-assistant-body]");
+        const kutu = document.createElement("div");
+        kutu.className = "cm-karar-kartlari";
+        kutu.setAttribute("data-cm-decision-cards", "");
+        kartlar.forEach(kart => {
+            const satir = document.createElement("div");
+            satir.className = "cm-karar-karti";
+            satir.setAttribute("data-karar", String(kart.karar || ""));
+            const baslik = document.createElement("strong");
+            baslik.textContent = `${kart.yemek || ""}: ${kart.karar || ""}`;
+            satir.appendChild(baslik);
+            (Array.isArray(kart.gerekce) ? kart.gerekce : []).forEach(metin => {
+                const gerekce = document.createElement("small");
+                gerekce.textContent = String(metin);
+                satir.appendChild(gerekce);
+            });
+            kutu.appendChild(satir);
+        });
+        body.appendChild(kutu);
+        body.scrollTop = body.scrollHeight;
+    },
+
     resetState() {
         this.hideTyping();
         this.clearProgressTimers();
@@ -606,6 +632,8 @@ window.ChatWidget = {
                         doneSeen = true;
                     } else if (eventName === "governance") {
                         this.showGovernance(payload);
+                    } else if (eventName === "karar_karti") {
+                        this.showDecisionCards(payload);
                     } else if (eventName === "done") {
                         doneSeen = true;
                     }
@@ -691,6 +719,11 @@ window.ChatWidget = {
         style.id = "cm-assistant-style";
         style.textContent = `
             .cm-assistant-root { position: fixed; right: 22px; bottom: 22px; z-index: 160; font-family: Inter, sans-serif; color: #102033; }
+            .cm-karar-kartlari { display: grid; gap: 6px; margin: 4px 0 8px; }
+            .cm-karar-karti { border: 1px solid #c9d6d3; border-left: 4px solid #6b7a78; border-radius: 10px; padding: 8px 10px; background: #f7faf9; display: grid; gap: 2px; font-size: 13px; }
+            .cm-karar-karti[data-karar="Kaçın"] { border-left-color: #b3261e; background: #fdf3f2; }
+            .cm-karar-karti[data-karar="Dikkat"] { border-left-color: #b26a00; background: #fff8ec; }
+            .cm-karar-karti small { color: #42504e; font-size: 12px; }
             .cm-assistant-launcher { width: 64px; height: 64px; border: 0; border-radius: 18px; background: #005c55; color: #fff; box-shadow: 0 20px 44px rgba(0, 92, 85, 0.28); display: grid; place-items: center; cursor: pointer; transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease; }
             .cm-assistant-launcher:hover { transform: translateY(-2px); background: #007168; box-shadow: 0 24px 52px rgba(0, 92, 85, 0.34); }
             .cm-assistant-launcher .material-symbols-outlined { font-size: 30px; font-variation-settings: "FILL" 1; }
