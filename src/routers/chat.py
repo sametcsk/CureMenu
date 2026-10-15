@@ -67,7 +67,7 @@ from src.curebot_intent import (
 from src.presentation import (
     friendly_source_title,
 )
-from src.rate_limit import authenticated_user_or_ip, limiter
+from src.rate_limit import chat_siniri
 
 logger = get_logger(__name__)
 router = APIRouter()
@@ -957,7 +957,7 @@ def _artifact_followup_decision(context: CureBotResponseContext) -> ResponseDeci
 
 
 @router.post("/api/chat", dependencies=[Depends(yurtdisi_rizasi_sart)])
-@limiter.limit("12/minute", key_func=authenticated_user_or_ip)
+@chat_siniri
 async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, telefon: str = Depends(get_current_user), account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
     # Fail-closed target resolution: the message itself decides the person when it
     # names one; the client hint is used only when the message names nobody. A clear

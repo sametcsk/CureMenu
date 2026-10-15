@@ -428,4 +428,13 @@ def butce_gun_cevabi(durum: dict) -> str:
 
 
 # --- CureBot v2 (Görev 25d) ---
-CUREBOT_V2_HENUZ_YOK = "CureBot v2 henüz etkin değil; ajan döngüsü sonraki aşamada eklenecek."
+
+# CureBot v2 ajan çekirdeği (Görev 25d-3)
+CUREBOT_V2_SAYI_KANITSIZ = (
+    "Hazırladığım cevaptaki sayısal değerleri kaynağıyla doğrulayamadığım için göstermiyorum. "
+    "Besin kararları aşağıdaki kartlarda; sayısal değerler için Bütçe ekranına bakabilir ya da diyetisyenine danışabilirsin."
+)
+CUREBOT_V2_KAPSAM_DISI = (
+    "Bu konuda yardımcı olamıyorum; ben beslenme, menü, bütçe ve profiline uygun yemek seçimi konusunda destek veriyorum. "
+    "Bu alanlardan birinde bir sorun varsa memnuniyetle bakarım."
+)

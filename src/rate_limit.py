@@ -41,3 +41,7 @@ limiter = Limiter(
     key_func=get_remote_address,
     storage_uri=settings.RATE_LIMIT_STORAGE_URI or None,
 )
+
+
+# Görev 25d-3: v1 (/api/chat) ve v2 (/api/chat/v2) AYNI sayacı paylaşır (kapsam "chat"): ikisi toplamda 12/dk.
+chat_siniri = limiter.shared_limit("12/minute", scope="chat", key_func=authenticated_user_or_ip)
