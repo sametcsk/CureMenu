@@ -14,6 +14,7 @@ class TurBaglami:
     account_id: str
     snapshot: object  # ResolvedProfileSnapshot (hedef kişi çözülmüş)
     db: sqlite3.Connection
+    ilaclar: list[str] | None = None  # profil + mesajda anılan ilaçlar (v1 ile aynı birleştirme); None → profil ilaçları
     _butce: Baglam | None = field(default=None, repr=False)
 
     def butce(self) -> Baglam:

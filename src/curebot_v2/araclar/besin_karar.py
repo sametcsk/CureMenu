@@ -21,7 +21,7 @@ class Girdi(GirdiTemel):
 def calistir(tb: TurBaglami, g: Girdi) -> dict:
     adlar = [a.strip()[:80] for a in g.adlar if a and a.strip()]
     fc = resolve_food_constraints_from_snapshot(tb.snapshot)
-    kartlar = karar_kartlari(fc, list(tb.snapshot.medications), list(tb.snapshot.diseases), adlar)
+    kartlar = karar_kartlari(fc, list(tb.ilaclar if tb.ilaclar is not None else tb.snapshot.medications), list(tb.snapshot.diseases), adlar)
     return tamam(
         {
             "kartlar": [k.sozluk() for k in kartlar],

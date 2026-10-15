@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from datetime import timedelta
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from src import saat
 from src.budget.durum import gun_indeksi
@@ -21,7 +21,12 @@ _OGUNLER = ("breakfast", "lunch", "dinner", "snack")
 
 
 class Girdi(GirdiTemel):
-    gun: str | None = Field(default=None, max_length=20)
+    gun: str = Field(default="", max_length=20)  # `str | None` Gemini şemasında anyOf üretir; boş = tüm hafta
+
+    @field_validator("gun", mode="before")
+    @classmethod
+    def _bos(cls, v):
+        return "" if v is None else v
 
 
 def _plan(tb: TurBaglami) -> dict | None:
