@@ -61,7 +61,7 @@ def test_extract_usage_defensive_on_missing():
 
 
 def test_pricing_unknown_returns_none_not_fabricated():
-    cost, currency = pricing.estimate_cost("gemini-2.5-flash", input_tokens=1000, output_tokens=500)
+    cost, currency = pricing.estimate_cost("model-fiyatsiz-x", input_tokens=1000, output_tokens=500)
     assert cost is None  # no verified price configured -> never invented
     assert currency  # currency label still returned
 
