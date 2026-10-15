@@ -39,11 +39,15 @@ def test_baglam_simdi_gun_donumunde_istanbul_gunune_gore(sabit_saat):
     assert datetime(2026, 10, 14, 22, 30) < son
 
 
-KORUNAN = ("src/budget", "src/quality", "src/rules", "src/routers", "src/nodes.py")
+KORUNAN = ("src/budget", "src/quality", "src/rules", "src/routers", "src/nodes.py", "src/retention.py", "src/analytics.py")
 YASAK = re.compile(r"datetime\.(?:now|utcnow|today)\s*\(|date\.today\s*\(")
 # Kozmetik zaman damgası: karar/süre/gün hesabına girmez. (dosya, satır parçası) — açık izin listesi.
 IZIN = {
-    ("src/routers/profile.py", "simdi = datetime.now().isoformat()"),
+    ("src/routers/profile.py", "simdi = datetime.now().isoformat()"),  # kozmetik damga
+    # Süre hesabı ama UTC-aware doğru: karşılaştırılan damgalar da UTC; APP_TZ yerel saati kullanmak yanlış olurdu.
+    ("src/retention.py", "simdi = simdi or datetime.now(timezone.utc)"),
+    ("src/analytics.py", 'datetime.now(timezone.utc).isoformat()'),  # olay zamanı: UTC damga
+    ("src/analytics.py", "now = datetime.now(timezone.utc)"),  # 24s/7g/tutma pencereleri UTC olay damgalarıyla karşılaştırılır
 }
 
 
