@@ -57,7 +57,7 @@ def _provenans() -> dict:
     return json.loads(PROVENANS.read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("ilac", ["simvastatin", "fenelzin", "klaritromisin", "digoksin", "ramipril"])
+@pytest.mark.parametrize("ilac", ["simvastatin", "fenelzin", "klaritromisin", "digoksin", "lisinopril"])
 def test_farkli_etken_madde_mevcut_kurala_eslenmez(ilac):
     # Ad eşlemesi yalnız aynı etken madde içindir. Farklı etken maddeyi bir kurala
     # bağlamak klinik karardır: yalnız provenansta kayıtlı bir sınıf eşlemesiyle izinli.

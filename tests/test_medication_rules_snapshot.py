@@ -53,7 +53,16 @@ BEKLENEN_EKLEMELER = {
     ("MAO inhibitörü", "linezolid"),
     ("monoamin oksidaz inhibitörü", "linezolid"),
     ("monoamine oxidase inhibitor", "linezolid"),
+    # Görev 26-2: normalizer artık JSON names'ten türer; JSON'a taşınan eski normalizer takma adları.
+    ("ciproxin", "ciprofloxacin"),
+    ("zyvoxid", "linezolid"),
+    ("fenelzin", "linezolid"),
+    ("mao inhibitörleri", "linezolid"),
 }
+
+# Görev 26-2: bu iki yazım artık TANINIYOR (ramipril, spironolakton taslak kuralları); eski "bilinmeyen"
+# anlık görüntüsü onlar için geçerli değildir. Yeni davranış tests/test_ilac_katalogu_26.py'de.
+YENI_TANINAN = {"ramipril", "spironolakton"}
 
 # Mevcut hiçbir eşleşme kaybolamaz ("statin" takma adı atorvastatin'e bağlı kalır).
 BEKLENEN_KAYIPLAR: set[tuple[str, str]] = set()
@@ -90,7 +99,8 @@ def _fixture() -> dict:
 def test_karar_yolu_birebir_ayni():
     beklenen = _fixture()["A"]
     simdiki = uret_a()
-    assert simdiki["kararlar"] == beklenen["kararlar"]
+    suz = lambda k: {a: b for a, b in k.items() if a not in YENI_TANINAN}  # noqa: E731
+    assert suz(simdiki["kararlar"]) == suz(beklenen["kararlar"])
     assert simdiki["mesajlar"] == beklenen["mesajlar"]
 
 

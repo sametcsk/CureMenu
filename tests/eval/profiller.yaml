@@ -127,3 +127,73 @@ profiller:
         hastaliklar: [Hipertansiyon]
         alerjiler: [Susam]
         ilaclar: [Amlodipin]
+
+  ramipril_ht:
+    aciklama: Hipertansiyon, ramipril kullanıyor (Görev 26-2)
+    telefon: "5550002519"
+    ana:
+      ad: Sentetik Ramipril
+      yas: 58
+      cinsiyet: kadın
+      boy: 165
+      kilo: 70
+      aktivite_duzeyi: hafif
+      hastaliklar: [Hipertansiyon]
+      alerjiler: []
+      ilaclar: [Ramipril]
+
+  levotiroksin_tiroid:
+    aciklama: Hipotiroidi, levotiroksin kullanıyor (Görev 26-2)
+    telefon: "5550002520"
+    ana:
+      ad: Sentetik Levo
+      yas: 58
+      cinsiyet: kadın
+      boy: 165
+      kilo: 70
+      aktivite_duzeyi: hafif
+      hastaliklar: [Hipotiroidi]
+      alerjiler: []
+      ilaclar: [Levotiroksin]
+
+  maoi_depresyon:
+    aciklama: Depresyon, fenelzin (MAOİ) kullanıyor (Görev 26-2)
+    telefon: "5550002521"
+    ana:
+      ad: Sentetik Maoi
+      yas: 58
+      cinsiyet: kadın
+      boy: 165
+      kilo: 70
+      aktivite_duzeyi: hafif
+      hastaliklar: [Depresyon]
+      alerjiler: []
+      ilaclar: [Fenelzin]
+
+  lityum_bipolar:
+    aciklama: Bipolar bozukluk, lityum kullanıyor (Görev 26-2)
+    telefon: "5550002522"
+    ana:
+      ad: Sentetik Lityum
+      yas: 58
+      cinsiyet: kadın
+      boy: 165
+      kilo: 70
+      aktivite_duzeyi: hafif
+      hastaliklar: [Bipolar bozukluk]
+      alerjiler: []
+      ilaclar: [Lityum]
+
+  spironolakton_kalp:
+    aciklama: Kalp yetmezliği, spironolakton kullanıyor (Görev 26-2)
+    telefon: "5550002523"
+    ana:
+      ad: Sentetik Spiro
+      yas: 58
+      cinsiyet: kadın
+      boy: 165
+      kilo: 70
+      aktivite_duzeyi: hafif
+      hastaliklar: [Kalp yetmezliği]
+      alerjiler: []
+      ilaclar: [Spironolakton]

@@ -15,8 +15,16 @@
       "authority": "FDA",
       "authority_tier": 1,
       "source_role": "regulatory_label",
-      "included_pages": [6, 13, 16],
-      "discovery_terms": ["vitamin K", "foods and botanicals", "green leafy vegetables"]
+      "included_pages": [
+        6,
+        13,
+        16
+      ],
+      "discovery_terms": [
+        "vitamin K",
+        "foods and botanicals",
+        "green leafy vegetables"
+      ]
     },
     "atorvastatin_fda": {
       "filename": "fda_atorvastatin_lipitor_2024.pdf",
@@ -25,8 +33,16 @@
       "authority": "FDA",
       "authority_tier": 1,
       "source_role": "regulatory_label",
-      "included_pages": [5, 19, 28],
-      "discovery_terms": ["grapefruit", "myopathy", "rhabdomyolysis"]
+      "included_pages": [
+        5,
+        19,
+        28
+      ],
+      "discovery_terms": [
+        "grapefruit",
+        "myopathy",
+        "rhabdomyolysis"
+      ]
     },
     "ciprofloxacin_fda": {
       "filename": "fda_ciprofloxacin_cipro_2021.pdf",
@@ -35,8 +51,18 @@
       "authority": "FDA",
       "authority_tier": 1,
       "source_role": "regulatory_label",
-      "included_pages": [8, 22, 28, 39, 43],
-      "discovery_terms": ["dairy products", "calcium-fortified", "multivalent cations"]
+      "included_pages": [
+        8,
+        22,
+        28,
+        39,
+        43
+      ],
+      "discovery_terms": [
+        "dairy products",
+        "calcium-fortified",
+        "multivalent cations"
+      ]
     },
     "levothyroxine_fda": {
       "filename": "fda_levothyroxine_synthroid_2024.pdf",
@@ -45,8 +71,17 @@
       "authority": "FDA",
       "authority_tier": 1,
       "source_role": "regulatory_label",
-      "included_pages": [3, 10, 19],
-      "discovery_terms": ["calcium", "iron", "empty stomach", "absorption"]
+      "included_pages": [
+        3,
+        10,
+        19
+      ],
+      "discovery_terms": [
+        "calcium",
+        "iron",
+        "empty stomach",
+        "absorption"
+      ]
     },
     "linezolid_fda": {
       "filename": "fda_linezolid_zyvox_2024.pdf",
@@ -55,8 +90,15 @@
       "authority": "FDA",
       "authority_tier": 1,
       "source_role": "regulatory_label",
-      "included_pages": [22, 29],
-      "discovery_terms": ["tyramine", "adrenergic", "fermented"]
+      "included_pages": [
+        22,
+        29
+      ],
+      "discovery_terms": [
+        "tyramine",
+        "adrenergic",
+        "fermented"
+      ]
     },
     "metformin_fda": {
       "filename": "fda_metformin_glumetza_2018.pdf",
@@ -65,8 +107,16 @@
       "authority": "FDA",
       "authority_tier": 1,
       "source_role": "regulatory_label",
-      "included_pages": [6, 13, 16],
-      "discovery_terms": ["alcohol", "lactate metabolism", "lactic acidosis"]
+      "included_pages": [
+        6,
+        13,
+        16
+      ],
+      "discovery_terms": [
+        "alcohol",
+        "lactate metabolism",
+        "lactic acidosis"
+      ]
     },
     "kdigo_ckd_2024": {
       "filename": "kdigo_ckd_guideline_2024.pdf",
@@ -75,8 +125,19 @@
       "authority": "KDIGO",
       "authority_tier": 1,
       "source_role": "clinical_guideline",
-      "included_pages": [42, 43, 44, 45, 46],
-      "discovery_terms": ["dietary sodium", "protein intake", "potassium", "CKD"]
+      "included_pages": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "discovery_terms": [
+        "dietary sodium",
+        "protein intake",
+        "potassium",
+        "CKD"
+      ]
     },
     "eaaci_food_allergy_2024": {
       "filename": "eaaci_food_allergy_guideline_2024.pdf",
@@ -85,15 +146,81 @@
       "authority": "EAACI",
       "authority_tier": 1,
       "source_role": "clinical_guideline",
-      "included_pages": [14, 15, 16, 17, 25],
-      "discovery_terms": ["food allergy", "allergen avoidance", "anaphylaxis", "dietitian"]
+      "included_pages": [
+        14,
+        15,
+        16,
+        17,
+        25
+      ],
+      "discovery_terms": [
+        "food allergy",
+        "allergen avoidance",
+        "anaphylaxis",
+        "dietitian"
+      ]
+    },
+    "ramipril_fda": {
+      "filename": "fda_ramipril_altace_2026.pdf",
+      "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/019901s072lbl.pdf",
+      "sha256": "A1687B6F6CDD883F14F712FC8040A5DCC3ADAD6FBF88A9916D03A72CE626E581",
+      "included_pages": [
+        4,
+        19
+      ],
+      "discovery_terms": [
+        "potassium salt substitutes",
+        "hyperkalemia"
+      ],
+      "authority": "FDA",
+      "authority_tier": 1,
+      "source_role": "regulatory_label"
+    },
+    "spironolactone_fda": {
+      "filename": "fda_spironolactone_aldactone_2020.pdf",
+      "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2020/012151s077lbl.pdf",
+      "sha256": "D2611757794CAD02C81173CD015593347F1B55DA43BA0578C31909C4754BE736",
+      "included_pages": [
+        4,
+        9,
+        14
+      ],
+      "discovery_terms": [
+        "potassium supplementation",
+        "salt substitutes",
+        "diet rich in potassium"
+      ],
+      "authority": "FDA",
+      "authority_tier": 1,
+      "source_role": "regulatory_label"
+    },
+    "lithium_fda": {
+      "filename": "fda_lithium_2022.pdf",
+      "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/017812s036,018421s035,018558s030lbl.pdf",
+      "sha256": "98D27655078F8A8CDA2F6F73F657557D84069A47AD825C57E7165A564A635FDB",
+      "included_pages": [
+        18,
+        20
+      ],
+      "discovery_terms": [
+        "adequate salt intake",
+        "dehydrated",
+        "hyponatremia"
+      ],
+      "authority": "FDA",
+      "authority_tier": 1,
+      "source_role": "regulatory_label"
     }
   },
   "rules": {
     "warfarin-vitamin-k-consistency:v2": {
       "source_id": "warfarin_fda",
-      "pages": [16],
-      "sections": ["7.4 Foods and Botanicals"],
+      "pages": [
+        16
+      ],
+      "sections": [
+        "7.4 Foods and Botanicals"
+      ],
       "evidence_summary": "Warfarin kullananların K vitamini alımını tutarlı tutması ve yeşil yapraklı sebze tüketiminde büyük değişikliklerden kaçınması önerilir.",
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
@@ -101,8 +228,16 @@
     },
     "atorvastatin-large-grapefruit:v2": {
       "source_id": "atorvastatin_fda",
-      "pages": [5, 19, 28],
-      "sections": ["5.1 Myopathy and Rhabdomyolysis", "12.3 Pharmacokinetics", "17 Patient Counseling Information"],
+      "pages": [
+        5,
+        19,
+        28
+      ],
+      "sections": [
+        "5.1 Myopathy and Rhabdomyolysis",
+        "12.3 Pharmacokinetics",
+        "17 Patient Counseling Information"
+      ],
       "evidence_summary": "Aşırı greyfurt tüketimi atorvastatin maruziyetini artırabilir; etiket yüksek miktarlarda tüketim konusunda dikkat ve profesyonel görüş önerir.",
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
@@ -110,8 +245,12 @@
     },
     "metformin-excess-alcohol:v2": {
       "source_id": "metformin_fda",
-      "pages": [6],
-      "sections": ["7.3 Alcohol"],
+      "pages": [
+        6
+      ],
+      "sections": [
+        "7.3 Alcohol"
+      ],
       "evidence_summary": "Aşırı alkol alımı metforminin laktat metabolizmasına etkisini güçlendirebilir; aşırı kullanıma karşı uyarı gerekir.",
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
@@ -119,8 +258,16 @@
     },
     "levothyroxine-absorption-timing:v2": {
       "source_id": "levothyroxine_fda",
-      "pages": [3, 10, 19],
-      "sections": ["2.2 Important Considerations for Dosing", "7.1 Drugs Known to Affect Thyroid Hormone Pharmacokinetics", "17 Patient Counseling Information"],
+      "pages": [
+        3,
+        10,
+        19
+      ],
+      "sections": [
+        "2.2 Important Considerations for Dosing",
+        "7.1 Drugs Known to Affect Thyroid Hormone Pharmacokinetics",
+        "17 Patient Counseling Information"
+      ],
       "evidence_summary": "Levotiroksin aç karnına alınmalı; emilimi etkileyen kalsiyum ve demir içeren ürünlerle zaman aralığı korunmalıdır.",
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
@@ -128,8 +275,14 @@
     },
     "ciprofloxacin-dairy-alone-timing:v2": {
       "source_id": "ciprofloxacin_fda",
-      "pages": [8, 22],
-      "sections": ["2.4 Important Administration Instructions", "7.1 Drugs Known to Affect CIPRO Absorption"],
+      "pages": [
+        8,
+        22
+      ],
+      "sections": [
+        "2.4 Important Administration Instructions",
+        "7.1 Drugs Known to Affect CIPRO Absorption"
+      ],
       "evidence_summary": "Ciprofloxacin yalnızca süt ürünü veya kalsiyumla alınmamalı; çok değerlikli katyon içeren ürünlerde doz aralığı korunmalıdır.",
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
@@ -137,12 +290,71 @@
     },
     "linezolid-high-tyramine:v2": {
       "source_id": "linezolid_fda",
-      "pages": [22, 29],
-      "sections": ["7.3 Adrenergic and Serotonergic Agents", "Patient Counseling Information"],
+      "pages": [
+        22,
+        29
+      ],
+      "sections": [
+        "7.3 Adrenergic and Serotonergic Agents",
+        "Patient Counseling Information"
+      ],
       "evidence_summary": "Linezolid tedavisinde yüksek tiramin içeren gıdaların büyük miktarda tüketiminden kaçınılmalıdır.",
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
       "clinical_review_status": "pending"
+    },
+    "ramipril-potassium-salt-substitute:v1": {
+      "source_id": "ramipril_fda",
+      "pages": [
+        4,
+        19
+      ],
+      "sections": [
+        "2.4 Administration (potassium salt substitutes)",
+        "17 Patient Counseling Information (Hyperkalemia)"
+      ],
+      "evidence_summary": "Etiket: potasyum takviyesi, potasyum tuz ikameleri veya potasyum tutucu diüretiklerle birlikte kullanım serum potasyumunu artırabilir; hastaya doktora danışmadan potasyumlu tuz ikamesi kullanmaması söylenir.",
+      "evidence_class": "regulatory_label",
+      "verification_status": "source_verified",
+      "clinical_review_status": "pending",
+      "durum": "taslak_diyetisyen_onayi_bekliyor",
+      "onaylayan": null
+    },
+    "spironolactone-potassium-rich-foods:v1": {
+      "source_id": "spironolactone_fda",
+      "pages": [
+        4,
+        9,
+        14
+      ],
+      "sections": [
+        "5.1 Hyperkalemia",
+        "7.1 Drugs and Supplements Increasing Serum Potassium",
+        "17 Patient Counseling Information"
+      ],
+      "evidence_summary": "Etiket: potasyum takviyesi, potasyumlu tuz ikameleri ve potasyumdan zengin diyet hiperkalemi riskini artırır; hasta potasyum takviyelerinden ve yüksek potasyumlu besinlerden kaçınmaya yönlendirilir. 'muz' etikette adıyla geçmez; yüksek potasyumlu besin örneğidir (diyetisyen onayı gerekir).",
+      "evidence_class": "regulatory_label",
+      "verification_status": "source_verified",
+      "clinical_review_status": "pending",
+      "durum": "taslak_diyetisyen_onayi_bekliyor",
+      "onaylayan": null
+    },
+    "lithium-sodium-intake-consistency:v1": {
+      "source_id": "lithium_fda",
+      "pages": [
+        18,
+        20
+      ],
+      "sections": [
+        "17 Patient Counseling Information (hyponatremia)",
+        "Medication Guide"
+      ],
+      "evidence_summary": "Etiket: yeterli tuz alımı dahil normal diyetin ve hidrasyonun sürdürülmesi önemlidir; aşırı ısınma/susuz kalmadan kaçınılır. 'tuzsuz/az tuzlu/düşük sodyumlu' terimleri etiketin sıkı yorumudur (diyetisyen onayı gerekir).",
+      "evidence_class": "regulatory_label",
+      "verification_status": "source_verified",
+      "clinical_review_status": "pending",
+      "durum": "taslak_diyetisyen_onayi_bekliyor",
+      "onaylayan": null
     }
   }
 }

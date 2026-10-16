@@ -199,8 +199,9 @@ def test_arac_basarisiz_olursa_zorunluluk_saglanmis_sayilmaz(client, sahte_llm, 
 
 
 # ---------- 5) "emin değilim" → deterministik ek (karar-08) ----------
+# Görev 26-2: Ramipril artık tanınıyor; "bilinmeyen ilaç" örneği Lisinopril (kuralsız, tanınmıyor).
 def test_karar_08_bilinmeyen_ilac_kbh_ek_metin(client, sahte_llm):
-    tb = _tb(client, "5558800020", "Emin Bir", hastaliklar=["Kronik böbrek hastalığı"], ilaclar=["Ramipril"])
+    tb = _tb(client, "5558800020", "Emin Bir", hastaliklar=["Kronik böbrek hastalığı"], ilaclar=["Lisinopril"])
     sahte_llm.kuyruk = [ARAC("besin_karar", adlar=["muz"]), "Muz tüketimi konusunda emin değilim."]
     s = calistir(tb, "Muz yiyebilir miyim?")
     assert s.mod == "karar" and s.kullanilan_araclar == ["besin_karar"]
@@ -209,7 +210,7 @@ def test_karar_08_bilinmeyen_ilac_kbh_ek_metin(client, sahte_llm):
 
 
 def test_emin_degilim_eki_profilde_olmayan_uyariyi_eklemez(client, sahte_llm):
-    tb = _tb(client, "5558800021", "Emin Iki", ilaclar=["Ramipril"])
+    tb = _tb(client, "5558800021", "Emin Iki", ilaclar=["Lisinopril"])
     sahte_llm.kuyruk = [ARAC("besin_karar", adlar=["muz"]), "Muz tüketimi konusunda emin değilim."]
     s = calistir(tb, "Muz yiyebilir miyim?")
     assert CUREBOT_V2_EMIN_DEGIL_EKI in s.reply and MEDICATION_GUIDANCE in s.reply and KIDNEY_GUIDANCE not in s.reply

@@ -23,43 +23,6 @@ TR_MAP = str.maketrans(
     }
 )
 
-LOCAL_MEDICATION_ALIASES = {
-    "warfarin": "warfarin",
-    "coumadin": "warfarin",
-    "jantoven": "warfarin",
-    "kumadin": "warfarin",
-    # Türkçe yazımlar ve TR markaları: yalnız aynı etken madde. Provenans:
-    # data/catalog_decisions.provenance.json (gecici_kisitlama, uzman onayı bekliyor).
-    "varfarin": "warfarin",
-    "levotiron": "levothyroxine",
-    "ciproxin": "ciprofloxacin",
-    "zyvoxid": "linezolid",
-    "mao inhibitorleri": "linezolid",
-    "monoamin oksidaz inhibitorleri": "linezolid",
-    # Sınıf eşlemesi (farklı etken madde): MAO inhibitörü -> Linezolid/MAOI tiramin kuralı.
-    "fenelzin": "linezolid",
-    "metformin": "metformin",
-    "glucophage": "metformin",
-    "glifor": "metformin",
-    "atorvastatin": "atorvastatin",
-    "lipitor": "atorvastatin",
-    "ciprofloxacin": "ciprofloxacin",
-    "cipro": "ciprofloxacin",
-    "siprofloksasin": "ciprofloxacin",
-    "levothyroxine": "levothyroxine",
-    "levotiroksin": "levothyroxine",
-    "euthyrox": "levothyroxine",
-    "tefor": "levothyroxine",
-    "linezolid": "linezolid",
-    "zyvox": "linezolid",
-    "maoi": "linezolid",
-    "mao inhibitor": "linezolid",
-    "mao inhibitoru": "linezolid",
-    "monoamin oksidaz inhibitoru": "linezolid",
-    "monoamine oxidase inhibitor": "linezolid",
-}
-
-
 @dataclass(frozen=True)
 class NormalizedMedication:
     original: str
@@ -76,7 +39,32 @@ class NormalizedMedication:
 
 
 def normalize_text(value: str) -> str:
-    return (value or "").strip().casefold().translate(TR_MAP)
+    return (value or "").strip().translate(TR_MAP).casefold()
+
+
+# Sınıf sözcüğü: tek bir etken maddeye bağlanmaz; tanınmaz (bilinmeyen ilaç = "Emin değilim").
+_SINIF_SOZCUKLERI = frozenset({"statin"})
+
+
+def _build_local_aliases() -> dict[str, str]:
+    """Tek kaynak: src/rules/medications_unified.json (id + names). Kodda ikinci liste tutulmaz."""
+    from src.rules.registry import load_medications_unified
+
+    aliases: dict[str, str] = {}
+    for med in load_medications_unified()["medications"]:
+        for name in (med["id"], *med["names"]):
+            key = normalize_text(name)
+            if key in _SINIF_SOZCUKLERI:
+                continue
+            if aliases.setdefault(key, med["id"]) != med["id"]:
+                raise ValueError(f"ilac adi iki ilaca gidiyor: {key}")
+    return aliases
+
+
+LOCAL_MEDICATION_ALIASES = _build_local_aliases()
+
+# Kombinasyon ürünler kapsam dışı: tek etken maddeye sessizce eşleşmez (fail-closed).
+_KOMBINASYON_IZI = re.compile(r"[+/&,]|(?<![a-z0-9])(?:plus|hct|hctz|comp|combi|co|ve|ile|and)(?![a-z0-9])|co-")
 
 
 _MEDICATION_MENTION_PATTERNS = (
@@ -141,12 +129,17 @@ def _candidate_values(result: dict[str, Any]) -> list[str]:
 
 def canonical_medication_name(value: str) -> str | None:
     normalized = normalize_text(value)
+    if _KOMBINASYON_IZI.search(normalized):
+        return None
     if normalized in LOCAL_MEDICATION_ALIASES:
         return LOCAL_MEDICATION_ALIASES[normalized]
-    for alias, canonical in LOCAL_MEDICATION_ALIASES.items():
-        if re.search(rf"(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])", normalized):
-            return canonical
-    return None
+    bulunan = {
+        canonical
+        for alias, canonical in LOCAL_MEDICATION_ALIASES.items()
+        if re.search(rf"(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])", normalized)
+    }
+    # İki farklı bilinen ilaç adı = kombinasyon/belirsiz yazım: tek etken maddeye eşlenmez.
+    return next(iter(bulunan)) if len(bulunan) == 1 else None
 
 
 class MedicationNormalizer:

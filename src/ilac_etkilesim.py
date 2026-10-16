@@ -13,21 +13,12 @@ from src.memory import klinik_bilgi_getir
 from src.medical_knowledge.medication_rules import load_high_risk_medication_rules, rules_for_medication
 from src.medical_knowledge.normalizer import MedicationNormalizer
 from src.medical_knowledge.safety_checker import check_medication_food_safety
+from src.rules.registry import load_medications_unified
 
 logger = get_logger(__name__)
 
-YAYGIN_ILACLAR = [
-    "metformin",
-    "insulin",
-    "warfarin",
-    "atorvastatin",
-    "levothyroxine",
-    "ciprofloxacin",
-    "linezolid",
-    "lisinopril",
-    "omeprazol",
-    "aspirin",
-]
+# Tek kaynak: medications_unified.json (kuralı olan ilaçlar); ikinci liste tutulmaz.
+YAYGIN_ILACLAR = [med["id"] for med in load_medications_unified()["medications"]]
 
 
 @dataclass(frozen=True)

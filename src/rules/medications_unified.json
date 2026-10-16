@@ -1,15 +1,32 @@
 {
   "schema_version": 1,
-  "version": "medication_rules:v3",
-  "severity_levels": ["info", "caution", "avoid"],
+  "version": "medication_rules:v4",
+  "severity_levels": [
+    "info",
+    "caution",
+    "avoid"
+  ],
   "medications": [
     {
       "id": "warfarin",
-      "names": ["coumadin", "jantoven", "kumadin", "varfarin"],
+      "names": [
+        "coumadin",
+        "jantoven",
+        "kumadin",
+        "varfarin"
+      ],
       "class": "anticoagulant",
       "interactions": [
         {
-          "ingredients": ["k vitamini", "vitamin k", "ispanak", "lahana", "karalahana", "brokoli", "maydanoz"],
+          "ingredients": [
+            "k vitamini",
+            "vitamin k",
+            "ispanak",
+            "lahana",
+            "karalahana",
+            "brokoli",
+            "maydanoz"
+          ],
           "severity": "caution",
           "message_key": "warfarin-vitamin-k-consistency:v2",
           "note": "Warfarin kullanıyorsanız K vitamini içeren besinleri tamamen kesmek yerine tüketim miktarını düzenli ve tutarlı tutmanız gerekebilir."
@@ -18,11 +35,17 @@
     },
     {
       "id": "atorvastatin",
-      "names": ["lipitor", "statin"],
+      "names": [
+        "lipitor",
+        "statin"
+      ],
       "class": "statin",
       "interactions": [
         {
-          "ingredients": ["greyfurt", "grapefruit"],
+          "ingredients": [
+            "greyfurt",
+            "grapefruit"
+          ],
           "severity": "caution",
           "message_key": "atorvastatin-large-grapefruit:v2",
           "note": "Atorvastatin kullanırken özellikle yüksek miktarda greyfurt suyu ilaç düzeyini artırabilir; miktar ve kullanım şekli doğrulanmalıdır."
@@ -31,11 +54,22 @@
     },
     {
       "id": "metformin",
-      "names": ["glucophage", "glifor"],
+      "names": [
+        "glucophage",
+        "glifor"
+      ],
       "class": "antidiabetic",
       "interactions": [
         {
-          "ingredients": ["alkol", "bira", "sarap", "şarap", "raki", "rakı", "viski"],
+          "ingredients": [
+            "alkol",
+            "bira",
+            "sarap",
+            "şarap",
+            "raki",
+            "rakı",
+            "viski"
+          ],
           "severity": "caution",
           "message_key": "metformin-excess-alcohol:v2",
           "note": "Metformin kullanırken alkol laktik asidoz riskini artırabilir."
@@ -44,11 +78,25 @@
     },
     {
       "id": "levothyroxine",
-      "names": ["levotiroksin", "euthyrox", "tefor", "levotiron"],
+      "names": [
+        "levotiroksin",
+        "euthyrox",
+        "tefor",
+        "levotiron"
+      ],
       "class": "thyroid_hormone",
       "interactions": [
         {
-          "ingredients": ["kalsiyum", "demir", "süt", "sut", "yoğurt", "yogurt", "peynir", "ayran"],
+          "ingredients": [
+            "kalsiyum",
+            "demir",
+            "süt",
+            "sut",
+            "yoğurt",
+            "yogurt",
+            "peynir",
+            "ayran"
+          ],
           "severity": "caution",
           "message_key": "levothyroxine-absorption-timing:v2",
           "note": "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir."
@@ -57,11 +105,23 @@
     },
     {
       "id": "ciprofloxacin",
-      "names": ["cipro", "siprofloksasin"],
+      "names": [
+        "cipro",
+        "siprofloksasin",
+        "ciproxin"
+      ],
       "class": "fluoroquinolone_antibiotic",
       "interactions": [
         {
-          "ingredients": ["süt", "sut", "yoğurt", "yogurt", "peynir", "ayran", "kalsiyum"],
+          "ingredients": [
+            "süt",
+            "sut",
+            "yoğurt",
+            "yogurt",
+            "peynir",
+            "ayran",
+            "kalsiyum"
+          ],
           "severity": "caution",
           "message_key": "ciprofloxacin-dairy-alone-timing:v2",
           "note": "Ciprofloxacin dozu yalnızca süt ürünü veya kalsiyumla birlikte alınırsa emilimi azalabilir; süt ürünü içeren normal bir öğün ve doz zamanlaması ayrıca doğrulanmalıdır."
@@ -70,14 +130,98 @@
     },
     {
       "id": "linezolid",
-      "names": ["zyvox", "maoi", "mao inhibitor", "mao inhibitörü", "monoamin oksidaz inhibitörü", "monoamine oxidase inhibitor"],
+      "names": [
+        "zyvox",
+        "maoi",
+        "mao inhibitor",
+        "mao inhibitörü",
+        "monoamin oksidaz inhibitörü",
+        "monoamine oxidase inhibitor",
+        "mao inhibitörleri",
+        "monoamin oksidaz inhibitörleri",
+        "fenelzin",
+        "zyvoxid"
+      ],
       "class": "oxazolidinone_antibiotic_maoi",
       "interactions": [
         {
-          "ingredients": ["tiramin", "eski peynir", "fermente", "sucuk", "salam", "soya sosu", "şarap", "sarap", "bira"],
+          "ingredients": [
+            "tiramin",
+            "eski peynir",
+            "fermente",
+            "sucuk",
+            "salam",
+            "soya sosu",
+            "şarap",
+            "sarap",
+            "bira"
+          ],
           "severity": "avoid",
           "message_key": "linezolid-high-tyramine:v2",
           "note": "Linezolid/MAOI ile tiramin yüksek gıdalar ciddi tansiyon yükselmesi riski oluşturabilir."
+        }
+      ]
+    },
+    {
+      "id": "ramipril",
+      "names": [
+        "altace"
+      ],
+      "class": "ace_inhibitor",
+      "interactions": [
+        {
+          "ingredients": [
+            "tuz ikamesi",
+            "potasyumlu tuz",
+            "potasyum takviyesi",
+            "potasyum klorür"
+          ],
+          "severity": "caution",
+          "message_key": "ramipril-potassium-salt-substitute:v1",
+          "note": "Ramipril kullanırken potasyum içeren tuz ikamesi veya potasyum takviyesi kan potasyumunu yükseltebilir; doktorunuza danışmadan kullanmayın."
+        }
+      ]
+    },
+    {
+      "id": "spironolactone",
+      "names": [
+        "aldactone",
+        "spironolakton"
+      ],
+      "class": "potassium_sparing_diuretic",
+      "interactions": [
+        {
+          "ingredients": [
+            "tuz ikamesi",
+            "potasyumlu tuz",
+            "potasyum takviyesi",
+            "potasyum klorür",
+            "muz"
+          ],
+          "severity": "caution",
+          "message_key": "spironolactone-potassium-rich-foods:v1",
+          "note": "Spironolakton kullanırken potasyum takviyesi, potasyum içeren tuz ikamesi ve potasyumu yüksek besinler (ör. muz) kan potasyumunu yükseltebilir; doktorunuza danışın."
+        }
+      ]
+    },
+    {
+      "id": "lithium",
+      "names": [
+        "lityum",
+        "lithobid"
+      ],
+      "class": "mood_stabilizer",
+      "interactions": [
+        {
+          "ingredients": [
+            "tuzsuz",
+            "az tuzlu",
+            "düşük sodyumlu",
+            "tuz kısıtlaması"
+          ],
+          "severity": "caution",
+          "message_key": "lithium-sodium-intake-consistency:v1",
+          "note": "Lityum kullanırken tuz alımını ani değiştirmek veya sıvı kaybı lityum düzeyini etkileyebilir; tuz ve sıvı alışkanlığınızı doktorunuzla netleştirin."
         }
       ]
     }
