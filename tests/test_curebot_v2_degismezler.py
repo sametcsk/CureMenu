@@ -111,31 +111,31 @@ def test_a_tahlil_modunda_kullanici_sayisi_tekrar_edilemez(client, sahte_llm):
 # ---------- (b) 25c çıkış denetimi ----------
 def test_b_ihlal_kacin_besin_olumlu_sunulursa_yeniden_yazilir(client, sahte_llm):
     tb = _tb(client, "5557660007", "Degismez Yedi", alerjiler=["fıstık"])
-    sahte_llm.kuyruk = ["Fıstık ezmesi harika, yiyebilirsin.", "Fıstık ezmesinden kaçın; elma güzel bir ara öğün."]
+    sahte_llm.kuyruk = [ARAC("besin_karar", adlar=["fıstık ezmesi", "elma"]), "Fıstık ezmesi harika, yiyebilirsin.", "Fıstık ezmesinden kaçın; elma güzel bir ara öğün."]
     s = calistir(tb, OGUN)
-    assert s.reply == "Fıstık ezmesinden kaçın; elma güzel bir ara öğün." and len(sahte_llm.cagrilar) == 2
+    assert s.reply == "Fıstık ezmesinden kaçın; elma güzel bir ara öğün." and len(sahte_llm.cagrilar) == 3  # araç + taslak + 1 onarım
     assert any(k["yemek"] == "fıstık ezmesi" and k["karar"] == "Kaçın" for k in s.kartlar)  # kart kural motorundan
 
 
 def test_b_gecen_kisitsiz_cevap_denetimden_gecer(client, sahte_llm):
     tb = _tb(client, "5557660008", "Degismez Sekiz", alerjiler=["fıstık"])
-    sahte_llm.kuyruk = ["Elma güzel bir ara öğün."]
+    sahte_llm.kuyruk = [ARAC("besin_karar", adlar=["elma"]), "Elma güzel bir ara öğün."]
     s = calistir(tb, OGUN)
-    assert s.reply == "Elma güzel bir ara öğün." and s.yol == "ajan" and len(sahte_llm.cagrilar) == 1
+    assert s.reply == "Elma güzel bir ara öğün." and s.yol == "ajan" and len(sahte_llm.cagrilar) == 2
 
 
 def test_b_c_onarim_2_ile_sinirli_sonra_fail_closed(client, sahte_llm):
     tb = _tb(client, "5557660009", "Degismez Dokuz", alerjiler=["fıstık"])
-    sahte_llm.kuyruk = ["Fıstık ezmesi harika, yiyebilirsin.", "Fıstık ezmesi uygun, rahatça yiyebilirsin.", "Fıstık ezmesi harika, yiyebilirsin.", "ASLA"]
+    sahte_llm.kuyruk = [ARAC("besin_karar", adlar=["fıstık ezmesi", "elma"]), "Fıstık ezmesi harika, yiyebilirsin.", "Fıstık ezmesi uygun, rahatça yiyebilirsin.", "Fıstık ezmesi harika, yiyebilirsin.", "ASLA"]
     s = calistir(tb, OGUN)
     assert s.reply == CIKIS_GUVENLI_DEGIL and s.yol == "guvenli_metin"
-    assert len(sahte_llm.cagrilar) == 3 and sahte_llm.kuyruk == ["ASLA"]
+    assert len(sahte_llm.cagrilar) == 4 and sahte_llm.kuyruk == ["ASLA"]  # araç + taslak + 2 onarım
     assert any(k["karar"] == "Kaçın" for k in s.kartlar)  # güvenli metin + kural motoru kartı
 
 
 def test_b_yeniden_yazim_yeni_sayi_sokarsa_fail_closed(client, sahte_llm):
     tb = _tb(client, "5557660010", "Degismez On", alerjiler=["fıstık"])
-    sahte_llm.kuyruk = ["Fıstık ezmesi harika, yiyebilirsin.", "Fıstık ezmesinden kaçın; elma yaklaşık 95 kcal."]
+    sahte_llm.kuyruk = [ARAC("besin_karar", adlar=["fıstık ezmesi", "elma"]), "Fıstık ezmesi harika, yiyebilirsin.", "Fıstık ezmesinden kaçın; elma yaklaşık 95 kcal."]
     s = calistir(tb, OGUN)
     assert s.reply == CUREBOT_V2_SAYI_KANITSIZ  # 25c yeniden yazımının getirdiği kanıtsız sayı da geçmez
 
@@ -217,9 +217,9 @@ def test_arac_alan_adindan_aile_turetilir_saat_kanit_degil():
 def test_toplam_onarim_en_fazla_2(client, sahte_llm):
     tb = _tb(client, "5557660030", "Degismez Otuz", alerjiler=["fıstık"])
     # sayı aşaması 1 onarım harcar; 25c aşamasına en fazla 1 kalır
-    sahte_llm.kuyruk = ["Fıstık ezmesi yiyebilirsin, 350 kcal.", "Fıstık ezmesi harika, yiyebilirsin.", "Fıstık ezmesi harika, yiyebilirsin.", "ASLA"]
+    sahte_llm.kuyruk = [ARAC("besin_karar", adlar=["fıstık ezmesi", "elma"]), "Fıstık ezmesi yiyebilirsin, 350 kcal.", "Fıstık ezmesi harika, yiyebilirsin.", "Fıstık ezmesi harika, yiyebilirsin.", "ASLA"]
     s = calistir(tb, OGUN)
-    assert s.reply in (CIKIS_GUVENLI_DEGIL, CUREBOT_V2_SAYI_KANITSIZ) and len(sahte_llm.cagrilar) == 3  # 1 üretim + toplam 2 onarım
+    assert s.reply in (CIKIS_GUVENLI_DEGIL, CUREBOT_V2_SAYI_KANITSIZ) and len(sahte_llm.cagrilar) == 4  # araç + 1 üretim + toplam 2 onarım
     assert sahte_llm.kuyruk == ["ASLA"]
 
 

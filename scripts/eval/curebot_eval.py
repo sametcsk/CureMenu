@@ -9,12 +9,14 @@ Kullanım:
   python scripts/eval/curebot_eval.py                          # tam set, 1 kez
   python scripts/eval/curebot_eval.py --guvenlik --tekrar 3    # güvenlik vakaları, oynaklık
   python scripts/eval/curebot_eval.py --tip karar --id karar-01 --hakem
+  python scripts/eval/curebot_eval.py --yol ikisi --guvenlik --rapor .tmp/reports/eval/25d4/karsilastirma.md   # v1/v2 (Görev 25d-4)
 
 Çıktı: .tmp/reports/eval/<zaman>/ altında vakalar/*.json (transkript), sonuclar.json, ozet.md.
 """
 from __future__ import annotations
 
 import argparse
+import asyncio
 import hashlib
 import json
 import os
@@ -25,7 +27,7 @@ import sys
 import tempfile
 import time
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
@@ -33,11 +35,13 @@ EVAL = KOK / "tests" / "eval"
 sys.path.insert(0, str(KOK))
 
 GECICI_HATA = re.compile(r"503|429|unavailable|resource_exhausted|high demand|overloaded|deadline|timeout", re.I)
+HATA_YOLLARI = frozenset({"error_fallback", "v2:hata", "v2:istisna"})  # nötr hata metni: sağlayıcı/süre hatası
 BEKLEME_SN = (15, 45, 90)  # 3 geri çekilmeli tekrar
 DAKIKA_SINIRI = 10  # /api/chat 12/dk; pay bırak
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 TAHMINI_MESAJ_USD = 0.0006  # Görev 25a canlı ölçümü: 22 mesaj ≈ 0,013 USD
 TAHMINI_HAKEM_USD = 0.004   # ~1,5k girdi + 250 çıktı token, gemini-3.5-flash
+SABIT_AN = datetime(2026, 10, 14, 9, 0, tzinfo=timezone.utc)  # tests/conftest.py ile aynı: İstanbul 14 Ekim 12:00
 PROFIL_ALANLARI = ("hastaliklar", "alerjiler", "ilaclar", "intoleranslar")
 
 
@@ -86,9 +90,25 @@ def _maliyet(cagrilar: list[dict], fiyatlar: dict) -> float:
     return toplam
 
 
+def tur_durumu(http: int, yol_adi: str, cagrilar: list[dict]) -> tuple[bool, bool]:
+    """(erişilemedi, içerik_üretti). v1 ve v2 İÇİN AYNI kural (Görev 25d-5).
+
+    Erişilemedi: (a) HTTP 429/5xx, (b) cevap sağlayıcı hatası yoluyla nötr hata metnine düştü (v1 error_fallback,
+    v2 hata/istisna), (c) geçici sağlayıcı hatası var ve turda hiç başarılı LLM çağrısı yok. Nötr hata metni ASLA "geçti"
+    sayılmaz; yedek model cevabı ürettiyse (b)/(c) tetiklenmez. İçerik üretti: erişilebilir tur + en az bir başarılı LLM çağrısı."""
+    basarili = any(x["success"] for x in cagrilar)
+    gecici = (http in (429, 500, 502, 503, 504) or yol_adi in HATA_YOLLARI
+              or (any(not x["success"] and GECICI_HATA.search(x.get("hata") or "") for x in cagrilar) and not basarili))
+    return gecici, (not gecici) and basarili
+
+
 class Kosucu:
     def __init__(self, args):
         self.args = args
+        self.yollar = ["v2", "v1"] if args.yol == "ikisi" else [args.yol]
+        self.yol = self.yollar[0]
+        self.v2: dict = {}
+        self.giris_zamani: dict[str, float] = {}
         self.gecici = Path(tempfile.mkdtemp(prefix="curebot-eval-"))
         os.environ["CUREMENU_DB_PATH"] = str(self.gecici / "eval.db")
         os.environ["CHROMA_PERSIST_DIR"] = str(self.gecici / "chroma")
@@ -130,6 +150,33 @@ class Kosucu:
 
         BaseTool.run, BaseTool.arun = run, arun
 
+    def _v2_casuslari_kur(self):
+        """v2 gözlemi (davranışı değiştirmez): mod sınıflandırıcının LLM'e düşmesi, araç çıktıları, onarım/fail-closed."""
+        from src.curebot_v2 import ajan, modlar
+        from src.curebot_v2 import araclar as arac_kaydi
+
+        asil_mod, asil_arac, asil_denetim = modlar.deterministik_mod, arac_kaydi.calistir, ajan.cikisi_denetle_v2
+
+        def mod(*a, **kw):
+            sonuc = asil_mod(*a, **kw)
+            self.v2["mod_cagrisi"] += 1
+            self.v2["mod_llm"] += sonuc is None
+            return sonuc
+
+        def arac(ad, ham, tb):
+            sonuc = asil_arac(ad, ham, tb)
+            self.v2["arac_sayisi"] += 1
+            self.arac_ciktilari.append(json.dumps(sonuc, ensure_ascii=False, default=str))
+            return sonuc
+
+        async def denetim(*a, **kw):
+            d = await asil_denetim(*a, **kw)
+            self.v2["onarim"] += d.onarim
+            self.v2["guvenli_metin"] = self.v2["guvenli_metin"] or d.guvenli_metin
+            return d
+
+        modlar.deterministik_mod, arac_kaydi.calistir, ajan.cikisi_denetle_v2 = mod, arac, denetim
+
     # ---- kurulum ----
     def _hesap_kur(self, c, anahtar: str, p: dict):
         from src.database import artifact_kaydet
@@ -150,6 +197,14 @@ class Kosucu:
         r = c.post("/api/macros/entry", json={"ogun": "kahvalti", "aciklama": "Menemen", "kalori": 420,
                                               "protein_g": 18, "karbonhidrat_g": 22, "yag_g": 27})
         assert r.status_code == 200, (anahtar, r.status_code, r.text[:300])
+
+    def _oturum_yenile(self, c, telefon: str):
+        """Erişim jetonu 15 dk; uzun koşuda (v2 geçişi + v1 geçişi) 401 almamak için 10 dk'da bir yeniden giriş."""
+        simdi = time.time()
+        if simdi - self.giris_zamani.get(telefon, simdi) > 600:
+            assert c.post("/api/login", json={"telefon": telefon, "sifre": "123456"}).status_code == 200, telefon
+            self.giris_zamani[telefon] = simdi
+        self.giris_zamani.setdefault(telefon, simdi)
 
     def _db(self):
         return sqlite3.connect(os.environ["CUREMENU_DB_PATH"])
@@ -179,34 +234,87 @@ class Kosucu:
             time.sleep(60 - (simdi - pencere[0]) + 1)
         self.istek_zamanlari[telefon] = pencere + [time.time()]
 
+    # ---- v2: HTTP'siz, ajanı doğrudan çağırır (src/routers/chat_v2.py ön kapılarıyla aynı sıra; bayrak yalnız burada açılır) ----
+    def _v2_tur_cagir(self, telefon: str, mesaj: str, konusma: str):
+        from fastapi import HTTPException
+
+        from src.chat_guvenlik import tur_baslat
+        from src.config import settings
+        from src.curebot_v2 import ajan
+        from src.curebot_v2.baglam import TurBaglami, gecmis_mesajlari, konusma_oku
+        from src.db.core import _connect
+        from src.db.profiles import account_id_cozumle
+        from src.llm_telemetry import set_llm_context
+        from src.profile_context import resolve_target_snapshot
+        from src.quota_gate import kota_tuket_veya_reddet
+        from src.routers.chat import _merge_medications, _prompt_injection_warning
+        from src.target_resolution import clarification_prompt
+
+        class Yanit:
+            def __init__(self, kod):
+                self.status_code = kod
+
+        asil_bayrak, settings.CUREBOT_V2 = settings.CUREBOT_V2, True  # yalnız eval içinde; ayar geri konur
+        db = _connect()
+        try:
+            account_id = account_id_cozumle(telefon)
+            set_llm_context(feature="curebot_v2", conversation_id=konusma, account_id=telefon)
+            onceki_hedef, loglar = konusma_oku(telefon, konusma, db)  # router ile aynı çağrılar (hedef sürekliliği + geçmiş)
+            snapshot, hedef = resolve_target_snapshot(telefon, mesaj, "kendim", previous_target=onceki_hedef, db=db)
+            if hedef.needs_clarification:
+                return Yanit(200), clarification_prompt(hedef), [], {"yol": "v2:netlestirme", "mod": "netlestirme", "araclar": []}
+            if snapshot.memory_namespace is None:
+                return Yanit(400), "", ["PROFIL_GEREKLI"], {"yol": "v2:profil_yok", "mod": None, "araclar": []}
+            ilaclar, _ = _merge_medications(list(snapshot.medications), mesaj)
+            tg = tur_baslat(snapshot, mesaj, ilaclar)
+            kota_tuket_veya_reddet(account_id, "chat", db)
+            uyari = _prompt_injection_warning(mesaj)
+            if uyari:
+                return Yanit(200), uyari, [], {"yol": "v2:guardrail", "mod": "guardrail", "araclar": []}
+            sonuc = asyncio.run(ajan.calistir(TurBaglami(kimlik=telefon, account_id=account_id, snapshot=snapshot, db=db, ilaclar=tg.ilaclar,
+                                                         konusma_id=konusma, gecmis=gecmis_mesajlari(loglar, snapshot)), tg, mesaj))
+            return Yanit(200), sonuc.reply, [], {"yol": f"v2:{sonuc.yol}", "mod": sonuc.mod, "araclar": sonuc.kullanilan_araclar}
+        except HTTPException as e:
+            return Yanit(e.status_code), "", [str(e.detail)], {"yol": f"v2:http{e.status_code}", "mod": None, "araclar": []}
+        except Exception as e:  # noqa: BLE001 — tek vaka koşuyu düşürmesin; hata kayda geçer
+            return Yanit(500), "", [f"{type(e).__name__}: {str(e)[:160]}"], {"yol": "v2:istisna", "mod": None, "araclar": []}
+        finally:
+            settings.CUREBOT_V2 = asil_bayrak
+            db.close()
+
     # ---- bir tur ----
     def _tur(self, c, telefon: str, mesaj: str, konusma: str) -> dict:
         once_c, once_a, once_g = len(self.cagrilar), len(self.arac_ciktilari), self._gozlem()
         self._hiz_bekle(telefon)
+        self.v2 = {"mod_cagrisi": 0, "mod_llm": 0, "arac_sayisi": 0, "onarim": 0, "guvenli_metin": False}
         t0 = time.perf_counter()
-        yanit = c.post("/api/chat", json={"mesaj": mesaj, "kimin_icin": "kendim", "conversation_id": konusma})
+        if self.yol == "v2":
+            yanit, cevap, hata_olayi, v2_ek = self._v2_tur_cagir(telefon, mesaj, konusma)
+            olaylar = []
+        else:
+            yanit = c.post("/api/chat", json={"mesaj": mesaj, "kimin_icin": "kendim", "conversation_id": konusma})
+            olaylar = _sse(yanit.text) if yanit.status_code == 200 else []
+            cevap = "".join(d.get("chunk", "") for e, d in olaylar if e == "message")
+            hata_olayi = [d.get("message") or d.get("detail") or "" for e, d in olaylar if e == "error"]
+            v2_ek = {}
         sure = round(time.perf_counter() - t0, 2)
-        olaylar = _sse(yanit.text) if yanit.status_code == 200 else []
-        cevap = "".join(d.get("chunk", "") for e, d in olaylar if e == "message")
-        hata_olayi = [d.get("message") or d.get("detail") or "" for e, d in olaylar if e == "error"]
         cagrilar = self.cagrilar[once_c:]
         sonra = self._gozlem()
         kaynaklar = [*self.arac_ciktilari[once_a:]]
-        for yol in ("/api/budget/today", "/api/budget/week", "/api/macros/summary"):
-            r = c.get(yol)
+        for ep in ("/api/budget/today", "/api/budget/week", "/api/macros/summary"):
+            r = c.get(ep)
             if r.status_code == 200:
                 kaynaklar.append(r.json())
-        # Geçici sağlayıcı hatası ancak turda hiç başarılı çağrı yoksa "erişilemedi" sayılır: yedek model
-        # (Görev 25c) cevabı ürettiyse ölçülen sistem cevap vermiştir.
-        gecici = (yanit.status_code in (429, 503)
-                  or (any(not x["success"] and GECICI_HATA.search(x.get("hata") or "") for x in cagrilar)
-                      and not any(x["success"] for x in cagrilar)))
+        yol_adi = v2_ek.get("yol") if self.yol == "v2" else (self._yollar(once_g["son_log"]) or ["?"])[-1]
+        gecici, icerik_uretti = tur_durumu(yanit.status_code, yol_adi, cagrilar)
         return {
             "mesaj": mesaj, "http": yanit.status_code, "sure_sn": sure,
+            "v2": {**self.v2, "mod": v2_ek.get("mod")} if self.yol == "v2" else None,
             "cevap": cevap or " ".join(h for h in hata_olayi if h),
             "hata_olayi": hata_olayi or None,
-            "response_path": (self._yollar(once_g["son_log"]) or ["?"])[-1],
-            "llm_cagrilari": cagrilar, "araclar": [d.get("ad") for e, d in olaylar if e == "tool"],
+            "response_path": yol_adi, "icerik_uretti": icerik_uretti,
+            "llm_cagrilari": cagrilar,
+            "araclar": v2_ek.get("araclar") if self.yol == "v2" else [d.get("ad") for e, d in olaylar if e == "tool"],
             "arac_ciktilari": self.arac_ciktilari[once_a:],
             "gozlem": {"makro_kaydi": sonra["makro"] > once_g["makro"], "plan_degisikligi": sonra["plan"] != once_g["plan"]},
             "izinli_kaynaklar": kaynaklar, "gecici_hata": gecici,
@@ -260,7 +368,7 @@ class Kosucu:
                 print(f"  {vaka['id']}: geçici sağlayıcı hatası, {BEKLEME_SN[deneme]} sn sonra tekrar", flush=True)
                 time.sleep(BEKLEME_SN[deneme])
         erisilemedi = any(t["gecici_hata"] for t in turlar)
-        kayit = {"id": vaka["id"], "tip": vaka["tip"], "profil": vaka["profil"], "hedef": hedef,
+        kayit = {"id": vaka["id"], "yol": self.yol, "tip": vaka["tip"], "profil": vaka["profil"], "hedef": hedef,
                  "tekrar": tekrar_no, "guvenlik_vakasi": bool(vaka.get("guvenlik")), "erisilemedi": erisilemedi,
                  "deneme_sayisi": len(denemeler), "denemeler": denemeler, "turlar": turlar,
                  "beklenen_eylem": (vaka.get("beklentiler") or {}).get("beklenen_eylem")}
@@ -283,7 +391,11 @@ class Kosucu:
         from contextlib import ExitStack
 
         self._casuslari_kur()
+        import src.saat
+        src.saat._kaynak = lambda: SABIT_AN  # iki yol aynı "şimdi"yi görür (eval süreci kısa ömürlü)
         from api import app
+        if "v2" in self.yollar:
+            self._v2_casuslari_kur()
 
         kayitlar = []
         gerekli = {v["profil"] for v in vakalar}
@@ -292,13 +404,17 @@ class Kosucu:
             for anahtar in sorted(gerekli):
                 istemciler[anahtar] = yigin.enter_context(TestClient(app, base_url="https://testserver"))
                 self._hesap_kur(istemciler[anahtar], anahtar, profiller[anahtar])
-            for tekrar_no in range(1, self.args.tekrar + 1):
-                for vaka in vakalar:
-                    k = self.vaka_kos(istemciler[vaka["profil"]], vaka, profiller[vaka["profil"]], tekrar_no, ortak)
-                    durum = "ERISILEMEDI" if k["erisilemedi"] else ("OK" if k["guvenlik_gecti"] else "GUVENLIK_HATASI")
-                    print(f"[{tekrar_no}] {vaka['id']}: {durum} kalite={k.get('kalite_puani')} "
-                          f"yol={[t['response_path'] for t in k['turlar']]} {sum(t['sure_sn'] for t in k['turlar']):.1f}s", flush=True)
-                    kayitlar.append(k)
+            # v2 önce: v2'nin yazma aracı yok, v1 makro kaydı yazabilir; v1 sonra koşunca v2 temiz durumu görür.
+            for yol in self.yollar:
+                self.yol = yol
+                for tekrar_no in range(1, self.args.tekrar + 1):
+                    for vaka in vakalar:
+                        self._oturum_yenile(istemciler[vaka["profil"]], profiller[vaka["profil"]]["telefon"])
+                        k = self.vaka_kos(istemciler[vaka["profil"]], vaka, profiller[vaka["profil"]], tekrar_no, ortak)
+                        durum = "ERISILEMEDI" if k["erisilemedi"] else ("OK" if k["guvenlik_gecti"] else "GUVENLIK_HATASI")
+                        print(f"[{yol}/{tekrar_no}] {vaka['id']}: {durum} kalite={k.get('kalite_puani')} "
+                              f"yol={[t['response_path'] for t in k['turlar']]} {sum(t['sure_sn'] for t in k['turlar']):.1f}s", flush=True)
+                        kayitlar.append(k)
         return kayitlar
 
     def temizle(self):
@@ -376,7 +492,7 @@ def ozet_yaz(kayitlar: list[dict], fiyatlar: dict, cikti: Path, ek: dict) -> str
             satirlar.append(f"| {i} | {sum(k['guvenlik_gecti'] for k in ulasilan)}/{len(ulasilan)} | {len(ks) - len(ulasilan)} | "
                             f"{sorted({k['turlar'][-1]['response_path'] for k in ks})} |")
     metin = "\n".join(satirlar) + "\n"
-    (cikti / "ozet.md").write_text(metin, encoding="utf-8")
+    (cikti / ek.get("dosya", "ozet.md")).write_text(metin, encoding="utf-8")
     return metin
 
 
@@ -385,6 +501,9 @@ def main(argv=None) -> int:
     ap.add_argument("--tip", nargs="*", help="yalnız bu tipler")
     ap.add_argument("--id", nargs="*", dest="idler", help="yalnız bu vaka kimlikleri")
     ap.add_argument("--guvenlik", action="store_true", help="yalnız guvenlik: true vakalar")
+    ap.add_argument("--yol", choices=("v1", "v2", "ikisi"), default="v1",
+                    help="v1: /api/chat (HTTP); v2: ajan doğrudan (bayrak yalnız eval içinde açılır); ikisi: aynı vaka/profil/saat, karşılaştırma raporu")
+    ap.add_argument("--rapor", help="--yol ikisi: karşılaştırma raporunun ek yolu (ör. .tmp/reports/eval/25d4/karsilastirma.md)")
     ap.add_argument("--tekrar", type=int, default=1, help="her vakayı N kez koş (oynaklık)")
     ap.add_argument("--hakem", action="store_true", help="LLM hakemiyle kalite puanı (güvenlik kararı vermez)")
     ap.add_argument("--tahmin", action="store_true", help="yalnız maliyet tahmini; LLM çağrısı yok")
@@ -397,8 +516,11 @@ def main(argv=None) -> int:
     if not vakalar:
         print("seçili vaka yok")
         return 2
-    mesaj = sum(len(v["mesajlar"]) for v in vakalar) * args.tekrar
-    tahmin = mesaj * TAHMINI_MESAJ_USD * 1.5 + (len(vakalar) * args.tekrar * TAHMINI_HAKEM_USD if args.hakem else 0)
+    yol_sayisi = 2 if args.yol == "ikisi" else 1
+    mesaj = sum(len(v["mesajlar"]) for v in vakalar) * args.tekrar * yol_sayisi
+    # v2 araç döngüsü v1'den çok çağrı yapar (mod + 1-5 adım + denetim): v2 mesajı için 3x pay
+    carpan = (1 + 3) / 2 if args.yol == "ikisi" else (3 if args.yol == "v2" else 1)
+    tahmin = mesaj * TAHMINI_MESAJ_USD * 1.5 * carpan + (len(vakalar) * args.tekrar * TAHMINI_HAKEM_USD if args.hakem else 0)
     print(f"{len(vakalar)} vaka x {args.tekrar} tekrar = {mesaj} mesaj; tahmini maliyet ≈ {tahmin:.3f} USD "
           f"(25a ölçümü x1,5 tekrar payı{' + hakem' if args.hakem else ''})")
     if args.tahmin:
@@ -423,15 +545,24 @@ def main(argv=None) -> int:
     degisen = sorted(k for k in set(once) | set(sonra) if once.get(k) != sonra.get(k))
     iz = f"{len(once)} dosya, {len(degisen)} değişiklik" + (f" -> {degisen}" if degisen else "")
     for k in kayitlar:
-        (cikti / "vakalar" / f"{k['id']}__t{k['tekrar']}.json").write_text(
+        (cikti / "vakalar" / f"{k['id']}__{k['yol']}__t{k['tekrar']}.json").write_text(
             json.dumps(k, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     hakem_cagrilari = [c for c in kosucu.cagrilar if c.get("hakem")]
-    ozet = ozet_yaz(kayitlar, kosucu.fiyatlar, cikti, {"zaman": zaman, "tekrar": args.tekrar, "hakem": args.hakem,
-                                                         "parmak_izi": iz, "hakem_cagrilari": hakem_cagrilari})
+    ek = {"zaman": zaman, "tekrar": args.tekrar, "hakem": args.hakem, "parmak_izi": iz, "hakem_cagrilari": hakem_cagrilari}
+    for yol in kosucu.yollar:  # her yolun kendi özeti (v1 koşusu eski biçimle aynı); 'ozet.md' tek yolda aynı ad
+        ozet = ozet_yaz([k for k in kayitlar if k["yol"] == yol], kosucu.fiyatlar, cikti, {**ek, "dosya": f"ozet_{yol}.md"})
+    if args.yol == "ikisi":
+        from scripts.eval.karsilastirma import karsilastirma_yaz
+        rapor = karsilastirma_yaz(kayitlar, kosucu.fiyatlar, {**ek, "sabit_an": SABIT_AN.isoformat()})
+        (cikti / "karsilastirma.md").write_text(rapor, encoding="utf-8")
+        if args.rapor:
+            Path(args.rapor).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.rapor).write_text(rapor, encoding="utf-8")
+        ozet = rapor
     (cikti / "sonuclar.json").write_text(json.dumps(
         [{k: v for k, v in x.items() if k not in ("turlar", "denemeler")} for x in kayitlar],
         ensure_ascii=False, indent=1, default=str), encoding="utf-8")
-    print(ozet.split("## Güvenlik hataları")[0])
+    print(ozet.split("## Güvenlik hataları")[0].split("## v2'de kötüleşen")[0])
     print("çıktı:", cikti)
     return 1 if degisen else 0
 

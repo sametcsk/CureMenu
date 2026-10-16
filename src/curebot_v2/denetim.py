@@ -19,11 +19,13 @@ from typing import Any
 from starlette.concurrency import run_in_threadpool
 
 from src.chat_guvenlik import TurGuvenligi, cikisi_denetle
-from src.curebot_v2.modlar import Politika
+from src.curebot_v2.modlar import ARAC_ZORUNLU_MODLAR, Politika
 from src.llm import invoke_with_model_fallback, parse_llm_response
 from src.logger import get_logger
-from src.messages import CIKIS_GUVENLI_DEGIL, CUREBOT_V2_SAYI_KANITSIZ
+from src.messages import CIKIS_GUVENLI_DEGIL, CUREBOT_V2_EMIN_DEGIL_EKI, CUREBOT_V2_SAYI_KANITSIZ
+from src.presentation import KIDNEY_GUIDANCE, MEDICATION_GUIDANCE, _profile_context
 from src.privacy.consent import RizaGerekli
+from src.quality.besin_karari import besin_adlarini_cikar
 from src.quality.food_constraints import generate_with_safety_repair
 from src.quality.ingredient_catalog import normalize_catalog_text
 
@@ -158,11 +160,13 @@ class Kanit:
     sayilar: set[tuple[str, str]] = field(default_factory=set)
     kartlar: list[dict] = field(default_factory=list)
     araclar: list[dict] = field(default_factory=list)
+    bilinmiyor: set[str] = field(default_factory=set)  # araçların "doğrulayamadım" dediği kalemler (Görev 25d-5)
 
     def ekle(self, ad: str, sonuc: dict, sure_ms: int) -> None:
         self.araclar.append({"ad": ad, "ok": bool(sonuc.get("ok")), "sure_ms": sure_ms})
         if not sonuc.get("ok"):
             return
+        self.bilinmiyor.update(str(x) for x in sonuc.get("bilinmiyor") or ())
         veri = sonuc.get("veri")
         self.sayilar.update(_yapraklar(veri))
         if ad == "besin_karar":
@@ -206,7 +210,30 @@ class DenetimSonucu:
     guvenli_metin: bool = False
 
 
-async def _sayi_denetle(cevap: str, kanit: Kanit, kullanici_sayilari: set, politika: Politika, tg: TurGuvenligi):
+def arac_eksik(mod: str, taslak: str, kanit: Kanit, politika: Politika) -> bool:
+    """Görev 25d-5 (KODDA zorunluluk): öneri/plan/karar modunda taslak besin/menü içeriyor ama bu turda politikanın
+    araçlarından hiçbiri BAŞARIYLA çağrılmadıysa True. Besin tespiti deterministik sözlükten (`besin_adlarini_cikar`);
+    model beyanına güvenilmez. Yalnız yapı kontrolüdür: hiçbir değer üretmez."""
+    if mod not in ARAC_ZORUNLU_MODLAR or any(a["ok"] and a["ad"] in politika.araclar for a in kanit.araclar):
+        return False
+    return bool(besin_adlarini_cikar(taslak or ""))
+
+
+def emin_degilim_eki(kanit: Kanit, snapshot) -> str:
+    """Araç 'bilinmiyor' döndürdüyse deterministik ek: hekime/diyetisyene danışma + profilde KBH/ilaç varsa ilgili uyarı.
+    Metin sabittir (model yazmaz); sayı içermez."""
+    if not kanit.bilinmiyor:
+        return ""
+    baglam = _profile_context(snapshot.quality_profile())
+    parcalar = [CUREBOT_V2_EMIN_DEGIL_EKI]
+    if baglam["kidney"]:
+        parcalar.append(KIDNEY_GUIDANCE)
+    if baglam["medications"]:
+        parcalar.append(MEDICATION_GUIDANCE)
+    return "\n\n".join(parcalar)
+
+
+async def _sayi_denetle(cevap: str, kanit: Kanit, kullanici_sayilari: set, politika: Politika, tg: TurGuvenligi, butce: int):
     ihlaller: list[str] = []
 
     def kontrol(taslak: str) -> dict:
@@ -219,7 +246,7 @@ async def _sayi_denetle(cevap: str, kanit: Kanit, kullanici_sayilari: set, polit
         return await run_in_threadpool(_sayi_yeniden_yaz, cevap, list(ihlaller), kanit.sayilar)
 
     try:
-        return await generate_with_safety_repair(generate=uret, check=kontrol, constraints=tg.fc, max_repairs=MAKS_ONARIM)
+        return await generate_with_safety_repair(generate=uret, check=kontrol, constraints=tg.fc, max_repairs=butce)
     except RizaGerekli:
         raise
     except Exception as e:  # noqa: BLE001 — onarım çağrısı düştü: denetlenmemiş metin ASLA geçmez
@@ -227,13 +254,15 @@ async def _sayi_denetle(cevap: str, kanit: Kanit, kullanici_sayilari: set, polit
         return cevap, kontrol(cevap), 0
 
 
-async def cikisi_denetle_v2(tg: TurGuvenligi, cevap: str, kanit: Kanit, politika: Politika, kullanici_mesaji: str) -> DenetimSonucu:
-    """Model metnini denetler; her yol ya doğrulanmış metin ya da güvenli metin döndürür."""
+async def cikisi_denetle_v2(tg: TurGuvenligi, cevap: str, kanit: Kanit, politika: Politika, kullanici_mesaji: str,
+                            onarim_butcesi: int = MAKS_ONARIM) -> DenetimSonucu:
+    """Model metnini denetler; her yol ya doğrulanmış metin ya da güvenli metin döndürür.
+    `onarim_butcesi`: araç-zorunluluğu onarımı bir tur harcadıysa kalan hak (TOPLAM onarım ≤2 sınırı genişlemez)."""
     kullanici_sayilari = _sayi_ciftleri(kullanici_mesaji, joker=True)
-    metin, guvenlik, onarim = await _sayi_denetle(cevap, kanit, kullanici_sayilari, politika, tg)
+    metin, guvenlik, onarim = await _sayi_denetle(cevap, kanit, kullanici_sayilari, politika, tg, onarim_butcesi)
     if guvenlik.get("blocked"):
         return DenetimSonucu(CUREBOT_V2_SAYI_KANITSIZ, onarim=onarim, guvenli_metin=True)
-    metin, kartlar, onarim_b = await cikisi_denetle(tg, metin, max_onarim=max(0, MAKS_ONARIM - onarim))  # 25c yeniden kullanılır; TOPLAM onarım ≤2
+    metin, kartlar, onarim_b = await cikisi_denetle(tg, metin, max_onarim=max(0, onarim_butcesi - onarim))  # 25c yeniden kullanılır; TOPLAM onarım ≤2
     if metin == CIKIS_GUVENLI_DEGIL:
         return DenetimSonucu(metin, kartlar, onarim + onarim_b, guvenli_metin=True)
     if sayi_ihlalleri(metin, kanit.sayilar, kullanici_sayilari, politika):  # yeniden yazım yeni sayı sokmuş olabilir
