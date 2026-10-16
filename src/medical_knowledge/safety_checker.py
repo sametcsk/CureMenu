@@ -2,7 +2,9 @@ from typing import Any
 from hashlib import sha256
 
 from src.governance.events import make_event
-from src.medical_knowledge.medication_rules import high_risk_rules_version, highest_severity, match_rules
+from src.medical_knowledge.medication_rules import (
+    high_risk_rules_version, highest_severity, match_rules, rules_for_medication, taslak_ilac_mi,
+)
 from src.medical_knowledge.provenance import rule_provenance_version
 from src.medical_knowledge.normalizer import MedicationNormalizer
 
@@ -30,16 +32,27 @@ def check_medication_food_safety(
     ]
     unknown = [item for item in normalized if not item.get("normalized_name")]
     matched_rules = match_rules(known_names, food_text or "")
+    # Tüm kuralları taslak olan ilaç bu besinde kural bulamadıysa kapsam dışıdır: "güvenli" değil, "bilinmiyor".
+    eslesen_ilaclar = {rule["medication"] for rule in matched_rules}
+    taslak_kapsam_disi = [
+        name for name in known_names
+        if taslak_ilac_mi(name) and not (eslesen_ilaclar & {r.medication for r in rules_for_medication(name)})
+    ]
 
     if matched_rules:
         severity = highest_severity([rule["severity"] for rule in matched_rules])
-    elif unknown:
+    elif unknown or taslak_kapsam_disi:
         severity = "unknown"
     else:
         severity = "safe"
 
-    needs_review = bool(unknown or matched_rules)
+    needs_review = bool(unknown or matched_rules or taslak_kapsam_disi)
     explanation_parts = [rule["explanation"] for rule in matched_rules]
+    if taslak_kapsam_disi:
+        explanation_parts.append(
+            f"{', '.join(taslak_kapsam_disi)} için kurallar henüz uzman onaylı değil; bu besin için etkileşim doğrulanamadı. "
+            "Sağlık profesyoneli değerlendirmesi gerekir."
+        )
     if unknown:
         names = ", ".join(item["original"] for item in unknown)
         explanation_parts.append(
@@ -56,6 +69,7 @@ def check_medication_food_safety(
         "normalized_medications": normalized,
         "matched_rules": matched_rules,
         "severity": severity,
+        "taslak_kapsam_disi": taslak_kapsam_disi,
         "explanation": explanation,
         "source_type": _result_source_type(normalized, matched_rules),
         "needs_professional_review": needs_review,

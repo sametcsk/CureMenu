@@ -176,7 +176,7 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
     teyit = avoided_ingredients_in_text(metin, fc.teyit_ingredients)
     if kesin or ilac["severity"] == "avoid":
         karar = KACIN
-    elif cozumsuz or teyit or ilac["severity"] == "unknown":
+    elif cozumsuz or teyit or ilac["severity"] == "unknown" or ilac.get("taslak_kapsam_disi"):
         karar = EMIN_DEGIL
         if teyit:
             gerekce.append("Bu yemek kayıtlı kısıtla çakışan bir içerik barındırabilir; içeriği teyit edin.")
@@ -184,6 +184,9 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
         if ilac["severity"] == "unknown":
             gerekce.append("Kayıtlı ilaçlardan en az biri kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı.")
             kimlik.append("medication:unknown")
+        if ilac.get("taslak_kapsam_disi"):
+            gerekce.append("Kayıtlı ilaçlardan en az birinin kuralları henüz uzman onaylı değil; bu besin için etkileşim doğrulanamadı.")
+            kimlik.append("medication:taslak_kapsam_disi")
         if cozumsuz:
             gerekce.append("Profildeki bazı alerji kayıtları çözümlenemedi.")
             kimlik.append("profile:unresolved")

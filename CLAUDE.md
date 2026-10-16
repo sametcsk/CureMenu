@@ -92,6 +92,8 @@ Added 16 Oct 2026 (Görev 25d-3b, bilinen açıklar): "…maz" ile biten olumlu 
 
 Added 16 Oct 2026 (Görev 25d-4/5, eval borcu): canlı eval kota nedeniyle eksik (v1 41/69, v2 45/69 erişilemedi); ücretli katman sonrası yeniden koşulacak. `gemini-2.5-flash` 404 → model zinciri resmi listeden güncellenmeli.
 
+Added 16 Oct 2026 (Görev 26-2b, bilinen açık): "metformin vildagliptin" gibi ikinci etken maddesi tanınmayan kombinasyon yazımı tek ilaca (metformin) eşleniyor; tanınmayan ikinci etken "Emin değilim"e düşmüyor. Taslak ilaç (tüm kuralları `onaylayan=null`) eşleşmeyen besinde artık "Emin değilim" verir (`taslak_ilac_mi`, `taslak_kapsam_disi`); `menu_agent` plan/tarif süzgeci yalnız eşleşen kurala bakar (bilinmeyen ilaçta da engellemez).
+
 Also known: routers re-implement the bounded repair loop inline instead of calling `generate_with_safety_repair`. Converge it when touching that code; do not copy the pattern further. Note there are now **two** signatures of that contract — `generate_with_safety_repair` (async) and `generate_with_safety_repair_sync` (for the synchronous classic graph in `src/nodes.py`). Changing one obliges changing the other.
 
 ## Token ekonomisi

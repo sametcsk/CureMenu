@@ -53,7 +53,8 @@ def test_taslak_kural_tetiklenir_ve_tetiklenmez(ilac, tetikleyen, tetiklemeyen, 
     tetik = check_medication_food_safety([ilac], tetikleyen)
     assert tetik["severity"] == "caution"
     assert kural in {r["rule_id"] for r in tetik["matched_rules"]}
-    assert check_medication_food_safety([ilac], tetiklemeyen)["severity"] == "safe"
+    # Taslak ilaç: eşleşmeyen besin "safe" değil "unknown" (Görev 26-2b; kuralın yokluğu onay değildir).
+    assert check_medication_food_safety([ilac], tetiklemeyen)["severity"] == "unknown"
 
 
 def test_taslak_kurallar_yalniz_caution_ve_provenansta_onaysiz():

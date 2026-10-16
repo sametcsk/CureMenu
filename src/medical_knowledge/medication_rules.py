@@ -70,6 +70,21 @@ def rules_for_medication(normalized_name: str | None) -> list[MedicationFoodRule
     return matches
 
 
+def taslak_ilac_mi(normalized_name: str | None) -> bool:
+    """İlacın karar etkili TÜM kuralları taslak mı (kanıt kaydında `onaylayan` anahtarı var ve boş)?
+    Taslak kapsamı dar tutar: eşleşmeyen besin için "kayıtlı kısıt yok" denemez. Kuralı olmayan ilaç taslak sayılmaz."""
+    kurallar = rules_for_medication(normalized_name)
+    if not kurallar:
+        return False
+    for kural in kurallar:
+        kayit = get_rule_provenance(kural.rule_id)
+        if not isinstance(kayit, dict):
+            continue  # kanıt kaydı yok: onaysız say (fail-closed)
+        if "onaylayan" not in kayit or kayit["onaylayan"]:
+            return False  # eski onaylı kural (anahtar yok) ya da açıkça onaylanmış
+    return True
+
+
 def match_rules(normalized_medications: list[str], food_text: str) -> list[dict[str, Any]]:
     folded_food = normalize_text(food_text)
     matches: list[dict[str, Any]] = []
