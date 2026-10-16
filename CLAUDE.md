@@ -94,6 +94,8 @@ Added 16 Oct 2026 (Görev 25d-4/5, eval borcu): canlı eval kota nedeniyle eksik
 
 Added 16 Oct 2026 (Görev 26-2b, bilinen açık): "metformin vildagliptin" gibi ikinci etken maddesi tanınmayan kombinasyon yazımı tek ilaca (metformin) eşleniyor; tanınmayan ikinci etken "Emin değilim"e düşmüyor. Taslak ilaç (tüm kuralları `onaylayan=null`) eşleşmeyen besinde artık "Emin değilim" verir (`taslak_ilac_mi`, `taslak_kapsam_disi`); `menu_agent` plan/tarif süzgeci yalnız eşleşen kurala bakar (bilinmeyen ilaçta da engellemez).
 
+Added 16 Oct 2026 (Görev 26 merge, borç → 25e): `menu_agent` plan/tarif süzgeci ve `ilac_etkilesim.yemekte_riskli_ilac_etkilesimi` yalnız eşleşen kurala bakıyor (taslak/bilinmeyen ilaç boşluğu görünmüyor); `chat.py` hızlı yolu yalnız `avoid` kurallarını engelliyor. Kısmen onaylı ilaç koruma testiyle yasak (`test_kismen_onayli_ilac_yok`).
+
 Also known: routers re-implement the bounded repair loop inline instead of calling `generate_with_safety_repair`. Converge it when touching that code; do not copy the pattern further. Note there are now **two** signatures of that contract — `generate_with_safety_repair` (async) and `generate_with_safety_repair_sync` (for the synchronous classic graph in `src/nodes.py`). Changing one obliges changing the other.
 
 ## Token ekonomisi

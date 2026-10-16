@@ -113,3 +113,16 @@ def test_karisik_liste_onayli_ve_taslak():
 def test_buyuk_harf_ve_alias_taslak_sayilir():
     assert check_medication_food_safety(["LİTYUM"], "pirinç")["severity"] == "unknown"
     assert check_medication_food_safety(["Aldactone"], "pirinç")["severity"] == "unknown"
+
+
+def test_kismen_onayli_ilac_yok():
+    """Taslak (onaylayan=null) ve onaylı kuralı karışık ilaç, `taslak_ilac_mi`nin hep-ya-hiç kararını yanıltır."""
+    for med in load_medications_unified()["medications"]:
+        taslak = []
+        for inter in med["interactions"]:
+            if inter["severity"] == "info":
+                continue
+            kayit = get_rule_provenance(inter["message_key"]) or {}
+            taslak.append("onaylayan" in kayit and not kayit["onaylayan"])
+        assert len(set(taslak)) <= 1, (
+            f"{med['id']}: kısmen onaylı ilaç — karar kural bazında olmalı (Görev 26 orta bulgu 2)")
