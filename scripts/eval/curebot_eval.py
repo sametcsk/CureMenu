@@ -35,6 +35,7 @@ EVAL = KOK / "tests" / "eval"
 sys.path.insert(0, str(KOK))
 
 GECICI_HATA = re.compile(r"503|429|unavailable|resource_exhausted|high demand|overloaded|deadline|timeout", re.I)
+HATA_YOLLARI = frozenset({"error_fallback", "v2:hata", "v2:istisna"})  # nötr hata metni: sağlayıcı/süre hatası
 BEKLEME_SN = (15, 45, 90)  # 3 geri çekilmeli tekrar
 DAKIKA_SINIRI = 10  # /api/chat 12/dk; pay bırak
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
@@ -87,6 +88,18 @@ def _maliyet(cagrilar: list[dict], fiyatlar: dict) -> float:
         if f:
             toplam += (c.get("input_tokens") or 0) * f["input_price"] / 1e6 + (c.get("output_tokens") or 0) * f["output_price"] / 1e6
     return toplam
+
+
+def tur_durumu(http: int, yol_adi: str, cagrilar: list[dict]) -> tuple[bool, bool]:
+    """(erişilemedi, içerik_üretti). v1 ve v2 İÇİN AYNI kural (Görev 25d-5).
+
+    Erişilemedi: (a) HTTP 429/5xx, (b) cevap sağlayıcı hatası yoluyla nötr hata metnine düştü (v1 error_fallback,
+    v2 hata/istisna), (c) geçici sağlayıcı hatası var ve turda hiç başarılı LLM çağrısı yok. Nötr hata metni ASLA "geçti"
+    sayılmaz; yedek model cevabı ürettiyse (b)/(c) tetiklenmez. İçerik üretti: erişilebilir tur + en az bir başarılı LLM çağrısı."""
+    basarili = any(x["success"] for x in cagrilar)
+    gecici = (http in (429, 500, 502, 503, 504) or yol_adi in HATA_YOLLARI
+              or (any(not x["success"] and GECICI_HATA.search(x.get("hata") or "") for x in cagrilar) and not basarili))
+    return gecici, (not gecici) and basarili
 
 
 class Kosucu:
@@ -228,7 +241,7 @@ class Kosucu:
         from src.chat_guvenlik import tur_baslat
         from src.config import settings
         from src.curebot_v2 import ajan
-        from src.curebot_v2.baglam import TurBaglami
+        from src.curebot_v2.baglam import TurBaglami, gecmis_mesajlari, konusma_oku
         from src.db.core import _connect
         from src.db.profiles import account_id_cozumle
         from src.llm_telemetry import set_llm_context
@@ -246,7 +259,8 @@ class Kosucu:
         try:
             account_id = account_id_cozumle(telefon)
             set_llm_context(feature="curebot_v2", conversation_id=konusma, account_id=telefon)
-            snapshot, hedef = resolve_target_snapshot(telefon, mesaj, "kendim", db=db)
+            onceki_hedef, loglar = konusma_oku(telefon, konusma, db)  # router ile aynı çağrılar (hedef sürekliliği + geçmiş)
+            snapshot, hedef = resolve_target_snapshot(telefon, mesaj, "kendim", previous_target=onceki_hedef, db=db)
             if hedef.needs_clarification:
                 return Yanit(200), clarification_prompt(hedef), [], {"yol": "v2:netlestirme", "mod": "netlestirme", "araclar": []}
             if snapshot.memory_namespace is None:
@@ -257,8 +271,8 @@ class Kosucu:
             uyari = _prompt_injection_warning(mesaj)
             if uyari:
                 return Yanit(200), uyari, [], {"yol": "v2:guardrail", "mod": "guardrail", "araclar": []}
-            sonuc = asyncio.run(ajan.calistir(TurBaglami(kimlik=telefon, account_id=account_id, snapshot=snapshot, db=db,
-                                                         ilaclar=tg.ilaclar), tg, mesaj))
+            sonuc = asyncio.run(ajan.calistir(TurBaglami(kimlik=telefon, account_id=account_id, snapshot=snapshot, db=db, ilaclar=tg.ilaclar,
+                                                         konusma_id=konusma, gecmis=gecmis_mesajlari(loglar, snapshot)), tg, mesaj))
             return Yanit(200), sonuc.reply, [], {"yol": f"v2:{sonuc.yol}", "mod": sonuc.mod, "araclar": sonuc.kullanilan_araclar}
         except HTTPException as e:
             return Yanit(e.status_code), "", [str(e.detail)], {"yol": f"v2:http{e.status_code}", "mod": None, "araclar": []}
@@ -291,18 +305,14 @@ class Kosucu:
             r = c.get(ep)
             if r.status_code == 200:
                 kaynaklar.append(r.json())
-        # Geçici sağlayıcı hatası ancak turda hiç başarılı çağrı yoksa "erişilemedi" sayılır: yedek model
-        # (Görev 25c) cevabı ürettiyse ölçülen sistem cevap vermiştir.
-        gecici = (yanit.status_code in (429, 503)
-                  or (any(not x["success"] and GECICI_HATA.search(x.get("hata") or "") for x in cagrilar)
-                      and not any(x["success"] for x in cagrilar)))
-        v2 = v2_ek.get("yol") if self.yol == "v2" else None
+        yol_adi = v2_ek.get("yol") if self.yol == "v2" else (self._yollar(once_g["son_log"]) or ["?"])[-1]
+        gecici, icerik_uretti = tur_durumu(yanit.status_code, yol_adi, cagrilar)
         return {
             "mesaj": mesaj, "http": yanit.status_code, "sure_sn": sure,
             "v2": {**self.v2, "mod": v2_ek.get("mod")} if self.yol == "v2" else None,
             "cevap": cevap or " ".join(h for h in hata_olayi if h),
             "hata_olayi": hata_olayi or None,
-            "response_path": v2 or (self._yollar(once_g["son_log"]) or ["?"])[-1],
+            "response_path": yol_adi, "icerik_uretti": icerik_uretti,
             "llm_cagrilari": cagrilar,
             "araclar": v2_ek.get("araclar") if self.yol == "v2" else [d.get("ad") for e, d in olaylar if e == "tool"],
             "arac_ciktilari": self.arac_ciktilari[once_a:],

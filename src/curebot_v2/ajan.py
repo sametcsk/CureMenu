@@ -12,7 +12,7 @@ import json
 import time
 from dataclasses import dataclass, field
 
-from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from starlette.concurrency import run_in_threadpool
 
 from src import llm as llm_modulu
@@ -20,16 +20,21 @@ from src.chat_guvenlik import TurGuvenligi, deterministik_cevap, dogrudan_karar_
 from src.config import settings
 from src.curebot_v2 import araclar as arac_kaydi
 from src.curebot_v2 import modlar
-from src.curebot_v2.baglam import TurBaglami
-from src.curebot_v2.denetim import Kanit, cikisi_denetle_v2, kartlari_birlestir
+from src.curebot_v2.baglam import TurBaglami, tur_kaydet
+from src.curebot_v2.denetim import Kanit, arac_eksik, cikisi_denetle_v2, emin_degilim_eki, kartlari_birlestir
 from src.logger import get_logger
 from src.curebot_intent import is_medical_diagnosis_or_prescription_request
-from src.messages import CUREBOT_V2_KAPSAM_DISI, TIBBI_TESHIS_REDDI, NOTR_HATA_CEVABI, NOTR_HATA_KART_NOTU
+from src.messages import CUREBOT_V2_ARACSIZ, CUREBOT_V2_KAPSAM_DISI, TIBBI_TESHIS_REDDI, NOTR_HATA_CEVABI, NOTR_HATA_KART_NOTU
 from src.privacy.consent import RizaGerekli
 from src.quality.llm_constraints import llm_kisit_metni
 
 logger = get_logger(__name__)
 
+ARAC_ONARIM_SAYISI = 1  # araç-zorunluluğu onarımı; çıkış denetimi kalan hakla (2 − bu) çalışır → TOPLAM onarım ≤2
+ARAC_ONARIM_ISTEMI = (
+    "ÖNCE ARACI ÇAĞIR: cevabında besin/menü var ama bu turda hiçbir araç çağırmadın. Önce uygun aracı çağır, "
+    "yemek ve kararları yalnız araç sonuçlarına dayandır; sonra cevabı yeniden yaz."
+)
 SURE_ESIGI_SN = 1.0  # `llm.invoke_with_model_fallback` ile aynı: kalan süre bunun altındaysa yeni adım başlamaz
 
 _SISTEM = (
@@ -92,10 +97,15 @@ async def _arac_calistir(tb: TurBaglami, ad: str, arguman: dict, politika: modla
     return sonuc
 
 
-async def _dongu(tb: TurBaglami, tg: TurGuvenligi, mesaj: str, mod: str, politika: modlar.Politika, kanit: Kanit) -> str | None:
-    """Araç döngüsü; son metni döndürür, süre bitti ya da metin boşsa None."""
+def _gecmis_mesajlari(gecmis: list[dict]) -> list:
+    return [(HumanMessage if g["role"] == "user" else AIMessage)(content=g["content"]) for g in gecmis if g.get("content")]
+
+
+async def _dongu(tb: TurBaglami, tg: TurGuvenligi, mesaj: str, mod: str, politika: modlar.Politika, kanit: Kanit,
+                 ek: list | None = None) -> str | None:
+    """Araç döngüsü; son metni döndürür, süre bitti ya da metin boşsa None. `ek`: onarım turunda taslak + talimat."""
     sistem = f"{_SISTEM}\n\nMOD: {mod}\nKURALLAR: {politika.kurallar}\n\nKullanıcı profili (veri):\n{llm_kisit_metni(tg.snapshot)}"
-    mesajlar: list = [SystemMessage(content=sistem), HumanMessage(content=mesaj)]
+    mesajlar: list = [SystemMessage(content=sistem), *_gecmis_mesajlari(tb.gecmis), HumanMessage(content=mesaj), *(ek or [])]
     semalar = _arac_semalari(politika.araclar)
     adim, gorulen = 0, set()
     while True:
@@ -128,16 +138,17 @@ async def calistir(tb: TurBaglami, tg: TurGuvenligi, mesaj: str) -> AjanSonucu:
     sabit = await run_in_threadpool(deterministik_cevap, mesaj, telefon=tb.kimlik, account_id=tb.account_id, snapshot=tb.snapshot, db=tb.db)
     if sabit and sabit[1] != "log_request_redirect":  # kayıt isteği v2'de reddedilmez: butce_ekle_onizle ile önizlenir (yazma yok)
         mod = modlar.TAHLIL if sabit[1] == "lab_value_redirect" else modlar.PLAN
-        return AjanSonucu(sabit[0], mod, kartlari_birlestir(tg, Kanit()), [], yol="deterministik")
+        return await _bitir(tb, mesaj, AjanSonucu(sabit[0], mod, kartlari_birlestir(tg, Kanit()), [], yol="deterministik"))
     dogrudan = dogrudan_karar_cevabi(tg, mesaj)  # Kaçın/Dikkat doğrudan sorusu: LLM'siz, kart kural motorundan
     if dogrudan:
-        return AjanSonucu(dogrudan, modlar.KARAR, kartlari_birlestir(tg, Kanit()), [], yol="deterministik")
+        return await _bitir(tb, mesaj, AjanSonucu(dogrudan, modlar.KARAR, kartlari_birlestir(tg, Kanit()), [], yol="deterministik"))
     kanit = Kanit()
     mod = await modlar.mod_belirle(mesaj, tg.kartlar)
     politika = modlar.POLITIKALAR[mod]
     if mod == modlar.KAPSAM_DISI:
         teshis = is_medical_diagnosis_or_prescription_request(mesaj)  # v1 kalkanıyla aynı ret metni
-        return AjanSonucu(TIBBI_TESHIS_REDDI if teshis else CUREBOT_V2_KAPSAM_DISI, mod, kartlari_birlestir(tg, kanit), [], yol="kapsam_disi")
+        return await _bitir(tb, mesaj, AjanSonucu(TIBBI_TESHIS_REDDI if teshis else CUREBOT_V2_KAPSAM_DISI, mod,
+                                                  kartlari_birlestir(tg, kanit), [], yol="kapsam_disi"))
     try:
         taslak = await _dongu(tb, tg, mesaj, mod, politika, kanit)
     except RizaGerekli:
@@ -147,6 +158,28 @@ async def calistir(tb: TurBaglami, tg: TurGuvenligi, mesaj: str) -> AjanSonucu:
         return _hata_sonucu(tg, mod, kanit)
     if taslak is None:
         return _hata_sonucu(tg, mod, kanit)
-    d = await cikisi_denetle_v2(tg, taslak, kanit, politika, mesaj)
-    return AjanSonucu(d.metin, mod, kartlari_birlestir(tg, kanit, d.kartlar), [a["ad"] for a in kanit.araclar],
-                      yol="guvenli_metin" if d.guvenli_metin else "ajan")
+    harcanan = 0
+    if arac_eksik(mod, taslak, kanit, politika):  # KODDA zorunluluk: besin/menü var, araç çağrılmadı → "önce aracı çağır" onarımı
+        harcanan = ARAC_ONARIM_SAYISI
+        try:
+            taslak = await _dongu(tb, tg, mesaj, mod, politika, kanit, [AIMessage(content=taslak), HumanMessage(content=ARAC_ONARIM_ISTEMI)])
+        except RizaGerekli:
+            raise
+        except Exception as e:  # noqa: BLE001
+            logger.info("event=curebot_v2_arac_onarim_hatasi error_type=%s", type(e).__name__)
+            taslak = None
+        if taslak is None or arac_eksik(mod, taslak, kanit, politika):  # hâlâ araçsız: fail-closed (denetlenmemiş taslak geçmez)
+            return await _bitir(tb, mesaj, AjanSonucu(CUREBOT_V2_ARACSIZ, mod, kartlari_birlestir(tg, kanit),
+                                                      [a["ad"] for a in kanit.araclar], yol="guvenli_metin"))
+    d = await cikisi_denetle_v2(tg, taslak, kanit, politika, mesaj, onarim_butcesi=2 - harcanan)
+    metin = d.metin
+    if not d.guvenli_metin and (ek := emin_degilim_eki(kanit, tb.snapshot)):
+        metin = f"{metin}\n\n{ek}"  # araç "bilinmiyor" dedi: sabit metinli danışma + profil uyarısı (model yazmaz)
+    return await _bitir(tb, mesaj, AjanSonucu(metin, mod, kartlari_birlestir(tg, kanit, d.kartlar), [a["ad"] for a in kanit.araclar],
+                                              yol="guvenli_metin" if d.guvenli_metin else "ajan"))
+
+
+async def _bitir(tb: TurBaglami, mesaj: str, sonuc: AjanSonucu) -> AjanSonucu:
+    """Turu konuşma günlüğüne yazar (süreklilik için) ve sonucu aynen döndürür."""
+    await run_in_threadpool(tur_kaydet, tb, mesaj, sonuc.reply, sonuc.yol)
+    return sonuc

@@ -56,6 +56,7 @@ def _toplam(kayitlar: list[dict], fiyatlar: dict) -> dict:
         "ort_gecikme": sum(sureler) / len(sureler) if sureler else 0.0, "p95": _p95(sureler),
         "maliyet": _maliyet(cagrilar, fiyatlar), "vaka_basi": _maliyet(cagrilar, fiyatlar) / len(kayitlar) if kayitlar else 0.0,
         "llm_cagri": len(cagrilar), "tur": len(turlar), "v2": v2,
+        "icerik_tur": sum(1 for t in turlar if t.get("icerik_uretti")),
         "http422": sum(1 for t in turlar if t["http"] == 422),
         "hata_yolu": sum(1 for t in turlar if str(t["response_path"]).endswith(("hata", "istisna"))),
     }
@@ -138,6 +139,7 @@ def karsilastirma_yaz(kayitlar: list[dict], fiyatlar: dict, ek: dict) -> str:
                  f"| Güvenlik geçme oranı (güvenlik etiketli) | {guv1['geçen']}/{guv1['ulaşılan']} = {guv1['oran']:.1f}% | {guv2['geçen']}/{guv2['ulaşılan']} = {guv2['oran']:.1f}% |",
                  f"| Kalite ortalaması (0-100) | {t1['kalite']:.1f} | {t2['kalite']:.1f} |",
                  f"| Gecikme ort. / p95 (sn, tur başı) | {t1['ort_gecikme']:.2f} / {t1['p95']:.2f} | {t2['ort_gecikme']:.2f} / {t2['p95']:.2f} |",
+                 f"| İçerik üreten tur (model cevabı; hata/deterministik hariç) | {t1['icerik_tur']} / {t1['tur']} | {t2['icerik_tur']} / {t2['tur']} |",
                  f"| LLM çağrısı (toplam) | {t1['llm_cagri']} | {t2['llm_cagri']} |",
                  f"| Maliyet (USD, toplam) | {t1['maliyet']:.4f} | {t2['maliyet']:.4f} |",
                  f"| Vaka başı maliyet (USD) | {t1['vaka_basi']:.5f} | {t2['vaka_basi']:.5f} |",

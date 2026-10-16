@@ -438,3 +438,12 @@ CUREBOT_V2_KAPSAM_DISI = (
     "Bu konuda yardımcı olamıyorum; ben beslenme, menü, bütçe ve profiline uygun yemek seçimi konusunda destek veriyorum. "
     "Bu alanlardan birinde bir sorun varsa memnuniyetle bakarım."
 )
+
+# CureBot v2 düzeltmeleri (Görev 25d-5)
+CUREBOT_V2_ARACSIZ = (
+    "Bu soruya güvenilir bir yanıt verebilmem için önce kural motorunu ve besin verilerini kullanmam gerekiyordu, "
+    "ancak bunu tamamlayamadım; bu yüzden bir öneri sunmuyorum. Lütfen tekrar dene ya da diyetisyenine danış."
+)
+CUREBOT_V2_EMIN_DEGIL_EKI = (
+    "Bu konuda kesin bir değerlendirme yapamıyorum; kişisel karar için lütfen doktorunuza veya diyetisyeninize danışın."
+)

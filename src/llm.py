@@ -50,6 +50,7 @@ def build_llm(model_name: str, temperature: float = 0.7, timeout: float | None =
 _ISTEK_SON_TARIHI: ContextVar[float | None] = ContextVar("istek_son_tarihi", default=None)
 GECICI_HATA_DENEME = 2  # geçici hatada yedek modelle en fazla 2 ek deneme
 _GERI_CEKILME_SN = 0.5  # üstel: 0.5, 1.0
+ASGARI_ZAMAN_ASIMI_SN = 10.0  # Gemini API alt sınırı: daha kısa `timeout` 400 INVALID_ARGUMENT ("Minimum allowed deadline is 10s") döner
 _GECICI_DESEN = ("503", "504", "429", "unavailable", "resource_exhausted", "deadline", "timed out", "timeout", "overloaded")
 
 
@@ -158,7 +159,7 @@ def invoke_with_model_fallback(
         llm_izni_kontrol()  # her denemede: rıza istek ortasında geri alınmışsa yedek model de çağrılmaz
         started = time.perf_counter()
         try:
-            client = build_llm(model_name, temperature=temperature, **({"timeout": kalan} if kalan is not None else {}))
+            client = build_llm(model_name, temperature=temperature, **({"timeout": max(kalan, ASGARI_ZAMAN_ASIMI_SN)} if kalan is not None else {}))
             if tools:
                 client = client.bind_tools(list(tools))
             if response_schema is not None:
