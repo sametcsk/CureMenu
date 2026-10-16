@@ -88,6 +88,8 @@ Added 14 Oct 2026 (Görev 23c): `src/db/core.py` (1156 — 800 sınırı üstü;
 
 Added 15 Oct 2026 (Görev 25d-2): `src/chat_guvenlik.py` still imports `_baglam` from `src/routers/budget.py` (a service importing from a router); it should move to `src.budget.baglam.kur`.
 
+Added 16 Oct 2026 (Görev 25d-3b, bilinen açıklar): "…maz" ile biten olumlu sunumlar ("X kilo yapmaz") `celiskili_sunumlar` çıkış denetiminden geçebilir; "etiketi kontrol et, X harika" geçer. `architecture_gate` hook'u `src/quality` ve `src/rules`'u korumuyor (Samet düzeltecek); hook'un glob ('**') eşlemesi sessizce eşleşmiyor (yama: `.tmp/gate_glob_yamasi.diff`).
+
 Also known: routers re-implement the bounded repair loop inline instead of calling `generate_with_safety_repair`. Converge it when touching that code; do not copy the pattern further. Note there are now **two** signatures of that contract — `generate_with_safety_repair` (async) and `generate_with_safety_repair_sync` (for the synchronous classic graph in `src/nodes.py`). Changing one obliges changing the other.
 
 ## Token ekonomisi
