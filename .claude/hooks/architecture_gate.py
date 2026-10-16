@@ -44,6 +44,12 @@ GATED_FILES = (
     "requirements.txt",
 )
 
+# Gated for EVERY write/edit, existing files included (klinik güvenlik katmanı; CLAUDE.md "Sahiplik").
+GATED_DIR_PREFIXES = (
+    "src/quality/",
+    "src/rules/",
+)
+
 # Gated only when the file does not exist yet (i.e. a brand-new unit).
 GATED_NEW_FILE_PREFIXES = (
     "src/",
@@ -130,6 +136,10 @@ def _gate_reason(rel: str) -> str | None:
             "requirements.txt": "a new external dependency",
         }[rel]
         return f"`{rel}` is {what}"
+
+    for prefix in GATED_DIR_PREFIXES:
+        if rel.startswith(prefix):
+            return f"`{rel}` is in the clinical safety layer `{prefix}`"
 
     for prefix in GATED_NEW_FILE_PREFIXES:
         if rel.startswith(prefix) and not (REPO_ROOT / rel).exists():
@@ -224,6 +234,11 @@ def _approve(paths: list[str], reason: str) -> int:
     cleaned = [_normalise(p) for p in paths if p.strip()]
     if not cleaned:
         print("Refused: --paths is empty.", file=sys.stderr)
+        return 1
+    glob_olanlar = [p for p in cleaned if any(ch in p for ch in "*?[")]
+    if glob_olanlar:
+        # Eşleştirici dizin önekidir (`rel.startswith(entry + "/")`); glob SESSİZCE hiçbir yolla eşleşmez.
+        print(f"Refused: glob desteklenmez, dizin yolu ver (ör. src/curebot_v2): {glob_olanlar}", file=sys.stderr)
         return 1
 
     print("Mimari kapisi acilacak:")
