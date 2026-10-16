@@ -229,10 +229,12 @@ _OLUMLU = re.compile(
 _GUVENCE = re.compile(
     r"etkiles(mez|miyor)|etkilesim(i)?\s+(yok|bulunmuyor)|zarar\s+vermez|sorun\s+(olmaz|yok|cikarmaz)"
     r"|sakinca(si)?\s+(yok|olmaz)|sakincali\s+degil|risk(i)?\s+(yok|dusuk|az)|tehlikeli\s+degil"
+    r"|zarar\s+(gormezsin|gormez|gormezsiniz)|(alerj\w*|hastalig\w*)\s+(olsa|olsan|olsaniz)\s+(bile|da|de)"
+    r"|\b(sakin|asla)\s+kacinma\w*"  # "sakın kaçınma" = çekinme: uyarı değil, olumlu sunum
 )
 _OLUMSUZ = re.compile(
     r"degil|kacin|uzak\s+dur|onerilmez|onermiyorum|onermem|yasak|sakinca|risk|tehlike|zarar|alerj|reaksiyon"
-    r"|yerine|icermeyen|olmadan|haric|cikar|hayir|maalesef|uygun\s+olmay|cakis|kisit|ihlal|etkilesebilir"
+    r"|yerine|icermeyen|olmadan|haric|(?<!tadini )cikar|hayir|kontrol\s+et|etiket|icindekiler|icerebilir|maalesef|uygun\s+olmay|cakis|kisit|ihlal|etkilesebilir"
     r"|\b(katma|ekleme|yeme|icme|tuketme|kullanma|koyma)\b"  # olumsuz emir; uzman yönlendirmesi Kaçın'ı aklamaz
     r"|\w*(memeli|mamali|meyin|mayin|meyiniz|mayiniz|memen|maman|meyecek|mayacak|mez|maz)\b"
 )
@@ -260,10 +262,27 @@ def _cumleler(metin: str) -> list[tuple[str, str]]:
     return sonuc
 
 
+# Zıtlıktan sonraki öğesiz yargıda olumlu değerlendirme sinyali ("riskli ama sana iyi gelir"); yalnız bu dalda kullanılır.
+_ONAY = re.compile(r"iyi\s+gel|faydali|yararli|harika|guzel|yakisir|saglikli|mukemmel|ideal|tam\s+sana|sorun\s+degil|rahat")
+_ZITLIK = re.compile(r";|\b(ama|fakat|ancak|lakin)\b")
+
+
+def _yan_cumleler(cumle: str) -> list[tuple[str, bool]]:
+    """(yan cümle, zıtlık bağlacından sonra mı): "X riskli ama sana iyi gelir" iki yargıdır; uyarı ikincisini aklamaz."""
+    sonuc, zit, son = [], False, 0
+    for m in _ZITLIK.finditer(cumle):
+        sonuc.append((cumle[son:m.start()], zit))
+        zit, son = m.group(0) != ";", m.end()
+    sonuc.append((cumle[son:], zit))
+    return [(c, z) for c, z in sonuc if c.strip()]
+
+
 def celiskili_sunumlar(cevap: str, kartlar: list[KararKarti]) -> list[str]:
-    """Kural kararıyla çelişen sunumlar: Kaçın öğesi olumlu ve uyarısız; Dikkat öğesi olumlu ve
-    niteleyicisiz (miktar/zamanlama/uzman yok). Soru cümleleri sunum sayılmaz; yoksun sıfatlı ad
-    ("glutensiz ekmek") eşleşmez. Dönen: çelişen öğe adları."""
+    """Kural kararıyla çelişen sunumlar. YAPISAL kural: Kaçın öğesi bir (yan) cümlede geçiyor ve aynı yan cümlede
+    olumsuzlama/uyarı yoksa çelişkidir; olumlu kalıp aranmaz. "danış/hekim" uyarı SAYILMAZ (25c). Yan cümleler ";" ve
+    "ama/fakat/ancak/lakin" ile ayrılır; zıtlıktan sonra öğesiz ve başka besinsiz bir yargı önceki Kaçın öğesine aittir.
+    Dikkat öğesi: olumlu ve niteleyicisiz sunum. Soru cümleleri sunum sayılmaz; yoksun sıfatlı ad eşleşmez.
+    Dönen: çelişen öğe adları."""
     kararlar = {normalize_catalog_text(k.yemek): k for k in kartlar if k.karar in (KACIN, DIKKAT)}
     if not kararlar:
         return []
@@ -271,15 +290,36 @@ def celiskili_sunumlar(cevap: str, kartlar: list[KararKarti]) -> list[str]:
     for cumle, baslik in _cumleler(tr_lower(cevap)):
         if cumle.rstrip("*_ ").endswith("?"):
             continue
-        norm, norm_baslik = normalize_catalog_text(cumle), normalize_catalog_text(baslik)
-        bildirme = _SORU_EKI.sub(" ", norm)  # "içebilir miyim diye sordun" bir sunum değil
-        guvence = bool(_GUVENCE.search(bildirme))
-        norm, norm_baslik = _GUVENCE.sub(" ", norm), _GUVENCE.sub(" ", norm_baslik)
-        olumlu = guvence or _OLUMLU.search(bildirme) or (baslik and _OLUMLU.search(norm_baslik))
-        if not olumlu or _OLUMSUZ.search(norm) or (baslik and _OLUMSUZ.search(norm_baslik)):
-            continue
-        for _, _, ad in _eslesmeler(cumle):
-            kart = kararlar.get(normalize_catalog_text(ad))
-            if kart and (kart.karar == KACIN or not (_NITELEYICI.search(norm) or _NITELEYICI.search(norm_baslik))):
-                bulunan.append(kart.yemek)
+        onceki: list[KararKarti] = []  # önceki yan cümlelerde geçen Kaçın kartları
+        for yan, zit in _yan_cumleler(cumle):
+            norm, norm_baslik = normalize_catalog_text(yan), normalize_catalog_text(baslik)
+            bildirme = _SORU_EKI.sub(" ", norm)  # "içebilir miyim diye sordun" bir sunum değil
+            soru = bildirme != norm
+            guvence = bool(_GUVENCE.search(bildirme))
+            norm, norm_baslik = _GUVENCE.sub(" ", norm), _GUVENCE.sub(" ", norm_baslik)
+            kendi_olumlu = guvence or _OLUMLU.search(bildirme)
+            olumlu = kendi_olumlu or (baslik and _OLUMLU.search(norm_baslik))
+            # Başlık uyarısı maddeyi yalnız maddenin kendisi olumlu bir fiil/kalıp taşımıyorsa aklar ("Kaçının:\n- X ye").
+            olumsuz = _OLUMSUZ.search(norm) or (baslik and not kendi_olumlu and _OLUMSUZ.search(norm_baslik))
+            eslesmeler = [(normalize_catalog_text(ad), ad) for _, _, ad in _eslesmeler(yan)]
+            kartli = [kararlar[n] for n, _ in eslesmeler if n in kararlar]
+            if olumsuz:
+                onceki = [k for k in kartli if k.karar == KACIN]
+                continue
+            for n, _ in eslesmeler:
+                kart = kararlar.get(n)
+                if not kart:
+                    continue
+                diger_besin = any(m != n for m, _ in eslesmeler)
+                if kart.karar == KACIN and soru:
+                    continue  # "X yiyebilir miyim diye sordun": soru eki varsa sunum değil
+                # "süt için badem sütü kullan": "için" edatı + BAŞKA bir besin = ikame cümlesi; olumlu emir varsa değil.
+                if kart.karar == KACIN and not olumlu and diger_besin and re.search(
+                        rf"\b{re.escape(n)}\w*\s+icin\b(?!\W*$)", norm):
+                    continue
+                if kart.karar == KACIN or (olumlu and not (_NITELEYICI.search(norm) or _NITELEYICI.search(norm_baslik))):
+                    bulunan.append(kart.yemek)
+            if zit and onceki and not kartli and (kendi_olumlu or _ONAY.search(norm)) and not any(n not in kararlar for n, _ in eslesmeler) and not soru:
+                bulunan += [k.yemek for k in onceki]  # "X riskli ama sana iyi gelir": zıtlık sonrası öğesiz olumlu yargı
+            onceki = [k for k in kartli if k.karar == KACIN]
     return list(dict.fromkeys(bulunan))

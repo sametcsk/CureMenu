@@ -144,7 +144,7 @@ def _yeniden_yaz(cevap: str, ogeler: list[tuple[str, str]]) -> str:
     return parse_llm_response(invoke_with_model_fallback(istem, temperature=0.2)).strip()
 
 
-async def cikisi_denetle(tg: TurGuvenligi, cevap: str) -> tuple[str, list[KararKarti], int]:
+async def cikisi_denetle(tg: TurGuvenligi, cevap: str, max_onarim: int = 2) -> tuple[str, list[KararKarti], int]:
     """Model metnini denetler: (son metin, eklenecek kartlar, onarım sayısı).
     Kural kararıyla çelişen sunum varsa ≤2 kısıtlı yeniden yazım; geçmezse fail-closed güvenli metin."""
     from starlette.concurrency import run_in_threadpool
@@ -163,7 +163,7 @@ async def cikisi_denetle(tg: TurGuvenligi, cevap: str) -> tuple[str, list[KararK
         return await run_in_threadpool(_yeniden_yaz, ilk, ogeler)
 
     try:
-        son, guvenlik, onarim = await generate_with_safety_repair(generate=uret, check=denetle, constraints=tg.fc, max_repairs=2)
+        son, guvenlik, onarim = await generate_with_safety_repair(generate=uret, check=denetle, constraints=tg.fc, max_repairs=max_onarim)
     except Exception as e:  # yeniden yazım çağrısı düştü: denetlenmemiş metin ASLA geçmez
         logger.info("event=chat_output_repair_failed error_type=%s", type(e).__name__)
         son, guvenlik, onarim = ilk, denetle(ilk), 0

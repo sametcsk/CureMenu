@@ -39,7 +39,7 @@ def test_baglam_simdi_gun_donumunde_istanbul_gunune_gore(sabit_saat):
     assert datetime(2026, 10, 14, 22, 30) < son
 
 
-KORUNAN = ("src/budget", "src/quality", "src/rules", "src/routers", "src/nodes.py", "src/retention.py", "src/analytics.py")
+KORUNAN = ("src/budget", "src/quality", "src/rules", "src/routers", "src/nodes.py", "src/retention.py", "src/analytics.py", "src/curebot_v2")
 YASAK = re.compile(r"datetime\.(?:now|utcnow|today)\s*\(|date\.today\s*\(")
 # Kozmetik zaman damgası: karar/süre/gün hesabına girmez. (dosya, satır parçası) — açık izin listesi.
 IZIN = {
