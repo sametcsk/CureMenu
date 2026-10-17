@@ -1,10 +1,17 @@
 """User profiles and password hashes database operations."""
-from datetime import datetime
+from contextlib import contextmanager
+from datetime import datetime, timedelta
+import hashlib
+import hmac
+import json
 import logging
+import secrets
 import sqlite3
 import uuid
 
-from src.db.core import _ensure_db, get_connection, kimlik_cozumle
+from src import saat
+from src.config import settings
+from src.db.core import _connect, _ensure_db, get_connection, kimlik_cozumle
 from src.logger import log_failure
 from src.models import KullaniciProfili
 
@@ -357,3 +364,137 @@ def iletisim_guncelle_db(
             _conn.rollback()
             raise EpostaCakismasi("Bu e-posta adresi zaten kayıtlı.") from exc
     return {"email_degisti": bool(yeni_eposta) and yeni_eposta != (mevcut[0] or "").lower()}
+
+
+# --- Admin destekli şifre sıfırlama (Görev 28-3; alembic 20261017_0021) -----------------------------------------
+# Kod yalnız HMAC olarak saklanır; çıktıya/loga kod, e-posta ya da şifre yazılmaz. Tüm başarısızlıklar çağırana tek `False` olarak döner.
+SIFIRLAMA_GECERLILIK_SAAT = 24
+SIFIRLAMA_KOD_DENEME_SINIRI = 5          # bu koda yapılan yanlış deneme; dolunca kod yanar
+SIFIRLAMA_SAATLIK_HESAP_SINIRI = 5       # IP'den BAĞIMSIZ: hesap başına son 1 saatteki toplam deneme
+_KOD_ALFABESI = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # 0/O, 1/I gibi karışanlar yok (31^12 ≈ 2^59)
+_KOD_UZUNLUGU = 12
+
+
+def sifirlama_ddl(cursor: sqlite3.Cursor) -> None:
+    """`_ensure_db()` çağırır; `alembic/versions/20261017_0021_*.py` ile AYNI şema."""
+    cursor.execute(
+        """
+        CREATE TABLE IF NOT EXISTS sifre_sifirlama (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            account_id TEXT NOT NULL,
+            kod_hash TEXT NOT NULL,
+            olusturma TEXT NOT NULL,
+            son_kullanma TEXT NOT NULL,
+            deneme INTEGER NOT NULL DEFAULT 0,
+            deneme_zamanlari TEXT NOT NULL DEFAULT '[]',
+            kullanildi TEXT
+        )
+        """
+    )
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_sifre_sifirlama_hesap ON sifre_sifirlama (account_id, olusturma)")
+
+
+def sifirlama_kodu_normalize(kod: str | None) -> str:
+    """Kullanıcı kodu tire/boşlukla ve küçük harfle yazabilir."""
+    return "".join(ch for ch in (kod or "") if ch not in " -\t\r\n").upper()
+
+
+def _sifirlama_kod_hash(kod: str) -> str:
+    return hmac.new(settings.jwt_secret_key.encode("utf-8"), b"sifirlama:" + sifirlama_kodu_normalize(kod).encode("utf-8"),
+                    hashlib.sha256).hexdigest()
+
+
+@contextmanager
+def _siki_islem(conn: sqlite3.Connection = None):
+    """BEGIN IMMEDIATE kilidi ALINAMAZSA hata fırlatır (`immediate_transaction` gibi yutmaz): güvenlik sayaçları kilitsiz sürmez."""
+    sahip = conn is None
+    c = conn or _connect()
+    try:
+        c.execute("BEGIN IMMEDIATE")
+        yield c
+        c.commit()
+    except Exception:
+        try:
+            c.rollback()
+        except Exception:
+            pass
+        raise
+    finally:
+        if sahip:
+            c.close()
+
+
+def sifirlama_kodu_uret_db(account_id: str, *, simdi: datetime | None = None, conn: sqlite3.Connection = None) -> str:
+    """Hesap için yeni tek kullanımlık kod üretir; hesabın önceki AÇIK kodları iptal olur. Kod YALNIZ burada, bir kez döner."""
+    _ensure_db()
+    simdi = simdi or saat.simdi()
+    kod = "".join(secrets.choice(_KOD_ALFABESI) for _ in range(_KOD_UZUNLUGU))
+    gorunen = "-".join(kod[i:i + 4] for i in range(0, _KOD_UZUNLUGU, 4))
+    with _siki_islem(conn) as c:
+        c.execute("UPDATE sifre_sifirlama SET kullanildi = ? WHERE account_id = ? AND kullanildi IS NULL", (simdi.isoformat(), account_id))
+        c.execute(
+            "INSERT INTO sifre_sifirlama (account_id, kod_hash, olusturma, son_kullanma) VALUES (?, ?, ?, ?)",
+            (account_id, _sifirlama_kod_hash(kod), simdi.isoformat(), (simdi + timedelta(hours=SIFIRLAMA_GECERLILIK_SAAT)).isoformat()),
+        )
+    return gorunen
+
+
+def sifirlama_dene_db(account_id: str, kod: str, *, yeni_sifre_hash: str | None = None, simdi: datetime | None = None,
+                      conn: sqlite3.Connection = None) -> bool:
+    """Kodu doğrular ve doğruysa TÜKETİR (tek kullanım). Her başarısızlık nedeni (kod yok, süre, deneme sınırı, yanlış kod) aynı `False`.
+
+    Sınırlar atomik: koda 5 yanlış deneme -> kod yanar; hesap başına son 1 saatte toplam 5 deneme (IP bağımsız). Sınır dolunca kod
+    değerlendirilmez bile (doğru kod da reddedilir). Kilit alınamazsa FAIL-CLOSED `False`. `yeni_sifre_hash` verilirse kodun tüketilmesi ve
+    şifrenin yazılması AYNI işlemdedir: biri olmadan öteki olmaz (şifre yazılamazsa kod yanmaz).
+    """
+    _ensure_db()
+    simdi = simdi or saat.simdi()
+    an = simdi.isoformat()
+    pencere = (simdi - timedelta(hours=1)).isoformat()
+    try:
+        with _siki_islem(conn) as c:
+            satir = c.execute(
+                "SELECT id, kod_hash, son_kullanma, deneme, deneme_zamanlari FROM sifre_sifirlama "
+                "WHERE account_id = ? AND kullanildi IS NULL ORDER BY id DESC LIMIT 1", (account_id,),
+            ).fetchone()
+            if satir is None:
+                _sifirlama_kod_hash(kod)  # kodsuz hesapta da aynı HMAC işi (zamanlama farkı küçülür)
+                return False
+            kayit_id, kod_hash, son_kullanma, deneme, zamanlar_json = satir
+            if son_kullanma <= an or deneme >= SIFIRLAMA_KOD_DENEME_SINIRI:
+                return False
+            saatlik = sum(
+                1 for (z,) in c.execute("SELECT deneme_zamanlari FROM sifre_sifirlama WHERE account_id = ?", (account_id,)).fetchall()
+                for t in json.loads(z or "[]") if t >= pencere
+            )
+            if saatlik >= SIFIRLAMA_SAATLIK_HESAP_SINIRI:
+                return False
+            zamanlar = json.dumps([*json.loads(zamanlar_json or "[]"), an])
+            if hmac.compare_digest(_sifirlama_kod_hash(kod), kod_hash):
+                tuketim = c.execute(
+                    "UPDATE sifre_sifirlama SET kullanildi = ?, deneme_zamanlari = ? WHERE id = ? AND kullanildi IS NULL",
+                    (an, zamanlar, kayit_id),
+                )
+                if tuketim.rowcount != 1:
+                    return False
+                if yeni_sifre_hash is not None:
+                    yazildi = c.execute("UPDATE profiles SET sifre_hash = ? WHERE account_id = ?", (yeni_sifre_hash, account_id))
+                    if yazildi.rowcount != 1:
+                        raise ValueError("sifirlama: hesap güncellenemedi")  # tüketim de geri alınır
+                return True
+            c.execute("UPDATE sifre_sifirlama SET deneme = deneme + 1, deneme_zamanlari = ? WHERE id = ?", (zamanlar, kayit_id))
+            return False
+    except sqlite3.OperationalError as exc:
+        logger.warning("sifirlama_kilit_alinamadi error_type=%s", type(exc).__name__)  # kilit/zaman aşımı: reddet, kod yanmaz
+        return False
+
+
+def sifirlama_retention_db(cutoff_iso: str, *, apply: bool = False, conn: sqlite3.Connection = None) -> int:
+    """Süresi `cutoff_iso`'dan önce dolmuş kodları (kullanılmış ya da değil) siler; apply=False yalnız sayar."""
+    _ensure_db()
+    with get_connection(conn) as _conn:
+        sayi = int(_conn.execute("SELECT COUNT(*) FROM sifre_sifirlama WHERE son_kullanma < ?", (cutoff_iso,)).fetchone()[0])
+        if apply and sayi:
+            _conn.execute("DELETE FROM sifre_sifirlama WHERE son_kullanma < ?", (cutoff_iso,))
+            _conn.commit()
+    return sayi

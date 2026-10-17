@@ -61,6 +61,32 @@
         }
     }
 
+    async function changePassword() {
+        const btn = $('pwChangeBtn');
+        const eski = $('pwOld').value, yeni = $('pwNew').value;
+        if (eski.length < 1 || yeni.length < 6) { say('pwMsg', 'Mevcut şifreni ve en az 6 karakterli yeni şifreyi gir.'); return; }
+        if (yeni !== $('pwNew2').value) { say('pwMsg', 'Yeni şifreler aynı değil.'); return; }
+        if (yeni === eski) { say('pwMsg', 'Yeni şifre eskisinden farklı olmalı.'); return; }
+        btn.disabled = true;
+        say('pwMsg', '');
+        try {
+            const res = await fetch((window.API || '') + '/api/account/password', {
+                method: 'POST', credentials: 'include',
+                headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ eski_sifre: eski, yeni_sifre: yeni }),
+            });
+            if (res.status === 401) { say('pwMsg', 'Mevcut şifre doğrulanamadı.'); return; }
+            if (res.status === 422) { say('pwMsg', 'Yeni şifre en az 6 karakter olmalı ve eskisinden farklı olmalı.'); return; }
+            if (res.status === 429) { say('pwMsg', 'Çok fazla deneme yaptın; biraz sonra tekrar dene.'); return; }
+            if (!res.ok) { say('pwMsg', 'Şifre değiştirilemedi. Biraz sonra tekrar dene.'); return; }
+            ['pwOld', 'pwNew', 'pwNew2'].forEach(id => { $(id).value = ''; });
+            say('pwMsg', 'Şifren değiştirildi. Diğer cihazlardaki oturumların kapandı.');
+        } catch (_) {
+            say('pwMsg', 'Bağlantı kurulamadı.');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
     function syncDeleteButton() {
         $('privacyDeleteBtn').disabled =
             !phraseOk($('privacyDeleteConfirm').value) ||$('privacyDeletePassword').value.length < 6;
@@ -146,6 +172,7 @@
         window.addEventListener('cm-consent-changed', rizaListesiniYenile);
         $('privacyExportBtn').addEventListener('click', downloadMyData);
         $('contactSaveBtn').addEventListener('click', saveContact);
+        $('pwChangeBtn').addEventListener('click', changePassword);
         $('privacyDeleteBtn').addEventListener('click', deleteMyAccount);
         $('privacyDeletePassword').addEventListener('input', syncDeleteButton);
         const confirm = $('privacyDeleteConfirm');

@@ -114,7 +114,7 @@ async def update_account_contact(
         # Telefonsuz hesapta JWT `sub` e-postadır: yenisiyle oturumu yeniden kur, eski kimlik düşer.
         yeni_kimlik = login_kimligi_by_account_id(account_id, conn=db)
         if yeni_kimlik and yeni_kimlik != telefon:
-            access_token, refresh_token = create_tokens(user_id=yeni_kimlik)
+            access_token, refresh_token = create_tokens(user_id=yeni_kimlik, sifre_hash=sifre_hash_getir(yeni_kimlik, conn=db))
             _set_auth_cookies(request, response, access_token, refresh_token)
     return {"success": True, **sonuc}
 

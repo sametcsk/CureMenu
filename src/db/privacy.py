@@ -40,6 +40,7 @@ KVKK_TABLO_SINIFI: dict[str, tuple[str, str | None, str]] = {
     "dietitians": (EXPORT_SIL, "dietitian_profile", "Hesap bir diyetisyen kaydıysa ad, durum ve diploma özeti."),
     "consent_records": (EXPORT_SIL, "consent_history", "KVKK rıza geçmişi (tür, sürüm, verildi/geri alındı, zaman). Hesap silinince gider; ispat yükü için saklama avukata sorulacak (Görev 21c)."),
     "mesaj_geri_bildirim": (EXPORT_SIL, "message_feedback", "Cevap başına 👍/👎 ve sabit neden (serbest metin YOK); kimlik HMAC ile takma adlı, hesap silinince gider, 12 ay saklanır."),
+    "sifre_sifirlama": (SADECE_SIL, None, "Admin destekli şifre sıfırlama kodunun HMAC'i, süresi ve deneme sayacı (kodun kendisi saklanmaz). Dışa aktarılmaz; hesap silinince gider, süresi dolan satırlar saklama işiyle temizlenir."),
     "analytics_events": (SADECE_SIL, None, "Takma kimlikli ürün analitiği; hesap silinirken `analytics_delete_account_db` siler. Dışa aktarma ham takma kimliği çoğaltırdı."),
     "llm_usage": (SADECE_SIL, None, "Yalnız sayaç ve metrik (sıfır-PHI telemetri); kimlik HMAC ile TAKMA ADLIDIR (anonim değil, anahtar sunucuda). Hesap silinirken `llm_usage_hesap_sil_db` siler, 12 ay saklanır."),
     "revoked_refresh_tokens": (HARIC, None, "Yalnız token özeti ve son kullanma anı; hesap kimliği içermez, süresi dolunca temizlenir."),
@@ -434,6 +435,7 @@ def delete_account_relational_db(telefon: str, conn: sqlite3.Connection = None) 
                     "DELETE FROM consent_records WHERE user_id = ?", (account_id,)
                 ).rowcount
                 geri_bildirim_count = geri_bildirim_hesap_sil(anonymize_account(account_id), _conn)
+                _conn.execute("DELETE FROM sifre_sifirlama WHERE account_id = ?", (account_id,))
             # Profil satırı da `account_id` ile silinir. `WHERE telefon = ?`
             # bırakmak telefonsuz (e-posta ile kayıtlı) bir hesapta sıfır satır
             # siler: diğer yedi tablo temizlendiği için istek başarılı görünür,

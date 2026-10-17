@@ -133,7 +133,7 @@ ONBOARDING_ORNEK_SORULAR = [
 
 # Kapalı beta: davet listesinde olmayan e-posta (Görev 28-2). Listenin içeriği sızdırılmaz.
 KAYIT_DAVET_GEREKLI = (
-    "CureMenu şu an yalnız davetli kullanıcılara açık. Davet aldığın e-posta adresiyle kayıt olabilirsin."
+    "Beta şu an davetle; davet aldığın e-postayı kullan."
 )
 
 # Genel günlük LLM harcama tavanı aşıldı (Görev 28-2): LLM çağrılmaz, sabit nazik metin. Acil yönlendirme metne dahil.
@@ -141,6 +141,9 @@ LLM_GUNLUK_TAVAN_ASILDI = (
     "Bugünkü kullanım kapasitemiz doldu; yarın yeniden deneyebilirsin. "
     "Ani ya da şiddetli bir belirtin varsa beklemeden bir sağlık kuruluşuna başvur, acil durumda 112'yi ara."
 )
+
+# Şifre sıfırlama (Görev 28-3): kod yok/yanlış/süresi dolmuş/kullanılmış/deneme sınırı ve bilinmeyen e-posta için TEK metin.
+SIFIRLAMA_GECERSIZ = "Kod geçersiz ya da süresi dolmuş. Yeni bir kod için bizimle iletişime geç."
 
 # --- Faz 2: kota, abonelik ve metabolik hedef metinleri ---------------------
 

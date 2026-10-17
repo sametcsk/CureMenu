@@ -1,5 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Tuple
+import hashlib
+import hmac
 import sqlite3
 import jwt
 from fastapi import Request, HTTPException, status
@@ -27,7 +29,15 @@ def revoke_token_jti(
 def is_token_revoked(jti: str | None, conn: sqlite3.Connection | None = None) -> bool:
     return refresh_token_jti_is_revoked_db(jti, conn=conn)
 
-def create_tokens(user_id: str, role: str = "user") -> Tuple[str, str]:
+def sifre_pv(sifre_hash: str | None) -> str:
+    """Yenileme jetonunun "şifre sürümü": kayıtlı şifre özetinin HMAC'i (özetin kendisi jetona girmez).
+
+    Şifre değişince özet değişir, eski jetonların `pv`'si eşleşmez; böylece diğer oturumların yenileme jetonları
+    şema/tablo eklemeden iptal olur. Erişim jetonu 15 dk ömürlüdür ve bu denetimden geçmez."""
+    return hmac.new(settings.jwt_secret_key.encode("utf-8"), (sifre_hash or "").encode("utf-8"), hashlib.sha256).hexdigest()[:16]
+
+
+def create_tokens(user_id: str, role: str = "user", sifre_hash: str | None = None) -> Tuple[str, str]:
     """
     Access ve Refresh tokenlarını oluşturur.
     Access Token: Kısa ömürlü (Örn: 15 dk)
@@ -51,6 +61,7 @@ def create_tokens(user_id: str, role: str = "user") -> Tuple[str, str]:
     refresh_payload = {
         "sub": user_id,
         "type": "refresh",
+        **({"pv": sifre_pv(sifre_hash)} if sifre_hash is not None else {}),
         "iat": now,
         "exp": now + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
         "jti": generate_jti(),

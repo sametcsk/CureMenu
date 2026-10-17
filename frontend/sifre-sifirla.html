@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <title>CureMenu - Şifre Sıfırla</title>
+    <script src="/static/vendor/tailwind-3.4.17.js"></script>
+    <link href="/static/vendor/fonts.css" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#005c55", ink: "#102033", muted: "#596673", line: "#dce5e8", canvas: "#f7fbfc",
+                        surface: "#ffffff", soft: "#e4f6f2", danger: "#b3261e", dangerSoft: "#ffe7e3",
+                    },
+                    fontFamily: { display: ["Outfit", "sans-serif"], body: ["Inter", "sans-serif"] },
+                    boxShadow: { soft: "0 22px 58px rgba(16,32,51,0.10)" },
+                },
+            },
+        };
+    </script>
+    <style>
+        body { font-family: Inter, sans-serif; }
+        .input-field { width: 100%; border: 1px solid #dce5e8; border-radius: 8px; background: white; padding: 12px 14px; color: #102033; outline: none; transition: 160ms ease; }
+        .input-field:focus { border-color: #005c55; box-shadow: 0 0 0 4px rgba(0, 92, 85, 0.10); }
+    </style>
+</head>
+<body class="min-h-screen bg-canvas text-ink font-body antialiased flex flex-col justify-center items-center p-5">
+    <div class="w-full max-w-md">
+        <div class="mb-8 flex justify-center">
+            <a href="/" class="flex items-center gap-3 text-primary">
+                <span class="grid h-11 w-11 place-items-center rounded-lg bg-primary text-white shadow-soft">
+                    <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">medical_services</span>
+                </span>
+                <span class="font-display text-2xl font-bold leading-none">CureMenu</span>
+            </a>
+        </div>
+
+        <div class="rounded-lg border border-line bg-white p-6 shadow-soft sm:p-8">
+            <div class="mb-7 text-center">
+                <h1 class="font-display text-2xl font-bold">Şifreni Sıfırla</h1>
+                <p class="mt-2 text-sm text-muted">Sana ilettiğimiz bağlantıyı açtıysan alanlar dolu gelir. Kod 24 saat geçerli ve tek kullanımlıktır.</p>
+            </div>
+
+            <form id="resetForm" class="space-y-5" autocomplete="off">
+                <label class="block">
+                    <span class="mb-1 block text-sm font-bold">E-posta</span>
+                    <input id="eposta" type="email" class="input-field" required maxlength="254" autocomplete="email" />
+                </label>
+                <label class="block">
+                    <span class="mb-1 block text-sm font-bold">Sıfırlama kodu</span>
+                    <input id="kod" class="input-field uppercase tracking-widest" required minlength="8" maxlength="40" autocomplete="one-time-code" spellcheck="false" placeholder="XXXX-XXXX-XXXX" />
+                </label>
+                <label class="block">
+                    <span class="mb-1 block text-sm font-bold">Yeni şifre <span class="font-normal text-muted">(en az 6 karakter)</span></span>
+                    <input id="yeniSifre" type="password" class="input-field" required minlength="6" maxlength="256" autocomplete="new-password" />
+                </label>
+                <label class="block">
+                    <span class="mb-1 block text-sm font-bold">Yeni şifre (tekrar)</span>
+                    <input id="yeniSifre2" type="password" class="input-field" required minlength="6" maxlength="256" autocomplete="new-password" />
+                </label>
+
+                <div id="resetError" role="alert" class="hidden rounded-lg border border-danger/20 bg-dangerSoft p-3 text-sm font-semibold text-danger"></div>
+                <div id="resetOk" role="status" class="hidden rounded-lg border border-line bg-soft p-3 text-sm font-semibold text-primary"></div>
+
+                <button id="submitBtn" type="submit" class="w-full h-11 rounded-lg bg-primary px-6 font-bold text-white transition hover:bg-[#007168] mt-2">
+                    Şifremi Belirle
+                </button>
+            </form>
+
+            <div class="mt-6 text-center text-sm text-muted border-t border-line pt-6">
+                <a href="/giris" class="font-bold text-primary hover:underline">Girişe dön</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const $ = (id) => document.getElementById(id);
+            const hata = $('resetError'), tamam = $('resetOk'), dugme = $('submitBtn');
+
+            // Bağlantı `#e=<e-posta>&k=<kod>` taşır: parça sunucuya gitmez. Okuyunca adres çubuğundan ve geçmişten silinir.
+            try {
+                const p = new URLSearchParams(location.hash.replace(/^#/, ''));
+                if (p.get('e')) $('eposta').value = p.get('e');
+                if (p.get('k')) $('kod').value = p.get('k');
+                if (location.hash) history.replaceState(null, '', location.pathname);
+            } catch (_) { /* parça okunamadı: alanlar elle doldurulur */ }
+
+            function goster(kutu, metin) {
+                hata.classList.add('hidden'); tamam.classList.add('hidden');
+                kutu.textContent = metin;
+                kutu.classList.remove('hidden');
+            }
+
+            $('resetForm').addEventListener('submit', async (olay) => {
+                olay.preventDefault();
+                hata.classList.add('hidden'); tamam.classList.add('hidden');
+                const yeni = $('yeniSifre').value;
+                if (yeni !== $('yeniSifre2').value) { goster(hata, 'Yeni şifreler aynı değil.'); return; }
+                dugme.disabled = true;
+                try {
+                    const res = await fetch('/api/sifre-sifirla', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ eposta: $('eposta').value.trim(), kod: $('kod').value.trim(), yeni_sifre: yeni }),
+                    });
+                    if (res.ok) {
+                        ['yeniSifre', 'yeniSifre2', 'kod'].forEach((id) => { $(id).value = ''; });
+                        goster(tamam, 'Şifren belirlendi. Tüm cihazlardaki oturumların kapandı; yeni şifrenle giriş yapabilirsin.');
+                        return;
+                    }
+                    if (res.status === 429) { goster(hata, 'Çok fazla deneme yapıldı. Biraz sonra tekrar dene.'); return; }
+                    if (res.status === 422) { goster(hata, 'Girdiğin bilgileri kontrol et: e-posta geçerli, kod en az 8 karakter, şifre en az 6 karakter olmalı.'); return; }
+                    // 400: kod yok/yanlış/süresi dolmuş/kullanılmış/deneme sınırı — sunucu bilerek tek metin döner
+                    let metin = 'Kod geçersiz ya da süresi dolmuş. Yeni bir kod için bizimle iletişime geç.';
+                    try { const g = await res.json(); if (res.status === 400 && g && typeof g.detail === 'string') metin = g.detail; } catch (_) {}
+                    goster(hata, metin);
+                } catch (_) {
+                    goster(hata, 'Bağlantı kurulamadı. Biraz sonra tekrar dene.');
+                } finally {
+                    dugme.disabled = false;
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

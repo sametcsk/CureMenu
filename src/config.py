@@ -106,6 +106,8 @@ class Settings(BaseSettings):
     CUREMENU_ANALYTICS_RETENTION_DAYS: int = 365  # 12 ay (Görev 21b)
     # Günlük saklama işi uygulama içinde koşar (Render cron diske erişemez). Varsayılan kapalı: testler/yerel.
     CUREMENU_RETENTION_SCHEDULER: bool = False
+    # Günlük SQLite kopyası (son 7 gün, `<db dizini>/backups`). Varsayılan kapalı: testler/yerel; canlıda render.yaml açar.
+    CUREMENU_DB_BACKUP_SCHEDULER: bool = False
     CUREMENU_ANALYTICS_HASH_KEY: Optional[str] = None
     CUREMENU_ANALYTICS_ADMIN_TOKEN: Optional[str] = None
     # Kapalı beta (Görev 28-2): doluysa yalnız bu e-postalar kayıt olabilir (virgüllü). Boşsa kayıt açık (dev).
@@ -119,6 +121,8 @@ class Settings(BaseSettings):
     LEGAL_CONTROLLER_NAME: str = "[VERİ SORUMLUSU ADI]"
     LEGAL_CONTROLLER_ADDRESS: str = "[VERİ SORUMLUSU ADRESİ]"
     LEGAL_CONTACT_EMAIL: str = "[İLETİŞİM E-POSTASI]"
+    # Giriş sayfasındaki "Şifreni mi unuttun? Bize yaz: ..." metni (Görev 28-3); yasal alanlarla AYNI kapı: üretimde boş/yer tutucu olamaz.
+    DESTEK_ILETISIM: str = "[DESTEK İLETİŞİMİ]"
     HOSTING_PROVIDER: str = "[BARINDIRMA SAĞLAYICISI]"
     HOSTING_COUNTRY: str = "[BARINDIRMA ÜLKESİ]"
     AI_TRANSFER_REGION: str = "[YAPAY ZEKÂ AKTARIM ÜLKE/BÖLGESİ]"
@@ -210,6 +214,7 @@ class Settings(BaseSettings):
         "LEGAL_CONTROLLER_NAME",
         "LEGAL_CONTROLLER_ADDRESS",
         "LEGAL_CONTACT_EMAIL",
+        "DESTEK_ILETISIM",
         "HOSTING_PROVIDER",
         "HOSTING_COUNTRY",
         "AI_TRANSFER_REGION",

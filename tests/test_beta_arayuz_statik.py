@@ -28,3 +28,23 @@ def test_geri_bildirim_widget_serbest_metin_alani_icermez_ve_sabit_nedenleri_tas
     govde = WIDGET[WIDGET.index("geriBildirimGoster()"):WIDGET.index("showError(msg)")]
     assert "textarea" not in govde.lower() and 'createElement("input")' not in govde  # kurucu kararı: serbest not YOK
     assert "/api/chat/geri-bildirim" in govde
+
+
+KAYIT = (FRONTEND / "kayit.html").read_text(encoding="utf-8")
+GIRIS = (FRONTEND / "giris.html").read_text(encoding="utf-8")
+AUTH = (FRONTEND / "modules" / "auth-manager.js").read_text(encoding="utf-8")
+
+
+def test_kayit_eposta_zorunlu_telefon_istege_bagli():
+    import re
+
+    eposta = re.search(r'<input id="email"[^>]*>', KAYIT).group(0)
+    telefon = re.search(r'<input id="phoneNumber"[^>]*>', KAYIT).group(0)
+    assert 'type="email"' in eposta and " required" in eposta
+    assert " required" not in telefon and "isteğe bağlı" in KAYIT
+
+
+def test_giris_tek_alan_eposta_veya_telefon_ve_istemci_yollari():
+    assert 'id="loginId"' in GIRIS and "E-posta veya telefon" in GIRIS and 'id="phoneNumber"' not in GIRIS
+    assert "includes('@')" in AUTH and "{ email:" in AUTH and "telefon:" in AUTH  # iki API yolu
+    assert "if (telefon) govde.telefon = telefon" in AUTH  # boş telefon gönderilmez

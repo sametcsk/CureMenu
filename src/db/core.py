@@ -1153,6 +1153,8 @@ def _ensure_db() -> None:
 
     from src.db.telemetry import geri_bildirim_ddl  # 0020 (DDL telemetry.py'de: core.py 800 satır borcu büyümesin)
     geri_bildirim_ddl(cursor)
+    from src.db.profiles import sifirlama_ddl  # 0021 (DDL profiles.py'de)
+    sifirlama_ddl(cursor)
 
     conn.commit()
     conn.close()

@@ -10,6 +10,13 @@
 5. DB ve Chroma snapshot'larını aynı sürüm etiketi ve zaman damgasıyla eşleştir.
 6. Yedekleri uygulama sunucusundan ayrı, şifreli ve erişimi sınırlı depoda tut.
 
+## Günlük otomatik kopya (Görev 28-3)
+
+`CUREMENU_DB_BACKUP_SCHEDULER=true` iken uygulama günde bir SQLite yedek API'siyle `<db dizini>/backups/healmenu-YYYYMMDD.db` üretir
+(`src/retention.py::sqlite_yedek_al`): geçici dosya + `PRAGMA integrity_check` + atomik yeniden adlandırma, son 7 gün saklanır, bütünlük
+başarısızsa önceki yedekler korunur. Elle: `python -m scripts.sqlite_yedek`. **Bu kopya asıl diskle aynı arıza alanındadır**; disk dışı kopya
+için hosting snapshot'ı veya düzenli indirme gerekir (yukarıdaki madde 6). Hesap silme artığı yedeklerde en çok 7 gün kalır.
+
 ## Geri Yükleme Provası
 
 1. Üretim dosyalarının üstüne yazmadan ayrı geçici dizine geri yükle.
