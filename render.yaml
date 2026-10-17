@@ -13,6 +13,9 @@ services:
     startCommand: >-
       python -m scripts.bootstrap_staging &&
       python -m uvicorn api:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips '*'
+    # VARSAYIM (Görev 28-3): `--forwarded-allow-ips '*'` her kaynaktan gelen X-Forwarded-For'a güvenir; yalnız uygulama SADECE Render proxy'si
+    # üzerinden erişilebilirse güvenlidir (doğrudan port açılmaz, başka reverse proxy/tünel eklenmez). Aksi halde istemci IP'si taklit edilebilir;
+    # hesap bazlı sınırlar (şifre sıfırlama) IP'ye bağlı olmadığı için bundan etkilenmez. Kod olarak `render.yaml`'ı değiştirirsen bunu yeniden değerlendir.
     healthCheckPath: /live
     maxShutdownDelaySeconds: 60
     disk:

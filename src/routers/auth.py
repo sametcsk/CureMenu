@@ -1,9 +1,10 @@
 from fastapi import APIRouter, Request, Response, BackgroundTasks, Depends, HTTPException
 import sqlite3
 
-from src.models import LoginRequest, RegisterRequest, KullaniciProfili, SifreDegistirRequest
+from src.models import LoginRequest, RegisterRequest, KullaniciProfili, SifreDegistirRequest, SifreSifirlaRequest
 from src.database import get_db, profil_getir_db, profil_kaydet_db, etkilesim_logla, sifre_hash_getir, sifre_hash_kaydet
 from src.db.profiles import (
+    sifirlama_dene_db,
     account_id_cozumle,
     login_kimligi_by_account_id,
     profil_olustur_db,
@@ -17,7 +18,7 @@ from src.rate_limit import authenticated_user_or_ip, limiter
 router = APIRouter()
 
 from src.config import settings
-from src.messages import KAYIT_DAVET_GEREKLI
+from src.messages import KAYIT_DAVET_GEREKLI, SIFIRLAMA_GECERSIZ
 
 PASSWORD_HASH_SCHEME = "pbkdf2_sha256"
 DEFAULT_PASSWORD_HASH_ITERATIONS = 600_000
@@ -246,6 +247,25 @@ async def refresh_token(request: Request, response: Response, db: sqlite3.Connec
         raise HTTPException(status_code=401, detail="Geçersiz refresh token")
     access_token, new_refresh_token = create_tokens(user_id=user_id, sifre_hash=guncel_hash)
     _set_auth_cookies(request, response, access_token, new_refresh_token)
+    return {"success": True}
+
+
+@router.post("/api/sifre-sifirla")
+@limiter.limit("10/hour", key_func=authenticated_user_or_ip)
+async def reset_password(request: Request, response: Response, req: SifreSifirlaRequest, db: sqlite3.Connection = Depends(get_db)):
+    """Admin destekli sıfırlama (Görev 28-3): `scripts/admin_sifre_sifirla.py` kodunu üretir, kullanıcı burada yeni şifre belirler.
+
+    Bilinmeyen e-posta, yanlış kod, süresi dolmuş/kullanılmış kod, kod başına deneme sınırı ve HESAP başına saatlik sınır
+    (IP'den bağımsız: X-Forwarded-For taklidiyle aşılamaz) hep AYNI 400'ü verir; hesabın var olup olmadığı sızmaz.
+    Başarıda şifre özeti değişir -> `pv` uyuşmazlığıyla tüm oturumların yenileme jetonu iptal olur. Kod/e-posta/şifre loglanmaz.
+    """
+    yeni_hash = hash_password(req.yeni_sifre)  # her istekte (hesap var/yok, kod doğru/yanlış): zamanlama farkı oluşmaz
+    account_id = account_id_cozumle(req.eposta, conn=db)
+    if account_id is None:
+        sifirlama_dene_db("-", req.kod, conn=db)
+        raise HTTPException(status_code=400, detail=SIFIRLAMA_GECERSIZ)
+    if not sifirlama_dene_db(account_id, req.kod, yeni_sifre_hash=yeni_hash, conn=db):  # kod tüketimi + şifre yazımı tek işlem
+        raise HTTPException(status_code=400, detail=SIFIRLAMA_GECERSIZ)
     return {"success": True}
 
 

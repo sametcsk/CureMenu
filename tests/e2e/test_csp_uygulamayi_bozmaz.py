@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import time
 
-SAYFALAR = ["/", "/giris", "/kayit", "/guven"]
+SAYFALAR = ["/", "/giris", "/kayit", "/guven", "/sifre-sifirla"]
 
 
 def _json(route, payload: dict) -> None:

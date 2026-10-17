@@ -107,7 +107,7 @@ async def security_headers(request: Request, call_next):
         response.headers.setdefault("Content-Security-Policy", CSP)
 
     path = request.url.path
-    if path.startswith("/api/") or path in {"/", "/dashboard", "/giris", "/kayit", "/guven", "/analytics", "/internal/beta-admin", "/health", "/live", "/ready"}:
+    if path.startswith("/api/") or path in {"/", "/dashboard", "/giris", "/kayit", "/sifre-sifirla", "/guven", "/analytics", "/internal/beta-admin", "/health", "/live", "/ready"}:
         response.headers.setdefault("Cache-Control", "no-store")
 
     forwarded_proto = request.headers.get("x-forwarded-proto", "").split(",", 1)[0].strip().lower()
@@ -208,6 +208,10 @@ async def serve_home():
 @app.get("/giris")
 async def serve_giris():
     return FileResponse("frontend/giris.html")
+
+@app.get("/sifre-sifirla")
+async def serve_sifre_sifirla():
+    return FileResponse("frontend/sifre-sifirla.html")
 
 @app.get("/kayit")
 async def serve_kayit():

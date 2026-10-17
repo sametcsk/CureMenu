@@ -315,6 +315,13 @@ class SifreDegistirRequest(BaseModel):
         return self
 
 
+class SifreSifirlaRequest(BaseModel):
+    """Admin destekli sıfırlama: e-posta + kod + yeni şifre (kayıttaki politika: en az 6 karakter)."""
+    eposta: str = Field(..., max_length=254, pattern=_EMAIL_DESENI)
+    kod: str = Field(..., min_length=8, max_length=40)
+    yeni_sifre: str = Field(..., min_length=6, max_length=256)
+
+
 class ProfilKaydetRequest(IstekProfilAlanlari):
     kullanici_adi: str = Field(..., min_length=2, max_length=40, pattern=r"^[A-Za-zÇçĞğİıÖöŞşÜü\s]+$")
     ad: str = Field(..., min_length=2, max_length=40, pattern=r"^[A-Za-zÇçĞğİıÖöŞşÜü\s]+$")

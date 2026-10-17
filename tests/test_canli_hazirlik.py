@@ -185,3 +185,9 @@ def test_render_ortaminda_hukuki_alanlar_bossa_uygulama_acilmaz(tmp_path):
 def test_render_ortaminda_hukuki_alanlar_doluysa_uygulama_acilir(tmp_path):
     r = _api_ac(_render_ortami(tmp_path, hukuk_dolu=True))
     assert r.returncode == 0, r.stderr[-800:]
+
+
+def test_render_yaml_forwarded_allow_ips_varsayimini_belgeler():
+    metin = (ROOT / "render.yaml").read_text(encoding="utf-8")
+    assert "--forwarded-allow-ips '*'" in metin
+    assert "VARSAYIM" in metin and "Render proxy" in metin and "doğrudan port açılmaz" in metin
