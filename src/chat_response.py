@@ -119,3 +119,17 @@ def final_response_text(result: dict, streamed_text: str = "") -> str:
             return f"{base_answer}\n\nKısa not: {guidance}"
         return guidance
     return base_answer or warning
+
+
+async def mesaj_kimligi_ekle(akis):
+    """Her sohbet SSE akışının `done` olayından hemen önce sunucunun ürettiği `mesaj_id` olayını gönderir (Görev 28-2).
+
+    Kimlik yalnız bir cevabı bir oya bağlar; cevap metni/kimlik/profil taşımaz. `done` gelmeyen (hata) akışta gönderilmez.
+    """
+    import uuid
+
+    mesaj_id = uuid.uuid4().hex
+    async for parca in akis:
+        if isinstance(parca, str) and parca.startswith("event: done"):
+            yield f'event: mesaj_id\ndata: {{"mesaj_id": "{mesaj_id}"}}\n\n'
+        yield parca

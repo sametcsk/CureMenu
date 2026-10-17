@@ -17,6 +17,7 @@ from src.rate_limit import limiter
 router = APIRouter()
 
 from src.config import settings
+from src.messages import KAYIT_DAVET_GEREKLI
 
 PASSWORD_HASH_SCHEME = "pbkdf2_sha256"
 DEFAULT_PASSWORD_HASH_ITERATIONS = 600_000
@@ -116,6 +117,11 @@ async def register(request: Request, response: Response, req: RegisterRequest, b
     zaten kaydın çalışması için gerekli bilgi. (Giriş yolu bunun tersidir ve
     orada tek bir 401 döner.)
     """
+    # Kapalı beta: davet denetimi çakışma (409) denetiminden ÖNCE; listede olmayan kimse hesabın var olup olmadığını öğrenemez.
+    davetliler = settings.beta_davetli_epostalar
+    if davetliler and (req.email or "").strip().lower() not in davetliler:
+        raise HTTPException(status_code=403, detail=KAYIT_DAVET_GEREKLI)
+
     if req.telefon and account_id_cozumle(req.telefon, conn=db):
         raise HTTPException(status_code=409, detail="Bu telefon numarası zaten kayıtlı.")
 

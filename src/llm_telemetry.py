@@ -29,6 +29,47 @@ from src.logger import get_logger
 logger = get_logger(__name__)
 
 
+class LLMGunlukTavanAsildi(Exception):
+    """Genel günlük LLM harcama tavanı aşıldı (Görev 28-2); model çağrılmaz. Mesaj sayı/PHI taşımaz."""
+
+
+def gunluk_tavan_kontrol() -> None:
+    """Tavan açıksa (GUNLUK_LLM_TAVAN_USD > 0) bugünün (APP_TZ) toplamını telemetriden okur; aşıldıysa LLMGunlukTavanAsildi.
+
+    Temkinli: bugün fiyatı bilinmeyen (estimated_cost NULL) çağrı varsa toplam bilinemez -> tavan aşılmış sayılır (uyarı log).
+    Okuma hatası ürünü kırmaz (açık geçer, uyarı log): telemetri en-iyi-çaba kuralı.
+    """
+    tavan = float(settings.GUNLUK_LLM_TAVAN_USD or 0.0)
+    if tavan <= 0:
+        return
+    try:
+        from datetime import timedelta
+
+        from src import saat
+        from src.db.telemetry import llm_gunluk_harcama_db
+
+        gun = saat.simdi().replace(hour=0, minute=0, second=0, microsecond=0)
+        toplam, fiyatsiz = llm_gunluk_harcama_db(gun.isoformat(), (gun + timedelta(days=1)).isoformat())
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("llm_tavan_okunamadi error_type=%s", type(exc).__name__)
+        return
+    if fiyatsiz:
+        logger.warning("llm_tavan_fiyatsiz_cagri fiyatsiz=%d: toplam bilinemiyor, tavan asilmis sayildi", fiyatsiz)
+        raise LLMGunlukTavanAsildi("fiyatsiz çağrı")
+    if toplam >= tavan:
+        logger.warning("llm_tavan_asildi toplam_usd=%.4f tavan_usd=%.2f", toplam, tavan)
+        raise LLMGunlukTavanAsildi("günlük tavan")
+
+
+def gunluk_tavan_asildi_mi() -> bool:
+    """Hata yolu yardımcısı: bir LLM hatası günlük tavandan mı? (Düğümler istisnayı yutsa bile karar buradan verilir.)"""
+    try:
+        gunluk_tavan_kontrol()
+    except LLMGunlukTavanAsildi:
+        return True
+    return False
+
+
 @dataclass
 class LLMContext:
     feature: str = "unknown"

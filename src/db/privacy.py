@@ -6,6 +6,8 @@ import sqlite3
 
 from src.db.core import _ensure_db, kimlik_cozumle, get_connection
 from src.db.logs import loglari_getir_db
+from src.db.telemetry import geri_bildirim_export_db, geri_bildirim_hesap_sil
+from src.llm_telemetry import anonymize_account
 
 logger = logging.getLogger("healmenu.db.privacy")
 
@@ -37,6 +39,7 @@ KVKK_TABLO_SINIFI: dict[str, tuple[str, str | None, str]] = {
     "dietitian_clients": (EXPORT_SIL, "dietitian_consents", "Danışan olarak verilen rıza kayıtları; diyetisyen olarak alınanlar diyetisyen kaydıyla birlikte silinir."),
     "dietitians": (EXPORT_SIL, "dietitian_profile", "Hesap bir diyetisyen kaydıysa ad, durum ve diploma özeti."),
     "consent_records": (EXPORT_SIL, "consent_history", "KVKK rıza geçmişi (tür, sürüm, verildi/geri alındı, zaman). Hesap silinince gider; ispat yükü için saklama avukata sorulacak (Görev 21c)."),
+    "mesaj_geri_bildirim": (EXPORT_SIL, "message_feedback", "Cevap başına 👍/👎 ve sabit neden (serbest metin YOK); kimlik HMAC ile takma adlı, hesap silinince gider, 12 ay saklanır."),
     "analytics_events": (SADECE_SIL, None, "Takma kimlikli ürün analitiği; hesap silinirken `analytics_delete_account_db` siler. Dışa aktarma ham takma kimliği çoğaltırdı."),
     "llm_usage": (SADECE_SIL, None, "Yalnız sayaç ve metrik (sıfır-PHI telemetri); kimlik HMAC ile TAKMA ADLIDIR (anonim değil, anahtar sunucuda). Hesap silinirken `llm_usage_hesap_sil_db` siler, 12 ay saklanır."),
     "revoked_refresh_tokens": (HARIC, None, "Yalnız token özeti ve son kullanma anı; hesap kimliği içermez, süresi dolunca temizlenir."),
@@ -270,6 +273,7 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
             )
             for kayit in consent_history:
                 kayit["granted"] = bool(kayit["granted"])
+        message_feedback = geri_bildirim_export_db(anonymize_account(account_id), conn=_conn) if account_id else []
 
         return {
             "schema_version": "5",
@@ -288,6 +292,7 @@ def account_export_db(telefon: str, conn: sqlite3.Connection = None) -> dict | N
             "dietitian_consents": consents,
             "dietitian_profile": dietitian_profile,
             "consent_history": consent_history,
+            "message_feedback": message_feedback,
             **butce,
         }
 
@@ -358,7 +363,7 @@ def delete_account_relational_db(telefon: str, conn: sqlite3.Connection = None) 
                     decision_ids,
                 ).rowcount
             decision_count = interaction_count = macro_count = consent_count = 0
-            riza_kaydi_count = 0
+            riza_kaydi_count = geri_bildirim_count = 0
             butce_sayilari = {t: 0 for t in _BUTCE_TABLOLARI}
             artifact_count = media_count = dietitian_count = 0
             goal_count = subscription_count = quota_count = meal_status_count = 0
@@ -428,6 +433,7 @@ def delete_account_relational_db(telefon: str, conn: sqlite3.Connection = None) 
                 riza_kaydi_count = _conn.execute(
                     "DELETE FROM consent_records WHERE user_id = ?", (account_id,)
                 ).rowcount
+                geri_bildirim_count = geri_bildirim_hesap_sil(anonymize_account(account_id), _conn)
             # Profil satırı da `account_id` ile silinir. `WHERE telefon = ?`
             # bırakmak telefonsuz (e-posta ile kayıtlı) bir hesapta sıfır satır
             # siler: diğer yedi tablo temizlendiği için istek başarılı görünür,
@@ -459,6 +465,7 @@ def delete_account_relational_db(telefon: str, conn: sqlite3.Connection = None) 
         "users_premium": subscription_count,
         "user_quotas": quota_count,
         "consent_records": riza_kaydi_count,
+        "mesaj_geri_bildirim": geri_bildirim_count,
         **butce_sayilari,
     }
 

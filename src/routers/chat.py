@@ -49,7 +49,7 @@ from src.config import settings
 from src.profile_context import ResolvedProfileSnapshot, history_matches_snapshot, resolve_profile_snapshot, resolve_target_snapshot
 from src.target_resolution import TargetResolution, clarification_prompt
 from src.chat_intents import intent_fast_answer, merge_medications, normalized_message
-from src.chat_response import final_response_text, safety_outcome
+from src.chat_response import final_response_text, mesaj_kimligi_ekle, safety_outcome
 from src.curebot_intent import (
     CureBotConversationContext,
     CureBotIntentPlan,
@@ -391,7 +391,7 @@ def _chat_stream_response(
         headers["X-CureMenu-Target-Scope"] = str(snapshot.target_scope)
     if resolution is not None:
         headers["X-CureMenu-Resolution-Source"] = str(resolution.source)
-    return StreamingResponse(stream, media_type="text/event-stream", headers=headers)
+    return StreamingResponse(mesaj_kimligi_ekle(stream), media_type="text/event-stream", headers=headers)
 
 def _normalized_message(message: str) -> str:
     return normalized_message(message)

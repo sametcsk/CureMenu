@@ -38,6 +38,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 
 from src import saat
+from src.llm_telemetry import gunluk_tavan_asildi_mi
 from src.config import settings
 from src.db.billing import (
     ISLEM_KOTA_ALANI,
@@ -112,6 +113,27 @@ def kota_iade_et(fis: KotaFisi, conn: sqlite3.Connection = None) -> bool:
         return kota_iade_et_db(fis.account_id, fis.islem, fis.tuketim_ani, conn=conn)
     except Exception:
         return False
+
+
+def istek_kotasini_iade_et() -> int:
+    """Bu isteğin defterindeki tüm fişleri iade eder ve defteri boşaltır (ara katman aynı fişi ikinci kez iade etmez)."""
+    defter = _istek_fisleri.get()
+    if not defter:
+        return 0
+    iade = sum(1 for fis in list(defter) if kota_iade_et(fis))
+    defter.clear()
+    return iade
+
+
+def tavan_hatasinda_iade_et() -> bool:
+    """Hata günlük LLM harcama tavanındansa (Görev 28-2) kullanıcı hiçbir şey almamıştır: kota hakkını geri verir.
+
+    Tavan cevabı 200 döner; ara katman yalnız 5xx'te iade ettiğinden iade burada, cevabı kuran yerde yapılır.
+    """
+    if not gunluk_tavan_asildi_mi():
+        return False
+    istek_kotasini_iade_et()
+    return True
 
 
 def kota_tuket_veya_reddet(

@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 
 from src.logger import get_logger
 from src.memory import klinik_bilgi_getir
+from src.messages import MENU_GEREKCE_ILAC_BELIRSIZ
 from src.medical_knowledge.medication_rules import load_high_risk_medication_rules, rules_for_medication
 from src.medical_knowledge.normalizer import MedicationNormalizer
 from src.medical_knowledge.safety_checker import check_medication_food_safety
@@ -93,10 +94,16 @@ def eslesen_kurallar(ilaclar: list[str]) -> list[IlacEtkilesimKurali]:
 def yemekte_riskli_ilac_etkilesimi(yemek_adi: str, ilaclar: list[str]) -> list[str]:
     """Detect known medication-food risks in a proposed meal name."""
     result = check_medication_food_safety(ilaclar or [], yemek_adi or "")
-    return [
+    riskler = [
         f"{rule['medication']}: {rule['explanation']}"
         for rule in result.get("matched_rules", [])
     ]
+    # Taslak (uzman onaysız) ya da tanınmayan ilaç: eşleşme olmaması "güvenli" demek değildir -> "Emin değilim" (25e-6).
+    if result.get("taslak_kapsam_disi") or any(
+        not n.get("normalized_name") for n in result.get("normalized_medications", [])
+    ):
+        riskler.append(MENU_GEREKCE_ILAC_BELIRSIZ)
+    return riskler
 
 
 def ilac_etkilesim_ozeti(ilaclar: list[str]) -> str:

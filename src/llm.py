@@ -17,7 +17,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic import BaseModel, ValidationError
 
 from src.config import settings
-from src.llm_telemetry import extract_usage, record_llm_usage
+from src.llm_telemetry import extract_usage, gunluk_tavan_kontrol, record_llm_usage
 from src.logger import get_logger
 from src.privacy.consent import llm_izni_kontrol
 from src.privacy.llm_context import llm_payload_maskele
@@ -140,6 +140,7 @@ def invoke_with_model_fallback(
     if tools and response_schema is not None:
         raise ValueError("tools and response_schema cannot be combined")
     llm_izni_kontrol()  # KVKK (Görev 21c): yurt dışı rızası yoksa model ÇAĞRILMAZ, istemci bile kurulmaz
+    gunluk_tavan_kontrol()  # Görev 28-2: günlük harcama tavanı aşıldıysa model ÇAĞRILMAZ (v1, v2, plan, görüntü: hepsi bu kapıdan geçer)
     payload = llm_payload_maskele(payload)  # KVKK: tek çıkış kapısı; yalnız LLM'e giden kopya maskelenir
     models = _dedupe(
         [

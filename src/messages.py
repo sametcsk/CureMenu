@@ -73,6 +73,7 @@ MENU_GEREKCE_TAHMIN ="İçerik menüde yazmıyor, yemek adından tahmin edildi."
 MENU_GEREKCE_DOGRULANAMADI = "Malzemeleri belirlenemedi."
 MENU_GEREKCE_KISIT = "Profilinizdeki bir kısıtla uyuşmuyor."
 MENU_GEREKCE_DIKKAT = "Profilinizdeki bir dikkat notuyla ilgili olabilir."
+MENU_GEREKCE_ILAC_BELIRSIZ = "Emin değilim: kayıtlı ilacınızın bu yemekle etkileşimi doğrulanamadı; hekim veya eczacınıza danışın."
 MENU_GEREKCE_OLASI = "Bu yemek, kısıtladığınız bir malzemeyle sıkça hazırlanır (sos, marine ya da hamur); garsona sorun."
 # Alerji profili + içeriği bilinmeyen yemek: fail-closed (gerekçe kodu ICERIK_BELIRSIZ).
 ICERIK_BELIRSIZ_MESAJI = ("İçeriği bilinmediği için alerjin açısından güvenli kabul edemiyoruz; "
@@ -129,6 +130,17 @@ ONBOARDING_ORNEK_SORULAR = [
     "Diyabetime uygun akşam yemeği öner",
     "Tüm aile için ortak menü hazırla",
 ]
+
+# Kapalı beta: davet listesinde olmayan e-posta (Görev 28-2). Listenin içeriği sızdırılmaz.
+KAYIT_DAVET_GEREKLI = (
+    "CureMenu şu an yalnız davetli kullanıcılara açık. Davet aldığın e-posta adresiyle kayıt olabilirsin."
+)
+
+# Genel günlük LLM harcama tavanı aşıldı (Görev 28-2): LLM çağrılmaz, sabit nazik metin. Acil yönlendirme metne dahil.
+LLM_GUNLUK_TAVAN_ASILDI = (
+    "Bugünkü kullanım kapasitemiz doldu; yarın yeniden deneyebilirsin. "
+    "Ani ya da şiddetli bir belirtin varsa beklemeden bir sağlık kuruluşuna başvur, acil durumda 112'yi ara."
+)
 
 # --- Faz 2: kota, abonelik ve metabolik hedef metinleri ---------------------
 

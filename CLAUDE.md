@@ -44,6 +44,7 @@ In this order — the first that applies runs first; they stack, they do not rep
   - **Legacy (Faz 1) — `frontend/`, dondurulmuş.** Vanilla ES6 modülleri, build step yok ve eklenmeyecek. Bug ve güvenlik düzeltmesi evet, **yeni ekran/özellik hayır** — onlar Faz 2'ye gider. Pinned-CDN sürümleri, DOMPurify ve `tests/test_frontend_dependencies.py` allowlist'i bu dizin için aynen yürürlükte; testler yeşil kalır.
   - frontend/ istisnası (Görev 2): mevcut ekranlara en küçük dokunuş — plan hücresi detayı, öğün durumu düğmeleri, profil formuna alan. Yeni ekran/kütüphane/build adımı yok.
   - İstisna (Görev 23b, 2026-10-07): beta için bütçe ekranları frontend/'e eklendi; dondurma diğer işler için geçerli.
+  - İstisna (Görev 28-2, 2026-10-17, Samet onaylı): yalnız kayıt davet kontrolü, widget 👍/👎+not, erken sürüm bandı, alt sekme çubuğu ve yüzen düğme mobil düzeltmesi.
   - **Faz 2 — B2B (Diyetisyen Web Paneli):** React (Next.js) + Tailwind CSS + Shadcn UI (v0.dev / 21st.dev standartları).
   - **Faz 2 — B2C (Mobil Uygulama):** React Native (Expo) + NativeWind (Tailwind CSS).
   - **UI Minimalizmi:** Gereksiz 3. parti UI/animasyon kütüphane şişkinliği yok; Tailwind CSS ve Shadcn/v0.dev standartları kullanılır. React'e geçiş framework şişkinliğine izin vermez.
@@ -98,6 +99,8 @@ Added 16 Oct 2026 (Görev 25d-4/5, eval borcu): canlı eval kota nedeniyle eksik
 Added 16 Oct 2026 (Görev 26-2b, bilinen açık): "metformin vildagliptin" gibi ikinci etken maddesi tanınmayan kombinasyon yazımı tek ilaca (metformin) eşleniyor; tanınmayan ikinci etken "Emin değilim"e düşmüyor. Taslak ilaç (tüm kuralları `onaylayan=null`) eşleşmeyen besinde artık "Emin değilim" verir (`taslak_ilac_mi`, `taslak_kapsam_disi`); `menu_agent` plan/tarif süzgeci yalnız eşleşen kurala bakar (bilinmeyen ilaçta da engellemez).
 
 Added 16 Oct 2026 (Görev 26 merge, borç → 25e): `menu_agent` plan/tarif süzgeci ve `ilac_etkilesim.yemekte_riskli_ilac_etkilesimi` yalnız eşleşen kurala bakıyor (taslak/bilinmeyen ilaç boşluğu görünmüyor); `chat.py` hızlı yolu yalnız `avoid` kurallarını engelliyor. Kısmen onaylı ilaç koruma testiyle yasak (`test_kismen_onayli_ilac_yok`).
+
+Updated 17 Oct 2026 (Görev 28-2/4, 25e-6): menü taraması ve `ilac_etkilesim.yemekte_riskli_ilac_etkilesimi` taslak/tanınmayan ilaçta "Emin değilim" veriyor (`tests/test_ilac_belirsiz_25e6.py`). `routers/tools.py::_check_tool_output_safety` (plan/tarif/atıştırmalık/bütçe/CureBot araçları/öğün değişimi) ve sohbet grafiği `denetleyici_node` zaten `review_required` + uyarı veriyor (metin `user_facing_safety_guidance` ile yumuşatılıyor, ham "Emin değilim" geçmez). `nodes.py::mutfak_sefi_node._check` yalnız avoid/block'a bakar (bilinmeyen ilaç etiketi yukarıdaki denetleyiciden gelir). Ölü kod: `nodes.py::aile_ortak_menu_olustur` üretimde çağrılmıyor (yalnız testler + `tests/safety_gate/llm_payload.py`); canlı bir yola bağlanırsa taslak/bilinmeyen ilaç etiketi eklenmeli, aksi halde silinmeli.
 
 Also known: routers re-implement the bounded repair loop inline instead of calling `generate_with_safety_repair`. Converge it when touching that code; do not copy the pattern further. Note there are now **two** signatures of that contract — `generate_with_safety_repair` (async) and `generate_with_safety_repair_sync` (for the synchronous classic graph in `src/nodes.py`). Changing one obliges changing the other.
 

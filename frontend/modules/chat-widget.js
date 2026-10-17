@@ -429,6 +429,57 @@ window.ChatWidget = {
         body.scrollTop = body.scrollHeight;
     },
 
+    // Görev 28-2: cevap başına 👍/👎; 👎'da tek seçimlik sabit neden. Serbest metin yok, mesaj metni gönderilmez.
+    GERI_BILDIRIM_NEDENLERI: [
+        ["yanlis_bilgi", "Yanlış bilgi"], ["anlasilmadi", "Anlaşılmadı"], ["gereksiz_uyari", "Gereksiz uyarı"],
+        ["eksik_cevap", "Eksik cevap"], ["diger", "Diğer"],
+    ],
+
+    geriBildirimGoster() {
+        const mesajId = this.sonMesajId;
+        const body = this.root?.querySelector("[data-cm-assistant-body]");
+        if (!mesajId || !body) return;
+        body.querySelectorAll("[data-cm-geri-bildirim]").forEach(n => n.remove());
+        const kutu = document.createElement("div");
+        kutu.className = "cm-geri-bildirim";
+        kutu.setAttribute("data-cm-geri-bildirim", "");
+        kutu.setAttribute("role", "group");
+        kutu.setAttribute("aria-label", "Cevap geri bildirimi");
+        const yaz = (metin) => { kutu.replaceChildren(); const s = document.createElement("span"); s.textContent = metin; kutu.appendChild(s); };
+        const dugme = (etiket, ad, tikla) => {
+            const b = document.createElement("button");
+            b.type = "button"; b.textContent = etiket; b.setAttribute("aria-label", ad);
+            b.addEventListener("click", tikla);
+            return b;
+        };
+        const gonder = async (deger, neden) => {
+            try {
+                const { res } = await window.safeFetchJson((window.API || "") + "/api/chat/geri-bildirim", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        mesaj_id: mesajId, konusma_id: this.getConversationId(), yol: "v1",
+                        araclar: (this.sonAraclar || []).slice(0, 8), deger, neden: neden || null,
+                    }),
+                });
+                return !!(res && res.ok);
+            } catch (_) { return false; }
+        };
+        const nedenSor = () => {
+            kutu.replaceChildren();
+            const s = document.createElement("span"); s.textContent = "Neden?"; kutu.appendChild(s);
+            this.GERI_BILDIRIM_NEDENLERI.forEach(([kod, etiket]) => kutu.appendChild(dugme(etiket, etiket, async () => {
+                yaz((await gonder(-1, kod)) ? "Teşekkürler, geri bildirimin kaydedildi." : "Şu an gönderemedim.");
+            })));
+        };
+        const soru = document.createElement("span"); soru.textContent = "Bu cevap işine yaradı mı?";
+        kutu.appendChild(soru);
+        kutu.appendChild(dugme("👍", "Evet, işe yaradı", async () => { yaz((await gonder(1)) ? "Teşekkürler!" : "Şu an gönderemedim."); }));
+        kutu.appendChild(dugme("👎", "Hayır, işe yaramadı", async () => { await gonder(-1); nedenSor(); }));
+        body.appendChild(kutu);
+        body.scrollTop = body.scrollHeight;
+    },
+
     showError(msg) {
         this.hideTyping();
         this.addMessage(msg, "soft");
@@ -549,6 +600,9 @@ window.ChatWidget = {
         this.controller = new AbortController();
         let fullAnswer = "";
         let doneSeen = false;
+        this.sonMesajId = null;
+        this.sonAraclar = [];
+        this.root?.querySelectorAll("[data-cm-geri-bildirim]").forEach(n => n.remove());
         
         const timeoutId = setTimeout(() => {
             if (!doneSeen) {
@@ -634,6 +688,10 @@ window.ChatWidget = {
                         this.showGovernance(payload);
                     } else if (eventName === "karar_karti") {
                         this.showDecisionCards(payload);
+                    } else if (eventName === "mesaj_id") {
+                        this.sonMesajId = /^[a-f0-9]{32}$/.test(payload.mesaj_id || "") ? payload.mesaj_id : null;
+                    } else if (eventName === "tool") {
+                        if (/^[a-z_]{1,32}$/.test(payload.ad || "") && !this.sonAraclar.includes(payload.ad)) this.sonAraclar.push(payload.ad);
                     } else if (eventName === "done") {
                         doneSeen = true;
                     }
@@ -667,6 +725,7 @@ window.ChatWidget = {
             }
             if (fullAnswer) {
                 this.appendCachedMessage("bot", fullAnswer);
+                this.geriBildirimGoster();
                 window.CureMenuAnalytics?.track?.('curebot_response_received', { feature: 'curebot', metadata: { result: 'success' } });
             }
         } catch (error) {
@@ -719,6 +778,9 @@ window.ChatWidget = {
         style.id = "cm-assistant-style";
         style.textContent = `
             .cm-assistant-root { position: fixed; right: 22px; bottom: 22px; z-index: 160; font-family: Inter, sans-serif; color: #102033; }
+            .cm-geri-bildirim { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #526762; padding: 2px 4px; }
+            .cm-geri-bildirim button { border: 1px solid #c9d6d3; background: #fff; border-radius: 999px; min-height: 32px; padding: 4px 10px; font-size: 13px; color: #243b38; cursor: pointer; }
+            .cm-geri-bildirim button:hover { background: #e9f7f4; border-color: #005c55; }
             .cm-karar-kartlari { display: grid; gap: 6px; margin: 4px 0 8px; }
             .cm-karar-karti { border: 1px solid #c9d6d3; border-left: 4px solid #6b7a78; border-radius: 10px; padding: 8px 10px; background: #f7faf9; display: grid; gap: 2px; font-size: 13px; }
             .cm-karar-karti[data-karar="Kaçın"] { border-left-color: #b3261e; background: #fdf3f2; }
@@ -795,6 +857,8 @@ window.ChatWidget = {
                 .cm-assistant-panel { right: -2px; bottom: 76px; width: calc(100vw - 24px); height: min(620px, calc(100vh - 184px)); }
                 .cm-assistant-launcher { width: 58px; height: 58px; border-radius: 16px; }
                 .cm-assistant-message.bot { max-width: 96%; padding: 13px; }
+                /* Görev 28-2: açık bir modal varken (profil formu, ekleme vb.) yüzen düğme birincil düğmeleri örtmesin */
+                body:has(.fixed.inset-0:not(.hidden)) .cm-assistant-root:not([data-open="true"]) { display: none; }
             }
         `;
         document.head.appendChild(style);
