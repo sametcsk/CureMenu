@@ -133,7 +133,7 @@ ONBOARDING_ORNEK_SORULAR = [
 
 # Kapalı beta: davet listesinde olmayan e-posta (Görev 28-2). Listenin içeriği sızdırılmaz.
 KAYIT_DAVET_GEREKLI = (
-    "CureMenu şu an yalnız davetli kullanıcılara açık. Davet aldığın e-posta adresiyle kayıt olabilirsin."
+    "Beta şu an davetle; davet aldığın e-postayı kullan."
 )
 
 # Genel günlük LLM harcama tavanı aşıldı (Görev 28-2): LLM çağrılmaz, sabit nazik metin. Acil yönlendirme metne dahil.

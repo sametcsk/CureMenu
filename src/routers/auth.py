@@ -161,7 +161,8 @@ async def register(request: Request, response: Response, req: RegisterRequest, b
         "success": True,
         "is_new_user": True,
         "kullanici_adi": req.kullanici_adi,
-        "has_profile": False
+        "has_profile": False,
+        "kimlik": req.kimlik,
     }
 
 @router.post("/api/login")
@@ -209,7 +210,8 @@ async def login(request: Request, response: Response, req: LoginRequest, bg_task
         "success": True,
         "is_new_user": False,
         "kullanici_adi": kullanici_adi,
-        "has_profile": profil.ana_kullanici is not None
+        "has_profile": profil.ana_kullanici is not None,
+        "kimlik": oturum_kimligi,
     }
 
 @router.post("/api/logout")

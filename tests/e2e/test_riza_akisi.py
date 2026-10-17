@@ -46,6 +46,7 @@ def test_riza_akisi_kayittan_geri_almaya(browser_page, e2e_base_url: str) -> Non
     # 1) Kayıt: üç zorunlu kutu önceden işaretsiz; sağlık rızası ayrı ekranda, profilden ÖNCE.
     page.goto(f"{e2e_base_url}/kayit", wait_until="domcontentloaded")
     page.fill("#fullName", "Riza Test")
+    page.fill("#email", f"{phone}@ornek.com")
     page.fill("#phoneNumber", phone)
     page.fill("#password", "E2ePass123")
     page.select_option("#activityLevel", "orta")
@@ -121,7 +122,7 @@ def test_mevcut_hesap_rizasiz_girince_rıza_ekrani_acilir(browser_page, e2e_base
     )
     assert kayit.ok, kayit.text()  # rıza satırı YOK: kayıtta rıza alınmayan eski hesap
     page.goto(f"{e2e_base_url}/giris", wait_until="domcontentloaded")
-    page.fill("#phoneNumber", phone)
+    page.fill("#loginId", phone)
     page.fill("#password", "E2ePass123")
     page.click("button[type=submit]")
     page.wait_for_url("**/dashboard", timeout=15_000)

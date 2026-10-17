@@ -365,3 +365,51 @@ def authenticated_page(browser_page, e2e_base_url: str):
     # yoksa yüklemenin geç bitmesi testin kendi `window.currentProfile` ezmesini silerdi.
     page.wait_for_function("window.currentProfile && window.currentProfile.ana_kullanici")
     return page, context, runtime_errors, user
+
+
+@pytest.fixture(scope="module")
+def davetli_sunucu():
+    """Görev 28-3b: BETA_DAVETLI_EPOSTALAR DOLU ayrı sunucu (kapalı beta). Ana oturum sunucusu etkilenmez."""
+    default_temp_root = Path("C:/tmp") if os.name == "nt" else Path(tempfile.gettempdir())
+    temp_root = Path(os.getenv("CUREMENU_E2E_TMP", str(default_temp_root))).resolve()
+    temp_root.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="curemenu-e2e-davetli-", dir=temp_root) as temp_dir:
+        runtime_dir = Path(temp_dir)
+        port = _free_port()
+        base_url = f"http://127.0.0.1:{port}"
+        env = os.environ.copy()
+        env.update({
+            "APP_ENV": "test",
+            "GOOGLE_API_KEY": "e2e-placeholder-key",
+            "JWT_SECRET_KEY": "e2e-only-jwt-secret-not-for-production",
+            "CUREMENU_DB_PATH": str(runtime_dir / "davetli.db"),
+            "CHROMA_PERSIST_DIR": str(runtime_dir / "chroma"),
+            "CORS_ORIGINS": base_url,
+            "ALLOWED_HOSTS": "127.0.0.1,localhost,testserver",
+            "CUREMENU_COOKIE_SECURE": "false",
+            "LANGCHAIN_TRACING_V2": "false",
+            "EMBEDDINGS_LOCAL_ONLY": "true",
+            "QUOTA_BYPASS": "0",
+            "BETA_DAVETLI_EPOSTALAR": "davetli-a@ornek.com, Davetli-C@ornek.com ,davetli-d@ornek.com,davetli-e@ornek.com",
+            "PYTHONIOENCODING": "utf-8",
+        })
+        process = subprocess.Popen(
+            [sys.executable, "-m", "uvicorn", "api:app", "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"],
+            cwd=REPO_ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        output_lines: deque[str] = deque(maxlen=2000)
+        assert process.stdout is not None
+        thread = threading.Thread(target=_drain_server_output, args=(process.stdout, output_lines), daemon=True)
+        thread.start()
+        _wait_for_server(f"{base_url}/live", process, output_lines)
+        yield {"base_url": base_url, "env": env}
+        if process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=5)
+        thread.join(timeout=2)
+        process.stdout.close()

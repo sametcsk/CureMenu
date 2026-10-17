@@ -65,13 +65,13 @@
         <div class="rounded-lg border border-line bg-white p-6 shadow-soft sm:p-8">
             <div class="mb-7 text-center">
                 <h1 class="font-display text-2xl font-bold">Tekrar Hoş Geldin</h1>
-                <p class="mt-2 text-sm text-muted">Devam etmek için telefon numaran ve şifrenle giriş yap.</p>
+                <p class="mt-2 text-sm text-muted">Devam etmek için e-postan veya telefon numaran ve şifrenle giriş yap.</p>
             </div>
 
             <form id="loginForm" class="space-y-5">
                 <label class="block">
-                    <span class="mb-1 block text-sm font-bold">Telefon Numarası</span>
-                    <input id="phoneNumber" class="input-field" required maxlength="11" inputmode="numeric" pattern="^(05[0-9]{9}|5[0-9]{9})$" placeholder="5XX XXX XX XX" />
+                    <span class="mb-1 block text-sm font-bold">E-posta veya telefon</span>
+                    <input id="loginId" class="input-field" required maxlength="254" autocomplete="username" placeholder="ornek@eposta.com veya 5XX XXX XX XX" />
                 </label>
                 <label class="block">
                     <span class="mb-1 flex items-center justify-between text-sm font-bold">
@@ -108,7 +108,12 @@
             event.preventDefault();
             errorBox.classList.add('hidden');
             
-            const telefon = document.getElementById('phoneNumber').value.trim().replace(/\s/g, '');
+            const kimlik = document.getElementById('loginId').value.trim();
+            const epostaMi = kimlik.includes('@');
+            if (epostaMi ? !/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(kimlik) : !/^(05\d{9}|5\d{9}|\+905\d{9})$/.test(kimlik.replace(/\s/g, ''))) {
+                showError('Geçerli bir e-posta adresi ya da telefon numarası gir.');
+                return;
+            }
             const sifre = document.getElementById('password').value;
             const submitText = submitBtn.textContent;
             
@@ -116,7 +121,7 @@
             submitBtn.textContent = 'Giriş yapılıyor...';
 
             try {
-                const loginData = await window.AuthManager.login(telefon, sifre);
+                const loginData = await window.AuthManager.login(kimlik, sifre);
                 window.location.href = '/dashboard';
                 
             } catch (error) {

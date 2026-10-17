@@ -35,12 +35,15 @@ window.AuthManager = {
         return user;
     },
 
-    async login(telefon, sifre) {
+    // Giriş kimliği tek alandır: "@" içeriyorsa e-posta, değilse telefon (API iki yolu da destekler).
+    async login(kimlikGirdisi, sifre) {
+        const girdi = String(kimlikGirdisi || '').trim();
+        const govde = girdi.includes('@') ? { email: girdi.toLowerCase(), sifre } : { telefon: girdi.replace(/\s/g, ''), sifre };
         const loginRes = await fetch((window.API || '') + '/api/login', {
             method: 'POST',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ telefon, sifre }),
+            body: JSON.stringify(govde),
         });
         
         const loginData = await loginRes.json();
@@ -49,6 +52,7 @@ window.AuthManager = {
             throw new Error(loginData.detail || 'Giriş yapılamadı.');
         }
 
+        const telefon = loginData.kimlik || govde.email || govde.telefon;  // sunucunun kanonik oturum kimliği (önbellek anahtarı)
         localStorage.setItem('cm_telefon', telefon);
         localStorage.setItem('cm_kullanici_adi', loginData.kullanici_adi || '');
         localStorage.setItem('cm_has_profile', loginData.has_profile ? 'true' : 'false');
@@ -57,12 +61,15 @@ window.AuthManager = {
         return loginData;
     },
 
-    async register(telefon, kullanici_adi, sifre) {
+    // E-posta zorunlu (arayüzde), telefon isteğe bağlı: boş telefon istekte hiç gönderilmez.
+    async register(telefon, kullanici_adi, sifre, email) {
+        const govde = { kullanici_adi, sifre, email: String(email || '').trim().toLowerCase() };
+        if (telefon) govde.telefon = telefon;
         const registerRes = await fetch((window.API || '') + '/api/register', {
             method: 'POST',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ telefon, kullanici_adi, sifre }),
+            body: JSON.stringify(govde),
         });
         
         const registerData = await registerRes.json();
@@ -71,7 +78,7 @@ window.AuthManager = {
             throw new Error(registerData.detail || 'Kayıt yapılamadı.');
         }
         
-        localStorage.setItem('cm_telefon', telefon);
+        localStorage.setItem('cm_telefon', registerData.kimlik || telefon || govde.email);
         localStorage.setItem('cm_kullanici_adi', registerData.kullanici_adi || kullanici_adi || '');
         localStorage.setItem('cm_has_profile', 'false');
         localStorage.setItem('cm_onboarding_done', 'false');

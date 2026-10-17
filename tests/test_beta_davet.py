@@ -27,7 +27,7 @@ def test_listede_olmayan_eposta_403(client, monkeypatch):
     monkeypatch.setattr(settings, "BETA_DAVETLI_EPOSTALAR", "davetli@example.com")
     r = _kayit(client, "yabanci@example.com")
     assert r.status_code == 403
-    assert "davetli" in r.json()["detail"].lower()
+    assert "davet" in r.json()["detail"].lower()
     assert "davetli@example.com" not in r.text  # liste sızdırılmaz
 
 

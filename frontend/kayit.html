@@ -141,8 +141,12 @@
                                     <input id="fullName" class="input-field" required maxlength="40" pattern="^[A-Za-zÇçĞğİıÖöŞşÜü\s]+$" placeholder="Örn. Ayşe Yılmaz" />
                                 </label>
                                 <label class="block">
-                                    <span class="mb-1 block text-sm font-bold">Telefon</span>
-                                    <input id="phoneNumber" class="input-field" required maxlength="11" inputmode="numeric" pattern="^(05[0-9]{9}|5[0-9]{9})$" placeholder="5XX XXX XX XX" />
+                                    <span class="mb-1 block text-sm font-bold">E-posta</span>
+                                    <input id="email" type="email" class="input-field" required maxlength="254" autocomplete="email" pattern="^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$" placeholder="ornek@eposta.com" />
+                                </label>
+                                <label class="block">
+                                    <span class="mb-1 block text-sm font-bold">Telefon <span class="font-normal text-muted">(isteğe bağlı)</span></span>
+                                    <input id="phoneNumber" class="input-field" maxlength="11" inputmode="numeric" pattern="^(05[0-9]{9}|5[0-9]{9})$" placeholder="5XX XXX XX XX" />
                                 </label>
                                 <label class="block md:col-span-2">
                                     <span class="mb-1 block text-sm font-bold">Şifre</span>
@@ -375,13 +379,14 @@
 
             const kullanici_adi = document.getElementById('fullName').value.trim();
             const telefon = document.getElementById('phoneNumber').value.trim().replace(/\s/g, '');
+            const email = document.getElementById('email').value.trim().toLowerCase();
             const sifre = document.getElementById('password').value;
             const submitText = submitBtn.textContent;
             submitBtn.disabled = true;
             submitBtn.textContent = 'Profilin hazırlanıyor...';
 
             try {
-                await window.AuthManager.register(telefon, kullanici_adi, sifre);
+                await window.AuthManager.register(telefon, kullanici_adi, sifre, email);
                 window.CureMenuAnalytics?.track?.('signup_completed', { feature: 'onboarding' });
                 // KVKK (Görev 21c): onaylar sunucuya sürümüyle yazılır; sağlık rızası alınmadan profil kaydedilmez.
                 for (const tur of ['aydinlatma_okundu', 'kullanim_kosullari']) {
@@ -420,7 +425,7 @@
                     throw new Error(profileData.detail || 'Profil kaydedilemedi.');
                 }
 
-                localStorage.setItem('cm_telefon', telefon);
+                localStorage.setItem('cm_telefon', telefon || email);
                 window.CureMenuAnalytics?.track?.('health_profile_completed', { feature: 'onboarding' });
                 localStorage.setItem('cm_kullanici_adi', kullanici_adi);
                 localStorage.setItem('cm_has_profile', 'true');

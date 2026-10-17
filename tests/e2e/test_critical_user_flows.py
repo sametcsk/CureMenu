@@ -180,6 +180,7 @@ def test_register_wrong_password_login_and_logout(browser_page, e2e_base_url: st
 
     page.goto(f"{e2e_base_url}/kayit", wait_until="domcontentloaded")
     page.fill("#fullName", "Samet Test")
+    page.fill("#email", f"{phone}@ornek.com")
     page.fill("#phoneNumber", phone)
     page.fill("#password", password)
     # Hareket duzeyi zorunlu: bos birakilirsa adim 0 dogrulamasi ilerlemeyi engeller.
@@ -233,7 +234,7 @@ def test_register_wrong_password_login_and_logout(browser_page, e2e_base_url: st
     assert page.evaluate("key => localStorage.getItem(key)", other_account_key) == "keep"
 
     page.goto(f"{e2e_base_url}/giris", wait_until="domcontentloaded")
-    page.fill("#phoneNumber", phone)
+    page.fill("#loginId", phone)
     page.fill("#password", "wrong-password")
     page.click("#submitBtn")
     page.locator("#loginError").wait_for(state="visible")
