@@ -19,7 +19,7 @@ from src.db.retention import (
     gecerli_hesap_idleri_db,
     yetim_hesap_retention_db,
 )
-from src.db.telemetry import llm_usage_retention_db
+from src.db.telemetry import GERI_BILDIRIM_SAKLAMA_GUN, geri_bildirim_retention_db, llm_usage_retention_db
 from src.logger import get_logger, log_failure
 from src.memory import delete_expired_user_memory, delete_orphan_user_memory
 
@@ -49,6 +49,7 @@ def uygula(apply: bool = False, simdi: datetime | None = None) -> dict:
             kesim(settings.CUREMENU_ANALYTICS_RETENTION_DAYS), apply=apply
         ),
         "llm_usage": llm_usage_retention_db(kesim(LLM_USAGE_SAKLAMA_GUN), apply=apply),
+        "mesaj_geri_bildirim": geri_bildirim_retention_db(kesim(GERI_BILDIRIM_SAKLAMA_GUN), apply=apply),
         "fotograflar": fotograf_retention_db(kesim(FOTOGRAF_SAKLAMA_GUN), apply=apply),
         "butce_oneriler": butce_oneri_retention_db(kesim(BUTCE_ONERI_SAKLAMA_GUN), apply=apply),
         "silinmis_hesap_satirlari": yetim_hesap_retention_db(apply=apply),
@@ -60,6 +61,7 @@ def uygula(apply: bool = False, simdi: datetime | None = None) -> dict:
         "etkilesim_karar_hafiza": genel,
         "analytics_events": settings.CUREMENU_ANALYTICS_RETENTION_DAYS,
         "llm_usage": LLM_USAGE_SAKLAMA_GUN,
+        "mesaj_geri_bildirim": GERI_BILDIRIM_SAKLAMA_GUN,
         "fotograf": FOTOGRAF_SAKLAMA_GUN,
         "butce_oneri": BUTCE_ONERI_SAKLAMA_GUN,
         "silinmis_hesap_en_gec": SILINMIS_HESAP_EN_GEC_GUN,

@@ -19,3 +19,12 @@ def test_alt_sekme_cubugu_sabit_genislik_dayatmaz():
 
 def test_modal_aciksa_yuzen_curebot_dugmesi_gizlenir():
     assert 'body:has(.fixed.inset-0:not(.hidden)) .cm-assistant-root:not([data-open="true"]) { display: none; }' in WIDGET
+
+
+def test_geri_bildirim_widget_serbest_metin_alani_icermez_ve_sabit_nedenleri_tasir():
+    assert 'event === "mesaj_id"' not in WIDGET and 'eventName === "mesaj_id"' in WIDGET
+    for kod in ("yanlis_bilgi", "anlasilmadi", "gereksiz_uyari", "eksik_cevap", "diger"):
+        assert f'"{kod}"' in WIDGET
+    govde = WIDGET[WIDGET.index("geriBildirimGoster()"):WIDGET.index("showError(msg)")]
+    assert "textarea" not in govde.lower() and 'createElement("input")' not in govde  # kurucu kararı: serbest not YOK
+    assert "/api/chat/geri-bildirim" in govde

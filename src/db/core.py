@@ -1151,6 +1151,9 @@ def _ensure_db() -> None:
 
     _faz0019_porsiyon_tarih(cursor)
 
+    from src.db.telemetry import geri_bildirim_ddl  # 0020 (DDL telemetry.py'de: core.py 800 satır borcu büyümesin)
+    geri_bildirim_ddl(cursor)
+
     conn.commit()
     conn.close()
     _db_initialized = True
