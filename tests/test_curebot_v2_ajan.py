@@ -177,7 +177,7 @@ def test_http_ajan_yaniti_v1_uyumlu_sema(client, sahte_llm, monkeypatch):
     r = client.post("/api/chat/v2", json={"mesaj": "bugün ne yesem", "kimin_icin": "kendim"})
     assert r.status_code == 200, r.text
     g = r.json()
-    assert set(g) == {"reply", "kartlar", "mod", "kullanilan_araclar"}
+    assert set(g) == {"reply", "kartlar", "mod", "kullanilan_araclar", "mesaj_id"}
     assert g["mod"] == "oneri" and g["reply"] == "Akşam için bir sebze yemeği iyi olur." and g["kartlar"] == []
 
 
