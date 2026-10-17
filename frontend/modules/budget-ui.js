@@ -116,7 +116,7 @@
 
     function sodyumCubugu(t, hedef, asimi) {
         const s = hedef.sodyum_mg_ust;
-        const kutu = h('div', 'min-w-0 flex-1');
+        const kutu = h('div', 'min-w-0 basis-full flex-1 sm:basis-0');
         kutu.appendChild(h('p', 'text-sm font-bold', 'Sodyum'));
         const ust = s.deger;
         if (ust == null) {

@@ -205,6 +205,7 @@ def test_h_plan_ogunu_fotografsiz_yedim_butce_karti_guncellenir(butce_sayfasi, e
     page.set_viewport_size({"width": 375, "height": 900})
     _ekrani_ac(page)
     assert page.locator("#budgetSnackOpen, #habitsPanel, #snackAd, #budgetCard input[type=number]").count() == 0  # giriş alanı yok
+    assert page.locator("#budgetSummary [role=progressbar]").bounding_box()["width"] > 200  # 375px: sodyum sütunu sıkışıp taşmaz
     once = _bugun(context, e2e_base_url)["tuketilen"]["kalori"]
     _goruntu(page, "sonra_butce_karti_375.png", "gorev29")
 

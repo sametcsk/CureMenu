@@ -18,7 +18,7 @@ from src.budget.haftalik import haftalik_ozet
 from src.budget.hedef import gunluk_hedef
 from src.budget.oneri import AdayGetirici, atistirmalik_etkisi
 from src.db.budget import (
-    aliskanliklar_getir_db, kalem_ekle_db, kalemler_getir_db,
+    kalem_ekle_db, kalemler_getir_db,
     oneri_getir_db, oneri_isaretini_geri_al_db, oneri_kaydet_db, oneri_uygulandi_isaretle_db,
     override_getir_db, porsiyon_yaz_db, porsiyonlar_getir_db,
 )
@@ -68,7 +68,9 @@ def gun_durumu(b: Baglam, tarih: date) -> dict[str, Any]:
     # plan değişse/yeniden üretilse de geçmiş gün değişmez. Tarihsiz eski kayıtlar buraya hiç girmez.
     ogunler = kopyali_ogunler(ogunler, tarihli_durumlar_getir_db(b.account_id, b.target_key, iso, conn=b.db),
                               b.plan_ref, gun)
-    yerlesen, reddedilen = alsk.yerlestir(aliskanliklar_getir_db(b.account_id, b.target_key, conn=b.db), tarih, b.denetle)
+    # Görev 29: eski `budget_habits` kayıtları hesaba GİRMEZ (kullanıcı artık göremez/silemez); tablo yalnız dışa aktarma/silme için durur.
+    yerlesen: list[dict[str, Any]] = []
+    reddedilen: list[dict[str, Any]] = []
     durum = gunluk_durum(
         iso, hedef, ogunler, makro_ozeti_db(b.kimlik, b.makro_key, iso, conn=b.db),
         kalemler_getir_db(b.account_id, b.target_key, iso, conn=b.db), yerlesen,

@@ -175,7 +175,17 @@ def test_makro_ekle_devre_disi_hicbir_satir_yazmaz_yonlendirme_metni_doner(hazir
     conn.close()
     assert sayi == 0
     assert cevap == MAKRO_SOHBETTEN_KAYDEDILMEDI
-    assert "yedim" in cevap and "bana yazabilirsin" in cevap and "takip kart" not in cevap.casefold()
+    assert "yedim" in cevap and "takip kart" not in cevap.casefold()
+    for yasak in ("yakında", "kaydettim", "kaydedildi"):
+        assert yasak not in cevap.casefold()
+
+
+def test_sistem_promptu_yazan_makro_ekle_varsayimi_tasimaz():
+    """Bağımsız klinik inceleme (Görev 29): prompt'ta 'yeniyi kaydet' / makro_ekle(kisi ... yazma varsayımı kalmaz."""
+    from src.curebot_tools import CUREBOT_SISTEM_TALIMATI as p
+
+    assert "yeniyi kaydet" not in p and "makro_ekle(kisi" not in p and "YAZAR" not in p
+    assert "kaydettim" in p  # "kaydettim DEME" talimatı duruyor
 
 
 # --- 2. Fail closed ---------------------------------------------------------

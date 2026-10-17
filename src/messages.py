@@ -297,8 +297,7 @@ def kullanici_hatasi(hata: Exception | str) -> str:
 # Tek takip yolu plandaki öğünü "yedim" işaretlemek; plan dışı yeme Görev 30'da (v2) onaylı tablodan gelecek.
 MAKRO_SOHBETTEN_KAYDEDILMEDI = (
     "Şu an sohbetten öğün kaydedemiyorum, bu yüzden bir şey kaydedilmedi. "
-    "Plandaki öğünü 'yedim' olarak işaretle. Plan dışı yediklerini bana yazabilirsin; "
-    "yakında akşam yemeğini buna göre düzenleyebileceğim."
+    "Plandaki öğünü 'yedim' olarak işaretleyebilirsin."
 )
 
 
@@ -386,7 +385,10 @@ CIKIS_GUVENLI_DEGIL = (
     "Hazırlanan cevabı profilindeki kısıtlarla güvenle eşleştiremediğim için göstermiyorum. "
     "Kural motorunun kararları aşağıdaki kartta. İstersen kısıtlarına uygun bir alternatif önermemi isteyebilirsin."
 )
-KAYIT_SOHBETTEN_YAPILMAZ = MAKRO_SOHBETTEN_KAYDEDILMEDI
+KAYIT_SOHBETTEN_YAPILMAZ = (  # ayrı sabit: Görev 30'da iki metin ayrışabilir
+    "Şu an sohbetten öğün kaydedemiyorum, bu yüzden bir şey kaydedilmedi. "
+    "Plandaki öğünü 'yedim' olarak işaretleyebilirsin."
+)
 TAHLIL_YORUMLANMAZ = (
     "Tahlil değerlerini yorumlayamam; bunlara göre teşhis, ilaç ya da doz önerisi de veremem. "
     "Bu sonucu, özellikle beklenmedik ya da referans aralığının dışında çıktıysa, en kısa sürede hekiminle paylaş. "

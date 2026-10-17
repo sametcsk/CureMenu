@@ -54,3 +54,40 @@ def test_kaldirilan_uclar_410(client, yontem, yol):
     assert r.status_code == 410, r.text
     assert r.json()["detail"] == ELLE_GIRIS_KALDIRILDI
     assert "yedim" in ELLE_GIRIS_KALDIRILDI and "CureBot" in ELLE_GIRIS_KALDIRILDI
+
+
+def test_eski_aliskanlik_kayitlari_butce_hesabina_girmez(client):
+    """Görev 29: `budget_habits` satırı durur (dışa aktarma/silme) ama günlük bütçeye ASLA girmez."""
+    from test_budget_api import _hazirla
+
+    from src.db.budget import aliskanlik_ekle_db, aliskanliklar_getir_db
+    from src.db.profiles import account_id_cozumle
+
+    telefon = "5554440029"
+    _hazirla(client, telefon, "Eski Alisk")
+    aid = account_id_cozumle(telefon)
+    aliskanlik_ekle_db(aid, "kendim", "sabah kahvesi", 500.0, 300.0, "sabah", "her_gun")
+    assert len(aliskanliklar_getir_db(aid, "kendim")) == 1  # tablo satırı duruyor
+
+    d = client.get("/api/budget/today").json()
+
+    assert d["tuketilen"]["kalori"] == 0 and d["tuketilen"]["sodyum_mg"] == 0
+    assert "aliskanlik" not in {k["kaynak"] for k in d["tuketilen"]["kalemler"]}
+    assert d["reddedilen_aliskanliklar"] == []
+    export = client.get("/api/account/export").json()
+    assert "sabah kahvesi" in str(export)  # dışa aktarma kapsamı değişmedi
+
+
+def test_410_uclari_dondurulmus_oneri_koduna_hic_ulasmaz(client, monkeypatch):
+    from src.budget import oneri, servis
+
+    cagrilar = []
+    for modul, ad in ((servis, "atistirmalik_onizle"), (servis, "oneriyi_uygula"), (oneri, "atistirmalik_etkisi"),
+                      (servis, "atistirmalik_etkisi")):
+        monkeypatch.setattr(modul, ad, lambda *a, _ad=ad, **k: cagrilar.append(_ad), raising=False)
+    login_with_profile(client, "+905550002902", "Dondurulmus")
+    for yontem, yol in (("post", "/api/budget/snack-preview"), ("post", "/api/budget/apply-suggestion"),
+                        ("get", "/api/budget/habits"), ("post", "/api/budget/habits"), ("post", "/api/macros/entry")):
+        r = getattr(client, yontem)(yol, **({"json": {"ad": "x", "oneri_id": "abcdefgh1"}} if yontem == "post" else {}))
+        assert r.status_code == 410, yol
+    assert cagrilar == []
