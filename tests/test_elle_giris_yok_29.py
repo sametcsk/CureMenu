@@ -5,10 +5,39 @@ ve bu uçlara fetch çağrısı kalmaz. Profil alanları (yaş, boy, kilo) kapsa
 """
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
 import pytest
 from test_api import login_with_profile
 
 from src.messages import ELLE_GIRIS_KALDIRILDI
+
+FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
+KAYNAKLAR = [p for p in FRONTEND.rglob("*") if p.suffix in {".js", ".html"} and "vendor" not in p.parts]
+
+# Sayı girişi: HTML `type="number"` ya da JS `type: 'number'` — aynı satırda besin değeri sözcüğü geçerse yasak.
+SAYI_GIRISI = re.compile(r"""type\s*[=:]\s*["']number["']""", re.I)
+BESIN_SOZCUGU = re.compile(r"kalori|sodyum|makro|protein|karbonhidrat|yag_g|snack|atistirmalik|alisk|habit|besin", re.I)
+# 410 dönen uçlar: `macros/entry/{id}` (DELETE) serbest; `macros/entry` yalın ve `macros/summary` yasak.
+KALDIRILAN_UC = re.compile(r"snack-preview|apply-suggestion|budget/habits|[\"'`]habits[\"'`/?]|macros/summary|macros/entry(?![/\w$])")
+
+
+def test_frontend_kaynaklari_bulundu():
+    assert any(p.name == "budget-ui.js" for p in KAYNAKLAR)
+
+
+@pytest.mark.parametrize("yol", KAYNAKLAR, ids=lambda p: str(p.relative_to(FRONTEND)))
+def test_frontendde_besin_degeri_sayi_girisi_yok(yol):
+    for no, satir in enumerate(yol.read_text(encoding="utf-8").splitlines(), 1):
+        assert not (SAYI_GIRISI.search(satir) and BESIN_SOZCUGU.search(satir)), f"{yol.name}:{no} besin değeri sayı girişi"
+
+
+@pytest.mark.parametrize("yol", KAYNAKLAR, ids=lambda p: str(p.relative_to(FRONTEND)))
+def test_frontend_kaldirilan_uclari_cagirmaz(yol):
+    for no, satir in enumerate(yol.read_text(encoding="utf-8").splitlines(), 1):
+        assert not KALDIRILAN_UC.search(satir), f"{yol.name}:{no} kaldırılan uca çağrı"
+
 
 @pytest.mark.parametrize("yontem,yol", [
     ("post", "/api/budget/snack-preview"),

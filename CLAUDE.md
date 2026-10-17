@@ -50,6 +50,7 @@ In this order — the first that applies runs first; they stack, they do not rep
   - İstisna (Görev 28-3, 2026-10-17, Samet onaylı): yalnız `/sifre-sifirla` sayfası ve profilde "Şifre değiştir" formu.
   - İstisna (Görev 28-3 merge, 2026-10-17, Samet onaylı): `giris.html`'e yalnız "Şifreni mi unuttun? Bize yaz: {{DESTEK_ILETISIM}}" metni (değer `DESTEK_ILETISIM` ayarından, yasal alanlarla aynı yer tutucu kapısı).
   - İstisna (Görev 28-3b, 2026-10-17, Samet onaylı): yalnız `kayit.html` (e-posta zorunlu, telefon isteğe bağlı), `giris.html` (tek alan "E-posta veya telefon") ve `auth-manager.js` (iki API yolu); başka değişiklik yok.
+  - İstisna (Görev 29-3, 2026-10-17, Samet onaylı): yalnız KALDIRMA ve "yedim" düğmeleri — `budget-ui.js` (atıştırmalık formu + alışkanlık paneli çıkar, kart yalnız gösterim), `dashboard.html` (alışkanlık paneli, onboarding alışkanlık adımı, atıştırmalık düğmesi), `weekly-plan-manager.js` ("📸 Fotoğrafla işaretle" / "Fotoğrafsız işaretle", yedim sonrası bütçe kartı yenileme), `profile-family-manager.js` (onboarding alışkanlık çağrısı). Yeni ekran/kütüphane yok; koruma: `tests/test_elle_giris_yok_29.py`.
   - **Faz 2 — B2B (Diyetisyen Web Paneli):** React (Next.js) + Tailwind CSS + Shadcn UI (v0.dev / 21st.dev standartları).
   - **Faz 2 — B2C (Mobil Uygulama):** React Native (Expo) + NativeWind (Tailwind CSS).
   - **UI Minimalizmi:** Gereksiz 3. parti UI/animasyon kütüphane şişkinliği yok; Tailwind CSS ve Shadcn/v0.dev standartları kullanılır. React'e geçiş framework şişkinliğine izin vermez.

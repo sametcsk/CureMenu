@@ -1,8 +1,8 @@
 /**
- * Günlük bütçe ekranları (Görev 23b): özet kartı, atıştırmalık akışı, haftalık eğilim, alışkanlıklar.
+ * Günlük bütçe ekranları (Görev 23b): özet kartı ve haftalık eğilim; YALNIZ GÖSTERİM.
+ * Ürün değişmezi (Görev 29): kullanıcı burada besin değeri girmez; atıştırmalık ve alışkanlık girişi kaldırıldı.
  *
- *   GET  /api/budget/today          POST /api/budget/snack-preview     POST /api/budget/apply-suggestion
- *   GET  /api/budget/week           GET/POST/DELETE /api/budget/habits
+ *   GET  /api/budget/today          GET  /api/budget/week
  *
  * Sayı burada ÜRETİLMEZ: her değer API'den gelir, yalnız biçimlenir. "Bilinmiyor" alanı 0 gösterilmez,
  * "yaklaşık" değerin başına "~" konur. Tüm metin textContent ile yazılır (innerHTML yok). Dil nötrdür:
@@ -27,32 +27,11 @@
         profilYok: 'Önce profilini oluştur; bütçe profil bilgilerine göre hesaplanır.',
         hata: 'Bütçe şu an gösterilemiyor. Birazdan tekrar dene.',
         riza: 'Bütçeyi görmek için sağlık verisi rızası gerekli.',
-        snackAc: 'Bir şey yedim / yiyeceğim',
-        snackBeyan: 'Girdiğin değerler kullanıcı beyanı olarak işaretlenir (~). Boş bıraktığın değer "bilinmiyor" sayılır.',
-        aramaYok: 'Eşleşen kayıt yok; adı ve isteğe bağlı değerleri kendin girebilirsin (girmediğin değer "bilinmiyor" sayılır).',
-        aramaEslenemedi: 'Bu yemek için kaynaklı veri yok; değerleri kendin girebilirsin',
-        uygula: 'Uygula', kaydet: 'Kaydet', simdiDegil: 'Şimdilik değil',
-        suresiDoldu: 'Önerinin süresi doldu ya da plan değişti. Güncel durumla yeniden hesaplıyorum.',
-        hipoglisemi: 'İlaçlarınız nedeniyle porsiyon küçültme önerilmiyor; diyetisyeninize danışın.',
-        asimBilgi: 'Bu kalemle gün sonu tahmini hedefin üzerine çıkıyor. Bu yalnız bilgidir; yarının hedefi değişmez.',
-        icindeBilgi: 'Bu kalem günün hedefinin içinde kalıyor.',
-        kaloriBilinmiyor: 'Kalem kalorisi girilmediği için etki hesaplanamadı. Kaydedersen "bilinmiyor" olarak sayılır.',
-        hedefYokBilgi: 'Kalori hedefi belirlenmediği için porsiyon önerisi yapılmıyor.',
-        guvenlik: 'Bu kalem profilindeki bir güvenlik kuralına takılıyor; kaydedilmedi.',
         haftaAsim: 'Bu hafta birkaç gün hedefin üzerine çıkıldı. CureBot ile konuşmak ister misin?',
         curebotAc: 'CureBot ile konuş',
         yurtdisiAciklama: 'CureBot, verilerin yurt dışındaki yapay zekâ hizmetiyle işlenmesi için açık rıza ister. Rıza vermeden de bütçeni kullanmaya devam edebilirsin.',
         rizaAc: 'Rıza ayarlarını aç',
-        habitBaslik: 'Vazgeçemediklerim',
-        habitAciklama: 'Gün içinde vazgeçmek istemediğin şeyleri ekle (ör. sabah kahvesi). Her biri kaydedilmeden önce güvenlik kontrolünden geçer.',
-        habitOnayMetni: 'Bu alışkanlığı güvenlik kontrolünden sonra kaydetmeyi onaylıyorum.',
-        habitBos: 'Henüz alışkanlık eklemedin.',
-        habitOnayla: 'Onaylıyorum, kaydet',
-        habitKaydedildi: 'Kaydedildi.',
-        habitReddedildi: 'Kaydedilmedi: bu alışkanlık güvenlik kuralına takıldı.',
     });
-    const SAAT = Object.freeze({ sabah: 'Sabah', ogle: 'Öğle', aksam: 'Akşam', gece: 'Gece' });
-    const SIKLIK = Object.freeze({ her_gun: 'Her gün', hafta_ici: 'Hafta içi', hafta_sonu: 'Hafta sonu' });
     // Sabit, nötr cümleler (Görev 23c): yalnız hangi dilimde yoğunlaştığını söyler; telafi/yargı yok.
     const DILIM_NOTU = Object.freeze({
         sabah: 'hedefin üzerine çıkılan günlerde tüketimin çoğu sabah diliminde.',
@@ -60,17 +39,8 @@
         aksam: 'hedefin üzerine çıkılan günlerde tüketimin çoğu akşam diliminde.',
         ara: 'hedefin üzerine çıkılan günlerde tüketimin çoğu ara öğünlerde.',
     });
-    const NEDEN = Object.freeze({
-        hipoglisemi_riskli_ilac: METIN.hipoglisemi,
-        asim_olacak: METIN.asimBilgi,
-        butce_icinde: METIN.icindeBilgi,
-        butce_icinde_alt_sinir: METIN.icindeBilgi,
-        kalem_kalorisi_bilinmiyor: METIN.kaloriBilinmiyor,
-        kalori_hedefi_yok: METIN.hedefYokBilgi,
-        kalem_guvenlik_kurali: METIN.guvenlik,
-    });
 
-    const durum = { kimin: 'kendim', onizleme: null, sonKalem: null };
+    const durum = { kimin: 'kendim' };
     const el = (id) => document.getElementById(id);
 
     function h(etiket, sinif, metin, ozellikler) {
@@ -98,7 +68,6 @@
         }
     }
 
-    const json = (govde) => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(govde) });
 
     // ── Biçimleme (değer API'den; null = bilinmiyor, asla 0 değil) ──
     const sayi = (v) => Math.round(Number(v)).toLocaleString('tr-TR');
@@ -248,184 +217,6 @@
         ozetCiz(data);
     }
 
-    // ── 2. Atıştırmalık akışı ──
-    function alanEtiket(ebeveyn, etiket, input) {
-        const k = h('label', 'block text-sm font-bold');
-        k.appendChild(document.createTextNode(etiket));
-        input.classList.add('mt-1', 'w-full', 'rounded-lg', 'border-outline-variant', 'p-3', 'font-normal');
-        k.appendChild(input);
-        ebeveyn.appendChild(k);
-        return input;
-    }
-
-    function snackFormu() {
-        const kok = el('budgetSnack');
-        kok.replaceChildren();
-        kok.classList.remove('hidden');
-        const f = h('form', 'quiet-card space-y-3 p-4', null, { 'aria-label': 'Atıştırmalık ekle' });
-        f.appendChild(h('p', 'text-xs text-on-surface-variant', METIN.snackBeyan));
-        const ad = alanEtiket(f, 'Ne yedin / yiyeceksin?', h('input', '', null, { type: 'text', maxlength: '120', required: '', id: 'snackAd', autocomplete: 'off' }));
-        const oneriKutu = h('ul', 'space-y-1', null, { id: 'snackOneri', 'aria-label': 'Öneriler' });
-        const secilenKutu = h('div', 'text-xs text-on-surface-variant', null, { id: 'snackSecilen', 'aria-live': 'polite' });
-        f.append(oneriKutu, secilenKutu);
-        const k = alanEtiket(f, 'Kalori (kcal, isteğe bağlı)', h('input', '', null, { type: 'number', min: '0', max: '5000', step: '1', id: 'snackKalori' }));
-        const s = alanEtiket(f, 'Sodyum (mg, isteğe bağlı)', h('input', '', null, { type: 'number', min: '0', max: '20000', step: '1', id: 'snackSodyum' }));
-        durum.secilen = null;
-        let zamanlayici = null;
-        // Öneri seçilirse değerler aramadan (kaynaklı) gelir; alanlar kilitlenir. Ad değişirse seçim düşer, serbest giriş geri döner.
-        const sec = (oneri) => {
-            durum.secilen = oneri;
-            ad.value = oneri.ad;
-            k.value = oneri.kalori == null ? '' : String(oneri.kalori);
-            s.value = oneri.sodyum_mg == null ? '' : String(oneri.sodyum_mg);
-            k.readOnly = s.readOnly = true;
-            oneriKutu.replaceChildren();
-            secilenKutu.replaceChildren(h('p', '', `Kaynak: ${kaynakEtiketi(oneri)} · ${oneri.porsiyon ? oneri.porsiyon.metin : ''}`),
-                h('p', '', `Potasyum: ${mg(oneri.potasyum_mg, oneri.yaklasik)} · Fosfor: ${mg(oneri.fosfor_mg, oneri.yaklasik)}`));
-            if (oneri.uyari) secilenKutu.appendChild(h('p', '', oneri.uyari, { role: 'status' }));
-        };
-        ad.addEventListener('input', () => {
-            if (durum.secilen) { durum.secilen = null; k.readOnly = s.readOnly = false; k.value = s.value = ''; secilenKutu.replaceChildren(); }
-            clearTimeout(zamanlayici);
-            const q = ad.value.trim();
-            if (q.length < 2) { oneriKutu.replaceChildren(); return; }
-            zamanlayici = setTimeout(() => oneriAra(q, oneriKutu, sec), 250);
-        });
-        const alt = h('div', 'flex gap-2');
-        alt.appendChild(h('button', 'btn-primary px-5 py-2 font-bold', 'Etkisini göster', { type: 'submit' }));
-        const iptal = h('button', 'btn-secondary px-5 py-2 font-bold', 'Vazgeç', { type: 'button' });
-        iptal.addEventListener('click', () => { kok.classList.add('hidden'); kok.replaceChildren(); });
-        alt.appendChild(iptal);
-        f.appendChild(alt);
-        f.appendChild(h('div', '', null, { id: 'snackSonuc', 'aria-live': 'polite' }));
-        f.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const sayiOrNull = (i) => (i.value.trim() === '' ? null : Number(i.value));
-            durum.sonKalem = durum.secilen
-                ? { ad: durum.secilen.ad, arama_ref: durum.secilen.ref, secilen: durum.secilen }
-                : { ad: ad.value.trim(), kalori: sayiOrNull(k), sodyum_mg: sayiOrNull(s) };
-            onizle();
-        });
-        kok.appendChild(f);
-        ad.focus();
-    }
-
-    function kaynakEtiketi(o) {
-        if (o.kaynak === 'usda_sr_legacy_v1') return o.food_id ? `USDA (${o.food_id})` : 'USDA';
-        return o.tur === 'tarif' ? 'tarif kaydı (tahmin içerebilir)' : String(o.kaynak || METIN.bilinmiyor);
-    }
-
-    // Yemek adı arama (deterministik, LLM yok): sonuç listesi; eşlenemeyen yemekte nedeni gösterir, değer UYDURMAZ.
-    async function oneriAra(q, kutu, sec) {
-        let data = null;
-        try { ({ data } = await safeFetchJson(`${API}/api/foods/search?q=${encodeURIComponent(q)}`)); } catch (_e) { data = null; }
-        kutu.replaceChildren();
-        if (!data || !data.success) return;
-        (data.sonuclar || []).forEach((o) => {
-            const li = h('li');
-            const b = h('button', 'btn-secondary w-full px-3 py-2 text-left text-sm', null, { type: 'button' });
-            b.appendChild(h('span', 'font-bold', o.ad));
-            b.appendChild(document.createTextNode(` · ${o.porsiyon ? o.porsiyon.metin : ''} · ${kcal(o.kalori, o.yaklasik)}`
-                + (o.cozulen_ad ? ` · ${o.sorgu_adi} → ${o.cozulen_ad} olarak hesaplandı` : '')));
-            b.addEventListener('click', () => sec(o));
-            li.appendChild(b);
-            kutu.appendChild(li);
-        });
-        if (data.taslak) {  // tanımlı ama diyetisyen onayı bekliyor: sayı YOK, yalnız bilgi
-            kutu.appendChild(h('li', 'text-xs text-on-surface-variant', data.taslak.mesaj, { 'data-taslak-yemek': '' }));
-        } else if (data.engellenen) {
-            kutu.appendChild(h('li', 'text-xs text-on-surface-variant', data.engellenen.neden, { 'data-engellenen-yemek': '' }));
-        } else if (data.eslenemeyen) {
-            kutu.appendChild(h('li', 'text-xs text-on-surface-variant', `${METIN.aramaEslenemedi} (${data.eslenemeyen.neden})`));
-        } else if (!(data.sonuclar || []).length) {
-            kutu.appendChild(h('li', 'text-xs text-on-surface-variant', METIN.aramaYok));
-        }
-    }
-
-    async function onizle() {
-        const sonuc = el('snackSonuc');
-        sonuc.textContent = METIN.yukleniyor;
-        const { secilen: _secilen, ...gonderilecek } = durum.sonKalem;  // seçilen kaydın değerleri GÖNDERİLMEZ; sunucu ref'ten çözer
-        const govde = { kimin_icin: durum.kimin, ...gonderilecek };
-        Object.keys(govde).forEach((x) => { if (govde[x] === null) delete govde[x]; });
-        const { res, data } = await api('snack-preview', json(govde));
-        if (!res || !res.ok || !data) { sonuc.textContent = hataMetni(data, METIN.hata); return; }
-        durum.onizleme = data;
-        onizlemeCiz(sonuc, data);
-    }
-
-    function etkiSatiri(ebeveyn, etiket, metin) {
-        const p = h('p', 'text-sm');
-        p.appendChild(h('span', 'font-bold', `${etiket}: `));
-        p.appendChild(document.createTextNode(metin));
-        ebeveyn.appendChild(p);
-    }
-
-    function oneriMetni(o) {
-        const d = (o.degisiklikler || [])[0];
-        if (o.tur === 'porsiyon_kucult') {
-            return o.degisiklikler.map((x) => `${x.ad} porsiyonunun %${Math.round(x.yeni_oran * 100)}'i`).join(' · ');
-        }
-        if (o.tur === 'yemek_degistir' && d) return `${d.eski_ad} yerine: ${d.yeni_ad} (${kcal(d.yeni_kalori, d.yeni_yaklasik)})`;
-        return NEDEN[o.neden] || '';
-    }
-
-    function onizlemeCiz(kok, o) {
-        kok.replaceChildren();
-        if (!o.oneri_id) {
-            kok.appendChild(h('p', 'mt-3 text-sm', METIN.guvenlik, { role: 'alert' }));
-            return;
-        }
-        const kalem = durum.sonKalem;
-        const etki = h('div', 'mt-3 space-y-1');
-        etki.appendChild(h('p', 'text-sm font-bold', 'Etkisi'));
-        if (kalem.secilen) {  // arama sonucu: kaynaklı değer; "~" yalnız yaklaşık bayraklıysa
-            const sc = kalem.secilen;
-            etkiSatiri(etki, `${sc.ad} (kaynak: ${kaynakEtiketi(sc)})`, `${kcal(sc.kalori, sc.yaklasik)} · ${mg(sc.sodyum_mg, sc.yaklasik)}`);
-            etkiSatiri(etki, 'Potasyum · Fosfor', `${mg(sc.potasyum_mg, sc.yaklasik)} · ${mg(sc.fosfor_mg, sc.yaklasik)}`);
-        } else {
-            etkiSatiri(etki, `${kalem.ad} (kullanıcı beyanı)`, `${kcal(kalem.kalori, true)} · ${mg(kalem.sodyum_mg, true)}`);
-            etkiSatiri(etki, 'Potasyum · Fosfor', `${METIN.bilinmiyor} · ${METIN.bilinmiyor}`);
-        }
-        const s = o.durum_sonrasi || {};
-        etkiSatiri(etki, 'Gün sonu tahmini kalori', `${s.kalori_alt_sinir ? 'en az ' : ''}${kcal(s.kalori)}`);
-        etkiSatiri(etki, 'Gün sonu tahmini sodyum', `${s.sodyum_alt_sinir ? 'en az ' : ''}${mg(s.sodyum_mg)}`);
-        if (s.asim_kalori > 0) etkiSatiri(etki, 'Kalori', `Hedefin ${kcal(s.asim_kalori)} üzerinde`);
-        if (s.asim_sodyum_mg > 0) etkiSatiri(etki, 'Sodyum', `Üst sınırın ${mg(s.asim_sodyum_mg)} üzerinde`);
-        kok.appendChild(etki);
-
-        const kart = h('div', 'mt-3 rounded-lg border border-outline-variant p-3', null, { 'data-oneri-tur': o.tur });
-        kart.appendChild(h('p', 'text-sm font-bold', o.tur === 'bilgi' ? 'Bilgi' : 'Öneri'));
-        kart.appendChild(h('p', 'text-sm', oneriMetni(o) || NEDEN[o.neden] || ''));
-        if (o.tur !== 'bilgi') kart.appendChild(h('p', 'text-xs text-on-surface-variant', 'Uygulamazsan plan değişmez.'));
-        const dugmeler = h('div', 'mt-3 flex gap-2');
-        const uygula = h('button', 'btn-primary px-4 py-2 font-bold', o.tur === 'bilgi' ? METIN.kaydet : METIN.uygula, { type: 'button' });
-        uygula.addEventListener('click', () => uygulaOneri(o.oneri_id));
-        const degil = h('button', 'btn-secondary px-4 py-2 font-bold', METIN.simdiDegil, { type: 'button' });
-        degil.addEventListener('click', () => { el('budgetSnack').classList.add('hidden'); el('budgetSnack').replaceChildren(); });
-        dugmeler.append(uygula, degil);
-        kart.appendChild(dugmeler);
-        kok.appendChild(kart);
-    }
-
-    async function uygulaOneri(id) {
-        const sonuc = el('snackSonuc');
-        const { res, data } = await api('apply-suggestion', json({ kimin_icin: durum.kimin, oneri_id: id }));
-        if (res && res.ok) {
-            el('budgetSnack').classList.add('hidden');
-            el('budgetSnack').replaceChildren();
-            await Promise.all([bugunuYukle(), haftayiYukle()]);
-            window.WeeklyPlanManager?.loadMealStatuses?.();
-            return;
-        }
-        if (res && [409, 410].includes(res.status)) {
-            sonuc.replaceChildren(h('p', 'mt-3 text-sm', METIN.suresiDoldu, { role: 'alert' }));
-            await onizle();
-            return;
-        }
-        sonuc.replaceChildren(h('p', 'mt-3 text-sm', hataMetni(data, METIN.hata), { role: 'alert' }));
-    }
-
     // ── 3. Haftalık eğilim ──
     let grafik = null;
     let sodyumGrafik = null;
@@ -528,110 +319,13 @@
         kok.appendChild(kutu);
     }
 
-    // ── 4. Alışkanlıklar ──
-    function habitMesaj(metin, nedenler, teknik) {
-        const kok = el('habitMesaj');
-        if (!kok) return;
-        kok.replaceChildren(h('p', 'text-sm', metin, { role: 'alert' }));
-        (nedenler || []).forEach((n) => kok.appendChild(h('p', 'text-sm text-on-surface-variant', String(n))));
-        (teknik || []).forEach((k) => kok.appendChild(h('p', 'text-xs text-on-surface-variant', `Kural: ${k}`)));
-    }
-
-    async function alisklariYukle() {
-        const kok = el('habitList');
-        if (!kok) return;
-        const { res, data } = await api(`habits?kimin_icin=${encodeURIComponent(durum.kimin)}`);
-        kok.replaceChildren();
-        if (!res || !res.ok || !data || !Array.isArray(data.aliskanliklar)) return;
-        if (!data.aliskanliklar.length) { kok.appendChild(h('p', 'text-sm text-on-surface-variant', METIN.habitBos)); return; }
-        data.aliskanliklar.forEach((a) => {
-            const satir = h('div', 'flex items-center justify-between gap-3 rounded-lg border border-outline-variant p-3', null, { 'data-habit-id': a.id || a.habit_id || '' });
-            const m = h('div', 'min-w-0');
-            m.appendChild(h('p', 'font-bold', a.ad));
-            m.appendChild(h('p', 'text-xs text-on-surface-variant',
-                `${SAAT[a.saat_dilimi] || a.saat_dilimi} · ${SIKLIK[a.siklik] || a.siklik} · ${kcal(a.kalori, true)} · ${mg(a.sodyum_mg, true)}`));
-            const sil = h('button', 'btn-secondary px-3 py-1 text-sm font-bold', 'Sil', { type: 'button', 'aria-label': `${a.ad} alışkanlığını sil` });
-            sil.addEventListener('click', async () => {
-                await api(`habits/${encodeURIComponent(a.id || a.habit_id)}?kimin_icin=${encodeURIComponent(durum.kimin)}`, { method: 'DELETE' });
-                alisklariYukle();
-                bugunuYukle();
-            });
-            satir.append(m, sil);
-            kok.appendChild(satir);
-        });
-    }
-
-    // Sebep: kural motorunun okunur açıklaması (aciklamalar → nedenler); kural kimliği yalnız küçük teknik ayrıntı.
-    function nedenListesi(d) {
-        if (!d) return [];
-        if (Array.isArray(d.aciklamalar) && d.aciklamalar.length) return d.aciklamalar;
-        return Array.isArray(d.nedenler) ? d.nedenler : [];
-    }
-
-    async function alisklikGonder(govde) {
-        const { res, data } = await api('habits', json({ kimin_icin: durum.kimin, onay: true, ...govde }));
-        if (res && res.ok) return { ok: true };
-        const d = data && data.detail;
-        return { ok: false, mesaj: res && res.status === 422 && d && (d.aciklamalar || d.nedenler || d.kural_idleri) ? METIN.habitReddedildi : hataMetni(data, METIN.hata),
-                 nedenler: nedenListesi(d), teknik: d && Array.isArray(d.kural_idleri) ? d.kural_idleri : [] };
-    }
-
-    function habitFormuKur() {
-        const kok = el('habitForm');
-        if (!kok || kok.dataset.hazir) return;
-        kok.dataset.hazir = '1';
-        const f = h('form', 'mt-4 grid gap-3 md:grid-cols-2', null, { 'aria-label': 'Alışkanlık ekle' });
-        const ad = alanEtiket(f, 'Ne? (ör. sabah kahvesi)', h('input', '', null, { type: 'text', maxlength: '120', required: '' }));
-        const sec = (secenekler) => { const s = h('select'); Object.entries(secenekler).forEach(([v, t]) => s.appendChild(h('option', '', t, { value: v }))); return s; };
-        const saat = alanEtiket(f, 'Saat dilimi', sec(SAAT));
-        const sik = alanEtiket(f, 'Sıklık', sec(SIKLIK));
-        const kal = alanEtiket(f, 'Kalori (kcal, isteğe bağlı)', h('input', '', null, { type: 'number', min: '0', max: '5000' }));
-        const sod = alanEtiket(f, 'Sodyum (mg, isteğe bağlı)', h('input', '', null, { type: 'number', min: '0', max: '20000' }));
-        const alt = h('div', 'md:col-span-2');
-        alt.appendChild(h('button', 'btn-primary px-5 py-2 font-bold', 'Ekle', { type: 'submit' }));
-        f.appendChild(alt);
-        f.appendChild(h('div', 'md:col-span-2', null, { id: 'habitOnayAlani' }));
-        const veri = () => ({ ad: ad.value.trim(), saat_dilimi: saat.value, siklik: sik.value,
-            kalori: kal.value === '' ? null : Number(kal.value), sodyum_mg: sod.value === '' ? null : Number(sod.value) });
-        f.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const alan = el('habitOnayAlani');
-            const v = veri();
-            const onay = h('div', 'quiet-card p-3');
-            onay.appendChild(h('p', 'text-sm', `${v.ad} · ${SAAT[v.saat_dilimi]} · ${SIKLIK[v.siklik]}`));
-            onay.appendChild(h('p', 'mt-1 text-xs text-on-surface-variant', METIN.habitOnayMetni));
-            const evet = h('button', 'btn-primary mt-2 px-4 py-2 font-bold', METIN.habitOnayla, { type: 'button' });
-            const vazgec = h('button', 'btn-secondary ml-2 mt-2 px-4 py-2 font-bold', 'Vazgeç', { type: 'button' });
-            vazgec.addEventListener('click', () => alan.replaceChildren());
-            evet.addEventListener('click', async () => {
-                const sonuc = await alisklikGonder(v);
-                alan.replaceChildren();
-                if (sonuc.ok) { f.reset(); habitMesaj(METIN.habitKaydedildi); alisklariYukle(); bugunuYukle(); } else { habitMesaj(sonuc.mesaj, sonuc.nedenler, sonuc.teknik); }
-            });
-            onay.append(evet, vazgec);
-            alan.replaceChildren(onay);
-        });
-        kok.appendChild(f);
-    }
-
-    // Onboarding: profil kaydedildikten SONRA çağrılır; alan boşsa ya da "Atla" ise hiçbir şey yapılmaz.
-    async function onboardingAliskanligiKaydet() {
-        const ad = (el('ob_aliskanlik_ad')?.value || '').trim();
-        if (!ad || !el('ob_aliskanlik_onay')?.checked) return;
-        const sonuc = await alisklikGonder({ ad, saat_dilimi: el('ob_aliskanlik_saat').value, siklik: el('ob_aliskanlik_siklik').value });
-        if (!sonuc.ok) alert([sonuc.mesaj, ...sonuc.nedenler].join('\n'));
-    }
-
     function init() {
         const kart = el('budgetCard');
         if (!kart) return;
-        el('budgetSnackOpen')?.addEventListener('click', snackFormu);
         bugunuYukle();
         haftayiYukle();
-        habitFormuKur();
-        alisklariYukle();
     }
 
-    window.BudgetUI = { init, bugunuYukle, haftayiYukle, alisklariYukle, onboardingAliskanligiKaydet, METIN };
+    window.BudgetUI = { init, bugunuYukle, haftayiYukle, METIN };
     document.addEventListener('DOMContentLoaded', () => setTimeout(init, 0));
 })();
