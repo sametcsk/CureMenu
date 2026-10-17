@@ -795,6 +795,8 @@ window.ChatWidget = {
                 .cm-assistant-panel { right: -2px; bottom: 76px; width: calc(100vw - 24px); height: min(620px, calc(100vh - 184px)); }
                 .cm-assistant-launcher { width: 58px; height: 58px; border-radius: 16px; }
                 .cm-assistant-message.bot { max-width: 96%; padding: 13px; }
+                /* Görev 28-2: açık bir modal varken (profil formu, ekleme vb.) yüzen düğme birincil düğmeleri örtmesin */
+                body:has(.fixed.inset-0:not(.hidden)) .cm-assistant-root:not([data-open="true"]) { display: none; }
             }
         `;
         document.head.appendChild(style);

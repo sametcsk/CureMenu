@@ -88,7 +88,7 @@ body{
   .app-sidebar{display:none}
   .mobile-nav{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
   .mobile-nav::-webkit-scrollbar{display:none}
-  .mobile-tab-btn{flex:0 0 72px}
+  .mobile-nav .mobile-tab-btn{flex:1 1 0;min-width:0;font-size:9px;letter-spacing:-.01em}
   .desktop-title{display:none}
 }
 .app-sidebar, main { transition: all 0.3s ease; }
@@ -145,6 +145,21 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
   </div>
 </header>
 
+<div id="earlyVersionBanner" role="note" class="hidden items-center justify-between gap-3 border-b border-outline-variant bg-[#fff8ec] px-4 py-2 text-sm text-[#5c4300] md:px-10">
+  <p>Erken sürüm — CureMenu karar destek aracıdır, tıbbi tavsiye değildir. Geri bildirimin çok değerli.</p>
+  <button type="button" id="earlyVersionClose" aria-label="Bildirimi kapat" class="grid h-8 w-8 shrink-0 place-items-center rounded-lg font-bold">✕</button>
+</div>
+<script>
+(function () {
+  var b = document.getElementById('earlyVersionBanner'), KEY = 'cm_erken_surum_kapali';
+  try { if (sessionStorage.getItem(KEY) === '1') return; } catch (_) {}
+  b.classList.remove('hidden'); b.classList.add('flex');
+  document.getElementById('earlyVersionClose').addEventListener('click', function () {
+    b.classList.add('hidden'); b.classList.remove('flex');
+    try { sessionStorage.setItem(KEY, '1'); } catch (_) {}
+  });
+})();
+</script>
 <div class="mx-auto w-full max-w-[1500px] px-4 py-6 md:px-10 md:py-8">
 <div id="tab-dashboard" class="tab-content active">
   <section class="soft-band mb-6 p-6 md:p-10">
@@ -436,7 +451,7 @@ header button[onclick="openCureBotWidget()"]{display:none!important}
 <script src="/static/modules/ui-utils.js"></script>
 <script src="/static/modules/auth-manager.js"></script>
 <script src="/static/modules/analytics.js?v=1"></script>
-<script src="/static/modules/chat-widget.js?v=23"></script>
+<script src="/static/modules/chat-widget.js?v=24"></script>
 <script src="/static/modules/chat-governance-panel.js?v=12"></script>
 <script src="/static/modules/weekly-plan-manager.js?v=19"></script>
 <script src="/static/modules/smart-grocery.js?v=14"></script>
