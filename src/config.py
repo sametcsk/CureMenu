@@ -110,6 +110,10 @@ class Settings(BaseSettings):
     CUREMENU_ANALYTICS_ADMIN_TOKEN: Optional[str] = None
     # Kapalı beta (Görev 28-2): doluysa yalnız bu e-postalar kayıt olabilir (virgüllü). Boşsa kayıt açık (dev).
     BETA_DAVETLI_EPOSTALAR: str = ""
+    # Genel günlük LLM harcama tavanı (USD, APP_TZ günü; Görev 28-2). 0 = tavan yok (dev/test); canlıda render.yaml 2.0 verir.
+    GUNLUK_LLM_TAVAN_USD: float = 0.0
+    # Aboneliği olmayan hesabın kota katmanı (config/tiers.json). Boş/tanımsız = "free". Kapalı betada render.yaml "beta" verir.
+    CUREMENU_VARSAYILAN_TIER: str = ""
     # Hukuki metinlerdeki {{ALAN}} yer tutucuları (docs/legal/*.md). Geliştirmede köşeli parantezli
     # yer tutucu görünür; gerçek kullanıcı ortamında boş/yer tutucu değerle uygulama AÇILMAZ.
     LEGAL_CONTROLLER_NAME: str = "[VERİ SORUMLUSU ADI]"

@@ -16,9 +16,10 @@ from dataclasses import dataclass, field
 
 from src.config import settings
 from src.llm import invoke_with_model_fallback, istek_suresi_baslat, parse_llm_response
+from src.llm_telemetry import gunluk_tavan_asildi_mi
 from src.logger import get_logger
 from src.messages import (
-    CIKIS_GUVENLI_DEGIL, KAYIT_SOHBETTEN_YAPILMAZ, NOTR_HATA_CEVABI, NOTR_HATA_KART_NOTU, TAHLIL_YORUMLANMAZ,
+    CIKIS_GUVENLI_DEGIL, KAYIT_SOHBETTEN_YAPILMAZ, LLM_GUNLUK_TAVAN_ASILDI, NOTR_HATA_CEVABI, NOTR_HATA_KART_NOTU, TAHLIL_YORUMLANMAZ,
     butce_gun_cevabi, karar_kisa_cevabi,
 )
 from src.quality.besin_karari import (
@@ -179,7 +180,11 @@ def ogun_sablonu_uygun_mu(plan, tg: TurGuvenligi | None) -> bool:
 
 
 def hata_cevabi(plan, tg: TurGuvenligi | None, sablon) -> str:
-    """Sağlayıcı hatası / süre aşımı cevabı. `sablon()` yalnız öğün niyetinde çağrılır."""
+    """Sağlayıcı hatası / süre aşımı cevabı. `sablon()` yalnız öğün niyetinde çağrılır.
+
+    Hata günlük LLM harcama tavanındansa (Görev 28-2) öğün şablonu da dahil sabit nazik metin döner."""
+    if gunluk_tavan_asildi_mi():
+        return LLM_GUNLUK_TAVAN_ASILDI
     if ogun_sablonu_uygun_mu(plan, tg):
         return sablon()
     return NOTR_HATA_CEVABI + (NOTR_HATA_KART_NOTU if tg and tg.kartlar else "")

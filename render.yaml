@@ -58,6 +58,13 @@ services:
         value: "true"
       - key: LOG_LEVEL
         value: INFO
+      # Kapalı beta (Görev 28-2): davetli e-posta listesi (virgüllü) ve günlük LLM harcama tavanı (USD).
+      - key: BETA_DAVETLI_EPOSTALAR
+        sync: false
+      - key: GUNLUK_LLM_TAVAN_USD
+        value: "2.0"
+      - key: CUREMENU_VARSAYILAN_TIER
+        value: beta
       # Hukuki metin alanları (Görev 21c): boş/yer tutucu kalırsa uygulama açılmaz.
       - key: LEGAL_CONTROLLER_NAME
         sync: false

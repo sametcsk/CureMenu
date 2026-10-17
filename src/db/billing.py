@@ -24,6 +24,7 @@ import sqlite3
 from typing import Any
 
 from src import saat
+from src.config import settings
 from src.db.core import _ensure_db, get_connection, immediate_transaction
 
 logger = logging.getLogger("healmenu.db.billing")
@@ -112,6 +113,12 @@ def tier_limitleri(tier: str | None) -> dict[str, int]:
     return dict(tanimlar.get(tier or "", tanimlar[VARSAYILAN_TIER]))
 
 
+def _varsayilan_tier() -> str:
+    """Aboneliği olmayan hesabın katmanı: `CUREMENU_VARSAYILAN_TIER` (kapalı beta: "beta"), tanımsızsa "free"."""
+    ad = (settings.CUREMENU_VARSAYILAN_TIER or "").strip()
+    return ad if ad in _tier_tanimlari() else VARSAYILAN_TIER
+
+
 def etkin_tier(abonelik: dict[str, Any] | None, simdi: datetime | None = None) -> str:
     """Resolve what a subscription row actually entitles the account to *today*.
 
@@ -120,21 +127,21 @@ def etkin_tier(abonelik: dict[str, Any] | None, simdi: datetime | None = None) -
     kind of check that gets forgotten in exactly one place and becomes free Pro.
     """
     if not abonelik:
-        return VARSAYILAN_TIER
+        return _varsayilan_tier()
     if abonelik.get("abonelik_durumu") != "active":
-        return VARSAYILAN_TIER
+        return _varsayilan_tier()
 
     bitis = abonelik.get("bitis_at")
     if bitis:
         try:
             if datetime.fromisoformat(bitis) <= (simdi or saat.simdi()):
-                return VARSAYILAN_TIER
+                return _varsayilan_tier()
         except (TypeError, ValueError):
             # An unparseable expiry is treated as expired, not as never-expiring.
             logger.warning("event=subscription_expiry_parse status=failed component=billing")
-            return VARSAYILAN_TIER
+            return _varsayilan_tier()
 
-    return abonelik.get("tier") or VARSAYILAN_TIER
+    return abonelik.get("tier") or _varsayilan_tier()
 
 
 def abonelik_getir_db(account_id: str, conn: sqlite3.Connection = None) -> dict[str, Any] | None:

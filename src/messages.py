@@ -135,6 +135,12 @@ KAYIT_DAVET_GEREKLI = (
     "CureMenu şu an yalnız davetli kullanıcılara açık. Davet aldığın e-posta adresiyle kayıt olabilirsin."
 )
 
+# Genel günlük LLM harcama tavanı aşıldı (Görev 28-2): LLM çağrılmaz, sabit nazik metin. Acil yönlendirme metne dahil.
+LLM_GUNLUK_TAVAN_ASILDI = (
+    "Bugünkü kullanım kapasitemiz doldu; yarın yeniden deneyebilirsin. "
+    "Ani ya da şiddetli bir belirtin varsa beklemeden bir sağlık kuruluşuna başvur, acil durumda 112'yi ara."
+)
+
 # --- Faz 2: kota, abonelik ve metabolik hedef metinleri ---------------------
 
 KOTA_ASILDI = (

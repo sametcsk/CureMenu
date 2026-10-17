@@ -3,6 +3,7 @@ from datetime import datetime
 import logging
 import sqlite3
 
+from src import saat
 from src.db.core import _ensure_db, get_connection
 
 logger = logging.getLogger("healmenu.db.telemetry")
@@ -17,7 +18,7 @@ def llm_usage_kaydet(record: dict, conn: sqlite3.Connection = None) -> None:
         "cached_tokens", "image_input", "image_count", "call_count", "latency_ms",
         "success", "retry_count", "estimated_cost", "currency",
     ]
-    values = [record.get("ts") or datetime.now().isoformat()] + [record.get(col) for col in columns[1:]]
+    values = [record.get("ts") or saat.simdi().isoformat()] + [record.get(col) for col in columns[1:]]
     placeholders = ", ".join("?" for _ in columns)
     with get_connection(conn) as _conn:
         _conn.execute(
@@ -58,6 +59,18 @@ def llm_usage_ozet(date_from: str = None, conn: sqlite3.Connection = None) -> di
         cursor.execute(f"SELECT COUNT(*), COUNT(DISTINCT anon_user_id) FROM llm_usage{where}", params)
         total_calls, total_users = cursor.fetchone()
     return {"by_feature": by_feature, "total_calls": int(total_calls or 0), "total_users": int(total_users or 0)}
+
+
+def llm_gunluk_harcama_db(baslangic_iso: str, bitis_iso: str, conn: sqlite3.Connection = None) -> tuple[float, int]:
+    """[baslangic, bitis) aralığının (APP_TZ günü) toplam tahmini maliyeti ve fiyatı bilinmeyen çağrı sayısı (read-only)."""
+    _ensure_db()
+    with get_connection(conn) as _conn:
+        toplam, fiyatsiz = _conn.execute(
+            "SELECT COALESCE(SUM(estimated_cost), 0.0), COALESCE(SUM(CASE WHEN estimated_cost IS NULL THEN 1 ELSE 0 END), 0) "
+            "FROM llm_usage WHERE ts >= ? AND ts < ?",
+            (baslangic_iso, bitis_iso),
+        ).fetchone()
+    return float(toplam or 0.0), int(fiyatsiz or 0)
 
 
 def llm_usage_hesap_sil_db(anon_user_id: str, conn: sqlite3.Connection = None) -> int:
