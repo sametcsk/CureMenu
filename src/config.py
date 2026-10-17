@@ -108,6 +108,8 @@ class Settings(BaseSettings):
     CUREMENU_RETENTION_SCHEDULER: bool = False
     CUREMENU_ANALYTICS_HASH_KEY: Optional[str] = None
     CUREMENU_ANALYTICS_ADMIN_TOKEN: Optional[str] = None
+    # Kapalı beta (Görev 28-2): doluysa yalnız bu e-postalar kayıt olabilir (virgüllü). Boşsa kayıt açık (dev).
+    BETA_DAVETLI_EPOSTALAR: str = ""
     # Hukuki metinlerdeki {{ALAN}} yer tutucuları (docs/legal/*.md). Geliştirmede köşeli parantezli
     # yer tutucu görünür; gerçek kullanıcı ortamında boş/yer tutucu değerle uygulama AÇILMAZ.
     LEGAL_CONTROLLER_NAME: str = "[VERİ SORUMLUSU ADI]"
@@ -153,6 +155,10 @@ class Settings(BaseSettings):
     @property
     def allowed_hosts_list(self) -> List[str]:
         return [host.strip() for host in self.ALLOWED_HOSTS.split(",") if host.strip()]
+
+    @property
+    def beta_davetli_epostalar(self) -> frozenset[str]:
+        return frozenset(e.strip().lower() for e in self.BETA_DAVETLI_EPOSTALAR.split(",") if e.strip())
 
     @property
     def is_production(self) -> bool:

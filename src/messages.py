@@ -130,6 +130,11 @@ ONBOARDING_ORNEK_SORULAR = [
     "Tüm aile için ortak menü hazırla",
 ]
 
+# Kapalı beta: davet listesinde olmayan e-posta (Görev 28-2). Listenin içeriği sızdırılmaz.
+KAYIT_DAVET_GEREKLI = (
+    "CureMenu şu an yalnız davetli kullanıcılara açık. Davet aldığın e-posta adresiyle kayıt olabilirsin."
+)
+
 # --- Faz 2: kota, abonelik ve metabolik hedef metinleri ---------------------
 
 KOTA_ASILDI = (
