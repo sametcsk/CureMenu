@@ -83,7 +83,7 @@ def _isaret_dosyasi(ad: str = ".retention_last_run") -> Path:
 
 def bugun_calisti_mi(simdi: float | None = None, ad: str = ".retention_last_run") -> bool:
     try:
-        son = float(_isaret_dosyasi(ad).read_text().strip())
+        son = float((_isaret_dosyasi() if ad == ".retention_last_run" else _isaret_dosyasi(ad)).read_text().strip())
     except (OSError, ValueError):
         return False
     return (simdi or time.time()) - son < DONGU_SANIYE - 60
