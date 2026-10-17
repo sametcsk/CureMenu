@@ -176,10 +176,10 @@ def test_sohbetten_hicbir_kalori_sayisi_kaydedilmez(hazir_db, aciklama):
 
 def test_tarihsiz_makro_kaydi_takip_kartiyla_ayni_gune_yazilir(hazir_db, sabit_saat):
     """22:30 UTC İstanbul'da ertesi gün 01:30'dur: CureBot kaydı UTC gününe değil,
-    takip kartının (`/api/macros/summary`, tarihsiz) gördüğü İstanbul gününe düşer."""
+    bütçe kartının (tarihsiz `bugun()`) gördüğü İstanbul gününe düşer."""
     from datetime import datetime, timezone
 
-    from src.routers.profile import _tarihi_coz
+    from src.saat import bugun
 
     sabit_saat.ayarla(datetime(2026, 10, 14, 22, 30, tzinfo=timezone.utc))
     _hesap_hazirla()
@@ -191,7 +191,7 @@ def test_tarihsiz_makro_kaydi_takip_kartiyla_ayni_gune_yazilir(hazir_db, sabit_s
     gunler = [r[0] for r in conn.execute("SELECT tarih FROM daily_macros")]
     conn.close()
     assert gunler == ["2026-10-15"]
-    assert gunler[0] == _tarihi_coz(None)
+    assert gunler[0] == bugun().isoformat()
     assert "2026-10-15" in _araci_calistir("makro_ozeti", {}, ctx)
 
 

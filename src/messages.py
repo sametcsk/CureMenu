@@ -362,6 +362,11 @@ BUTCE_KALEM_GUVENLIK = "Bu kalem güncel profilinizdeki bir güvenlik kuralına 
 BUTCE_OGUN_DURUMU_DEGISTI = "Öğün durumu değişti; öneri artık geçerli değil, yeniden önizleme isteyin."
 BUTCE_ALISKANLIK_BULUNAMADI = "Alışkanlık bulunamadı."
 OGUN_KAYDI_BULUNAMADI = "Takip kaydı bulunamadı."
+# Ürün değişmezi (Görev 29): kullanıcı hiçbir yerde besin değeri girmez; kaldırılan giriş uçları 410 döner.
+ELLE_GIRIS_KALDIRILDI = (
+    "CureMenu artık kalori ya da besin değeri girmeni istemiyor. "
+    "Plandaki öğünü 'yedim' olarak işaretle; plan dışı yediklerini CureBot'a yazabilirsin."
+)
 OGUN_ZATEN_YEDIM = "Bu öğün planında zaten 'yedim' olarak işaretli. Bu, öğüne EK olarak mı yendi (ör. tatlı)?"
 OGUN_ZATEN_KAYITLI = "Bu öğün için takip kartında kayıt var; aynı öğünü planda ayrıca 'yedim' işaretlemek çift sayım olur."
 BUTCE_ALISKANLIK_GUVENLIK = "Bu alışkanlık güvenlik kuralına takıldığı için güne yerleştirilmedi."

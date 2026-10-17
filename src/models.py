@@ -433,28 +433,6 @@ class FridgeScanRequest(BaseModel):
     image_preview_base64: str | None = Field(default=None, max_length=500_000)
 
 
-# CureBot aracının serbest metin öğün adıyla aynı kümeyi anlatır; HTTP yüzeyinde
-# kapalı bir liste olmasının nedeni grafiğin eksenlerinin sabit kalması.
-OgunAdi = Literal["kahvalti", "ogle", "aksam", "ara_ogun"]
-
-
-class MakroKayitRequest(BaseModel):
-    """Tek bir öğün kaydı.
-
-    Üst sınırlar kullanıcıyı değil günlük grafiğini korur: tek bir hatalı giriş
-    (parmak kayması, birim karışıklığı) bütün günün okunmasını bozmasın. Alt sınır
-    sıfırdır; negatif bir makro yoktur.
-    """
-
-    target_key: str = Field(default="self", min_length=1, max_length=64)
-    ogun: OgunAdi
-    aciklama: str = Field(default="", max_length=200)
-    # Planda aynı öğün "yedim" iken kullanıcı bunun ÖĞÜNE EK olduğunu açıkça söylerse True (ayrı sayılır).
-    ek: bool = False
-    kalori: float = Field(..., ge=0, le=5_000)
-    protein_g: float = Field(default=0, ge=0, le=1_000)
-    karbonhidrat_g: float = Field(default=0, ge=0, le=1_000)
-    yag_g: float = Field(default=0, ge=0, le=1_000)
 
 # ── QUALITY ASSURANCE (QA) MODELLERİ ──
 class StructuredCitation(BaseModel):

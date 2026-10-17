@@ -367,7 +367,9 @@ def test_graf_hatasinda_bilgi_sorusuna_ogun_sablonu_donmez(client, llm_yok, monk
 
 def test_bugun_kac_kalori_butce_motoruyla_ayni_sayi(client, llm_yok):
     login_with_profile(client, "5554425006", "Butce Test")
-    assert client.post("/api/macros/entry", json={"ogun": "kahvalti", "aciklama": "Menemen", "kalori": 420}).status_code == 200
+    from src.db.macros import makro_ekle_db
+    from src.saat import bugun
+    makro_ekle_db("5554425006", "self", bugun().isoformat(), "kahvalti", "Menemen", 420.0, kaynak="takip_karti")  # eski kayıt (Görev 29: giriş ucu yok)
     ekran = client.get("/api/budget/today").json()
     r = client.post("/api/chat", json={"mesaj": "Bugün kaç kalori aldım?", "kimin_icin": "kendim"})
     assert r.status_code == 200 and llm_yok == []

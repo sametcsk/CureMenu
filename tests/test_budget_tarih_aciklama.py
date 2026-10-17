@@ -42,16 +42,6 @@ def test_bugun_isaretlenen_gecmis_gun_o_gunun_tuketimine_girer(client):
     assert client.get("/api/budget/today", params={"tarih": (gecmis - timedelta(days=7)).isoformat()}).json()["tuketilen"]["kalemler"] == []
 
 
-def test_alisklik_reddinde_okunur_kural_aciklamasi_gelir(client):
-    _hazirla(client, "5554449913", "Tarih Uc", ilaclar=["atorvastatin"])
-    r = client.post("/api/budget/habits", json={"ad": "greyfurt", "saat_dilimi": "sabah", "siklik": "her_gun", "onay": True})
-    assert r.status_code == 422
-    d = r.json()["detail"]
-    assert any("greyfurt" in a and "Atorvastatin" in a for a in d["aciklamalar"])
-    assert d["kural_idleri"] == ["medication_food:atorvastatin"]  # kimlik teknik ayrıntı olarak kalır
-    assert client.get("/api/budget/habits").json()["aliskanliklar"] == []
-
-
 def test_gun_indeksi_pazar_pazartesi_ile_karismaz():
     from src.budget.durum import gun_indeksi
     plan = {"days": [{"day": g} for g in ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]]}

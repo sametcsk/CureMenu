@@ -37,6 +37,8 @@ In this order — the first that applies runs first; they stack, they do not rep
 
 **Architecture gate**: `.claude/hooks/architecture_gate.py` runs as a `PreToolUse` hook and **denies** Write/Edit on `src/database.py`, `src/graph.py`, `requirements.txt`, and any brand-new file under `src/`, `apps/`, or `alembic/versions/` until the gate is open. Run `mentor-architect` first; the Founder opens the gate from a terminal with `python .claude/hooks/architecture_gate.py --approve --paths <path> --reason "..."` (interactive, 90-minute expiry). Tests, docs, markdown, `frontend/`, `scripts/`, and edits inside existing modules are never gated.
 
+**Ürün değişmezi (Samet, 17 Eki 2026, kalıcı — Görev 29):** Kullanıcı CureMenu'de HİÇBİR YERDE kalori, sodyum, makro veya besin değeri girmez; uygulama yalnız ne yeneceğini önerir. Tek takip: plandaki öğün → "yedim" (fotoğraf kanıt olarak; fotoğraftan sayı ÇIKARILMAZ, değer plandaki doğrulanmış tariften gelir). Plan dışı yeme ileride CureBot sohbetiyle (Görev 30, v2): LLM yalnız yemek adını anlar, değer onaylı tablodan gelir, akşam önerisi bütçe motorundan, plan kullanıcı onayıyla değişir. Kullanıcıdan sayı alan yeni alan/uç/araç eklenmez.
+
 ## Stack constraints
 
 - **No ORM (Backend).** Raw `sqlite3`, parameterized `?` placeholders. `SQLAlchemy` is present only as Alembic's dependency and is never imported under `src/`.
