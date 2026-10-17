@@ -73,6 +73,7 @@ MENU_GEREKCE_TAHMIN ="İçerik menüde yazmıyor, yemek adından tahmin edildi."
 MENU_GEREKCE_DOGRULANAMADI = "Malzemeleri belirlenemedi."
 MENU_GEREKCE_KISIT = "Profilinizdeki bir kısıtla uyuşmuyor."
 MENU_GEREKCE_DIKKAT = "Profilinizdeki bir dikkat notuyla ilgili olabilir."
+MENU_GEREKCE_ILAC_BELIRSIZ = "Emin değilim: kayıtlı ilacınızın bu yemekle etkileşimi doğrulanamadı; hekim veya eczacınıza danışın."
 MENU_GEREKCE_OLASI = "Bu yemek, kısıtladığınız bir malzemeyle sıkça hazırlanır (sos, marine ya da hamur); garsona sorun."
 # Alerji profili + içeriği bilinmeyen yemek: fail-closed (gerekçe kodu ICERIK_BELIRSIZ).
 ICERIK_BELIRSIZ_MESAJI = ("İçeriği bilinmediği için alerjin açısından güvenli kabul edemiyoruz; "

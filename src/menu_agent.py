@@ -10,7 +10,7 @@ from src.logger import get_logger
 from src.messages import (
     MENU_ANALIZ_DOGRULANAMADI, MENU_BOLUM_BASLIKLARI, MENU_BOS, MENU_DOGRULANAMADI_ACIKLAMA,
     MENU_AD_OKUNAMADI, MENU_DOGRULANAMADI_BASLIK, MENU_GEREKCE_DIKKAT, MENU_GEREKCE_DOGRULANAMADI, MENU_GEREKCE_KISIT,
-    ICERIK_BELIRSIZ_MESAJI, MENU_GEREKCE_OLASI, MENU_GEREKCE_TAHMIN, MENU_NOTU, garson_sorusu, unresolved_profil_hatasi,
+    ICERIK_BELIRSIZ_MESAJI, MENU_GEREKCE_ILAC_BELIRSIZ, MENU_GEREKCE_OLASI, MENU_GEREKCE_TAHMIN, MENU_NOTU, garson_sorusu, unresolved_profil_hatasi,
 )
 from src.models import MenuAnalizi, MenuSonucu, MenuSonucYemegi, MufettisKarari
 from src.presentation import klinik_sayilari_temizle
@@ -76,6 +76,19 @@ def _yemek_denetimi(parcalar: list[str], snapshot, fc=None) -> tuple[list[str], 
             else:  # avoid, block ve bilinmeyen her şiddet: fail-closed
                 ihlaller.append(str(r.get("explanation") or "ilaç-besin kuralı"))
     return list(dict.fromkeys(i for i in ihlaller if i)), dikkat
+
+
+def _ilac_belirsiz_mi(parcalar: list[str], fc) -> bool:
+    """Kayıtlı ilaçlardan en az biri bu yemek için doğrulanamıyor mu (tanınmayan ilaç ya da kuralları taslak, eşleşme yok)?
+
+    Karar tek noktadan (`check_medication_food_safety`) gelir; eşleşen kural olsa bile tanınmayan ilaç varsa "belirsiz" kalır.
+    """
+    if not fc.medication_food_constraints:
+        return False
+    metin = "\n".join(p for p in (str(x).strip() for x in parcalar) if p)
+    sonuc = check_medication_food_safety(list(fc.medication_food_constraints), metin)
+    return bool(sonuc.get("taslak_kapsam_disi")) or any(
+        not n.get("normalized_name") for n in sonuc.get("normalized_medications", []))
 
 
 def _yapisal_cagri(prompt: str, sema):
@@ -186,12 +199,13 @@ def menu_yapisal_analiz(ham_metin: str, snapshot) -> MenuSonucu:
             kaynak_beyan = "tahmin"
         parcalar = [y.ad, *malzemeler, gerekce, ham_satir or ""]
         ihlaller, dikkat = _yemek_denetimi(parcalar, snapshot, fc)
+        ilac_belirsiz = _ilac_belirsiz_mi(parcalar, fc)  # taslak/tanınmayan ilaç: "Emin değilim" (25e-6); yemeği listeden silmez
         # G4a-ek: belirsiz yemek adı ("kebap" marinesi) kısıtlı malzemeyi sıkça içerir -> en iyi "teyit".
         olasi = any(contains_positive_food_mention("\n".join(parcalar), t) for t in fc.teyit_ingredients)
         aday_mufettis = indirmeler.get(sira, "uygun")
         belirsiz = alerji_icerik_belirsiz(snapshot.allergies, malzemeler)
         aday_det = "kacin" if ihlaller or belirsiz else "dogrulanamadi" if not malzemeler or ad == MENU_AD_OKUNAMADI else (
-            "dikkatli" if dikkat else "teyit" if kaynak_beyan == "tahmin" or olasi else "uygun")
+            "dikkatli" if dikkat else "teyit" if kaynak_beyan == "tahmin" or olasi or ilac_belirsiz else "uygun")
         sinif = _en_kotu(y.sinif, aday_mufettis, aday_det, mufettis_tavani)
         kaynak = ("deterministik" if sinif == aday_det and sinif != y.sinif
                   else "mufettis" if sinif == aday_mufettis and sinif != y.sinif else "model")
@@ -208,6 +222,8 @@ def menu_yapisal_analiz(ham_metin: str, snapshot) -> MenuSonucu:
             gerekce = MENU_GEREKCE_OLASI
         elif sinif == "teyit" and not gerekce:
             gerekce = MENU_GEREKCE_TAHMIN
+        if ilac_belirsiz and sinif in {"teyit", "dikkatli"}:
+            gerekce = f"{gerekce} {MENU_GEREKCE_ILAC_BELIRSIZ}".strip()
         sorular = [garson_sorusu(terimler)] if sinif in {"teyit", "dikkatli", "dogrulanamadi"} else []
         yemekler.append(MenuSonucYemegi(
             ad=ad, sinif=sinif, gerekce=gerekce, malzemeler=malzemeler,
