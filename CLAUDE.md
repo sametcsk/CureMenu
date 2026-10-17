@@ -112,3 +112,5 @@ Also known: routers re-implement the bounded repair loop inline instead of calli
 - Komut çıktısını `| tail` / `| Select-Object -Last` ile sınırla; tam pytest çıktısı yalnız hata varsa.
 - Her commit sonrası kullanıcıya "bu noktada /clear önerilir" notu düş.
 - Rapor kısa olabilir ama ham son satırlar, `dosya:satır` ve sayılar ASLA kısaltılmaz.
+
+Added 17 Oct 2026 (Görev 28-2 merge, borç): v2 widget'a bağlanınca (25e) geri bildirim akışı v2 `mesaj_id`/`mod`/`kullanilan_araclar`'na bağlanmalı (bugün widget yalnız v1 SSE `mesaj_id` olayını kullanıyor, `yol="v1"`). `/api/analytics/event` anonim 500'ün kök nedeni bulunamadı (4 senaryoda yeniden üretilemedi; `_optional_account` savunması + `tests/test_analytics_anonim_olay.py` var). `src/db/core.py` 1159 satır (geri bildirim DDL çağrısı için +3).
