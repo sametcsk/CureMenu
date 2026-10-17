@@ -1,18 +1,18 @@
 from fastapi import APIRouter, Request, Response, BackgroundTasks, Depends, HTTPException
 import sqlite3
 
-from src.models import LoginRequest, RegisterRequest, KullaniciProfili
+from src.models import LoginRequest, RegisterRequest, KullaniciProfili, SifreDegistirRequest
 from src.database import get_db, profil_getir_db, profil_kaydet_db, etkilesim_logla, sifre_hash_getir, sifre_hash_kaydet
 from src.db.profiles import (
     account_id_cozumle,
     login_kimligi_by_account_id,
     profil_olustur_db,
 )
-from src.auth import create_tokens, verify_token, revoke_token_jti
+from src.auth import create_tokens, get_current_user, sifre_pv, verify_token, revoke_token_jti
 import hashlib
 import hmac
 import os
-from src.rate_limit import limiter
+from src.rate_limit import authenticated_user_or_ip, limiter
 
 router = APIRouter()
 
@@ -148,9 +148,10 @@ async def register(request: Request, response: Response, req: RegisterRequest, b
         raise HTTPException(status_code=409, detail="Bu kimlik zaten kayıtlı.")
     # Kimliğe yazılır, ham telefona değil: telefonsuz hesapta `WHERE telefon = ?`
     # sıfır satır günceller ve hesap şifresiz kalırdı.
-    sifre_hash_kaydet(account_id, hash_password(req.sifre), conn=db)
+    ilk_hash = hash_password(req.sifre)
+    sifre_hash_kaydet(account_id, ilk_hash, conn=db)
 
-    access_token, refresh_token = create_tokens(user_id=req.kimlik)
+    access_token, refresh_token = create_tokens(user_id=req.kimlik, sifre_hash=ilk_hash)
     _set_auth_cookies(request, response, access_token, refresh_token)
 
     bg_tasks.add_task(etkilesim_logla, req.kimlik, req.kullanici_adi, "Kayıt", "Register", "Başarılı", None)
@@ -191,9 +192,10 @@ async def login(request: Request, response: Response, req: LoginRequest, bg_task
     if profil is None or not password_valid:
         raise HTTPException(status_code=401, detail="Telefon veya şifre hatalı.")
     if password_needs_rehash(stored_hash):
-        sifre_hash_kaydet(oturum_kimligi, hash_password(req.sifre), conn=db)
+        stored_hash = hash_password(req.sifre)
+        sifre_hash_kaydet(oturum_kimligi, stored_hash, conn=db)
 
-    access_token, refresh_token = create_tokens(user_id=oturum_kimligi)
+    access_token, refresh_token = create_tokens(user_id=oturum_kimligi, sifre_hash=stored_hash)
     _set_auth_cookies(request, response, access_token, refresh_token)
 
     # Kullanıcı adını interaction logs tablosundan veya başka yerden çekebiliriz,
@@ -236,8 +238,36 @@ async def refresh_token(request: Request, response: Response, db: sqlite3.Connec
     if not user_id:
         raise HTTPException(status_code=401, detail="Geçersiz refresh token")
         
+    # Şifre değişmişse (ya da jeton `pv`'siz eski sürümse) bu jeton artık geçerli değil: diğer oturumlar düşer.
+    guncel_hash = sifre_hash_getir(user_id, conn=db)
+    if not guncel_hash or not hmac.compare_digest(str(payload.get("pv") or ""), sifre_pv(guncel_hash)):
+        raise HTTPException(status_code=401, detail="Geçersiz refresh token")
     if not revoke_token_jti(payload.get("jti"), payload.get("exp"), conn=db):
         raise HTTPException(status_code=401, detail="Geçersiz refresh token")
-    access_token, new_refresh_token = create_tokens(user_id=user_id)
+    access_token, new_refresh_token = create_tokens(user_id=user_id, sifre_hash=guncel_hash)
     _set_auth_cookies(request, response, access_token, new_refresh_token)
+    return {"success": True}
+
+
+@router.post("/api/account/password")
+@limiter.limit("5/hour", key_func=authenticated_user_or_ip)
+async def change_password(
+    request: Request, response: Response, req: SifreDegistirRequest,
+    telefon: str = Depends(get_current_user), db: sqlite3.Connection = Depends(get_db),
+):
+    """Oturumlu şifre değiştirme (Görev 28-3). Eski şifre doğrulanır; başarıda bu cihazın oturumu yenilenir,
+    diğer tüm oturumların yenileme jetonları `pv` uyuşmazlığıyla iptal olur. Şifreler loglanmaz."""
+    if not verify_password(req.eski_sifre, sifre_hash_getir(telefon, conn=db) or ""):
+        raise HTTPException(status_code=401, detail="Şifre doğrulanamadı.")
+    yeni_hash = hash_password(req.yeni_sifre)
+    sifre_hash_kaydet(telefon, yeni_hash, conn=db)
+    eski_refresh = request.cookies.get("refresh_token")
+    if eski_refresh:
+        try:
+            eski = verify_token(eski_refresh, expected_type="refresh", conn=db)
+            revoke_token_jti(eski.get("jti"), eski.get("exp"), conn=db)
+        except HTTPException:
+            pass
+    access_token, refresh_token = create_tokens(user_id=telefon, sifre_hash=yeni_hash)
+    _set_auth_cookies(request, response, access_token, refresh_token)
     return {"success": True}

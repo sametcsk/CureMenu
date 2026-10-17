@@ -303,6 +303,18 @@ class AccountDeletionRequest(BaseModel):
     sifre: str = Field(..., min_length=6, max_length=256)
     confirmation: Literal["DELETE"]
 
+class SifreDegistirRequest(BaseModel):
+    """Oturumlu şifre değiştirme: eski şifre + yeni şifre (kayıttaki politika: en az 6 karakter)."""
+    eski_sifre: str = Field(..., min_length=1, max_length=256)
+    yeni_sifre: str = Field(..., min_length=6, max_length=256)
+
+    @model_validator(mode="after")
+    def _farkli(self):
+        if self.yeni_sifre == self.eski_sifre:
+            raise ValueError("Yeni şifre eskisinden farklı olmalı.")
+        return self
+
+
 class ProfilKaydetRequest(IstekProfilAlanlari):
     kullanici_adi: str = Field(..., min_length=2, max_length=40, pattern=r"^[A-Za-zÇçĞğİıÖöŞşÜü\s]+$")
     ad: str = Field(..., min_length=2, max_length=40, pattern=r"^[A-Za-zÇçĞğİıÖöŞşÜü\s]+$")

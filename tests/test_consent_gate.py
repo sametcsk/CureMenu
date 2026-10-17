@@ -36,6 +36,7 @@ KAPI_HARITASI = {
     # --- yurtdisi: LLM'e giden uç noktalar (saglik + yurtdisi) ---
     ("POST", "/api/chat"): YURTDISI,
     ("POST", "/api/chat/v2"): YURTDISI,  # Görev 25d-2: v1 ile ortak kapı
+    ("POST", "/api/account/password"): ACIK,  # Görev 28-3: şifre değiştirme; sağlık verisi/LLM yok
     ("POST", "/api/chat/geri-bildirim"): ACIK,  # Görev 28-2: yalnız 👍/👎 + sabit neden; sağlık verisi/LLM yok, oturum yeter
     ("POST", "/api/weekly-plan"): YURTDISI,
     ("POST", "/api/shopping-list"): YURTDISI,
