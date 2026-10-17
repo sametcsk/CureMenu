@@ -76,6 +76,9 @@ Python/JSON dosyası yazarken bash heredoc kullanma; Write/Edit aracını kullan
 5. Her görev sonunda `.tmp/reports/gunluk_rapor.md`'ye yaz ve "görev bitti, /clear önerilir" de; /clear sonrası günlük rapor + `git log`'dan devam.
 6. Sahiplik (`src/quality/**`, `src/rules/**`, `tests/safety_gate/baseline/**` sıralı), her yeşil adım commit, aynı hata 2. kez → buraya tek satır kural, DUR noktaları, `--amend` / `--no-verify` / force yasağı aynen geçerli.
 
+7. Her görev ayrı dalda başlar (`gorevNN-ad`); `main`'e yalnız onaylı `--no-ff` merge ile girilir.
+8. `git commit -a` / `-am` yok; dosyalar tek tek `git add <dosya>` ile eklenir.
+
 Serbest Türkçe metinden klinik sayı (kalori, makro, doz) regex ile çıkarılmaz; yalnız yapılandırılmış form veya şemalı model çıktısı + deterministik motor.
 
 ## Known debt — do not re-report
