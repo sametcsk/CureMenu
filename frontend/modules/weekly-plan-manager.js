@@ -400,6 +400,8 @@ window.WeeklyPlanManager = {
             throw new Error(window.apiHataMesaji?.(data, 'Öğün durumu kaydedilemedi.') || 'Öğün durumu kaydedilemedi.');
         }
         this.applyMealStatuses(data.ogunler, data.ozet);
+        window.BudgetUI?.bugunuYukle?.();  // bütçe kartı yalnız gösterim: "yedim" sonrası plandaki tariften yeniden okunur
+        window.BudgetUI?.haftayiYukle?.();
         return data;
     },
 
@@ -433,11 +435,13 @@ window.WeeklyPlanManager = {
         html += `<div id="mealStatusActions" class="mt-6 border-t border-outline-variant pt-4">
             <p class="font-bold mb-3">Bu öğünü yedin mi?</p>
             <div class="flex flex-wrap gap-2">
-                <button type="button" data-set-durum="yedim" class="btn-primary px-5 py-2.5 font-bold">Yedim</button>
+                <button type="button" data-yedim-foto class="btn-primary px-5 py-2.5 font-bold">📸 Fotoğrafla işaretle</button>
+                <button type="button" data-set-durum="yedim" class="btn-secondary px-5 py-2.5 font-bold">Fotoğrafsız işaretle</button>
                 <button type="button" data-set-durum="farkli" class="btn-secondary px-5 py-2.5 font-bold">Farklı yedim</button>
                 <button type="button" data-set-durum="yemedim" class="btn-secondary px-5 py-2.5 font-bold">Yemedim</button>
                 <button type="button" data-set-durum="" class="text-sm underline px-3">Girilmedi olarak bırak</button>
             </div>
+            <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" id="mealPhotoInput" class="hidden">
             <div id="mealStatusMessage" class="mt-3 text-sm" role="status" aria-live="polite"></div>
         </div>`;
         return html;
@@ -467,6 +471,12 @@ window.WeeklyPlanManager = {
             refs.content.querySelectorAll('[data-set-durum]').forEach((btn) => {
                 btn.addEventListener('click', () => this.onStatusClick(refs, gun, ogun, btn.dataset.setDurum || null));
             });
+            const fotoGirdi = refs.content.querySelector('#mealPhotoInput');
+            refs.content.querySelector('[data-yedim-foto]')?.addEventListener('click', () => fotoGirdi?.click());
+            fotoGirdi?.addEventListener('change', () => {
+                const dosya = fotoGirdi.files?.[0];
+                if (dosya) this.fotografliYedim(refs, gun, ogun, dosya);
+            });
         } catch (_e) {
             refs.content.innerHTML = '<div class="p-6 text-center text-error font-bold">Bağlantı hatası oluştu.</div>';
         }
@@ -478,7 +488,7 @@ window.WeeklyPlanManager = {
             await this.setMealStatus(gun, ogun, durum);
             window.CureMenuAnalytics?.track?.('meal_feedback_submitted', { feature: 'meal_feedback', metadata: { action_id: durum ? `meal_${durum}` : 'meal_cleared' } });
             if (durum === 'yedim') {
-                this.renderPhotoStep(refs, gun, ogun);
+                this.yedimTamam(refs);
                 return;
             }
             if (mesaj) mesaj.textContent = durum ? 'Kaydedildi.' : 'Öğün "girilmedi" olarak bırakıldı.';
@@ -511,39 +521,43 @@ window.WeeklyPlanManager = {
             kutu.remove();
             try {
                 await this.setMealStatus(gun, ogun, 'yedim', true);
-                this.renderPhotoStep(refs, gun, ogun);
+                this.yedimTamam(refs);
             } catch (err) { mesaj.textContent = err.message; }
         });
         mesaj.after(kutu);
     },
 
-    renderPhotoStep(refs, gun, ogun) {
+    // Fotoğraf yalnız kanıttır: sayı çıkarılmaz, besin değeri plandaki doğrulanmış tariften gelir.
+    async fotografliYedim(refs, gun, ogun, dosya) {
+        const mesaj = refs.content.querySelector('#mealStatusMessage');
+        try {
+            await this.setMealStatus(gun, ogun, 'yedim');
+        } catch (e) {
+            if (mesaj) mesaj.textContent = e.message;
+            if (e.cakisma && mesaj) this.cakismaSecenekleri(refs, gun, ogun, e.cakisma, mesaj);
+            return;
+        }
+        window.CureMenuAnalytics?.track?.('meal_feedback_submitted', { feature: 'meal_feedback', metadata: { action_id: 'meal_yedim' } });
+        let eklendi = false;
+        try {
+            const image_base64 = await this.shrinkImage(dosya);
+            const { res } = await safeFetchJson(`${API}/api/media`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ media_type: `og_${gun}_${ogun}`, kimin_icin: this.selectedTarget(), image_base64 }),
+            });
+            eklendi = Boolean(res?.ok);
+        } catch (_e) { eklendi = false; }
+        this.yedimTamam(refs, eklendi ? 'Fotoğraf eklendi.' : 'Fotoğraf kaydedilemedi; öğün yine de işaretlendi.');
+    },
+
+    yedimTamam(refs, ekMesaj = '') {
         const alan = refs.content.querySelector('#mealStatusActions');
         if (!alan) return;
         alan.innerHTML = `<p class="font-bold mb-2">Afiyet olsun, kaydedildi.</p>
-            <p class="text-sm text-on-surface-variant mb-3">İstersen tabağının fotoğrafını ekleyebilirsin (isteğe bağlı).</p>
-            <input type="file" accept="image/jpeg,image/png,image/webp" id="mealPhotoInput" class="block mb-3 text-sm">
-            <div class="flex gap-2">
-                <button type="button" id="mealPhotoSave" class="btn-primary px-5 py-2.5 font-bold">Fotoğrafı ekle</button>
-                <button type="button" data-weekly-action="close" class="btn-secondary px-5 py-2.5 font-bold">Atla</button>
-            </div>
-            <div id="mealStatusMessage" class="mt-3 text-sm" role="status" aria-live="polite"></div>`;
-        alan.querySelector('#mealPhotoSave')?.addEventListener('click', async () => {
-            const dosya = alan.querySelector('#mealPhotoInput')?.files?.[0];
-            const mesaj = alan.querySelector('#mealStatusMessage');
-            if (!dosya) { if (mesaj) mesaj.textContent = 'Önce bir fotoğraf seç.'; return; }
-            try {
-                const image_base64 = await this.shrinkImage(dosya);
-                const { res } = await safeFetchJson(`${API}/api/media`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ media_type: `og_${gun}_${ogun}`, kimin_icin: this.selectedTarget(), image_base64 }),
-                });
-                if (mesaj) mesaj.textContent = res?.ok ? 'Fotoğraf eklendi.' : 'Fotoğraf kaydedilemedi.';
-            } catch (_e) {
-                if (mesaj) mesaj.textContent = 'Fotoğraf okunamadı.';
-            }
-        });
+            <p class="text-sm text-on-surface-variant mb-3" id="mealStatusMessage" role="status" aria-live="polite"></p>
+            <button type="button" data-weekly-action="close" class="btn-secondary px-5 py-2.5 font-bold">Kapat</button>`;
+        alan.querySelector('#mealStatusMessage').textContent = ekMesaj;
     },
 
     // Önizleme sınırı sunucuda 700 KB; tarayıcıda küçültülüp JPEG'e çevrilir.

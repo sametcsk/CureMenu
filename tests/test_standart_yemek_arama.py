@@ -157,18 +157,6 @@ def test_profilsiz_snapshot_yoksa_onayli_bile_gosterilmez_ref_coz_fail_closed(te
     assert ref_coz(c, "s:menemen:99", snapshot=object()) is None and ref_coz(c, "s:yok:1", snapshot=object()) is None
 
 
-def test_butce_taslak_ref_ile_kalem_eklenemez_onayli_eklenir(besin, monkeypatch):
-    r = besin.post("/api/budget/snack-preview", json={"ad": "Menemen", "arama_ref": "s:menemen:1"})
-    assert r.status_code == 422  # taslak
-    _onayla(monkeypatch, _onayli("menemen"))
-    r = besin.post("/api/budget/snack-preview", json={"ad": "Menemen", "arama_ref": "s:menemen:1"})
-    assert r.status_code == 200, r.text
-    assert besin.post("/api/budget/apply-suggestion", json={"oneri_id": r.json()["oneri_id"]}).status_code == 200
-    d = besin.get("/api/budget/today").json()
-    kalem = next(k for k in d["tuketilen"]["kalemler"] if k["kaynak"] == "atistirmalik")
-    assert kalem["kalori"] == pytest.approx(252.5, abs=0.2)  # motor değeri (menemen)
-
-
 # ── Onay betiği ──
 def _kopya(tmp_path):
     hedef = tmp_path / "standart.json"
@@ -237,19 +225,6 @@ def test_kisit_uyarilari_kayda_yansir(besin, monkeypatch):
     monkeypatch.setattr(food_search, "malzeme_kisit_degerlendirmesi", lambda s, t: (["risk"], []))
     r = besin.get("/api/foods/search", params={"q": "cacık"}).json()
     assert r["sonuclar"] == [] and r["engellenen"]
-
-
-def test_butce_alt_sinir_standart_yemek_degerleri_bilinmiyor_girer(besin, monkeypatch):
-    ezo = next(y for y in YEMEKLER if y["id"] == "ezogelin_corbasi")  # karşılıksız sumak: yaklaşık (alt sınır)
-    _onayla(monkeypatch, _onayli("ezogelin_corbasi", malzemeler=[*ezo["malzemeler"], {"ham_ad": "sumak", "gram": 20.0}],
-                                 cozulemeyen_malzemeler=["sumak"]))
-    ara_sonuc = besin.get("/api/foods/search", params={"q": "ezogelin"}).json()["sonuclar"][0]
-    assert ara_sonuc["alt_sinir"] is True and ara_sonuc["kalori"] is not None  # aramada alt sınır görünür
-    r = besin.post("/api/budget/snack-preview", json={"ad": "Ezogelin", "arama_ref": ara_sonuc["ref"]})
-    assert r.status_code == 200, r.text
-    assert besin.post("/api/budget/apply-suggestion", json={"oneri_id": r.json()["oneri_id"]}).status_code == 200
-    d = besin.get("/api/budget/today").json()
-    assert d["tuketilen"]["kalori"] == 0 and d["tuketilen"]["kalori_bilinmeyen_kalem"] == 1 and d["tuketilen"]["alt_sinir"] is True  # sayı GİRMEDİ
 
 
 def test_onay_betigi_kod_uyusmuyorsa_reddeder(tmp_path):

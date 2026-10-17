@@ -73,7 +73,7 @@ def test_riza_akisi_kayittan_geri_almaya(browser_page, e2e_base_url: str) -> Non
 
     # 2) Deterministik uçlar yurt dışı rızası olmadan çalışır; CureBot kapalı.
     assert context.request.get(f"{e2e_base_url}/api/profile/me").ok
-    assert context.request.get(f"{e2e_base_url}/api/macros/summary").ok
+    assert context.request.get(f"{e2e_base_url}/api/budget/today").ok  # Görev 29: macros/summary 410 oldu; bütçe kartı sağlık rıza kapısı probu
     page.wait_for_function("window.ChatWidget")
     page.locator("[data-cm-assistant-launcher]").click()
     assert _sohbet_gonder(page, "Bugün ne yiyebilirim?") == 403

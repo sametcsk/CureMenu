@@ -35,9 +35,9 @@ def test_yeni_kutuphane_yok_yerel_chart_kullanilir():
 def test_taslak_notu_apiden_gelir_ve_potasyum_kbh_metni_var():
     assert "tablo_durumu" in KAYNAK and ".taslak" in KAYNAK
     assert "Sınır belirlenmedi — hekiminize danışın" in KAYNAK
-    assert "İlaçlarınız nedeniyle porsiyon küçültme önerilmiyor; diyetisyeninize danışın." in KAYNAK
 
 
-def test_alisklik_kaydetmeden_once_onay_ve_onboarding_atla_var():
-    assert "Onaylıyorum, kaydet" in KAYNAK and "onay: true" in KAYNAK
-    assert 'id="ob_aliskanlik_adim"' in HTML and ">Atla<" in HTML
+def test_alisklik_ve_atistirmalik_girisi_kalkti():
+    """Görev 29 (Ürün değişmezi): bütçe kartı yalnız gösterim; giriş alanı/paneli yok."""
+    assert 'id="habitsPanel"' not in HTML and 'id="ob_aliskanlik_adim"' not in HTML and 'id="budgetSnack"' not in HTML
+    assert "snackFormu" not in KAYNAK and "habitFormuKur" not in KAYNAK and "onboardingAliskanligiKaydet" not in KAYNAK

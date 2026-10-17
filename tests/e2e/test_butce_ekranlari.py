@@ -104,14 +104,35 @@ def _hazirla(page, context, base_url: str, user: dict, *, hastaliklar=(), ilacla
         conn.close()
 
 
-def _goruntu(page, ad: str) -> None:
+def _goruntu(page, ad: str, klasor_adi: str = "gorev23b") -> None:
     """Rapor için ekran görüntüsü (.tmp/reports/gorev23b/); alınamazsa test etkilenmez."""
     try:
-        klasor = os.path.join(os.path.dirname(__file__), "..", "..", ".tmp", "reports", "gorev23b")
+        klasor = os.path.join(os.path.dirname(__file__), "..", "..", ".tmp", "reports", klasor_adi)
         os.makedirs(klasor, exist_ok=True)
         page.locator("#budgetCard").screenshot(path=os.path.join(klasor, ad))
     except Exception:  # noqa: BLE001
         pass
+
+
+def _eski_takip_kaydi(telefon: str, ogun: str, kalori: float) -> None:
+    conn = sqlite3.connect(os.environ["CUREMENU_E2E_DB"])
+    try:
+        conn.execute(
+            "INSERT INTO daily_macros (account_id, target_key, tarih, ogun, kaynak, aciklama, kalori, created_at, ek) "
+            "VALUES (?, 'self', ?, ?, 'takip_karti', '', ?, ?, 0)",
+            (kimlik_cozumle(conn, telefon), date.today().isoformat(), ogun, kalori, datetime.now().isoformat()),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def _eski_takip_kaydi_id(telefon: str) -> int:
+    conn = sqlite3.connect(os.environ["CUREMENU_E2E_DB"])
+    try:
+        return conn.execute("SELECT id FROM daily_macros WHERE account_id = ? ORDER BY id DESC LIMIT 1", (kimlik_cozumle(conn, telefon),)).fetchone()[0]
+    finally:
+        conn.close()
 
 
 def _yedim(context, base_url: str, ogun: str):
@@ -127,84 +148,10 @@ def _ekrani_ac(page) -> None:
     page.wait_for_function("window.BudgetUI && document.querySelector('#budgetSummary p, #budgetSummary div')")
 
 
-def _snack_onizle(page, ad: str, kalori: float, sodyum: float) -> None:
-    page.locator("#budgetSnackOpen").click()
-    page.locator("#snackAd").fill(ad)
-    page.locator("#snackKalori").fill(str(int(kalori)))
-    page.locator("#snackSodyum").fill(str(sodyum))
-    page.get_by_role("button", name="Etkisini göster").click()
-    page.wait_for_selector("[data-oneri-tur]")
-
-
-def _porsiyon_senaryosu(butce_sayfasi, e2e_base_url: str):
-    page, context, _errors, user = butce_sayfasi
-    _hazirla(page, context, e2e_base_url, user)
-    assert _yedim(context, e2e_base_url, "breakfast").ok and _yedim(context, e2e_base_url, "lunch").ok
-    k = _bugun(context, e2e_base_url)["hedef"]["kcal"]
-    _ekrani_ac(page)
-    return page, context, int(k - 1800 + 100)
-
-
-def test_a_atistirmalik_porsiyon_onerisi_uygula_ozet_degisir(butce_sayfasi, e2e_base_url: str) -> None:
-    page, context, snack_kcal = _porsiyon_senaryosu(butce_sayfasi, e2e_base_url)
-    once = page.locator("#budgetSummary").text_content()
-
-    _snack_onizle(page, "Kek", snack_kcal, 50)
-    assert page.locator("[data-oneri-tur]").get_attribute("data-oneri-tur") == "porsiyon_kucult"
-    assert "porsiyonunun %" in page.locator("[data-oneri-tur]").text_content()
-    assert "Kek (kullanıcı beyanı)" in page.locator("#snackSonuc").text_content()
-    _goruntu(page, "atistirmalik_onizleme.png")
-    page.get_by_role("button", name="Uygula").click()
-    page.wait_for_selector("#budgetSnack.hidden", state="attached")
-    page.wait_for_function("(onceki) => document.getElementById('budgetSummary').textContent !== onceki", arg=once)
-
-    _goruntu(page, "ozet_uygula_sonrasi.png")
-    d = _bugun(context, e2e_base_url)
-    assert d["tuketilen"]["kalori"] == pytest.approx(1200 + snack_kcal)
-
-
-def test_b_simdilik_degil_plani_degistirmez(butce_sayfasi, e2e_base_url: str) -> None:
-    page, context, snack_kcal = _porsiyon_senaryosu(butce_sayfasi, e2e_base_url)
-    once = _bugun(context, e2e_base_url)
-
-    _snack_onizle(page, "Kek", snack_kcal, 50)
-    page.get_by_role("button", name="Şimdilik değil").click()
-    page.wait_for_selector("#budgetSnack.hidden", state="attached")
-
-    sonra = _bugun(context, e2e_base_url)
-    assert sonra["tuketilen"] == once["tuketilen"] and sonra["planlanan_kalan"] == once["planlanan_kalan"]
-
-
-def test_c_aliskanlik_eklenir_listelenir_cakisan_reddedilir_sebep_gorunur(butce_sayfasi, e2e_base_url: str) -> None:
-    page, context, _errors, user = butce_sayfasi
-    _hazirla(page, context, e2e_base_url, user, ilaclar=["atorvastatin"], plan=False)
-    page.reload(wait_until="domcontentloaded")
-    page.wait_for_selector("#habitForm form", state="attached")
-    page.evaluate("switchTab('profile')")
-    page.wait_for_selector("#habitForm form", state="visible")
-
-    def ekle(ad: str) -> None:
-        page.locator("#habitForm input[type=text]").fill(ad)
-        page.locator("#habitForm").get_by_role("button", name="Ekle").click()
-        page.get_by_role("button", name="Onaylıyorum, kaydet").click()
-
-    ekle("sabah kahvesi")
-    page.wait_for_selector("#habitList [data-habit-id]")
-    assert "sabah kahvesi" in page.locator("#habitList").text_content()
-
-    ekle("greyfurt")
-    page.wait_for_function("document.getElementById('habitMesaj').textContent.includes('Kaydedilmedi')")
-    assert "greyfurt" not in page.locator("#habitList").text_content()
-    mesaj = page.locator("#habitMesaj").text_content()
-    assert "Atorvastatin kullanırken" in mesaj and "greyfurt" in mesaj  # okunur kural açıklaması
-    assert "Kural: medication_food:atorvastatin" in mesaj  # kimlik yalnız küçük teknik ayrıntı
-
-
 def test_d_cift_sayim_takip_kaydi_varken_plana_yedim_iki_secenek(butce_sayfasi, e2e_base_url: str) -> None:
     page, context, _errors, user = butce_sayfasi
     _hazirla(page, context, e2e_base_url, user)
-    kayit = context.request.post(f"{e2e_base_url}/api/macros/entry", data={"ogun": "ogle", "kalori": 400, "aciklama": "çorba"})
-    assert kayit.ok
+    _eski_takip_kaydi(user["phone"], "ogle", 400.0)  # Görev 29: giriş ucu 410; ESKİ kayıt doğrudan DB'ye tohumlanır
     page.reload(wait_until="domcontentloaded")
     page.wait_for_function("window.WeeklyPlanManager")
 
@@ -217,7 +164,7 @@ def test_d_cift_sayim_takip_kaydi_varken_plana_yedim_iki_secenek(butce_sayfasi, 
     assert {"plan", "takip_karti"} <= kaynaklar  # ikisi de sayılır
 
     # 2) Sil + işaretle: kayıt kaybolur, plan "yedim" kalır
-    kid = context.request.get(f"{e2e_base_url}/api/macros/summary").json()["ozet"]["ogunler"][0]["id"]
+    kid = _eski_takip_kaydi_id(user["phone"])
     assert context.request.delete(f"{e2e_base_url}/api/macros/entry/{kid}").ok
     d = _bugun(context, e2e_base_url)
     assert "takip_karti" not in {k["kaynak"] for k in d["tuketilen"]["kalemler"]}
@@ -251,27 +198,27 @@ def test_f_rizasiz_kullanici_riza_penceresini_gorur(browser_page, e2e_base_url: 
     assert "rıza" in page.locator("#budgetSummary").text_content()
 
 
-def test_g_arama_ile_secilen_kalem_kaynakli_yazilir_potasyum_fosfor_gorunur(butce_sayfasi, e2e_base_url: str) -> None:
-    from scripts.build_core_foods_dataset import VARSAYILAN_CIKTI
-    from scripts.seed_core_foods import core_foods_yukle
-
+def test_h_plan_ogunu_fotografsiz_yedim_butce_karti_guncellenir(butce_sayfasi, e2e_base_url: str) -> None:
+    """Ürün değişmezi (Görev 29): tek takip yolu plandaki öğün → "yedim"; kullanıcı sayı girmez, kart plandaki tariften güncellenir."""
     page, context, _errors, user = butce_sayfasi
-    _hazirla(page, context, e2e_base_url, user, plan=False)
-    core_foods_yukle(VARSAYILAN_CIKTI, os.environ["CUREMENU_E2E_DB"])
+    _hazirla(page, context, e2e_base_url, user)
+    page.set_viewport_size({"width": 375, "height": 900})
     _ekrani_ac(page)
+    assert page.locator("#budgetSnackOpen, #habitsPanel, #snackAd, #budgetCard input[type=number]").count() == 0  # giriş alanı yok
+    assert page.locator("#budgetSummary [role=progressbar]").bounding_box()["width"] > 200  # 375px: sodyum sütunu sıkışıp taşmaz
+    once = _bugun(context, e2e_base_url)["tuketilen"]["kalori"]
+    _goruntu(page, "sonra_butce_karti_375.png", "gorev29")
 
-    page.locator("#budgetSnackOpen").click()
-    page.locator("#snackAd").fill("haşlanmış yumurta")
-    page.wait_for_selector("#snackOneri button")
-    page.locator("#snackOneri button").first.click()
-    assert "USDA (01129)" in page.locator("#snackSecilen").text_content()
-    page.get_by_role("button", name="Etkisini göster").click()
-    page.wait_for_selector("[data-oneri-tur]")
-    assert "kaynak: USDA" in page.locator("#snackSonuc").text_content()
-    page.get_by_role("button", name="Kaydet").or_(page.get_by_role("button", name="Uygula")).click()
-    page.wait_for_selector("#budgetSnack.hidden", state="attached")
-    page.wait_for_function("document.getElementById('budgetSummary').textContent.includes('63 mg')")
+    page.evaluate("WeeklyPlanManager.openMealDetail(%d, 'lunch')" % GUN)
+    page.wait_for_selector('#actionModalContent [data-set-durum="yedim"]')
+    assert "Fotoğrafla işaretle" in page.locator("#actionModalContent [data-yedim-foto]").text_content()
+    try:
+        page.locator("#actionModalContent").screenshot(path=os.path.join(os.path.dirname(__file__), "..", "..", ".tmp", "reports", "gorev29", "sonra_yedim_dugmeleri_375.png"))
+    except Exception:  # noqa: BLE001
+        pass
+    page.locator('#actionModalContent [data-set-durum="yedim"]').click()  # "Fotoğrafsız işaretle"
+    page.locator("#actionModalContent").get_by_text("Afiyet olsun, kaydedildi.").wait_for()
 
-    d = _bugun(context, e2e_base_url)
-    assert d["potasyum"]["tuketilen_mg"] == 63.0 and d["fosfor"]["tuketilen_mg"] == 86.0  # 1 adet = 50 g (USDA food_portion)
-    _goruntu(page, "arama_potasyum_fosfor.png")
+    sonra = _bugun(context, e2e_base_url)["tuketilen"]["kalori"]
+    assert sonra == pytest.approx(once + 700.0)  # Tavuk Pilav: doğrulanmış tariften
+    page.wait_for_function("(k) => document.getElementById('budgetSummary').textContent.includes(k)", arg=f"{int(sonra):,}".replace(",", "."))

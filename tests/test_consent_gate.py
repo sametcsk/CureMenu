@@ -169,7 +169,7 @@ def test_saglik_var_yurtdisi_yok_deterministik_calisir_curebot_403(client):
     _ver(client, "saglik")
     _profil_kaydet(client)  # deterministik: profil + kural motoru girdisi
     assert client.get("/api/profile/me").status_code == 200
-    assert client.get("/api/macros/summary").status_code == 200
+    assert client.get("/api/macros/summary").status_code == 410  # Görev 29: uç kaldırıldı; 410 = rıza kapısı açık
     # doğrulanmış tarif dalı LLM'siz: rıza kapısı onu engellemez (yalnız LLM dalı 403 verir)
     r = client.post("/api/chat", json={"mesaj": "merhaba"})
     assert r.status_code == 403 and r.json()["missing"] == ["yurtdisi"]
@@ -218,7 +218,7 @@ def test_geri_alma_sonrasi_403(client):
 def test_eski_surumlu_riza_gecersiz(client, tmp_path, monkeypatch):
     _kayit(client)
     _ver(client, "saglik")
-    assert client.get("/api/macros/summary").status_code == 200
+    assert client.get("/api/macros/summary").status_code == 410  # Görev 29: uç kaldırıldı; 410 = rıza kapısı açık
     # metin yükseltildi: riza-saglik-v2 yayımlandı
     for ad in ("riza-saglik-v1.md", "riza-saglik-v2.md"):
         (tmp_path / ad).write_text(
@@ -238,7 +238,7 @@ def test_eski_surumlu_riza_gecersiz(client, tmp_path, monkeypatch):
         assert durum["guncel_surumler"]["saglik"] == "riza-saglik-v2"
         # v2'yi onaylayınca kapı açılır
         _ver(client, "saglik", surum="riza-saglik-v2")
-        assert client.get("/api/macros/summary").status_code == 200
+        assert client.get("/api/macros/summary").status_code == 410  # Görev 29: uç kaldırıldı; 410 = rıza kapısı açık
     finally:
         legal._surumler.cache_clear()
 

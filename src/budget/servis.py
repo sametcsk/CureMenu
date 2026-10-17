@@ -18,7 +18,7 @@ from src.budget.haftalik import haftalik_ozet
 from src.budget.hedef import gunluk_hedef
 from src.budget.oneri import AdayGetirici, atistirmalik_etkisi
 from src.db.budget import (
-    aliskanlik_ekle_db, aliskanlik_sil_db, aliskanliklar_getir_db, kalem_ekle_db, kalemler_getir_db,
+    kalem_ekle_db, kalemler_getir_db,
     oneri_getir_db, oneri_isaretini_geri_al_db, oneri_kaydet_db, oneri_uygulandi_isaretle_db,
     override_getir_db, porsiyon_yaz_db, porsiyonlar_getir_db,
 )
@@ -68,7 +68,9 @@ def gun_durumu(b: Baglam, tarih: date) -> dict[str, Any]:
     # plan değişse/yeniden üretilse de geçmiş gün değişmez. Tarihsiz eski kayıtlar buraya hiç girmez.
     ogunler = kopyali_ogunler(ogunler, tarihli_durumlar_getir_db(b.account_id, b.target_key, iso, conn=b.db),
                               b.plan_ref, gun)
-    yerlesen, reddedilen = alsk.yerlestir(aliskanliklar_getir_db(b.account_id, b.target_key, conn=b.db), tarih, b.denetle)
+    # Görev 29: eski `budget_habits` kayıtları hesaba GİRMEZ (kullanıcı artık göremez/silemez); tablo yalnız dışa aktarma/silme için durur.
+    yerlesen: list[dict[str, Any]] = []
+    reddedilen: list[dict[str, Any]] = []
     durum = gunluk_durum(
         iso, hedef, ogunler, makro_ozeti_db(b.kimlik, b.makro_key, iso, conn=b.db),
         kalemler_getir_db(b.account_id, b.target_key, iso, conn=b.db), yerlesen,
@@ -136,23 +138,3 @@ def oneriyi_uygula(b: Baglam, oneri_id: str) -> dict[str, Any]:
 
 def hafta(b: Baglam, bugun: date) -> dict[str, Any]:
     return haftalik_ozet([gun_durumu(b, bugun - timedelta(days=i)) for i in range(6, -1, -1)])
-
-
-def aliskanlik_kaydet(b: Baglam, ad: str, kalori: float | None, sodyum_mg: float | None, saat_dilimi: str, siklik: str, onay: bool) -> dict[str, Any]:
-    if not onay:
-        raise ButceHatasi("onay_gerekli")
-    karar = b.denetle(ad)
-    if karar.get("blocked"):
-        raise ButceHatasi("aliskanlik_guvenlik", {"kural_idleri": karar.get("kural_idleri") or [], "nedenler": karar.get("nedenler") or [],
-                                              "aciklamalar": karar.get("aciklamalar") or []})
-    return {"habit_id": aliskanlik_ekle_db(b.account_id, b.target_key, ad, kalori, sodyum_mg, saat_dilimi, siklik, conn=b.db),
-            "uyari": karar.get("uyari") or None}
-
-
-def aliskanliklari_getir(b: Baglam) -> list[dict[str, Any]]:
-    return aliskanliklar_getir_db(b.account_id, b.target_key, conn=b.db)
-
-
-def aliskanlik_sil(b: Baglam, habit_id: str) -> None:
-    if not aliskanlik_sil_db(b.account_id, habit_id, conn=b.db):
-        raise ButceHatasi("bulunamadi")

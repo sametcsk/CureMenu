@@ -13,7 +13,7 @@ from src.privacy.legal import guncel_surum, surum_gecerli_mi
 from src.saat import bugun as saat_bugun
 from src.models import (
     AileUyesi, AileUyesiEkleRequest, AlternativeMealsPayload, HedefOzeti, KullaniciProfili,
-    MakroKayitRequest, OgunDegistirRequest, OgunDurumuRequest, ProfilKaydetRequest,
+    OgunDegistirRequest, OgunDurumuRequest, ProfilKaydetRequest,
 )
 from src.database import artifact_getir, artifact_kaydet, get_db, profil_getir_db, profil_kaydet_db
 from src.routers.tools import _check_tool_output_safety, _safety_block_detail
@@ -26,7 +26,6 @@ from src.db.meal_status import (
     ogun_durumlari_getir_db,
     makro_plan_ogunu_mu,
     ogun_durumu_kaydet_db,
-    tarihli_durumlar_getir_db,
     plan_ogun_yuvalari,
     plan_ref,
     uyum_ozeti,
@@ -36,7 +35,7 @@ from src.verified_recipes import guvenli_dogrulanmis_tarif, guvenli_tarif_cozucu
 from src.db.goals import hedef_getir_db, hedef_kaydet_db
 from src.budget.durum import dongu_durumlari, dongu_tarihi, ogun_degerleri
 from src.db.budget import porsiyonlar_getir_db
-from src.db.macros import makro_ek_yap_db, makro_ekle_db, makro_ogun_kayitlari_db, makro_ozeti_db, makro_sil_db
+from src.db.macros import makro_ek_yap_db, makro_ogun_kayitlari_db, makro_sil_db
 from src.db.profiles import profil_getir_by_account_db
 from src.auth import get_current_account_id, get_current_user
 from src.messages import (
@@ -45,13 +44,11 @@ from src.messages import (
     ALTERNATIF_GECERSIZ,
     ALTERNATIF_PLANA_UYMUYOR,
     DOGRULANMIS_TARIF_YOK,
-    GECERSIZ_TARIH,
     KAYITLI_PLAN_YOK,
     OGUN_BULUNAMADI,
-    OGUN_KAYDEDILDI,
+    ELLE_GIRIS_KALDIRILDI,
     OGUN_KAYDI_BULUNAMADI,
     OGUN_ZATEN_KAYITLI,
-    OGUN_ZATEN_YEDIM,
     ONCE_PROFIL_OLUSTUR,
     PROFIL_BULUNAMADI,
     TIBBI_FERAGAT_KISA,
@@ -365,39 +362,10 @@ def _hedef_anahtari_dogrula(profil, target_key: str) -> None:
         raise HTTPException(status_code=404, detail=PROFIL_BULUNAMADI)
 
 
-def _tarihi_coz(tarih: str | None) -> str:
-    """Boşsa bugün; doluysa ISO tarih olmalı."""
-    if not tarih:
-        return saat_bugun().isoformat()
-    try:
-        return date.fromisoformat(tarih).isoformat()
-    except ValueError:
-        raise HTTPException(status_code=422, detail=GECERSIZ_TARIH)
-
-
 @router.get("/api/macros/summary", dependencies=[Depends(saglik_rizasi_sart)])
-async def get_macro_summary(
-    target_key: str = "self",
-    tarih: str | None = None,
-    telefon: str = Depends(get_current_user),
-    db: sqlite3.Connection = Depends(get_db),
-):
-    """Bir günün öğün kayıtlarını ve toplamlarını döner.
-
-    Hedefler `/api/profile/goals` içinde kalır: bu uçnokta ne yendiğini söyler,
-    ne yenmesi gerektiğini değil. Metabolik motoru burada ikinci kez çağırmak iki
-    ayrı doğruluk kaynağı yaratırdı.
-    """
-    profil = profil_getir_db(telefon, conn=db)
-    if profil is None:
-        raise HTTPException(status_code=404, detail=PROFIL_BULUNAMADI)
-    _hedef_anahtari_dogrula(profil, target_key)
-
-    return {
-        "success": True,
-        "target_key": target_key,
-        "ozet": makro_ozeti_db(telefon, target_key, _tarihi_coz(tarih), conn=db),
-    }
+async def get_macro_summary():
+    """Kaldırıldı (Görev 29): arayüz bu uçu kullanmıyordu; bütçe kartı `makro_ozeti_db`'yi doğrudan okur."""
+    raise HTTPException(status_code=410, detail=ELLE_GIRIS_KALDIRILDI)
 
 
 @router.delete("/api/macros/entry/{kayit_id}", dependencies=[Depends(saglik_rizasi_sart)])
@@ -418,48 +386,9 @@ async def delete_macro_entry(
 
 
 @router.post("/api/macros/entry", dependencies=[Depends(saglik_rizasi_sart)])
-async def add_macro_entry(
-    req: MakroKayitRequest,
-    tarih: str | None = None,
-    telefon: str = Depends(get_current_user),
-    account_id: str = Depends(get_current_account_id),
-    db: sqlite3.Connection = Depends(get_db),
-):
-    """Tek bir öğünü günlük kayda ekler.
-
-    Kota tüketmez: burada LLM yok, sağlayıcıya giden bir maliyet yok. Kullanıcıyı
-    kendi verisini girdiği için metrelemek, takip kartını kullandıkça sohbet hakkı
-    eriyen bir ürün üretirdi.
-    """
-    profil = profil_getir_db(telefon, conn=db)
-    if profil is None:
-        raise HTTPException(status_code=404, detail=PROFIL_BULUNAMADI)
-    _hedef_anahtari_dogrula(profil, req.target_key)
-
-    gun = _tarihi_coz(tarih)
-    if not req.ek:
-        _plan_yedim_cakismasi_engelle(telefon, account_id, req.target_key, req.ogun, gun, db)
-    # `aciklama` serbest metindir; maskeleme `makro_ekle_db` içinde yapılır.
-    makro_ekle_db(
-        telefon,
-        req.target_key,
-        gun,
-        req.ogun,
-        req.aciklama,
-        req.kalori,
-        req.protein_g,
-        req.karbonhidrat_g,
-        req.yag_g,
-        kaynak="takip_karti",
-        ek=req.ek,
-        conn=db,
-    )
-
-    return {
-        "success": True,
-        "message": OGUN_KAYDEDILDI,
-        "ozet": makro_ozeti_db(telefon, req.target_key, gun, conn=db),
-    }
+async def add_macro_entry():
+    """Ürün değişmezi (Görev 29): kullanıcı besin değeri girmez; uç kaldırıldı."""
+    raise HTTPException(status_code=410, detail=ELLE_GIRIS_KALDIRILDI)
 
 
 # ── Haftalık plan öğün durumu ve tarif detayı ──
@@ -523,19 +452,6 @@ def _besin_kopyasi(account_id: str, snapshot, plan: dict, gun: int, ogun: str, t
     porsiyonlar = porsiyonlar_getir_db(account_id, snapshot.target_key, plan_ref(plan), tarih, conn=db)
     degerler = ogun_degerleri(plan_ogun_yuvalari(plan), gun, {}, porsiyonlar, guvenli_tarif_cozucu(snapshot, conn=db))
     return besin_kopyasi(next(o for o in degerler if o["ogun"] == ogun))
-
-
-def _plan_yedim_cakismasi_engelle(telefon: str, account_id: str, target_key: str, ogun: str, tarih: str,
-                                  db: sqlite3.Connection) -> None:
-    """Aynı gün + kişi + öğün planda "yedim" iken EK olmayan takip kartı kaydı: 409 (çift sayım)."""
-    try:
-        snapshot, _ = _kayitli_plan(telefon, "kendim" if target_key == "self" else target_key, db)
-    except HTTPException:
-        return  # kayıtlı plan yok: çakışacak bir plan öğünü de yok
-    # O TARİHİN "yedim" işaretleri, hangi plandan olursa olsun (gunluk_durum ile aynı süzgeç).
-    durumlar = tarihli_durumlar_getir_db(account_id, snapshot.target_key, date.fromisoformat(tarih).isoformat(), conn=db)
-    if any(d["durum"] == "yedim" and makro_plan_ogunu_mu(ogun, d["ogun"]) for d in durumlar):
-        raise HTTPException(status_code=409, detail={"code": "ogun_zaten_yedim", "message": OGUN_ZATEN_YEDIM})
 
 
 def _makro_kaydi_cakismasi_engelle(telefon: str, snapshot, tarih: str, ogun: str, ek: bool,

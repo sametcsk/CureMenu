@@ -293,24 +293,12 @@ def kullanici_hatasi(hata: Exception | str) -> str:
     return GENEL_HATA
 
 
-# kurucu kararı 27.09 B6 (Şef kararı, 4. bağımsız inceleme sonrası): CureBot
-# sohbet aracı `makro_ekle` artık hiçbir zaman bir kalori/makro sayısı kaydetmez
-# -- serbest metin ayrıştırması (ne kullanıcı beyanı ne USDA) hiçbir sınırda
-# güvenle tam kapatılamadı. Kesin bir sayı isteyen kullanıcı günlük takip
-# kartına (`/api/macros/entry`, kaynak=takip_karti) yönlendirilir.
+# Ürün değişmezi (Görev 29): kullanıcı besin değeri girmez ve CureBot v1 sohbetten öğün KAYDETMEZ (`makro_ekle` devre dışı).
+# Tek takip yolu plandaki öğünü "yedim" işaretlemek; plan dışı yeme Görev 30'da (v2) onaylı tablodan gelecek.
 MAKRO_SOHBETTEN_KAYDEDILMEDI = (
-    "kalori sohbetten kaydedilmedi; kalori/makro girmek için günlük takip "
-    "kartını kullanabilirsiniz"
+    "Şu an sohbetten öğün kaydedemiyorum, bu yüzden bir şey kaydedilmedi. "
+    "Plandaki öğünü 'yedim' olarak işaretleyebilirsin."
 )
-
-
-def makro_kayit_metni(gun: str, ogun: str) -> str:
-    """`makro_ekle` aracının kaydı onaylarken kullanıcıya döndürdüğü Türkçe metin.
-
-    Kalori/makro her zaman "hesaplanamadı" kalır; bu asla sessizce 0 kcal gibi
-    görünmez ve kullanıcıya alternatif (takip kartı) açıkça söylenir.
-    """
-    return f"{gun} tarihli {ogun} öğünü kaydedildi; {MAKRO_SOHBETTEN_KAYDEDILMEDI}."
 
 
 MAKRO_ALAN_ADI = {
@@ -362,6 +350,11 @@ BUTCE_KALEM_GUVENLIK = "Bu kalem güncel profilinizdeki bir güvenlik kuralına 
 BUTCE_OGUN_DURUMU_DEGISTI = "Öğün durumu değişti; öneri artık geçerli değil, yeniden önizleme isteyin."
 BUTCE_ALISKANLIK_BULUNAMADI = "Alışkanlık bulunamadı."
 OGUN_KAYDI_BULUNAMADI = "Takip kaydı bulunamadı."
+# Ürün değişmezi (Görev 29): kullanıcı hiçbir yerde besin değeri girmez; kaldırılan giriş uçları 410 döner.
+ELLE_GIRIS_KALDIRILDI = (
+    "CureMenu artık kalori ya da besin değeri girmeni istemiyor. "
+    "Plandaki öğünü 'yedim' olarak işaretle; plan dışı yediklerini CureBot'a yazabilirsin."
+)
 OGUN_ZATEN_YEDIM = "Bu öğün planında zaten 'yedim' olarak işaretli. Bu, öğüne EK olarak mı yendi (ör. tatlı)?"
 OGUN_ZATEN_KAYITLI = "Bu öğün için takip kartında kayıt var; aynı öğünü planda ayrıca 'yedim' işaretlemek çift sayım olur."
 BUTCE_ALISKANLIK_GUVENLIK = "Bu alışkanlık güvenlik kuralına takıldığı için güne yerleştirilmedi."
@@ -392,10 +385,9 @@ CIKIS_GUVENLI_DEGIL = (
     "Hazırlanan cevabı profilindeki kısıtlarla güvenle eşleştiremediğim için göstermiyorum. "
     "Kural motorunun kararları aşağıdaki kartta. İstersen kısıtlarına uygun bir alternatif önermemi isteyebilirsin."
 )
-KAYIT_SOHBETTEN_YAPILMAZ = (
-    "Sohbetten öğün kaydı şu an yapamıyorum, bu yüzden bir şey kaydedilmedi. "
-    "Yediklerini Bütçe ekranındaki ekleme alanından kaydedebilirsin; değerler orada yemek aramasından gelir, "
-    "bulunamazsa kendin girersin."
+KAYIT_SOHBETTEN_YAPILMAZ = (  # ayrı sabit: Görev 30'da iki metin ayrışabilir
+    "Şu an sohbetten öğün kaydedemiyorum, bu yüzden bir şey kaydedilmedi. "
+    "Plandaki öğünü 'yedim' olarak işaretleyebilirsin."
 )
 TAHLIL_YORUMLANMAZ = (
     "Tahlil değerlerini yorumlayamam; bunlara göre teşhis, ilaç ya da doz önerisi de veremem. "

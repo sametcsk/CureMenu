@@ -1,4 +1,7 @@
-"""Atıştırmalık / plan dışı yeme etkisi ve ÖNERİ üretimi (deterministik, LLM'siz).
+"""Görev 30'a kadar dondurulmuş — Ürün değişmezi (CLAUDE.md): kullanıcı besin değeri girmez, bu modülü
+tetikleyen giriş uçları 410. Silinmez; v2 `butce_ekle_onizle` ve Görev 30 plan dışı yeme akışı kullanır.
+
+Atıştırmalık / plan dışı yeme etkisi ve ÖNERİ üretimi (deterministik, LLM'siz).
 
 Sıra: (1) porsiyon küçült (orantılı, alt sınır %70) -> (2) daha hafif yemek -> (3) yalnız bilgi.
 Hiçbir adım telafi/kısıtlama önermez; hiçbir değişiklik kullanıcı onaylamadan uygulanmaz.
