@@ -24,7 +24,7 @@ from src.curebot_v2.baglam import TurBaglami, tur_kaydet
 from src.curebot_v2.denetim import Kanit, arac_eksik, cikisi_denetle_v2, emin_degilim_eki, kartlari_birlestir
 from src.logger import get_logger
 from src.curebot_intent import is_medical_diagnosis_or_prescription_request
-from src.llm_telemetry import gunluk_tavan_asildi_mi
+from src.quota_gate import tavan_hatasinda_iade_et
 from src.messages import LLM_GUNLUK_TAVAN_ASILDI, CUREBOT_V2_ARACSIZ, CUREBOT_V2_KAPSAM_DISI, TIBBI_TESHIS_REDDI, NOTR_HATA_CEVABI, NOTR_HATA_KART_NOTU
 from src.privacy.consent import RizaGerekli
 from src.quality.llm_constraints import llm_kisit_metni
@@ -81,7 +81,7 @@ async def _sureli(korutin):
 
 
 def _hata_sonucu(tg: TurGuvenligi, mod: str, kanit: Kanit) -> AjanSonucu:
-    if gunluk_tavan_asildi_mi():  # Görev 28-2: günlük harcama tavanı → sabit nazik metin (kartlar yine kural motorundan)
+    if tavan_hatasinda_iade_et():  # Görev 28-2: günlük harcama tavanı → sabit nazik metin (kartlar yine kural motorundan)
         return AjanSonucu(LLM_GUNLUK_TAVAN_ASILDI, mod, kartlari_birlestir(tg, kanit), [a["ad"] for a in kanit.araclar], yol="hata")
     metin = NOTR_HATA_CEVABI + (NOTR_HATA_KART_NOTU if tg.kartlar or kanit.kartlar else "")
     return AjanSonucu(metin, mod, kartlari_birlestir(tg, kanit), [a["ad"] for a in kanit.araclar], yol="hata")

@@ -3,8 +3,8 @@ from src.config import settings
 from src.db.billing import etkin_tier, kota_durumu_db, tier_limitleri
 
 
-def test_beta_katmani_configde_600_chat_plan_ve_tarama_sifir():
-    assert tier_limitleri("beta") == {"chat": 600, "plan": 0, "lab_scan": 0}
+def test_beta_katmani_configde_600_chat_10_plan_tarama_sifir():
+    assert tier_limitleri("beta") == {"chat": 600, "plan": 10, "lab_scan": 0}
 
 
 def test_ticari_merdiven_bozulmadi():

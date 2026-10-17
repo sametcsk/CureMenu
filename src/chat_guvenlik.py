@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 
 from src.config import settings
 from src.llm import invoke_with_model_fallback, istek_suresi_baslat, parse_llm_response
-from src.llm_telemetry import gunluk_tavan_asildi_mi
+from src.quota_gate import tavan_hatasinda_iade_et
 from src.logger import get_logger
 from src.messages import (
     CIKIS_GUVENLI_DEGIL, KAYIT_SOHBETTEN_YAPILMAZ, LLM_GUNLUK_TAVAN_ASILDI, NOTR_HATA_CEVABI, NOTR_HATA_KART_NOTU, TAHLIL_YORUMLANMAZ,
@@ -183,7 +183,7 @@ def hata_cevabi(plan, tg: TurGuvenligi | None, sablon) -> str:
     """Sağlayıcı hatası / süre aşımı cevabı. `sablon()` yalnız öğün niyetinde çağrılır.
 
     Hata günlük LLM harcama tavanındansa (Görev 28-2) öğün şablonu da dahil sabit nazik metin döner."""
-    if gunluk_tavan_asildi_mi():
+    if tavan_hatasinda_iade_et():  # kota hakkı da geri verilir
         return LLM_GUNLUK_TAVAN_ASILDI
     if ogun_sablonu_uygun_mu(plan, tg):
         return sablon()

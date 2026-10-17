@@ -103,3 +103,24 @@ def test_v2_ajan_tavanda_llm_cagirmadan_sabit_metin(client, test_db_path, tavan,
     s = calistir(tb, "bugün ne yesem")
     assert s.reply == LLM_GUNLUK_TAVAN_ASILDI
     assert sahte_llm.build_sayisi == 0
+
+
+def test_tavan_cevabinda_kota_hakki_iade_edilir(client, test_db_path, tavan, monkeypatch):
+    """Tavan cevabı 200 döner (ara katman yalnız 5xx'te iade eder): hak, cevabı kuran yerde geri verilir."""
+    import src.quota_gate as qg
+    from src.db.billing import kota_durumu_db
+    from src.db.profiles import account_id_cozumle
+    from test_api import login_with_profile
+
+    monkeypatch.setattr(settings, "CUREBOT_V2", True)
+    monkeypatch.setattr(settings, "QUOTA_BYPASS", False)
+    tuketim = []
+    gercek = qg.kota_tuket_db
+    monkeypatch.setattr(qg, "kota_tuket_db", lambda *a, **k: tuketim.append(1) or gercek(*a, **k))
+    tel = "5559990101"
+    login_with_profile(client, tel, "Tavan Iki")
+    _satir(3.0)
+    r = client.post("/api/chat/v2", json={"mesaj": "bugün ne yesem", "kimin_icin": "kendim"})
+    assert r.status_code == 200 and r.json()["reply"] == LLM_GUNLUK_TAVAN_ASILDI
+    assert tuketim == [1]  # hak gerçekten tüketildi...
+    assert kota_durumu_db(account_id_cozumle(tel))["sayaclar"]["chat"] == 0  # ...ve iade edildi

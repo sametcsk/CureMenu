@@ -1,6 +1,6 @@
 {
   "_comment": "Kota limitleri bir fiyatlandırma kararıdır, kullanıcı verisi değildir. Burada durur ki fiyat değiştiğinde 25.000 satırlık veri göçü değil, tek bir deploy yeterli olsun. config/pricing.json ile aynı desen.",
-  "_beta":"Görev 28-2 kapalı beta: CUREMENU_VARSAYILAN_TIER=beta ile aboneliksiz hesap 30 günde 600 CureBot hakkı alır. plan 0 ve lab_scan 0 bilerek DEĞİŞMEDİ (beta kullanıcısı plan üretemez; kurucu kararı bekliyor).",
+  "_beta":"Görev 28-2 kapalı beta: CUREMENU_VARSAYILAN_TIER=beta ile aboneliksiz hesap 30 günde 600 CureBot hakkı alır. plan 30 günde 10 (kurucu kararı, 17.10.2026); lab_scan 0.",
   "_donem": "Limitler hesabın kendi 30 günlük dönemi içindir; takvim ayı değildir.",
   "tiers": {
     "free": {
@@ -10,7 +10,7 @@
     },
     "beta": {
       "chat": 600,
-      "plan": 0,
+      "plan": 10,
       "lab_scan": 0
     },
     "plus": {
