@@ -163,7 +163,7 @@ def _render_ortami(tmp_path: Path, hukuk_dolu: bool) -> dict:
         JWT_SECRET_KEY="j" * 48, GOOGLE_API_KEY="test-anahtar", CUREMENU_DB_PATH=str(tmp_path / "healmenu.db"),
         CHROMA_PERSIST_DIR=str(tmp_path / "chroma"), CUREMENU_RETENTION_SCHEDULER="false", CUREMENU_DB_BACKUP_SCHEDULER="false",
     )
-    for ad in ("LEGAL_CONTROLLER_NAME", "LEGAL_CONTROLLER_ADDRESS", "LEGAL_CONTACT_EMAIL", "HOSTING_PROVIDER",
+    for ad in ("LEGAL_CONTROLLER_NAME", "LEGAL_CONTROLLER_ADDRESS", "LEGAL_CONTACT_EMAIL", "DESTEK_ILETISIM", "HOSTING_PROVIDER",
                "HOSTING_COUNTRY", "AI_TRANSFER_REGION", "AI_TRANSFER_BASIS"):
         if hukuk_dolu:
             env[ad] = f"gercek-{ad.lower()}"

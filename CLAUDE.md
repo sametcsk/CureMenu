@@ -46,6 +46,7 @@ In this order — the first that applies runs first; they stack, they do not rep
   - İstisna (Görev 23b, 2026-10-07): beta için bütçe ekranları frontend/'e eklendi; dondurma diğer işler için geçerli.
   - İstisna (Görev 28-2, 2026-10-17, Samet onaylı): yalnız kayıt davet kontrolü, widget 👍/👎+not, erken sürüm bandı, alt sekme çubuğu ve yüzen düğme mobil düzeltmesi.
   - İstisna (Görev 28-3, 2026-10-17, Samet onaylı): yalnız `/sifre-sifirla` sayfası ve profilde "Şifre değiştir" formu.
+  - İstisna (Görev 28-3 merge, 2026-10-17, Samet onaylı): `giris.html`'e yalnız "Şifreni mi unuttun? Bize yaz: {{DESTEK_ILETISIM}}" metni (değer `DESTEK_ILETISIM` ayarından, yasal alanlarla aynı yer tutucu kapısı).
   - İstisna (Görev 28-3b, 2026-10-17, Samet onaylı): yalnız `kayit.html` (e-posta zorunlu, telefon isteğe bağlı), `giris.html` (tek alan "E-posta veya telefon") ve `auth-manager.js` (iki API yolu); başka değişiklik yok.
   - **Faz 2 — B2B (Diyetisyen Web Paneli):** React (Next.js) + Tailwind CSS + Shadcn UI (v0.dev / 21st.dev standartları).
   - **Faz 2 — B2C (Mobil Uygulama):** React Native (Expo) + NativeWind (Tailwind CSS).
@@ -118,3 +119,5 @@ Also known: routers re-implement the bounded repair loop inline instead of calli
 Added 17 Oct 2026 (Görev 28-2 merge, borç): v2 widget'a bağlanınca (25e) geri bildirim akışı v2 `mesaj_id`/`mod`/`kullanilan_araclar`'na bağlanmalı (bugün widget yalnız v1 SSE `mesaj_id` olayını kullanıyor, `yol="v1"`). `/api/analytics/event` anonim 500'ün kök nedeni bulunamadı (4 senaryoda yeniden üretilemedi; `_optional_account` savunması + `tests/test_analytics_anonim_olay.py` var). `src/db/core.py` 1159 satır (geri bildirim DDL çağrısı için +3).
 
 Added 17 Oct 2026 (Görev 28-3b, bilinçli kabul): (1) Şifre sıfırlamada hedefli kilitleme — e-postayı bilen biri 5 yanlış denemeyle hesabın açık kodunu yakıp saatlik hesap sınırını doldurabilir (hizmet engelleme; admin yeni kod üretir). Hesap başına sınır IP'ye bağlı olmadığı için bu bedelle seçildi. (2) Şifre sıfırlama/değiştirmeden sonra eski access token ≤15 dk geçerli kalır (`pv` yalnız yenileme jetonunda denetlenir): beta için kabul, sonra değerlendirilecek.
+
+Added 17 Oct 2026 (Görev 28-3 merge, borç): telefonla kayıtlı eski hesaplar e-postasız → şifre sıfırlama yok (canlıya geçişte e-posta ekleme akışı gerekir; beta hesapları e-postayla kayıtlı).

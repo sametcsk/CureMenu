@@ -121,6 +121,8 @@ class Settings(BaseSettings):
     LEGAL_CONTROLLER_NAME: str = "[VERİ SORUMLUSU ADI]"
     LEGAL_CONTROLLER_ADDRESS: str = "[VERİ SORUMLUSU ADRESİ]"
     LEGAL_CONTACT_EMAIL: str = "[İLETİŞİM E-POSTASI]"
+    # Giriş sayfasındaki "Şifreni mi unuttun? Bize yaz: ..." metni (Görev 28-3); yasal alanlarla AYNI kapı: üretimde boş/yer tutucu olamaz.
+    DESTEK_ILETISIM: str = "[DESTEK İLETİŞİMİ]"
     HOSTING_PROVIDER: str = "[BARINDIRMA SAĞLAYICISI]"
     HOSTING_COUNTRY: str = "[BARINDIRMA ÜLKESİ]"
     AI_TRANSFER_REGION: str = "[YAPAY ZEKÂ AKTARIM ÜLKE/BÖLGESİ]"
@@ -212,6 +214,7 @@ class Settings(BaseSettings):
         "LEGAL_CONTROLLER_NAME",
         "LEGAL_CONTROLLER_ADDRESS",
         "LEGAL_CONTACT_EMAIL",
+        "DESTEK_ILETISIM",
         "HOSTING_PROVIDER",
         "HOSTING_COUNTRY",
         "AI_TRANSFER_REGION",

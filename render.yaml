@@ -79,6 +79,8 @@ services:
         sync: false
       - key: LEGAL_CONTACT_EMAIL
         sync: false
+      - key: DESTEK_ILETISIM
+        sync: false
       - key: HOSTING_PROVIDER
         sync: false
       - key: HOSTING_COUNTRY

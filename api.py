@@ -3,12 +3,14 @@ CureMenu — FastAPI Backend API
 Refactored to use routers for modularity.
 """
 import asyncio
+import html
+from pathlib import Path
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -207,7 +209,9 @@ async def serve_home():
 
 @app.get("/giris")
 async def serve_giris():
-    return FileResponse("frontend/giris.html")
+    """`{{DESTEK_ILETISIM}}` yasal alanlarla aynı kapıdan (settings) doldurulur; değer HTML'e KAÇIŞLANARAK girer."""
+    metin = Path("frontend/giris.html").read_text(encoding="utf-8")
+    return HTMLResponse(metin.replace("{{DESTEK_ILETISIM}}", html.escape(settings.DESTEK_ILETISIM.strip())))
 
 @app.get("/sifre-sifirla")
 async def serve_sifre_sifirla():
