@@ -74,28 +74,6 @@ def test_kimlik_alanlari_hicbir_arac_semasinda_yok():
     assert "runtime" not in tum_argumanlar
 
 
-def test_modelin_uydurdugu_telefon_yok_sayilir_context_kullanilir(hazir_db):
-    _hesap_hazirla()
-    ctx = CureBotContext(telefon=HESAP, target_key="kendim", kimin_icin="kendim")
-
-    # The model tries to smuggle someone else's account in as a tool argument.
-    _araci_calistir(
-        "makro_ekle",
-        {"ogun": "öğle", "telefon": BASKASININ_HESABI, "target_key": "kendim"},
-        ctx,
-    )
-
-    # 0007 sonrasi satirin sahibi `account_id`; iddia da oradan okunur. Modelin
-    # uydurdugu telefon hicbir sekilde bir kimlige cevrilmemis olmali.
-    from src.db.profiles import account_id_cozumle
-
-    conn = sqlite3.connect(hazir_db)
-    satirlar = conn.execute("SELECT account_id FROM daily_macros").fetchall()
-    conn.close()
-
-    assert [row[0] for row in satirlar] == [account_id_cozumle(HESAP)]
-
-
 def test_makro_ozeti_yalnizca_kendi_hedefinin_kayitlarini_toplar(hazir_db):
     from src.database import makro_ekle_db
 
@@ -122,8 +100,7 @@ def test_makro_ozeti_yalnizca_kendi_hedefinin_kayitlarini_toplar(hazir_db):
 # güvenle tam kapatılamadı: alt-dize eşleşmesi, Türkçe binlik/ondalık, etiket-
 # sayı çakışması, sonek kırpması, çekimli ilişki sözcükleri, olumsuzlama/hedef/
 # soru/menü bağlamları. Kesin bir sayı isteyen kullanıcı günlük takip kartını
-# kullanır (`/api/macros/entry`, kaynak=takip_karti -- ayrı, ayrıştırma
-# gerektirmeyen bir yol; bkz. tests/test_macro_endpoints.py).
+# kullanır -- Görev 29'dan beri bu yol da yok: `makro_ekle` devre dışı, hiçbir şey yazmaz.
 
 def _makro_satiri(db_path):
     conn = sqlite3.connect(db_path)
@@ -141,75 +118,6 @@ def test_kalori_protein_karbonhidrat_yag_ve_alinti_arac_semasinda_yok():
 
     yasakli = {"kalori", "protein_g", "karbonhidrat_g", "yag_g", "kullanici_ifadesi"}
     assert set(makro_ekle.args) & yasakli == set()
-
-
-@pytest.mark.parametrize("aciklama", [
-    "",
-    "300 kalori yedim",
-    "1 adet muz",
-    "Eşim 500 kalori yedi",
-    "Hedefim günde 2000 kalori almak",
-    "yaklaşık 300-400 kalori arası bir şey",
-])
-def test_sohbetten_hicbir_kalori_sayisi_kaydedilmez(hazir_db, aciklama):
-    """`aciklama` içinde gerçek, uydurma, hedef ya da başkasına ait bir sayı
-    geçsin ya da geçmesin -- `makro_ekle` hiçbir zaman numerik bir alan yazmaz
-    ve kullanıcıyı günlük takip kartına yönlendirir."""
-    _hesap_hazirla()
-    ctx = CureBotContext(telefon=HESAP, target_key="kendim")
-
-    cevap = _araci_calistir(
-        "makro_ekle",
-        {"ogun": "öğle", "aciklama": aciklama},
-        ctx,
-    )
-
-    satir = _makro_satiri(hazir_db)
-    assert satir["kalori"] is None
-    assert satir["protein_g"] is None
-    assert satir["karbonhidrat_g"] is None
-    assert satir["yag_g"] is None
-    assert satir["kaynak"] == "hesaplanamadi"
-    assert "sohbetten kaydedilmedi" in cevap
-    assert "takip kart" in cevap.casefold()
-
-
-def test_tarihsiz_makro_kaydi_takip_kartiyla_ayni_gune_yazilir(hazir_db, sabit_saat):
-    """22:30 UTC İstanbul'da ertesi gün 01:30'dur: CureBot kaydı UTC gününe değil,
-    bütçe kartının (tarihsiz `bugun()`) gördüğü İstanbul gününe düşer."""
-    from datetime import datetime, timezone
-
-    from src.saat import bugun
-
-    sabit_saat.ayarla(datetime(2026, 10, 14, 22, 30, tzinfo=timezone.utc))
-    _hesap_hazirla()
-    ctx = CureBotContext(telefon=HESAP, target_key="kendim")
-
-    _araci_calistir("makro_ekle", {"ogun": "ara_ogun", "aciklama": "elma"}, ctx)
-
-    conn = sqlite3.connect(hazir_db)
-    gunler = [r[0] for r in conn.execute("SELECT tarih FROM daily_macros")]
-    conn.close()
-    assert gunler == ["2026-10-15"]
-    assert gunler[0] == bugun().isoformat()
-    assert "2026-10-15" in _araci_calistir("makro_ozeti", {}, ctx)
-
-
-def test_modelin_gonderdigi_eski_alinti_argumani_yok_sayilir(hazir_db):
-    """Model hâlâ eski `kullanici_ifadesi` alanını (artık şemada olmayan bir
-    argüman) göndermeye çalışsa da yok sayılır -- hiçbir sayı kaydedilmez."""
-    _hesap_hazirla()
-    ctx = CureBotContext(telefon=HESAP, target_key="kendim")
-
-    _araci_calistir(
-        "makro_ekle",
-        {"ogun": "akşam", "kullanici_ifadesi": "300 kalori"},
-        ctx,
-    )
-
-    satir = _makro_satiri(hazir_db)
-    assert satir["kalori"] is None
-    assert satir["kaynak"] == "hesaplanamadi"
 
 
 def test_makro_ozeti_hesaplanamayan_ogunu_toplama_gizlemez(hazir_db):
@@ -246,6 +154,28 @@ def test_makro_ozeti_tum_kayitlari_hesaplanamayan_gunde_sifir_demez(hazir_db):
     assert "0 kcal" not in cevap and " 0 g" not in cevap
     assert "kalori hesaplanamadı" in cevap and "protein hesaplanamadı" in cevap
     assert "(2 öğün)" in cevap
+
+
+@pytest.mark.parametrize("args", [
+    {"ogun": "öğle", "aciklama": "300 kalori yedim"},
+    {"ogun": "akşam", "aciklama": "5551112233 numaralı danışan için pilav"},
+    {"ogun": "kahvaltı", "kisi": "eşim"},
+    {"ogun": "akşam", "kullanici_ifadesi": "300 kalori"},
+    {"ogun": "öğle", "telefon": "+905559998877", "target_key": "kendim"},
+])
+def test_makro_ekle_devre_disi_hicbir_satir_yazmaz_yonlendirme_metni_doner(hazir_db, args):
+    """Ürün değişmezi (Görev 29): sohbetten öğün/sayı kaydı yok; araç yazmaz, yalnız yönlendirir."""
+    from src.messages import MAKRO_SOHBETTEN_KAYDEDILMEDI
+
+    _hesap_hazirla()
+    cevap = _araci_calistir("makro_ekle", args, CureBotContext(telefon=HESAP, target_key="kendim", kimin_icin="kendim"))
+
+    conn = sqlite3.connect(hazir_db)
+    sayi = conn.execute("SELECT COUNT(*) FROM daily_macros").fetchone()[0]
+    conn.close()
+    assert sayi == 0
+    assert cevap == MAKRO_SOHBETTEN_KAYDEDILMEDI
+    assert "yedim" in cevap and "bana yazabilirsin" in cevap and "takip kart" not in cevap.casefold()
 
 
 # --- 2. Fail closed ---------------------------------------------------------
@@ -417,24 +347,6 @@ def test_arac_argumanlari_telemetriye_sizmaz(hazir_db, monkeypatch):
         assert sizinti not in duz
 
 
-def test_makro_aciklamasi_kaydedilmeden_once_maskelenir(hazir_db):
-    _hesap_hazirla()
-
-    _araci_calistir(
-        "makro_ekle",
-        {"ogun": "akşam", "aciklama": "5551112233 numaralı danışan için pilav"},
-        CureBotContext(telefon=HESAP, target_key="kendim"),
-    )
-
-    conn = sqlite3.connect(hazir_db)
-    aciklama = conn.execute("SELECT aciklama FROM daily_macros").fetchone()[0]
-    conn.close()
-
-    assert "5551112233" not in aciklama
-
-
-# --- 4. The deterministic trigger -------------------------------------------
-
 @pytest.mark.parametrize("mesaj", [
     "pazartesi akşam yemeğini değiştir",
     "bugün kaç kalori aldım",
@@ -466,47 +378,6 @@ def _aileli_hesap(telefon=HESAP, es_alerjileri=(), es_hastaliklari=()):
                    alerjiler=list(es_alerjileri), hastaliklar=list(es_hastaliklari))
     profil_kaydet_db(telefon, "Sahip", KullaniciProfili(ana_kullanici=owner, aile_uyeleri=[es]))
     return es
-
-
-def test_kisi_parametresi_yaziyi_dogru_hedefe_yazar(hazir_db):
-    """"eşimin kahvaltısını ekle" must not land on the owner's macro row."""
-    _aileli_hesap()
-
-    _araci_calistir(
-        "makro_ekle", {"ogun": "kahvaltı", "kisi": "eşim"},
-        CureBotContext(telefon=HESAP, target_key="kendim", kimin_icin="kendim"),
-    )
-
-    conn = sqlite3.connect(hazir_db)
-    hedefler = [row[0] for row in conn.execute("SELECT target_key FROM daily_macros").fetchall()]
-    conn.close()
-
-    assert hedefler == ["es1"]
-
-
-def test_belirsiz_kisi_referansi_hicbir_sey_yazmaz(hazir_db):
-    """Two children, one "çocuğum": ask, never guess which one gets the record."""
-    from src.database import profil_kaydet_db
-
-    owner = AileUyesi(id="own", ad="Sahip", yas=40, cinsiyet=Cinsiyet.ERKEK)
-    cocuklar = [
-        AileUyesi(id="c1", ad="Deniz", yas=9, cinsiyet=Cinsiyet.ERKEK, yakinlik="oğul"),
-        AileUyesi(id="c2", ad="Ece", yas=7, cinsiyet=Cinsiyet.KADIN, yakinlik="kız"),
-    ]
-    profil_kaydet_db(HESAP, "Sahip", KullaniciProfili(ana_kullanici=owner, aile_uyeleri=cocuklar))
-
-    cevap = _araci_calistir(
-        "makro_ekle", {"ogun": "öğle", "kisi": "çocuğum"},
-        CureBotContext(telefon=HESAP, target_key="kendim", kimin_icin="kendim"),
-    )
-
-    conn = sqlite3.connect(hazir_db)
-    sayi = conn.execute("SELECT COUNT(*) FROM daily_macros").fetchone()[0]
-    conn.close()
-
-    assert sayi == 0, "belirsiz kişi referansında hiçbir kayıt yazılmamalı"
-    assert cevap.strip(), "kullanıcıya netleştirme sorusu dönmeli"
-    assert "Deniz" in cevap or "Ece" in cevap
 
 
 def test_kisi_degisince_kisitlar_yeniden_cozulur(hazir_db, monkeypatch):
@@ -560,39 +431,6 @@ def test_cozulemeyen_profil_ogesi_model_cagrilmadan_reddedilir(hazir_db, monkeyp
 
 # --- 6. The repeat shield ---------------------------------------------------
 
-def test_ayni_arac_ayni_argumanla_ikinci_kez_yazmaz(hazir_db):
-    """A prompt rule is advice; the ledger is the guarantee."""
-    ctx = CureBotContext(telefon=HESAP, target_key="kendim")
-    _hesap_hazirla()
-    args = {"ogun": "akşam", "aciklama": "pilav"}
-
-    ilk = _araci_calistir("makro_ekle", args, ctx)
-    ikinci = _araci_calistir("makro_ekle", args, ctx)
-
-    conn = sqlite3.connect(hazir_db)
-    sayi = conn.execute("SELECT COUNT(*) FROM daily_macros").fetchone()[0]
-    conn.close()
-
-    assert sayi == 1, "aynı öğün iki kez kaydedilmemeli"
-    assert ilk == ikinci
-
-
-def test_farkli_kisi_icin_ayni_ogun_ayri_kaydedilir(hazir_db):
-    """The shield keys on the resolved target, so it must not swallow a real second write."""
-    ctx = CureBotContext(telefon=HESAP, target_key="kendim", kimin_icin="kendim")
-    _aileli_hesap()
-
-    _araci_calistir("makro_ekle", {"ogun": "akşam", "aciklama": "pilav"}, ctx)
-    _araci_calistir("makro_ekle", {"ogun": "akşam", "aciklama": "pilav", "kisi": "eşim"}, ctx)
-
-    conn = sqlite3.connect(hazir_db)
-    hedefler = sorted(row[0] for row in conn.execute("SELECT target_key FROM daily_macros"))
-    conn.close()
-
-    assert hedefler == ["es1", "kendim"]
-
-
-# --- 7. Vision tools --------------------------------------------------------
 
 def test_fotograf_yokken_malzeme_uydurulmaz(hazir_db, monkeypatch):
     """No image means no ingredients: the generator is never reached."""

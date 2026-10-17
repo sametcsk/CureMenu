@@ -293,24 +293,13 @@ def kullanici_hatasi(hata: Exception | str) -> str:
     return GENEL_HATA
 
 
-# kurucu kararı 27.09 B6 (Şef kararı, 4. bağımsız inceleme sonrası): CureBot
-# sohbet aracı `makro_ekle` artık hiçbir zaman bir kalori/makro sayısı kaydetmez
-# -- serbest metin ayrıştırması (ne kullanıcı beyanı ne USDA) hiçbir sınırda
-# güvenle tam kapatılamadı. Kesin bir sayı isteyen kullanıcı günlük takip
-# kartına (`/api/macros/entry`, kaynak=takip_karti) yönlendirilir.
+# Ürün değişmezi (Görev 29): kullanıcı besin değeri girmez ve CureBot v1 sohbetten öğün KAYDETMEZ (`makro_ekle` devre dışı).
+# Tek takip yolu plandaki öğünü "yedim" işaretlemek; plan dışı yeme Görev 30'da (v2) onaylı tablodan gelecek.
 MAKRO_SOHBETTEN_KAYDEDILMEDI = (
-    "kalori sohbetten kaydedilmedi; kalori/makro girmek için günlük takip "
-    "kartını kullanabilirsiniz"
+    "Şu an sohbetten öğün kaydedemiyorum, bu yüzden bir şey kaydedilmedi. "
+    "Plandaki öğünü 'yedim' olarak işaretle. Plan dışı yediklerini bana yazabilirsin; "
+    "yakında akşam yemeğini buna göre düzenleyebileceğim."
 )
-
-
-def makro_kayit_metni(gun: str, ogun: str) -> str:
-    """`makro_ekle` aracının kaydı onaylarken kullanıcıya döndürdüğü Türkçe metin.
-
-    Kalori/makro her zaman "hesaplanamadı" kalır; bu asla sessizce 0 kcal gibi
-    görünmez ve kullanıcıya alternatif (takip kartı) açıkça söylenir.
-    """
-    return f"{gun} tarihli {ogun} öğünü kaydedildi; {MAKRO_SOHBETTEN_KAYDEDILMEDI}."
 
 
 MAKRO_ALAN_ADI = {
@@ -397,11 +386,7 @@ CIKIS_GUVENLI_DEGIL = (
     "Hazırlanan cevabı profilindeki kısıtlarla güvenle eşleştiremediğim için göstermiyorum. "
     "Kural motorunun kararları aşağıdaki kartta. İstersen kısıtlarına uygun bir alternatif önermemi isteyebilirsin."
 )
-KAYIT_SOHBETTEN_YAPILMAZ = (
-    "Sohbetten öğün kaydı şu an yapamıyorum, bu yüzden bir şey kaydedilmedi. "
-    "Yediklerini Bütçe ekranındaki ekleme alanından kaydedebilirsin; değerler orada yemek aramasından gelir, "
-    "bulunamazsa kendin girersin."
-)
+KAYIT_SOHBETTEN_YAPILMAZ = MAKRO_SOHBETTEN_KAYDEDILMEDI
 TAHLIL_YORUMLANMAZ = (
     "Tahlil değerlerini yorumlayamam; bunlara göre teşhis, ilaç ya da doz önerisi de veremem. "
     "Bu sonucu, özellikle beklenmedik ya da referans aralığının dışında çıktıysa, en kısa sürede hekiminle paylaş. "

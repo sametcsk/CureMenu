@@ -23,7 +23,6 @@ from langgraph.prebuilt import ToolRuntime
 from src.database import (
     artifact_getir,
     artifact_kaydet,
-    makro_ekle_db,
     makro_ozeti_db,
     media_getir,
 )
@@ -34,7 +33,7 @@ from src.messages import (
     DEGER_HESAPLANAMADI,
     MENU_FOTO_OKUNAMADI,
     OGUN_KISIT_CAKISMASI,
-    makro_kayit_metni,
+    MAKRO_SOHBETTEN_KAYDEDILMEDI,
     unresolved_profil_hatasi,
 )
 from src.models import RecipeRecommendation, StructuredMealRecommendation
@@ -235,9 +234,8 @@ async def tarif_oner(
 # hesabı. Serbest metin ayrıştırması (regex ile) hiçbir sınırda tam kapatılamadı:
 # etiket-sayı yeniden eşleşmesi, sonek kırpması ("300 kaloriden fazla" gibi),
 # çekimli ilişki sözcükleri, olumsuzlama/hedef/soru/menü bağlamları -- her
-# düzeltme yeni bir kaçış yolu açtı. Kesin bir sayı isteyen kullanıcı günlük
-# takip kartını kullanır (`/api/macros/entry`, kaynak=takip_karti) -- o yol
-# kullanıcının kendi girdiği bir sayıya dayanır, ayrıştırma gerektirmez.
+# düzeltme yeni bir kaçış yolu açtı. Görev 29 (Ürün değişmezi): kullanıcı sayı girmez,
+# takip kartı girişi de kalktı; `makro_ekle` tamamen devre dışı.
 # `src.quality.nutrition.calculate_recipe_nutrition` DOKUNULMADAN duruyor;
 # sohbetten yeniden açılış Görev 4'ün yapılandırılmış (structured) model
 # çıktısını bekliyor -- founder kararı bekliyor.
@@ -251,35 +249,10 @@ async def makro_ekle(
     kisi: str = "",
     runtime: ToolRuntime[CureBotContext] = None,
 ) -> str:
-    """Tüketilen bir öğünü günlük makro kaydına ekler. ogun: kahvaltı/öğle/akşam/ara_ogun.
-    aciklama: yenen yemek/malzemeler -- yalnızca bir kayıt notudur. Bu araç HİÇBİR
-    ZAMAN kalori/makro sayısı kaydetmez, kullanıcı mesajında bir sayı söylese bile;
-    kesin bir sayı isteyen kullanıcıyı günlük takip kartına yönlendir. kisi: öğün
-    kimin ise."""
+    """Sohbetten öğün kaydı DEVRE DIŞI (Ürün değişmezi, Görev 29): bu araç hiçbir şey yazmaz.
+    Plan dışı yeme isteğinde çağır; dönen metni kullanıcıya olduğu gibi ilet."""
     update_llm_context(node="tool:makro_ekle")
-    ctx, _snap, hata = await run_in_threadpool(_hedef_coz, runtime.context, kisi)
-    if hata:
-        return hata  # Fail closed: an unclear person means no macro row at all.
-    gun = (tarih or "").strip() or _bugun()
-    kimlik = {"hedef": ctx.target_key, "gun": gun, "ogun": ogun, "aciklama": aciklama}
-    onceki = _tekrar_kontrol(ctx, "makro_ekle", kimlik)
-    if onceki:
-        return onceki
-
-    await run_in_threadpool(
-        makro_ekle_db,
-        ctx.telefon,
-        ctx.target_key,
-        gun,
-        ogun,
-        aciklama,
-        None,
-        None,
-        None,
-        None,
-        kaynak="hesaplanamadi",
-    )
-    return _tekrar_yaz(ctx, "makro_ekle", kimlik, makro_kayit_metni(gun, ogun))
+    return MAKRO_SOHBETTEN_KAYDEDILMEDI
 
 
 @tool
@@ -665,24 +638,21 @@ ARAÇLARIN
 - plan_getir: kayıtlı haftalık planı okur.
 - tarif_oner: profile uygun, hazır tarifleri listeler.
 - ogun_degistir: plandaki bir öğünü değiştirir ve KAYDEDER.
-- makro_ekle: yenen bir öğünü günlük kayda YAZAR.
+- makro_ekle: DEVRE DIŞI; hiçbir şey kaydetmez (plan dışı yeme isteğinde çağır, dönen metni ilet).
 - makro_ozeti: bir günün kalori ve makro toplamını okur.
 - buzdolabi_tara: kullanıcının yüklediği buzdolabı fotoğrafından tarif üretir.
 - menu_fotografi_tara: yüklenen restoran menüsü fotoğrafını profile göre değerlendirir.
 
-KALORİ/MAKRO SAYISI — makro_ekle asla bir sayı kaydetmez
-makro_ekle'nin kalori/protein/karbonhidrat/yağ parametresi YOK ve bu araç sohbetten
-hiçbir zaman bir kalori/makro sayısı kaydetmez -- kullanıcı mesajında bir sayı
-söylese bile. `aciklama`ya yalnızca kullanıcının SÖYLEDİĞİ yiyecek adını yaz; bu
-yalnızca bir kayıt notudur, sistem ondan kalori HESAPLAMAZ. Kendi kalori
-tahminini ASLA bir sayı olarak sunma. Kullanıcı kesin bir sayı kaydetmek isterse
-günlük takip kartını (uygulamadaki makro kartı) kullanmasını söyle.
+KALORİ/MAKRO SAYISI — kullanıcıdan sayı alınmaz, sohbetten öğün kaydedilmez
+makro_ekle hiçbir şey kaydetmez ve kullanıcı mesajında bir sayı söylese bile hiçbir
+sayı yazılmaz. Kendi kalori tahminini ASLA bir sayı olarak sunma. Kullanıcıya
+"kaydettim" DEME; plandaki öğünü "yedim" işaretlemesini söyle.
 
 ÇOK ADIMLI İSTEKLER — ZİNCİRLEME
 Bir mesajda birden fazla iş olabilir: "sabah filtre kahvemi ekle, kalanı makroma göre
 ayarla ve akşamı eşime göre değiştir" üç ayrı iştir. Kuralları:
 1. İstekleri sırayla çöz. Her turda TEK araç çağır, sonucunu gör, sonra bir sonrakine geç.
-2. Önce YAZAN araçlar (makro_ekle, ogun_degistir), sonra OKUYAN araçlar (makro_ozeti,
+2. Önce YAZAN araç (ogun_degistir), sonra OKUYAN araçlar (makro_ozeti,
    plan_getir). "Kalanı makroma göre ayarla" demek: önce yeniyi kaydet, sonra günün
    toplamını oku, sonra planı ona göre düzenle. Ters sıra eski toplamı kullanır.
 3. Bir aracın sonucu bir sonraki adımın girdisiyse önce onu bekle, tahmin etme.
@@ -693,8 +663,8 @@ Her aracın isteğe bağlı bir `kisi` parametresi var.
 - Kullanıcı kendinden bahsediyorsa `kisi` BOŞ kalsın.
 - Başkası kastediliyorsa kullanıcının kendi ifadesini aynen yaz: kisi="eşim",
   kisi="oğlum", kisi="Ayşe". Kimliği sen üretme, id veya telefon yazma.
-- Zincirin her adımı kendi kişisini taşır. "kahvaltımı ekle ve akşamı eşime göre
-  değiştir" → makro_ekle(kisi="") ve ogun_degistir(kisi="eşim").
+- Zincirin her adımı kendi kişisini taşır. "öğünümü değiştir ve akşamı eşime göre
+  değiştir" → ogun_degistir(kisi="") ve ogun_degistir(kisi="eşim").
 - Kimin kastedildiğinden emin değilsen kişiyi tahmin etme; araç sana bir netleştirme
   sorusu döndürürse o soruyu kullanıcıya olduğu gibi sor.
 

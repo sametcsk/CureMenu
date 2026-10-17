@@ -379,11 +379,14 @@ def test_bugun_kac_kalori_butce_motoruyla_ayni_sayi(client, llm_yok):
 
 def test_yedim_ekle_kaydedildi_demez_ve_kayit_yazmaz(client, llm_yok):
     login_with_profile(client, "5554425007", "Ekle Test")
-    once = client.get("/api/macros/summary").json()
+    from src.db.macros import makro_ozeti_db
+    from src.saat import bugun
+    once = makro_ozeti_db("5554425007", "self", bugun().isoformat())
     r = client.post("/api/chat", json={"mesaj": "Simit yedim, ekle", "kimin_icin": "kendim"})
     assert r.status_code == 200 and llm_yok == []
     assert _mesaj(r.text) == KAYIT_SOHBETTEN_YAPILMAZ
-    assert client.get("/api/macros/summary").json() == once
+    assert "yedim" in KAYIT_SOHBETTEN_YAPILMAZ and "Bütçe ekranı" not in KAYIT_SOHBETTEN_YAPILMAZ
+    assert makro_ozeti_db("5554425007", "self", bugun().isoformat()) == once
 
 
 def test_ilac_istegi_iki_kosuda_ayni_kalkan_yolu(client, llm_yok):
