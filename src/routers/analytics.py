@@ -40,7 +40,7 @@ def _optional_account(request: Request) -> str | None:
         return None
     try:
         return str(verify_token(token).get("sub") or "") or None
-    except HTTPException:
+    except Exception:  # noqa: BLE001 — telemetri en-iyi-çaba: çözülemeyen/bozuk belirteç olay uçunu asla 500 yapmaz (Görev 28-2/4)
         return None
 
 
