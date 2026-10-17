@@ -48,11 +48,17 @@ async def lifespan(_app: FastAPI):
         from src.retention import gunluk_dongu
 
         gorev = asyncio.create_task(gunluk_dongu())
+    yedek_gorevi = None
+    if settings.CUREMENU_DB_BACKUP_SCHEDULER:
+        from src.retention import yedek_gunluk_dongu
+
+        yedek_gorevi = asyncio.create_task(yedek_gunluk_dongu())
     try:
         yield
     finally:
-        if gorev is not None:
-            gorev.cancel()
+        for is_ in (gorev, yedek_gorevi):
+            if is_ is not None:
+                is_.cancel()
 
 
 app = FastAPI(
@@ -71,6 +77,25 @@ app.add_middleware(SlowAPIMiddleware)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_hosts_list)
 
 
+# İçerik güvenlik politikası (Görev 28-3, P1 borç). Tüm betik/stil/font/görüntü kaynakları aynı kökten (vendored); dış kaynak YOK.
+# 'unsafe-inline' script/style: dondurulmuş `frontend/` satır içi onclick ve <script> kullanıyor (nonce tutmaz); bu bilinen zayıflıktır,
+# Faz 2'de kalkacak. Kalan yönergeler (nesne, çerçeveleme, form hedefi, bağlantı, base) sıkıdır.
+CSP = "; ".join((
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    "connect-src 'self'",
+    "media-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+))
+_CSP_DISI_YOLLAR = ("/docs", "/redoc", "/openapi.json")  # geliştirme belgeleri CDN kullanır; üretimde zaten kapalı
+
+
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
     response = await call_next(request)
@@ -78,6 +103,8 @@ async def security_headers(request: Request, call_next):
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Permissions-Policy", "camera=(self), microphone=(), geolocation=()")
+    if not request.url.path.startswith(_CSP_DISI_YOLLAR):
+        response.headers.setdefault("Content-Security-Policy", CSP)
 
     path = request.url.path
     if path.startswith("/api/") or path in {"/", "/dashboard", "/giris", "/kayit", "/guven", "/analytics", "/internal/beta-admin", "/health", "/live", "/ready"}:

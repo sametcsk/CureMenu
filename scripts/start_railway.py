@@ -125,6 +125,8 @@ def main() -> int:
         "--workers",
         "1",
         "--proxy-headers",
+        "--forwarded-allow-ips",
+        "*",
     ]
     os.execv(sys.executable, argv)
     return 0

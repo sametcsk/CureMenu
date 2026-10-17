@@ -260,6 +260,9 @@ def browser_page(request, e2e_base_url: str, browser):
         viewport={"width": 1440, "height": 1000},
         geolocation={"latitude": 41.0082, "longitude": 28.9784},
         permissions=["geolocation"],
+        # Playwright'ın `wait_for_function("...")` dizgeleri sayfada eval gibi çalışır ve CSP'ye takılır (Görev 28-3). CSP'nin kendisi
+        # `test_csp_uygulamayi_bozmaz.py` içinde bypass OLMADAN sınanır; burada yalnız test düzeneği için kapalı.
+        bypass_csp=True,
     )
     DISARI_ISTEKLER.clear()
     context.route("**/*", _external_asset_handler(e2e_base_url))
