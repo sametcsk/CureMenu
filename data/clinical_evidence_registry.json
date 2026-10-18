@@ -1,7 +1,7 @@
 {
   "schema_version": "clinical_evidence_registry:v1",
   "collection": "clinical_official_evidence_v1",
-  "last_source_check": "2026-07-15",
+  "last_source_check": "2026-10-18",
   "clinical_review_required": true,
   "compatibility_versions": {
     "medication_rule_provenance": "medication_rule_provenance:v1",
@@ -210,6 +210,148 @@
       "authority": "FDA",
       "authority_tier": 1,
       "source_role": "regulatory_label"
+    },
+    "losartan_fda": {
+      "filename": "fda_losartan_cozaar_2026.pdf",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/downloadpdffile.cfm?setId=9949448f-c3b9-44ee-94ed-c1aca8c90f39",
+      "sha256": "FC52F0783BB8D56F3B9EE4F323DBB4CB851B7A0E49945CC56E704C73A5EB427B",
+      "included_pages": [
+        9,
+        24,
+        26
+      ],
+      "discovery_terms": [
+        "potassium supplements",
+        "salt substitutes containing potassium"
+      ],
+      "authority": "FDA",
+      "authority_tier": 1,
+      "source_role": "regulatory_label",
+      "dailymed_setid": "9949448f-c3b9-44ee-94ed-c1aca8c90f39",
+      "etiket": "COZAAR (losartan potasyum) — Organon",
+      "yayin_tarihi": "2026-01-21",
+      "indirme_tarihi": "2026-10-18"
+    },
+    "valsartan_fda": {
+      "filename": "fda_valsartan_diovan_2026.pdf",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/downloadpdffile.cfm?setId=5ddba454-f3e6-43c2-a7a6-58365d297213",
+      "sha256": "7D556342736FB6E644E561010D6F31420618354D5D3DC6873F918603C01AFCB5",
+      "included_pages": [
+        10,
+        24
+      ],
+      "discovery_terms": [
+        "potassium supplements",
+        "salt substitutes containing potassium"
+      ],
+      "authority": "FDA",
+      "authority_tier": 1,
+      "source_role": "regulatory_label",
+      "dailymed_setid": "5ddba454-f3e6-43c2-a7a6-58365d297213",
+      "etiket": "DIOVAN (valsartan) — Novartis",
+      "yayin_tarihi": "2026-08-13",
+      "indirme_tarihi": "2026-10-18"
+    },
+    "colchicine_fda": {
+      "filename": "fda_colchicine_mitigare_2024.pdf",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/downloadpdffile.cfm?setId=cb5f9d85-6b81-49f8-bcd6-17b7bfbc10f2",
+      "sha256": "E00A1CEEB7CCA7C6F4482EE44211CD52B08D630080E441DC9D43137C076C0CD4",
+      "included_pages": [
+        5,
+        13,
+        15
+      ],
+      "discovery_terms": [
+        "grapefruit juice",
+        "CYP3A4"
+      ],
+      "authority": "FDA",
+      "authority_tier": 1,
+      "source_role": "regulatory_label",
+      "dailymed_setid": "cb5f9d85-6b81-49f8-bcd6-17b7bfbc10f2",
+      "etiket": "MITIGARE (kolşisin) — Hikma",
+      "yayin_tarihi": "2024-05-23",
+      "indirme_tarihi": "2026-10-18"
+    },
+    "simvastatin_fda": {
+      "filename": "fda_simvastatin_zocor_2025.pdf",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/downloadpdffile.cfm?setId=8f55d5de-5a4f-4a39-8c84-c53976dd6af9",
+      "sha256": "756AD462B010066B63F751E993C32ADD122D1DF9F6E85401322DEC7C4B90812D",
+      "included_pages": [
+        6,
+        12,
+        26
+      ],
+      "discovery_terms": [
+        "grapefruit juice",
+        "myopathy"
+      ],
+      "authority": "FDA",
+      "authority_tier": 1,
+      "source_role": "regulatory_label",
+      "dailymed_setid": "8f55d5de-5a4f-4a39-8c84-c53976dd6af9",
+      "etiket": "ZOCOR (simvastatin) — Organon",
+      "yayin_tarihi": "2025-04-03",
+      "indirme_tarihi": "2026-10-18"
+    },
+    "tacrolimus_fda": {
+      "filename": "fda_tacrolimus_prograf_2025.pdf",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/downloadpdffile.cfm?setId=7f667de1-9dfa-4bd6-8ba0-15ee2d78873b",
+      "sha256": "C1D40308D043B9302856398609D1F21B58E365ECFB468E4C3A7815DCAC85F95C",
+      "included_pages": [
+        6,
+        29
+      ],
+      "discovery_terms": [
+        "grapefruit",
+        "grapefruit juice"
+      ],
+      "authority": "FDA",
+      "authority_tier": 1,
+      "source_role": "regulatory_label",
+      "dailymed_setid": "7f667de1-9dfa-4bd6-8ba0-15ee2d78873b",
+      "etiket": "PROGRAF (takrolimus) — Astellas",
+      "yayin_tarihi": "2025-03-21",
+      "indirme_tarihi": "2026-10-18"
+    },
+    "cyclosporine_fda": {
+      "filename": "fda_cyclosporine_neoral_2026.pdf",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/downloadpdffile.cfm?setId=94461af3-11f1-4670-95d4-2965b9538ae3",
+      "sha256": "1718124C131DA93F7FE020F4AB553E77C85DE505D807D1EA5DAB817B782A9CC5",
+      "included_pages": [
+        15,
+        16
+      ],
+      "discovery_terms": [
+        "grapefruit juice"
+      ],
+      "authority": "FDA",
+      "authority_tier": 1,
+      "source_role": "regulatory_label",
+      "dailymed_setid": "94461af3-11f1-4670-95d4-2965b9538ae3",
+      "etiket": "NEORAL (siklosporin) — Novartis",
+      "yayin_tarihi": "2026-08-11",
+      "indirme_tarihi": "2026-10-18"
+    },
+    "allopurinol_fda": {
+      "filename": "fda_allopurinol_avkare_2026.pdf",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/downloadpdffile.cfm?setId=5d330416-4289-762e-e063-6294a90a532e",
+      "sha256": "19E5DEBEAFD1FB294F24AC29BF95CF30B5038DB2ABCD6C6A3A72C535A0CAEB2E",
+      "included_pages": [
+        7,
+        15
+      ],
+      "discovery_terms": [
+        "alcohol",
+        "CNS depressant"
+      ],
+      "authority": "FDA",
+      "authority_tier": 1,
+      "source_role": "regulatory_label",
+      "dailymed_setid": "5d330416-4289-762e-e063-6294a90a532e",
+      "etiket": "Allopurinol tablet (Indoco; dağıtıcı AvKARE/AvPAK) — jenerik SPL, revize 9/2026",
+      "yayin_tarihi": "2026-10-12",
+      "indirme_tarihi": "2026-10-18"
     }
   },
   "rules": {
@@ -355,6 +497,228 @@
       "clinical_review_status": "pending",
       "durum": "taslak_diyetisyen_onayi_bekliyor",
       "onaylayan": null
+    },
+    "losartan-potassium-salt-substitute:v1": {
+      "source_id": "losartan_fda",
+      "pages": [
+        9,
+        24,
+        26
+      ],
+      "sections": [
+        "7.1 Agents Increasing Serum Potassium (gövde s.9)",
+        "17 Patient Counseling Information (Potassium Supplements, s.24)",
+        "Patient Information / Medication Guide (s.26)"
+      ],
+      "evidence_summary": "Etiket §7.1 (s.9) potasyumu yükselten diğer ilaçlarla birlikte kullanımda hiperkalemi riskini söyler; 'potasyum takviyesi ve potasyum içeren tuz ikamesi' ifadesi hasta danışmanlığında (s.24) ve hasta bilgisinde (s.26) geçer: sağlık uzmanına danışmadan kullanılmamalı.",
+      "evidence_class": "regulatory_label",
+      "verification_status": "source_verified",
+      "clinical_review_status": "pending",
+      "durum": "taslak_diyetisyen_onayi_bekliyor",
+      "onaylayan": null,
+      "yorumlanan_terimler": {
+        "tuz ikamesi": "etikette 'salt substitutes containing potassium'in Türkçe karşılığı (ramipril kuralıyla aynı)",
+        "potasyumlu tuz": "aynı ifadenin eş anlamlısı; etikette birebir geçmez",
+        "potasyum takviyesi": "etikette birebir: 'potassium supplements'",
+        "potasyum klorür": "etikette geçmez; potasyumlu tuz ikamesinin içeriği olarak yorumlandı"
+      }
+    },
+    "valsartan-potassium-salt-substitute:v1": {
+      "source_id": "valsartan_fda",
+      "pages": [
+        10,
+        24
+      ],
+      "sections": [
+        "7.1 Agents Increasing Serum Potassium",
+        "17 Patient Counseling Information (Hyperkalemia)"
+      ],
+      "evidence_summary": "Etiket: potasyum takviyeleri ve potasyum içeren tuz ikameleri serum potasyumunu artırabilir; hastaya sağlık uzmanına danışmadan tuz ikamesi kullanmaması söylenir.",
+      "evidence_class": "regulatory_label",
+      "verification_status": "source_verified",
+      "clinical_review_status": "pending",
+      "durum": "taslak_diyetisyen_onayi_bekliyor",
+      "onaylayan": null,
+      "yorumlanan_terimler": {
+        "tuz ikamesi": "etikette 'salt substitutes containing potassium'in Türkçe karşılığı",
+        "potasyumlu tuz": "aynı ifadenin eş anlamlısı; etikette birebir geçmez",
+        "potasyum takviyesi": "etikette birebir: 'potassium supplements'",
+        "potasyum klorür": "etikette geçmez; potasyumlu tuz ikamesinin içeriği olarak yorumlandı"
+      }
+    },
+    "colchicine-grapefruit:v1": {
+      "source_id": "colchicine_fda",
+      "pages": [
+        5,
+        13,
+        15
+      ],
+      "sections": [
+        "7.1 CYP3A4",
+        "17 Patient Counseling Information (Drug and Food Interactions)",
+        "Medication Guide"
+      ],
+      "evidence_summary": "Etiket: CYP3A4 inhibitörleri (greyfurt suyu dahil) ile birlikte kullanımdan kaçınılmalı; hasta bilgilendirmesi 'greyfurt ve greyfurt suyu tedavi sırasında tüketilmemeli' der. Etiket: avoid → kural: avoid (taslak, uzman onayı bekliyor).",
+      "evidence_class": "regulatory_label",
+      "verification_status": "source_verified",
+      "clinical_review_status": "pending",
+      "durum": "taslak_diyetisyen_onayi_bekliyor",
+      "onaylayan": null,
+      "yorumlanan_terimler": {
+        "greyfurt": "etikette 'grapefruit' ve 'grapefruit juice' geçer; Türkçe karşılık",
+        "grapefruit": "etikette birebir"
+      },
+      "etiket_seviyesi": "avoid",
+      "kural_seviyesi": "avoid (taslak)",
+      "etiket_ifadesi_alinti_ozet": [
+        "p.5 (§7.1): \"The concomitant use of MITIGARE and CYP3A4 inhibitors (e.g., clarithromycin, ketoconazole, grapefruit juice, erythromycin, verapamil, etc.) should be avoided\"",
+        "p.13 (§17): \"Grapefruit and grapefruit juice may also interact and should not be consumed during treatment with MITIGARE.\""
+      ],
+      "etiket_notu": "Etiketin 'avoid' dili §7.1'de CYP3A4 inhibitörleri SINIFI üzerinden (greyfurt suyu örnek olarak sayılır); hasta bilgisinde (s.13) greyfurt ve greyfurt suyu için doğrudan 'should not be consumed' denir. Uzman onayında bu ayrım açıkça sorulacak."
+    },
+    "simvastatin-grapefruit-juice:v1": {
+      "source_id": "simvastatin_fda",
+      "pages": [
+        6,
+        12,
+        26
+      ],
+      "sections": [
+        "5.1 Myopathy and Rhabdomyolysis",
+        "7.1 Interactions that increase the risk of myopathy (Grapefruit Juice)",
+        "17 Patient Counseling Information"
+      ],
+      "evidence_summary": "Etiket: greyfurt suyu simvastatin plazma düzeyini artırır ve miyopati/rabdomiyoliz riskini yükseltebilir; 'Avoid grapefruit juice when taking ZOCOR'. Etiket: avoid → kural: avoid (taslak, uzman onayı bekliyor).",
+      "evidence_class": "regulatory_label",
+      "verification_status": "source_verified",
+      "clinical_review_status": "pending",
+      "durum": "taslak_diyetisyen_onayi_bekliyor",
+      "onaylayan": null,
+      "yorumlanan_terimler": {
+        "greyfurt": "etikette YALNIZ 'grapefruit juice' geçer; meyvenin kendisi yorumlanmıştır (sıkı yorum)",
+        "grapefruit": "etikette 'grapefruit juice'; meyve yorumlanmıştır"
+      },
+      "etiket_seviyesi": "avoid",
+      "kural_seviyesi": "avoid (taslak)",
+      "etiket_ifadesi_alinti_ozet": [
+        "p.12 (§7.1): \"Intervention: Avoid grapefruit juice when taking ZOCOR.\""
+      ]
+    },
+    "tacrolimus-grapefruit:v1": {
+      "source_id": "tacrolimus_fda",
+      "pages": [
+        6,
+        29
+      ],
+      "sections": [
+        "2.1 General Administration Instructions",
+        "7.2 Effects of Other Drugs/Substances on PROGRAF (Table 15)"
+      ],
+      "evidence_summary": "Etiket: greyfurt veya greyfurt suyu takrolimus düzeyini artırabilir (nörotoksisite, QT uzaması dahil ciddi advers etki); 'Avoid grapefruit or grapefruit juice'. Etiket: avoid → kural: avoid (taslak, uzman onayı bekliyor).",
+      "evidence_class": "regulatory_label",
+      "verification_status": "source_verified",
+      "clinical_review_status": "pending",
+      "durum": "taslak_diyetisyen_onayi_bekliyor",
+      "onaylayan": null,
+      "yorumlanan_terimler": {
+        "greyfurt": "etikette 'grapefruit' ve 'grapefruit juice'; Türkçe karşılık",
+        "grapefruit": "etikette birebir"
+      },
+      "etiket_seviyesi": "avoid",
+      "kural_seviyesi": "avoid (taslak)",
+      "etiket_ifadesi_alinti_ozet": [
+        "p.6 (§2.1): \"Patients should not eat grapefruit or drink grapefruit juice in combination with PROGRAF\"",
+        "p.29 (Tablo 15, §7.2): \"Avoid grapefruit or grapefruit juice.\""
+      ]
+    },
+    "cyclosporine-grapefruit:v1": {
+      "source_id": "cyclosporine_fda",
+      "pages": [
+        15,
+        16
+      ],
+      "sections": [
+        "Information for Patients (Neoral)",
+        "Drug Interactions (Grapefruit Juice)"
+      ],
+      "evidence_summary": "Etiket: greyfurt ve greyfurt suyu metabolizmayı etkileyerek siklosporin kan düzeyini artırır, bu nedenle kaçınılmalıdır. Etiket: avoid → kural: avoid (taslak, uzman onayı bekliyor).",
+      "evidence_class": "regulatory_label",
+      "verification_status": "source_verified",
+      "clinical_review_status": "pending",
+      "durum": "taslak_diyetisyen_onayi_bekliyor",
+      "onaylayan": null,
+      "yorumlanan_terimler": {
+        "greyfurt": "etikette 'grapefruit' ve 'grapefruit juice'; Türkçe karşılık",
+        "grapefruit": "etikette birebir"
+      },
+      "etiket_seviyesi": "avoid",
+      "kural_seviyesi": "avoid (taslak)",
+      "etiket_ifadesi_alinti_ozet": [
+        "p.16 (Drug Interactions): \"Grapefruit and grapefruit juice affect metabolism, increasing blood concentrations of cyclosporine, thus should be avoided.\""
+      ]
+    },
+    "allopurinol-alcohol-cns:v1": {
+      "source_id": "allopurinol_fda",
+      "pages": [
+        7,
+        15
+      ],
+      "sections": [
+        "5.6 Potential Effect on Driving and Use of Machinery",
+        "17 Patient Counseling Information"
+      ],
+      "evidence_summary": "Etiket: allopurinolün merkezi sinir sistemi baskılayıcı etkileri alkol ve diğer MSS baskılayıcılarınkine eklenebilir. Bu bir besin-emilim etkileşimi değil, uyuşukluk/dikkat etkisidir; kapsam kararı onay formunda.",
+      "evidence_class": "regulatory_label",
+      "verification_status": "source_verified",
+      "clinical_review_status": "pending",
+      "durum": "taslak_diyetisyen_onayi_bekliyor",
+      "onaylayan": null,
+      "yorumlanan_terimler": {
+        "alkol": "etikette birebir: 'alcohol'",
+        "bira": "alkollü içecek adı; etikette geçmez, yorumlanmıştır; yanlış-pozitif olabilir (alkolsüz bira, bira mayası) — muhafazakâr yön, kabul",
+        "sarap": "alkollü içecek adı; etikette geçmez, yorumlanmıştır; yanlış-pozitif olabilir (şarap sirkesi) — muhafazakâr yön, kabul",
+        "şarap": "alkollü içecek adı; etikette geçmez, yorumlanmıştır; yanlış-pozitif olabilir (şarap sirkesi) — muhafazakâr yön, kabul",
+        "raki": "alkollü içecek adı; etikette geçmez, yorumlanmıştır",
+        "rakı": "alkollü içecek adı; etikette geçmez, yorumlanmıştır",
+        "viski": "alkollü içecek adı; etikette geçmez, yorumlanmıştır"
+      }
+    }
+  },
+  "kural_bulunamayan_ilaclar": {
+    "levothyroxine_soya_ceviz_greyfurt": {
+      "durum": "bu_partide_uygulanmadi",
+      "gerekce": "Mevcut levothyroxine-absorption-timing:v2 kuralı taslak değil; aynı ilaçta taslak+eski kural karışımı test_kismen_onayli_ilac_yok ile yasak. Kural-bazlı taslak mantığı ayrı görev (Samet kararı 2026-10-18).",
+      "kaynak_id": "levothyroxine_fda",
+      "sayfalar": [
+        13
+      ],
+      "bolum": "7.9 Drug-Food Interactions",
+      "etiket_ifadesi": "Soybean flour, cottonseed meal, walnuts, and dietary fiber may bind and decrease the absorption ... Grapefruit juice may delay the absorption of levothyroxine and reduce its bioavailability.",
+      "not": "Kahve etikette YOK (kural yazılmaz). 'Aç karnına' zamanlaması besin kuralı değil (info önerisi raporda)."
+    },
+    "metformin_alkol": {
+      "durum": "mevcut_kural_yeterli",
+      "kural": "metformin-excess-alcohol:v2"
+    },
+    "allopurinol_besin": {
+      "durum": "besin_kurali_yok_alkol_disinda",
+      "aranan_kaynaklar": [
+        {
+          "etiket": "ZYLOPRIM (allopurinol) — Prometheus",
+          "dailymed_setid": "342832b5-1a32-4bea-bc49-ab0fd152154e",
+          "yayin_tarihi": "2009-12-16",
+          "sha256": "90C12511AB6F90F7813919677E66DDB28B1495C1A7CE77A6557404E8B667A604",
+          "sayfa_sayisi": 13,
+          "bulgu": "Besin/alkol/greyfurt etkileşimi yok; yalnız sıvı alımı ve yemek sonrası kullanım önerisi (kural değil)."
+        },
+        {
+          "etiket": "Allopurinol tablet (Indoco/AvKARE) revize 9/2026",
+          "dailymed_setid": "5d330416-4289-762e-e063-6294a90a532e",
+          "yayin_tarihi": "2026-10-12",
+          "sha256": "19E5DEBEAFD1FB294F24AC29BF95CF30B5038DB2ABCD6C6A3A72C535A0CAEB2E",
+          "bulgu": "Alkol: MSS baskılayıcı etki (s.7, s.15) -> allopurinol-alcohol-cns:v1 taslak kuralı. Greyfurt/besin kısıtı yok."
+        }
+      ]
     }
   }
 }

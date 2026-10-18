@@ -88,7 +88,10 @@ def test_her_taslak_ilac_eslesmeyen_20_besinde_kisit_yok_cikmaz():
     besinler = [k for k in json.loads((_VERI / "ingredient_nutrition_map.json").read_text(encoding="utf-8"))
                 if not k.startswith("_")]
     taslaklar = [m for m in load_medications_unified()["medications"] if taslak_ilac_mi(m["id"])]
-    assert {m["id"] for m in taslaklar} == {"ramipril", "spironolactone", "lithium"}
+    # Görev 26-3 parti 2: losartan, valsartan, kolşisin, simvastatin, takrolimus, siklosporin, allopürinol eklendi.
+    assert {m["id"] for m in taslaklar} == {
+        "ramipril", "spironolactone", "lithium", "losartan", "valsartan", "colchicine", "simvastatin",
+        "tacrolimus", "cyclosporine", "allopurinol"}
     for med in taslaklar:
         adaylar = [b for b in besinler if not match_rules([med["id"]], b)]
         for besin in random.Random(26).sample(adaylar, 20):

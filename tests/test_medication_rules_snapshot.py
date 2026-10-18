@@ -64,6 +64,11 @@ BEKLENEN_EKLEMELER = {
 # anlık görüntüsü onlar için geçerli değildir. Yeni davranış tests/test_ilac_katalogu_26.py'de.
 YENI_TANINAN = {"ramipril", "spironolakton"}
 
+# Görev 26-3 parti 2: "simvastatin" yazımı artık TANINIYOR (taslak greyfurt kuralı); eski "bilinmeyen" anlık görüntüsü
+# onun için geçerli değildir. Kural mesajı da yenidir. Yeni davranış tests/test_ilac_katalogu_26_3.py'de.
+YENI_TANINAN = YENI_TANINAN | {"simvastatin"}
+YENI_KURAL_MESAJLARI = {"simvastatin-grapefruit-juice:v1"}
+
 # Mevcut hiçbir eşleşme kaybolamaz ("statin" takma adı atorvastatin'e bağlı kalır).
 BEKLENEN_KAYIPLAR: set[tuple[str, str]] = set()
 
@@ -101,7 +106,7 @@ def test_karar_yolu_birebir_ayni():
     simdiki = uret_a()
     suz = lambda k: {a: b for a, b in k.items() if a not in YENI_TANINAN}  # noqa: E731
     assert suz(simdiki["kararlar"]) == suz(beklenen["kararlar"])
-    assert simdiki["mesajlar"] == beklenen["mesajlar"]
+    assert {k: v for k, v in simdiki["mesajlar"].items() if k not in YENI_KURAL_MESAJLARI} == beklenen["mesajlar"]
 
 
 def test_profil_eslemesi_yalniz_beklenen_eklemelerle_genisler():
