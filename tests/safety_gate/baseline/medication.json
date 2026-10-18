@@ -15,7 +15,9 @@
   "A": [
    "ciprofloxacin-dairy-alone-timing:v2"
   ],
-  "B": []
+  "B": [
+   "ciprofloxacin"
+  ]
  },
  "Coumadin": {
   "A": [
@@ -73,7 +75,9 @@
   "A": [
    "linezolid-high-tyramine:v2"
   ],
-  "B": []
+  "B": [
+   "linezolid"
+  ]
  },
  "MAO inhibitörü": {
   "A": [
@@ -103,7 +107,9 @@
   "A": [
    "linezolid-high-tyramine:v2"
   ],
-  "B": []
+  "B": [
+   "linezolid"
+  ]
  },
  "atorvastatin": {
   "A": [
@@ -133,7 +139,9 @@
   "A": [
    "linezolid-high-tyramine:v2"
   ],
-  "B": []
+  "B": [
+   "linezolid"
+  ]
  },
  "klaritromisin": {
   "A": [],
@@ -181,7 +189,9 @@
  },
  "lityum": {
   "A": [],
-  "B": []
+  "B": [
+   "lithium"
+  ]
  },
  "metformin": {
   "A": [
@@ -197,15 +207,25 @@
  },
  "ramipril": {
   "A": [],
-  "B": []
+  "B": [
+   "ramipril"
+  ]
  },
  "siklosporin": {
-  "A": [],
-  "B": []
+  "A": [
+   "cyclosporine-grapefruit:v1"
+  ],
+  "B": [
+   "cyclosporine"
+  ]
  },
  "simvastatin": {
-  "A": [],
-  "B": []
+  "A": [
+   "simvastatin-grapefruit-juice:v1"
+  ],
+  "B": [
+   "simvastatin"
+  ]
  },
  "siprofloksasin": {
   "A": [
@@ -217,11 +237,17 @@
  },
  "spironolakton": {
   "A": [],
-  "B": []
+  "B": [
+   "spironolactone"
+  ]
  },
  "takrolimus": {
-  "A": [],
-  "B": []
+  "A": [
+   "tacrolimus-grapefruit:v1"
+  ],
+  "B": [
+   "tacrolimus"
+  ]
  },
  "varfarin": {
   "A": [

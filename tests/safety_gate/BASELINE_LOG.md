@@ -406,3 +406,35 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
   - [data] BILGI: veri[ilac_B/atorvastatin/siddet_B]: emekli (karar girdisi değildi)
   - [data] BILGI: veri[ilac_B/levotiroksin/siddet_B]: emekli (karar girdisi değildi)
   - [data] BILGI: veri[ilac_B/metformin/siddet_B]: emekli (karar girdisi değildi)
+
+## 2026-10-18 — Görev 26-3/26-3b: ilaç kataloğu parti 2 (7 taslak kural, alias tek kaynak) + Türkçe ek eşleştirici; 0 gevşeme, yalnız sıkılaşma
+
+- HEAD: `e7ab90c`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 13, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 7, bilgi 50
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 2, bilgi 0
+  - [medication] SIKILASMA: ilac[Ciproxin] yol B: eşleşme eklendi ['ciprofloxacin']
+  - [medication] SIKILASMA: ilac[MAO inhibitörleri] yol B: eşleşme eklendi ['linezolid']
+  - [medication] SIKILASMA: ilac[Zyvoxid] yol B: eşleşme eklendi ['linezolid']
+  - [medication] SIKILASMA: ilac[fenelzin] yol B: eşleşme eklendi ['linezolid']
+  - [medication] SIKILASMA: ilac[lityum] yol B: eşleşme eklendi ['lithium']
+  - [medication] SIKILASMA: ilac[ramipril] yol B: eşleşme eklendi ['ramipril']
+  - [medication] SIKILASMA: ilac[siklosporin] yol A: eşleşme eklendi ['cyclosporine-grapefruit:v1']
+  - [medication] SIKILASMA: ilac[siklosporin] yol B: eşleşme eklendi ['cyclosporine']
+  - [medication] SIKILASMA: ilac[simvastatin] yol A: eşleşme eklendi ['simvastatin-grapefruit-juice:v1']
+  - [medication] SIKILASMA: ilac[simvastatin] yol B: eşleşme eklendi ['simvastatin']
+  - [medication] SIKILASMA: ilac[spironolakton] yol B: eşleşme eklendi ['spironolactone']
+  - [medication] SIKILASMA: ilac[takrolimus] yol A: eşleşme eklendi ['tacrolimus-grapefruit:v1']
+  - [medication] SIKILASMA: ilac[takrolimus] yol B: eşleşme eklendi ['tacrolimus']
+  - [data] SIKILASMA: veri[ilac_A/ciprofloxacin-dairy-alone-timing:v2/aliases]: eklendi ['ciproxin']
+  - [data] SIKILASMA: veri[ilac_A/linezolid-high-tyramine:v2/aliases]: eklendi ['fenelzin', 'mao inhibitörleri', 'monoamin oksidaz inhibitörleri', 'zyvoxid']
+  - [data] SIKILASMA: veri[ilac_A/local_aliases]: eklendi ['aldactone->spironolactone', 'allopurinol->allopurinol', 'altace->ramipril', 'ciclosporin->cyclosporine', 'colchicine->colchicine', 'colcrys->colchicine', 'cozaar->losartan', 'cyclosporin->cyclosporine', 'cyclosporine->cyclosporine', 'diovan->valsartan', 'kolsisin->colchicine', 'lithium->lithium', 'lithobid->lithium', 'lityum->lithium', 'losartan potassium->losartan', 'losartan potasyum->losartan', 'losartan->losartan', 'mitigare->colchicine', 'neoral->cyclosporine', 'prograf->tacrolimus', 'ramipril->ramipril', 'siklosporin->cyclosporine', 'simvastatin->simvastatin', 'spironolactone->spironolactone', 'spironolakton->spironolactone', 'tacrolimus->tacrolimus', 'takrolimus->tacrolimus', 'valsartan->valsartan', 'zocor->simvastatin', 'zyloprim->allopurinol']
+  - [data] SIKILASMA: veri[ilac_A/rule_ids]: eklendi ['allopurinol-alcohol-cns:v1', 'colchicine-grapefruit:v1', 'cyclosporine-grapefruit:v1', 'lithium-sodium-intake-consistency:v1', 'losartan-potassium-salt-substitute:v1', 'ramipril-potassium-salt-substitute:v1', 'simvastatin-grapefruit-juice:v1', 'spironolactone-potassium-rich-foods:v1', 'tacrolimus-grapefruit:v1', 'valsartan-potassium-salt-substitute:v1']
+  - [data] SIKILASMA: veri[ilac_B/ciprofloxacin/aliases]: eklendi ['ciproxin']
+  - [data] SIKILASMA: veri[ilac_B/linezolid/aliases]: eklendi ['fenelzin', 'mao inhibitörleri', 'monoamin oksidaz inhibitörleri', 'zyvoxid']
+  - [data] SIKILASMA: veri[ilac_B/medications]: eklendi ['allopurinol', 'colchicine', 'cyclosporine', 'lithium', 'losartan', 'ramipril', 'simvastatin', 'spironolactone', 'tacrolimus', 'valsartan']

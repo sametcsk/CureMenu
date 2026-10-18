@@ -18,30 +18,22 @@
   "mutfak_asistani": [],
   "plan_aksiyonu": [],
   "raporlayici": [
-   "ad",
    "alerji",
-   "boy",
    "hastalik",
    "ilac",
-   "kilo",
    "not",
-   "tibbi_gecmis",
-   "yas"
+   "tibbi_gecmis"
   ],
   "sef": [],
   "supervisor": [],
   "tarayici_buzdolabi": [],
   "tarayici_menu": [],
   "triyaj": [
-   "ad",
    "alerji",
-   "boy",
    "hastalik",
    "ilac",
-   "kilo",
    "not",
-   "tibbi_gecmis",
-   "yas"
+   "tibbi_gecmis"
   ]
  },
  "cagri_sayilari": {

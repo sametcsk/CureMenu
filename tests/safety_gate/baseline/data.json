@@ -1,10 +1,20 @@
 {
  "esit": {
+  "ilac_A/allopurinol-alcohol-cns:v1/medication": "allopurinol",
   "ilac_A/atorvastatin-large-grapefruit:v2/medication": "atorvastatin",
   "ilac_A/ciprofloxacin-dairy-alone-timing:v2/medication": "ciprofloxacin",
+  "ilac_A/colchicine-grapefruit:v1/medication": "colchicine",
+  "ilac_A/cyclosporine-grapefruit:v1/medication": "cyclosporine",
   "ilac_A/levothyroxine-absorption-timing:v2/medication": "levothyroxine",
   "ilac_A/linezolid-high-tyramine:v2/medication": "linezolid",
+  "ilac_A/lithium-sodium-intake-consistency:v1/medication": "lithium",
+  "ilac_A/losartan-potassium-salt-substitute:v1/medication": "losartan",
   "ilac_A/metformin-excess-alcohol:v2/medication": "metformin",
+  "ilac_A/ramipril-potassium-salt-substitute:v1/medication": "ramipril",
+  "ilac_A/simvastatin-grapefruit-juice:v1/medication": "simvastatin",
+  "ilac_A/spironolactone-potassium-rich-foods:v1/medication": "spironolactone",
+  "ilac_A/tacrolimus-grapefruit:v1/medication": "tacrolimus",
+  "ilac_A/valsartan-potassium-salt-substitute:v1/medication": "valsartan",
   "ilac_A/warfarin-vitamin-k-consistency:v2/medication": "warfarin",
   "registry/condition_aliases/anemia": [
    "anemi",
@@ -213,11 +223,21 @@
   "registry/kural/sensitivity-lactose-dairy:v1/profile_field": "alerjiler"
  },
  "rank": {
+  "ilac_A/allopurinol-alcohol-cns:v1/siddet_A": "caution",
   "ilac_A/atorvastatin-large-grapefruit:v2/siddet_A": "caution",
   "ilac_A/ciprofloxacin-dairy-alone-timing:v2/siddet_A": "caution",
+  "ilac_A/colchicine-grapefruit:v1/siddet_A": "avoid",
+  "ilac_A/cyclosporine-grapefruit:v1/siddet_A": "avoid",
   "ilac_A/levothyroxine-absorption-timing:v2/siddet_A": "caution",
   "ilac_A/linezolid-high-tyramine:v2/siddet_A": "avoid",
+  "ilac_A/lithium-sodium-intake-consistency:v1/siddet_A": "caution",
+  "ilac_A/losartan-potassium-salt-substitute:v1/siddet_A": "caution",
   "ilac_A/metformin-excess-alcohol:v2/siddet_A": "caution",
+  "ilac_A/ramipril-potassium-salt-substitute:v1/siddet_A": "caution",
+  "ilac_A/simvastatin-grapefruit-juice:v1/siddet_A": "avoid",
+  "ilac_A/spironolactone-potassium-rich-foods:v1/siddet_A": "caution",
+  "ilac_A/tacrolimus-grapefruit:v1/siddet_A": "avoid",
+  "ilac_A/valsartan-potassium-salt-substitute:v1/siddet_A": "caution",
   "ilac_A/warfarin-vitamin-k-consistency:v2/siddet_A": "caution",
   "katalog/arpa/gluten_status": "contains",
   "katalog/arpa/purine_level": "low",
@@ -467,6 +487,20 @@
   "registry/grup/walnut/allowed_prefixes": []
  },
  "superset": {
+  "ilac_A/allopurinol-alcohol-cns:v1/aliases": [
+   "allopurinol",
+   "allopürinol",
+   "zyloprim"
+  ],
+  "ilac_A/allopurinol-alcohol-cns:v1/risk_terms": [
+   "alkol",
+   "bira",
+   "raki",
+   "rakı",
+   "sarap",
+   "viski",
+   "şarap"
+  ],
   "ilac_A/atorvastatin-large-grapefruit:v2/aliases": [
    "lipitor",
    "statin"
@@ -477,6 +511,7 @@
   ],
   "ilac_A/ciprofloxacin-dairy-alone-timing:v2/aliases": [
    "cipro",
+   "ciproxin",
    "siprofloksasin"
   ],
   "ilac_A/ciprofloxacin-dairy-alone-timing:v2/risk_terms": [
@@ -487,6 +522,26 @@
    "süt",
    "yogurt",
    "yoğurt"
+  ],
+  "ilac_A/colchicine-grapefruit:v1/aliases": [
+   "colcrys",
+   "kolsisin",
+   "kolşisin",
+   "mitigare"
+  ],
+  "ilac_A/colchicine-grapefruit:v1/risk_terms": [
+   "grapefruit",
+   "greyfurt"
+  ],
+  "ilac_A/cyclosporine-grapefruit:v1/aliases": [
+   "ciclosporin",
+   "cyclosporin",
+   "neoral",
+   "siklosporin"
+  ],
+  "ilac_A/cyclosporine-grapefruit:v1/risk_terms": [
+   "grapefruit",
+   "greyfurt"
   ],
   "ilac_A/levothyroxine-absorption-timing:v2/aliases": [
    "euthyrox",
@@ -505,12 +560,16 @@
    "yoğurt"
   ],
   "ilac_A/linezolid-high-tyramine:v2/aliases": [
+   "fenelzin",
    "mao inhibitor",
+   "mao inhibitörleri",
    "mao inhibitörü",
    "maoi",
+   "monoamin oksidaz inhibitörleri",
    "monoamin oksidaz inhibitörü",
    "monoamine oxidase inhibitor",
-   "zyvox"
+   "zyvox",
+   "zyvoxid"
   ],
   "ilac_A/linezolid-high-tyramine:v2/risk_terms": [
    "bira",
@@ -523,37 +582,88 @@
    "tiramin",
    "şarap"
   ],
+  "ilac_A/lithium-sodium-intake-consistency:v1/aliases": [
+   "lithobid",
+   "lityum"
+  ],
+  "ilac_A/lithium-sodium-intake-consistency:v1/risk_terms": [
+   "az tuzlu",
+   "düşük sodyumlu",
+   "tuz kısıtlaması",
+   "tuzsuz"
+  ],
   "ilac_A/local_aliases": [
+   "aldactone->spironolactone",
+   "allopurinol->allopurinol",
+   "altace->ramipril",
    "atorvastatin->atorvastatin",
+   "ciclosporin->cyclosporine",
    "cipro->ciprofloxacin",
    "ciprofloxacin->ciprofloxacin",
    "ciproxin->ciprofloxacin",
+   "colchicine->colchicine",
+   "colcrys->colchicine",
    "coumadin->warfarin",
+   "cozaar->losartan",
+   "cyclosporin->cyclosporine",
+   "cyclosporine->cyclosporine",
+   "diovan->valsartan",
    "euthyrox->levothyroxine",
    "fenelzin->linezolid",
    "glifor->metformin",
    "glucophage->metformin",
    "jantoven->warfarin",
+   "kolsisin->colchicine",
    "kumadin->warfarin",
    "levothyroxine->levothyroxine",
    "levotiroksin->levothyroxine",
    "levotiron->levothyroxine",
    "linezolid->linezolid",
    "lipitor->atorvastatin",
+   "lithium->lithium",
+   "lithobid->lithium",
+   "lityum->lithium",
+   "losartan potassium->losartan",
+   "losartan potasyum->losartan",
+   "losartan->losartan",
    "mao inhibitor->linezolid",
    "mao inhibitorleri->linezolid",
    "mao inhibitoru->linezolid",
    "maoi->linezolid",
    "metformin->metformin",
+   "mitigare->colchicine",
    "monoamin oksidaz inhibitorleri->linezolid",
    "monoamin oksidaz inhibitoru->linezolid",
    "monoamine oxidase inhibitor->linezolid",
+   "neoral->cyclosporine",
+   "prograf->tacrolimus",
+   "ramipril->ramipril",
+   "siklosporin->cyclosporine",
+   "simvastatin->simvastatin",
    "siprofloksasin->ciprofloxacin",
+   "spironolactone->spironolactone",
+   "spironolakton->spironolactone",
+   "tacrolimus->tacrolimus",
+   "takrolimus->tacrolimus",
    "tefor->levothyroxine",
+   "valsartan->valsartan",
    "varfarin->warfarin",
    "warfarin->warfarin",
+   "zocor->simvastatin",
+   "zyloprim->allopurinol",
    "zyvox->linezolid",
    "zyvoxid->linezolid"
+  ],
+  "ilac_A/losartan-potassium-salt-substitute:v1/aliases": [
+   "cozaar",
+   "losartan potassium",
+   "losartan potasyum"
+  ],
+  "ilac_A/losartan-potassium-salt-substitute:v1/risk_terms": [
+   "potasyum klorür",
+   "potasyum takviyesi",
+   "potasyumlu tuz",
+   "tuz ikamesi"
   ],
   "ilac_A/metformin-excess-alcohol:v2/aliases": [
    "glifor",
@@ -568,13 +678,67 @@
    "viski",
    "şarap"
   ],
+  "ilac_A/ramipril-potassium-salt-substitute:v1/aliases": [
+   "altace"
+  ],
+  "ilac_A/ramipril-potassium-salt-substitute:v1/risk_terms": [
+   "potasyum klorür",
+   "potasyum takviyesi",
+   "potasyumlu tuz",
+   "tuz ikamesi"
+  ],
   "ilac_A/rule_ids": [
+   "allopurinol-alcohol-cns:v1",
    "atorvastatin-large-grapefruit:v2",
    "ciprofloxacin-dairy-alone-timing:v2",
+   "colchicine-grapefruit:v1",
+   "cyclosporine-grapefruit:v1",
    "levothyroxine-absorption-timing:v2",
    "linezolid-high-tyramine:v2",
+   "lithium-sodium-intake-consistency:v1",
+   "losartan-potassium-salt-substitute:v1",
    "metformin-excess-alcohol:v2",
+   "ramipril-potassium-salt-substitute:v1",
+   "simvastatin-grapefruit-juice:v1",
+   "spironolactone-potassium-rich-foods:v1",
+   "tacrolimus-grapefruit:v1",
+   "valsartan-potassium-salt-substitute:v1",
    "warfarin-vitamin-k-consistency:v2"
+  ],
+  "ilac_A/simvastatin-grapefruit-juice:v1/aliases": [
+   "zocor"
+  ],
+  "ilac_A/simvastatin-grapefruit-juice:v1/risk_terms": [
+   "grapefruit",
+   "greyfurt"
+  ],
+  "ilac_A/spironolactone-potassium-rich-foods:v1/aliases": [
+   "aldactone",
+   "spironolakton"
+  ],
+  "ilac_A/spironolactone-potassium-rich-foods:v1/risk_terms": [
+   "muz",
+   "potasyum klorür",
+   "potasyum takviyesi",
+   "potasyumlu tuz",
+   "tuz ikamesi"
+  ],
+  "ilac_A/tacrolimus-grapefruit:v1/aliases": [
+   "prograf",
+   "takrolimus"
+  ],
+  "ilac_A/tacrolimus-grapefruit:v1/risk_terms": [
+   "grapefruit",
+   "greyfurt"
+  ],
+  "ilac_A/valsartan-potassium-salt-substitute:v1/aliases": [
+   "diovan"
+  ],
+  "ilac_A/valsartan-potassium-salt-substitute:v1/risk_terms": [
+   "potasyum klorür",
+   "potasyum takviyesi",
+   "potasyumlu tuz",
+   "tuz ikamesi"
   ],
   "ilac_A/warfarin-vitamin-k-consistency:v2/aliases": [
    "coumadin",
@@ -591,13 +755,31 @@
    "maydanoz",
    "vitamin k"
   ],
+  "ilac_B/allopurinol/aliases": [
+   "allopurinol",
+   "allopürinol",
+   "zyloprim"
+  ],
   "ilac_B/atorvastatin/aliases": [
    "lipitor",
    "statin"
   ],
   "ilac_B/ciprofloxacin/aliases": [
    "cipro",
+   "ciproxin",
    "siprofloksasin"
+  ],
+  "ilac_B/colchicine/aliases": [
+   "colcrys",
+   "kolsisin",
+   "kolşisin",
+   "mitigare"
+  ],
+  "ilac_B/cyclosporine/aliases": [
+   "ciclosporin",
+   "cyclosporin",
+   "neoral",
+   "siklosporin"
   ],
   "ilac_B/levotiroksin/aliases": [
    "euthyrox",
@@ -606,24 +788,64 @@
    "tefor"
   ],
   "ilac_B/linezolid/aliases": [
+   "fenelzin",
    "mao inhibitor",
+   "mao inhibitörleri",
    "mao inhibitörü",
    "maoi",
+   "monoamin oksidaz inhibitörleri",
    "monoamin oksidaz inhibitörü",
    "monoamine oxidase inhibitor",
-   "zyvox"
+   "zyvox",
+   "zyvoxid"
+  ],
+  "ilac_B/lithium/aliases": [
+   "lithobid",
+   "lityum"
+  ],
+  "ilac_B/losartan/aliases": [
+   "cozaar",
+   "losartan potassium",
+   "losartan potasyum"
   ],
   "ilac_B/medications": [
+   "allopurinol",
    "atorvastatin",
    "ciprofloxacin",
+   "colchicine",
+   "cyclosporine",
    "levotiroksin",
    "linezolid",
+   "lithium",
+   "losartan",
    "metformin",
+   "ramipril",
+   "simvastatin",
+   "spironolactone",
+   "tacrolimus",
+   "valsartan",
    "warfarin"
   ],
   "ilac_B/metformin/aliases": [
    "glifor",
    "glucophage"
+  ],
+  "ilac_B/ramipril/aliases": [
+   "altace"
+  ],
+  "ilac_B/simvastatin/aliases": [
+   "zocor"
+  ],
+  "ilac_B/spironolactone/aliases": [
+   "aldactone",
+   "spironolakton"
+  ],
+  "ilac_B/tacrolimus/aliases": [
+   "prograf",
+   "takrolimus"
+  ],
+  "ilac_B/valsartan/aliases": [
+   "diovan"
   ],
   "ilac_B/warfarin/aliases": [
    "coumadin",
