@@ -112,7 +112,7 @@ def match_rules(normalized_medications: list[str], food_text: str) -> list[dict[
 # ASCII'dir (ı->i, ü->u, ö->o, ğ->g); bu yüzden ek kümesi uyum varyantlarını birlikte taşır. Zincir en çok 3 ek:
 # "greyfurt suyunu" (suyu+nu), "ispanaklarindan" (lar+in+dan). Ek olmayan kalıntı ("birazdan" = biraz+dan) eşleşmez.
 _EKLER = (
-    "ler", "lar", "leri", "lari", "li", "lu", "siz", "suz", "lik", "luk", "ci", "cu", "ki",
+    "ler", "lar", "leri", "lari", "li", "lu", "lik", "luk", "ci", "cu", "ki",  # -siz/-suz YOK: "sütsüz/alkolsüz" yokluk bildirir
     "si", "su", "i", "u", "e", "a", "ye", "ya", "yi", "yu", "ni", "nu", "ne", "na",
     "de", "da", "te", "ta", "den", "dan", "ten", "tan", "nde", "nda", "nden", "ndan",
     "in", "un", "nin", "nun", "le", "la", "yle", "yla", "ile", "im", "um", "imiz", "umuz", "iniz", "unuz", "miz", "niz",

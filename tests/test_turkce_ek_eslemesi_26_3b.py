@@ -165,3 +165,11 @@ def test_tanimayan_ilac_baska_ilacin_caution_kuraliyla_maskelenmez():
 def test_tanimayan_ilac_avoid_kuralini_gevsetmez():
     fc = resolve_food_constraints({"ilaclar": ["linezolid", "zzzilacxyz"]})
     assert besin_karari(fc, ["linezolid", "zzzilacxyz"], [], "birayı").karar == KACIN
+
+
+@pytest.mark.parametrize("ilac,yazim", [("siprofloksasin", "sütsüz sebze çorbası"), ("metformin", "alkolsüz içecek"),
+                                        ("atorvastatin", "greyfurtsuz salata"), ("varfarin", "ıspanaksız börek"),
+                                        ("linezolid", "sucuksuz pizza")])
+def test_yokluk_bildiren_siz_suz_eki_kurali_tetiklemez(ilac, yazim):
+    """-sız/-suz yokluk bildirir (test_medical_knowledge.test_absence_wording...); çekim zinciri bunu eşleştirmez."""
+    assert check_medication_food_safety([ilac], yazim)["matched_rules"] == []
