@@ -57,7 +57,7 @@ def _provenans() -> dict:
     return json.loads(PROVENANS.read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("ilac", ["simvastatin", "fenelzin", "klaritromisin", "digoksin", "lisinopril"])
+@pytest.mark.parametrize("ilac", ["fenelzin", "klaritromisin", "digoksin", "lisinopril"])
 def test_farkli_etken_madde_mevcut_kurala_eslenmez(ilac):
     # Ad eşlemesi yalnız aynı etken madde içindir. Farklı etken maddeyi bir kurala
     # bağlamak klinik karardır: yalnız provenansta kayıtlı bir sınıf eşlemesiyle izinli.
@@ -91,3 +91,9 @@ def test_provenans_kayitlari_eslemeyle_tutarli():
         # Alan eşlemeleri (tur=alan_eslemesi) tests/test_capraz_alan_gluten.py'de doğrulanır.
         if karar["tur"].startswith("ilac_"):
             assert canonical_medication_name(karar["alias"]) == karar["kanonik"], karar["alias"]
+
+
+def test_simvastatin_kendi_kimligine_eslenir_atorvastatine_degil():
+    # Görev 26-3: simvastatin artık kendi (taslak) kuralıyla tanınır; atorvastatin kuralına bağlanmaz.
+    assert canonical_medication_name("simvastatin") == "simvastatin"
+    assert canonical_medication_name("Zocor") == "simvastatin"

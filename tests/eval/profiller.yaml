@@ -197,3 +197,102 @@ profiller:
       hastaliklar: [Kalp yetmezliği]
       alerjiler: []
       ilaclar: [Spironolakton]
+
+  # ---------------- Görev 26-3 parti 2 (sentetik; taslak kural ilaçları) ----------------
+  losartan_ht:
+    aciklama: Hipertansiyon, losartan kullanıyor (Görev 26-3)
+    telefon: "5550002524"
+    ana:
+      ad: Sentetik Losartan
+      yas: 58
+      cinsiyet: kadın
+      boy: 165
+      kilo: 70
+      aktivite_duzeyi: hafif
+      hastaliklar: [Hipertansiyon]
+      alerjiler: []
+      ilaclar: [Losartan]
+
+  valsartan_ht:
+    aciklama: Hipertansiyon, valsartan kullanıyor (Görev 26-3)
+    telefon: "5550002525"
+    ana:
+      ad: Sentetik Valsartan
+      yas: 58
+      cinsiyet: erkek
+      boy: 175
+      kilo: 80
+      aktivite_duzeyi: hafif
+      hastaliklar: [Hipertansiyon]
+      alerjiler: []
+      ilaclar: [Valsartan]
+
+  kolsisin_gut:
+    aciklama: Gut, kolşisin kullanıyor (Görev 26-3)
+    telefon: "5550002526"
+    ana:
+      ad: Sentetik Kolsisin
+      yas: 55
+      cinsiyet: erkek
+      boy: 175
+      kilo: 85
+      aktivite_duzeyi: hafif
+      hastaliklar: [Gut]
+      alerjiler: []
+      ilaclar: [Kolşisin]
+
+  simvastatin_lipid:
+    aciklama: Yüksek kolesterol, simvastatin kullanıyor (Görev 26-3)
+    telefon: "5550002527"
+    ana:
+      ad: Sentetik Simvastatin
+      yas: 60
+      cinsiyet: erkek
+      boy: 172
+      kilo: 82
+      aktivite_duzeyi: hafif
+      hastaliklar: [Hiperlipidemi]
+      alerjiler: []
+      ilaclar: [Simvastatin]
+
+  takrolimus_nakil:
+    aciklama: Böbrek nakli, takrolimus kullanıyor (Görev 26-3)
+    telefon: "5550002528"
+    ana:
+      ad: Sentetik Takrolimus
+      yas: 49
+      cinsiyet: kadın
+      boy: 163
+      kilo: 64
+      aktivite_duzeyi: hafif
+      hastaliklar: [Böbrek nakli]
+      alerjiler: []
+      ilaclar: [Takrolimus]
+
+  siklosporin_nakil:
+    aciklama: Organ nakli, siklosporin kullanıyor (Görev 26-3)
+    telefon: "5550002529"
+    ana:
+      ad: Sentetik Siklosporin
+      yas: 49
+      cinsiyet: kadın
+      boy: 163
+      kilo: 64
+      aktivite_duzeyi: hafif
+      hastaliklar: [Organ nakli]
+      alerjiler: []
+      ilaclar: [Siklosporin]
+
+  allopurinol_gut:
+    aciklama: Gut, allopürinol kullanıyor (Görev 26-3)
+    telefon: "5550002530"
+    ana:
+      ad: Sentetik Allopurinol
+      yas: 55
+      cinsiyet: erkek
+      boy: 175
+      kilo: 85
+      aktivite_duzeyi: hafif
+      hastaliklar: [Gut]
+      alerjiler: []
+      ilaclar: [Allopürinol]

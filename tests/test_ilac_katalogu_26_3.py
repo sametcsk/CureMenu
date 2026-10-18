@@ -1,0 +1,178 @@
+"""Görev 26-3 parti 2: losartan, valsartan, kolşisin, simvastatin, takrolimus, siklosporin, allopürinol taslak kuralları.
+
+Her kural: tetiklenen + tetiklenmeyen + eşleşmeyen besin ("Emin değilim"). Yalnız sıkılaştırır; kaynak yoksa kural yok.
+"""
+import re
+
+import pytest
+
+from src.medical_knowledge.medication_rules import match_rules, rules_for_medication, taslak_ilac_mi
+from src.medical_knowledge.normalizer import canonical_medication_name, normalize_text
+from src.medical_knowledge.provenance import get_rule_provenance, load_evidence_registry
+from src.medical_knowledge.safety_checker import check_medication_food_safety
+from src.quality.besin_karari import DIKKAT, EMIN_DEGIL, besin_karari
+from src.quality.food_constraints import resolve_food_constraints
+from src.rules.registry import load_medications_unified
+
+YENI_ILACLAR = ["losartan", "valsartan", "colchicine", "simvastatin", "tacrolimus", "cyclosporine", "allopurinol"]
+YENI_KURALLAR = {
+    "losartan": "losartan-potassium-salt-substitute:v1",
+    "valsartan": "valsartan-potassium-salt-substitute:v1",
+    "colchicine": "colchicine-grapefruit:v1",
+    "simvastatin": "simvastatin-grapefruit-juice:v1",
+    "tacrolimus": "tacrolimus-grapefruit:v1",
+    "cyclosporine": "cyclosporine-grapefruit:v1",
+    "allopurinol": "allopurinol-alcohol-cns:v1",
+}
+
+
+def _karar(ilac: str, besin: str):
+    fc = resolve_food_constraints({"ilaclar": [ilac]})
+    return besin_karari(fc, [ilac], [], besin)
+
+
+@pytest.mark.parametrize(
+    "yazim,beklenen",
+    [
+        ("losartan", "losartan"), ("Cozaar 50 mg", "losartan"), ("valsartan", "valsartan"), ("Diovan", "valsartan"),
+        ("kolşisin", "colchicine"), ("KOLSİSİN", "colchicine"), ("Colcrys", "colchicine"), ("simvastatin", "simvastatin"),
+        ("Zocor", "simvastatin"), ("takrolimus", "tacrolimus"), ("Prograf", "tacrolimus"), ("siklosporin", "cyclosporine"),
+        ("Neoral", "cyclosporine"), ("allopürinol", "allopurinol"), ("Zyloprim", "allopurinol"),
+    ],
+)
+def test_taninan_ilaclar(yazim, beklenen):
+    assert canonical_medication_name(yazim) == beklenen
+
+
+@pytest.mark.parametrize(
+    "yazim",
+    ["Co-Diovan", "losartan+hct", "losartan ve amlodipin", "valsartan hct", "kolşisin ve allopürinol", "Cozaar Plus", "statin"],
+)
+def test_kombinasyon_ve_sinif_sozcugu_taninmaz(yazim):
+    assert canonical_medication_name(yazim) is None
+
+
+@pytest.mark.parametrize("yazim", ["Losacar", "Valsacor", "Colchicum Dispert", "Sandimmun", "Advagraf"])
+def test_dogrulanmamis_marka_taninmaz_ve_emin_degilim(yazim):
+    """Yalnız etikette doğrulanan marka/etken adı tanınır; Türkçe marka adayları onay formunda (eczacı doğrulaması)."""
+    assert canonical_medication_name(yazim) is None
+    assert check_medication_food_safety([yazim], "pirinç")["severity"] == "unknown"
+
+
+@pytest.mark.parametrize(
+    "ilac,tetikleyen",
+    [
+        ("losartan", "tuz ikamesi"), ("losartan", "potasyum takviyesi"), ("valsartan", "potasyumlu tuz ikamesi"),
+        ("valsartan", "potasyum klorür"), ("kolşisin", "greyfurt suyu"), ("simvastatin", "greyfurtlu salata"),
+        ("takrolimus", "grapefruit"), ("siklosporin", "greyfurt"), ("allopürinol", "şarap"), ("allopürinol", "bira"),
+    ],
+)
+def test_taslak_kural_tetiklenir(ilac, tetikleyen):
+    sonuc = check_medication_food_safety([ilac], tetikleyen)
+    assert sonuc["severity"] == "caution"
+    assert YENI_KURALLAR[canonical_medication_name(ilac)] in {r["rule_id"] for r in sonuc["matched_rules"]}
+    assert _karar(ilac, tetikleyen).karar == DIKKAT
+
+
+@pytest.mark.parametrize("ilac", ["losartan", "valsartan", "kolşisin", "simvastatin", "takrolimus", "siklosporin", "allopürinol"])
+@pytest.mark.parametrize("besin", ["pirinç", "portakal", "muz", "yoğurt", "turşu"])
+def test_eslesmeyen_besin_emin_degilim_guvenli_degil(ilac, besin):
+    """Taslak ilaç: kuralın yokluğu onay değildir. Yüksek-K/sodyum besin dahil hiçbir eşleşmeyen besin 'safe' olmaz."""
+    sonuc = check_medication_food_safety([ilac], besin)
+    assert sonuc["severity"] == "unknown" and sonuc["needs_professional_review"] is True
+    assert sonuc["taslak_kapsam_disi"]
+    kart = _karar(ilac, besin)
+    assert kart.karar == EMIN_DEGIL
+    assert "medication:taslak_kapsam_disi" in kart.kural_kimlikleri
+
+
+@pytest.mark.parametrize(
+    "ilac,baska_ilacin_terimi",
+    [("losartan", "greyfurt"), ("valsartan", "şarap"), ("kolşisin", "şarap"), ("kolşisin", "tuz ikamesi"),
+     ("simvastatin", "potasyum takviyesi"), ("takrolimus", "bira"), ("siklosporin", "tuz ikamesi"), ("allopürinol", "greyfurt")],
+)
+def test_kural_yalniz_kaynaktaki_terimlerde_calisir(ilac, baska_ilacin_terimi):
+    """Başka ilacın etiketindeki terim bu ilaca taşınmaz (kaynak yoksa kural yok)."""
+    assert not match_rules([canonical_medication_name(ilac)], baska_ilacin_terimi)
+    assert check_medication_food_safety([ilac], baska_ilacin_terimi)["severity"] == "unknown"
+
+
+def test_karisik_liste_eslesen_dikkat_digeri_emin_degilim():
+    fc = resolve_food_constraints({"ilaclar": ["takrolimus", "losartan"]})
+    kart = besin_karari(fc, ["takrolimus", "losartan"], [], "greyfurt suyu")
+    assert kart.karar == EMIN_DEGIL  # losartan bu besinde kapsam dışı: "Dikkat" onu maskelememeli
+    assert "tacrolimus-grapefruit:v1" in kart.kural_kimlikleri
+
+
+def test_yedi_ilac_taslak_sayilir():
+    assert all(taslak_ilac_mi(i) for i in YENI_ILACLAR)
+
+
+def test_kurallar_yalniz_caution_ve_provenansta_onaysiz_ve_kaynakli():
+    kurallar = {i["message_key"]: (m["id"], i) for m in load_medications_unified()["medications"] for i in m["interactions"]}
+    kayit_defteri = load_evidence_registry()
+    for ilac, rid in YENI_KURALLAR.items():
+        ilac_id, kural = kurallar[rid]
+        assert ilac_id == ilac and kural["severity"] == "caution"  # avoid önerisi onay formunda; kodda yok
+        kayit = get_rule_provenance(rid)
+        assert kayit["durum"] == "taslak_diyetisyen_onayi_bekliyor"
+        assert kayit["onaylayan"] is None and kayit["clinical_review_status"] == "pending"
+        assert kayit["authority"] == "FDA" and re.fullmatch(r"[0-9A-F]{64}", kayit["sha256"])
+        assert kayit["source_url"].startswith("https://dailymed.nlm.nih.gov/")
+        kaynak = kayit_defteri["sources"][kayit["source_id"]]
+        assert kaynak["yayin_tarihi"] and kaynak["indirme_tarihi"] and kaynak["dailymed_setid"]
+        assert set(kayit["pages"]) <= set(kaynak["included_pages"])
+
+
+def test_her_terim_etikette_gecen_ya_da_yorumlanan_diye_isaretli():
+    """Uydurma/yorumlanan terim sessiz kalmaz: kuralın her terimi yorumlanan_terimler'de açıklanmış olmalı."""
+    kurallar = {i["message_key"]: i for m in load_medications_unified()["medications"] for i in m["interactions"]}
+    for rid in YENI_KURALLAR.values():
+        terimler = {normalize_text(t) for t in kurallar[rid]["ingredients"]}
+        isaretli = {normalize_text(t): a for t, a in get_rule_provenance(rid)["yorumlanan_terimler"].items()}
+        assert terimler == set(isaretli), rid
+        assert all(len(a) > 10 for a in isaretli.values())
+
+
+def test_greyfurt_meyvesi_simvastatinde_yorum_olarak_isaretli():
+    aciklama = get_rule_provenance("simvastatin-grapefruit-juice:v1")["yorumlanan_terimler"]["greyfurt"]
+    assert "yorumlan" in aciklama and "juice" in aciklama
+
+
+def test_levotiroksin_kurali_bu_partide_degismedi():
+    """Samet kararı (2026-10-18): taslak+eski kural karışımı yasak olduğundan soya/ceviz/greyfurt bu partide uygulanmadı."""
+    assert [r.rule_id for r in rules_for_medication("levothyroxine")] == ["levothyroxine-absorption-timing:v2"]
+    assert not taslak_ilac_mi("levotiroksin")
+    for r in match_rules(["levothyroxine"], "süt"):
+        assert "kahve" not in r["matched_terms"]
+    assert not match_rules(["levothyroxine"], "kahve")  # kahve etikette yok: kural yazılmaz
+    kayit = load_evidence_registry()["kural_bulunamayan_ilaclar"]["levothyroxine_soya_ceviz_greyfurt"]
+    assert kayit["durum"] == "bu_partide_uygulanmadi" and kayit["sayfalar"] == [13]
+
+
+def test_kural_bulunamayan_ilaclar_aranan_kaynaklari_tasir():
+    kayitlar = load_evidence_registry()["kural_bulunamayan_ilaclar"]
+    assert kayitlar["metformin_alkol"]["kural"] == "metformin-excess-alcohol:v2"
+    for kaynak in kayitlar["allopurinol_besin"]["aranan_kaynaklar"]:
+        assert re.fullmatch(r"[0-9A-F]{64}", kaynak["sha256"]) and kaynak["dailymed_setid"] and kaynak["yayin_tarihi"]
+        assert kaynak["bulgu"]
+
+
+def test_ilac_kural_surumu_v5():
+    from src.governance.version_registry import get_component_versions
+    assert get_component_versions()["medication_rules"] == "medication_rules:v5"
+    assert load_medications_unified()["version"] == "medication_rules:v5"
+
+
+@pytest.mark.parametrize("rid", sorted(YENI_KURALLAR.values()))
+def test_alinti_sayfalarinda_kaynagin_arama_terimi_gecer(rid):
+    """Sayfa numarası kayması (örn. §7.1 başlığı bir sayfada, gövdesi sonrakinde) sessiz kalmaz."""
+    import fitz
+
+    from src.medical_knowledge.provenance import OFFICIAL_SOURCE_DIR
+
+    kayit = get_rule_provenance(rid)
+    kaynak = load_evidence_registry()["sources"][kayit["source_id"]]
+    with fitz.open(OFFICIAL_SOURCE_DIR / kaynak["filename"]) as pdf:
+        metin = " ".join(" ".join(pdf[s - 1].get_text("text").split()) for s in kayit["pages"]).casefold()
+    assert any(t.casefold() in metin for t in kaynak["discovery_terms"]), rid
