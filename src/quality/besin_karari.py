@@ -169,6 +169,8 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
     temkin = avoided_ingredients_in_text(metin, fc.caution_ingredients)
     ilac = check_medication_food_safety(list(ilaclar), metin)
     gerekce, kimlik = _gerekce(fc, kesin if kesin else temkin)
+    # Tanınmayan ilaç, eşleşen başka bir ilacın `caution` kuralıyla maskelenmez ("Dikkat" değil "Emin değilim"; avoid yine "Kaçın").
+    tanimayan_ilac = any(not n.get("normalized_name") for n in ilac.get("normalized_medications", []))
     for kural in ilac.get("matched_rules") or ():
         gerekce.append(kural["explanation"])
         kimlik.append(kural["rule_id"])
@@ -176,16 +178,17 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
     teyit = avoided_ingredients_in_text(metin, fc.teyit_ingredients)
     if kesin or ilac["severity"] == "avoid":
         karar = KACIN
-    elif cozumsuz or teyit or ilac["severity"] == "unknown" or ilac.get("taslak_kapsam_disi"):
+    elif cozumsuz or teyit or ilac["severity"] == "unknown" or ilac.get("taslak_kapsam_disi") or tanimayan_ilac:
         karar = EMIN_DEGIL
         if teyit:
             gerekce.append("Bu yemek kayıtlı kısıtla çakışan bir içerik barındırabilir; içeriği teyit edin.")
             kimlik.append("food_constraints:teyit")
-        if ilac["severity"] == "unknown":
+        # "Tanınmıyor" yalnız gerçekten tanınmayan ilaç için; taslak (tanınan) ilaç aşağıdaki doğru metni alır (Görev 26-3b).
+        if tanimayan_ilac:
             gerekce.append("Kayıtlı ilaçlardan en az biri kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı.")
             kimlik.append("medication:unknown")
         if ilac.get("taslak_kapsam_disi"):
-            gerekce.append("Kayıtlı ilaçlardan en az birinin kuralları henüz uzman onaylı değil; bu besin için etkileşim doğrulanamadı.")
+            gerekce.append("Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı.")
             kimlik.append("medication:taslak_kapsam_disi")
         if cozumsuz:
             gerekce.append("Profildeki bazı alerji kayıtları çözümlenemedi.")

@@ -10,7 +10,7 @@ from src.medical_knowledge.medication_rules import match_rules, rules_for_medica
 from src.medical_knowledge.normalizer import canonical_medication_name, normalize_text
 from src.medical_knowledge.provenance import get_rule_provenance, load_evidence_registry
 from src.medical_knowledge.safety_checker import check_medication_food_safety
-from src.quality.besin_karari import DIKKAT, EMIN_DEGIL, besin_karari
+from src.quality.besin_karari import DIKKAT, EMIN_DEGIL, KACIN, besin_karari
 from src.quality.food_constraints import resolve_food_constraints
 from src.rules.registry import load_medications_unified
 
@@ -24,6 +24,14 @@ YENI_KURALLAR = {
     "cyclosporine": "cyclosporine-grapefruit:v1",
     "allopurinol": "allopurinol-alcohol-cns:v1",
 }
+
+
+# Görev 26-3b: etiketi "kaçının / should be avoided / should not be consumed" diyen greyfurt kuralları avoid (taslak).
+AVOID_ILACLAR = {"colchicine", "simvastatin", "tacrolimus", "cyclosporine"}
+
+
+def _beklenen_seviye(ilac: str) -> str:
+    return "avoid" if canonical_medication_name(ilac) in AVOID_ILACLAR else "caution"
 
 
 def _karar(ilac: str, besin: str):
@@ -69,9 +77,9 @@ def test_dogrulanmamis_marka_taninmaz_ve_emin_degilim(yazim):
 )
 def test_taslak_kural_tetiklenir(ilac, tetikleyen):
     sonuc = check_medication_food_safety([ilac], tetikleyen)
-    assert sonuc["severity"] == "caution"
+    assert sonuc["severity"] == _beklenen_seviye(ilac)
     assert YENI_KURALLAR[canonical_medication_name(ilac)] in {r["rule_id"] for r in sonuc["matched_rules"]}
-    assert _karar(ilac, tetikleyen).karar == DIKKAT
+    assert _karar(ilac, tetikleyen).karar == (KACIN if _beklenen_seviye(ilac) == "avoid" else DIKKAT)
 
 
 @pytest.mark.parametrize("ilac", ["losartan", "valsartan", "kolşisin", "simvastatin", "takrolimus", "siklosporin", "allopürinol"])
@@ -98,10 +106,16 @@ def test_kural_yalniz_kaynaktaki_terimlerde_calisir(ilac, baska_ilacin_terimi):
 
 
 def test_karisik_liste_eslesen_dikkat_digeri_emin_degilim():
+    fc = resolve_food_constraints({"ilaclar": ["allopürinol", "losartan"]})
+    kart = besin_karari(fc, ["allopürinol", "losartan"], [], "şarap")
+    assert kart.karar == EMIN_DEGIL  # losartan bu besinde kapsam dışı: "Dikkat" onu maskelememeli
+    assert "allopurinol-alcohol-cns:v1" in kart.kural_kimlikleri
+
+
+def test_karisik_liste_avoid_eslesmesi_kacin_der():
     fc = resolve_food_constraints({"ilaclar": ["takrolimus", "losartan"]})
     kart = besin_karari(fc, ["takrolimus", "losartan"], [], "greyfurt suyu")
-    assert kart.karar == EMIN_DEGIL  # losartan bu besinde kapsam dışı: "Dikkat" onu maskelememeli
-    assert "tacrolimus-grapefruit:v1" in kart.kural_kimlikleri
+    assert kart.karar == KACIN and "tacrolimus-grapefruit:v1" in kart.kural_kimlikleri
 
 
 def test_yedi_ilac_taslak_sayilir():
@@ -113,7 +127,10 @@ def test_kurallar_yalniz_caution_ve_provenansta_onaysiz_ve_kaynakli():
     kayit_defteri = load_evidence_registry()
     for ilac, rid in YENI_KURALLAR.items():
         ilac_id, kural = kurallar[rid]
-        assert ilac_id == ilac and kural["severity"] == "caution"  # avoid önerisi onay formunda; kodda yok
+        assert ilac_id == ilac and kural["severity"] == _beklenen_seviye(ilac)
+        if ilac in AVOID_ILACLAR:  # etiket: avoid → kural: avoid (taslak); etiket ifadesi alıntı-özet olarak provenansta
+            assert get_rule_provenance(rid)["etiket_seviyesi"] == "avoid"
+            assert get_rule_provenance(rid)["etiket_ifadesi_alinti_ozet"]
         kayit = get_rule_provenance(rid)
         assert kayit["durum"] == "taslak_diyetisyen_onayi_bekliyor"
         assert kayit["onaylayan"] is None and kayit["clinical_review_status"] == "pending"

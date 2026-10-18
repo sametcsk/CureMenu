@@ -282,9 +282,9 @@
             "greyfurt",
             "grapefruit"
           ],
-          "severity": "caution",
+          "severity": "avoid",
           "message_key": "colchicine-grapefruit:v1",
-          "note": "Kolşisin kullanırken greyfurt ve greyfurt suyu ilaç düzeyini artırıp ciddi yan etki riskini yükseltebilir; doktorunuza veya eczacınıza danışmadan tüketmeyin."
+          "note": "Kolşisin kullanırken greyfurt ve greyfurt suyundan kaçınılması gerekir (ilaç düzeyini artırıp ciddi yan etki riskini yükseltebilir); doktorunuza veya eczacınıza danışın."
         }
       ]
     },
@@ -300,9 +300,9 @@
             "greyfurt",
             "grapefruit"
           ],
-          "severity": "caution",
+          "severity": "avoid",
           "message_key": "simvastatin-grapefruit-juice:v1",
-          "note": "Simvastatin kullanırken greyfurt suyu ilaç düzeyini artırıp kas hasarı riskini yükseltebilir; etiket greyfurt suyundan kaçınılmasını söyler, doktorunuza veya eczacınıza danışın."
+          "note": "Simvastatin kullanırken greyfurt suyundan kaçınılması gerekir (ilaç düzeyini artırıp kas hasarı riskini yükseltebilir); doktorunuza veya eczacınıza danışın."
         }
       ]
     },
@@ -319,9 +319,9 @@
             "greyfurt",
             "grapefruit"
           ],
-          "severity": "caution",
+          "severity": "avoid",
           "message_key": "tacrolimus-grapefruit:v1",
-          "note": "Takrolimus kullanırken greyfurt ve greyfurt suyu ilaç düzeyini artırıp ciddi yan etki riskini yükseltebilir; transplant ekibinize danışmadan tüketmeyin."
+          "note": "Takrolimus kullanırken greyfurt ve greyfurt suyundan kaçınılması gerekir (ilaç düzeyini artırıp ciddi yan etki riskini yükseltebilir); nakil ekibinize danışın."
         }
       ]
     },
@@ -340,9 +340,9 @@
             "greyfurt",
             "grapefruit"
           ],
-          "severity": "caution",
+          "severity": "avoid",
           "message_key": "cyclosporine-grapefruit:v1",
-          "note": "Siklosporin kullanırken greyfurt ve greyfurt suyu ilaç düzeyini artırabilir; doktorunuza danışmadan tüketmeyin."
+          "note": "Siklosporin kullanırken greyfurt ve greyfurt suyundan kaçınılması gerekir (ilaç düzeyini artırabilir); doktorunuza danışın."
         }
       ]
     },

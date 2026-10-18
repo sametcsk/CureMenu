@@ -558,7 +558,7 @@
         "17 Patient Counseling Information (Drug and Food Interactions)",
         "Medication Guide"
       ],
-      "evidence_summary": "Etiket: CYP3A4 inhibitörleri (greyfurt suyu dahil) ile birlikte kullanımdan kaçınılmalı; hasta bilgilendirmesi 'greyfurt ve greyfurt suyu tedavi sırasında tüketilmemeli' der. Etiket dili 'avoid' düzeyindedir; seviye caution bırakıldı, avoid önerisi onay formunda.",
+      "evidence_summary": "Etiket: CYP3A4 inhibitörleri (greyfurt suyu dahil) ile birlikte kullanımdan kaçınılmalı; hasta bilgilendirmesi 'greyfurt ve greyfurt suyu tedavi sırasında tüketilmemeli' der. Etiket: avoid → kural: avoid (taslak, uzman onayı bekliyor).",
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
       "clinical_review_status": "pending",
@@ -567,7 +567,14 @@
       "yorumlanan_terimler": {
         "greyfurt": "etikette 'grapefruit' ve 'grapefruit juice' geçer; Türkçe karşılık",
         "grapefruit": "etikette birebir"
-      }
+      },
+      "etiket_seviyesi": "avoid",
+      "kural_seviyesi": "avoid (taslak)",
+      "etiket_ifadesi_alinti_ozet": [
+        "p.5 (§7.1): \"The concomitant use of MITIGARE and CYP3A4 inhibitors (e.g., clarithromycin, ketoconazole, grapefruit juice, erythromycin, verapamil, etc.) should be avoided\"",
+        "p.13 (§17): \"Grapefruit and grapefruit juice may also interact and should not be consumed during treatment with MITIGARE.\""
+      ],
+      "etiket_notu": "Etiketin 'avoid' dili §7.1'de CYP3A4 inhibitörleri SINIFI üzerinden (greyfurt suyu örnek olarak sayılır); hasta bilgisinde (s.13) greyfurt ve greyfurt suyu için doğrudan 'should not be consumed' denir. Uzman onayında bu ayrım açıkça sorulacak."
     },
     "simvastatin-grapefruit-juice:v1": {
       "source_id": "simvastatin_fda",
@@ -581,7 +588,7 @@
         "7.1 Interactions that increase the risk of myopathy (Grapefruit Juice)",
         "17 Patient Counseling Information"
       ],
-      "evidence_summary": "Etiket: greyfurt suyu simvastatin plazma düzeyini artırır ve miyopati/rabdomiyoliz riskini yükseltebilir; 'Avoid grapefruit juice when taking ZOCOR'.",
+      "evidence_summary": "Etiket: greyfurt suyu simvastatin plazma düzeyini artırır ve miyopati/rabdomiyoliz riskini yükseltebilir; 'Avoid grapefruit juice when taking ZOCOR'. Etiket: avoid → kural: avoid (taslak, uzman onayı bekliyor).",
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
       "clinical_review_status": "pending",
@@ -590,7 +597,12 @@
       "yorumlanan_terimler": {
         "greyfurt": "etikette YALNIZ 'grapefruit juice' geçer; meyvenin kendisi yorumlanmıştır (sıkı yorum)",
         "grapefruit": "etikette 'grapefruit juice'; meyve yorumlanmıştır"
-      }
+      },
+      "etiket_seviyesi": "avoid",
+      "kural_seviyesi": "avoid (taslak)",
+      "etiket_ifadesi_alinti_ozet": [
+        "p.12 (§7.1): \"Intervention: Avoid grapefruit juice when taking ZOCOR.\""
+      ]
     },
     "tacrolimus-grapefruit:v1": {
       "source_id": "tacrolimus_fda",
@@ -602,7 +614,7 @@
         "2.1 General Administration Instructions",
         "7.2 Effects of Other Drugs/Substances on PROGRAF (Table 15)"
       ],
-      "evidence_summary": "Etiket: greyfurt veya greyfurt suyu takrolimus düzeyini artırabilir (nörotoksisite, QT uzaması dahil ciddi advers etki); 'Avoid grapefruit or grapefruit juice'. Etiket dili 'avoid' düzeyindedir; seviye caution bırakıldı, avoid önerisi onay formunda.",
+      "evidence_summary": "Etiket: greyfurt veya greyfurt suyu takrolimus düzeyini artırabilir (nörotoksisite, QT uzaması dahil ciddi advers etki); 'Avoid grapefruit or grapefruit juice'. Etiket: avoid → kural: avoid (taslak, uzman onayı bekliyor).",
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
       "clinical_review_status": "pending",
@@ -611,7 +623,13 @@
       "yorumlanan_terimler": {
         "greyfurt": "etikette 'grapefruit' ve 'grapefruit juice'; Türkçe karşılık",
         "grapefruit": "etikette birebir"
-      }
+      },
+      "etiket_seviyesi": "avoid",
+      "kural_seviyesi": "avoid (taslak)",
+      "etiket_ifadesi_alinti_ozet": [
+        "p.6 (§2.1): \"Patients should not eat grapefruit or drink grapefruit juice in combination with PROGRAF\"",
+        "p.29 (Tablo 15, §7.2): \"Avoid grapefruit or grapefruit juice.\""
+      ]
     },
     "cyclosporine-grapefruit:v1": {
       "source_id": "cyclosporine_fda",
@@ -623,7 +641,7 @@
         "Information for Patients (Neoral)",
         "Drug Interactions (Grapefruit Juice)"
       ],
-      "evidence_summary": "Etiket: greyfurt ve greyfurt suyu metabolizmayı etkileyerek siklosporin kan düzeyini artırır, bu nedenle kaçınılmalıdır. Etiket dili 'avoid' düzeyindedir; seviye caution bırakıldı, avoid önerisi onay formunda.",
+      "evidence_summary": "Etiket: greyfurt ve greyfurt suyu metabolizmayı etkileyerek siklosporin kan düzeyini artırır, bu nedenle kaçınılmalıdır. Etiket: avoid → kural: avoid (taslak, uzman onayı bekliyor).",
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
       "clinical_review_status": "pending",
@@ -632,7 +650,12 @@
       "yorumlanan_terimler": {
         "greyfurt": "etikette 'grapefruit' ve 'grapefruit juice'; Türkçe karşılık",
         "grapefruit": "etikette birebir"
-      }
+      },
+      "etiket_seviyesi": "avoid",
+      "kural_seviyesi": "avoid (taslak)",
+      "etiket_ifadesi_alinti_ozet": [
+        "p.16 (Drug Interactions): \"Grapefruit and grapefruit juice affect metabolism, increasing blood concentrations of cyclosporine, thus should be avoided.\""
+      ]
     },
     "allopurinol-alcohol-cns:v1": {
       "source_id": "allopurinol_fda",
