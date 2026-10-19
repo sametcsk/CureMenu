@@ -256,6 +256,7 @@ def load_food_constraint_registry() -> dict[str, Any]:
         "ingredient_groups": validated_groups,
         "profile_rules": validated_rules,
         "condition_aliases": data.get("condition_aliases", {}),
+        "bilesik_aliaslar": _bilesik_aliaslar(data.get("bilesik_aliaslar")),
         "unknown_ingredient_message": str(
             data.get(
                 "unknown_ingredient_message",
@@ -339,6 +340,15 @@ def load_ingredient_catalog() -> dict[str, Any]:
         "version": str(data.get("version", "ingredient_catalog:unknown")),
         "ingredients": validated,
     }
+
+
+def _bilesik_aliaslar(ham: Any) -> dict[str, list[str]]:
+    """Kök terim -> bileşik alias'lar (Görev 26-5c): kök terim hangi seviyede eşleşirse eşleşsin bileşikleri de eşleşir."""
+    if ham is None:
+        return {}
+    if not isinstance(ham, dict):
+        raise RuleRegistryError("bilesik_aliaslar must be an object")
+    return {str(kok).strip(): _as_str_list(liste, field_name=f"bilesik_aliaslar.{kok}") for kok, liste in ham.items()}
 
 
 def get_condition_aliases(condition_name: str) -> list[str]:

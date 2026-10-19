@@ -279,3 +279,34 @@ def test_antep_muafiyeti_yalniz_saf_yer_fistigi_listesinde():
     assert avoided_ingredients_in_text("antep fıstığı", cam.hard_avoid_ingredients)  # eski davranış: gevşeme yok
     ikisi = resolve_food_constraints({"alerjiler": ["Yer fıstığı", "Çam fıstığı"], "hastaliklar": []})
     assert avoided_ingredients_in_text("antep fıstığı", ikisi.hard_avoid_ingredients)
+
+
+# --- 26-5c: bileşik alias'lar SEVİYEDEN BAĞIMSIZ (Dikkat/teyit/intolerans/ilaç) ---
+@pytest.mark.parametrize("metin", ["sütlaç", "fırın sütlaçlarından", "süttozu", "sütkaymağı", "sütkreması", "sutlac",
+                                   "peynirsosu", "peynirtatlısı", "yoğurtsosu"])
+def test_bilesik_yazim_dikkat_duzeyi_ilac_kuralinda_da_yakalanir(metin):
+    from src.medical_knowledge.medication_rules import match_rules
+
+    for ilac in ("levothyroxine", "ciprofloxacin"):
+        eslesen = [m for m in match_rules([ilac], metin) if m["severity"] == "caution"]
+        assert eslesen, (ilac, metin)
+
+
+@pytest.mark.parametrize("metin", ["sütlaç", "süttozu", "kremaşanti", "peynirsosu", "yoğurtsosu", "buğdayyağı"])
+def test_bilesik_yazim_intolerans_duzeyinde_yakalanir(metin):
+    for grup in ("lactose_dairy", "gluten"):
+        terimler = load_food_constraint_registry()["ingredient_groups"][grup]["aliases"]
+        if avoided_ingredients_in_text(metin, terimler, sag_acik=False):
+            break
+    else:
+        pytest.fail(metin)
+
+
+def test_un_kurabiyesi_sut_alerjisinde_de_kacin():
+    assert _kacin("Süt", "unkurabiyesi") and _kacin("Süt", "un kurabiyesi") and _kacin("Gluten", "unkurabiyesi")
+
+
+def test_sag_acik_dikkat_duzeyine_tasinmaz():
+    """Bileşikler yalnız alias listesiyle; rastgele birleşim Dikkat'te eşleşmez (yanlış uyarı üretmesin)."""
+    assert not eslesir("sakatatsosu", "sakatat", sag_acik=False)
+    assert eslesir("sakatatsosu", "sakatat", sag_acik=True)

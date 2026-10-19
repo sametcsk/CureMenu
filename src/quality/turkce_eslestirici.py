@@ -72,6 +72,15 @@ YALIN_ETIKETI = " (yalin)"
 _NITELENMIS_CESIT = {"fistik": ("antep", "cam")}
 
 
+@lru_cache(maxsize=1)
+def _bilesik_tablosu() -> dict[str, tuple[str, ...]]:
+    """Kök -> bileşik alias'lar (food_constraints.json `bilesik_aliaslar`), normalize edilmiş."""
+    from src.rules.registry import load_food_constraint_registry
+
+    tablo = load_food_constraint_registry().get("bilesik_aliaslar") or {}
+    return {normalize(kok): tuple(normalize(b) for b in bilesikler) for kok, bilesikler in tablo.items()}
+
+
 @lru_cache(maxsize=4096)
 def govde_deseni(needle: str, sag_acik: bool = False) -> str:
     """Normalize edilmiş terim için sınırsız (lookbehind/lookahead'siz) çekim deseni dizesi.
@@ -105,6 +114,10 @@ def govde_deseni(needle: str, sag_acik: bool = False) -> str:
     if needle.endswith("yagi"):
         # Bileşik adın iyelik eki ek alınca düşer: "tereyagi" -> "tereyagli", "susam yagi" -> "susam yagli".
         govde += "|" + on + re.escape(son[:-1]) + sonek
+    # Bileşik alias'lar SEVİYEDEN BAĞIMSIZ: kök terim her yolda (Kaçın, Dikkat, teyit, intolerans, ilaç) bileşiklerini de
+    # yakalar; sağ-açık davranış Dikkat'e taşınmaz, yalnız bu açık liste.
+    for bilesik in _bilesik_tablosu().get(needle, ()):
+        govde += "|" + govde_deseni(bilesik, sag_acik)[3:-1]
     return f"(?:{govde})"
 
 

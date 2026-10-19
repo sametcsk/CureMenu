@@ -24,7 +24,8 @@ AVOID_GREYFURT = ["kolşisin", "simvastatin", "takrolimus", "siklosporin"]
         ("varfarin", "lahanayı", "caution"), ("varfarin", "maydanozu", "caution"),
         ("metformin", "şarabı", "caution"), ("metformin", "rakıyı", "caution"), ("metformin", "birayı", "caution"),
         ("metformin", "alkolü", "caution"), ("levotiroksin", "sütü", "caution"), ("levotiroksin", "yoğurdu", "caution"),
-        ("levotiroksin", "peyniri", "caution"), ("siprofloksasin", "ayranı", "caution"),
+        ("levotiroksin", "peyniri", "caution"), ("levotiroksin", "sütlaç", "caution"), ("levotiroksin", "süttozu", "caution"),
+        ("siprofloksasin", "sütlaçlarından", "caution"), ("siprofloksasin", "ayranı", "caution"),
         ("linezolid", "sucuğu", "avoid"), ("linezolid", "birayı", "avoid"), ("linezolid", "şarabı", "avoid"),
         ("linezolid", "soya sosunu", "avoid"), ("losartan", "tuz ikamesini", "caution"),
         ("takrolimus", "greyfurtu", "avoid"), ("kolşisin", "greyfurt suyunu", "avoid"),
@@ -37,7 +38,7 @@ def test_cekimli_yazim_kuralin_seviyesini_dondurur(ilac, yazim, seviye):
 
 
 @pytest.mark.parametrize("ilac,yazim", [("metformin", "birazdan"), ("metformin", "biraz"), ("metformin", "bırakmayın"),
-                                        ("varfarin", "salamura"), ("levotiroksin", "sütlaç"), ("atorvastatin", "greyfurt benzeri")])
+                                        ("varfarin", "salamura"), ("levotiroksin", "sütun"), ("atorvastatin", "greyfurt benzeri")])
 def test_yanlis_pozitif_koku_benzeyen_baska_kelime_eslesmez(ilac, yazim):
     """Kök + ek zinciri: ek olmayan kalıntı ('biraz'+'dan', 'salam'+'ura') kuralı tetiklemez."""
     if yazim == "greyfurt benzeri":  # kelime sınırı: greyfurt ayrı kelime olarak vardır, bu bir yanlış-pozitif DEĞİL

@@ -6,8 +6,8 @@ from src.quality.rule_engine import RuleEngine
 SUTLAC = ["süt", "pirinç", "şeker"]
 
 
-def _kontrol(profil: dict, malzemeler=SUTLAC) -> dict:
-    return RuleEngine().check_rules(profil, "Sütlaç", malzemeler)
+def _kontrol(profil: dict, malzemeler=SUTLAC, ad: str = "Sütlaç") -> dict:
+    return RuleEngine().check_rules(profil, ad, malzemeler)
 
 
 def test_laktoz_intoleransi_sutlac_dikkat():
@@ -43,7 +43,7 @@ def test_intolerans_bos_oncekiyle_ayni():
 
 
 def test_intolerans_icermeyen_yemekte_uyari_yok():
-    sonuc = _kontrol({"alerjiler": [], "hastaliklar": [], "intoleranslar": ["laktoz"]}, ["pirinç", "su"])
+    sonuc = _kontrol({"alerjiler": [], "hastaliklar": [], "intoleranslar": ["laktoz"]}, ["pirinç", "su"], ad="Pirinç Lapası")  # 26-5c: "Sütlaç" adı artık bileşik alias ile süt sayılır
     assert sonuc["found_warnings"] == [] and sonuc["found_risks"] == []
 
 
