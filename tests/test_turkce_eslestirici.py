@@ -242,7 +242,7 @@ def test_sag_acik_etiket_ve_cesit_muafiyetleri_korunur():
 ])
 def test_sag_acik_acik_istisnalar_yanlis_pozitif_vermez(metin, terim):
     """Her `_SAG_ACIK_ISTISNA` kaydı ve <4 harfli kök kuralı burada kilitli."""
-    assert not eslesir(metin, terim, sag_acik=True)
+    assert not eslesir(metin, terim)
     assert not avoided_ingredients_in_text(metin, [terim])
 
 
@@ -251,12 +251,12 @@ def test_sag_acik_acik_istisnalar_yanlis_pozitif_vermez(metin, terim):
     ("dolması", "dolma"), ("arpa", "arpa"), ("soyada", "soya"), ("soyadan", "soya"),
 ])
 def test_sag_acik_istisnalar_gercek_bicimleri_kacirmaz(metin, terim):
-    assert eslesir(metin, terim, sag_acik=True)
+    assert eslesir(metin, terim)
 
 
 def test_sag_acik_yokluk_eki_hala_yokluk():
     for metin, terim in (("sütsüz", "süt"), ("fıstıksız", "fıstık"), ("buğdaysız", "buğday"), ("glutensiz", "gluten")):
-        assert not eslesir(metin, terim, sag_acik=True), metin
+        assert not eslesir(metin, terim), metin
 
 
 def test_yalin_etiketi_hard_avoid_listesine_sizmaz():
@@ -279,3 +279,58 @@ def test_antep_muafiyeti_yalniz_saf_yer_fistigi_listesinde():
     assert avoided_ingredients_in_text("antep fıstığı", cam.hard_avoid_ingredients)  # eski davranış: gevşeme yok
     ikisi = resolve_food_constraints({"alerjiler": ["Yer fıstığı", "Çam fıstığı"], "hastaliklar": []})
     assert avoided_ingredients_in_text("antep fıstığı", ikisi.hard_avoid_ingredients)
+
+
+# --- 26-5c: bileşik alias'lar SEVİYEDEN BAĞIMSIZ (Dikkat/teyit/intolerans/ilaç) ---
+@pytest.mark.parametrize("metin", ["sütlaç", "fırın sütlaçlarından", "süttozu", "sütkaymağı", "sütkreması", "sutlac",
+                                   "peynirsosu", "peynirtatlısı", "yoğurtsosu"])
+def test_bilesik_yazim_dikkat_duzeyi_ilac_kuralinda_da_yakalanir(metin):
+    from src.medical_knowledge.medication_rules import match_rules
+
+    for ilac in ("levothyroxine", "ciprofloxacin"):
+        eslesen = [m for m in match_rules([ilac], metin) if m["severity"] == "caution"]
+        assert eslesen, (ilac, metin)
+
+
+@pytest.mark.parametrize("metin", ["sütlaç", "süttozu", "kremaşanti", "peynirsosu", "yoğurtsosu", "buğdayyağı"])
+def test_bilesik_yazim_intolerans_duzeyinde_yakalanir(metin):
+    for grup in ("lactose_dairy", "gluten"):
+        terimler = load_food_constraint_registry()["ingredient_groups"][grup]["aliases"]
+        if avoided_ingredients_in_text(metin, terimler):
+            break
+    else:
+        pytest.fail(metin)
+
+
+def test_un_kurabiyesi_sut_alerjisinde_de_kacin():
+    assert _kacin("Süt", "unkurabiyesi") and _kacin("Süt", "un kurabiyesi") and _kacin("Gluten", "unkurabiyesi")
+
+
+def test_sag_acik_tum_seviyelerde_ve_kayit_yollarinda_sinirli():
+    """26-5c Seçenek 3: sağ-açık eşleşme her seviyede (Dikkat/teyit/intolerans/ilaç dahil) açık; besin adı çıkarıcı ve
+    profil çözümü gibi kayıt yolları sınırlı zincirde kalır."""
+    assert eslesir("sakatatsosu", "sakatat")
+    assert not eslesir("sakatatsosu", "sakatat", sag_acik=False)
+    # <4 harfli kök yalnız yemek-adı soneki ile: "süttozu" evet, "sütun/unsweetened/eggplant" hayır.
+    assert eslesir("süttozu", "süt") and eslesir("unhelvası", "un") and eslesir("eggs", "egg")
+    for metin, terim in (("sütun", "süt"), ("unsweetened", "un"), ("eggplant", "egg"), ("unenriched", "un")):
+        assert not eslesir(metin, terim), metin
+
+
+@pytest.mark.parametrize(("metin", "terim"), [
+    ("kapağı açmadan", "açma"), ("kapağı açmayın", "açma"), ("açmak", "açma"), ("açmaz", "açma"),
+    ("pişirin", "pişi"), ("pişirme", "pişi"), ("dönerken", "döner"), ("dönerdi", "döner"), ("rakip", "rakı"),
+    ("salmonella", "salmon"), ("hindistan cevizi", "hindi"), ("barbunya", "barbun"), ("kahverengi", "kahve"), ("elmas", "elma"), ("elmaslar", "elma"), ("birader", "bira"), ("baklava", "acı bakla"), ("bademcik", "badem"), ("demirhindi", "demir"), ("maltoz", "malt"),
+])
+def test_ortak_istisna_listesi_tum_seviyelerde_yanlis_pozitif_vermez(metin, terim):
+    """26-5c Seçenek 3: istisna listesi tek kaynak (turkce_eslestirici._SAG_ACIK_ISTISNA); her kayıt testli."""
+    assert not eslesir(metin, terim)
+    assert not avoided_ingredients_in_text(metin, [terim])
+
+
+@pytest.mark.parametrize(("metin", "terim"), [
+    ("açması", "açma"), ("açmayı", "açma"), ("pişisi", "pişi"), ("dönerler", "döner"), ("rakıyı", "rakı"),
+    ("somon", "somon"), ("hindi eti", "hindi"), ("barbun balığı", "barbun"), ("kahveyi", "kahve"), ("elmayı", "elma"), ("elması", "elma"), ("elmasını soyun", "elma"), ("dönerimiz", "döner"), ("acı baklayı", "acı bakla"), ("badem unu", "badem"), ("demiri", "demir"), ("malt", "malt"),
+])
+def test_ortak_istisna_listesi_gercek_bicimleri_kacirmaz(metin, terim):
+    assert eslesir(metin, terim)

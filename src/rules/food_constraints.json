@@ -1,5 +1,5 @@
 {
-  "version": "food_constraints:v19",
+  "version": "food_constraints:v21",
   "ingredient_groups": {
     "cow_milk": {
       "aliases": [
@@ -22,7 +22,8 @@
         "süt tozu",
         "süt kaymağı",
         "süt kreması",
-        "lor peyniri"
+        "lor peyniri",
+        "un kurabiyesi"
       ],
       "allowed_prefixes": [
         "bitkisel",
@@ -195,6 +196,48 @@
       "allowed_prefixes": [],
       "teyit_aliases": ["aşure", "tarator"]
     }
+  },
+  "bilesik_aliaslar": {
+      "süt": [
+          "süt tozu",
+          "süt kaymağı",
+          "süt kreması",
+          "sütlaç",
+          "süt nuga",
+          "süt reçeli"
+      ],
+      "krema": [
+          "krema şanti",
+          "krema karamel"
+      ],
+      "peynir": [
+          "peynir sosu",
+          "peynir tatlısı",
+          "peynir salatası"
+      ],
+      "yoğurt": [
+          "yoğurt sosu",
+          "yoğurt çorbası",
+          "yoğurt salatası"
+      ],
+      "buğday": [
+          "buğday yağı",
+          "buğday gevreği",
+          "buğday ezmesi"
+      ],
+      "lor": [
+          "lor peyniri",
+          "lor tatlısı"
+      ],
+      "un": [
+          "un kurabiyesi",
+          "un helvası",
+          "un çorbası",
+          "un bisküvisi"
+      ],
+      "yumurta": [
+          "yumurta likörü"
+      ]
   },
   "profile_rules": [
     {

@@ -10229,6 +10229,678 @@
       ],
       "gerekce": "Görev 26-5b: bitişik yazım ('sütkreması','lorpeyniri','unkurabiyesi') 2-3 harfli kök sağ-açık eşleşmediği için bileşik alias; boşluksuz yazım eşleştiricide otomatik; kısıtlama yönü",
       "kanonik": "gluten"
+    },
+    {
+      "decision_id": "bilesik-sut-sut-tozu",
+      "tur": "alias_onerisi",
+      "alias": "süt tozu",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.süt"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1",
+        "sensitivity-lactose-dairy:v1",
+        "levothyroxine-absorption-timing:v2",
+        "ciprofloxacin-dairy-alone-timing:v2"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "bilesik-sut-sut-kaymagi",
+      "tur": "alias_onerisi",
+      "alias": "süt kaymağı",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.süt"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1",
+        "sensitivity-lactose-dairy:v1",
+        "levothyroxine-absorption-timing:v2",
+        "ciprofloxacin-dairy-alone-timing:v2"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "bilesik-sut-sut-kremasi",
+      "tur": "alias_onerisi",
+      "alias": "süt kreması",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.süt"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1",
+        "sensitivity-lactose-dairy:v1",
+        "levothyroxine-absorption-timing:v2",
+        "ciprofloxacin-dairy-alone-timing:v2"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "bilesik-sut-sutlac",
+      "tur": "alias_onerisi",
+      "alias": "sütlaç",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.süt"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1",
+        "sensitivity-lactose-dairy:v1",
+        "levothyroxine-absorption-timing:v2",
+        "ciprofloxacin-dairy-alone-timing:v2"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "bilesik-krema-krema-santi",
+      "tur": "alias_onerisi",
+      "alias": "krema şanti",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.krema"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1",
+        "sensitivity-lactose-dairy:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "bilesik-peynir-peynir-sosu",
+      "tur": "alias_onerisi",
+      "alias": "peynir sosu",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.peynir"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1",
+        "sensitivity-lactose-dairy:v1",
+        "levothyroxine-absorption-timing:v2",
+        "ciprofloxacin-dairy-alone-timing:v2"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "bilesik-peynir-peynir-tatlisi",
+      "tur": "alias_onerisi",
+      "alias": "peynir tatlısı",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.peynir"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1",
+        "sensitivity-lactose-dairy:v1",
+        "levothyroxine-absorption-timing:v2",
+        "ciprofloxacin-dairy-alone-timing:v2"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "bilesik-yogurt-yogurt-sosu",
+      "tur": "alias_onerisi",
+      "alias": "yoğurt sosu",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.yoğurt"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1",
+        "sensitivity-lactose-dairy:v1",
+        "levothyroxine-absorption-timing:v2",
+        "ciprofloxacin-dairy-alone-timing:v2"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "bilesik-bugday-bugday-yagi",
+      "tur": "alias_onerisi",
+      "alias": "buğday yağı",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.buğday"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1",
+        "intolerance-gluten_hassasiyeti:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü",
+      "kanonik": "gluten"
+    },
+    {
+      "decision_id": "bilesik-lor-lor-peyniri",
+      "tur": "alias_onerisi",
+      "alias": "lor peyniri",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.lor"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1",
+        "sensitivity-lactose-dairy:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "bilesik-un-un-kurabiyesi",
+      "tur": "alias_onerisi",
+      "alias": "un kurabiyesi",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.un"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1",
+        "intolerance-gluten_hassasiyeti:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü",
+      "kanonik": "gluten"
+    },
+    {
+      "decision_id": "alias-sut-un-kurabiyesi",
+      "tur": "alias_onerisi",
+      "alias": "un kurabiyesi",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.cow_milk.aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: tarifte tipik içerik — un kurabiyesi çoğunlukla tereyağı içerir; süt alerjisinde fail-closed; Hüsna'ya soruldu (form v4); kısıtlama yönü",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "bilesik-sut-sut-nuga",
+      "tur": "alias_onerisi",
+      "alias": "süt nuga",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.süt"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1",
+        "sensitivity-lactose-dairy:v1",
+        "levothyroxine-absorption-timing:v2",
+        "ciprofloxacin-dairy-alone-timing:v2"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü; bağımsız inceleme (26-5c) makul bileşik önerisi",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "bilesik-sut-sut-receli",
+      "tur": "alias_onerisi",
+      "alias": "süt reçeli",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.süt"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1",
+        "sensitivity-lactose-dairy:v1",
+        "levothyroxine-absorption-timing:v2",
+        "ciprofloxacin-dairy-alone-timing:v2"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü; bağımsız inceleme (26-5c) makul bileşik önerisi",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "bilesik-krema-krema-karamel",
+      "tur": "alias_onerisi",
+      "alias": "krema karamel",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.krema"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1",
+        "sensitivity-lactose-dairy:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü; bağımsız inceleme (26-5c) makul bileşik önerisi",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "bilesik-peynir-peynir-salatasi",
+      "tur": "alias_onerisi",
+      "alias": "peynir salatası",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.peynir"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1",
+        "sensitivity-lactose-dairy:v1",
+        "levothyroxine-absorption-timing:v2",
+        "ciprofloxacin-dairy-alone-timing:v2"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü; bağımsız inceleme (26-5c) makul bileşik önerisi",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "bilesik-yogurt-yogurt-corbasi",
+      "tur": "alias_onerisi",
+      "alias": "yoğurt çorbası",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.yoğurt"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1",
+        "sensitivity-lactose-dairy:v1",
+        "levothyroxine-absorption-timing:v2",
+        "ciprofloxacin-dairy-alone-timing:v2"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü; bağımsız inceleme (26-5c) makul bileşik önerisi",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "bilesik-yogurt-yogurt-salatasi",
+      "tur": "alias_onerisi",
+      "alias": "yoğurt salatası",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.yoğurt"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1",
+        "sensitivity-lactose-dairy:v1",
+        "levothyroxine-absorption-timing:v2",
+        "ciprofloxacin-dairy-alone-timing:v2"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü; bağımsız inceleme (26-5c) makul bileşik önerisi",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "bilesik-bugday-bugday-gevregi",
+      "tur": "alias_onerisi",
+      "alias": "buğday gevreği",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.buğday"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1",
+        "intolerance-gluten_hassasiyeti:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü; bağımsız inceleme (26-5c) makul bileşik önerisi",
+      "kanonik": "gluten"
+    },
+    {
+      "decision_id": "bilesik-bugday-bugday-ezmesi",
+      "tur": "alias_onerisi",
+      "alias": "buğday ezmesi",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.buğday"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1",
+        "intolerance-gluten_hassasiyeti:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü; bağımsız inceleme (26-5c) makul bileşik önerisi",
+      "kanonik": "gluten"
+    },
+    {
+      "decision_id": "bilesik-lor-lor-tatlisi",
+      "tur": "alias_onerisi",
+      "alias": "lor tatlısı",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.lor"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1",
+        "sensitivity-lactose-dairy:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü; bağımsız inceleme (26-5c) makul bileşik önerisi",
+      "kanonik": "süt"
+    },
+    {
+      "decision_id": "bilesik-un-un-helvasi",
+      "tur": "alias_onerisi",
+      "alias": "un helvası",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.un"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1",
+        "intolerance-gluten_hassasiyeti:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü; bağımsız inceleme (26-5c) makul bileşik önerisi",
+      "kanonik": "gluten"
+    },
+    {
+      "decision_id": "bilesik-un-un-corbasi",
+      "tur": "alias_onerisi",
+      "alias": "un çorbası",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.un"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1",
+        "intolerance-gluten_hassasiyeti:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü; bağımsız inceleme (26-5c) makul bileşik önerisi",
+      "kanonik": "gluten"
+    },
+    {
+      "decision_id": "bilesik-un-un-biskuvisi",
+      "tur": "alias_onerisi",
+      "alias": "un bisküvisi",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.un"
+      ],
+      "etkilenen_kurallar": [
+        "disease-celiac-gluten:v1",
+        "intolerance-gluten_hassasiyeti:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü; bağımsız inceleme (26-5c) makul bileşik önerisi",
+      "kanonik": "gluten"
+    },
+    {
+      "decision_id": "bilesik-yumurta-yumurta-likoru",
+      "tur": "alias_onerisi",
+      "alias": "yumurta likörü",
+      "hedefler": [
+        "src/rules/food_constraints.json:bilesik_aliaslar.yumurta"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-egg:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-19",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-09-26",
+      "test_ids": [
+        "tests/test_eslestirici_gevseme_yok.py"
+      ],
+      "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü; bağımsız inceleme (26-5c) makul bileşik önerisi",
+      "kanonik": "yumurta"
     }
   ]
 }

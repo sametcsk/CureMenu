@@ -564,7 +564,7 @@ def sessiz_dusme_denetimi(profil_anahtarlari=None) -> list[str]:
     for girdi in IngredientCatalog()._aliases:
         aliaslar.add(girdi[0])
     alias_kelimeleri = {k for a in aliaslar for k in normalize_catalog_text(a).split()}
-    desenler = [re.compile(govde_deseni(k)) for k in sorted(alias_kelimeleri)]
+    desenler = [re.compile(govde_deseni(k, False)) for k in sorted(alias_kelimeleri)]
 
     ihlaller = []
     for anahtar, profil in _profil_secimi(profil_anahtarlari).items():

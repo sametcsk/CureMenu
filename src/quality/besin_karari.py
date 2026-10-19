@@ -94,7 +94,7 @@ def _sozluk() -> tuple[tuple[_Giris, re.Pattern[str]], ...]:
         if not anahtar.startswith("_"):
             ekle(anahtar)
     sirali = sorted(adlar.values(), key=lambda g: len(g.norm), reverse=True)
-    return tuple((g, re.compile(rf"(?<![a-z0-9])(?:{govde_deseni(g.norm)}|{re.escape(g.norm)}(?P<yoksun>s[iu]z))(?![a-z0-9])"))
+    return tuple((g, re.compile(rf"(?<![a-z0-9])(?:{govde_deseni(g.norm, False)}|{re.escape(g.norm)}(?P<yoksun>s[iu]z))(?![a-z0-9])"))
                  for g in sirali)
 
 
@@ -171,7 +171,7 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
     """Tek ad için karar. Standart yemekse malzemeleri de değerlendirilir ("mantı" → yoğurt)."""
     metin = ", ".join([ad, *_malzemeler(ad)])
     kesin = avoided_ingredients_in_text(metin, fc.hard_avoid_ingredients, fc.etiket_onekleri)
-    temkin = avoided_ingredients_in_text(metin, fc.caution_ingredients, sag_acik=False)
+    temkin = avoided_ingredients_in_text(metin, fc.caution_ingredients)
     ilac = check_medication_food_safety(list(ilaclar), metin)
     gerekce, kimlik = _gerekce(fc, kesin if kesin else temkin)
     # Tanınmayan ilaç, eşleşen başka bir ilacın `caution` kuralıyla maskelenmez ("Dikkat" değil "Emin değilim"; avoid yine "Kaçın").
@@ -180,7 +180,7 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
         gerekce.append(kural["explanation"])
         kimlik.append(kural["rule_id"])
     cozumsuz = set(fc.unresolved_profile_items) - set(hastaliklar)
-    teyit = avoided_ingredients_in_text(metin, fc.teyit_ingredients, sag_acik=False)
+    teyit = avoided_ingredients_in_text(metin, fc.teyit_ingredients)
     if kesin or ilac["severity"] == "avoid":
         karar = KACIN
     elif cozumsuz or teyit or ilac["severity"] == "unknown" or ilac.get("taslak_kapsam_disi") or tanimayan_ilac:

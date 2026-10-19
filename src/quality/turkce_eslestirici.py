@@ -42,6 +42,12 @@ _EK_ZINCIRI = "(?:" + "|".join(sorted(_EKLER, key=len, reverse=True)) + "){0,%d}
 _YUMUSAMA = {"k": "g", "t": "d", "p": "b"}
 _YUMUSAMA_MIN_HARF = 4
 SAG_ACIK_MIN_HARF = 4
+# <4 harfli köklerle ("süt", "un", "lor", "egg") bitişen yemek-adı sonekleri (normalize, kök biçimi): "süttozu", "unhelvası".
+YEMEK_SONEKLERI = (
+    "sos", "toz", "tatli", "yag", "ezme", "krema", "corba", "salata", "pure", "suyu", "kaymag", "kurabiye", "boreg",
+    "unu", "pilav", "kofte", "kebab", "maya", "surup", "surub", "helva", "recel", "tursu", "dolma", "kizartma",
+)
+_YEMEK_SONEKI_DESENI = "(?:" + "|".join(YEMEK_SONEKLERI) + ")"
 _UNLU = re.compile(r"[aeiou]")
 
 # Ünlü uyumu istisnası: "sütun" (column) ASCII'ye inince "sutun" = süt+ün olurdu. Süt kökü ü'den sonra arka ünlü "u"
@@ -53,7 +59,7 @@ _UYUM_ISARETI = (("sütu", "sutxu"),)
 # Sağ-açık eşleşmede kökün başka sözcüğün başı olduğu bilinen yanlış pozitifler: (terim öneki, o terimde reddedilecek
 # devam deseni). Her kayıt tests/test_turkce_eslestirici.py'de kilitli.
 _SAG_ACIK_ISTISNA: tuple[tuple[str, str], ...] = (
-    ("bira", r"bira[kz]"),      # bırak-, birazdan
+    ("bira", r"bira[kz]|birader"),  # bırak-, birazdan, birader
     ("dolma", r"dolmam"),       # dolmamış
     ("manti", r"mantik|mantig"),  # mantık, mantığı (logic) — mantı/mantısı eşleşir
     ("malt", r"maltodek"),     # maltodekstrin (çölyakta serbest)
@@ -61,6 +67,19 @@ _SAG_ACIK_ISTISNA: tuple[tuple[str, str], ...] = (
     ("sirke", r"sirket"),       # şirket
     ("soya", r"soyad(?!an?(?![a-z0-9]))"),  # soyadı; "soyada/soyadan" (soya+da/dan) geçerli çekim
     ("arpa", r"arpacik"),       # arpacık (arpa değil)
+    ("acma", r"acma(?:k|z|d|m|y(?:in|iniz|ip|acak|arak|im))"),  # açmak, açmaz, açmadan, açmamalı, açmayın (açma/açması/açmayı eşleşir)
+    ("pisi", r"pisir"),         # pişirin, pişirme, pişirip (pişi/pişisi eşleşir)
+    ("doner", r"doner(?:ken|di|ek|se)"),  # dönerken, dönerdi, dönerek, dönerse (döner/dönerci/dönerler/dönerimiz eşleşir)
+    ("raki", r"rakip"),         # rakip
+    ("salmon", r"salmonell"),   # salmonella
+    ("bakla", r"baklav"),       # baklava ("acı bakla"/lupin değil)
+    ("badem", r"bademcik"),     # bademcik
+    ("demir", r"demirhindi"),   # demirhindi (tamarind)
+    ("hindi", r"hindistan"),    # hindistan cevizi (hindi kanatlısı değil)
+    ("barbun", r"barbunya"),    # barbunya (fasulye; barbun balığı değil)
+    ("kahve", r"kahvere"),      # kahverengi
+    ("elma", r"elmas(?:lar)?(?![a-z0-9])"),  # elmas/elmaslar (elması/elmasını = elma+iyelik eşleşir)
+    ("malt", r"maltoz"),        # maltoz (malt şekeri; çölyakta ayrı karar)
 )
 
 
@@ -72,14 +91,25 @@ YALIN_ETIKETI = " (yalin)"
 _NITELENMIS_CESIT = {"fistik": ("antep", "cam")}
 
 
+@lru_cache(maxsize=1)
+def _bilesik_tablosu() -> dict[str, tuple[str, ...]]:
+    """Kök -> bileşik alias'lar (food_constraints.json `bilesik_aliaslar`), normalize edilmiş."""
+    from src.rules.registry import load_food_constraint_registry
+
+    tablo = load_food_constraint_registry().get("bilesik_aliaslar") or {}
+    return {normalize(kok): tuple(normalize(b) for b in bilesikler) for kok, bilesikler in tablo.items()}
+
+
 @lru_cache(maxsize=4096)
-def govde_deseni(needle: str, sag_acik: bool = False) -> str:
+def govde_deseni(needle: str, sag_acik: bool = True) -> str:
     """Normalize edilmiş terim için sınırsız (lookbehind/lookahead'siz) çekim deseni dizesi.
 
-    `sag_acik` (yalnız Kaçın düzeyi: alerji + ilaç avoid): son sözcüğün kökü ≥4 harfliyse kökten sonra her şey kabul
-    edilir ("süttozu", "fıstıkezmesi", "soyasosu"); -siz/-suz yine yokluktur. Yanlış pozitif kabul, yanlış negatif
-    kabul edilemez; bilinen yanlış pozitifler `_SAG_ACIK_ISTISNA`da açıkça sayılır. <4 harfli köklerde ("süt", "un",
-    "egg") sağ-açık eşleşme ilgisiz sözcük üretir ("unsweetened", "eggplant"): onlar için bileşik alias'lar katalogda."""
+    `sag_acik` (varsayılan, TÜM seviyeler: Kaçın, Dikkat, teyit, intolerans, ilaç): son sözcüğün kökü ≥4 harfliyse
+    kökten sonra her şey kabul edilir ("süttozu", "fıstıkezmesi", "soyasosu"); -siz/-suz yine yokluktur. Yanlış negatif
+    kabul edilemez; bilinen yanlış pozitifler TEK ortak `_SAG_ACIK_ISTISNA` listesinde açıkça sayılır. <4 harfli köklerde
+    ("süt", "un", "egg", "lor") sağ-açık eşleşme ilgisiz sözcük üretir ("unsweetened", "eggplant"): orada yalnız
+    `YEMEK_SONEKLERI` ile birleşen bitişik yazım ("süttozu") ve bileşik alias tablosu kabul edilir. Kayıt/ayrıştırma
+    yolları (besin adı çıkarıcı, profil çözümü) sınırlı zincir için `sag_acik=False` verir."""
     yalin = needle.endswith(YALIN_ETIKETI)
     if yalin:
         needle = needle[: -len(YALIN_ETIKETI)]
@@ -90,12 +120,18 @@ def govde_deseni(needle: str, sag_acik: bool = False) -> str:
     on = "".join(re.escape(k) + rf"(?:{_EK_ZINCIRI}\s+|\s*)" for k in kelimeler[:-1])
     son = kelimeler[-1]
     acik = sag_acik and len(son) >= SAG_ACIK_MIN_HARF
-    sonek = r"(?!s[iu]z)[a-z0-9]*" if acik else _EK_ZINCIRI
+    if acik:
+        sonek = r"(?!s[iu]z)[a-z0-9]*"
+    elif sag_acik:
+        # <4 harfli kök: yalnız yemek-adı soneki ile bitişen yazım ("süttozu"); zincir da geçerli kalır.
+        sonek = f"(?:{_EK_ZINCIRI}|{_YEMEK_SONEKI_DESENI}[a-z0-9]*)"
+    else:
+        sonek = _EK_ZINCIRI
     istisna_sag = ""
     if acik:
-        yasak = [k for kok, k in _SAG_ACIK_ISTISNA if needle.startswith(kok)]
+        yasak = [k for kok, k in _SAG_ACIK_ISTISNA if son == kok]
         istisna_sag = "".join(rf"(?!{k})" for k in yasak)
-    govde = istisna_sag + on + re.escape(son) + sonek
+    govde = on + istisna_sag + re.escape(son) + sonek
     yumusak = _YUMUSAMA.get(son[-1])
     if yumusak and len(son) >= _YUMUSAMA_MIN_HARF and len(_UNLU.findall(son)) >= 2:
         # Tür adı taşıyan çeşit yalnız yumuşamış tam biçimde ("antep fıstığı") muaf; "antep fıstıklı/fıstık ezme" yakalanır.
@@ -105,21 +141,25 @@ def govde_deseni(needle: str, sag_acik: bool = False) -> str:
     if needle.endswith("yagi"):
         # Bileşik adın iyelik eki ek alınca düşer: "tereyagi" -> "tereyagli", "susam yagi" -> "susam yagli".
         govde += "|" + on + re.escape(son[:-1]) + sonek
+    # Bileşik alias'lar SEVİYEDEN BAĞIMSIZ: kök terim her yolda (Kaçın, Dikkat, teyit, intolerans, ilaç) bileşiklerini de
+    # yakalar; sağ-açık davranış Dikkat'e taşınmaz, yalnız bu açık liste.
+    for bilesik in _bilesik_tablosu().get(needle, ()):
+        govde += "|" + govde_deseni(bilesik, sag_acik)[3:-1]
     return f"(?:{govde})"
 
 
 @lru_cache(maxsize=4096)
-def terim_deseni(needle: str, sag_acik: bool = False) -> re.Pattern[str]:
+def terim_deseni(needle: str, sag_acik: bool = True) -> re.Pattern[str]:
     """Sözcük sınırlı, derlenmiş desen; `needle` `normalize` çıktısı olmalı."""
     return re.compile(rf"(?<![a-z0-9]){govde_deseni(needle, sag_acik)}(?![a-z0-9])")
 
 
-def eslesmeler(metin: object, terim: object, sag_acik: bool = False):
+def eslesmeler(metin: object, terim: object, sag_acik: bool = True):
     """`terim`in `metin`deki tüm çekimli eşleşmeleri (re.Match; konumlar normalize metne göredir)."""
     needle = normalize(terim)
     return list(terim_deseni(needle, sag_acik).finditer(normalize(metin))) if needle else []
 
 
-def eslesir(metin: object, terim: object, sag_acik: bool = False) -> bool:
+def eslesir(metin: object, terim: object, sag_acik: bool = True) -> bool:
     needle = normalize(terim)
     return bool(needle) and terim_deseni(needle, sag_acik).search(normalize(metin)) is not None
