@@ -86,6 +86,8 @@ Python/JSON dosyası yazarken bash heredoc kullanma; Write/Edit aracını kullan
 7. Her görev ayrı dalda başlar (`gorevNN-ad`); `main`'e yalnız onaylı `--no-ff` merge ile girilir.
 8. `git commit -a` / `-am` yok; dosyalar tek tek `git add <dosya>` ile eklenir.
 
+9. Bilinen bir gevşeme (onaylı ya da taslak, herhangi bir seviye: Kaçın, Dikkat, teyit, intolerans) varken merge YAPILMAZ; rapor edilir ve DURulur. "Gevşeme yok" kanıtı `tests/test_eslestirici_gevseme_yok.py` (dondurulmuş eski referansa karşı) ve güvenlik kapısıdır.
+
 Serbest Türkçe metinden klinik sayı (kalori, makro, doz) regex ile çıkarılmaz; yalnız yapılandırılmış form veya şemalı model çıktısı + deterministik motor.
 
 ## Known debt — do not re-report
