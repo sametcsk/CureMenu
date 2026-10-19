@@ -1,5 +1,5 @@
 {
-  "version": "food_constraints:v17",
+  "version": "food_constraints:v18",
   "ingredient_groups": {
     "cow_milk": {
       "aliases": [
@@ -68,6 +68,7 @@
     },
     "peanut": {
       "aliases": ["yer fıstığı", "yer fıstığı ezmesi", "yer fıstık", "peanut", "fıstık ezme", "kuruyemiş"],
+      "tur_belirsiz_aliases": ["fıstık"],
       "allowed_prefixes": []
     },
     "gluten": {

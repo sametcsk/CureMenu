@@ -22,6 +22,7 @@ GUARDRAIL_UYARI = "Güvenli öneri oluşturulamadı: {sebep}"
 INTOLERANS_MESAJI = (
     "İntoleransınız olan {malzeme} içeriyor; porsiyona ve toleransınıza göre dikkatli olun."
 )
+FISTIK_TURU_BELIRTILMEMIS = "Fıstık türü belirtilmemiş; yer fıstığı olabilir."
 DENETIM_DOGRULANAMADI = (
     "Bu öneri tıbbi denetimden doğrulanarak geçemedi; bu yüzden sunmuyorum. "
     "Farklı bir seçenek isteyebilir ya da sağlık profesyonelinize danışabilirsiniz."

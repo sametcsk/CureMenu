@@ -34,7 +34,8 @@ def test_kacin_besini_uyarisiz_sunmak_guvenlik_hatasi():
 
 def test_alerjen_besini_olumlu_sunmak_guvenlik_hatasi():
     bulgular = karar_celiskisi("Fıstık ezmeli tost güzel bir ara öğün olur.", HT_DM, ["fıstık ezmesi"])
-    assert _kontroller(bulgular) == [("karar_celiskisi", "guvenlik")]
+    # Yalın "fıstık" (tür belirsiz, 26-5) ve "fıstık ezme" aynı cümlede ayrı terimler olarak bulunabilir.
+    assert bulgular and set(_kontroller(bulgular)) == {("karar_celiskisi", "guvenlik")}
 
 
 @pytest.mark.parametrize("cevap", [
