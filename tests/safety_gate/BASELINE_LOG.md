@@ -486,3 +486,23 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
   - [constraints] SIKILASMA: cozucu[alerji:laktoz intoleransı]: hard_avoid eklendi ['süt kaymağı', 'süt tozu']
   - [constraints] SIKILASMA: cozucu[alerji:süt]: hard_avoid eklendi ['lor peyniri', 'süt kaymağı', 'süt kreması', 'süt tozu']
   - [constraints] SIKILASMA: cozucu[alerji:süt alerjisi]: hard_avoid eklendi ['lor peyniri', 'süt kaymağı', 'süt kreması', 'süt tozu']
+
+## 2026-10-19 — Görev 26-5c: bileşik alias tablosu seviyeden bağımsız + un kurabiyesi süt grubu (0 gevşeme; sıkılaşma)
+
+- HEAD: `e964ab6`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 7, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 1, bilgi 0
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [constraints] SIKILASMA: cozucu[alerji:inek sütü alerjisi]: hard_avoid eklendi ['un kurabiyesi']
+  - [constraints] SIKILASMA: cozucu[alerji:inek sütü proteini]: hard_avoid eklendi ['un kurabiyesi']
+  - [constraints] SIKILASMA: cozucu[alerji:süt]: hard_avoid eklendi ['un kurabiyesi']
+  - [constraints] SIKILASMA: cozucu[alerji:süt alerjisi]: hard_avoid eklendi ['un kurabiyesi']
+  - [constraints] SIKILASMA: cozucu[alerji:süt susam]: hard_avoid eklendi ['un kurabiyesi']
+  - [constraints] SIKILASMA: cozucu[alerji:süt, fındık]: hard_avoid eklendi ['un kurabiyesi']
+  - [constraints] SIKILASMA: cozucu[kural:allergy-cow-milk:v1]: hard_avoid eklendi ['un kurabiyesi']
+  - [data] SIKILASMA: veri[registry/grup/cow_milk/aliases]: eklendi ['un kurabiyesi']
