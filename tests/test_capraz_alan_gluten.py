@@ -49,7 +49,7 @@ def _bloke_kume(profil: dict) -> set[str]:
 
 def test_registry_surumu_v4_ve_capraz_alan():
     registry = load_food_constraint_registry()
-    assert registry["version"] == "food_constraints:v19"
+    assert registry["version"] == "food_constraints:v21"
     kural = next(r for r in registry["profile_rules"] if r["rule_id"] == KURAL)
     assert kural["profile_field"] == "hastaliklar"
     assert set(kural["cross_field_aliases"]) == {"alerjiler"}
