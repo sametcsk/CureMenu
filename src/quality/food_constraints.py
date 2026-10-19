@@ -27,6 +27,9 @@ from functools import lru_cache
 from typing import Any
 
 from src.quality.ingredient_catalog import IngredientCatalog
+from src.quality.turkce_eslestirici import YALIN_ETIKETI, normalize, terim_deseni
+
+YALIN_ETIKETI_GORUNEN = " (yalın)"  # YALIN_ETIKETI'nin normalize öncesi yazımı; hard_avoid listesine sızmaz
 from src.quality.rule_engine import _contains_profile_alias, cozumle_profil, gecerli_onekler
 from src.rules.registry import load_food_constraint_registry, resolve_intolerances
 
@@ -55,7 +58,7 @@ class ResolvedFoodConstraints:
             if e.get("source_type") == "ingredient_catalog" and str(e.get("term", "")).casefold() == anahtar:
                 return ()
             grup = gruplar.get(e.get("ingredient_group") or "")
-            if grup and anahtar in {str(t).casefold() for t in e.get("terms") or ()}:
+            if grup and anahtar in {str(t).replace(YALIN_ETIKETI_GORUNEN, "").casefold() for t in e.get("terms") or ()}:
                 onekler = set(grup.get("allowed_prefixes") or ())
                 kume = onekler if kume is None else kume & onekler
         return gecerli_onekler(terim, sorted(kume or ()))
@@ -80,36 +83,21 @@ def _clean(values: list) -> list[str]:
 # catalog term spelled "inek sütü". Fold the two Turkish I letters by hand first.
 _TR_LOWER_MAP = str.maketrans({"İ": "i", "I": "ı"})
 
-# Turkish "-siz/-sız/-suz/-süz" means "without": "glutensiz" is a gluten-free
-# food, the exact opposite of a gluten hit.
-_PRIVATIVE_SUFFIX = r"s[ıiuü]z"
-
 
 def tr_lower(text: object) -> str:
     return str(text or "").translate(_TR_LOWER_MAP).lower()
 
 
-_YUMUSAMA_TR = {"k": "ğ", "p": "b", "t": "d", "ç": "c"}
-_UNLU_TR = re.compile(r"[aeıioöuü]")
+def _yalin_fistik_muaf(avoid_terms) -> bool:
+    """Yalın "fıstık" için Antep/çam muafiyeti yalnız liste yer fıstığından ibaretse: başka fıstık türü (Antep, çam, şam,
+    fıstıklı ürünler) varsa muafiyet YOK (eski davranış: Antep yakalanır; gevşeme yok)."""
+    yer = load_food_constraint_registry()["ingredient_groups"].get("peanut", {})
+    yer_terimleri = {normalize(t) for t in [*(yer.get("aliases") or ()), *(yer.get("tur_belirsiz_aliases") or ())]}
+    fistikli = {normalize(t) for t in (avoid_terms or ()) if "fist" in normalize(t)}
+    return bool(fistikli) and "yer fistigi" in fistikli and fistikli <= yer_terimleri | {"fistik"}
 
 
-@lru_cache(maxsize=1024)
-def _avoid_pattern(term: str) -> re.Pattern[str]:
-    # The term has to start a word, so "buğday" does not fire on "karabuğday"
-    # (buckwheat — a different food) and "un" does not fire on "koyun". The
-    # lookbehind rejects only a preceding *letter*: a digit or punctuation still
-    # opens a word ("3yumurta" stays a hit). Suffixes remain open because
-    # Turkish is agglutinative — "sütlü", "yumurtalı" and "buğdaylı" all carry
-    # the ingredient. Consonant softening ("ekmek" -> "ekmeği") follows the catalog
-    # rule: only when the last word has two+ vowels, so "süt" never becomes "suda".
-    kok = re.escape(term)
-    son_kelime = term.rsplit(" ", 1)[-1]
-    if son_kelime[-1:] in _YUMUSAMA_TR and len(_UNLU_TR.findall(son_kelime)) >= 2:
-        kok = rf"(?:{kok}|{re.escape(term[:-1] + _YUMUSAMA_TR[son_kelime[-1]])}(?=[aeıioöuü]))"
-    return re.compile(rf"(?<![^\W\d_]){kok}(?!{_PRIVATIVE_SUFFIX})")
-
-
-def avoided_ingredients_in_text(text: object, avoid_terms, etiket_onekleri=None) -> tuple[str, ...]:
+def avoided_ingredients_in_text(text: object, avoid_terms, etiket_onekleri=None, sag_acik: bool = True) -> tuple[str, ...]:
     """Which hard-avoid ingredients a piece of text actually names.
 
     Deliberately narrower than a raw `avoid in text` scan, which reads
@@ -117,20 +105,25 @@ def avoided_ingredients_in_text(text: object, avoid_terms, etiket_onekleri=None)
     buğday — dropping safe food for *naming what it excludes*, the same
     inversion invariants #1/#2 forbid. It never matches less than the catalog
     term itself: only a leading letter or a privative suffix suppresses a hit.
+    Matching is the shared Turkish matcher (`turkce_eslestirici`): root + up to 3 suffixes, so
+    "sütünü" and "fıstıkla" hit while "sütsüz" and "sütun" do not. `sag_acik` (varsayılan: Kaçın düzeyi) ≥4 harfli
+    kökten sonra her devamı kabul eder ("fıstıkezmesi"); Dikkat/teyit çağıranları `sag_acik=False` verir.
 
     `etiket_onekleri(terim)` (ör. `ResolvedFoodConstraints.etiket_onekleri`) verilirse, terimden hemen
     önceki kelime profilin eşleştiği grubun ürün etiketiyse ("glutensiz yulaf") eşleşme sayılmaz.
     """
-    haystack = tr_lower(text)
+    haystack = normalize(text)
     if not haystack:
         return ()
     hits: list[str] = []
+    yalin_muaf = _yalin_fistik_muaf(avoid_terms)
     for term in avoid_terms or ():
         needle = tr_lower(term).strip()
         if not needle:
             continue
-        onekler = {tr_lower(o) for o in (etiket_onekleri(term) if etiket_onekleri else ())}
-        for eslesme in _avoid_pattern(needle).finditer(haystack):
+        etiketli = normalize(needle) + YALIN_ETIKETI if yalin_muaf and normalize(needle) == "fistik" else normalize(needle)
+        onekler = {normalize(o) for o in (etiket_onekleri(term) if etiket_onekleri else ())}
+        for eslesme in terim_deseni(etiketli, sag_acik).finditer(haystack):
             onceki = haystack[:eslesme.start()].split()
             if not (onceki and onceki[-1] in onekler):
                 hits.append(needle)
@@ -179,8 +172,11 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
         group = groups.get(rule.get("ingredient_group")) if rule.get("ingredient_group") else None
         terms = _clean(group.get("aliases")) if group else []
         outcome = rule.get("outcome")
+        if outcome == "block" and group:
+            # Yalın "fıstık" (tür belirtilmemiş) yer fıstığı alerjisinde de Kaçın; "antep/çam fıstığı" kendi grubunda karar verir.
+            terms += _clean(group.get("tur_belirsiz_aliases"))  # etiketli: yalnız kanıtta; hard_avoid'a etiketsiz girer
         target = hard_avoid if outcome == "block" else caution
-        target.extend(terms)
+        target.extend(t.replace(YALIN_ETIKETI_GORUNEN, "") for t in terms)
         if outcome == "block" and group:
             teyit.extend(_clean(group.get("teyit_aliases")))
         if eslesme.alan == "hastaliklar":

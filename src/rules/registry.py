@@ -164,6 +164,11 @@ def load_food_constraint_registry() -> dict[str, Any]:
                 raw_group.get("teyit_aliases"),
                 field_name=f"{group_name}.teyit_aliases",
             ),
+            # Tür belirtmeyen yalın terim ("fıstık"): block kuralında yasak sayılır (Görev 26-5).
+            "tur_belirsiz_aliases": _as_str_list(
+                raw_group.get("tur_belirsiz_aliases"),
+                field_name=f"{group_name}.tur_belirsiz_aliases",
+            ),
         }
 
     validated_rules: list[dict[str, Any]] = []

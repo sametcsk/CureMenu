@@ -77,6 +77,8 @@ def test_kok_ek_arasi_ek_olmayan_harf_eslesmez():
     for kural in _kurallar():
         for terim in kural.risk_terms:
             kok = normalize_text(terim)
+            if kural.severity == "avoid" and len(kok.split()[-1]) >= 4:
+                continue  # Görev 26-5b: Kaçın düzeyinde ≥4 harfli kök sağ-açık (bitişik yazım yakalanır); caution kapalı kalır
             assert not [m for m in match_rules([kural.medication], kok + "zq") if m["rule_id"] == kural.rule_id], (kural.rule_id, terim)
 
 

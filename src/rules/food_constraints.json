@@ -1,5 +1,5 @@
 {
-  "version": "food_constraints:v17",
+  "version": "food_constraints:v19",
   "ingredient_groups": {
     "cow_milk": {
       "aliases": [
@@ -18,7 +18,11 @@
         "kaşar",
         "whey",
         "peynir altı suyu tozu",
-        "kazein", "bisküvi", "cheddar", "chocolate", "çikolata", "mozzarella", "parmesan", "pesto", "protein tozu", "ali nazik", "baklava", "cacık", "çılbır", "güllaç", "haydari", "iskender", "katmer", "kazandibi", "keşkül", "kumpir", "künefe", "lazanya", "mantı", "pankek", "pizza", "profiterol", "supangle", "sütlaç", "tavuk göğsü tatlısı", "tavukgöğsü", "trileçe", "waffle", "muhallebi", "poğaça"
+        "kazein", "bisküvi", "cheddar", "chocolate", "çikolata", "mozzarella", "parmesan", "pesto", "protein tozu", "ali nazik", "baklava", "cacık", "çılbır", "güllaç", "haydari", "iskender", "katmer", "kazandibi", "keşkül", "kumpir", "künefe", "lazanya", "mantı", "pankek", "pizza", "profiterol", "supangle", "sütlaç", "tavuk göğsü tatlısı", "tavukgöğsü", "trileçe", "waffle", "muhallebi", "poğaça",
+        "süt tozu",
+        "süt kaymağı",
+        "süt kreması",
+        "lor peyniri"
       ],
       "allowed_prefixes": [
         "bitkisel",
@@ -49,7 +53,9 @@
         "kaşar",
         "whey",
         "peynir altı suyu tozu",
-        "kazein"
+        "kazein",
+        "süt tozu",
+        "süt kaymağı"
       ],
       "allowed_prefixes": [
         "laktozsuz",
@@ -68,6 +74,7 @@
     },
     "peanut": {
       "aliases": ["yer fıstığı", "yer fıstığı ezmesi", "yer fıstık", "peanut", "fıstık ezme", "kuruyemiş"],
+      "tur_belirsiz_aliases": ["fıstık (yalın)"],
       "allowed_prefixes": []
     },
     "gluten": {
@@ -98,7 +105,10 @@
         "frik",
         "seitan",
         "soya sosu",
-        "bira", "granola", "pancake tozu", "panko", "yulaf", "aşure", "baklava", "bazlama", "beyti", "çiğ köfte", "çiğköfte", "et dürüm", "gözleme", "güllaç", "hamburger", "içli köfte", "içliköfte", "iskender", "kadayıf", "kalamar tava", "katmer", "kısır", "künefe", "lahmacun", "lazanya", "mantı", "mercimek köfte", "midye tava", "muhammara", "pankek", "pizza", "profiterol", "revani", "tantuni", "tarator", "tavuk dürüm", "tempura", "trileçe", "tulumba", "waffle", "börek", "krep", "kurabiye", "poğaça", "tost"
+        "bira", "granola", "pancake tozu", "panko", "yulaf", "aşure", "baklava", "bazlama", "beyti", "çiğ köfte", "çiğköfte", "et dürüm", "gözleme", "güllaç", "hamburger", "içli köfte", "içliköfte", "iskender", "kadayıf", "kalamar tava", "katmer", "kısır", "künefe", "lahmacun", "lazanya", "mantı", "mercimek köfte", "midye tava", "muhammara", "pankek", "pizza", "profiterol", "revani", "tantuni", "tarator", "tavuk dürüm", "tempura", "trileçe", "tulumba", "waffle", "börek", "krep", "kurabiye", "poğaça", "tost",
+        "kuskus",
+        "couscous",
+        "un kurabiyesi"
       ],
       "allowed_prefixes": [
         "glutensiz",

@@ -62,9 +62,10 @@ def malzeme_adlari(tarifler: list[dict]) -> list[str]:
 
 
 def _desen(alias: str) -> re.Pattern[str]:
-    from src.quality.ingredient_catalog import build_turkish_stem_pattern, normalize_catalog_text
+    from src.quality.ingredient_catalog import normalize_catalog_text
+    from src.quality.turkce_eslestirici import terim_deseni
 
-    return re.compile(rf"(?<![a-z0-9]){build_turkish_stem_pattern(normalize_catalog_text(alias))}(?![a-z0-9])")
+    return terim_deseni(normalize_catalog_text(alias))
 
 
 def _norm(metin: str) -> str:

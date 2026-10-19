@@ -867,7 +867,7 @@ def mutfak_sefi_node(state: AgentState) -> dict:
         tarif_lower = tarif_text.lower()
         for avoid in constraints.hard_avoid_ingredients:
             avoid_str = str(avoid).strip().lower()
-            if avoid_str and re.search(r"\b" + re.escape(avoid_str) + r"\b", tarif_lower):
+            if avoid_str and avoided_ingredients_in_text(tarif_lower, (avoid_str,), constraints.etiket_onekleri):
                 reasons.append(f"Tarifte yasaklı malzeme tespit edildi: {avoid}")
                 findings.append(f"Yasaklı malzeme: {avoid}")
 

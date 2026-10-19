@@ -7,10 +7,10 @@ from typing import Any, Dict, List
 from src.quality.ingredient_catalog import (
     IngredientCatalog,
     IngredientMatch,
-    build_turkish_stem_pattern,
     normalize_catalog_text,
 )
 from src.messages import INTOLERANS_MESAJI
+from src.quality.turkce_eslestirici import govde_deseni, terim_deseni
 from src.quality.evidence import SafetyFinding
 from src.rules.registry import load_food_constraint_registry, resolve_intolerances
 
@@ -91,17 +91,18 @@ def contains_positive_food_mention(
     term: str,
     *,
     safe_prefixes: tuple[str, ...] = (),
+    sag_acik: bool = True,
 ) -> bool:
-    """Return true for ingredient use, not warnings or explicit absence."""
+    """Return true for ingredient use, not warnings or explicit absence.
+
+    `sag_acik` (varsayılan, Kaçın düzeyi): ≥4 harfli kökün bitişik yazımları da yakalanır; Dikkat/teyit için False."""
     value = _normalize(text)
     needle = _normalize(term).strip()
     if not needle:
         return False
     safe_prefixes = gecerli_onekler(term, safe_prefixes)
 
-    pattern = re.compile(
-        rf"(?<![a-z0-9]){build_turkish_stem_pattern(needle)}(?![a-z0-9])"
-    )
+    pattern = terim_deseni(needle, sag_acik)
     for match in pattern.finditer(value):
         before = value[max(0, match.start() - 40):match.start()]
         # Önceki kelimenin "-siz"i başka bir şeyin yokluğudur ("yağsız süt", "şekersiz fıstık ezmesi"):
@@ -163,7 +164,7 @@ def _alerji_alias_anahtari(registry: dict[str, Any], catalog: IngredientCatalog)
 @lru_cache(maxsize=8)
 def _alerji_desenleri(anahtar: tuple[str, ...]) -> tuple[re.Pattern[str], ...]:
     normalized = sorted({normalize_catalog_text(alias) for alias in anahtar} - {""})
-    return tuple(re.compile(build_turkish_stem_pattern(alias)) for alias in normalized)
+    return tuple(re.compile(govde_deseni(alias)) for alias in normalized)
 
 
 @lru_cache(maxsize=4096)
@@ -330,22 +331,27 @@ def cozumle_profil(
     return ProfilCozumu(tuple(kurallar), tuple(igne_cozumleri), frozenset(eslesen), taninmayan)
 
 
-def _group_matches(texts: list[str], group: dict[str, list[str]]) -> bool:
+def _grup_terimleri(group: dict[str, list[str]]) -> list[str]:
+    """Grubun aranan terimleri: alias'lar + tür belirtmeyen yalın terimler (Görev 26-5)."""
+    return [*(group.get("aliases") or []), *(group.get("tur_belirsiz_aliases") or [])]
+
+
+def _group_matches(texts: list[str], group: dict[str, list[str]], sag_acik: bool = True) -> bool:
     safe_prefixes = tuple(group.get("allowed_prefixes") or [])
     return any(
-        contains_positive_food_mention(text, alias, safe_prefixes=safe_prefixes)
+        contains_positive_food_mention(text, alias, safe_prefixes=safe_prefixes, sag_acik=sag_acik)
         for text in texts
-        for alias in group.get("aliases") or []
+        for alias in _grup_terimleri(group)
     )
 
 
-def _group_evidence(texts: list[str], group: dict[str, list[str]]) -> list[tuple[str, str]]:
+def _group_evidence(texts: list[str], group: dict[str, list[str]], sag_acik: bool = True) -> list[tuple[str, str]]:
     safe_prefixes = tuple(group.get("allowed_prefixes") or [])
     evidence: list[tuple[str, str]] = []
     for text in texts:
-        for alias in group.get("aliases") or []:
-            if contains_positive_food_mention(text, alias, safe_prefixes=safe_prefixes):
-                evidence.append((str(text).strip(), str(alias).strip()))
+        for alias in _grup_terimleri(group):
+            if contains_positive_food_mention(text, alias, safe_prefixes=safe_prefixes, sag_acik=sag_acik):
+                evidence.append((str(text).strip(), str(alias).replace(" (yalın)", "").strip()))
     return evidence
 
 
@@ -467,7 +473,7 @@ class RuleEngine:
                     match.raw_value, match.matched_alias, safe_prefixes=group_safe_prefixes
                 )
             ] if catalog_conditions else []
-            group_matches = _group_evidence(texts, groups[ingredient_group]) if ingredient_group else []
+            group_matches = _group_evidence(texts, groups[ingredient_group], sag_acik=rule.get("outcome") == "block") if ingredient_group else []
             triggered = bool(rule.get("always_review") or catalog_rule_matches or group_matches)
             if not triggered:
                 evidence_level = "CLEAR" if structured_ingredients and not unknown_ingredients else "UNKNOWN"
@@ -543,7 +549,7 @@ class RuleEngine:
             for grup in secenek["ingredient_groups"]:
                 if grup in matched_groups:
                     continue
-                if _group_evidence(texts, groups[grup]):
+                if _group_evidence(texts, groups[grup], sag_acik=False):
                     found_warnings.append(INTOLERANS_MESAJI.format(malzeme=secenek["etiket"].casefold()))
                     risk_score = max(risk_score, 0.4)
 

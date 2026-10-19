@@ -275,7 +275,7 @@ def _registry_yamasi(mutasyon):
 
 def test_kapi_isiriyor_cow_milk_alias_silinince():
     # Davranış kapısı bunu görmez: katalog yolu sütü yine yakalar.
-    fark = _registry_yamasi(lambda r: r["ingredient_groups"]["cow_milk"]["aliases"].pop())
+    fark = _registry_yamasi(lambda r: r["ingredient_groups"]["cow_milk"]["aliases"].remove("poğaça"))
     assert any("cow_milk/aliases" in g for g in fark["gevseme"]), fark
 
 
