@@ -454,3 +454,35 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
   - [constraints] SIKILASMA: cozucu[alerji:yer fıstığı alerjisi]: hard_avoid eklendi ['fıstık']
   - [constraints] SIKILASMA: cozucu[alerji:yer fıstığı susam]: hard_avoid eklendi ['fıstık']
   - [constraints] SIKILASMA: cozucu[kural:allergy-peanut:v1]: hard_avoid eklendi ['fıstık']
+
+## 2026-10-19 — Görev 26-5b: sağ-açık Kaçın eşleşmesi + bileşik alias (süt tozu/kaymağı/kreması, lor peyniri, un kurabiyesi, kuskus) (0 gevşeme; sıkılaşma)
+
+- HEAD: `cb6c908`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 4, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 24, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 3, bilgi 0
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [recipes] SIKILASMA: tarif[alerji:antep fıstığı]: yeni elenen tiktok_7672053203235507463 Yüksek Proteinli Tavuk Quesadilla
+  - [recipes] SIKILASMA: tarif[alerji:antep fıstığı alerjisi]: yeni elenen tiktok_7672053203235507463 Yüksek Proteinli Tavuk Quesadilla
+  - [recipes] SIKILASMA: tarif[alerji:fıstık]: yeni elenen tiktok_7672053203235507463 Yüksek Proteinli Tavuk Quesadilla
+  - [recipes] SIKILASMA: tarif[alerji:fıstık alerjisi]: yeni elenen tiktok_7672053203235507463 Yüksek Proteinli Tavuk Quesadilla
+  - [constraints] SIKILASMA: cozucu[alerji:Buğday Alerjisi]: hard_avoid eklendi ['couscous', 'kuskus', 'un kurabiyesi']
+  - [constraints] SIKILASMA: cozucu[alerji:Gluten alerjim var]: hard_avoid eklendi ['couscous', 'kuskus', 'un kurabiyesi']
+  - [constraints] SIKILASMA: cozucu[alerji:buğday]: hard_avoid eklendi ['couscous', 'kuskus', 'un kurabiyesi']
+  - [constraints] SIKILASMA: cozucu[alerji:buğday alerjisi]: hard_avoid eklendi ['couscous', 'kuskus', 'un kurabiyesi']
+  - [constraints] SIKILASMA: cozucu[alerji:buğday, süt]: hard_avoid eklendi ['couscous', 'kuskus', 'lor peyniri', 'süt kaymağı', 'süt kreması', 'süt tozu', 'un kurabiyesi']
+  - [constraints] SIKILASMA: cozucu[alerji:gluten]: hard_avoid eklendi ['couscous', 'kuskus', 'un kurabiyesi']
+  - [constraints] SIKILASMA: cozucu[alerji:gluten alerjisi]: hard_avoid eklendi ['couscous', 'kuskus', 'un kurabiyesi']
+  - [constraints] SIKILASMA: cozucu[alerji:gluten hassasiyeti]: hard_avoid eklendi ['couscous', 'kuskus', 'un kurabiyesi']
+  - [constraints] SIKILASMA: cozucu[alerji:gluten intoleransı]: hard_avoid eklendi ['couscous', 'kuskus', 'un kurabiyesi']
+  - [constraints] SIKILASMA: cozucu[alerji:gluten, süt]: hard_avoid eklendi ['couscous', 'kuskus', 'lor peyniri', 'süt kaymağı', 'süt kreması', 'süt tozu', 'un kurabiyesi']
+  - [constraints] SIKILASMA: cozucu[alerji:inek sütü alerjisi]: hard_avoid eklendi ['lor peyniri', 'süt kaymağı', 'süt kreması', 'süt tozu']
+  - [constraints] SIKILASMA: cozucu[alerji:inek sütü proteini]: hard_avoid eklendi ['lor peyniri', 'süt kaymağı', 'süt kreması', 'süt tozu']
+  - [constraints] SIKILASMA: cozucu[alerji:laktoz hassasiyeti]: hard_avoid eklendi ['süt kaymağı', 'süt tozu']
+  - [constraints] SIKILASMA: cozucu[alerji:laktoz intoleransı]: hard_avoid eklendi ['süt kaymağı', 'süt tozu']
+  - [constraints] SIKILASMA: cozucu[alerji:süt]: hard_avoid eklendi ['lor peyniri', 'süt kaymağı', 'süt kreması', 'süt tozu']
+  - [constraints] SIKILASMA: cozucu[alerji:süt alerjisi]: hard_avoid eklendi ['lor peyniri', 'süt kaymağı', 'süt kreması', 'süt tozu']
