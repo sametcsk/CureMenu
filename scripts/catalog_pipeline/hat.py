@@ -65,7 +65,7 @@ def _desen(alias: str) -> re.Pattern[str]:
     from src.quality.ingredient_catalog import normalize_catalog_text
     from src.quality.turkce_eslestirici import terim_deseni
 
-    return terim_deseni(normalize_catalog_text(alias))
+    return terim_deseni(normalize_catalog_text(alias), False)
 
 
 def _norm(metin: str) -> str:

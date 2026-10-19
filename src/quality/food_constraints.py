@@ -97,7 +97,7 @@ def _yalin_fistik_muaf(avoid_terms) -> bool:
     return bool(fistikli) and "yer fistigi" in fistikli and fistikli <= yer_terimleri | {"fistik"}
 
 
-def avoided_ingredients_in_text(text: object, avoid_terms, etiket_onekleri=None, sag_acik: bool = True) -> tuple[str, ...]:
+def avoided_ingredients_in_text(text: object, avoid_terms, etiket_onekleri=None) -> tuple[str, ...]:
     """Which hard-avoid ingredients a piece of text actually names.
 
     Deliberately narrower than a raw `avoid in text` scan, which reads
@@ -106,8 +106,9 @@ def avoided_ingredients_in_text(text: object, avoid_terms, etiket_onekleri=None,
     inversion invariants #1/#2 forbid. It never matches less than the catalog
     term itself: only a leading letter or a privative suffix suppresses a hit.
     Matching is the shared Turkish matcher (`turkce_eslestirici`): root + up to 3 suffixes, so
-    "sütünü" and "fıstıkla" hit while "sütsüz" and "sütun" do not. `sag_acik` (varsayılan: Kaçın düzeyi) ≥4 harfli
-    kökten sonra her devamı kabul eder ("fıstıkezmesi"); Dikkat/teyit çağıranları `sag_acik=False` verir.
+    "sütünü" and "fıstıkla" hit while "sütsüz" and "sütun" do not. Tüm seviyelerde (Kaçın, Dikkat, teyit,
+    intolerans, ilaç) ≥4 harfli kökten sonra her devam kabul edilir ("fıstıkezmesi", "sütlaç"); <4 harfli köklerde yalnız
+    yemek-adı soneki ve bileşik alias tablosu (turkce_eslestirici).
 
     `etiket_onekleri(terim)` (ör. `ResolvedFoodConstraints.etiket_onekleri`) verilirse, terimden hemen
     önceki kelime profilin eşleştiği grubun ürün etiketiyse ("glutensiz yulaf") eşleşme sayılmaz.
@@ -123,7 +124,7 @@ def avoided_ingredients_in_text(text: object, avoid_terms, etiket_onekleri=None,
             continue
         etiketli = normalize(needle) + YALIN_ETIKETI if yalin_muaf and normalize(needle) == "fistik" else normalize(needle)
         onekler = {normalize(o) for o in (etiket_onekleri(term) if etiket_onekleri else ())}
-        for eslesme in terim_deseni(etiketli, sag_acik).finditer(haystack):
+        for eslesme in terim_deseni(etiketli).finditer(haystack):
             onceki = haystack[:eslesme.start()].split()
             if not (onceki and onceki[-1] in onekler):
                 hits.append(needle)

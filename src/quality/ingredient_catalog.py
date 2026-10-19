@@ -41,7 +41,7 @@ class IngredientCatalog:
 
         candidates: list[tuple[int, int, str, dict[str, Any]]] = []
         for normalized_alias, display_alias, ingredient in self._aliases:
-            for match in terim_deseni(normalized_alias).finditer(normalized):
+            for match in terim_deseni(normalized_alias, False).finditer(normalized):
                 candidates.append((match.start(), match.end(), display_alias, ingredient))
 
         selected: list[tuple[int, int, str, dict[str, Any]]] = []
