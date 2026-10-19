@@ -165,10 +165,12 @@ def test_cekimli_gercek_bicimler_eslesir(metin, terim):
 
 
 def test_yalin_fistik_antep_ve_cam_cesidinde_yer_fistigi_icin_eslesmez():
-    assert eslesir("fıstıklı baklava", "fıstık")
-    assert eslesir("yer fıstığını", "fıstık")
-    assert not eslesir("antep fıstığı", "fıstık")
-    assert not eslesir("çam fıstığına", "fıstık")
+    assert eslesir("fıstıklı baklava", "fıstık (yalın)")
+    assert eslesir("yer fıstığını", "fıstık (yalın)")
+    assert not eslesir("antep fıstığı", "fıstık (yalın)")
+    assert not eslesir("çam fıstığına", "fıstık (yalın)")
+    # Muafiyet yalnız etiketli yalın terimde: çam/Antep alerjisinin düz "fıstık" alias'ı Antep'i eskisi gibi yakalar.
+    assert eslesir("antep fıstığı", "fıstık")
 
 
 def test_etiket_muafiyeti_laktozsuz_sut_alerjide_korunur():
@@ -196,15 +198,84 @@ def test_eslestirme_regex_yalniz_bu_modulde_derlenir():
 @pytest.mark.parametrize("metin", ["antep fıstıklı baklava", "antep fıstık ezmesi", "antep fıstığı ezmesi", "çam fıstıklı"])
 def test_antep_cam_muafiyeti_yalniz_tam_bicimde_ezme_ve_turevler_yer_fistigi_icin_kacin(metin):
     """İnceleme ORTA-2: muafiyet yalnız 'antep/çam fıstığı' tam biçimine; ezme ve türevler yakalanır."""
-    assert avoided_ingredients_in_text(metin, ["fıstık"])
+    assert avoided_ingredients_in_text(metin, ["yer fıstığı", "fıstık"])
 
 
 @pytest.mark.parametrize("metin", ["antep fıstığı", "antep fıstığı içi", "çam fıstığına"])
 def test_antep_cam_fistigi_tam_bicimi_yer_fistigi_terimini_tetiklemez(metin):
-    assert not avoided_ingredients_in_text(metin, ["fıstık"])
+    assert not avoided_ingredients_in_text(metin, ["yer fıstığı", "fıstık"])
 
 
-@pytest.mark.xfail(reason="Bilinen açık (26-5 inceleme ORTA-1): boşluksuz bitişik yazım 'süttozu/fıstıkezmesi' çekim zinciri dışı", strict=True)
-@pytest.mark.parametrize(("metin", "terim"), [("süttozu", "süt"), ("fıstıkezmesi", "fıstık")])
-def test_bitisik_yazim_bilinen_acik(metin, terim):
-    assert eslesir(metin, terim)
+# --- 26-5b: eskiden yakalanan bitişik/bileşik yazımlar (sağ-açık Kaçın düzeyi + bileşik alias) — xfail DEĞİL ---
+def _kacin(alerji: str, metin: str) -> bool:
+    from src.quality.food_constraints import resolve_food_constraints
+
+    fc = resolve_food_constraints({"alerjiler": [alerji], "hastaliklar": []})
+    return bool(avoided_ingredients_in_text(metin, fc.hard_avoid_ingredients, fc.etiket_onekleri))
+
+
+@pytest.mark.parametrize(("alerji", "metin"), [
+    ("Süt", "süttozu"), ("Süt", "sütkaymağı"), ("Süt", "sütlaç"), ("Süt", "fırın sütlaçlarından"), ("Süt", "sütlü nuriye"),
+    ("Süt", "peynirsosu"), ("Süt", "yoğurtsosu"), ("Süt", "kremaşanti"), ("Süt", "süt tozu"), ("Süt", "sütkreması"), ("Süt", "lorpeyniri"), ("Gluten", "unkurabiyesi"),
+    ("Yer fıstığı", "fıstıkezmesi"), ("Yer fıstığı", "fıstıkyağı"), ("Yer fıstığı", "fıstıklı baklava"), ("Yer fıstığı", "peanuts"),
+    ("Gluten", "buğdayyağı"), ("Gluten", "soyasosu"), ("Gluten", "irmik helvası"), ("Gluten", "bulgur pilavı"),
+    ("Gluten", "kuskus"), ("Gluten", "susamlı simit"),
+    ("Susam", "susamyağı"), ("Susam", "tahin"), ("Susam", "susamlı simit"),
+    ("Yumurta", "yumurtasarısı"), ("Yumurta", "mayonez"), ("Yumurta", "eggs"),
+    ("Fındık", "fındıkezmesi"), ("Fındık", "hazelnuts"), ("Ceviz", "ceviztatlısı"), ("Ceviz", "walnuts"),
+    ("Balık", "balıketi"), ("Badem", "almonds"), ("Çam fıstığı", "pine nuts"), ("Çam fıstığı", "antep fıstığı"),
+])
+def test_eskiden_yakalanan_bitisik_yazimlar_kacin_kalir(alerji, metin):
+    assert _kacin(alerji, metin), (alerji, metin)
+
+
+def test_sag_acik_etiket_ve_cesit_muafiyetleri_korunur():
+    assert not _kacin("Yer fıstığı", "antep fıstığı")          # yer fıstığı için serbest (çapraz reaktivite varsayılmaz)
+    assert not _kacin("Gluten", "glutensiz ekmek")             # grubun tanımlı etiketi muaf
+    assert _kacin("Süt", "laktozsuz süt")                      # değişmez 2: laktozsuz süt hâlâ süttür
+
+
+@pytest.mark.parametrize(("metin", "terim"), [
+    ("bırakın dinlensin", "bira"), ("birazdan ekleyin", "bira"), ("mantık hatası", "mantı"), ("şirket menüsü", "sirke"),
+    ("soyadı", "soya"), ("soyadi", "soya"), ("salamura", "salam"), ("dolmamış", "dolma"), ("arpacık soğan", "arpa"),
+    ("sütun başlığı", "süt"), ("unsweetened", "un"), ("eggplant", "egg"),
+])
+def test_sag_acik_acik_istisnalar_yanlis_pozitif_vermez(metin, terim):
+    """Her `_SAG_ACIK_ISTISNA` kaydı ve <4 harfli kök kuralı burada kilitli."""
+    assert not eslesir(metin, terim, sag_acik=True)
+    assert not avoided_ingredients_in_text(metin, [terim])
+
+
+@pytest.mark.parametrize(("metin", "terim"), [
+    ("birayı", "bira"), ("mantısı", "mantı"), ("sirkeli", "sirke"), ("soyası", "soya"), ("salamı", "salam"),
+    ("dolması", "dolma"), ("arpa", "arpa"), ("soyada", "soya"), ("soyadan", "soya"),
+])
+def test_sag_acik_istisnalar_gercek_bicimleri_kacirmaz(metin, terim):
+    assert eslesir(metin, terim, sag_acik=True)
+
+
+def test_sag_acik_yokluk_eki_hala_yokluk():
+    for metin, terim in (("sütsüz", "süt"), ("fıstıksız", "fıstık"), ("buğdaysız", "buğday"), ("glutensiz", "gluten")):
+        assert not eslesir(metin, terim, sag_acik=True), metin
+
+
+def test_yalin_etiketi_hard_avoid_listesine_sizmaz():
+    """İnceleme 26-5b ORTA-1: iç 'fıstık (yalın)' etiketi kullanıcıya/LLM istemine giden listede olmamalı."""
+    from src.quality.food_constraints import resolve_food_constraints
+
+    fc = resolve_food_constraints({"alerjiler": ["Yer fıstığı"], "hastaliklar": []})
+    assert "fıstık" in fc.hard_avoid_ingredients
+    assert not any("yalın" in str(t) for t in fc.hard_avoid_ingredients)
+    # Kanıt (provenans) etiketi taşır: yalnız eşleştirme muafiyeti için; kullanıcıya/istemlere gitmez.
+
+
+def test_antep_muafiyeti_yalniz_saf_yer_fistigi_listesinde():
+    from src.quality.food_constraints import resolve_food_constraints
+
+    yer = resolve_food_constraints({"alerjiler": ["Yer fıstığı"], "hastaliklar": []})
+    assert not avoided_ingredients_in_text("antep fıstığı", yer.hard_avoid_ingredients)
+    assert avoided_ingredients_in_text("antep fıstıklı baklava", yer.hard_avoid_ingredients)
+    cam = resolve_food_constraints({"alerjiler": ["Çam fıstığı"], "hastaliklar": []})
+    assert avoided_ingredients_in_text("antep fıstığı", cam.hard_avoid_ingredients)  # eski davranış: gevşeme yok
+    ikisi = resolve_food_constraints({"alerjiler": ["Yer fıstığı", "Çam fıstığı"], "hastaliklar": []})
+    assert avoided_ingredients_in_text("antep fıstığı", ikisi.hard_avoid_ingredients)

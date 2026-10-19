@@ -35,11 +35,13 @@ _EKLER = (
     "ler", "lar", "leri", "lari", "li", "lu", "lik", "luk", "ci", "cu", "ki",  # -siz/-suz YOK
     "si", "su", "i", "u", "e", "a", "ye", "ya", "yi", "yu", "ni", "nu", "ne", "na",
     "de", "da", "te", "ta", "den", "dan", "ten", "tan", "nde", "nda", "nden", "ndan",
+    "s",  # İngilizce çoğul (USDA adları): "eggs", "pine nuts"
     "in", "un", "nin", "nun", "le", "la", "yle", "yla", "ile", "im", "um", "imiz", "umuz", "iniz", "unuz", "miz", "niz",
 )
 _EK_ZINCIRI = "(?:" + "|".join(sorted(_EKLER, key=len, reverse=True)) + "){0,%d}" % MAKS_EK
 _YUMUSAMA = {"k": "g", "t": "d", "p": "b"}
 _YUMUSAMA_MIN_HARF = 4
+SAG_ACIK_MIN_HARF = 4
 _UNLU = re.compile(r"[aeiou]")
 
 # Ünlü uyumu istisnası: "sütun" (column) ASCII'ye inince "sutun" = süt+ün olurdu. Süt kökü ü'den sonra arka ünlü "u"
@@ -48,44 +50,76 @@ _UNLU = re.compile(r"[aeiou]")
 _UYUM_ISARETI = (("sütu", "sutxu"),)
 
 
-# Tür belirtmeyen yalın terim, tür adı taşıyan çeşidin içinde eşleşmez: yalın "fıstık" yer fıstığı alerjisinde Kaçın
-# (tür belirsiz), ama "antep fıstığı"/"çam fıstığı" kendi alias'larıyla karar verir (çapraz reaktivite varsayılmaz).
+# Sağ-açık eşleşmede kökün başka sözcüğün başı olduğu bilinen yanlış pozitifler: (terim öneki, o terimde reddedilecek
+# devam deseni). Her kayıt tests/test_turkce_eslestirici.py'de kilitli.
+_SAG_ACIK_ISTISNA: tuple[tuple[str, str], ...] = (
+    ("bira", r"bira[kz]"),      # bırak-, birazdan
+    ("dolma", r"dolmam"),       # dolmamış
+    ("manti", r"mantik|mantig"),  # mantık, mantığı (logic) — mantı/mantısı eşleşir
+    ("malt", r"maltodek"),     # maltodekstrin (çölyakta serbest)
+    ("salam", r"salamura"),
+    ("sirke", r"sirket"),       # şirket
+    ("soya", r"soyad(?!an?(?![a-z0-9]))"),  # soyadı; "soyada/soyadan" (soya+da/dan) geçerli çekim
+    ("arpa", r"arpacik"),       # arpacık (arpa değil)
+)
+
+
+# Tür belirtmeyen yalın terim ("fıstık (yalın)", registry `tur_belirsiz_aliases`), tür adı taşıyan çeşidin içinde eşleşmez:
+# yalın "fıstık" yer fıstığı alerjisinde Kaçın (tür belirsiz), ama "antep fıstığı"/"çam fıstığı" yer fıstığı için serbest
+# (çapraz reaktivite varsayılmaz). Muafiyet YALNIZ bu etiketli terimde: çam/Antep fıstığı alerjisinin kendi düz "fıstık"
+# alias'ı Antep'i eskisi gibi yakalar (gevşeme yok).
+YALIN_ETIKETI = " (yalin)"
 _NITELENMIS_CESIT = {"fistik": ("antep", "cam")}
 
 
 @lru_cache(maxsize=4096)
-def govde_deseni(needle: str) -> str:
-    """Normalize edilmiş terim için sınırsız (lookbehind/lookahead'siz) çekim deseni dizesi."""
+def govde_deseni(needle: str, sag_acik: bool = False) -> str:
+    """Normalize edilmiş terim için sınırsız (lookbehind/lookahead'siz) çekim deseni dizesi.
+
+    `sag_acik` (yalnız Kaçın düzeyi: alerji + ilaç avoid): son sözcüğün kökü ≥4 harfliyse kökten sonra her şey kabul
+    edilir ("süttozu", "fıstıkezmesi", "soyasosu"); -siz/-suz yine yokluktur. Yanlış pozitif kabul, yanlış negatif
+    kabul edilemez; bilinen yanlış pozitifler `_SAG_ACIK_ISTISNA`da açıkça sayılır. <4 harfli köklerde ("süt", "un",
+    "egg") sağ-açık eşleşme ilgisiz sözcük üretir ("unsweetened", "eggplant"): onlar için bileşik alias'lar katalogda."""
+    yalin = needle.endswith(YALIN_ETIKETI)
+    if yalin:
+        needle = needle[: -len(YALIN_ETIKETI)]
     kelimeler = needle.split()
     if not kelimeler:
         return ""
-    on = "".join(re.escape(k) + _EK_ZINCIRI + r"\s+" for k in kelimeler[:-1])
+    # Önceki sözcükler çekimlenebilir ("tuz ikamesini") ya da bitişik yazılabilir ("soyasosu" = "soya sosu").
+    on = "".join(re.escape(k) + rf"(?:{_EK_ZINCIRI}\s+|\s*)" for k in kelimeler[:-1])
     son = kelimeler[-1]
-    govde = on + re.escape(son) + _EK_ZINCIRI
+    acik = sag_acik and len(son) >= SAG_ACIK_MIN_HARF
+    sonek = r"(?!s[iu]z)[a-z0-9]*" if acik else _EK_ZINCIRI
+    istisna_sag = ""
+    if acik:
+        yasak = [k for kok, k in _SAG_ACIK_ISTISNA if needle.startswith(kok)]
+        istisna_sag = "".join(rf"(?!{k})" for k in yasak)
+    govde = istisna_sag + on + re.escape(son) + sonek
     yumusak = _YUMUSAMA.get(son[-1])
     if yumusak and len(son) >= _YUMUSAMA_MIN_HARF and len(_UNLU.findall(son)) >= 2:
         # Tür adı taşıyan çeşit yalnız yumuşamış tam biçimde ("antep fıstığı") muaf; "antep fıstıklı/fıstık ezme" yakalanır.
         ezme = "(?=" + re.escape(son[:-1] + yumusak) + _EK_ZINCIRI + r"\s+ezme)"
-        istisna = "".join(rf"(?:(?<!{re.escape(t)}\s)|{ezme})" for t in _NITELENMIS_CESIT.get(needle, ()))
-        govde += "|" + istisna + on + re.escape(son[:-1] + yumusak) + r"(?=[aeiuo])" + _EK_ZINCIRI
+        istisna = "".join(rf"(?:(?<!{re.escape(t)}\s)|{ezme})" for t in _NITELENMIS_CESIT.get(needle, ())) if yalin else ""
+        govde += "|" + istisna + on + re.escape(son[:-1] + yumusak) + r"(?=[aeiuo])" + sonek
     if needle.endswith("yagi"):
         # Bileşik adın iyelik eki ek alınca düşer: "tereyagi" -> "tereyagli", "susam yagi" -> "susam yagli".
-        govde += "|" + on + re.escape(son[:-1]) + _EK_ZINCIRI
+        govde += "|" + on + re.escape(son[:-1]) + sonek
     return f"(?:{govde})"
 
 
 @lru_cache(maxsize=4096)
-def terim_deseni(needle: str) -> re.Pattern[str]:
+def terim_deseni(needle: str, sag_acik: bool = False) -> re.Pattern[str]:
     """Sözcük sınırlı, derlenmiş desen; `needle` `normalize` çıktısı olmalı."""
-    return re.compile(rf"(?<![a-z0-9]){govde_deseni(needle)}(?![a-z0-9])")
+    return re.compile(rf"(?<![a-z0-9]){govde_deseni(needle, sag_acik)}(?![a-z0-9])")
 
 
-def eslesmeler(metin: object, terim: object):
+def eslesmeler(metin: object, terim: object, sag_acik: bool = False):
     """`terim`in `metin`deki tüm çekimli eşleşmeleri (re.Match; konumlar normalize metne göredir)."""
     needle = normalize(terim)
-    return list(terim_deseni(needle).finditer(normalize(metin))) if needle else []
+    return list(terim_deseni(needle, sag_acik).finditer(normalize(metin))) if needle else []
 
 
-def eslesir(metin: object, terim: object) -> bool:
+def eslesir(metin: object, terim: object, sag_acik: bool = False) -> bool:
     needle = normalize(terim)
-    return bool(needle) and terim_deseni(needle).search(normalize(metin)) is not None
+    return bool(needle) and terim_deseni(needle, sag_acik).search(normalize(metin)) is not None

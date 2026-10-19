@@ -57,7 +57,7 @@ def _yemek_denetimi(parcalar: list[str], snapshot, fc=None) -> tuple[list[str], 
         if terim and contains_positive_food_mention(metin, terim, safe_prefixes=fc.etiket_onekleri(terim)):
             ihlaller.append(f"Yasaklı malzeme: {avoid}")
     for terim in fc.caution_ingredients:
-        if str(terim).strip() and contains_positive_food_mention(metin, str(terim)):
+        if str(terim).strip() and contains_positive_food_mention(metin, str(terim), sag_acik=False):
             dikkat = True
 
     # Kullanıcının yazdığı alerji verilir: katalogda karşılığı olmayan parça ("susam, fındık" -> susam)
@@ -201,7 +201,7 @@ def menu_yapisal_analiz(ham_metin: str, snapshot) -> MenuSonucu:
         ihlaller, dikkat = _yemek_denetimi(parcalar, snapshot, fc)
         ilac_belirsiz = _ilac_belirsiz_mi(parcalar, fc)  # taslak/tanınmayan ilaç: "Emin değilim" (25e-6); yemeği listeden silmez
         # G4a-ek: belirsiz yemek adı ("kebap" marinesi) kısıtlı malzemeyi sıkça içerir -> en iyi "teyit".
-        olasi = any(contains_positive_food_mention("\n".join(parcalar), t) for t in fc.teyit_ingredients)
+        olasi = any(contains_positive_food_mention("\n".join(parcalar), t, sag_acik=False) for t in fc.teyit_ingredients)
         aday_mufettis = indirmeler.get(sira, "uygun")
         belirsiz = alerji_icerik_belirsiz(snapshot.allergies, malzemeler)
         aday_det = "kacin" if ihlaller or belirsiz else "dogrulanamadi" if not malzemeler or ad == MENU_AD_OKUNAMADI else (

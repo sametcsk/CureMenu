@@ -91,7 +91,7 @@ def match_rules(normalized_medications: list[str], food_text: str) -> list[dict[
     matches: list[dict[str, Any]] = []
     for medication in normalized_medications:
         for rule in rules_for_medication(medication):
-            matched_terms = [term for term in rule.risk_terms if _risk_term_present(folded_food, term)]
+            matched_terms = [term for term in rule.risk_terms if _risk_term_present(folded_food, term, sag_acik=rule.severity == "avoid")]
             if matched_terms:
                 matches.append(
                     {
@@ -109,11 +109,11 @@ def match_rules(normalized_medications: list[str], food_text: str) -> list[dict[
     return matches
 
 
-def _risk_term_present(normalized_food: str, term: str) -> bool:
+def _risk_term_present(normalized_food: str, term: str, sag_acik: bool = False) -> bool:
     needle = normalize_text(term)
     if not needle:
         return False
-    pattern = terim_deseni(needle)
+    pattern = terim_deseni(needle, sag_acik)
     for match in pattern.finditer(normalized_food):
         after = normalized_food[match.end():match.end() + 50]
         if re.match(
