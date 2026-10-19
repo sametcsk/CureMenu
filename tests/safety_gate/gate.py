@@ -548,7 +548,8 @@ def sessiz_dusme_denetimi(profil_anahtarlari=None) -> list[str]:
     ya da katalog; Türkçe ek deseniyle) karşılık gelir ya da çözücü değeri unresolved'a alır.
     Uygulamadan bağımsız kaba kontrol: 'fındık susam' -> susam hiçbir yerde yoksa unresolved şart."""
     from src.quality.food_constraints import resolve_food_constraints_from_snapshot
-    from src.quality.ingredient_catalog import IngredientCatalog, build_turkish_stem_pattern, normalize_catalog_text
+    from src.quality.ingredient_catalog import IngredientCatalog, normalize_catalog_text
+    from src.quality.turkce_eslestirici import govde_deseni
     from src.quality.rule_engine import _ALERJI_AYRAC, _ALERJI_BAGLAC, _ALERJI_DOLGU, _normalize
     from src.rules.registry import load_food_constraint_registry
 
@@ -563,7 +564,7 @@ def sessiz_dusme_denetimi(profil_anahtarlari=None) -> list[str]:
     for girdi in IngredientCatalog()._aliases:
         aliaslar.add(girdi[0])
     alias_kelimeleri = {k for a in aliaslar for k in normalize_catalog_text(a).split()}
-    desenler = [re.compile(build_turkish_stem_pattern(k)) for k in sorted(alias_kelimeleri)]
+    desenler = [re.compile(govde_deseni(k)) for k in sorted(alias_kelimeleri)]
 
     ihlaller = []
     for anahtar, profil in _profil_secimi(profil_anahtarlari).items():

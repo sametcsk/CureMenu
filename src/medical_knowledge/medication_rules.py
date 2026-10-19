@@ -4,6 +4,7 @@ from functools import lru_cache
 from typing import Any
 
 from src.medical_knowledge.normalizer import normalize_text
+from src.quality.turkce_eslestirici import terim_deseni
 from src.medical_knowledge.provenance import get_rule_provenance, rule_provenance_version
 from src.rules.registry import load_medications_unified
 
@@ -108,39 +109,11 @@ def match_rules(normalized_medications: list[str], food_text: str) -> list[dict[
     return matches
 
 
-# Türkçe çekim (Görev 26-3b): kök + ek zinciri, kelime listesi DEĞİL. Metin `normalize_text` ile ünlü uyumu düşmüş
-# ASCII'dir (ı->i, ü->u, ö->o, ğ->g); bu yüzden ek kümesi uyum varyantlarını birlikte taşır. Zincir en çok 3 ek:
-# "greyfurt suyunu" (suyu+nu), "ispanaklarindan" (lar+in+dan). Ek olmayan kalıntı ("birazdan" = biraz+dan) eşleşmez.
-_EKLER = (
-    "ler", "lar", "leri", "lari", "li", "lu", "lik", "luk", "ci", "cu", "ki",  # -siz/-suz YOK: "sütsüz/alkolsüz" yokluk bildirir
-    "si", "su", "i", "u", "e", "a", "ye", "ya", "yi", "yu", "ni", "nu", "ne", "na",
-    "de", "da", "te", "ta", "den", "dan", "ten", "tan", "nde", "nda", "nden", "ndan",
-    "in", "un", "nin", "nun", "le", "la", "yle", "yla", "ile", "im", "um", "imiz", "umuz", "iniz", "unuz", "miz", "niz",
-)
-_EK_ZINCIRI = "(?:" + "|".join(sorted(_EKLER, key=len, reverse=True)) + "){0,3}"
-# Ünsüz yumuşaması: kök sonu k/t/p, ünlüyle başlayan ek önünde g/d/b olur (ispanak->ispanagi, yogurt->yogurdu, sarap->sarabi).
-_YUMUSAMA = {"k": "g", "t": "d", "p": "b"}
-
-
-@lru_cache(maxsize=512)
-def _terim_deseni(needle: str) -> re.Pattern[str]:
-    """Çok sözcüklü terimde her sözcük çekimlenebilir ("tuzun ikamesini"); yumuşama yalnız son sözcükte ve ≥4 harfli kökte
-    (kısa kökte "sut"->"sudan", "et"->"edi" gibi ilgisiz sözcük üretir)."""
-    kelimeler = needle.split()
-    on = "".join(re.escape(k) + _EK_ZINCIRI + r"\s+" for k in kelimeler[:-1])
-    son = kelimeler[-1]
-    govde = on + re.escape(son) + _EK_ZINCIRI
-    yumusak = _YUMUSAMA.get(son[-1])
-    if yumusak and len(son) >= 4:
-        govde += "|" + on + re.escape(son[:-1] + yumusak) + r"(?=[aeiuo])" + _EK_ZINCIRI
-    return re.compile(rf"(?<![a-z0-9])(?:{govde})(?![a-z0-9])")
-
-
 def _risk_term_present(normalized_food: str, term: str) -> bool:
     needle = normalize_text(term)
     if not needle:
         return False
-    pattern = _terim_deseni(needle)
+    pattern = terim_deseni(needle)
     for match in pattern.finditer(normalized_food):
         after = normalized_food[match.end():match.end() + 50]
         if re.match(

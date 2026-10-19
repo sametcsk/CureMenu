@@ -27,6 +27,7 @@ from functools import lru_cache
 from typing import Any
 
 from src.quality.ingredient_catalog import IngredientCatalog
+from src.quality.turkce_eslestirici import normalize, terim_deseni
 from src.quality.rule_engine import _contains_profile_alias, cozumle_profil, gecerli_onekler
 from src.rules.registry import load_food_constraint_registry, resolve_intolerances
 
@@ -80,33 +81,9 @@ def _clean(values: list) -> list[str]:
 # catalog term spelled "inek sütü". Fold the two Turkish I letters by hand first.
 _TR_LOWER_MAP = str.maketrans({"İ": "i", "I": "ı"})
 
-# Turkish "-siz/-sız/-suz/-süz" means "without": "glutensiz" is a gluten-free
-# food, the exact opposite of a gluten hit.
-_PRIVATIVE_SUFFIX = r"s[ıiuü]z"
-
 
 def tr_lower(text: object) -> str:
     return str(text or "").translate(_TR_LOWER_MAP).lower()
-
-
-_YUMUSAMA_TR = {"k": "ğ", "p": "b", "t": "d", "ç": "c"}
-_UNLU_TR = re.compile(r"[aeıioöuü]")
-
-
-@lru_cache(maxsize=1024)
-def _avoid_pattern(term: str) -> re.Pattern[str]:
-    # The term has to start a word, so "buğday" does not fire on "karabuğday"
-    # (buckwheat — a different food) and "un" does not fire on "koyun". The
-    # lookbehind rejects only a preceding *letter*: a digit or punctuation still
-    # opens a word ("3yumurta" stays a hit). Suffixes remain open because
-    # Turkish is agglutinative — "sütlü", "yumurtalı" and "buğdaylı" all carry
-    # the ingredient. Consonant softening ("ekmek" -> "ekmeği") follows the catalog
-    # rule: only when the last word has two+ vowels, so "süt" never becomes "suda".
-    kok = re.escape(term)
-    son_kelime = term.rsplit(" ", 1)[-1]
-    if son_kelime[-1:] in _YUMUSAMA_TR and len(_UNLU_TR.findall(son_kelime)) >= 2:
-        kok = rf"(?:{kok}|{re.escape(term[:-1] + _YUMUSAMA_TR[son_kelime[-1]])}(?=[aeıioöuü]))"
-    return re.compile(rf"(?<![^\W\d_]){kok}(?!{_PRIVATIVE_SUFFIX})")
 
 
 def avoided_ingredients_in_text(text: object, avoid_terms, etiket_onekleri=None) -> tuple[str, ...]:
@@ -117,11 +94,13 @@ def avoided_ingredients_in_text(text: object, avoid_terms, etiket_onekleri=None)
     buğday — dropping safe food for *naming what it excludes*, the same
     inversion invariants #1/#2 forbid. It never matches less than the catalog
     term itself: only a leading letter or a privative suffix suppresses a hit.
+    Matching is the shared Turkish matcher (`turkce_eslestirici`): root + up to 3 suffixes, so
+    "sütünü" and "fıstıkla" hit while "sütsüz" and "sütun" do not.
 
     `etiket_onekleri(terim)` (ör. `ResolvedFoodConstraints.etiket_onekleri`) verilirse, terimden hemen
     önceki kelime profilin eşleştiği grubun ürün etiketiyse ("glutensiz yulaf") eşleşme sayılmaz.
     """
-    haystack = tr_lower(text)
+    haystack = normalize(text)
     if not haystack:
         return ()
     hits: list[str] = []
@@ -129,8 +108,8 @@ def avoided_ingredients_in_text(text: object, avoid_terms, etiket_onekleri=None)
         needle = tr_lower(term).strip()
         if not needle:
             continue
-        onekler = {tr_lower(o) for o in (etiket_onekleri(term) if etiket_onekleri else ())}
-        for eslesme in _avoid_pattern(needle).finditer(haystack):
+        onekler = {normalize(o) for o in (etiket_onekleri(term) if etiket_onekleri else ())}
+        for eslesme in terim_deseni(normalize(needle)).finditer(haystack):
             onceki = haystack[:eslesme.start()].split()
             if not (onceki and onceki[-1] in onekler):
                 hits.append(needle)
@@ -179,6 +158,9 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
         group = groups.get(rule.get("ingredient_group")) if rule.get("ingredient_group") else None
         terms = _clean(group.get("aliases")) if group else []
         outcome = rule.get("outcome")
+        if outcome == "block" and group:
+            # Yalın "fıstık" (tür belirtilmemiş) yer fıstığı alerjisinde de Kaçın; "antep/çam fıstığı" kendi grubunda karar verir.
+            terms += _clean(group.get("tur_belirsiz_aliases"))
         target = hard_avoid if outcome == "block" else caution
         target.extend(terms)
         if outcome == "block" and group:

@@ -22,9 +22,11 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
+from src.messages import FISTIK_TURU_BELIRTILMEMIS
 from src.medical_knowledge.safety_checker import check_medication_food_safety
 from src.quality.food_constraints import ResolvedFoodConstraints, avoided_ingredients_in_text, tr_lower
-from src.quality.ingredient_catalog import build_turkish_stem_pattern, normalize_catalog_text
+from src.quality.ingredient_catalog import normalize_catalog_text
+from src.quality.turkce_eslestirici import govde_deseni
 from src.rules.registry import load_food_constraint_registry, load_ingredient_catalog, load_medications_unified
 
 KACIN, EMIN_DEGIL, DIKKAT, KISIT_YOK = "Kaçın", "Emin değilim", "Dikkat", "Kayıtlı kısıt bulunmadı"
@@ -92,7 +94,7 @@ def _sozluk() -> tuple[tuple[_Giris, re.Pattern[str]], ...]:
         if not anahtar.startswith("_"):
             ekle(anahtar)
     sirali = sorted(adlar.values(), key=lambda g: len(g.norm), reverse=True)
-    return tuple((g, re.compile(rf"(?<![a-z0-9])(?:{build_turkish_stem_pattern(g.norm)}|{re.escape(g.norm)}(?P<yoksun>s[iu]z))(?![a-z0-9])"))
+    return tuple((g, re.compile(rf"(?<![a-z0-9])(?:{govde_deseni(g.norm)}|{re.escape(g.norm)}(?P<yoksun>s[iu]z))(?![a-z0-9])"))
                  for g in sirali)
 
 
@@ -154,6 +156,9 @@ def _gerekce(fc: ResolvedFoodConstraints, eslesen: tuple[str, ...]) -> tuple[lis
             metin = f"Kayıtlı intolerans ile eşleşen besin: {ortak}"
         elif kural_mesaji.get(kanit.get("rule_id")):
             metin = kural_mesaji[kanit["rule_id"]].replace("{profile}", ortak)
+        elif ortak.casefold() == "fıstık":
+            # Yalın "fıstık": tür belirsiz; yer fıstığı ya da Antep fıstığı alerjisinde aynı gerekçe (simetrik).
+            metin = FISTIK_TURU_BELIRTILMEMIS
         else:
             metin = f"Kayıtlı alerjiyle eşleşen malzeme: {ortak}"
         if kimlik not in kimlikler:

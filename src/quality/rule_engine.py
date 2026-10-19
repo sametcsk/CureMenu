@@ -7,10 +7,10 @@ from typing import Any, Dict, List
 from src.quality.ingredient_catalog import (
     IngredientCatalog,
     IngredientMatch,
-    build_turkish_stem_pattern,
     normalize_catalog_text,
 )
 from src.messages import INTOLERANS_MESAJI
+from src.quality.turkce_eslestirici import govde_deseni, terim_deseni
 from src.quality.evidence import SafetyFinding
 from src.rules.registry import load_food_constraint_registry, resolve_intolerances
 
@@ -99,9 +99,7 @@ def contains_positive_food_mention(
         return False
     safe_prefixes = gecerli_onekler(term, safe_prefixes)
 
-    pattern = re.compile(
-        rf"(?<![a-z0-9]){build_turkish_stem_pattern(needle)}(?![a-z0-9])"
-    )
+    pattern = terim_deseni(needle)
     for match in pattern.finditer(value):
         before = value[max(0, match.start() - 40):match.start()]
         # Önceki kelimenin "-siz"i başka bir şeyin yokluğudur ("yağsız süt", "şekersiz fıstık ezmesi"):
@@ -163,7 +161,7 @@ def _alerji_alias_anahtari(registry: dict[str, Any], catalog: IngredientCatalog)
 @lru_cache(maxsize=8)
 def _alerji_desenleri(anahtar: tuple[str, ...]) -> tuple[re.Pattern[str], ...]:
     normalized = sorted({normalize_catalog_text(alias) for alias in anahtar} - {""})
-    return tuple(re.compile(build_turkish_stem_pattern(alias)) for alias in normalized)
+    return tuple(re.compile(govde_deseni(alias)) for alias in normalized)
 
 
 @lru_cache(maxsize=4096)
@@ -330,12 +328,17 @@ def cozumle_profil(
     return ProfilCozumu(tuple(kurallar), tuple(igne_cozumleri), frozenset(eslesen), taninmayan)
 
 
+def _grup_terimleri(group: dict[str, list[str]]) -> list[str]:
+    """Grubun aranan terimleri: alias'lar + tür belirtmeyen yalın terimler (Görev 26-5)."""
+    return [*(group.get("aliases") or []), *(group.get("tur_belirsiz_aliases") or [])]
+
+
 def _group_matches(texts: list[str], group: dict[str, list[str]]) -> bool:
     safe_prefixes = tuple(group.get("allowed_prefixes") or [])
     return any(
         contains_positive_food_mention(text, alias, safe_prefixes=safe_prefixes)
         for text in texts
-        for alias in group.get("aliases") or []
+        for alias in _grup_terimleri(group)
     )
 
 
@@ -343,7 +346,7 @@ def _group_evidence(texts: list[str], group: dict[str, list[str]]) -> list[tuple
     safe_prefixes = tuple(group.get("allowed_prefixes") or [])
     evidence: list[tuple[str, str]] = []
     for text in texts:
-        for alias in group.get("aliases") or []:
+        for alias in _grup_terimleri(group):
             if contains_positive_food_mention(text, alias, safe_prefixes=safe_prefixes):
                 evidence.append((str(text).strip(), str(alias).strip()))
     return evidence
