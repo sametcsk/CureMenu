@@ -438,3 +438,19 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
   - [data] SIKILASMA: veri[ilac_B/ciprofloxacin/aliases]: eklendi ['ciproxin']
   - [data] SIKILASMA: veri[ilac_B/linezolid/aliases]: eklendi ['fenelzin', 'mao inhibitörleri', 'monoamin oksidaz inhibitörleri', 'zyvoxid']
   - [data] SIKILASMA: veri[ilac_B/medications]: eklendi ['allopurinol', 'colchicine', 'cyclosporine', 'lithium', 'losartan', 'ramipril', 'simvastatin', 'spironolactone', 'tacrolimus', 'valsartan']
+
+## 2026-10-19 — Görev 26-5: tek Türkçe eşleştirici; yalın fıstık yer fıstığı alerjisinde hard_avoid (4 sıkılaşma, 0 gevşeme)
+
+- HEAD: `d93fd0c`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 4, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [constraints] SIKILASMA: cozucu[alerji:yer fıstığı]: hard_avoid eklendi ['fıstık']
+  - [constraints] SIKILASMA: cozucu[alerji:yer fıstığı alerjisi]: hard_avoid eklendi ['fıstık']
+  - [constraints] SIKILASMA: cozucu[alerji:yer fıstığı susam]: hard_avoid eklendi ['fıstık']
+  - [constraints] SIKILASMA: cozucu[kural:allergy-peanut:v1]: hard_avoid eklendi ['fıstık']

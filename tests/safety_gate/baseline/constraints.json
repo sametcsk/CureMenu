@@ -2143,6 +2143,7 @@
  },
  "alerji:yer fıstığı": {
   "hard_avoid": [
+   "fıstık",
    "fıstık ezme",
    "kuruyemiş",
    "peanut",
@@ -2157,6 +2158,7 @@
  },
  "alerji:yer fıstığı alerjisi": {
   "hard_avoid": [
+   "fıstık",
    "fıstık ezme",
    "kuruyemiş",
    "peanut",
@@ -2171,6 +2173,7 @@
  },
  "alerji:yer fıstığı susam": {
   "hard_avoid": [
+   "fıstık",
    "fıstık ezme",
    "helva",
    "hummus",
@@ -2555,6 +2558,7 @@
  },
  "kural:allergy-peanut:v1": {
   "hard_avoid": [
+   "fıstık",
    "fıstık ezme",
    "kuruyemiş",
    "peanut",
