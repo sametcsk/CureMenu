@@ -31,7 +31,9 @@ URL_SECRET_RE = re.compile(
 )
 BEARER_SECRET_RE = re.compile(r"\b(Bearer\s+)[A-Z0-9._~+/=-]+", re.IGNORECASE)
 SHA256_HEX_RE = re.compile(r"[0-9a-f]{64}", re.IGNORECASE)
-SAFE_OPAQUE_METADATA_KEYS = {"profile_fingerprint"}
+# Sunucunun ürettiği opak kimlikler: PII değildir; rastgele hex içinde 11 ardışık rakam çıkarsa TC_ID_RE maskeleyip
+# bağlantıyı kırıyordu (media_uid için ~%2,5; Görev 26-5c). Anahtar -> tam eşleşmesi gereken desen.
+SAFE_OPAQUE_METADATA_KEYS = {"profile_fingerprint": SHA256_HEX_RE, "media_uid": re.compile(r"[0-9a-f]{32}")}
 
 
 def redact_text(value: str, max_length: int = DEFAULT_MAX_TEXT_LENGTH) -> str:
@@ -58,7 +60,7 @@ def _is_safe_opaque_metadata_value(key: str, value: Any) -> bool:
     return (
         normalized in SAFE_OPAQUE_METADATA_KEYS
         and isinstance(value, str)
-        and SHA256_HEX_RE.fullmatch(value) is not None
+        and SAFE_OPAQUE_METADATA_KEYS[normalized].fullmatch(value) is not None
     )
 
 

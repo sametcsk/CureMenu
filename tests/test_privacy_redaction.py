@@ -165,3 +165,27 @@ def test_clinical_decision_event_metadata_identifier_redacted(test_db_path):
     assert "[REDACTED_PHONE]" in serialized
     assert "[REDACTED_IBAN]" in serialized
     assert "[REDACTED_SECRET]" in serialized
+
+
+def test_media_uid_rastgele_hex_icindeki_11_rakam_maskelenmez():
+    """Görev 26-5c: uuid4().hex içinde 11 ardışık rakam TC kimlik desenine takılıp media_uid'i bozuyordu (~%2,5)."""
+    import json
+    import uuid
+
+    from src.privacy.redaction import redact_json_string
+
+    for uid in ("63c4ffd43394464791e4dfa106713b85", "06d57871286046fb9ca8fed4f3e91bf7", "885e5b8c7538417e94200962188a1168"):
+        cikti = json.loads(redact_json_string(json.dumps({"media_uid": uid, "media_type": "menu"})))
+        assert cikti["media_uid"] == uid
+    for _ in range(3000):
+        uid = uuid.uuid4().hex
+        assert json.loads(redact_json_string(json.dumps({"media_uid": uid})))["media_uid"] == uid
+
+
+def test_media_uid_hex_olmayan_deger_hala_maskelenir():
+    import json
+
+    from src.privacy.redaction import redact_json_string
+
+    cikti = json.loads(redact_json_string(json.dumps({"media_uid": "12345678901", "baska": "12345678901"})))
+    assert cikti["media_uid"] != "12345678901" and cikti["baska"] != "12345678901"
