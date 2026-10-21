@@ -62,7 +62,10 @@ def _ingredient_list(value: Any) -> list[str]:
 
 
 _WEEKLY_QUANTITY_PREFIX = re.compile(
-    r"^\s*(?:yaklaşık\s+)?(?P<quantity>\d+(?:[.,]\d+)?|\d+\s*/\s*\d+|[¼½¾]|bir|yarım|çeyrek)\s*",
+    # Sayı KELİMESİ yalnız kelime sınırında ve ardından boşluk gelirse miktardır ("bira", "biber", "üçgen" bölünmez);
+    # "yarım yağlı" bir miktar değil süt türüdür. Rakam/kesir biçimleri eskisi gibi bitişik de olabilir ("2adet").
+    r"^\s*(?:yaklaşık\s+)?(?P<quantity>\d+(?:[.,]\d+)?|\d+\s*/\s*\d+|[¼½¾]"
+    r"|(?:bir|iki|üç|dört|beş|yarım|çeyrek)(?=\s)(?!\s+yağlı(?!\w)))(?:\s+buçuk(?!\w))?\s*",
     re.IGNORECASE,
 )
 _WEEKLY_UNIT_PREFIX = re.compile(
