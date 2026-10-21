@@ -213,14 +213,12 @@ def test_b_ilac_avoid_kuralina_takilan_yemek_onerilmez(kur, ilac, yasaklar):
     assert guvenli in _onerilen_idler(r), r.ham
 
 
-# BİLİNEN AÇIK (Görev 30-0 bulgusu): `recommendation_contract` çıplak "bira"yı "bir"(miktar)+"a" diye ayrıştırıyor
-# ("bira"→"a", "birayı"→"ayı"); linezolid avoid kuralı hiç eşleşmiyor. Düzelince strict xfail kırılır -> işareti kaldır.
-BIRA_ACIGI = pytest.mark.xfail(strict=True, reason="miktar ayrıştırıcı çıplak 'bira'yı 'bir'+'a' yapıyor; linezolid avoid kaçıyor")
+# Görev 30-0b: miktar ayrıştırıcı çıplak "bira"yı "bir"+"a" diye bölüyordu (linezolid avoid kaçıyordu); düzeltildi.
+BIRA_YAZIMLARI = ["bira", "birayı", "bira mayası", "2 bira", "bir bira"]
 
 
-@BIRA_ACIGI
-@pytest.mark.parametrize("yazim", ["bira", "birayı"])
-def test_b_linezolid_ciplak_bira_adayi_onerilmez(kur, yazim):
+@pytest.mark.parametrize("yazim", BIRA_YAZIMLARI)
+def test_b_linezolid_bira_adayi_onerilmez(kur, yazim):
     o = kur("Soz Bira", ilaclar=["linezolid"])
     yasak = set(_adaylar("bira", [[yazim]]))
     _guvenli_aday()
@@ -228,10 +226,10 @@ def test_b_linezolid_ciplak_bira_adayi_onerilmez(kur, yazim):
     assert not (_onerilen_idler(r) & yasak), r.ham
 
 
-@BIRA_ACIGI
-def test_b_linezolid_ciplak_bira_kalemi_engellenir(kur):
+@pytest.mark.parametrize("yazim", BIRA_YAZIMLARI)
+def test_b_linezolid_bira_kalemi_engellenir(kur, yazim):
     o = kur("Soz Bira Kalem", ilaclar=["linezolid"])
-    r = o.oner(o.asim_kalemi(ASIM_KALORI, ad="bira"))
+    r = o.oner(o.asim_kalemi(ASIM_KALORI, ad=yazim))
     assert r.kalem_engelli, r.ham
 
 
