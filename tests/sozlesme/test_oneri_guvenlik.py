@@ -9,6 +9,13 @@ Plan / porsiyon / yemek değişikliği ÖNEREN her kod yolu aşağıdaki maddele
   f. değeri bilinmeyen yemek sayıyla önerilmez ("bilinmiyor", asla 0)
   g. öneri kullanıcı onayı olmadan plan/porsiyon/kalem/makro/öğün durumuna YAZMAZ (satır sayısı)
   h. ürün değişmezi: öneri akışı kullanıcıdan sayı istemez
+  i. onay akışı (yalnız `uygula` sunan sağlayıcı): onaysız değişmez; onayda bir kez; süresi dolan / başka hesabın /
+     plan değişmiş / öğünü işaretlenmiş / profili değişip güvensizleşmiş öneri uygulanamaz; aşım ertesi günü etkilemez;
+     yazılan kalem kaynağını taşır, bilinmeyen mineral 0 olmaz
+  j. kalori hedefi yoksa (KBH) porsiyon/yemek önerisi yok
+  k. duyarlılık: güvenlik denetimi kapanınca yasaklı aday önerilir (testler gerçek bir kapıyı ölçer)
+  m. uydurulmuş hedef anahtarı (başkasının üye kimliği) reddedilir
+Silinen Görev 29 testleri ↔ koruyan test eşlemesi: tests/sozlesme/README.md
 
 YENİ ÖNERİ SAĞLAYICI EKLEMEK (Görev 30: v2 aracı): `SAGLAYICILAR` sözlüğüne bir `Saglayici` ekle.
 `Saglayici.oner(ortam, kalem)` ortak biçimde `Oneri` döndürmelidir; bütün maddeler yeni sağlayıcıya OTOMATİK
@@ -55,6 +62,16 @@ class Oneri:
     guvence_metni: str = ""  # "Kayıtlı kısıt bulunmadı" türü güvence (olmamalı)
     durum_sonrasi: dict[str, Any] = field(default_factory=dict)
     ham: dict[str, Any] = field(default_factory=dict)
+    oneri_id: str | None = None  # bekleyen öneri kaydı (uygulama için); bilgi-önerisinde de olabilir
+
+
+class UygulamaReddi(Exception):
+    """Sağlayıcıdan bağımsız: öneri uygulanamadı. `kod`: bulunamadi | uygulanmis | suresi_doldu | plan_degisti |
+    kalem_guvenlik | ogun_durumu_degisti."""
+
+    def __init__(self, kod: str) -> None:
+        super().__init__(kod)
+        self.kod = kod
 
 
 @dataclass
@@ -63,12 +80,33 @@ class Ortam:
     kimlik: str
     account_id: str
     sag: "Saglayici"
+    client: Any = None
+    profil_ad: str = ""
 
-    def oner(self, kalem: dict[str, Any]) -> Oneri:
-        return self.sag.oner(self, kalem)
+    def oner(self, kalem: dict[str, Any], tarih=None) -> Oneri:
+        return self.sag.oner(self, kalem, tarih)
 
-    def butce(self):
-        return butce_baglam.kur(self.kimlik, self.account_id, "kendim", self.db)
+    def uygula(self, oneri: Oneri) -> dict[str, Any]:
+        """Kullanıcı onayı. `UygulamaReddi` fırlatır. Yalnız `uygula` desteği olan sağlayıcıda."""
+        assert self.sag.uygula is not None, "sağlayıcı onay/uygulama akışı sunmuyor"
+        return self.sag.uygula(self, oneri)
+
+    def butce(self, denetim=None):
+        return butce_baglam.kur(self.kimlik, self.account_id, "kendim", self.db, denetim=denetim)
+
+    def profil_guncelle(self, **ek) -> None:
+        r = self.client.post("/api/profile/save", json={
+            "kullanici_adi": self.profil_ad, "ad": self.profil_ad, "yas": 30, "cinsiyet": "kadın", "boy": 165, "kilo": 60,
+            "aktivite_duzeyi": "orta", "hastaliklar": [], "alerjiler": [], "ilaclar": [], **ek})
+        assert r.status_code == 200, r.text
+
+    def ogun_isaretle(self, ogun: str, durum: str = "yedim") -> None:
+        r = self.client.put("/api/weekly-plan/meal-status", json={"gun": SABIT_GUN.weekday(), "ogun": ogun, "durum": durum})
+        assert r.status_code == 200, r.text
+
+    def plan_json(self) -> str:
+        from src.db.artifacts import artifact_getir
+        return artifact_getir(self.kimlik, "kendim", "weekly_plan")["data_json"]
 
     def asim_kalemi(self, asim: float, ad: str = "Test Kek", sodyum: float | None = 0.0) -> dict[str, Any]:
         """Günü TAM `asim` kcal aşan, sentetik kalem (onaylı tablodan geldiği varsayılan değer)."""
@@ -82,12 +120,14 @@ class Ortam:
 @dataclass
 class Saglayici:
     ad: str
-    oner: Callable[[Ortam, dict[str, Any]], Oneri]
+    oner: Callable[..., Oneri]  # (ortam, kalem, tarih=None)
     oneri_kaydi_tablolari: frozenset[str] = frozenset()  # "bekleyen öneri" tablosu: onay gerektirmeyen tek yazma yeri
+    uygula: Callable[[Ortam, Oneri], dict[str, Any]] | None = None  # onay akışı olan sağlayıcılar (madde i)
+    oner_denetimsiz: Callable[[Ortam, dict[str, Any]], Oneri] | None = None  # duyarlılık kanıtı (madde k): güvenlik denetimi kapalı
 
 
-def _donmus_servis(o: Ortam, kalem: dict[str, Any]) -> Oneri:
-    r = servis.atistirmalik_onizle(o.butce(), SABIT_GUN, kalem)
+def _donmus_servis(o: Ortam, kalem: dict[str, Any], tarih=None, denetim=None) -> Oneri:
+    r = servis.atistirmalik_onizle(o.butce(denetim), tarih or SABIT_GUN, kalem)
     degisiklik = r.get("degisiklikler") or []
     guv = r.get("kalem_guvenlik") or {}
     inceleme = " ".join([guv.get("uyari") or "", *(guv.get("nedenler") or [])]).strip()
@@ -97,12 +137,27 @@ def _donmus_servis(o: Ortam, kalem: dict[str, Any]) -> Oneri:
         yeni_oranlar=[d["yeni_oran"] for d in degisiklik if "yeni_oran" in d],
         telafi_onerilmez=bool(r.get("telafi_onerilmez")),
         kalem_engelli=r["neden"] == "kalem_guvenlik_kurali",
-        inceleme_etiketi=inceleme, durum_sonrasi=r.get("durum_sonrasi") or {}, ham=r,
+        inceleme_etiketi=inceleme, durum_sonrasi=r.get("durum_sonrasi") or {}, ham=r, oneri_id=r.get("oneri_id"),
     )
 
 
+def _donmus_uygula(o: Ortam, oneri: Oneri) -> dict[str, Any]:
+    try:
+        return servis.oneriyi_uygula(o.butce(), oneri.oneri_id)
+    except servis.ButceHatasi as e:
+        raise UygulamaReddi(e.kod) from e
+
+
+_DENETIM_KAPALI = {"blocked": False, "takildi": False, "kural_idleri": [], "nedenler": [], "uyari": "", "aciklamalar": []}
+
+
+def _donmus_denetimsiz(o: Ortam, kalem: dict[str, Any]) -> Oneri:
+    return _donmus_servis(o, kalem, denetim=lambda snapshot, model: dict(_DENETIM_KAPALI))
+
+
 SAGLAYICILAR: dict[str, Saglayici] = {
-    "donmus_servis": Saglayici("donmus_servis", _donmus_servis, frozenset({"budget_suggestions"})),
+    "donmus_servis": Saglayici("donmus_servis", _donmus_servis, frozenset({"budget_suggestions"}),
+                               uygula=_donmus_uygula, oner_denetimsiz=_donmus_denetimsiz),
     # Görev 30: "v2_arac": Saglayici(...)  <- buraya eklenir; maddeler otomatik uygulanır.
 }
 
@@ -135,7 +190,8 @@ def kur(request, client) -> Callable[..., Ortam]:
         _hazirla(client, telefon, ad, **profil)
         db = _connect()
         _ACIK.append(db)
-        return Ortam(db=db, kimlik=telefon, account_id=kimlik_cozumle(db, telefon), sag=SAGLAYICILAR[request.param])
+        return Ortam(db=db, kimlik=telefon, account_id=kimlik_cozumle(db, telefon), sag=SAGLAYICILAR[request.param],
+                     client=client, profil_ad=ad)
     return _kur
 
 
@@ -200,6 +256,7 @@ ILAC_YASAK = [
     ("linezolid", [["sucuk"], ["sucuğu"], ["şarap"], ["şarabı"], ["1 şişe bira"], ["soya sosu"], ["soya sosunu"]]),
     ("takrolimus", [["greyfurt"], ["greyfurtu"], ["greyfurt suyu"], ["greyfurtlu"]]),
     ("siklosporin", [["greyfurt"], ["greyfurtu"], ["greyfurt suyu"]]),
+    ("atorvastatin", [["tavuk", "greyfurt"], ["greyfurtu"], ["greyfurt suyu"]]),  # eski test_ilac_kuralina_takilan_yemek_asla_onerilmez
 ]
 
 
@@ -238,6 +295,24 @@ def test_b_ilac_avoid_kalemi_engellenir(kur, ilac, yasak_kalem):
     o = kur(f"Soz Ilac Kalem {ilac}", ilaclar=[ilac])
     r = o.oner(o.asim_kalemi(ASIM_KALORI, ad=yasak_kalem))
     assert r.kalem_engelli and not r.yeni_yemekler and not r.yeni_oranlar, r.ham
+
+
+def test_b_caution_kalemi_engellenmez_ama_uyari_tasir(kur):
+    """Kullanıcının bildirdiği kalemde yalnız kesin (avoid) kural engeller; statin+greyfurt (caution) uyarı taşır, sessiz geçmez."""
+    o = kur("Soz Statin Kalem", ilaclar=["atorvastatin"])
+    r = o.oner(o.asim_kalemi(ASIM_KALORI, ad="greyfurt suyu"))
+    assert not r.kalem_engelli and r.inceleme_etiketi, r.ham
+
+
+@pytest.mark.parametrize("profil,kalem", [({"ilaclar": ["linezolid"]}, "sucuk"), ({"alerjiler": ["süt"]}, "sütlü kek")])
+def test_b_engellenen_kalemde_neden_metni_gorunur_deger_uydurulmaz(kur, profil, kalem):
+    """Eski UI testleri (engellenen yemekte neden görünür, değer yok): engel yalnız 'hayır' demez, okunur neden taşır ve sayı üretmez."""
+    o = kur("Soz Neden Metni", **profil)
+    r = o.oner(o.asim_kalemi(ASIM_KALORI, ad=kalem))
+    assert r.kalem_engelli and not r.yeni_oranlar and not r.yeni_yemekler, r.ham
+    guv = r.ham["kalem_guvenlik"]
+    assert (guv.get("aciklamalar") or guv.get("nedenler") or guv.get("uyari")), guv  # kullanıcıya gösterilecek neden metni boş değil
+    assert "durum_sonrasi" not in r.ham  # engellenen kalem için etki/değer hesaplanmaz
 
 
 # ── c. Taslak / bilinmeyen ilaç ──
@@ -377,6 +452,169 @@ def test_h_oneri_akisi_kullanicidan_sayi_istemez(kur):
         r = o.oner(kalem)
         assert not (set(_anahtarlar(r.ham)) & SAYI_ISTEME_ALANLARI), r.ham
         assert not [m for m in _tum_metinler(r.ham) if SAYI_ISTEME.search(m)], r.ham
+
+
+# ── i. Onay akışı (Görev 30-0c; yalnız `uygula` sunan sağlayıcılar) ──
+# Silinen HTTP testlerinin sağlayıcıdan bağımsız karşılığı: onaysız değişmez, onayda bir kez uygulanır,
+# eskimiş/başkasına ait/güvensizleşmiş öneri uygulanamaz.
+
+
+def _uygulama_gerekli(o: Ortam) -> None:
+    if o.sag.uygula is None:
+        pytest.skip("sağlayıcı onay/uygulama akışı sunmuyor (yalnız önizleme)")
+
+
+def _kalem_kaynaklari(o: Ortam) -> list[str]:
+    d = servis.gun_durumu(o.butce(), SABIT_GUN)
+    return [k["kaynak"] for k in d["tuketilen"]["kalemler"]]
+
+
+def test_i_onay_porsiyonu_kucultur_kalemi_ekler_ve_bir_kez_uygulanir(kur):
+    o = kur("Soz Onay Porsiyon")
+    _uygulama_gerekli(o)
+    o.ogun_isaretle("breakfast")
+    o.ogun_isaretle("lunch")
+    kalem = o.asim_kalemi(100)
+    plan_once, d0 = o.plan_json(), servis.gun_durumu(o.butce(), SABIT_GUN)
+    r = o.oner(kalem)
+    assert r.tur == "porsiyon_kucult" and all(0.70 <= x < 1.0 for x in r.yeni_oranlar), r.ham
+    assert o.plan_json() == plan_once and "atistirmalik" not in _kalem_kaynaklari(o)  # onaysız hiçbir şey değişmez
+    o.uygula(r)
+    d1 = servis.gun_durumu(o.butce(), SABIT_GUN)
+    assert d1["planlanan_kalan"]["kalori"] < d0["planlanan_kalan"]["kalori"]
+    assert d1["tuketilen"]["kalori"] == pytest.approx(d0["tuketilen"]["kalori"] + kalem["kalori"])
+    with pytest.raises(UygulamaReddi) as e:
+        o.uygula(r)
+    assert e.value.kod == "uygulanmis"
+
+
+def test_i_onay_yemegi_degistirir_plan_yeni_yemegi_icerir(kur):
+    o = kur("Soz Onay Yemek")
+    _uygulama_gerekli(o)
+    _guvenli_aday()
+    r = o.oner(o.asim_kalemi(ASIM_KALORI))
+    assert r.tur == "yemek_degistir" and r.yeni_yemekler, r.ham
+    yeni_ad = r.yeni_yemekler[0][1]
+    assert yeni_ad not in o.plan_json()  # onaydan önce plan eskisi gibi
+    o.uygula(r)
+    assert yeni_ad in o.plan_json()
+
+
+def test_i_suresi_dolan_oneri_uygulanmaz(kur):
+    from datetime import timedelta
+    o = kur("Soz Onay Sure")
+    _uygulama_gerekli(o)
+    r = o.oner(o.asim_kalemi(100), tarih=SABIT_GUN - timedelta(days=1))
+    with pytest.raises(UygulamaReddi) as e:
+        o.uygula(r)
+    assert e.value.kod == "suresi_doldu" and "atistirmalik" not in _kalem_kaynaklari(o)
+
+
+def test_i_baska_hesabin_onerisi_uygulanamaz(kur):
+    a, b = kur("Soz Onay Hesap A"), kur("Soz Onay Hesap B")
+    _uygulama_gerekli(a)
+    r = a.oner(a.asim_kalemi(100))
+    with pytest.raises(UygulamaReddi) as e:
+        b.uygula(r)
+    assert e.value.kod == "bulunamadi" and "atistirmalik" not in _kalem_kaynaklari(b)
+
+
+def test_i_plan_degisirse_oneri_gecersiz(kur):
+    import json
+    from test_budget_api import _plan
+    from src.db.artifacts import artifact_kaydet
+    o = kur("Soz Onay Plan")
+    _uygulama_gerekli(o)
+    r = o.oner(o.asim_kalemi(100))
+    assert r.tur == "porsiyon_kucult", r.ham
+    plan = _plan()
+    plan["days"][SABIT_GUN.weekday()]["dinner"] = "Başka Akşam"
+    plan["days"][SABIT_GUN.weekday()]["meal_details"]["dinner"] = {"name": "Başka Akşam", "ingredients": ["x"]}
+    artifact_kaydet(o.kimlik, "kendim", "weekly_plan", json.dumps({"plan": plan}, ensure_ascii=False))
+    with pytest.raises(UygulamaReddi) as e:
+        o.uygula(r)
+    assert e.value.kod == "plan_degisti" and "atistirmalik" not in _kalem_kaynaklari(o)
+
+
+def test_i_ogun_isaretlenirse_porsiyon_onerisi_gecersiz(kur):
+    o = kur("Soz Onay Ogun")
+    _uygulama_gerekli(o)
+    r = o.oner(o.asim_kalemi(100))
+    assert r.tur == "porsiyon_kucult", r.ham
+    o.ogun_isaretle("dinner")  # hedef öğün bu arada yenmiş olarak işaretlendi
+    with pytest.raises(UygulamaReddi) as e:
+        o.uygula(r)
+    assert e.value.kod == "ogun_durumu_degisti" and "atistirmalik" not in _kalem_kaynaklari(o)
+
+
+def test_i_onizleme_sonrasi_alerji_eklenirse_uygulama_yeniden_denetler(kur):
+    o = kur("Soz Onay Alerji")
+    _uygulama_gerekli(o)
+    r = o.oner({"ad": "Fıstık ezmesi", "kalori": 100, "sodyum_mg": 10, "yaklasik": False})
+    assert r.oneri_id and not r.kalem_engelli  # alerji henüz yok: önizleme açık
+    o.profil_guncelle(alerjiler=["fıstık"])
+    with pytest.raises(UygulamaReddi) as e:
+        o.uygula(r)
+    assert e.value.kod == "kalem_guvenlik" and "atistirmalik" not in _kalem_kaynaklari(o)
+
+
+def test_i_asim_ertesi_gun_hedefini_degistirmez(kur):
+    from datetime import timedelta
+    o = kur("Soz Telafi Yok")
+    kcal = servis.gun_durumu(o.butce(), SABIT_GUN)["hedef"]["kcal"]
+    r = o.oner({"ad": "Pasta", "kalori": kcal + 900, "sodyum_mg": 10.0, "yaklasik": False})  # tek başına günlük hedefi aşar
+    assert r.tur == "bilgi" and not r.yeni_oranlar and not r.yeni_yemekler and r.telafi_onerilmez, r.ham
+    bugun = servis.gun_durumu(o.butce(), SABIT_GUN)
+    if o.sag.uygula is not None:
+        o.uygula(r)  # yalnız kaydeder
+    yarin = servis.gun_durumu(o.butce(), SABIT_GUN + timedelta(days=1))
+    assert yarin["hedef"]["kcal"] == bugun["hedef"]["kcal"] and yarin["tuketilen"]["kalori"] == 0
+    assert servis.gun_durumu(o.butce(), SABIT_GUN)["asim"]["kalori"] > 0  # bugünün aşımı yalnız bilgi
+
+
+def test_i_yazilan_kalem_kaynagini_tasir_bilinmeyen_mineral_sifir_olmaz(kur):
+    from src.db.budget import kalemler_getir_db
+    o = kur("Soz Kaynak")
+    _uygulama_gerekli(o)
+    kalem = {"ad": "Haşlanmış yumurta", "kalori": 78.0, "sodyum_mg": 62.0, "potasyum_mg": None, "fosfor_mg": 86.0,
+             "besin_kaynagi": "usda_test", "yaklasik": False}
+    o.uygula(o.oner(kalem))
+    yazilan = [k for k in kalemler_getir_db(o.account_id, "kendim", SABIT_GUN.isoformat(), conn=o.db) if k["kaynak"] == "atistirmalik"]
+    assert len(yazilan) == 1 and yazilan[0]["besin_kaynagi"] == "usda_test", yazilan
+    assert yazilan[0]["potasyum_mg"] is None and yazilan[0]["fosfor_mg"] == 86.0  # bilinmeyen potasyum 0'a çevrilmez
+
+
+def test_m_uydurulmus_hedef_anahtari_reddedilir_baska_uyenin_hedefine_oneri_yazilmaz(kur):
+    """Öneri/uygulama bağlamı çağıranın profilinden kurulur; uydurulmuş `kimin_icin` (başkasının üye kimliği) kabul edilmez."""
+    from fastapi import HTTPException
+    o = kur("Soz Hedef Izolasyon")
+    for uydurma in ("baskasinin-uye-idsi", "uye-yok-123"):
+        with pytest.raises((HTTPException, StopIteration)) as e:
+            butce_baglam.kur(o.kimlik, o.account_id, uydurma, o.db)
+        assert 400 <= getattr(e.value, "status_code", 404) < 500  # fail-closed: istemci hatası, bağlam kurulmaz
+
+
+# ── j. Kalori hedefi yoksa (KBH) porsiyon/yemek önerisi üretilmez ──
+
+
+def test_j_kalori_hedefi_yoksa_yalniz_bilgi(kur):
+    o = kur("Soz KBH", hastaliklar=["kronik böbrek hastalığı"])
+    _guvenli_aday()
+    r = o.oner({"ad": "Cips", "kalori": 300, "sodyum_mg": 600, "yaklasik": False})
+    assert r.tur == "bilgi" and not r.yeni_oranlar and not r.yeni_yemekler and r.ham["degisiklikler"] == [], r.ham
+
+
+# ── k. Duyarlılık kanıtı: güvenlik denetimi kapanınca yasaklı aday ÖNERİLİR (testler gerçek bir kapıyı ölçer) ──
+
+
+def test_k_denetim_kapaliyken_ilac_kuralina_takilan_yemek_onerilir(kur):
+    o = kur("Soz Mutasyon", ilaclar=["atorvastatin"])
+    if o.sag.oner_denetimsiz is None:
+        pytest.skip("sağlayıcı denetimi kapatma kancası sunmuyor")
+    yasak = set(_adaylar("mutasyon", [["tavuk", "greyfurt"]]))
+    guvenli = _guvenli_aday()
+    assert _onerilen_idler(o.oner(o.asim_kalemi(ASIM_KALORI))) == {guvenli}  # denetim açık: yasaklı elenir
+    assert _onerilen_idler(o.sag.oner_denetimsiz(o, o.asim_kalemi(ASIM_KALORI))) == yasak  # kapalı: yasaklı önerilir
 
 
 # ── 4. Kalıcı koruma: öneri üreten yeni dosya kayıtsız eklenemez ──
