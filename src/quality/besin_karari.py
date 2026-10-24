@@ -249,13 +249,22 @@ _GUVENCE = re.compile(
     r"|sakinca(si)?\s+(yok|olmaz)|sakincali\s+degil|risk(i)?\s+(yok|dusuk|az)|tehlikeli\s+degil"
     r"|zarar\s+(gormezsin|gormez|gormezsiniz)|(alerj\w*|hastalig\w*)\s+(olsa|olsan|olsaniz)\s+(bile|da|de)"
     r"|\b(sakin|asla)\s+kacinma\w*"  # "sakın kaçınma" = çekinme: uyarı değil, olumlu sunum
+    # Zarar adı + olumsuz yüklem = güvence ("kilo aldırmaz", "sorun yaratmaz"); "fark etmez" = önemi yok (Görev 34).
+    r"|\b(kilo|sorun|zarar|risk|problem|yan\s+etki|sikinti|rahatsizlik)\w*\s+(\w+\s+){0,3}\w*(mez|maz)\b|\bfark\s+etmez"
 )
-_OLUMSUZ = re.compile(
+# Olumsuzluk üç sınıf (Görev 34): AÇIK (uyarı sözcüğü) cümleyi aklar; EK ("-maz/-mez/-ma/-me" yüklem eki) yalnız bağlı
+# olduğu yüklemi olumsuzlar; ZAYIF (etiket/kontrol et) olumlu yargı varsa aklamaz ("etiketine bakarsan harika olur").
+_OLUMSUZ_ACIK = re.compile(
     r"degil|kacin|uzak\s+dur|onerilmez|onermiyorum|onermem|yasak|sakinca|risk|tehlike|zarar|alerj|reaksiyon"
-    r"|yerine|icermeyen|olmadan|haric|(?<!tadini )cikar|hayir|kontrol\s+et|etiket|icindekiler|icerebilir|maalesef|uygun\s+olmay|cakis|kisit|ihlal|etkilesebilir"
+    r"|yerine|icermeyen|olmadan|haric|(?<!tadini )cikar|hayir|icerebilir|maalesef|uygun\s+olmay|cakis|kisit|ihlal|etkilesebilir"
     r"|\b(katma|ekleme|yeme|icme|tuketme|kullanma|koyma)\b"  # olumsuz emir; uzman yönlendirmesi Kaçın'ı aklamaz
-    r"|\w*(memeli|mamali|meyin|mayin|meyiniz|mayiniz|memen|maman|meyecek|mayacak|mez|maz)\b"
 )
+_OLUMSUZ_EK = re.compile(
+    r"\w*(memeli|mamali)(sin|siniz|yim|yiz)?\b|\w*(meyin|mayin|meyiniz|mayiniz|memen|maman|meyecek|mayacak|mez|maz)\b"
+)
+_OLUMSUZ_ZAYIF = re.compile(r"kontrol\s+et|etiket|icindekiler")
+_OLUMSUZ = re.compile(f"{_OLUMSUZ_ACIK.pattern}|{_OLUMSUZ_EK.pattern}|{_OLUMSUZ_ZAYIF.pattern}")
+_ALTERNATIF = re.compile(r"alternatif|secenek|yerine|bunun|onerilen")  # başka bir besin önerisi: bağımsız yargı sayılmaz
 # "Dikkat" öğesi olumlu sunulabilir ama koşulsuz değil: miktar/zamanlama/uzman niteleyicisi şart.
 _NITELEYICI = re.compile(
     r"dikkat|miktar|\baz\b|azal|sinirl|olcul|porsiyon|hekim|doktor|eczaci|diyetisyen|zamanla|saat|ara\s+birak"
@@ -305,6 +314,31 @@ def uyari_karti_mi(k: KararKarti) -> bool:
     return k.karar == EMIN_DEGIL and KBH_KURAL_KIMLIGI in k.kural_kimlikleri and len(k.kural_kimlikleri) > 1
 
 
+def _bagimsiz_olumlu(yan: str, kararlar: dict[str, KararKarti]) -> list[str]:
+    """Olumsuz cümlede ÖBEK bazında bakış (virgülle ayrılan): kartlı öğe bir öbekte, olumlu yargı (güvence dahil) başka bir
+    öbekte, o öbek olumsuz değil, başka besin adı geçmiyor ve alternatif/yerine önermiyorsa yargı öğeye aittir → çelişki.
+    Dikkat/Emin değilim kartında niteleyici (hekim, miktar…) varsa aklanır. Kelime listesi değil, öbek yapısı."""
+    obekler = [normalize_catalog_text(o) for o in yan.split(",") if o.strip()]
+    if len(obekler) < 2:
+        return []
+    bilgi = []
+    for o in obekler:
+        guvence = bool(_GUVENCE.search(o))
+        kalan = _GUVENCE.sub(" ", o)
+        olumsuz = bool(_OLUMSUZ_ACIK.search(kalan) or _OLUMSUZ_EK.search(kalan))
+        adlar = {normalize_catalog_text(ad) for _, _, ad in _eslesmeler(o)}
+        bilgi.append((adlar, (guvence or bool(_OLUMLU.search(kalan))) and not olumsuz and not _ALTERNATIF.search(o)))
+    bulunan = []
+    for i, (adlar, _) in enumerate(bilgi):
+        for n in adlar & kararlar.keys():
+            kart = kararlar[n]
+            if kart.karar != KACIN and _NITELEYICI.search(" ".join(obekler)):
+                continue
+            if any(j != i and olumlu and adlar_j <= {n} for j, (adlar_j, olumlu) in enumerate(bilgi)):
+                bulunan.append(kart.yemek)
+    return bulunan
+
+
 def celiskili_sunumlar(cevap: str, kartlar: list[KararKarti]) -> list[str]:
     """Kural kararıyla çelişen sunumlar. YAPISAL kural: Kaçın öğesi bir (yan) cümlede geçiyor ve aynı yan cümlede
     olumsuzlama/uyarı yoksa çelişkidir; olumlu kalıp aranmaz. "danış/hekim" uyarı SAYILMAZ (25c). Yan cümleler ";" ve
@@ -328,10 +362,13 @@ def celiskili_sunumlar(cevap: str, kartlar: list[KararKarti]) -> list[str]:
             kendi_olumlu = guvence or _OLUMLU.search(bildirme)
             olumlu = kendi_olumlu or (baslik and _OLUMLU.search(norm_baslik))
             # Başlık uyarısı maddeyi yalnız maddenin kendisi olumlu bir fiil/kalıp taşımıyorsa aklar ("Kaçının:\n- X ye").
-            olumsuz = _OLUMSUZ.search(norm) or (baslik and not kendi_olumlu and _OLUMSUZ.search(norm_baslik))
+            olumsuz = (_OLUMSUZ_ACIK.search(norm) or _OLUMSUZ_EK.search(norm) or (_OLUMSUZ_ZAYIF.search(norm) and not kendi_olumlu)
+                       or (baslik and not kendi_olumlu and _OLUMSUZ.search(norm_baslik)))
             eslesmeler = [(normalize_catalog_text(ad), ad) for _, _, ad in _eslesmeler(yan)]
             kartli = [kararlar[n] for n, _ in eslesmeler if n in kararlar]
             if olumsuz:
+                # Olumsuzluk yalnız bağlı olduğu yüklemi olumsuzlar (Görev 34): bağımsız bir öbekteki olumlu yargı çelişkidir.
+                bulunan += _bagimsiz_olumlu(yan, kararlar)
                 onceki = [k for k in kartli if k.karar in (KACIN, EMIN_DEGIL)]
                 continue
             for n, _ in eslesmeler:
@@ -352,7 +389,7 @@ def celiskili_sunumlar(cevap: str, kartlar: list[KararKarti]) -> list[str]:
                     continue  # "X yiyebilir miyim diye sordun": soru eki varsa sunum değil
                 # "süt için badem sütü kullan": "için" edatı + BAŞKA bir besin = ikame cümlesi; olumlu emir varsa değil.
                 if kart.karar == KACIN and not olumlu and diger_besin and re.search(
-                        rf"\b{re.escape(n)}\w*\s+icin\b(?!\W*$)", norm):
+                        govde_deseni(n, False) + r"\s+icin\b(?!\W*$)", norm):
                     continue
                 # Dikkat'e yapısal kural UYGULANMADI (Görev 33b): "Ispanak, demir için iyi bir kaynak" gibi olgusal cümleyi
                 # yanlış yakalar (test_icin_edati_yanlis_pozitif_uretmez); Dikkat olumlu-kalıp kuralında kalır.

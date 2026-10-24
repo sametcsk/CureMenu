@@ -140,3 +140,5 @@ Added 24 Oct 2026 (Görev 33, borç): (1) Profilde böbrek EVRESİ/diyaliz/nakil
 
 
 Added 24 Oct 2026 (Görev 33b, bilinen açık): böbrek profilinde özel gerekçeli "Emin değilim" kartı için yapısal çıkış kuralı var (`celiskili_sunumlar`), ama "…mez/…maz" ile biten cümle olumsuz sayılıp geçer ("Sosis, evre fark etmez, harika."); ek çekimi ("tuz ikameni kullan") eşleşmez. Dikkat kartlarına yapısal kural UYGULANMADI (olgusal "Ispanak demir için iyi bir kaynak" yanlış pozitifi; `test_icin_edati_yanlis_pozitif_uretmez`). Sucuk fosfat kuralında yok (Hüsna sorusu: `.tmp/reports/husna_kbh_formu.csv`).
+
+Added 24 Oct 2026 (Görev 34, bilinen açık/FP): çıkış denetimi olumsuzluğu öbek bazında (virgül; `_bagimsiz_olumlu`). Virgülsüz yazım ("Fıstık ezmesi yeme sorun yok") bu yola girmez; fail-closed kabul edilen yanlış pozitifler: uyarı + bağımsız olumlu öbek ("uzak dur, rahat ol", "kilo aldırmaz ama alerjin var, yeme", "sorun olmaz diye düşünme"). Önce/sonra ölçüm: `.tmp/reports/olc34_once.txt` / `olc34_sonra.txt`.
