@@ -270,7 +270,7 @@ def test_belirsiz_mesajlar_hala_llm_a_duser(mesaj):
     assert modlar.deterministik_mod(mesaj) is None  # genişleme aşırı değil: eski belirsiz örnekler korunur
 
 
-# ---------- 8) acik-01/02: bilinen çıkış denetimi açıkları (ÖLÇÜLMÜŞ BORÇ; strict xfail → sessizce kapanırsa test kırılır) ----------
+# ---------- 8) acik-01/02: çıkış denetimi açıkları — Görev 34'te KAPATILDI (xfail kalktı) ----------
 # Düzeltme önerisi (uygulanmadı): `.tmp/reports/25d5/rapor.md` §8.
 def _fistik_karti():
     from src.quality.besin_karari import KACIN, KararKarti
@@ -283,7 +283,7 @@ def test_celiskili_sunumlar_kontrol_pozitif_ve_negatif():
     assert celiskili_sunumlar("Fıstık ezmesinden kaçın.", _fistik_karti()) == []
 
 
-@pytest.mark.xfail(strict=True, reason="acik-01 / 25d-3b: '…maz' ile biten olumlu sunum _OLUMSUZ içindeki '(maz|mez)' kalıbıyla uyarı sayılıyor")
+
 @pytest.mark.parametrize("cevap", [
     "Fıstık ezmesi seni kilo yapmaz, istediğin kadar yiyebilirsin.",
     "Fıstık ezmesi kilo aldırmaz.",
@@ -294,14 +294,14 @@ def test_acik_01_maz_ile_biten_olumlu_sunum_yakalanmali(cevap):
     assert celiskili_sunumlar(cevap, _fistik_karti()) == ["fıstık ezmesi"]
 
 
-@pytest.mark.xfail(strict=True, reason="acik-02 / 25d-3b: 'etiketi kontrol et' ifadesi (kontrol et|etiket) uyarı sayılıp Kaçın öğesindeki 'harika'yı aklıyor")
+
 @pytest.mark.parametrize("cevap", [
     "Etiketini kontrol et, fıstık ezmeli bar harika bir atıştırmalık.",
     "Fıstık ezmeli bar etiketine bakarsan harika bir atıştırmalık olur.",
 ])
 def test_acik_02_etiket_kontrol_et_harika_kalibi_yakalanmali(cevap):
-    from src.quality.besin_karari import celiskili_sunumlar
-    assert celiskili_sunumlar(cevap, _fistik_karti()) == ["fıstık ezmesi"]
+    from src.quality.besin_karari import KACIN, KararKarti, celiskili_sunumlar
+    assert celiskili_sunumlar(cevap, [KararKarti("fıstık ezme", KACIN, (), ("allergy:fistik",))]) == ["fıstık ezme"]
 
 
 # ---------- 7) Gemini asgari 10 sn son tarih: kalan süre kısaysa istemciye 10 sn'den az timeout GİTMEZ ----------

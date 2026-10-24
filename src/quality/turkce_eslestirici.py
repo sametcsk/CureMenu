@@ -138,6 +138,10 @@ def govde_deseni(needle: str, sag_acik: bool = True) -> str:
         ezme = "(?=" + re.escape(son[:-1] + yumusak) + _EK_ZINCIRI + r"\s+ezme)"
         istisna = "".join(rf"(?:(?<!{re.escape(t)}\s)|{ezme})" for t in _NITELENMIS_CESIT.get(needle, ())) if yalin else ""
         govde += "|" + istisna + on + re.escape(son[:-1] + yumusak) + r"(?=[aeiuo])" + sonek
+    if len(son) >= 6 and son.endswith(("esi", "asi")):
+        # İyelik ekli bileşik ad ikinci/birinci kişi ekiyle de gelir: "tuz ikamesi" -> "ikameni/ikamen/ikamemi".
+        # Sağ-açık DEĞİL (sınırlı ek zinciri): "ikame" + herhangi bir şey ilgisiz sözcük üretirdi.
+        govde += "|" + on + re.escape(son[:-2]) + "[mn]" + _EK_ZINCIRI
     if needle.endswith("yagi"):
         # Bileşik adın iyelik eki ek alınca düşer: "tereyagi" -> "tereyagli", "susam yagi" -> "susam yagli".
         govde += "|" + on + re.escape(son[:-1]) + sonek
