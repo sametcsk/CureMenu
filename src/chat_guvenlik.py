@@ -23,7 +23,7 @@ from src.messages import (
     butce_gun_cevabi, karar_kisa_cevabi,
 )
 from src.quality.besin_karari import (
-    DIKKAT, EMIN_DEGIL, KACIN, KBH_KURAL_KIMLIGI, KISIT_YOK, KararKarti, besin_adlarini_cikar, dogrudan_karar_sorusu, karar_kartlari, celiskili_sunumlar,
+    EMIN_DEGIL, KACIN, KBH_KURAL_KIMLIGI, KISIT_YOK, KararKarti, uyari_karti_mi, besin_adlarini_cikar, dogrudan_karar_sorusu, karar_kartlari, celiskili_sunumlar,
 )
 from src.quality.food_constraints import generate_with_safety_repair, resolve_food_constraints_from_snapshot
 from src.quality.ingredient_catalog import normalize_catalog_text
@@ -109,7 +109,7 @@ def _kbh_kartlarini_grupla(kartlar: list[dict]) -> list[dict]:
 
 
 def dogrudan_karar_cevabi(tg: TurGuvenligi, mesaj: str) -> str | None:
-    hedef = [k for k in tg.kartlar if k.karar in (KACIN, DIKKAT) and dogrudan_karar_sorusu(mesaj, k)]
+    hedef = [k for k in tg.kartlar if uyari_karti_mi(k) and dogrudan_karar_sorusu(mesaj, k)]
     return karar_kisa_cevabi([k.sozluk() for k in hedef]) if hedef else None
 
 
@@ -144,7 +144,7 @@ def deterministik_cevap(mesaj: str, *, telefon: str, account_id: str, snapshot, 
 def cikis_kartlari(tg: TurGuvenligi, cevap: str) -> list[KararKarti]:
     """Cevapta adı geçen Kaçın/Dikkat öğelerinin kartları (dışarıda bırakılan adlar sayılmaz)."""
     kartlar = karar_kartlari(tg.fc, tg.ilaclar, list(tg.snapshot.diseases), besin_adlarini_cikar(cevap))
-    return [k for k in kartlar if k.karar in (KACIN, DIKKAT)]
+    return [k for k in kartlar if uyari_karti_mi(k)]
 
 
 def cikis_celiskisi(tg: TurGuvenligi, cevap: str) -> list[str]:

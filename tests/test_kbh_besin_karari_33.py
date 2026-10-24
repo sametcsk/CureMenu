@@ -10,7 +10,7 @@ import pytest
 from src.chat_guvenlik import kart_olayi
 from src.messages import KBH_BESIN_DEGERLENDIR
 from src.quality.besin_karari import (
-    DIKKAT, EMIN_DEGIL, KACIN, KBH_KURAL_KIMLIGI, KISIT_YOK, _sozluk, besin_karari, karar_kartlari,
+    EMIN_DEGIL, KACIN, KBH_KURAL_KIMLIGI, KISIT_YOK, _sozluk, besin_karari, karar_kartlari,
 )
 from src.quality.food_constraints import resolve_food_constraints
 
@@ -59,15 +59,24 @@ def test_bobrek_olmayan_profil_degismedi():
 @pytest.mark.parametrize("ad", ["tuz ikamesi", "potasyumlu tuz", "potasyum klorür"])
 def test_potasyumlu_tuz_ikamesi_dikkat_ve_gerekce(ad):
     (kart,) = _kartlar(["KBH"], adlar=[ad])
-    assert kart.karar == DIKKAT
+    assert kart.karar == EMIN_DEGIL
     assert "Potasyum içerebilir; böbrek hastalığında hekimine danışmadan kullanma." in kart.gerekce
+    assert KBH_BESIN_DEGERLENDIR in kart.gerekce
     assert "disease-kidney-potassium-salt-substitute:v1" in kart.kural_kimlikleri
 
 
 @pytest.mark.parametrize("ad", ["yumurta sarısı", "sosis", "kola gazozu", "coca cola"])
 def test_fosfat_katkili_islenmis_dikkat(ad):
     (kart,) = _kartlar(["Diyaliz"], adlar=[ad])
-    assert kart.karar == DIKKAT and "disease-kidney-phosphate-additive:v1" in kart.kural_kimlikleri
+    assert kart.karar == EMIN_DEGIL and "disease-kidney-phosphate-additive:v1" in kart.kural_kimlikleri
+    assert KBH_BESIN_DEGERLENDIR in kart.gerekce and len(kart.gerekce) >= 2  # özel gerekçe kaybolmaz
+
+
+def test_bobrek_profilinde_hicbir_besin_dikkat_ya_da_kisit_yok_almaz():
+    adlar = ["elma", "muz", "tuz ikamesi", "yumurta sarısı", "sosis", "salam", "kola gazozu", "ekmek", "pirinç", "süt"]
+    for profil in (["KBH"], ["Diyaliz"], ["Böbrek nakli"]):
+        for kart in _kartlar(profil, adlar=adlar):
+            assert kart.karar in (EMIN_DEGIL, KACIN), (profil, kart.yemek, kart.karar)
 
 
 def test_bobrek_ozel_kurallari_taslak_ve_kacin_degil():
@@ -107,7 +116,8 @@ def test_bobrek_serbest_yazimlari_kisit_yok_vermez(yazim):
 
 def test_kolay_makarna_fosfat_kuralini_tetiklemez_kola_gazozu_tetikler():
     assert _kartlar(["KBH"], adlar=["kolay makarna"])[0].karar == EMIN_DEGIL
-    assert _kartlar(["KBH"], adlar=["kola gazozu"])[0].karar == DIKKAT
+    kart = _kartlar(["KBH"], adlar=["kola gazozu"])[0]
+    assert kart.karar == EMIN_DEGIL and "disease-kidney-phosphate-additive:v1" in kart.kural_kimlikleri
 
 
 def test_bobrek_ve_alerji_birlikte_alerji_kacin_kazanir():
@@ -127,9 +137,9 @@ def test_v2_araci_bobrek_profilinde_kisit_yok_onayi_vermez():
 def test_kart_olayi_genel_kbh_kartlarini_tek_satirda_gruplar_diger_kartlari_bozmaz():
     kartlar = _kartlar(["KBH"], adlar=["elma", "muz", "tuz ikamesi"])
     olay = kart_olayi(kartlar)["kartlar"]
-    genel = [k for k in olay if k["karar"] == EMIN_DEGIL]
+    genel = [k for k in olay if k["karar"] == EMIN_DEGIL and k["yemek"] != "tuz ikamesi"]
     assert len(genel) == 1 and genel[0]["yemek"] == "elma, muz"
-    assert [k["yemek"] for k in olay if k["karar"] == DIKKAT] == ["tuz ikamesi"]
+    assert [k["yemek"] for k in olay if k["karar"] == EMIN_DEGIL and k["yemek"] == "tuz ikamesi"] == ["tuz ikamesi"]  # özel gerekçeli kart ayrı kalır
     assert len(kartlar) == 3  # gruplama yalnız gösterimdir; kartlar (çelişki denetimi) aynen kalır
 
 
@@ -137,3 +147,17 @@ def test_kart_olayi_diger_emin_degilim_nedenlerini_gruplamaz():
     fc = resolve_food_constraints({"hastaliklar": [], "alerjiler": ["xyzbilinmeyen"]})
     kartlar = karar_kartlari(fc, [], [], ["elma", "muz"])
     assert [k["yemek"] for k in kart_olayi(kartlar)["kartlar"]] == ["elma", "muz"]
+
+
+def test_ozel_gerekceli_bobrek_karti_cikis_denetimine_girer_genel_kart_girmez():
+    from src.quality.besin_karari import celiskili_sunumlar, uyari_karti_mi
+
+    kartlar = _kartlar(["KBH"], adlar=["tuz ikamesi", "sosis", "elma"])
+    assert [uyari_karti_mi(k) for k in kartlar] == [True, True, False]
+    assert celiskili_sunumlar("KCl tuz ikamesi harika, rahatça kullan.", kartlar)
+    assert not celiskili_sunumlar("Elma harika bir ara öğün.", kartlar)
+
+
+def test_ozel_kimlikli_bobrek_kartlari_gruplanmaz():
+    olay = kart_olayi(_kartlar(["KBH"], adlar=["tuz ikamesi", "sosis", "elma", "muz"]))["kartlar"]
+    assert sorted(k["yemek"] for k in olay) == ["elma, muz", "sosis", "tuz ikamesi"]
