@@ -604,6 +604,20 @@ def test_j_kalori_hedefi_yoksa_yalniz_bilgi(kur):
     assert r.tur == "bilgi" and not r.yeni_oranlar and not r.yeni_yemekler and r.ham["degisiklikler"] == [], r.ham
 
 
+def test_j2_bobrek_profilinde_hicbir_yolda_kayitli_kisit_bulunmadi_cikmaz():
+    """Görev 33: KBH/yetmezlik/diyaliz/nakil → besin kartı çekirdeği (sohbet, v2 aracı, graf aynı çekirdeği çağırır)."""
+    from src.quality.besin_karari import KISIT_YOK, besin_karari
+    from src.quality.food_constraints import resolve_food_constraints
+
+    besinler = ["elma", "muz", "patates", "domates", "ekmek", "süt", "yoğurt", "yumurta", "tavuk", "pirinç",
+                "mercimek", "nohut", "ıspanak", "havuç", "salatalık", "portakal", "badem", "peynir", "zeytinyağı", "bal"]
+    for hastalik in ("Kronik böbrek hastalığı", "KBH", "Böbrek yetmezliği", "Diyaliz", "Böbrek nakli"):
+        fc = resolve_food_constraints({"hastaliklar": [hastalik], "alerjiler": [], "ilaclar": []})
+        kartlar = [besin_karari(fc, [], [hastalik], ad) for ad in besinler]
+        assert not [k.yemek for k in kartlar if k.karar == KISIT_YOK], hastalik
+        assert all("Kayıtlı kısıt bulunmadı" not in " ".join(k.gerekce) for k in kartlar)
+
+
 # ── k. Duyarlılık kanıtı: güvenlik denetimi kapanınca yasaklı aday ÖNERİLİR (testler gerçek bir kapıyı ölçer) ──
 
 

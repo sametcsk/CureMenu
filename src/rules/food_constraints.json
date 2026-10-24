@@ -1,5 +1,5 @@
 {
-  "version": "food_constraints:v21",
+  "version": "food_constraints:v22",
   "ingredient_groups": {
     "cow_milk": {
       "aliases": [
@@ -123,6 +123,14 @@
         "soya"
       ],
       "teyit_aliases": ["döner", "hamsi tava", "köfte", "lokma", "supangle", "açma", "kek", "pasta", "pişi", "sandviç", "mücver"]
+    },
+    "potassium_salt_substitute": {
+      "aliases": ["tuz ikamesi", "tuz ikameleri", "potasyumlu tuz", "potasyum klorür", "lo-salt", "lo salt"],
+      "allowed_prefixes": []
+    },
+    "phosphate_additive_processed": {
+      "aliases": ["yumurta sarısı", "işlenmiş et", "hazır işlenmiş gıda", "işlenmiş gıda", "sosis", "salam", "kola içeceği", "kolalı içecek", "kola gazozu", "coca cola", "cola"],
+      "allowed_prefixes": []
     },
     "offal": {
       "aliases": ["sakatat", "ciğer", "böbrek eti", "dana böbrek", "kuzu böbrek", "işkembe"],
@@ -322,12 +330,34 @@
     {
       "rule_id": "disease-kidney-review:v1",
       "profile_field": "hastaliklar",
-      "profile_aliases": ["kronik böbrek hastalığı", "böbrek hastalığı", "chronic kidney disease", "ckd"],
+      "profile_aliases": ["kronik böbrek hastalığı", "böbrek hastalığı", "chronic kidney disease", "ckd", "kbh", "kronik böbrek yetmezliği", "böbrek yetmezliği", "böbrek yetersizliği", "kby", "renal yetmezlik", "böbrek nakli", "böbrek nakil", "böbrek transplantı", "renal transplant", "kidney transplant", "diyaliz", "diyalizi", "hemodiyaliz", "periton diyalizi", "dialysis", "diyalize", "diyalizden", "diyalizde", "böbrek yetmezliğim", "böbrek nakilli", "nefropati", "kbhli", "kbh'li"],
       "ingredient_group": null,
       "catalog_conditions": [],
       "outcome": "caution",
       "always_review": true,
       "message": "Böbrek hastalığında kişisel porsiyon ve güncel tahliller uzmanla değerlendirilmelidir."
+    },
+    {
+      "rule_id": "disease-kidney-potassium-salt-substitute:v1",
+      "durum": "taslak_diyetisyen_onayi_bekliyor",
+      "onaylayan": null,
+      "profile_field": "hastaliklar",
+      "profile_aliases": ["kronik böbrek hastalığı", "böbrek hastalığı", "chronic kidney disease", "ckd", "kbh", "kronik böbrek yetmezliği", "böbrek yetmezliği", "böbrek yetersizliği", "kby", "renal yetmezlik", "böbrek nakli", "böbrek nakil", "böbrek transplantı", "renal transplant", "kidney transplant", "diyaliz", "diyalizi", "hemodiyaliz", "periton diyalizi", "dialysis", "diyalize", "diyalizden", "diyalizde", "böbrek yetmezliğim", "böbrek nakilli", "nefropati", "kbhli", "kbh'li"],
+      "ingredient_group": "potassium_salt_substitute",
+      "catalog_conditions": [],
+      "outcome": "caution",
+      "message": "Potasyum içerebilir; böbrek hastalığında hekimine danışmadan kullanma."
+    },
+    {
+      "rule_id": "disease-kidney-phosphate-additive:v1",
+      "durum": "taslak_diyetisyen_onayi_bekliyor",
+      "onaylayan": null,
+      "profile_field": "hastaliklar",
+      "profile_aliases": ["kronik böbrek hastalığı", "böbrek hastalığı", "chronic kidney disease", "ckd", "kbh", "kronik böbrek yetmezliği", "böbrek yetmezliği", "böbrek yetersizliği", "kby", "renal yetmezlik", "böbrek nakli", "böbrek nakil", "böbrek transplantı", "renal transplant", "kidney transplant", "diyaliz", "diyalizi", "hemodiyaliz", "periton diyalizi", "dialysis", "diyalize", "diyalizden", "diyalizde", "böbrek yetmezliğim", "böbrek nakilli", "nefropati", "kbhli", "kbh'li"],
+      "ingredient_group": "phosphate_additive_processed",
+      "catalog_conditions": [],
+      "outcome": "caution",
+      "message": "Hazır-işlenmiş gıdalar ve yumurta sarısı fosfor yükü nedeniyle böbrek hastalığında sınırlanır; miktarı diyetisyeninle belirle."
     },
     {
       "rule_id": "allergy-mustard:v1",

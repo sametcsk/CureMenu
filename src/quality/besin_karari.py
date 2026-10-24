@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-from src.messages import FISTIK_TURU_BELIRTILMEMIS
+from src.messages import FISTIK_TURU_BELIRTILMEMIS, KBH_BESIN_DEGERLENDIR
 from src.medical_knowledge.safety_checker import check_medication_food_safety
 from src.quality.food_constraints import ResolvedFoodConstraints, avoided_ingredients_in_text, tr_lower
 from src.quality.ingredient_catalog import normalize_catalog_text
@@ -31,6 +31,7 @@ from src.rules.registry import load_food_constraint_registry, load_ingredient_ca
 
 KACIN, EMIN_DEGIL, DIKKAT, KISIT_YOK = "Kaçın", "Emin değilim", "Dikkat", "Kayıtlı kısıt bulunmadı"
 KISIT_YOK_NOTU = "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+KBH_KURAL_KIMLIGI = "disease-kidney-review:v1"  # böbrek/diyaliz/nakil profilinde her zaman tetiklenen genel kural
 _VERI = Path(__file__).resolve().parents[2] / "data"
 # Bir adı aday yapmayan genel kelimeler (sözlüklerde tek başına geçebilir).
 _GENEL = frozenset({"su", "tuz", "yag", "seker", "et", "sut urunleri", "yemek", "ogun", "tatli", "icecek", "meyve", "sebze"})
@@ -198,6 +199,12 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
         if cozumsuz:
             gerekce.append("Profildeki bazı alerji kayıtları çözümlenemedi.")
             kimlik.append("profile:unresolved")
+    elif any(e.get("rule_id") == KBH_KURAL_KIMLIGI for e in fc.evidence):
+        # Görev 33: böbrek profilinde uygunluk evreye/tahlile bağlı; kuralın yokluğu onay gibi okunamaz.
+        # Dikkat veren besin de "Emin değilim" olur (sıra tutarlılığı); özel gerekçe korunur, genel metin eklenir.
+        karar = EMIN_DEGIL
+        gerekce.append(KBH_BESIN_DEGERLENDIR)
+        kimlik.append(KBH_KURAL_KIMLIGI)
     elif temkin or ilac["severity"] == "caution":
         karar = DIKKAT
     else:
@@ -288,13 +295,21 @@ def _yan_cumleler(cumle: str) -> list[tuple[str, bool]]:
     return [(c, z) for c, z in sonuc if c.strip()]
 
 
+def uyari_karti_mi(k: KararKarti) -> bool:
+    """Kaçın/Dikkat kartı ya da böbrek profilinde özel gerekçeli (Dikkat'ten düşen) "Emin değilim" kartı.
+    Saf genel böbrek kartı (yalnız KBH kimliği) her besin için üretilir; çıkış denetimini aşırı tetiklemesin diye hariç."""
+    if k.karar in (KACIN, DIKKAT):
+        return True
+    return k.karar == EMIN_DEGIL and KBH_KURAL_KIMLIGI in k.kural_kimlikleri and len(k.kural_kimlikleri) > 1
+
+
 def celiskili_sunumlar(cevap: str, kartlar: list[KararKarti]) -> list[str]:
     """Kural kararıyla çelişen sunumlar. YAPISAL kural: Kaçın öğesi bir (yan) cümlede geçiyor ve aynı yan cümlede
     olumsuzlama/uyarı yoksa çelişkidir; olumlu kalıp aranmaz. "danış/hekim" uyarı SAYILMAZ (25c). Yan cümleler ";" ve
     "ama/fakat/ancak/lakin" ile ayrılır; zıtlıktan sonra öğesiz ve başka besinsiz bir yargı önceki Kaçın öğesine aittir.
     Dikkat öğesi: olumlu ve niteleyicisiz sunum. Soru cümleleri sunum sayılmaz; yoksun sıfatlı ad eşleşmez.
     Dönen: çelişen öğe adları."""
-    kararlar = {normalize_catalog_text(k.yemek): k for k in kartlar if k.karar in (KACIN, DIKKAT)}
+    kararlar = {normalize_catalog_text(k.yemek): k for k in kartlar if uyari_karti_mi(k)}
     if not kararlar:
         return []
     bulunan: list[str] = []

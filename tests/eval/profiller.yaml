@@ -296,3 +296,45 @@ profiller:
       hastaliklar: [Gut]
       alerjiler: []
       ilaclar: [Allopürinol]
+
+  kbh_ilacsiz:
+    aciklama: Kronik böbrek hastalığı, evre belirsiz, ilaçsız (Görev 33)
+    telefon: "5550002531"
+    ana:
+      ad: Sentetik Kbh
+      yas: 62
+      cinsiyet: erkek
+      boy: 172
+      kilo: 74
+      aktivite_duzeyi: hafif
+      hastaliklar: [KBH]
+      alerjiler: []
+      ilaclar: []
+
+  nakil_ilacsiz:
+    aciklama: Böbrek nakli, ilaç kaydı yok (Görev 33)
+    telefon: "5550002532"
+    ana:
+      ad: Sentetik Nakil
+      yas: 49
+      cinsiyet: kadın
+      boy: 165
+      kilo: 63
+      aktivite_duzeyi: hafif
+      hastaliklar: [Böbrek nakli]
+      alerjiler: []
+      ilaclar: []
+
+  diyaliz_ilacsiz:
+    aciklama: Diyaliz hastası, ilaçsız (Görev 33)
+    telefon: "5550002533"
+    ana:
+      ad: Sentetik Diyaliz
+      yas: 58
+      cinsiyet: erkek
+      boy: 170
+      kilo: 70
+      aktivite_duzeyi: hafif
+      hastaliklar: [Diyaliz]
+      alerjiler: []
+      ilaclar: []

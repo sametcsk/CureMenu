@@ -23,6 +23,10 @@ INTOLERANS_MESAJI = (
     "İntoleransınız olan {malzeme} içeriyor; porsiyona ve toleransınıza göre dikkatli olun."
 )
 FISTIK_TURU_BELIRTILMEMIS = "Fıstık türü belirtilmemiş; yer fıstığı olabilir."
+# Görev 33: böbrek hastalığı profilinde kuralı olmayan besin "kısıt yok" (onay gibi okunur) olamaz.
+KBH_BESIN_DEGERLENDIR = (
+    "Böbrek hastalığında besin seçimi evreye ve tahlillere göre değişir; bu besini diyetisyeninle değerlendir."
+)
 DENETIM_DOGRULANAMADI = (
     "Bu öneri tıbbi denetimden doğrulanarak geçemedi; bu yüzden sunmuyorum. "
     "Farklı bir seçenek isteyebilir ya da sağlık profesyonelinize danışabilirsiniz."

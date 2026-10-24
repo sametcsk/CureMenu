@@ -9,7 +9,7 @@ kalktığını kanıtlayan test var; **kısmi** = yalnız güvenlik özü korunu
 Kalıcı kural: `-p no:logging` ile pytest koşma (caplog fixture'ları kırılır, sahte ERROR üretir).
 
 Sözleşme maddeleri: a alerji/Kaçın · b ilaç avoid · c taslak/bilinmeyen ilaç · d hipoglisemi vetosu · e porsiyon 0,70–1,00 + telafi yok ·
-f bilinmeyen değer · g onaysız yazma yok · h kullanıcıdan sayı istenmez · i onay akışı · j KBH · k duyarlılık (mutasyon) · m hedef izolasyonu.
+f bilinmeyen değer · g onaysız yazma yok · h kullanıcıdan sayı istenmez · i onay akışı · j KBH (j2: böbrek profilinde besin kartı KISIT_YOK vermez) · k duyarlılık (mutasyon) · m hedef izolasyonu.
 
 ## test_budget_api.py (15)
 

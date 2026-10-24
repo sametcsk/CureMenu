@@ -130,7 +130,9 @@
         43,
         44,
         45,
-        46
+        46,
+        96,
+        113
       ],
       "discovery_terms": [
         "dietary sodium",
@@ -138,6 +140,26 @@
         "potassium",
         "CKD"
       ]
+    },
+    "tr_sb_kbh_klinik_protokol_2020": {
+      "filename": "tr_saglik_bakanligi_kbh_klinik_protokol_2020.pdf",
+      "url": "https://sivasnumunedh.saglik.gov.tr/Eklenti/297730/0/kronik-bobrek-hastaligi-klinik-protokolupdf.pdf",
+      "sha256": "002353898F2857AD03EE6A934BAE3A0743668B5BE2793C083278AA2623EC76E6",
+      "indirme_tarihi": "2026-10-24",
+      "authority": "T.C. Sağlık Bakanlığı, Kronik Böbrek Hastalığı Klinik Protokolü (Versiyon 1.0, 2020)",
+      "authority_tier": 1,
+      "source_role": "clinical_guideline",
+      "included_pages": [
+        31,
+        32
+      ],
+      "discovery_terms": [
+        "fosfor",
+        "potasyum",
+        "inorganik fosfor",
+        "hiperpotasemi"
+      ],
+      "not": "Türk Nefroloji Derneği kılavuzu DEĞİL (TND beslenme kılavuzu bulunamadı). KDOQI 2020 (AJKD) yayıncı 403 verdiği için indirilemedi; bu kayıt KDOQI yerine geçmez."
     },
     "eaaci_food_allergy_2024": {
       "filename": "eaaci_food_allergy_guideline_2024.pdf",
@@ -682,6 +704,54 @@
         "rakı": "alkollü içecek adı; etikette geçmez, yorumlanmıştır",
         "viski": "alkollü içecek adı; etikette geçmez, yorumlanmıştır"
       }
+    }
+  },
+  "hastalik_kurallari": {
+    "disease-kidney-potassium-salt-substitute:v1": {
+      "source_id": "kdigo_ckd_2024",
+      "pages": [
+        113
+      ],
+      "sections": [
+        "Potassium: processed foods, dairy, juices and salt substitutes (Figure 33)"
+      ],
+      "evidence_summary": "KDIGO 2024 s.113: potasyum klorürlü tuz ikameleri, potasyum katkılı işlenmiş gıdalar, et, süt ürünleri ve meyve suları emilebilir potasyumca taze bitkisel gıdalardan zengindir. Kılavuz 'kaçın' demez; KBH profilinde evre/hiperkalemi bilinmediği için seviye Dikkat (taslak). KDIGO s.96 genel nüfusta KCl'li tuz ikamesi RCT'lerini anar; KBH'de uygunluğu hekime bırakılır.",
+      "evidence_class": "clinical_guideline",
+      "verification_status": "source_verified",
+      "clinical_review_status": "pending",
+      "durum": "taslak_diyetisyen_onayi_bekliyor",
+      "onaylayan": null,
+      "yorumlanan_terimler": {
+        "tuz ikamesi": "kılavuzda 'salt substitutes made with potassium chloride'in Türkçe karşılığı",
+        "potasyumlu tuz": "aynı ifadenin eş anlamlısı; kılavuzda birebir geçmez",
+        "lo-salt": "ticari ad; kılavuzda geçmez, potasyum klorürlü tuz ikamesi olarak yorumlandı"
+      },
+      "kapsam_notu": "KBH evresi profilde yok; Dikkat seviyesi evre-bağımsız en hafif uyarıdır. Daha sıkı seviye diyetisyen onayıyla."
+    },
+    "disease-kidney-phosphate-additive:v1": {
+      "source_id": "tr_sb_kbh_klinik_protokol_2020",
+      "pages": [
+        31
+      ],
+      "sections": [
+        "11.4.3 Mineral ve Kemik Bozukluklarının Tedavisi"
+      ],
+      "evidence_summary": "T.C. Sağlık Bakanlığı KBH Klinik Protokolü s.31: erişkinde diyetle fosfor <1000 mg/gün; 'yüksek miktarda inorganik fosfor içeren hazır-işlenmiş gıdalar ile fosfor/protein oranı yüksek besinlerin (örneğin yumurta sarısı) alımı kısıtlanmalı'. Dil 'kısıtlanmalı' (kaçınılmalı değil) → seviye Dikkat (taslak). Tek bir besine ad vermez; yalnız 'yumurta sarısı' adıyla geçer.",
+      "evidence_class": "national_clinical_protocol",
+      "verification_status": "source_verified",
+      "clinical_review_status": "pending",
+      "durum": "taslak_diyetisyen_onayi_bekliyor",
+      "onaylayan": null,
+      "yorumlanan_terimler": {
+        "yumurta sarısı": "protokolde adıyla geçer",
+        "hazır işlenmiş gıda": "protokolde birebir: 'hazır-işlenmiş gıdalar'",
+        "işlenmiş gıda": "aynı ifadenin kısa yazımı",
+        "işlenmiş et": "kategori adı; protokolde geçmez, yorumlanmıştır (yanlış-pozitif olabilir; muhafazakâr yön)",
+        "sosis": "işlenmiş et örneği; protokolde geçmez, yorumlanmıştır",
+        "salam": "işlenmiş et örneği; protokolde geçmez, yorumlanmıştır",
+        "kola içeceği": "fosfat katkılı içecek örneği; protokolde geçmez, yorumlanmıştır; yalın \"kola\" kelime sınırı olmadığı için (kolay) alias DEĞİL"
+      },
+      "kapsam_notu": "Potasyum için protokol s.32 GFH<30 koşuluyla besin listesi verir (kuru fasulye, patates, kavun, turunçgiller, muz, kayısı, üzüm, avokado, hurma). Evre profilde olmadığı için bu besinler ayrı kural almaz; genel KBH kartı 'Emin değilim' verir (Görev 33)."
     }
   },
   "kural_bulunamayan_ilaclar": {
