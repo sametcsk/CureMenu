@@ -5,7 +5,7 @@ Revises: 20260926_0010
 Create Date: 2026-09-30
 
 Öğün durumu dört değerlidir: satır yok = girilmedi; 'yedim' / 'farkli' / 'yemedim'.
-Girilmedi bilerek saklanmaz. `src/db/core.py:_faz0011_ogun_durumu_ve_hedef_onayi`
+Girilmedi bilerek saklanmaz. `src/db/sema_ek.py:_faz0011_ogun_durumu_ve_hedef_onayi`
 ile aynı şemayı üretir.
 """
 

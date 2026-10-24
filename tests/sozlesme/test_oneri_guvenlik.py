@@ -623,7 +623,7 @@ ONERI_SOZLUGU = re.compile(r"""["'](porsiyon_kucult|yemek_degistir|telafi_oneril
 KAYITLI_DOSYALAR = {
     "src/budget/oneri.py": "üretici (donmus_servis sağlayıcısı)",
     "src/budget/servis.py": "orkestrasyon (donmus_servis sağlayıcısı)",
-    "src/db/core.py": "DDL CHECK (üretici değil)",
+    "src/db/sema_ek.py": "DDL CHECK (üretici değil; Görev 32: core.py bölmesiyle _BUTCE_DDL buraya taşındı)",
 }
 
 

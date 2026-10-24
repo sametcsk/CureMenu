@@ -94,7 +94,7 @@ Serbest Türkçe metinden klinik sayı (kalori, makro, doz) regex ile çıkarıl
 
 These files already exceed the 800-line ceiling (verified 27 Sep 2026 with `wc -l`): `src/routers/chat.py` (1646), `src/routers/tools.py` (1462), `src/nodes.py` (1188 — was 1026 on 20 Sep; grew with security fix `5dd5859` and the 27 Sep auditor fixes), `src/curebot_intent.py` (1058). Flag only changes that make them **longer**.
 
-Added 14 Oct 2026 (Görev 23c): `src/db/core.py` (1156 — 800 sınırı üstü; `_ensure_db` göç paritesi fazlara bölünmeli). Taslak eşikler diyetisyen onayı bekliyor: `src/budget/haftalik.py` "yoğun dilim" (`DILIM_MIN_ASIM_GUNU`, `DILIM_YOGUNLUK_ESIGI`) ve "tekrarlayan aşım" (`TEKRARLAYAN_ASIM_ESIGI`, `MIN_VERI_GUNU`).
+Added 14 Oct 2026 (Görev 23c): `src/db/core.py` borcu Görev 32'de kapandı (bölme: `baglanti.py`, `sema_tablolar.py`, `sema_kimlik.py`, `sema_ek.py`; `core.py` ~280 satır orkestratör + yeniden ihraç; yeni modüller `core`'u import etmez, test: `tests/test_db_core_bolme_32.py`). Taslak eşikler diyetisyen onayı bekliyor: `src/budget/haftalik.py` "yoğun dilim" (`DILIM_MIN_ASIM_GUNU`, `DILIM_YOGUNLUK_ESIGI`) ve "tekrarlayan aşım" (`TEKRARLAYAN_ASIM_ESIGI`, `MIN_VERI_GUNU`).
 
 `src/database.py` is **no longer debt** — it is a 130-line façade over the `src/db/` package (18 modules). Never edit it directly; change the module under `src/db/` and re-export from `src/db/__init__.py` if needed.
 
@@ -121,7 +121,7 @@ Also known: routers re-implement the bounded repair loop inline instead of calli
 - Her commit sonrası kullanıcıya "bu noktada /clear önerilir" notu düş.
 - Rapor kısa olabilir ama ham son satırlar, `dosya:satır` ve sayılar ASLA kısaltılmaz.
 
-Added 17 Oct 2026 (Görev 28-2 merge, borç): v2 widget'a bağlanınca (25e) geri bildirim akışı v2 `mesaj_id`/`mod`/`kullanilan_araclar`'na bağlanmalı (bugün widget yalnız v1 SSE `mesaj_id` olayını kullanıyor, `yol="v1"`). `/api/analytics/event` anonim 500'ün kök nedeni bulunamadı (4 senaryoda yeniden üretilemedi; `_optional_account` savunması + `tests/test_analytics_anonim_olay.py` var). `src/db/core.py` 1159 satır (geri bildirim DDL çağrısı için +3).
+Added 17 Oct 2026 (Görev 28-2 merge, borç): v2 widget'a bağlanınca (25e) geri bildirim akışı v2 `mesaj_id`/`mod`/`kullanilan_araclar`'na bağlanmalı (bugün widget yalnız v1 SSE `mesaj_id` olayını kullanıyor, `yol="v1"`). `/api/analytics/event` anonim 500'ün kök nedeni bulunamadı (4 senaryoda yeniden üretilemedi; `_optional_account` savunması + `tests/test_analytics_anonim_olay.py` var).
 
 Added 17 Oct 2026 (Görev 28-3b, bilinçli kabul): (1) Şifre sıfırlamada hedefli kilitleme — e-postayı bilen biri 5 yanlış denemeyle hesabın açık kodunu yakıp saatlik hesap sınırını doldurabilir (hizmet engelleme; admin yeni kod üretir). Hesap başına sınır IP'ye bağlı olmadığı için bu bedelle seçildi. (2) Şifre sıfırlama/değiştirmeden sonra eski access token ≤15 dk geçerli kalır (`pv` yalnız yenileme jetonunda denetlenir): beta için kabul, sonra değerlendirilecek.
 
@@ -133,4 +133,4 @@ Added 21 Oct 2026 (Görev 30-0): plan/porsiyon/yemek değişikliği ÖNEREN her 
 
 Added 21 Oct 2026 (Görev 30-0c): pytest `-p no:logging` ile KOŞMA — caplog fixture'larını kırar (13 sahte ERROR). Silinen Görev 29 testleri ↔ koruyan test eşlemesi `tests/sozlesme/README.md`.
 
-Added 22 Oct 2026 (Görev 31): Tam pakette herhangi bir kırmızı varken merge yapılmaz; "tek başına geçiyor" merge gerekçesi değildir (kararsız test = çözülmemiş hata; kök neden bulunur). `src/db/core.py` 1174 satır (WAL eşzamanlı geçiş düzeltmesi için +13).
+Added 22 Oct 2026 (Görev 31): Tam pakette herhangi bir kırmızı varken merge yapılmaz; "tek başına geçiyor" merge gerekçesi değildir (kararsız test = çözülmemiş hata; kök neden bulunur).

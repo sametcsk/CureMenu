@@ -4,7 +4,7 @@ Revision ID: 20261007_0016
 Revises: 20261006_0015
 Create Date: 2026-10-07
 
-`_ensure_db()` (src/db/core.py `_faz0016_makro_ek`) ile AYNI şema. Mevcut satırlar 0 (ek değil) olur;
+`_ensure_db()` (src/db/sema_ek.py `_faz0016_makro_ek`) ile AYNI şema. Mevcut satırlar 0 (ek değil) olur;
 eski çakışmalar silinmez, `gunluk_durum` onları "çakışma" olarak raporlar.
 """
 

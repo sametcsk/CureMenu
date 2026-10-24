@@ -4,7 +4,7 @@ Revision ID: 20261006_0015
 Revises: 20261005_0014
 Create Date: 2026-10-06
 
-`_ensure_db()` (src/db/core.py `_BUTCE_DDL`) ile AYNI şema. `budget_portions.oran` CHECK'i porsiyonun
+`_ensure_db()` (src/db/sema_ek.py `_BUTCE_DDL`) ile AYNI şema. `budget_portions.oran` CHECK'i porsiyonun
 %70'in altına küçültülmesini veritabanı düzeyinde engeller.
 """
 
