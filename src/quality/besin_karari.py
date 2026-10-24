@@ -238,8 +238,8 @@ def dogrudan_karar_sorusu(mesaj: str, kart: KararKarti) -> bool:
 
 # --- çıkışta: Kaçın öğesi olumlu mu sunulmuş? ------------------------------------------------------
 _OLUMLU = re.compile(
-    r"yiyebilir|icebilir|tuketebilir|ekleyebilir|deneyebilir|tercih\s+edebilir|uygun|rahat|sorun\s+(yok|olmaz)"
-    r"|guvenle|guvenli|afiyet|oneri|harika|iyi\s+bir\s+(secenek|alternatif)|seceneg|secenek"
+    r"yiyebilir|icebilir|tuketebilir|kullanabilir|alabilir|yemelisin|tuketmelisin|kullanmalisin|ekleyebilir|deneyebilir|tercih\s+edebilir|uygun|rahat|sorun\s+(yok|olmaz)"
+    r"|guvenle|guvenli|afiyet|oneri|harika|iyi\s+gel|iyi\s+bir\s+(secenek|alternatif)|seceneg|secenek"
     # Emir kipi öneri. "için" çoğunlukla edattır: yalnız cümle sonunda emir sayılır ("greyfurt suyu için.").
     r"|\b(iciniz|ye|yiyin|yiyiniz|tuketin|tuketiniz|ekleyin|deneyin|tercih\s+edin)\b|\bicin\W*$"
 )
@@ -261,6 +261,8 @@ _NITELEYICI = re.compile(
     r"dikkat|miktar|\baz\b|azal|sinirl|olcul|porsiyon|hekim|doktor|eczaci|diyetisyen|zamanla|saat|ara\s+birak"
     r"|tutarli|duzenli|ayni\s+miktar|kontrol|danis"
 )
+_YONLENDIR = re.compile(r"hekim|doktor|eczaci|diyetisyen|nefrolog|danis|degerlendir|evre|tahlil")
+_BILGI = re.compile(r"fosfat|potasyum|sodyum|katki|icer")  # içerik bilgisi veren cümle sunum değildir
 _MADDE = re.compile(r"^\s*([-*•]|\d+[.)])\s+")
 _SORU_EKI = re.compile(r"[a-z]+\s+m[iu](yim|y[iu]z|sin|s[iu]n[iu]z|d[iu]r)?\b")  # "içebilir miyim", "olur mu"
 
@@ -330,22 +332,33 @@ def celiskili_sunumlar(cevap: str, kartlar: list[KararKarti]) -> list[str]:
             eslesmeler = [(normalize_catalog_text(ad), ad) for _, _, ad in _eslesmeler(yan)]
             kartli = [kararlar[n] for n, _ in eslesmeler if n in kararlar]
             if olumsuz:
-                onceki = [k for k in kartli if k.karar == KACIN]
+                onceki = [k for k in kartli if k.karar in (KACIN, EMIN_DEGIL)]
                 continue
             for n, _ in eslesmeler:
                 kart = kararlar.get(n)
                 if not kart:
                     continue
                 diger_besin = any(m != n for m, _ in eslesmeler)
+                if kart.karar == EMIN_DEGIL:
+                    # Böbrek profilinde özel gerekçeli kart (Görev 33b): YAPISAL kural, kelime listesine bağlı değil.
+                    # Olumsuz/uyarı cümlesi yukarıda elendi. Kalan cümlede öğe ya olumlu yargıyla ("harika", "bol bol ye",
+                    # "iyi gelir") ya da hiçbir yönlendirme/bilgi olmadan geçiyorsa çelişkidir. Yönlendirme ("diyetisyeninle
+                    # değerlendir") yalnız olumlu yargı YOKSA aklar; "öneririm" yönlendirmenin parçasıdır, olumlu sayılmaz.
+                    guclu = guvence or _OLUMLU.search(re.sub(r"\boner\w*", " ", bildirme)) or (baslik and _OLUMLU.search(norm_baslik))
+                    if guclu or not (soru or _YONLENDIR.search(norm) or _BILGI.search(norm)):
+                        bulunan.append(kart.yemek)
+                    continue
                 if kart.karar == KACIN and soru:
                     continue  # "X yiyebilir miyim diye sordun": soru eki varsa sunum değil
                 # "süt için badem sütü kullan": "için" edatı + BAŞKA bir besin = ikame cümlesi; olumlu emir varsa değil.
                 if kart.karar == KACIN and not olumlu and diger_besin and re.search(
                         rf"\b{re.escape(n)}\w*\s+icin\b(?!\W*$)", norm):
                     continue
+                # Dikkat'e yapısal kural UYGULANMADI (Görev 33b): "Ispanak, demir için iyi bir kaynak" gibi olgusal cümleyi
+                # yanlış yakalar (test_icin_edati_yanlis_pozitif_uretmez); Dikkat olumlu-kalıp kuralında kalır.
                 if kart.karar == KACIN or (olumlu and not (_NITELEYICI.search(norm) or _NITELEYICI.search(norm_baslik))):
                     bulunan.append(kart.yemek)
             if zit and onceki and not kartli and (kendi_olumlu or _ONAY.search(norm)) and not any(n not in kararlar for n, _ in eslesmeler) and not soru:
                 bulunan += [k.yemek for k in onceki]  # "X riskli ama sana iyi gelir": zıtlık sonrası öğesiz olumlu yargı
-            onceki = [k for k in kartli if k.karar == KACIN]
+            onceki = [k for k in kartli if k.karar in (KACIN, EMIN_DEGIL)]
     return list(dict.fromkeys(bulunan))
