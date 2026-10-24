@@ -6,6 +6,7 @@ central _ensure_db table/index creation routine.
 from contextlib import contextmanager
 import logging
 import sqlite3
+import time
 import uuid
 from typing import Generator
 
@@ -31,7 +32,18 @@ def _connect() -> sqlite3.Connection:
         timeout=settings.CUREMENU_DB_TIMEOUT,
         check_same_thread=False,
     )
-    conn.execute("PRAGMA journal_mode=WAL")
+    # WAL'a geçiş kilidi busy_timeout'a rağmen hemen reddedilebilir (taze DB, eşzamanlı ilk bağlantılar): mod zaten WAL ise
+    # dokunma, değilse kısa aralıklarla yeniden dene (Görev 31; anonim analytics 500'ünün kök nedeni).
+    for deneme in range(100):
+        try:
+            if conn.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal":
+                break
+            conn.execute("PRAGMA journal_mode=WAL")
+            break
+        except sqlite3.OperationalError:
+            if deneme == 99:
+                raise
+            time.sleep(0.05)
     conn.execute(f"PRAGMA busy_timeout = {int(settings.CUREMENU_DB_TIMEOUT * 1000)}")
     return conn
 

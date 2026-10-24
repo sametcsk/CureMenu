@@ -132,3 +132,5 @@ Added 17 Oct 2026 (Görev 29, borç): (1) Eski `budget_habits` kayıtları artı
 Added 21 Oct 2026 (Görev 30-0): plan/porsiyon/yemek değişikliği ÖNEREN her yeni kod `tests/sozlesme/test_oneri_guvenlik.py` `SAGLAYICILAR`'a kayıtlı olmalı (statik test `test_oneri_ureten_dosya_kayitli` zorlar). **Görev 30:** v2 aracı alerjili profilde de güvenli öneri üretebilmeli (bugün alerjili profilde `siki` süzgeç her adayı "içerik bilgisi yeterli değil" diye eler; kontrol testi `test_a_kontrol_alerjisiz_profilde_ayni_adaylar_onerilir`).
 
 Added 21 Oct 2026 (Görev 30-0c): pytest `-p no:logging` ile KOŞMA — caplog fixture'larını kırar (13 sahte ERROR). Silinen Görev 29 testleri ↔ koruyan test eşlemesi `tests/sozlesme/README.md`.
+
+Added 22 Oct 2026 (Görev 31): Tam pakette herhangi bir kırmızı varken merge yapılmaz; "tek başına geçiyor" merge gerekçesi değildir (kararsız test = çözülmemiş hata; kök neden bulunur). `src/db/core.py` 1174 satır (WAL eşzamanlı geçiş düzeltmesi için +13).
