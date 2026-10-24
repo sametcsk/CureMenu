@@ -1674,7 +1674,11 @@ def test_chat_family_followup_and_nutrition_overwhelm_use_structured_context(cli
     assert dinner.status_code == followup.status_code == overwhelmed.status_code == 200
     assert "Aile için sade" in dinner.text
     assert "Önceki akşam öğününü" in followup.text
-    assert "Böbrek hastalığında" not in followup.text
+    # Görev 33: böbrek profilinde anılan besin için "Emin değilim" kartı ayrı `karar_karti` olayında gelir (kasıtlı);
+    # asistanın kendi metni böbrek uyarısı dayatmaz.
+    asistan_metni = "\n\n".join(b for b in followup.text.split("\n\n") if not b.startswith("event: karar_karti"))
+    assert "Böbrek hastalığında" not in asistan_metni
+    assert "event: karar_karti" in followup.text and "Böbrek hastalığında besin seçimi" in followup.text
     assert "yorucu olabilir" in overwhelmed.text
     assert [call[0].intent for call in generated_calls] == [
         "meal_recommendation",

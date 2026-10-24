@@ -23,7 +23,7 @@ from src.messages import (
     butce_gun_cevabi, karar_kisa_cevabi,
 )
 from src.quality.besin_karari import (
-    DIKKAT, KACIN, KISIT_YOK, KararKarti, besin_adlarini_cikar, dogrudan_karar_sorusu, karar_kartlari, celiskili_sunumlar,
+    DIKKAT, EMIN_DEGIL, KACIN, KBH_KURAL_KIMLIGI, KISIT_YOK, KararKarti, besin_adlarini_cikar, dogrudan_karar_sorusu, karar_kartlari, celiskili_sunumlar,
 )
 from src.quality.food_constraints import generate_with_safety_repair, resolve_food_constraints_from_snapshot
 from src.quality.ingredient_catalog import normalize_catalog_text
@@ -87,7 +87,25 @@ def kisit_kartlari(tg: TurGuvenligi) -> list[KararKarti]:
 
 
 def kart_olayi(kartlar) -> dict:
-    return {"kartlar": [k.sozluk() for k in kartlar]}
+    return {"kartlar": _kbh_kartlarini_grupla([k.sozluk() for k in kartlar])}
+
+
+def _kbh_kartlarini_grupla(kartlar: list[dict]) -> list[dict]:
+    """Yalnız gösterim (karar kartları değişmez): yalnız genel KBH nedeniyle "Emin değilim" olan kartlar tek satırda birleşir."""
+    def genel(k: dict) -> bool:
+        return k["karar"] == EMIN_DEGIL and k["kural_kimlikleri"] == [KBH_KURAL_KIMLIGI]
+
+    adlar = [k["yemek"] for k in kartlar if genel(k)]
+    if len(adlar) < 2:
+        return kartlar
+    sonuc, eklendi = [], False
+    for k in kartlar:
+        if not genel(k):
+            sonuc.append(k)
+        elif not eklendi:
+            sonuc.append({**k, "yemek": ", ".join(adlar)})
+            eklendi = True
+    return sonuc
 
 
 def dogrudan_karar_cevabi(tg: TurGuvenligi, mesaj: str) -> str | None:

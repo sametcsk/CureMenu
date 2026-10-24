@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-from src.messages import FISTIK_TURU_BELIRTILMEMIS
+from src.messages import FISTIK_TURU_BELIRTILMEMIS, KBH_BESIN_DEGERLENDIR
 from src.medical_knowledge.safety_checker import check_medication_food_safety
 from src.quality.food_constraints import ResolvedFoodConstraints, avoided_ingredients_in_text, tr_lower
 from src.quality.ingredient_catalog import normalize_catalog_text
@@ -31,6 +31,7 @@ from src.rules.registry import load_food_constraint_registry, load_ingredient_ca
 
 KACIN, EMIN_DEGIL, DIKKAT, KISIT_YOK = "Kaçın", "Emin değilim", "Dikkat", "Kayıtlı kısıt bulunmadı"
 KISIT_YOK_NOTU = "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+KBH_KURAL_KIMLIGI = "disease-kidney-review:v1"  # böbrek/diyaliz/nakil profilinde her zaman tetiklenen genel kural
 _VERI = Path(__file__).resolve().parents[2] / "data"
 # Bir adı aday yapmayan genel kelimeler (sözlüklerde tek başına geçebilir).
 _GENEL = frozenset({"su", "tuz", "yag", "seker", "et", "sut urunleri", "yemek", "ogun", "tatli", "icecek", "meyve", "sebze"})
@@ -200,6 +201,9 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
             kimlik.append("profile:unresolved")
     elif temkin or ilac["severity"] == "caution":
         karar = DIKKAT
+    elif any(e.get("rule_id") == KBH_KURAL_KIMLIGI for e in fc.evidence):
+        # Görev 33: böbrek profilinde uygunluk evreye/tahlile bağlı; kuralın yokluğu onay gibi okunamaz.
+        karar, gerekce, kimlik = EMIN_DEGIL, [KBH_BESIN_DEGERLENDIR], [KBH_KURAL_KIMLIGI]
     else:
         karar, gerekce, kimlik = KISIT_YOK, [KISIT_YOK_NOTU], ["rules:no_match"]
     return KararKarti(ad, karar, tuple(dict.fromkeys(gerekce)), tuple(dict.fromkeys(kimlik)))
