@@ -38,7 +38,7 @@ Rows whose `account_id` is still NULL in a table that requires one abort the
 migration instead of being dropped. A CONTRACT step refuses; it does not delete.
 Run 0006's orphan report and resolve them first.
 
-Must stay equivalent to `_faz0007_kimlik_daraltma()` in `src/db/core.py`;
+Must stay equivalent to `_faz0007_kimlik_daraltma()` in `src/db/sema_kimlik.py`;
 `tests/test_migration_parity.py` enforces it.
 """
 

@@ -23,7 +23,7 @@ Rows whose `telefon` has no matching profile are NOT deleted here. A migration s
 does not destroy data; it measures. They are counted and the count -- only the count,
 never a row -- goes to the migration log (zero-PHI).
 
-Must stay equivalent to `_faz0006_kimlik_genisletme()` in `src/db/core.py`;
+Must stay equivalent to `_faz0006_kimlik_genisletme()` in `src/db/sema_kimlik.py`;
 `tests/test_migration_parity.py` enforces it.
 """
 

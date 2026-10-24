@@ -14,7 +14,7 @@ haftanınki eziliyordu. Bu göç YALNIZ ŞEMADIR:
   Boş = bilinmiyor, 0 değil.
 - Benzersizlik (plan_ref, gun, ogun) -> (plan_ref, tarih, ogun).
 
-`_ensure_db()` (src/db/core.py `_faz0018_ogun_durumu_tarih`) ile AYNI şema.
+`_ensure_db()` (src/db/sema_ek.py `_faz0018_ogun_durumu_tarih`) ile AYNI şema.
 Downgrade kayıplıdır: eski benzersizlik için aynı (plan_ref, gun, ogun) satırlarından yalnız en
 yenisi kalır.
 """

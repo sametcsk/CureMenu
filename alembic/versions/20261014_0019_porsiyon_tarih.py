@@ -11,7 +11,7 @@ uygulanıyordu. 0018 ile aynı ilke, YALNIZ ŞEMA:
   `scripts/oneoff/meal_status_tarih_turet.py --apply` ile doldurulur.
 - Benzersizlik (plan_ref, gun, ogun) -> (plan_ref, tarih, ogun).
 
-`_ensure_db()` (src/db/core.py `_faz0019_porsiyon_tarih`) ile AYNI şema. Downgrade kayıplıdır:
+`_ensure_db()` (src/db/sema_ek.py `_faz0019_porsiyon_tarih`) ile AYNI şema. Downgrade kayıplıdır:
 aynı (plan_ref, gun, ogun) satırlarından yalnız en yenisi kalır.
 """
 

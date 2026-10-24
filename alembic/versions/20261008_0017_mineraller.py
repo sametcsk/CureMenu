@@ -4,7 +4,7 @@ Revision ID: 20261008_0017
 Revises: 20261007_0016
 Create Date: 2026-10-08
 
-`_ensure_db()` (src/db/core.py `_faz0017_mineraller`) ile AYNI şema. Boş = ölçülmedi/bilinmiyor, 0 değil.
+`_ensure_db()` (src/db/sema_ek.py `_faz0017_mineraller`) ile AYNI şema. Boş = ölçülmedi/bilinmiyor, 0 değil.
 `verified_recipes.mineral_kaynagi`: K/P/Na'nın hangi kaynaktan geldiği (ör. usda_sr_legacy_v1); `besin_kaynagi` kalori/makro içindir ve DEĞİŞMEZ.
 Mevcut satırlar NULL kalır; değerler `scripts/seed_core_foods.py` ve `scripts/backfill_recipe_minerals.py` ile doldurulur.
 """
