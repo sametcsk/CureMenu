@@ -87,6 +87,7 @@ Python/JSON dosyası yazarken bash heredoc kullanma; Write/Edit aracını kullan
 8. `git commit -a` / `-am` yok; dosyalar tek tek `git add <dosya>` ile eklenir.
 
 9. Bilinen bir gevşeme (onaylı ya da taslak, herhangi bir seviye: Kaçın, Dikkat, teyit, intolerans) varken merge YAPILMAZ; rapor edilir ve DURulur. "Gevşeme yok" kanıtı `tests/test_eslestirici_gevseme_yok.py` (dondurulmuş eski referansa karşı) ve güvenlik kapısıdır.
+10. YÜKSEK bulgunun düzeltmesi, tur sınırından bağımsız olarak en az bir odaklı bağımsız incelemeden geçer (yalnız o değişikliğe bakan, tek tur).
 
 Serbest Türkçe metinden klinik sayı (kalori, makro, doz) regex ile çıkarılmaz; yalnız yapılandırılmış form veya şemalı model çıktısı + deterministik motor.
 
@@ -136,3 +137,6 @@ Added 21 Oct 2026 (Görev 30-0c): pytest `-p no:logging` ile KOŞMA — caplog f
 Added 22 Oct 2026 (Görev 31): Tam pakette herhangi bir kırmızı varken merge yapılmaz; "tek başına geçiyor" merge gerekçesi değildir (kararsız test = çözülmemiş hata; kök neden bulunur).
 
 Added 24 Oct 2026 (Görev 33, borç): (1) Profilde böbrek EVRESİ/diyaliz/nakil alanı yok; evre-bağımlı sınırlar (potasyum GFH<30, fosfor, protein) yazılamıyor → ayrı görev: kategori seçimi (G1–G5/diyaliz/nakil), SAYI YOK, DB göçü + `mentor-architect`. Bugün böbrek profilinde kuralı olmayan her besin "Emin değilim" (`besin_karari.py`, `KBH_KURAL_KIMLIGI`); KCl tuz ikamesi ve fosfat katkılı gıda TASLAK Dikkat (`onaylayan=null`, Hüsna onayı bekliyor: `.tmp/reports/husna_kbh_formu.csv`). (2) KDOQI 2020 (AJKD) yayıncı 403 verdiği için indirilemedi; TND beslenme kılavuzu bulunamadı. KBH kuralları KDIGO 2024 (s.113) + T.C. Sağlık Bakanlığı KBH Klinik Protokolü 2020 (s.31-32; TND DEĞİL) ile kayıtlı (`data/clinical_evidence_registry.json` → `hastalik_kurallari`). (3) Nakil ayrı kural almadı; yalnız genel böbrek kartını alır.
+
+
+Added 24 Oct 2026 (Görev 33b, bilinen açık): böbrek profilinde özel gerekçeli "Emin değilim" kartı için yapısal çıkış kuralı var (`celiskili_sunumlar`), ama "…mez/…maz" ile biten cümle olumsuz sayılıp geçer ("Sosis, evre fark etmez, harika."); ek çekimi ("tuz ikameni kullan") eşleşmez. Dikkat kartlarına yapısal kural UYGULANMADI (olgusal "Ispanak demir için iyi bir kaynak" yanlış pozitifi; `test_icin_edati_yanlis_pozitif_uretmez`). Sucuk fosfat kuralında yok (Hüsna sorusu: `.tmp/reports/husna_kbh_formu.csv`).

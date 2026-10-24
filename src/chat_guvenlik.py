@@ -157,7 +157,9 @@ def _yeniden_yaz(cevap: str, ogeler: list[tuple[str, str]]) -> str:
         "Aşağıdaki Türkçe beslenme cevabını yeniden yaz. Kural motorunun bu kişi için kararları: "
         f"{'; '.join(f'{ad}: {karar}' for ad, karar in ogeler)}. 'Kaçın' olanı önerme ve uygun/yenebilir diye sunma; "
         "gerekiyorsa yalnız kaçınılması gerektiğini söyle ve yerine başka bir seçenek ver. 'Dikkat' olanı koşulsuz uygun "
-        "diye sunma; miktar ve zamanlama için hekime ya da diyetisyene danışılmasını söyle. Kalori, makro ya da doz "
+        "diye sunma; miktar ve zamanlama için hekime ya da diyetisyene danışılmasını söyle. 'Emin değilim' olanı da "
+        "uygun diye sunma; uygunluğunun kişiye ve tahlillere göre değiştiğini, hekime ya da diyetisyene danışılması "
+        "gerektiğini söyle. Kalori, makro ya da doz "
         f"sayısı yazma. Diğer içeriği koru. Yalnız yeni cevabı döndür.\n\nCEVAP:\n{cevap}"
     )
     return parse_llm_response(invoke_with_model_fallback(istem, temperature=0.2)).strip()
