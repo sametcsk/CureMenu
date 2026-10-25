@@ -62,7 +62,8 @@ In this order — the first that applies runs first; they stack, they do not rep
 
 ```bash
 python run.py                                    # run locally
-python -m pytest -q tests --ignore=tests/e2e     # full suite (E2E excluded)
+python -m pytest -q tests --ignore=tests/e2e     # full suite (E2E excluded), seri ~40 dk
+python -m pytest -q tests --ignore=tests/e2e -n 12 --dist loadfile   # full suite paralel ~11 dk (Görev 35; aynı passed/skipped/xfailed sayısı; pytest-xdist, requirements-dev)
 python -m pytest -q tests/test_food_constraints.py tests/test_generative_repair.py
 python -m pytest -q tests/test_llm_telemetry.py tests/test_privacy_redaction.py
 python scripts/cost_report.py                    # LLM unit economics
