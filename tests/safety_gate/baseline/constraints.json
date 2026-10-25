@@ -2778,6 +2778,8 @@
  "kural:disease-kidney-review:v1": {
   "hard_avoid": [],
   "kurallar": [
+   "disease-kidney-phosphate-additive:v1",
+   "disease-kidney-potassium-salt-substitute:v1",
    "disease-kidney-review:v1"
   ],
   "unresolved": []

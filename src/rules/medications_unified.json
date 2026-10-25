@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "medication_rules:v5",
+  "version": "medication_rules:v6",
   "severity_levels": [
     "info",
     "caution",
@@ -100,6 +100,31 @@
           "severity": "caution",
           "message_key": "levothyroxine-absorption-timing:v2",
           "note": "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir."
+        },
+        {
+          "ingredients": [
+            "soya"
+          ],
+          "severity": "caution",
+          "message_key": "levothyroxine-soy-absorption:v1",
+          "note": "Levothyroxine emilimi soya (soya unu) ile azalabilir; soya ürünleri ile ilaç arasındaki zamanlamayı doktorunuza veya eczacınıza danışın."
+        },
+        {
+          "ingredients": [
+            "ceviz"
+          ],
+          "severity": "caution",
+          "message_key": "levothyroxine-walnut-absorption:v1",
+          "note": "Levothyroxine emilimi ceviz ile azalabilir; ceviz ile ilaç arasındaki zamanlamayı doktorunuza veya eczacınıza danışın."
+        },
+        {
+          "ingredients": [
+            "greyfurt",
+            "grapefruit"
+          ],
+          "severity": "caution",
+          "message_key": "levothyroxine-grapefruit-absorption:v1",
+          "note": "Greyfurt suyu levothyroxine emilimini geciktirebilir ve biyoyararlanımı azaltabilir; doktorunuza veya eczacınıza danışın."
         }
       ]
     },

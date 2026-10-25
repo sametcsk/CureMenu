@@ -71,19 +71,23 @@ def rules_for_medication(normalized_name: str | None) -> list[MedicationFoodRule
     return matches
 
 
+def kural_taslak_mi(rule_id: str) -> bool:
+    """Kural bazında: kanıt kaydı yok (fail-closed) ya da `onaylayan` anahtarı var ve boş → taslak.
+    Anahtar yoksa (eski onaylı kural) ya da dolu ise onaylı."""
+    kayit = get_rule_provenance(rule_id)
+    if not isinstance(kayit, dict):
+        return True
+    return "onaylayan" in kayit and not kayit["onaylayan"]
+
+
 def taslak_ilac_mi(normalized_name: str | None) -> bool:
-    """İlacın karar etkili TÜM kuralları taslak mı (kanıt kaydında `onaylayan` anahtarı var ve boş)?
-    Taslak kapsamı dar tutar: eşleşmeyen besin için "kayıtlı kısıt yok" denemez. Kuralı olmayan ilaç taslak sayılmaz."""
+    """İlacın karar etkili TÜM kuralları taslak mı? Karar kural bazındadır (Görev 36):
+    - eşleşen kural kendi seviyesini verir; taslak kural yalnız sıkılaştırır (`highest_severity` en sıkıyı alır);
+    - eşleşme yokken ilacın en az bir ONAYLI kuralı varsa mevcut onaylı davranış (bu işlev False);
+    - eşleşme yokken tüm kuralları taslaksa "Emin değilim" (bu işlev True): kapsam dar tutulur,
+      eşleşmeyen besin için "kayıtlı kısıt yok" denemez. Kuralı olmayan ilaç taslak sayılmaz."""
     kurallar = rules_for_medication(normalized_name)
-    if not kurallar:
-        return False
-    for kural in kurallar:
-        kayit = get_rule_provenance(kural.rule_id)
-        if not isinstance(kayit, dict):
-            continue  # kanıt kaydı yok: onaysız say (fail-closed)
-        if "onaylayan" not in kayit or kayit["onaylayan"]:
-            return False  # eski onaylı kural (anahtar yok) ya da açıkça onaylanmış
-    return True
+    return bool(kurallar) and all(kural_taslak_mi(k.rule_id) for k in kurallar)
 
 
 def match_rules(normalized_medications: list[str], food_text: str) -> list[dict[str, Any]]:
