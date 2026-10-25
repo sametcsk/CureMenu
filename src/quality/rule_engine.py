@@ -15,10 +15,25 @@ from src.quality.evidence import SafetyFinding
 from src.rules.registry import load_food_constraint_registry, resolve_intolerances
 
 
-def _normalize(value: str) -> str:
-    folded = unicodedata.normalize("NFKD", str(value or "").casefold())
+_I_TABLOSU = str.maketrans({"ı": "i"})
+
+
+@lru_cache(maxsize=65536)
+def _normalize_str(value: str) -> str:
+    """Saf: yalnız girdi str'ine bağlı (global/ayar okumaz). Sınırlı önbellek: kullanıcı metni de geçer."""
+    folded = unicodedata.normalize("NFKD", value.casefold())
     without_marks = "".join(char for char in folded if not unicodedata.combining(char))
-    return without_marks.translate(str.maketrans({"ı": "i"}))
+    return without_marks.translate(_I_TABLOSU)
+
+
+_ONBELLEK_ESIGI = 256  # terim/takma ad kısadır; uzun kullanıcı metni önbelleği şişirmesin
+
+
+def _normalize(value: str) -> str:
+    metin = str(value or "")
+    if len(metin) > _ONBELLEK_ESIGI:
+        return _normalize_str.__wrapped__(metin)
+    return _normalize_str(metin)
 
 
 _NON_INGREDIENT_SUFFIX = re.compile(
