@@ -22,7 +22,8 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-from src.messages import FISTIK_TURU_BELIRTILMEMIS, KBH_BESIN_DEGERLENDIR
+from src.messages import FISTIK_TURU_BELIRTILMEMIS, KBH_BESIN_DEGERLENDIR, TASLAK_KURAL_NOTU
+from src.medical_knowledge.medication_rules import kural_taslak_mi
 from src.medical_knowledge.safety_checker import check_medication_food_safety
 from src.quality.food_constraints import ResolvedFoodConstraints, avoided_ingredients_in_text, tr_lower
 from src.quality.ingredient_catalog import normalize_catalog_text
@@ -180,6 +181,8 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
     for kural in ilac.get("matched_rules") or ():
         gerekce.append(kural["explanation"])
         kimlik.append(kural["rule_id"])
+        if kural_taslak_mi(kural["rule_id"]):
+            gerekce.append(TASLAK_KURAL_NOTU)
     cozumsuz = set(fc.unresolved_profile_items) - set(hastaliklar)
     teyit = avoided_ingredients_in_text(metin, fc.teyit_ingredients)
     if kesin or ilac["severity"] == "avoid":

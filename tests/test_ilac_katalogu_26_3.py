@@ -156,15 +156,15 @@ def test_greyfurt_meyvesi_simvastatinde_yorum_olarak_isaretli():
     assert "yorumlan" in aciklama and "juice" in aciklama
 
 
-def test_levotiroksin_kurali_bu_partide_degismedi():
-    """Samet kararı (2026-10-18): taslak+eski kural karışımı yasak olduğundan soya/ceviz/greyfurt bu partide uygulanmadı."""
-    assert [r.rule_id for r in rules_for_medication("levothyroxine")] == ["levothyroxine-absorption-timing:v2"]
+def test_levotiroksin_onayli_kural_degismedi_taslaklar_eklendi():
+    """Görev 36: soya/ceviz/greyfurt taslak kural olarak eklendi; onaylı zamanlama kuralı aynen durur, ilaç hâlâ 'taslak ilaç' değil."""
+    assert [r.rule_id for r in rules_for_medication("levothyroxine")] == [
+        "levothyroxine-absorption-timing:v2", "levothyroxine-soy-absorption:v1",
+        "levothyroxine-walnut-absorption:v1", "levothyroxine-grapefruit-absorption:v1"]
     assert not taslak_ilac_mi("levotiroksin")
-    for r in match_rules(["levothyroxine"], "süt"):
-        assert "kahve" not in r["matched_terms"]
     assert not match_rules(["levothyroxine"], "kahve")  # kahve etikette yok: kural yazılmaz
     kayit = load_evidence_registry()["kural_bulunamayan_ilaclar"]["levothyroxine_soya_ceviz_greyfurt"]
-    assert kayit["durum"] == "bu_partide_uygulanmadi" and kayit["sayfalar"] == [13]
+    assert kayit["durum"] == "uygulandi_taslak_kural_bazli" and kayit["sayfalar"] == [13]
 
 
 def test_kural_bulunamayan_ilaclar_aranan_kaynaklari_tasir():
@@ -177,8 +177,8 @@ def test_kural_bulunamayan_ilaclar_aranan_kaynaklari_tasir():
 
 def test_ilac_kural_surumu_v5():
     from src.governance.version_registry import get_component_versions
-    assert get_component_versions()["medication_rules"] == "medication_rules:v5"
-    assert load_medications_unified()["version"] == "medication_rules:v5"
+    assert get_component_versions()["medication_rules"] == "medication_rules:v6"
+    assert load_medications_unified()["version"] == "medication_rules:v6"
 
 
 @pytest.mark.parametrize("rid", sorted(YENI_KURALLAR.values()))

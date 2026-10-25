@@ -74,6 +74,7 @@
       "included_pages": [
         3,
         10,
+        13,
         19
       ],
       "discovery_terms": [
@@ -437,6 +438,79 @@
       "verification_status": "source_verified",
       "clinical_review_status": "pending"
     },
+    "levothyroxine-soy-absorption:v1": {
+      "source_id": "levothyroxine_fda",
+      "pages": [
+        13
+      ],
+      "sections": [
+        "7.9 Drug-Food Interactions"
+      ],
+      "evidence_summary": "Etiket (SYNTHROID §7.9): soya unu emilimi azaltabilir (gastrointestinal sistemden bağlanarak); yemeklerin emilimi etkilemesi nedeniyle doz ayarı gerekebilir.",
+      "evidence_class": "regulatory_label",
+      "verification_status": "source_verified",
+      "clinical_review_status": "pending",
+      "durum": "taslak_diyetisyen_onayi_bekliyor",
+      "onaylayan": null,
+      "kaynak_sha256_dogrulandi": "A55AFC986DAA612B25BB54574A7DACB798D743729316381D4D9F23ADE20451D3",
+      "yorumlanan_terimler": {
+        "soya": "etikette YALNIZ 'soybean flour' (soya unu) geçer; soya ve soya ürünleri genel olarak yorumlanmıştır (sıkı yorum; soya sütü/sosu/fasulyesi de eşleşir)"
+      },
+      "etiket_seviyesi": "etiket seviye vermez (dozun ayarlanması gerekebilir)",
+      "kural_seviyesi": "caution (taslak)",
+      "etiket_ifadesi_alinti_ozet": [
+        "p.13 (§7.9): \"Soybean flour, cottonseed meal, walnuts, and dietary fiber may bind and decrease the absorption of SYNTHROID from the gastrointestinal tract.\""
+      ]
+    },
+    "levothyroxine-walnut-absorption:v1": {
+      "source_id": "levothyroxine_fda",
+      "pages": [
+        13
+      ],
+      "sections": [
+        "7.9 Drug-Food Interactions"
+      ],
+      "evidence_summary": "Etiket (SYNTHROID §7.9): ceviz emilimi azaltabilir (gastrointestinal sistemden bağlanarak).",
+      "evidence_class": "regulatory_label",
+      "verification_status": "source_verified",
+      "clinical_review_status": "pending",
+      "durum": "taslak_diyetisyen_onayi_bekliyor",
+      "onaylayan": null,
+      "kaynak_sha256_dogrulandi": "A55AFC986DAA612B25BB54574A7DACB798D743729316381D4D9F23ADE20451D3",
+      "yorumlanan_terimler": {
+        "ceviz": "etikette 'walnuts' (birebir karşılık)"
+      },
+      "etiket_seviyesi": "etiket seviye vermez (dozun ayarlanması gerekebilir)",
+      "kural_seviyesi": "caution (taslak)",
+      "etiket_ifadesi_alinti_ozet": [
+        "p.13 (§7.9): \"Soybean flour, cottonseed meal, walnuts, and dietary fiber may bind and decrease the absorption of SYNTHROID from the gastrointestinal tract.\""
+      ]
+    },
+    "levothyroxine-grapefruit-absorption:v1": {
+      "source_id": "levothyroxine_fda",
+      "pages": [
+        13
+      ],
+      "sections": [
+        "7.9 Drug-Food Interactions"
+      ],
+      "evidence_summary": "Etiket (SYNTHROID §7.9): greyfurt suyu levotiroksin emilimini geciktirebilir ve biyoyararlanımı azaltabilir.",
+      "evidence_class": "regulatory_label",
+      "verification_status": "source_verified",
+      "clinical_review_status": "pending",
+      "durum": "taslak_diyetisyen_onayi_bekliyor",
+      "onaylayan": null,
+      "kaynak_sha256_dogrulandi": "A55AFC986DAA612B25BB54574A7DACB798D743729316381D4D9F23ADE20451D3",
+      "yorumlanan_terimler": {
+        "greyfurt": "etikette YALNIZ 'grapefruit juice' geçer; meyvenin kendisi yorumlanmıştır (sıkı yorum)",
+        "grapefruit": "etikette 'grapefruit juice'; meyve yorumlanmıştır"
+      },
+      "etiket_seviyesi": "etiket seviye vermez (dozun ayarlanması gerekebilir)",
+      "kural_seviyesi": "caution (taslak)",
+      "etiket_ifadesi_alinti_ozet": [
+        "p.13 (§7.9): \"Grapefruit juice may delay the absorption of levothyroxine and reduce its bioavailability.\""
+      ]
+    },
     "ciprofloxacin-dairy-alone-timing:v2": {
       "source_id": "ciprofloxacin_fda",
       "pages": [
@@ -756,15 +830,13 @@
   },
   "kural_bulunamayan_ilaclar": {
     "levothyroxine_soya_ceviz_greyfurt": {
-      "durum": "bu_partide_uygulanmadi",
-      "gerekce": "Mevcut levothyroxine-absorption-timing:v2 kuralı taslak değil; aynı ilaçta taslak+eski kural karışımı test_kismen_onayli_ilac_yok ile yasak. Kural-bazlı taslak mantığı ayrı görev (Samet kararı 2026-10-18).",
+      "durum": "uygulandi_taslak_kural_bazli",
+      "kurallar": ["levothyroxine-soy-absorption:v1", "levothyroxine-walnut-absorption:v1", "levothyroxine-grapefruit-absorption:v1"],
+      "gerekce": "Görev 36: kural bazlı taslak mantığı ile mevcut onaylı levothyroxine-absorption-timing:v2 yanında taslak kurallar olarak eklendi (taslak yalnız sıkılaştırır).",
       "kaynak_id": "levothyroxine_fda",
-      "sayfalar": [
-        13
-      ],
+      "sayfalar": [13],
       "bolum": "7.9 Drug-Food Interactions",
-      "etiket_ifadesi": "Soybean flour, cottonseed meal, walnuts, and dietary fiber may bind and decrease the absorption ... Grapefruit juice may delay the absorption of levothyroxine and reduce its bioavailability.",
-      "not": "Kahve etikette YOK (kural yazılmaz). 'Aç karnına' zamanlaması besin kuralı değil (info önerisi raporda)."
+      "not": "Kahve etikette YOK (kural yazılmaz). 'Aç karnına' zamanlaması besin kuralı değil (kartta bilgi notu önerisi raporda)."
     },
     "metformin_alkol": {
       "durum": "mevcut_kural_yeterli",

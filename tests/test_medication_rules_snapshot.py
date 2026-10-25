@@ -101,12 +101,38 @@ def _fixture() -> dict:
     return json.loads(FIXTURE.read_text(encoding="utf-8"))
 
 
+# Görev 36: levotiroksine kural bazlı TASLAK kurallar eklendi. Donmuş referans yeniden üretilmez; fark yalnız
+# levotiroksin yazımlarında, yalnız bu kurallarla ve yalnız SIKILAŞMA olabilir (eski kural ve seviyesi korunur).
+G36_KURALLAR = {"levothyroxine-soy-absorption:v1", "levothyroxine-walnut-absorption:v1",
+                "levothyroxine-grapefruit-absorption:v1"}
+LEVOTIROKSIN_YAZIMLARI = {"levothyroxine", "levotiroksin", "euthyrox", "tefor", "levotiron", "Levotiroksin Sodyum"}
+SIKILIK = {"safe": 0, "unknown": 1, "caution": 2, "avoid": 3}
+
+
 def test_karar_yolu_birebir_ayni():
     beklenen = _fixture()["A"]
     simdiki = uret_a()
     suz = lambda k: {a: b for a, b in k.items() if a not in YENI_TANINAN}  # noqa: E731
-    assert suz(simdiki["kararlar"]) == suz(beklenen["kararlar"])
-    assert {k: v for k, v in simdiki["mesajlar"].items() if k not in YENI_KURAL_MESAJLARI} == beklenen["mesajlar"]
+    yeni_kararlar, eski_kararlar = suz(simdiki["kararlar"]), suz(beklenen["kararlar"])
+    assert set(eski_kararlar) <= set(yeni_kararlar)
+    for ilac, yemekler in yeni_kararlar.items():
+        for yemek, (seviye, kurallar) in yemekler.items():
+            eski = eski_kararlar.get(ilac, {}).get(yemek)
+            if eski is None:
+                eski_seviye, eski_kurallar = "safe", []
+            else:
+                eski_seviye, eski_kurallar = eski
+            if [seviye, kurallar] == [eski_seviye, eski_kurallar]:
+                continue
+            assert ilac in LEVOTIROKSIN_YAZIMLARI, (ilac, yemek, "levotiroksin dışında fark yok")
+            yeni_kimlikler = {k for k, _ in kurallar}
+            assert {tuple(k) for k in eski_kurallar} <= {tuple(k) for k in kurallar}, (ilac, yemek, "eski kural kaybolamaz")
+            assert yeni_kimlikler - {k for k, _ in eski_kurallar} <= G36_KURALLAR, (ilac, yemek)
+            assert SIKILIK[seviye] >= SIKILIK[eski_seviye], (ilac, yemek, "gevşeme")
+    for ilac, yemekler in eski_kararlar.items():
+        assert set(yemekler) <= set(yeni_kararlar.get(ilac, {})), (ilac, "eski eşleşme kaybolamaz")
+    assert {k: v for k, v in simdiki["mesajlar"].items()
+            if k not in YENI_KURAL_MESAJLARI | G36_KURALLAR} == beklenen["mesajlar"]
 
 
 def test_profil_eslemesi_yalniz_beklenen_eklemelerle_genisler():

@@ -27,6 +27,8 @@ FISTIK_TURU_BELIRTILMEMIS = "Fıstık türü belirtilmemiş; yer fıstığı ola
 KBH_BESIN_DEGERLENDIR = (
     "Böbrek hastalığında besin seçimi evreye ve tahlillere göre değişir; bu besini diyetisyeninle değerlendir."
 )
+# Görev 36: eşleşen kural taslaksa (onaylayan=null) kart bunu açıkça söyler; seviye yine de uygulanır (yalnız sıkılaştırır).
+TASLAK_KURAL_NOTU = "Bu uyarı kuralı uzman onayı bekliyor; temkinli tarafta tutuldu."
 DENETIM_DOGRULANAMADI = (
     "Bu öneri tıbbi denetimden doğrulanarak geçemedi; bu yüzden sunmuyorum. "
     "Farklı bir seçenek isteyebilir ya da sağlık profesyonelinize danışabilirsiniz."

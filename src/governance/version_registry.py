@@ -15,7 +15,7 @@ COMPONENT_VERSIONS = {
     "food_constraints": "food_constraints:v22",
     "policy_engine": "v1",
     "medication_safety": "hybrid_rules_rag:v1",
-    "medication_rules": "medication_rules:v5",
+    "medication_rules": "medication_rules:v6",
     "medical_knowledge_normalizer": "bioportal_local_fallback:v1",
     "medication_rule_provenance": "medication_rule_provenance:v1",
     "clinical_evidence_registry": "clinical_evidence_registry:v1",

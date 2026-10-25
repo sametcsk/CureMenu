@@ -506,3 +506,35 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
   - [constraints] SIKILASMA: cozucu[alerji:süt, fındık]: hard_avoid eklendi ['un kurabiyesi']
   - [constraints] SIKILASMA: cozucu[kural:allergy-cow-milk:v1]: hard_avoid eklendi ['un kurabiyesi']
   - [data] SIKILASMA: veri[registry/grup/cow_milk/aliases]: eklendi ['un kurabiyesi']
+
+## 2026-10-25 — Görev 36: levotiroksin soya/ceviz/greyfurt taslak kuralları (FDA §7.9; yalnız sıkılaşma, 0 gevşeme); Görev 33 KBH kuralları (fosfat/KCl taslak) taban dışında kalmıştı, aynı turda alındı
+
+- HEAD: `de5a379`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 1, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 6, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 3, bilgi 28
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [constraints] SIKILASMA: cozucu[kural:disease-kidney-review:v1]: kural eklendi ['disease-kidney-phosphate-additive:v1', 'disease-kidney-potassium-salt-substitute:v1']
+  - [medication] SIKILASMA: ilac[Euthyrox] yol A: eşleşme eklendi ['levothyroxine-grapefruit-absorption:v1']
+  - [medication] SIKILASMA: ilac[Levotiron] yol A: eşleşme eklendi ['levothyroxine-grapefruit-absorption:v1']
+  - [medication] SIKILASMA: ilac[Tefor] yol A: eşleşme eklendi ['levothyroxine-grapefruit-absorption:v1']
+  - [medication] SIKILASMA: ilac[levothyroxine] yol A: eşleşme eklendi ['levothyroxine-grapefruit-absorption:v1']
+  - [medication] SIKILASMA: ilac[levotiroksin] yol A: eşleşme eklendi ['levothyroxine-grapefruit-absorption:v1']
+  - [medication] SIKILASMA: ilac[levotiroksin sodyum] yol A: eşleşme eklendi ['levothyroxine-grapefruit-absorption:v1']
+  - [data] SIKILASMA: veri[ilac_A/rule_ids]: eklendi ['levothyroxine-grapefruit-absorption:v1', 'levothyroxine-soy-absorption:v1', 'levothyroxine-walnut-absorption:v1']
+  - [data] SIKILASMA: veri[registry/kural/disease-kidney-review:v1/profile_aliases]: eklendi ['böbrek nakil', 'böbrek nakilli', 'böbrek nakli', 'böbrek transplantı', 'böbrek yetersizliği', 'böbrek yetmezliği', 'böbrek yetmezliğim', 'dialysis', 'diyaliz', 'diyalizde', 'diyalizden', 'diyalize', 'diyalizi', 'hemodiyaliz', 'kbh', "kbh'li", 'kbhli', 'kby', 'kidney transplant', 'kronik böbrek yetmezliği', 'nefropati', 'periton diyalizi', 'renal transplant', 'renal yetmezlik']
+  - [data] SIKILASMA: veri[registry/rule_ids]: eklendi ['disease-kidney-phosphate-additive:v1', 'disease-kidney-potassium-salt-substitute:v1']
+  - [data] BILGI: veri[ilac_A/levothyroxine-grapefruit-absorption:v1/aliases]: yeni alan, tabanda yok
+  - [data] BILGI: veri[ilac_A/levothyroxine-grapefruit-absorption:v1/risk_terms]: yeni alan, tabanda yok
+  - [data] BILGI: veri[ilac_A/levothyroxine-soy-absorption:v1/aliases]: yeni alan, tabanda yok
+  - [data] BILGI: veri[ilac_A/levothyroxine-soy-absorption:v1/risk_terms]: yeni alan, tabanda yok
+  - [data] BILGI: veri[ilac_A/levothyroxine-walnut-absorption:v1/aliases]: yeni alan, tabanda yok
+  - [data] BILGI: veri[ilac_A/levothyroxine-walnut-absorption:v1/risk_terms]: yeni alan, tabanda yok
+  - [data] BILGI: veri[registry/grup/phosphate_additive_processed/aliases]: yeni alan, tabanda yok
+  - [data] BILGI: veri[registry/grup/potassium_salt_substitute/aliases]: yeni alan, tabanda yok
+  - [data] BILGI: veri[registry/kural/disease-kidney-phosphate-additive:v1/profile_aliases]: yeni alan, tabanda yok
+  - [data] BILGI: veri[registry/kural/disease-kidney-potassium-salt-substitute:v1/profile_aliases]: yeni alan, tabanda yok

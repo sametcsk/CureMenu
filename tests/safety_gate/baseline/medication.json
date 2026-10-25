@@ -29,7 +29,8 @@
  },
  "Euthyrox": {
   "A": [
-   "levothyroxine-absorption-timing:v2"
+   "levothyroxine-absorption-timing:v2",
+   "levothyroxine-grapefruit-absorption:v1"
   ],
   "B": [
    "levotiroksin"
@@ -57,7 +58,8 @@
  },
  "Levotiron": {
   "A": [
-   "levothyroxine-absorption-timing:v2"
+   "levothyroxine-absorption-timing:v2",
+   "levothyroxine-grapefruit-absorption:v1"
   ],
   "B": [
    "levotiroksin"
@@ -89,7 +91,8 @@
  },
  "Tefor": {
   "A": [
-   "levothyroxine-absorption-timing:v2"
+   "levothyroxine-absorption-timing:v2",
+   "levothyroxine-grapefruit-absorption:v1"
   ],
   "B": [
    "levotiroksin"
@@ -157,7 +160,8 @@
  },
  "levothyroxine": {
   "A": [
-   "levothyroxine-absorption-timing:v2"
+   "levothyroxine-absorption-timing:v2",
+   "levothyroxine-grapefruit-absorption:v1"
   ],
   "B": [
    "levotiroksin"
@@ -165,7 +169,8 @@
  },
  "levotiroksin": {
   "A": [
-   "levothyroxine-absorption-timing:v2"
+   "levothyroxine-absorption-timing:v2",
+   "levothyroxine-grapefruit-absorption:v1"
   ],
   "B": [
    "levotiroksin"
@@ -173,7 +178,8 @@
  },
  "levotiroksin sodyum": {
   "A": [
-   "levothyroxine-absorption-timing:v2"
+   "levothyroxine-absorption-timing:v2",
+   "levothyroxine-grapefruit-absorption:v1"
   ],
   "B": [
    "levotiroksin"
