@@ -3,6 +3,7 @@ sodyum politikası (tuzsuz/analog kayıt: sodyum bilinmiyor); ALERJEN eşleşmel
 from __future__ import annotations
 
 import csv
+import io
 import json
 import sqlite3
 from pathlib import Path
@@ -10,7 +11,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-KARARLAR = list(csv.DictReader(open(ROOT / "data" / "malzeme_esleme_kararlari.csv", encoding="utf-8")))
+KARARLAR = list(csv.DictReader(io.StringIO((ROOT / "data" / "malzeme_esleme_kararlari.csv").read_text(encoding="utf-8"))))
 FOTO_YOLU = ROOT / "tests" / "fixtures" / "alerjen_esleme_24a.json"
 ALERJILER = ["yer fıstığı", "ceviz", "fındık", "badem", "yumurta", "süt", "laktoz", "gluten", "buğday", "susam", "soya", "balık", "kakao"]
 

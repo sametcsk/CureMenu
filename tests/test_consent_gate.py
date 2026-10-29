@@ -2,6 +2,7 @@
 
 `@pytest.mark.rizasiz`: kayıttan sonra test yardımcısı rıza EKLEMEZ; her test rızayı kendisi verir/geri alır.
 """
+from pathlib import Path
 import importlib
 
 import pytest
@@ -366,6 +367,6 @@ def test_baglam_threadpool_ve_uc_nokta_icinde_tasinir(client, monkeypatch):
 
 def test_rıza_modulunde_kapıyı_kapatan_bayrak_yok():
     kaynak = (importlib.import_module("src.privacy.consent").__file__)
-    metin = open(kaynak, encoding="utf-8").read().lower()
+    metin = Path(kaynak).read_text(encoding="utf-8").lower()
     for yasak in ("bypass", "disable", "skip_consent", "riza_kapali"):
         assert yasak not in metin.replace("kapıyı kapatan bir bayrak içermez", "")
