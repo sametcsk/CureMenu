@@ -11,14 +11,14 @@ def _karar(profil: dict, ad: str = "elma") -> str:
     return karar_kartlari(fc, [], list(profil.get("hastaliklar") or []), [ad])[0].karar
 
 
-@pytest.mark.parametrize("alerji", ["ağaç yemişi", "kabuklu yemiş", "fıstk"])
+@pytest.mark.parametrize("alerji", ["fıstk", "zeytinmsi", "kabuksuz tohum"])
 def test_cozumsuz_alerji_karari_emin_degilim(alerji):
     assert _karar({"alerjiler": [alerji]}) == EMIN_DEGIL
 
 
 def test_ayni_metin_hastalik_alaninda_da_yazilsa_alerji_dusmez():
     """Eski hata: `unresolved - hastaliklar` alerji kökenli öğeyi de siliyor, kart "Kayıtlı kısıt bulunmadı" veriyordu."""
-    assert _karar({"alerjiler": ["ağaç yemişi"], "hastaliklar": ["ağaç yemişi"]}) == EMIN_DEGIL
+    assert _karar({"alerjiler": ["zeytinmsi"], "hastaliklar": ["zeytinmsi"]}) == EMIN_DEGIL
 
 
 def test_yalniz_hastalik_cozumsuzse_kisit_degildir():
@@ -32,9 +32,9 @@ def test_cozunen_alerji_etkilenmez():
 
 
 def test_alerji_kokenli_alt_kume():
-    fc = resolve_food_constraints({"alerjiler": ["ağaç yemişi"], "hastaliklar": ["xyz hastalığı"]})
-    assert fc.unresolved_allergy_items == ("ağaç yemişi",)
-    assert set(fc.unresolved_profile_items) == {"ağaç yemişi", "xyz hastalığı"}
+    fc = resolve_food_constraints({"alerjiler": ["zeytinmsi"], "hastaliklar": ["xyz hastalığı"]})
+    assert fc.unresolved_allergy_items == ("zeytinmsi",)
+    assert set(fc.unresolved_profile_items) == {"zeytinmsi", "xyz hastalığı"}
 
 
 @pytest.fixture(autouse=True)
@@ -53,9 +53,9 @@ def _chat(client, mesaj):
 
 
 def test_ilk_turda_tek_gorunur_uyari(client):
-    login_with_profile(client, "5557770031", "Cozumsuz Alerji", alerjiler=["ağaç yemişi"])
+    login_with_profile(client, "5557770031", "Cozumsuz Alerji", alerjiler=["zeytinmsi"])
     ilk = _chat(client, "Bu akşam ne yiyebilirim?")
-    assert "'ağaç yemişi' tanınmadı" in ilk and "kontrol edilemiyor" in ilk
+    assert "'zeytinmsi' tanınmadı" in ilk and "kontrol edilemiyor" in ilk
     ikinci = _chat(client, "Kahvaltıda ne yiyebilirim?")
     assert "tanınmadı" not in ikinci
 
@@ -66,6 +66,6 @@ def test_taninan_alerjide_uyari_yok(client):
 
 
 def test_hazir_cevap_cozumsuz_alerji_icin_eleme_iddiasi_kurmaz(client):
-    login_with_profile(client, "5557770033", "Tatli Cozumsuz", alerjiler=["ağaç yemişi"])
+    login_with_profile(client, "5557770033", "Tatli Cozumsuz", alerjiler=["zeytinmsi"])
     metin = _chat(client, "Canım tatlı çekti")
     assert "özellikle dışarıda bıraktık" not in metin

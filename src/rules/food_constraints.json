@@ -1,5 +1,5 @@
 {
-  "version": "food_constraints:v22",
+  "version": "food_constraints:v23",
   "ingredient_groups": {
     "cow_milk": {
       "aliases": [
@@ -434,7 +434,7 @@
     {
       "rule_id": "allergy-tree_nut:v1",
       "profile_field": "alerjiler",
-      "profile_aliases": ["sert kabuklu", "sert kabuklu yemiş", "sert kabuklu yemişler", "kuruyemiş", "tree nut", "tree nuts"],
+      "profile_aliases": ["sert kabuklu", "sert kabuklu yemiş", "sert kabuklu yemişler", "sert kabuklu meyve", "ağaç yemişi", "ağaç yemişleri", "kabuklu yemiş", "kabuklu yemişler", "kuruyemiş", "tree nut", "tree nuts"],
       "ingredient_group": "tree_nut",
       "catalog_conditions": [{"field": "allergens", "operator": "contains", "value": "tree_nut"}],
       "outcome": "block",
