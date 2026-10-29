@@ -244,7 +244,7 @@ import api
 def _api_ac(dosya, tmp_path):
     env = {**__import__("os").environ, "CUREMENU_DB_PATH": str(tmp_path / "t.db")}
     return subprocess.run([sys.executable, "-c", _BASLANGIC, str(dosya)], capture_output=True, text=True,
-                          env=env, timeout=300, cwd=Path(__file__).resolve().parents[1])
+                          env=env, timeout=120, cwd=Path(__file__).resolve().parents[1])
 
 
 def test_bozuk_secenek_dosyasiyla_uygulama_acilmaz(tmp_path):

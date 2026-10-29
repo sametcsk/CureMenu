@@ -10,10 +10,9 @@ import time
 from collections.abc import Iterable
 from contextvars import ContextVar
 from functools import lru_cache
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from dotenv import load_dotenv
-from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic import BaseModel, ValidationError
 
 from src.config import settings
@@ -22,12 +21,15 @@ from src.logger import get_logger
 from src.privacy.consent import llm_izni_kontrol
 from src.privacy.llm_context import llm_payload_maskele
 
+if TYPE_CHECKING:
+    from langchain_google_genai import ChatGoogleGenerativeAI
+
 load_dotenv()
 
 logger = get_logger(__name__)
 
 
-def build_llm(model_name: str, temperature: float = 0.7, timeout: float | None = None) -> ChatGoogleGenerativeAI:
+def build_llm(model_name: str, temperature: float = 0.7, timeout: float | None = None) -> "ChatGoogleGenerativeAI":
     """Create a Gemini chat model for one role.
 
     `timeout` ve `max_retries` açıkça verilir; ikisi de kütüphane varsayılanından
@@ -35,6 +37,9 @@ def build_llm(model_name: str, temperature: float = 0.7, timeout: float | None =
     yanında, `src/config.py` içinde duruyor. `timeout` verilirse (istek son tarihinin
     kalanı) ayardan küçük olan kullanılır.
     """
+    # Ağır içe aktarma (transformers+torch ~6 sn): ilk model kurulumunda yüklenir, uygulama açılışında değil (Görev 38-3).
+    from langchain_google_genai import ChatGoogleGenerativeAI
+
     return ChatGoogleGenerativeAI(
         model=model_name,
         temperature=temperature,
@@ -80,10 +85,23 @@ def gecici_hata_mi(error: BaseException) -> bool:
     return any(parca in metin for parca in _GECICI_DESEN)
 
 
-llm = build_llm(settings.text_model_name)
-vision_llm = build_llm(settings.GEMINI_VISION_MODEL, temperature=0.2)
-fast_llm = build_llm(settings.GEMINI_FAST_MODEL, temperature=0.4)
-eval_llm = build_llm(settings.GEMINI_EVAL_MODEL, temperature=0.0)
+# Rol başına paylaşılan modeller ilk erişimde kurulur (PEP 562): açılışta langchain_google_genai/transformers/torch
+# yüklenmesin (Görev 38-3). `from src.llm import llm` ve `src.llm.llm` aynen çalışır; kurulunca modül özniteliği olur.
+_ROL_MODELLERI: dict[str, tuple[str, float]] = {
+    "llm": ("text_model_name", 0.7),
+    "vision_llm": ("GEMINI_VISION_MODEL", 0.2),
+    "fast_llm": ("GEMINI_FAST_MODEL", 0.4),
+    "eval_llm": ("GEMINI_EVAL_MODEL", 0.0),
+}
+
+
+def __getattr__(ad: str):
+    if ad in _ROL_MODELLERI:
+        ayar, sicaklik = _ROL_MODELLERI[ad]
+        model = build_llm(getattr(settings, ayar), temperature=sicaklik)
+        globals()[ad] = model
+        return model
+    raise AttributeError(f"module {__name__!r} has no attribute {ad!r}")
 
 
 def _model_not_found(error: Exception) -> bool:
