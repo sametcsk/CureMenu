@@ -26,3 +26,8 @@ def test_alerji_hindistan_cevizini_eskisi_gibi_yakalar(alerji):
     fc = resolve_food_constraints({"alerjiler": [alerji]})
     bulunan = avoided_ingredients_in_text("hindistan cevizi", fc.hard_avoid_ingredients, fc.etiket_onekleri)
     assert bulunan, "ilaç istisnası paylaşılan eşleştiriciyi gevşetmemeli"
+
+
+def test_cevizli_ve_sutlu_yazimlar():
+    assert CEVIZ_KURALI in _kurallar("cevizli")
+    assert CEVIZ_KURALI not in _kurallar("hindistan cevizi sütü")

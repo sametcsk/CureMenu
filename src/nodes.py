@@ -359,9 +359,9 @@ def denetleyici_node(state: AgentState) -> dict:
         )
         warning_parts = list(rule_result["found_risks"])
         warning_parts.extend(
-            str(rule.get("explanation") or "").strip()
+            kural_metni(rule).strip()
             for rule in input_medication_safety.get("matched_rules", [])
-            if str(rule.get("explanation") or "").strip()
+            if kural_metni(rule).strip()
         )
         warning_parts.extend(policy_result.get("applied_policies") or [])
         warning_parts = list(dict.fromkeys(warning_parts))
@@ -859,7 +859,7 @@ def mutfak_sefi_node(state: AgentState) -> dict:
             med_safety = check_medication_food_safety(ilaclar, tarif_text)
             for r in med_safety.get("matched_rules", []):
                 if r.get("severity") in {"avoid", "block"}:
-                    expl = str(r.get("explanation") or "").strip()
+                    expl = kural_metni(r).strip()
                     if expl:
                         reasons.append(expl)
                         findings.append(expl)
@@ -1046,7 +1046,7 @@ def aile_ortak_menu_olustur(
             )
             for r in med_safety.get("matched_rules", []):
                 if r.get("severity") in {"avoid", "block"}:
-                    expl = str(r.get("explanation") or "").strip()
+                    expl = kural_metni(r).strip()
                     if expl:
                         reasons.append(expl)
                         findings.append(expl)
