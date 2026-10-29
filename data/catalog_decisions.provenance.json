@@ -11036,6 +11036,114 @@
       "gerekce": "profil yazımı mevcut tree_nut grubuna bağlandı (Görev 38b); yalnız sıkılaştırma; ağaç yemişi grup içeriği/hindistan cevizi Hüsna onayında",
       "kanonik": "sert kabuklu yemişler",
       "onay_notu": "Samet (kurucu) — terim eşleştirmesi; klinik kapsam (hindistan cevizi vb.) Hüsna onayında"
+    },
+    {
+      "decision_id": "profil-alias-peanut-yer_fıstıkları",
+      "tur": "alias_onerisi",
+      "alias": "yer fıstıkları",
+      "hedefler": [
+        "src/rules/food_constraints.json:profile_rules.allergy-peanut:v1.profile_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-peanut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_notu": "Samet (kurucu) — terim eşleştirmesi (Görev 40, 2026-10-29): yalnız bu dört alias açıkça onaylandı; klinik kapsam Hüsna onayında",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-29",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-10-29",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_alias_40.py"
+      ],
+      "gerekce": "profil yazımı mevcut kurala bağlandı (Görev 40); yalnız sıkılaştırma",
+      "kanonik": "yer fıstığı"
+    },
+    {
+      "decision_id": "profil-alias-pistachio-antep_fıstıkları",
+      "tur": "alias_onerisi",
+      "alias": "antep fıstıkları",
+      "hedefler": [
+        "src/rules/food_constraints.json:profile_rules.allergy-pistachio:v1.profile_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pistachio:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_notu": "Samet (kurucu) — terim eşleştirmesi (Görev 40, 2026-10-29): yalnız bu dört alias açıkça onaylandı; klinik kapsam Hüsna onayında",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-29",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-10-29",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_alias_40.py"
+      ],
+      "gerekce": "profil yazımı mevcut kurala bağlandı (Görev 40); yalnız sıkılaştırma",
+      "kanonik": "antep fıstığı"
+    },
+    {
+      "decision_id": "profil-alias-pine_nut-çam_fıstıkları",
+      "tur": "alias_onerisi",
+      "alias": "çam fıstıkları",
+      "hedefler": [
+        "src/rules/food_constraints.json:profile_rules.allergy-pine_nut:v1.profile_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-pine_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_notu": "Samet (kurucu) — terim eşleştirmesi (Görev 40, 2026-10-29): yalnız bu dört alias açıkça onaylandı; klinik kapsam Hüsna onayında",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-29",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-10-29",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_alias_40.py"
+      ],
+      "gerekce": "profil yazımı mevcut kurala bağlandı (Görev 40); yalnız sıkılaştırma",
+      "kanonik": "çam fıstığı"
+    },
+    {
+      "decision_id": "profil-alias-cow-milk-süt_ürünleri",
+      "tur": "alias_onerisi",
+      "alias": "süt ürünleri",
+      "hedefler": [
+        "src/rules/food_constraints.json:profile_rules.allergy-cow-milk:v1.profile_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-cow-milk:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_notu": "Samet (kurucu) — terim eşleştirmesi (Görev 40, 2026-10-29): yalnız bu dört alias açıkça onaylandı; klinik kapsam Hüsna onayında",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-29",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-10-29",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_alias_40.py"
+      ],
+      "gerekce": "profil yazımı mevcut kurala bağlandı (Görev 40); yalnız sıkılaştırma",
+      "kanonik": "süt"
     }
   ]
 }
