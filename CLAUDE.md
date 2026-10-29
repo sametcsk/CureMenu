@@ -149,3 +149,5 @@ Added 25 Oct 2026 (Görev 36, kural bazlı taslak): ilaç-besin kararı kural ba
 Added 29 Oct 2026 (Görev 37-4, kabul edilen FP): "hindistan cevizi" levotiroksin ceviz kuralını tetikler (fail-closed yanlış pozitif; Samet kabul etti). Dondurulmuş referans (`tests/test_eslestirici_gevseme_yok.py`) DEĞİŞMEZ; ilaç kuralına sol-bağlam istisnası EKLENMEZ.
 
 Added 29 Oct 2026 (Görev 38b): ONAY KAYDI KURALI — provenance/onay kaydı yalnız kurucunun AÇIKÇA onayladığı maddeler için yazılır; kapsam dışı ek (ör. çoğul/çekim varyantı) önce sorulur, onaylanmadan kayda geçmez. Borç: profil çözümü (alerji/hastalık metni) çoğul/çekim eklerini genel olarak tanımıyor ("ağaç yemişleri" tek tek alias'la çözüldü); profil çözümünün `turkce_eslestirici` ile çekimleri tanıması ayrı görev olarak değerlendirilecek.
+
+Added 29 Oct 2026 (Görev 38d): Küçük/yalnız-veri değişiklikleri dahil her push öncesi paralel tam paket (3–5 dk) koşulur.
