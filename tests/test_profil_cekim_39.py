@@ -77,3 +77,18 @@ def test_tanimayan_ilac_tanimsiz_kalir(yazim):
 
 def test_iki_ilac_kombinasyonu_tek_ilaca_eslenmez():
     assert canonical_medication_name("metforminim varfarinim") is None
+
+
+def test_karsi_baskilama_yalniz_daha_uzun_baska_kural_alias_icin():
+    from src.quality.rule_engine import _contains_profile_alias
+
+    yer, antep, yalin = ["yer fıstığı"], ["antep fıstığı", "fıstık"], ["fıstık"]
+    assert _contains_profile_alias("yer fıstığı", yer, (antep,))
+    assert not _contains_profile_alias("yer fıstığı", antep, (yer,))
+    # eşit uzunlukta aynı span: iki kural da eşleşir (baskılama yok)
+    assert _contains_profile_alias("fıstık", yalin, (list(yalin),))
+
+
+def test_ilac_kombinasyonu_cekimle_de_tek_ilaca_eslenmez():
+    assert canonical_medication_name("metformin warfarin") is None
+    assert canonical_medication_name("metformin ve warfarin") is None
