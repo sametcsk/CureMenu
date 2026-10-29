@@ -12,7 +12,7 @@ COMPONENT_VERSIONS = {
     "dietitian_prompt": "dietitian_agent:v1",
     "auditor_prompt": "auditor_agent:v1",
     "rule_engine": "v1",
-    "food_constraints": "food_constraints:v23",
+    "food_constraints": "food_constraints:v24",
     "policy_engine": "v1",
     "medication_safety": "hybrid_rules_rag:v1",
     "medication_rules": "medication_rules:v6",

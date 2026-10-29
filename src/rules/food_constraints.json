@@ -1,5 +1,5 @@
 {
-  "version": "food_constraints:v23",
+  "version": "food_constraints:v24",
   "ingredient_groups": {
     "cow_milk": {
       "aliases": [
@@ -251,7 +251,7 @@
     {
       "rule_id": "allergy-cow-milk:v1",
       "profile_field": "alerjiler",
-      "profile_aliases": ["süt", "inek sütü", "inek sütü proteini", "süt alerjisi", "dairy"],
+      "profile_aliases": ["süt", "inek sütü", "inek sütü proteini", "süt alerjisi", "süt ürünleri", "dairy"],
       "ingredient_group": "cow_milk",
       "catalog_conditions": [{"field": "allergens", "operator": "contains", "value": "cow_milk"}],
       "outcome": "block",
@@ -278,7 +278,7 @@
     {
       "rule_id": "allergy-peanut:v1",
       "profile_field": "alerjiler",
-      "profile_aliases": ["yer fıstığı", "peanut", "fıstık"],
+      "profile_aliases": ["yer fıstığı", "yer fıstıkları", "peanut", "fıstık"],
       "ingredient_group": "peanut",
       "catalog_conditions": [{"field": "allergens", "operator": "contains", "value": "peanut"}],
       "outcome": "block",
@@ -398,7 +398,7 @@
     {
       "rule_id": "allergy-pistachio:v1",
       "profile_field": "alerjiler",
-      "profile_aliases": ["antep fıstığı", "pistachio", "fıstık", "cashew", "kaju"],
+      "profile_aliases": ["antep fıstığı", "antep fıstıkları", "pistachio", "fıstık", "cashew", "kaju"],
       "ingredient_group": "pistachio",
       "catalog_conditions": [],
       "outcome": "block",
@@ -407,7 +407,7 @@
     {
       "rule_id": "allergy-pine_nut:v1",
       "profile_field": "alerjiler",
-      "profile_aliases": ["çam fıstığı", "pine nut", "fıstık"],
+      "profile_aliases": ["çam fıstığı", "çam fıstıkları", "pine nut", "fıstık"],
       "ingredient_group": "pine_nut",
       "catalog_conditions": [],
       "outcome": "block",
