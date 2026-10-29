@@ -10901,6 +10901,136 @@
       ],
       "gerekce": "Görev 26-5c: bileşik alias seviyeden bağımsız (Dikkat/teyit/intolerans/ilaç dahil); 26-5b'de sağ-açık yalnız Kaçın'a verildiği için ONAYLI Dikkat kurallarında bitişik yazım ('sütlaç','süttozu'…) gevşemişti; kök terimle birlikte tüm yollarda eşleşir; kısıtlama yönü; bağımsız inceleme (26-5c) makul bileşik önerisi",
       "kanonik": "yumurta"
+    },
+    {
+      "decision_id": "profil-alias-tree_nut-ağaç_yemişi",
+      "tur": "alias_onerisi",
+      "alias": "ağaç yemişi",
+      "hedefler": [
+        "src/rules/food_constraints.json:profile_rules.allergy-tree_nut:v1.profile_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-tree_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "Samet (kurucu) — terim eşleştirmesi; klinik kapsam (hindistan cevizi vb.) Hüsna onayında",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-29",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-10-29",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_agac_yemisi_38b.py"
+      ],
+      "gerekce": "profil yazımı mevcut tree_nut grubuna bağlandı (Görev 38b); yalnız sıkılaştırma; ağaç yemişi grup içeriği/hindistan cevizi Hüsna onayında",
+      "kanonik": "sert kabuklu yemişler"
+    },
+    {
+      "decision_id": "profil-alias-tree_nut-ağaç_yemişleri",
+      "tur": "alias_onerisi",
+      "alias": "ağaç yemişleri",
+      "hedefler": [
+        "src/rules/food_constraints.json:profile_rules.allergy-tree_nut:v1.profile_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-tree_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "Samet (kurucu) — terim eşleştirmesi; klinik kapsam (hindistan cevizi vb.) Hüsna onayında",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-29",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-10-29",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_agac_yemisi_38b.py"
+      ],
+      "gerekce": "profil yazımı mevcut tree_nut grubuna bağlandı (Görev 38b); yalnız sıkılaştırma; ağaç yemişi grup içeriği/hindistan cevizi Hüsna onayında",
+      "kanonik": "sert kabuklu yemişler"
+    },
+    {
+      "decision_id": "profil-alias-tree_nut-kabuklu_yemiş",
+      "tur": "alias_onerisi",
+      "alias": "kabuklu yemiş",
+      "hedefler": [
+        "src/rules/food_constraints.json:profile_rules.allergy-tree_nut:v1.profile_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-tree_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "Samet (kurucu) — terim eşleştirmesi; klinik kapsam (hindistan cevizi vb.) Hüsna onayında",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-29",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-10-29",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_agac_yemisi_38b.py"
+      ],
+      "gerekce": "profil yazımı mevcut tree_nut grubuna bağlandı (Görev 38b); yalnız sıkılaştırma; ağaç yemişi grup içeriği/hindistan cevizi Hüsna onayında",
+      "kanonik": "sert kabuklu yemişler"
+    },
+    {
+      "decision_id": "profil-alias-tree_nut-kabuklu_yemişler",
+      "tur": "alias_onerisi",
+      "alias": "kabuklu yemişler",
+      "hedefler": [
+        "src/rules/food_constraints.json:profile_rules.allergy-tree_nut:v1.profile_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-tree_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "Samet (kurucu) — terim eşleştirmesi; klinik kapsam (hindistan cevizi vb.) Hüsna onayında",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-29",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-10-29",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_agac_yemisi_38b.py"
+      ],
+      "gerekce": "profil yazımı mevcut tree_nut grubuna bağlandı (Görev 38b); yalnız sıkılaştırma; ağaç yemişi grup içeriği/hindistan cevizi Hüsna onayında",
+      "kanonik": "sert kabuklu yemişler"
+    },
+    {
+      "decision_id": "profil-alias-tree_nut-sert_kabuklu_meyve",
+      "tur": "alias_onerisi",
+      "alias": "sert kabuklu meyve",
+      "hedefler": [
+        "src/rules/food_constraints.json:profile_rules.allergy-tree_nut:v1.profile_aliases"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-tree_nut:v1"
+      ],
+      "yon": "kisitlama",
+      "yetki_alani": "TR",
+      "onaylayan": "Samet (kurucu) — terim eşleştirmesi; klinik kapsam (hindistan cevizi vb.) Hüsna onayında",
+      "onay_turu": "gecici_kisitlama",
+      "uzman_onayi": "bekliyor",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-10-29",
+      "yeniden_inceleme": "acik_beta_oncesi",
+      "kurucu_genel_onay": "2026-10-29",
+      "test_ids": [
+        "tests/safety_gate",
+        "tests/test_agac_yemisi_38b.py"
+      ],
+      "gerekce": "profil yazımı mevcut tree_nut grubuna bağlandı (Görev 38b); yalnız sıkılaştırma; ağaç yemişi grup içeriği/hindistan cevizi Hüsna onayında",
+      "kanonik": "sert kabuklu yemişler"
     }
   ]
 }
