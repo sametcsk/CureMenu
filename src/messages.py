@@ -272,6 +272,16 @@ def kota_asildi_metni(islem: str, sifirlanma_tarihi: str | None = None) -> str:
     return KOTA_ASILDI.format(islem=okunabilir, tarih=tarih) + " " + KOTA_ASILDI_YUKSELTME
 
 
+def cozumsuz_alerji_uyarisi(items: list[str] | tuple[str, ...]) -> str:
+    """Profildeki tanınmayan ALERJİ öğesi için sohbet başında bir kez görünen uyarı (Görev 38; kararlar en az "Emin değilim")."""
+    items_str = ", ".join(f"'{x}'" for x in items if str(x).strip())
+    return (
+        f"⚠️ Profilindeki {items_str} tanınmadı; alerjin için kontrol edilemiyor. "
+        "Bu yüzden besin kararlarım \"Emin değilim\" seviyesinde kalır. "
+        "Profilindeki alerji yazımını güncellersen kontrol edebilirim.\n\n"
+    )
+
+
 def unresolved_profil_hatasi(items: list[str] | tuple[str, ...]) -> str:
     """Unresolved (tanınamayan) profil öğeleri için zorunlu Türkçe güvenlik hata mesajı."""
     items_str = ", ".join(str(x) for x in items if str(x).strip())

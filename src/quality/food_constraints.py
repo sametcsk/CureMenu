@@ -43,6 +43,7 @@ class ResolvedFoodConstraints:
     medication_food_constraints: tuple[str, ...] = ()
     health_considerations: tuple[str, ...] = ()       # condition labels that matched a rule (context)
     unresolved_profile_items: tuple[str, ...] = ()    # free-text that resolved to no food
+    unresolved_allergy_items: tuple[str, ...] = ()    # unresolved_profile_items'in ALERJİ kökenli alt kümesi (Görev 38)
     evidence: tuple[dict[str, Any], ...] = ()
     # Belirsiz yemek adları (block kuralının grubundan, G4a-ek): yasak değil; menüde en iyi "teyit".
     teyit_ingredients: tuple[str, ...] = ()
@@ -193,6 +194,7 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
         })
 
     unresolved: list[str] = []
+    alerji_cozumsuz: list[str] = []
     taninmayan = dict(cozum.taninmayan)
     for value in allergies:
         # Rule-bound needles already carry their group terms; the rest resolve through
@@ -202,6 +204,7 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
         matches = [m for igne in igneler for m in igne.katalog]
         if value not in cozum.eslesen_degerler and not matches:
             unresolved.append(value)  # free-text -> never invented into a forbidden food
+            alerji_cozumsuz.append(value)
             continue
         # One resolved part never silently drops another: "susam, fındık" / "fındık susam" -> susam
         # unresolved (422); the recognised part is still restricted (safe superset).
@@ -209,6 +212,7 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
         eksik += [igne.metin for igne in igneler
                   if not igne.kurala_bagli and not igne.katalog and igne.metin not in eksik]
         unresolved.extend(eksik)
+        alerji_cozumsuz.extend(eksik)
         for canonical, alias in dict.fromkeys((m.canonical_name, m.matched_alias) for m in matches):
             hard_avoid.extend((canonical, alias))
             evidence.append({"term": canonical, "level": "BLOCK", "source_type": "ingredient_catalog"})
@@ -273,6 +277,7 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
         medication_food_constraints=_dedupe(medications),
         health_considerations=_dedupe(considerations),
         unresolved_profile_items=_dedupe(unresolved),
+        unresolved_allergy_items=_dedupe(alerji_cozumsuz),
         evidence=tuple(evidence),
         teyit_ingredients=_dedupe(teyit),
     )

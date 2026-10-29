@@ -13,12 +13,21 @@ def normalized_message(message: str) -> str:
     return text.replace("ı", "i")
 
 
+def _taninan_alerjiler(snapshot: ResolvedProfileSnapshot) -> list[str]:
+    """Elemesi gerçekten yapılabilen alerjiler; çözümlenemeyen öğe için "elendi" iddiası kurulmaz (Görev 38)."""
+    from src.quality.food_constraints import resolve_food_constraints_from_snapshot
+
+    cozumsuz = {a.casefold() for a in resolve_food_constraints_from_snapshot(snapshot).unresolved_allergy_items}
+    return [a for a in snapshot.allergies if a.casefold() not in cozumsuz]
+
+
 def _profile_bullets(snapshot: ResolvedProfileSnapshot) -> list[str]:
     bullets: list[str] = []
     if profile_matches_condition(snapshot.diseases, "celiac"):
         bullets.append("Çölyak kaydınız nedeniyle glutensiz içerik ve çapraz bulaş riski dikkate alınır.")
-    if snapshot.allergies:
-        bullets.append("Kayıtlı alerjileriniz öneride alerjen elemesi için kullanılır: " + ", ".join(snapshot.allergies) + ".")
+    taninan = _taninan_alerjiler(snapshot)
+    if taninan:
+        bullets.append("Kayıtlı alerjileriniz öneride alerjen elemesi için kullanılır: " + ", ".join(taninan) + ".")
     if profile_matches_condition(snapshot.diseases, "diabetes"):
         bullets.append("Diyabet kaydınız nedeniyle ilave şeker, lif ve karbonhidrat dengesi kontrol edilir.")
     if profile_matches_condition(snapshot.diseases, "ibs"):
@@ -190,7 +199,7 @@ def _dessert_craving_answer(snapshot: ResolvedProfileSnapshot) -> str:
     if not safe_items:
         safe_items = ["- Alerjen içermeyen az miktarda taze meyve"]
 
-    allergy_note = " Kayıtlı alerjenlerinizi özellikle dışarıda bıraktık." if snapshot.allergies else ""
+    allergy_note = " Kayıtlı alerjenlerinizi özellikle dışarıda bıraktık." if _taninan_alerjiler(snapshot) else ""
     return (
         "Canınız tatlı çektiyse tamamen yasaklamak yerine küçük ve dengeli bir seçenek seçebiliriz:\n"
         + "\n".join(safe_items)

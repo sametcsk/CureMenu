@@ -183,7 +183,9 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
         kimlik.append(kural["rule_id"])
         if kural_taslak_mi(kural["rule_id"]):
             gerekce.append(TASLAK_KURAL_NOTU)
-    cozumsuz = set(fc.unresolved_profile_items) - set(hastaliklar)
+    # Hastalık alanındaki çözümsüz metin kısıt değildir (değişmez 1); ama ALERJİ kökenli çözümsüz öğe aynı metin hastalık
+    # alanında da yazılsa düşmez (Görev 38: kayıtlı alerji kontrol edilemiyor -> en az "Emin değilim").
+    cozumsuz = set(fc.unresolved_allergy_items) | (set(fc.unresolved_profile_items) - set(hastaliklar))
     teyit = avoided_ingredients_in_text(metin, fc.teyit_ingredients)
     if kesin or ilac["severity"] == "avoid":
         karar = KACIN

@@ -4,9 +4,11 @@ import hmac
 import os
 import re
 import time
-from typing import Any
-from langchain_chroma import Chroma
-from langchain_huggingface import HuggingFaceEmbeddings
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from langchain_chroma import Chroma
+    from langchain_huggingface import HuggingFaceEmbeddings
 
 from src.logger import get_logger, log_failure
 from src.config import settings
@@ -61,9 +63,12 @@ def _is_memory_namespace(value: str) -> bool:
     return bool(MEMORY_NAMESPACE_RE.fullmatch(value or ""))
 
 
-def _get_embeddings() -> HuggingFaceEmbeddings:
+def _get_embeddings() -> "HuggingFaceEmbeddings":
     global _embeddings
     if _embeddings is None:
+        # Ağır (torch+transformers ~5 sn): yalnız ilk gömme isteğinde yüklenir, uygulama açılışında değil (Görev 38-3).
+        from langchain_huggingface import HuggingFaceEmbeddings
+
         _embeddings = HuggingFaceEmbeddings(
             model_name=MODEL_NAME,
             model_kwargs={"local_files_only": settings.EMBEDDINGS_LOCAL_ONLY},
@@ -71,10 +76,11 @@ def _get_embeddings() -> HuggingFaceEmbeddings:
     return _embeddings
 
 
-def _get_vector_db() -> Chroma:
+def _get_vector_db() -> "Chroma":
     global _vector_db
     if _vector_db is not None:
         return _vector_db
+    from langchain_chroma import Chroma
 
     _vector_db = Chroma(
         collection_name="kullanici_hafizasi",
@@ -235,6 +241,8 @@ class ClinicalEvidence(str):
 def klinik_bilgi_getir(sorgu: str, k_adet: int = 3) -> str:
     global _klinik_db, _official_klinik_db
     try:
+        from langchain_chroma import Chroma
+
         if _klinik_db is None:
             _klinik_db = Chroma(
                 collection_name=settings.CLINICAL_RAG_COLLECTION,
