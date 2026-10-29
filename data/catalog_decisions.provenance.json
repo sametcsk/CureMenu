@@ -10914,7 +10914,7 @@
       ],
       "yon": "kisitlama",
       "yetki_alani": "TR",
-      "onaylayan": "Samet (kurucu) — terim eşleştirmesi; klinik kapsam (hindistan cevizi vb.) Hüsna onayında",
+      "onaylayan": "kurucu",
       "onay_turu": "gecici_kisitlama",
       "uzman_onayi": "bekliyor",
       "gerekli_uzman": "diyetisyen",
@@ -10926,7 +10926,8 @@
         "tests/test_agac_yemisi_38b.py"
       ],
       "gerekce": "profil yazımı mevcut tree_nut grubuna bağlandı (Görev 38b); yalnız sıkılaştırma; ağaç yemişi grup içeriği/hindistan cevizi Hüsna onayında",
-      "kanonik": "sert kabuklu yemişler"
+      "kanonik": "sert kabuklu yemişler",
+      "onay_notu": "Samet (kurucu) — terim eşleştirmesi; klinik kapsam (hindistan cevizi vb.) Hüsna onayında"
     },
     {
       "decision_id": "profil-alias-tree_nut-ağaç_yemişleri",
@@ -10940,7 +10941,7 @@
       ],
       "yon": "kisitlama",
       "yetki_alani": "TR",
-      "onaylayan": "Samet (kurucu) — terim eşleştirmesi; klinik kapsam (hindistan cevizi vb.) Hüsna onayında",
+      "onaylayan": "kurucu",
       "onay_turu": "gecici_kisitlama",
       "uzman_onayi": "bekliyor",
       "gerekli_uzman": "diyetisyen",
@@ -10952,7 +10953,8 @@
         "tests/test_agac_yemisi_38b.py"
       ],
       "gerekce": "profil yazımı mevcut tree_nut grubuna bağlandı (Görev 38b); yalnız sıkılaştırma; ağaç yemişi grup içeriği/hindistan cevizi Hüsna onayında",
-      "kanonik": "sert kabuklu yemişler"
+      "kanonik": "sert kabuklu yemişler",
+      "onay_notu": "Samet (kurucu) — terim eşleştirmesi; klinik kapsam (hindistan cevizi vb.) Hüsna onayında"
     },
     {
       "decision_id": "profil-alias-tree_nut-kabuklu_yemiş",
@@ -10966,7 +10968,7 @@
       ],
       "yon": "kisitlama",
       "yetki_alani": "TR",
-      "onaylayan": "Samet (kurucu) — terim eşleştirmesi; klinik kapsam (hindistan cevizi vb.) Hüsna onayında",
+      "onaylayan": "kurucu",
       "onay_turu": "gecici_kisitlama",
       "uzman_onayi": "bekliyor",
       "gerekli_uzman": "diyetisyen",
@@ -10978,7 +10980,8 @@
         "tests/test_agac_yemisi_38b.py"
       ],
       "gerekce": "profil yazımı mevcut tree_nut grubuna bağlandı (Görev 38b); yalnız sıkılaştırma; ağaç yemişi grup içeriği/hindistan cevizi Hüsna onayında",
-      "kanonik": "sert kabuklu yemişler"
+      "kanonik": "sert kabuklu yemişler",
+      "onay_notu": "Samet (kurucu) — terim eşleştirmesi; klinik kapsam (hindistan cevizi vb.) Hüsna onayında"
     },
     {
       "decision_id": "profil-alias-tree_nut-kabuklu_yemişler",
@@ -10992,7 +10995,7 @@
       ],
       "yon": "kisitlama",
       "yetki_alani": "TR",
-      "onaylayan": "Samet (kurucu) — terim eşleştirmesi; klinik kapsam (hindistan cevizi vb.) Hüsna onayında",
+      "onaylayan": "kurucu",
       "onay_turu": "gecici_kisitlama",
       "uzman_onayi": "bekliyor",
       "gerekli_uzman": "diyetisyen",
@@ -11004,7 +11007,8 @@
         "tests/test_agac_yemisi_38b.py"
       ],
       "gerekce": "profil yazımı mevcut tree_nut grubuna bağlandı (Görev 38b); yalnız sıkılaştırma; ağaç yemişi grup içeriği/hindistan cevizi Hüsna onayında",
-      "kanonik": "sert kabuklu yemişler"
+      "kanonik": "sert kabuklu yemişler",
+      "onay_notu": "Samet (kurucu) — terim eşleştirmesi; klinik kapsam (hindistan cevizi vb.) Hüsna onayında"
     },
     {
       "decision_id": "profil-alias-tree_nut-sert_kabuklu_meyve",
@@ -11018,7 +11022,7 @@
       ],
       "yon": "kisitlama",
       "yetki_alani": "TR",
-      "onaylayan": "Samet (kurucu) — terim eşleştirmesi; klinik kapsam (hindistan cevizi vb.) Hüsna onayında",
+      "onaylayan": "kurucu",
       "onay_turu": "gecici_kisitlama",
       "uzman_onayi": "bekliyor",
       "gerekli_uzman": "diyetisyen",
@@ -11030,7 +11034,8 @@
         "tests/test_agac_yemisi_38b.py"
       ],
       "gerekce": "profil yazımı mevcut tree_nut grubuna bağlandı (Görev 38b); yalnız sıkılaştırma; ağaç yemişi grup içeriği/hindistan cevizi Hüsna onayında",
-      "kanonik": "sert kabuklu yemişler"
+      "kanonik": "sert kabuklu yemişler",
+      "onay_notu": "Samet (kurucu) — terim eşleştirmesi; klinik kapsam (hindistan cevizi vb.) Hüsna onayında"
     }
   ]
 }
