@@ -151,3 +151,5 @@ Added 29 Oct 2026 (Görev 37-4, kabul edilen FP): "hindistan cevizi" levotiroksi
 Added 29 Oct 2026 (Görev 38b): ONAY KAYDI KURALI — provenance/onay kaydı yalnız kurucunun AÇIKÇA onayladığı maddeler için yazılır; kapsam dışı ek (ör. çoğul/çekim varyantı) önce sorulur, onaylanmadan kayda geçmez. Borç: profil çözümü (alerji/hastalık metni) çoğul/çekim eklerini genel olarak tanımıyor ("ağaç yemişleri" tek tek alias'la çözüldü); profil çözümünün `turkce_eslestirici` ile çekimleri tanıması ayrı görev olarak değerlendirilecek.
 
 Added 29 Oct 2026 (Görev 38d): Küçük/yalnız-veri değişiklikleri dahil her push öncesi paralel tam paket (3–5 dk) koşulur.
+
+Added 29 Oct 2026 (Görev 40): (a) Paralel tam paket koşularında çıktı HER ZAMAN `-rf --tb=short` ile dosyaya kaydedilir (`> .tmp/reports/<ad>.txt 2>&1`); ekrana yalnız son satırlar. (b) Bir kez kırmızı görüldüyse kök neden bulunana kadar o testi değiştiren dal merge edilmez. Görev 39'daki merge (`test_http_fail_closed_200_guvenli_metin` bir tam koşuda kırmızı, kök neden bulunamadan merge) bu kuralın İHLALİYDİ; kural 'kırmızı sonradan yeşile döndü' gerekçesini kabul etmez.
