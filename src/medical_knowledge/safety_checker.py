@@ -3,7 +3,7 @@ from hashlib import sha256
 
 from src.governance.events import make_event
 from src.medical_knowledge.medication_rules import (
-    high_risk_rules_version, highest_severity, match_rules, rules_for_medication, taslak_ilac_mi,
+    high_risk_rules_version, highest_severity, kural_metni, match_rules, rules_for_medication, taslak_ilac_mi,
 )
 from src.medical_knowledge.provenance import rule_provenance_version
 from src.medical_knowledge.normalizer import MedicationNormalizer
@@ -47,7 +47,7 @@ def check_medication_food_safety(
         severity = "safe"
 
     needs_review = bool(unknown or matched_rules or taslak_kapsam_disi)
-    explanation_parts = [rule["explanation"] for rule in matched_rules]
+    explanation_parts = [kural_metni(rule) for rule in matched_rules]
     if taslak_kapsam_disi:
         explanation_parts.append(
             f"{', '.join(taslak_kapsam_disi)} için kurallar henüz uzman onaylı değil; bu besin için etkileşim doğrulanamadı. "

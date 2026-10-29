@@ -5,6 +5,7 @@ from typing import Any
 
 from src.medical_knowledge.normalizer import normalize_text
 from src.quality.turkce_eslestirici import normalize, terim_deseni
+from src.messages import TASLAK_KURAL_NOTU
 from src.medical_knowledge.provenance import get_rule_provenance, rule_provenance_version
 from src.rules.registry import load_medications_unified
 
@@ -78,6 +79,15 @@ def kural_taslak_mi(rule_id: str) -> bool:
     if not isinstance(kayit, dict):
         return True
     return "onaylayan" in kayit and not kayit["onaylayan"]
+
+
+def kural_metni(kural: dict[str, Any]) -> str:
+    """Eşleşen kuralın kullanıcıya giden açıklaması; taslak (uzman onaysız) kurala `TASLAK_KURAL_NOTU` eklenir.
+    Yalnız metin: seviye/karar değişmez (Görev 37-2)."""
+    metin = str(kural.get("explanation") or "")
+    if metin and kural_taslak_mi(str(kural.get("rule_id") or "")):
+        return f"{metin} {TASLAK_KURAL_NOTU}"
+    return metin
 
 
 def taslak_ilac_mi(normalized_name: str | None) -> bool:

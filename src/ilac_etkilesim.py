@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from src.logger import get_logger
 from src.memory import klinik_bilgi_getir
 from src.messages import MENU_GEREKCE_ILAC_BELIRSIZ
-from src.medical_knowledge.medication_rules import load_high_risk_medication_rules, rules_for_medication
+from src.medical_knowledge.medication_rules import kural_metni, load_high_risk_medication_rules, rules_for_medication
 from src.medical_knowledge.normalizer import MedicationNormalizer
 from src.medical_knowledge.safety_checker import check_medication_food_safety
 from src.rules.registry import load_medications_unified
@@ -95,7 +95,7 @@ def yemekte_riskli_ilac_etkilesimi(yemek_adi: str, ilaclar: list[str]) -> list[s
     """Detect known medication-food risks in a proposed meal name."""
     result = check_medication_food_safety(ilaclar or [], yemek_adi or "")
     riskler = [
-        f"{rule['medication']}: {rule['explanation']}"
+        f"{rule['medication']}: {kural_metni(rule)}"
         for rule in result.get("matched_rules", [])
     ]
     # Taslak (uzman onaysız) ya da tanınmayan ilaç: eşleşme olmaması "güvenli" demek değildir -> "Emin değilim" (25e-6).

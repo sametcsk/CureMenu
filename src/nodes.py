@@ -17,6 +17,7 @@ from src.presentation import klinik_sayilari_temizle, klinik_sayilari_temizle_de
 from src.prompt_manager import PromptManager
 from src.governance.decision import calculate_confidence, extract_citations_from_rag
 from src.governance.events import denetim_turu_etiketli, event_update, make_event
+from src.medical_knowledge.medication_rules import kural_metni
 from src.medical_knowledge.safety_checker import check_medication_food_safety, medication_safety_events
 from src.quality.food_constraints import (
     avoided_ingredients_in_text,
@@ -413,7 +414,7 @@ def denetleyici_node(state: AgentState) -> dict:
     state = dict(state)
     state["governance_events"] = list(state.get("governance_events") or []) + medication_safety_events(medication_safety)
     deterministik_ilac_riskleri = [
-        f"{rule['medication']}: {rule['explanation']}"
+        f"{rule['medication']}: {kural_metni(rule)}"
         for rule in medication_safety.get("matched_rules", [])
     ]
     unknown_medications = [

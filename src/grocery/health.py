@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from src.medical_knowledge.bioportal_client import BioPortalClient
+from src.medical_knowledge.medication_rules import kural_metni
 from src.medical_knowledge.normalizer import MedicationNormalizer
 from src.medical_knowledge.safety_checker import check_medication_food_safety
 from src.quality.rule_engine import RuleEngine
@@ -32,7 +33,7 @@ def assess_item_health(
         )
         matched_rules = medication_safety.get("matched_rules") or []
         if matched_rules:
-            explanation = " ".join(rule.get("explanation", "") for rule in matched_rules)
+            explanation = " ".join(kural_metni(rule) for rule in matched_rules)
             severity = medication_safety.get("severity", "caution")
             medication_assessment = HealthAssessment(
                 "avoid" if severity == "avoid" else "caution",

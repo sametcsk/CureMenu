@@ -43,6 +43,7 @@ from src.governance.events import make_event
 from src.grocery.health import assess_item_health
 from src.grocery.profile import grocery_profile_facts
 from src.profile_context import ResolvedProfileSnapshot, resolve_profile_snapshot
+from src.medical_knowledge.medication_rules import kural_metni
 from src.medical_knowledge.safety_checker import check_medication_food_safety, medication_safety_events
 from src.quality.rule_engine import RuleEngine
 from src.verified_recipes import guvenli_dogrulanmis_tarif
@@ -300,7 +301,7 @@ def _check_tool_output_safety(snapshot: ResolvedProfileSnapshot, output) -> dict
         evidence_source="deterministic_medication_rule",
         matched_ingredient=", ".join(str(item) for item in (rule.get("matched_terms") or [])),
         input_span=", ".join(str(item) for item in (rule.get("matched_terms") or [])),
-        explanation=str(rule.get("explanation") or ""),
+        explanation=kural_metni(rule),
         confidence=1.0,
         target_profile_id=snapshot.target_key,
         new_evidence_this_turn=True,
@@ -319,7 +320,7 @@ def _check_tool_output_safety(snapshot: ResolvedProfileSnapshot, output) -> dict
     )
     if health_assessment.status == "avoid":
         blocked_reasons.append(health_assessment.reason)
-    blocked_reasons.extend(str(rule.get("explanation") or "") for rule in avoid_rules)
+    blocked_reasons.extend(kural_metni(rule) for rule in avoid_rules)
     blocked_reasons = list(dict.fromkeys(reason for reason in blocked_reasons if reason))
     rule_warnings = list(rule_result.get("found_warnings") or [])
     review_required = bool(
@@ -328,7 +329,7 @@ def _check_tool_output_safety(snapshot: ResolvedProfileSnapshot, output) -> dict
     warnings = [*rule_warnings]
     if health_assessment.status == "caution":
         warnings.append(health_assessment.reason)
-    warnings.extend(str(rule.get("explanation") or "") for rule in caution_rules)
+    warnings.extend(kural_metni(rule) for rule in caution_rules)
     specific_findings = list(dict.fromkeys(
         finding for finding in [*blocked_reasons, *warnings] if finding
     ))

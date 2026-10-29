@@ -18,6 +18,7 @@ from src.quality.food_constraints import alerji_icerik_belirsiz, resolve_food_co
 from src.quality.ingredient_catalog import normalize_catalog_text
 from src.quality.llm_constraints import llm_kisit_ozeti
 from src.quality.rule_engine import RuleEngine, contains_positive_food_mention
+from src.medical_knowledge.medication_rules import kural_metni
 from src.medical_knowledge.safety_checker import check_medication_food_safety
 
 logger = get_logger(__name__)
@@ -74,7 +75,7 @@ def _yemek_denetimi(parcalar: list[str], snapshot, fc=None) -> tuple[list[str], 
             if r.get("severity") == "caution":
                 dikkat = True
             else:  # avoid, block ve bilinmeyen her şiddet: fail-closed
-                ihlaller.append(str(r.get("explanation") or "ilaç-besin kuralı"))
+                ihlaller.append(kural_metni(r) or "ilaç-besin kuralı")
     return list(dict.fromkeys(i for i in ihlaller if i)), dikkat
 
 
