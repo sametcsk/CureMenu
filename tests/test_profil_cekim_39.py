@@ -92,3 +92,8 @@ def test_karsi_baskilama_yalniz_daha_uzun_baska_kural_alias_icin():
 def test_ilac_kombinasyonu_cekimle_de_tek_ilaca_eslenmez():
     assert canonical_medication_name("metformin warfarin") is None
     assert canonical_medication_name("metformin ve warfarin") is None
+
+
+def test_hindistan_cevizi_alerjisi_ceviz_kuralina_cekimle_atanmaz():
+    assert "allergy-walnut:v1" not in _kurallar(_alerji("hindistan cevizi alerjisi"))
+    assert "allergy-walnut:v1" in _kurallar(_alerji("cevizler"))
