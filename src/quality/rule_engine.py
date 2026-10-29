@@ -10,7 +10,7 @@ from src.quality.ingredient_catalog import (
     normalize_catalog_text,
 )
 from src.messages import INTOLERANS_MESAJI
-from src.quality.turkce_eslestirici import govde_deseni, terim_deseni
+from src.quality.turkce_eslestirici import govde_deseni, normalize as turkce_normalize, terim_deseni
 from src.quality.evidence import SafetyFinding
 from src.rules.registry import load_food_constraint_registry, resolve_intolerances
 
@@ -130,12 +130,54 @@ def contains_positive_food_mention(
     return False
 
 
-def _contains_profile_alias(value: str, aliases: list[str]) -> bool:
+# Çekimle gelen YENİ profil eşleşmesinde, solundaki sözcükle başka bir besine dönüşen terimler (eski tam eşleşme etkilenmez):
+# "hindistan cevizi alerjisi" çekimle "ceviz" (ceviz kuralı) sayılmaz; hindistan cevizi ayrı bir alerjidir.
+_PROFIL_SOL_ISTISNA: dict[str, tuple[str, ...]] = {"ceviz": ("hindistan",)}
+
+
+def _contains_profile_alias(
+    value: str, aliases: list[str], karsi: tuple[list[str], ...] = (), *, cekim: bool = True,
+) -> bool:
+    """Profil değeri alias'ı çekimli biçimiyle de içeriyor mu (Görev 39)?
+
+    1) Eski tam sözcük eşleşmesi HER ZAMAN geçerlidir (gevşeme yok). `cekim=False`: yalnız bu (alerji PARÇALARI için:
+       bölücü bağlamı kopardığından "cevizi" parçası "hindistan" önekini göremez; çekim değer düzeyinde aranır).
+    2) Çekimle gelen YENİ eşleşme: `turkce_eslestirici.terim_deseni(..., sag_acik=False)` (sınırlı ek zinciri, en çok 3 ek;
+       sağ-açık DEĞİL — profilde yanlış eşleşme kullanıcıya yanlış alerji atar). `karsi` listelerindeki (diğer kurallar,
+       grup/katalog alias'ları) daha uzun bir eşleşmenin İÇİNDE kalıyorsa sayılmaz: "yer fıstığı" bare "fıstık"
+       (Antep/çam kuralı) ya da "hindistan cevizi alerjisi" "ceviz" olarak da eşleşip yanlış alerji atamasın."""
     normalized = _normalize(value)
-    return any(
+    if any(
         re.search(rf"(?<![a-z0-9]){re.escape(_normalize(alias))}(?![a-z0-9])", normalized)
         for alias in aliases
         if _normalize(alias)
+    ):
+        return True
+    if not cekim:
+        return False
+    metin = turkce_normalize(value)
+
+    def aralik(liste) -> list[tuple[int, int]]:
+        sonuc: list[tuple[int, int]] = []
+        for alias in liste:
+            anahtar = turkce_normalize(alias)
+            if anahtar and anahtar[:3] in metin:  # ucuz ön süzgeç: kökün ilk harfleri metinde yoksa eşleşemez
+                for m in terim_deseni(anahtar, False).finditer(metin):
+                    onceki = metin[:m.start()].split()
+                    if onceki and onceki[-1] in _PROFIL_SOL_ISTISNA.get(anahtar, ()):
+                        continue
+                    sonuc.append(m.span())
+        return sonuc
+
+    kendi = aralik(aliases)
+    if not kendi:
+        return False
+    if not karsi:
+        return True
+    baskalari = [span for liste in karsi for span in aralik(liste)]
+    return any(
+        not any(ks <= bs and be <= ke and (ke - ks) > (be - bs) for ks, ke in baskalari)
+        for bs, be in kendi
     )
 
 
@@ -303,21 +345,35 @@ def cozumle_profil(
     kurallar: list[KuralEslesmesi] = []
     eslesen: set[str] = set()
     alerji_aliaslari: list[list[str]] = []
+    alan_aliaslari: dict[str, list[list[str]]] = {}
+    for rule in registry["profile_rules"]:
+        for alan, aliases in [(rule["profile_field"], rule["profile_aliases"]), *rule["cross_field_aliases"].items()]:
+            alan_aliaslari.setdefault(alan, []).append(aliases)
+
+    gida_aliaslari = [
+        [a for a in grup["aliases"] if " " in a] for grup in registry["ingredient_groups"].values()
+    ] + [[display for _n, display, _i in catalog._aliases if " " in display]]
+
+    def karsi_listeler(alan: str, aliases: list[str]) -> tuple[list[str], ...]:
+        digerleri = tuple(liste for liste in alan_aliaslari.get(alan, ()) if liste is not aliases)
+        return digerleri + tuple(gida_aliaslari) if alan == "alerjiler" else digerleri
+
     for rule in registry["profile_rules"]:
         hedefler = [(rule["profile_field"], rule["profile_aliases"]), *rule["cross_field_aliases"].items()]
         for alan, aliases in hedefler:
+            karsi = karsi_listeler(alan, aliases)
             degerler = [
                 str(value) for value in profile.get(alan) or []
-                if _contains_profile_alias(str(value), aliases)
+                if _contains_profile_alias(str(value), aliases, karsi)
             ]
             eslesen.update(degerler)
             if alan == "alerjiler":
                 alerji_aliaslari.append(aliases)
                 ek: list[str] = []
                 for value, igneler in alerji_igneleri.items():
-                    if _contains_profile_alias(value, aliases):
+                    if _contains_profile_alias(value, aliases, karsi):
                         continue
-                    bulunan = [igne for igne in igneler if _contains_profile_alias(igne, aliases)]
+                    bulunan = [igne for igne in igneler if _contains_profile_alias(igne, aliases, karsi, cekim=False)]
                     if bulunan:
                         eslesen.add(value)
                         ek.extend(bulunan)
@@ -334,7 +390,7 @@ def cozumle_profil(
         taninan = {_normalize(parca) for parca in bolumler[value].taninan}
         for igne in igneler:
             bagli = _normalize(igne) in configured or any(
-                _contains_profile_alias(igne, aliases) for aliases in alerji_aliaslari
+                _contains_profile_alias(igne, aliases, cekim=False) for aliases in alerji_aliaslari
             )
             # Yalnız tanınan parça katalogdan çözülür: kısmi eşleşmeyle yasak terim uydurulmaz.
             katalog = () if bagli or _normalize(igne) not in taninan else tuple(catalog.resolve_all(igne))

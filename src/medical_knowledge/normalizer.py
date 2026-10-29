@@ -133,10 +133,14 @@ def canonical_medication_name(value: str) -> str | None:
         return None
     if normalized in LOCAL_MEDICATION_ALIASES:
         return LOCAL_MEDICATION_ALIASES[normalized]
+    # Çekimli yazım ("metforminim", "metformini"): sınırlı ek zinciri, sağ-açık DEĞİL (Görev 39).
+    from src.quality.turkce_eslestirici import normalize as eslestirici_normalize, terim_deseni
+
+    metin = eslestirici_normalize(value)
     bulunan = {
         canonical
         for alias, canonical in LOCAL_MEDICATION_ALIASES.items()
-        if re.search(rf"(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])", normalized)
+        if terim_deseni(eslestirici_normalize(alias), False).search(metin)
     }
     # İki farklı bilinen ilaç adı = kombinasyon/belirsiz yazım: tek etken maddeye eşlenmez.
     return next(iter(bulunan)) if len(bulunan) == 1 else None
