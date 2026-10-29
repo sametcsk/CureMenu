@@ -17,6 +17,7 @@ from src.presentation import klinik_sayilari_temizle, klinik_sayilari_temizle_de
 from src.prompt_manager import PromptManager
 from src.governance.decision import calculate_confidence, extract_citations_from_rag
 from src.governance.events import denetim_turu_etiketli, event_update, make_event
+from src.medical_knowledge.medication_rules import kural_metni
 from src.medical_knowledge.safety_checker import check_medication_food_safety, medication_safety_events
 from src.quality.food_constraints import (
     avoided_ingredients_in_text,
@@ -358,9 +359,9 @@ def denetleyici_node(state: AgentState) -> dict:
         )
         warning_parts = list(rule_result["found_risks"])
         warning_parts.extend(
-            str(rule.get("explanation") or "").strip()
+            kural_metni(rule).strip()
             for rule in input_medication_safety.get("matched_rules", [])
-            if str(rule.get("explanation") or "").strip()
+            if kural_metni(rule).strip()
         )
         warning_parts.extend(policy_result.get("applied_policies") or [])
         warning_parts = list(dict.fromkeys(warning_parts))
@@ -413,7 +414,7 @@ def denetleyici_node(state: AgentState) -> dict:
     state = dict(state)
     state["governance_events"] = list(state.get("governance_events") or []) + medication_safety_events(medication_safety)
     deterministik_ilac_riskleri = [
-        f"{rule['medication']}: {rule['explanation']}"
+        f"{rule['medication']}: {kural_metni(rule)}"
         for rule in medication_safety.get("matched_rules", [])
     ]
     unknown_medications = [
@@ -858,7 +859,7 @@ def mutfak_sefi_node(state: AgentState) -> dict:
             med_safety = check_medication_food_safety(ilaclar, tarif_text)
             for r in med_safety.get("matched_rules", []):
                 if r.get("severity") in {"avoid", "block"}:
-                    expl = str(r.get("explanation") or "").strip()
+                    expl = kural_metni(r).strip()
                     if expl:
                         reasons.append(expl)
                         findings.append(expl)
@@ -1045,7 +1046,7 @@ def aile_ortak_menu_olustur(
             )
             for r in med_safety.get("matched_rules", []):
                 if r.get("severity") in {"avoid", "block"}:
-                    expl = str(r.get("explanation") or "").strip()
+                    expl = kural_metni(r).strip()
                     if expl:
                         reasons.append(expl)
                         findings.append(expl)

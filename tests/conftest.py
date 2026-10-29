@@ -438,12 +438,14 @@ def _test_ag_kilidi(request, monkeypatch):
     def connect(self, adres):
         if not _yerel(self, adres):
             ihlaller.append(f"socket:{adres}")
+            self.close()  # create_connection RuntimeError'ı yakalamaz; soket sızmasın (ResourceWarning)
             raise RuntimeError(f"test ağa çıkamaz: {adres}")
         return asil_connect(self, adres)
 
     def connect_ex(self, adres):
         if not _yerel(self, adres):
             ihlaller.append(f"socket:{adres}")
+            self.close()  # create_connection RuntimeError'ı yakalamaz; soket sızmasın (ResourceWarning)
             raise RuntimeError(f"test ağa çıkamaz: {adres}")
         return asil_connect_ex(self, adres)
 

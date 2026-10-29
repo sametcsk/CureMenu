@@ -364,6 +364,7 @@ def test_chat_everyday_timeout_returns_concrete_safe_meals_and_keeps_typo_follow
 
     async def should_not_run(_state):
         raise AssertionError("Everyday and follow-up turns must not invoke the graph")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", should_not_run)
     first = client.post(
@@ -1165,6 +1166,7 @@ def test_chat_explicit_allergy_conflict_returns_without_model(client, monkeypatc
 
     async def should_not_run(_state):
         raise AssertionError("Explicit allergy conflict should not invoke the model graph")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr(
         "src.routers.chat._explicit_input_safety_answer",
@@ -1231,6 +1233,7 @@ def test_chat_glutensiz_makarna_yogurtlu_sos_sut_alerjisini_yakalar_gluteni_yanl
 
     async def should_not_run(_state):
         raise AssertionError("Explicit dairy conflict should not invoke the model graph")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", should_not_run)
     response = client.post(
@@ -1399,6 +1402,7 @@ def test_chat_intent_safe_breakfast_returns_concrete_suggestions(client, monkeyp
 
     async def should_not_run(_state):
         raise AssertionError("Safe alternative intent should not fall through to model graph")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", should_not_run)
     response = client.post(
@@ -1428,6 +1432,7 @@ def test_chat_intent_safe_breakfast_accepts_natural_imperative(client, monkeypat
 
     async def should_not_run(_state):
         raise AssertionError("Natural safe recommendation should use the deterministic answer")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", should_not_run)
     response = client.post(
@@ -1461,6 +1466,7 @@ def test_chat_infers_accented_family_member_for_breakfast(client, monkeypatch):
 
     async def should_not_run(_state):
         raise AssertionError("Family breakfast intent should resolve target and use deterministic answer")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", should_not_run)
     response = client.post(
@@ -1500,6 +1506,7 @@ def test_chat_family_dinner_recommendation_uses_fast_answer(client, monkeypatch)
 
     async def should_not_run(_state):
         raise AssertionError("Family dinner recommendation should not wait for model graph")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", should_not_run)
     response = client.post(
@@ -1538,6 +1545,7 @@ def test_chat_everyday_messages_bypass_langgraph(client, monkeypatch, message):
 
     async def should_not_run(_state):
         raise AssertionError("Everyday CureBot path must not invoke the model graph")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr(
         "src.routers.chat.generate_curebot_natural_answer",
@@ -1557,6 +1565,7 @@ def test_chat_explicit_hazelnut_baklava_still_blocks_without_graph(client, monke
 
     async def should_not_run(_state):
         raise AssertionError("Explicit allergen conflict must not invoke the model graph")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", should_not_run)
     response = client.post(
@@ -1583,6 +1592,7 @@ def test_chat_shellfish_conflict_blocks_before_natural_generation(client, monkey
 
     async def should_not_run(_state):
         raise AssertionError("Explicit shellfish conflict must not invoke the model graph")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr("src.routers.chat.generate_curebot_natural_answer", should_not_generate)
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", should_not_run)
@@ -1610,6 +1620,7 @@ def test_chat_allergy_declaration_is_not_treated_as_food_conflict(client, monkey
 
     async def should_not_run(_state):
         raise AssertionError("Safe profile declaration should use the natural path")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr("src.routers.chat.generate_curebot_natural_answer", natural_answer)
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", should_not_run)
@@ -1654,6 +1665,7 @@ def test_chat_family_followup_and_nutrition_overwhelm_use_structured_context(cli
 
     async def should_not_run(_state):
         raise AssertionError("Structured everyday context should bypass the model graph")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr("src.routers.chat.generate_curebot_natural_answer", natural_answer)
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", should_not_run)
@@ -1722,6 +1734,7 @@ def test_chat_router_uses_semantic_triage_plan_before_graph(client, monkeypatch)
 
     async def should_not_run(_state):
         raise AssertionError("Semantic everyday plan should bypass the full graph")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr("src.routers.chat.plan_curebot_semantically", semantic_plan)
     monkeypatch.setattr("src.routers.chat.generate_curebot_natural_answer", natural_answer)
@@ -1755,6 +1768,7 @@ def test_chat_intent_levothyroxine_badem_sutu_timing_not_dairy_block(client, mon
 
     async def should_not_run(_state):
         raise AssertionError("Medication timing intent should not fall through to model graph")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", should_not_run)
     response = client.post(
@@ -1776,6 +1790,7 @@ def test_chat_intent_levothyroxine_plain_question_does_not_mention_almond_milk(c
 
     async def should_not_run(_state):
         raise AssertionError("Levothyroxine timing intent should not fall through")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", should_not_run)
     response = client.post(
@@ -1793,6 +1808,7 @@ def test_chat_intent_warfarin_question_is_direct_and_not_generic(client, monkeyp
 
     async def should_not_run(_state):
         raise AssertionError("Warfarin food question should use the focused answer")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", should_not_run)
     response = client.post(
@@ -1818,6 +1834,7 @@ def test_chat_intent_explains_active_profile_only(client, monkeypatch):
 
     async def should_not_run(_state):
         raise AssertionError("Explanation intent should not fall through to model graph")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", should_not_run)
     response = client.post(
@@ -1848,6 +1865,7 @@ def test_chat_intent_product_info_does_not_show_health_warning(client, monkeypat
 
     async def should_not_run(_state):
         raise AssertionError("Product info intent should not fall through to model graph")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", should_not_run)
     response = client.post(
@@ -1883,6 +1901,7 @@ def test_chat_intent_product_trust_question_does_not_turn_into_lab_analysis(clie
 
     async def should_not_run(_state):
         raise AssertionError("Product trust intent should not fall through to model graph")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr(
         "src.routers.chat.plan_curebot_semantically",
@@ -2006,6 +2025,7 @@ def test_chat_intent_diabetes_snack_returns_concrete_options(client, monkeypatch
 
     async def should_not_run(_state):
         raise AssertionError("Snack intent should not fall through to model graph")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", should_not_run)
     response = client.post(
@@ -2033,6 +2053,7 @@ def test_chat_intent_ibs_nohut_tolerance_not_absolute_ban(client, monkeypatch):
 
     async def should_not_run(_state):
         raise AssertionError("IBS tolerance intent should not fall through to model graph")
+        yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", should_not_run)
     response = client.post(

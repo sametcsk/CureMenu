@@ -1,4 +1,5 @@
 """Maliyet raporu: fiyatı olmayan model için uyarı satırı çıkar."""
+from pathlib import Path
 import json
 
 import pytest
@@ -35,7 +36,7 @@ def test_fiyatsiz_model_uyarisi(tmp_path, monkeypatch, capsys):
 
 
 def test_pricing_json_gemini_25_flash_kaynakli():
-    veri = json.load(open("config/pricing.json", encoding="utf-8"))
+    veri = json.loads(Path("config/pricing.json").read_text(encoding="utf-8"))
     m = veri["models"]["gemini-2.5-flash"]
     assert m["input_price"] == 0.30 and m["output_price"] == 2.50
     assert m["source"].startswith("https://ai.google.dev/") and m["effective_date"]
