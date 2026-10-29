@@ -123,22 +123,12 @@ def match_rules(normalized_medications: list[str], food_text: str) -> list[dict[
     return matches
 
 
-# İlaç kuralı terimi, solundaki sözcükle başka bir besine dönüşürse eşleşmez (bilinen yanlış pozitif). YALNIZ ilaç
-# kuralları için: paylaşılan eşleştiricide olsaydı ceviz/ağaç yemişi alerjisi "hindistan cevizi"ni artık yakalamazdı (gevşeme).
-_SOL_ISTISNA: dict[str, tuple[str, ...]] = {
-    "ceviz": ("hindistan",),  # hindistan cevizi ceviz değildir (levotiroksin–ceviz emilim kuralı)
-}
-
-
 def _risk_term_present(normalized_food: str, term: str) -> bool:
     needle = normalize(term)
     if not needle:
         return False
     pattern = terim_deseni(needle)
     for match in pattern.finditer(normalized_food):
-        onceki = normalized_food[:match.start()].split()
-        if onceki and onceki[-1] in _SOL_ISTISNA.get(needle, ()):
-            continue
         after = normalized_food[match.end():match.end() + 50]
         if re.match(
             r"^\s*(?:urunu\s+)?(?:icermez|icermeyen|bulunmaz|yok(?:tur)?|"
