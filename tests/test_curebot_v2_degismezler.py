@@ -4,6 +4,7 @@ a) sayı kanıtı  b) 25c çıkış denetimi  c) onarım ≤2 → fail-closed  d
 """
 from __future__ import annotations
 
+import json
 import pytest
 from test_curebot_v2_araclar import _ACIK, _tb
 from v2_sahte import calistir, sahte_llm  # noqa: F401  (fixture)
@@ -185,7 +186,33 @@ def test_http_fail_closed_200_guvenli_metin(client, sahte_llm, monkeypatch):
     login_with_profile(client, "5557660020", "Degismez Yirmi")
     sahte_llm.kuyruk = ["Yaklaşık 350 kcal.", "Yine 350 kcal.", "Hâlâ 350 kcal."]
     r = client.post("/api/chat/v2", json={"mesaj": OGUN, "kimin_icin": "kendim"})
-    assert r.status_code == 200 and r.json()["reply"] == CUREBOT_V2_SAYI_KANITSIZ and "350" not in r.text
+    assert r.status_code == 200 and r.json()["reply"] == CUREBOT_V2_SAYI_KANITSIZ
+    assert "350" not in _sayi_tarama_metni(r.json())
+
+
+def _sayi_tarama_metni(govde: dict) -> str:
+    """Kullanıcıya giden İÇERİK alanları. Rastgele hex `mesaj_id` hariç: ham yanıtta aranan sayı kimlikte tesadüfen
+    geçebilir (Görev 40: ~%0,7 olasılıkla 'b5f9...350f' → kararsız kırmızı)."""
+    return json.dumps({k: v for k, v in govde.items() if k != "mesaj_id"}, ensure_ascii=False)
+
+
+def test_http_fail_closed_rastgele_mesaj_kimligi_sayi_taramasini_bozmaz(client, sahte_llm, monkeypatch):
+    """Regresyon (Görev 40): kimlik her zaman '350' içerse bile fail-closed testinin kontrolü kırılmaz."""
+    import uuid as _uuid
+
+    from test_api import login_with_profile
+
+    from src.config import settings
+
+    sayac = iter(range(1, 10_000))
+    monkeypatch.setattr(_uuid, "uuid4", lambda: _uuid.UUID(f"{next(sayac):08x}-0000-4000-8000-000350350350"))
+    monkeypatch.setattr(settings, "CUREBOT_V2", True)
+    login_with_profile(client, "5557660021", "Degismez Yirmibir")
+    sahte_llm.kuyruk = ["Yaklaşık 350 kcal.", "Yine 350 kcal.", "Hâlâ 350 kcal."]
+    r = client.post("/api/chat/v2", json={"mesaj": OGUN, "kimin_icin": "kendim"})
+    assert "350" in r.json()["mesaj_id"] and "350" in r.text  # ham yanıtta tesadüf VAR
+    assert r.status_code == 200 and r.json()["reply"] == CUREBOT_V2_SAYI_KANITSIZ
+    assert "350" not in _sayi_tarama_metni(r.json())
 
 
 # ---------- (a) inceleme 1. tur: kaçan biçimler ve birim ailesi ----------
