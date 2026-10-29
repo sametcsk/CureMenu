@@ -10,7 +10,7 @@ from src.quality.ingredient_catalog import (
     normalize_catalog_text,
 )
 from src.messages import INTOLERANS_MESAJI
-from src.quality.turkce_eslestirici import govde_deseni, terim_deseni
+from src.quality.turkce_eslestirici import govde_deseni, normalize as turkce_normalize, terim_deseni
 from src.quality.evidence import SafetyFinding
 from src.rules.registry import load_food_constraint_registry, resolve_intolerances
 
@@ -130,12 +130,32 @@ def contains_positive_food_mention(
     return False
 
 
-def _contains_profile_alias(value: str, aliases: list[str]) -> bool:
-    normalized = _normalize(value)
+def _contains_profile_alias(value: str, aliases: list[str], karsi: tuple[list[str], ...] = ()) -> bool:
+    """Profil değeri alias'ı çekimli biçimiyle de içeriyor mu (Görev 39)?
+
+    Eşleştirici `turkce_eslestirici.terim_deseni(..., sag_acik=False)`: sınırlı ek zinciri (çoğul, hal, iyelik; en çok 3 ek),
+    sağ-açık DEĞİL — profilde yanlış eşleşme kullanıcıya yanlış alerji atar. Yalnız eşleşmeyi genişletir (daha çok kısıt).
+
+    `karsi`: aynı alandaki DİĞER kuralların alias listeleri. Eşleşme, başka bir kuralın daha uzun alias eşleşmesinin
+    İÇİNDE kalıyorsa sayılmaz: "yer fıstığı" çekimle "fıstık" (Antep/çam fıstığı kuralı) olarak da eşleşip yanlış alerji atamasın."""
+    metin = turkce_normalize(value)
+
+    def aralik(liste: list[str]) -> list[tuple[int, int]]:
+        sonuc: list[tuple[int, int]] = []
+        for alias in liste:
+            if anahtar := turkce_normalize(alias):
+                sonuc.extend(m.span() for m in terim_deseni(anahtar, False).finditer(metin))
+        return sonuc
+
+    kendi = aralik(aliases)
+    if not kendi:
+        return False
+    if not karsi:
+        return True
+    baskalari = [span for liste in karsi for span in aralik(liste)]
     return any(
-        re.search(rf"(?<![a-z0-9]){re.escape(_normalize(alias))}(?![a-z0-9])", normalized)
-        for alias in aliases
-        if _normalize(alias)
+        not any(ks <= bs and be <= ke and (ke - ks) > (be - bs) for ks, ke in baskalari)
+        for bs, be in kendi
     )
 
 
@@ -303,21 +323,30 @@ def cozumle_profil(
     kurallar: list[KuralEslesmesi] = []
     eslesen: set[str] = set()
     alerji_aliaslari: list[list[str]] = []
+    alan_aliaslari: dict[str, list[list[str]]] = {}
+    for rule in registry["profile_rules"]:
+        for alan, aliases in [(rule["profile_field"], rule["profile_aliases"]), *rule["cross_field_aliases"].items()]:
+            alan_aliaslari.setdefault(alan, []).append(aliases)
+
+    def karsi_listeler(alan: str, aliases: list[str]) -> tuple[list[str], ...]:
+        return tuple(liste for liste in alan_aliaslari.get(alan, ()) if liste is not aliases)
+
     for rule in registry["profile_rules"]:
         hedefler = [(rule["profile_field"], rule["profile_aliases"]), *rule["cross_field_aliases"].items()]
         for alan, aliases in hedefler:
+            karsi = karsi_listeler(alan, aliases)
             degerler = [
                 str(value) for value in profile.get(alan) or []
-                if _contains_profile_alias(str(value), aliases)
+                if _contains_profile_alias(str(value), aliases, karsi)
             ]
             eslesen.update(degerler)
             if alan == "alerjiler":
                 alerji_aliaslari.append(aliases)
                 ek: list[str] = []
                 for value, igneler in alerji_igneleri.items():
-                    if _contains_profile_alias(value, aliases):
+                    if _contains_profile_alias(value, aliases, karsi):
                         continue
-                    bulunan = [igne for igne in igneler if _contains_profile_alias(igne, aliases)]
+                    bulunan = [igne for igne in igneler if _contains_profile_alias(igne, aliases, karsi)]
                     if bulunan:
                         eslesen.add(value)
                         ek.extend(bulunan)
@@ -334,7 +363,7 @@ def cozumle_profil(
         taninan = {_normalize(parca) for parca in bolumler[value].taninan}
         for igne in igneler:
             bagli = _normalize(igne) in configured or any(
-                _contains_profile_alias(igne, aliases) for aliases in alerji_aliaslari
+                _contains_profile_alias(igne, aliases, karsi_listeler("alerjiler", aliases)) for aliases in alerji_aliaslari
             )
             # Yalnız tanınan parça katalogdan çözülür: kısmi eşleşmeyle yasak terim uydurulmaz.
             katalog = () if bagli or _normalize(igne) not in taninan else tuple(catalog.resolve_all(igne))
