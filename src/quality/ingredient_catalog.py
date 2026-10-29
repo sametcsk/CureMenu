@@ -19,6 +19,25 @@ class IngredientMatch:
         return str(self.ingredient["canonical_name"])
 
 
+_ALIAS_ONBELLEK: tuple[dict[str, Any], list[tuple[str, str, dict[str, Any]]]] | None = None
+
+
+def _alias_tablosu(registry: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
+    """Normalize+sıralı takma ad tablosu; kayıt nesnesi (yükleyici önbelleği) aynı kaldıkça tek kez kurulur."""
+    global _ALIAS_ONBELLEK
+    if _ALIAS_ONBELLEK is not None and _ALIAS_ONBELLEK[0] is registry:
+        return _ALIAS_ONBELLEK[1]
+    aliases: list[tuple[str, str, dict[str, Any]]] = []
+    for ingredient in registry["ingredients"]:
+        for alias in [ingredient["canonical_name"], *ingredient["aliases"]]:
+            normalized_alias = normalize_catalog_text(alias)
+            if normalized_alias:
+                aliases.append((normalized_alias, str(alias), ingredient))
+    tablo = sorted(aliases, key=lambda item: len(item[0]), reverse=True)
+    _ALIAS_ONBELLEK = (registry, tablo)
+    return tablo
+
+
 class IngredientCatalog:
     """Resolve explicit ingredient wording to a small, versioned catalog."""
 
@@ -26,13 +45,7 @@ class IngredientCatalog:
         registry = load_ingredient_catalog()
         self.version = str(registry["version"])
         self.ingredients = list(registry["ingredients"])
-        aliases: list[tuple[str, str, dict[str, Any]]] = []
-        for ingredient in self.ingredients:
-            for alias in [ingredient["canonical_name"], *ingredient["aliases"]]:
-                normalized_alias = normalize_catalog_text(alias)
-                if normalized_alias:
-                    aliases.append((normalized_alias, str(alias), ingredient))
-        self._aliases = sorted(aliases, key=lambda item: len(item[0]), reverse=True)
+        self._aliases = _alias_tablosu(registry)
 
     def resolve_all(self, value: str) -> list[IngredientMatch]:
         normalized = normalize_catalog_text(value)
