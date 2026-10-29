@@ -932,6 +932,7 @@ def aile_ortak_menu_olustur(
     preferences: list[str] = []
     considerations: list[str] = []
     unresolved: list[str] = []
+    unresolved_alerji: list[str] = []
     evidence: list[dict] = []
 
     if family_profiles:
@@ -944,6 +945,7 @@ def aile_ortak_menu_olustur(
             preferences.extend(fc.dietary_preferences)
             considerations.extend(fc.health_considerations)
             unresolved.extend(fc.unresolved_profile_items)
+            unresolved_alerji.extend(fc.unresolved_allergy_items)
             evidence.extend(fc.evidence)
 
     if profil_ozeti_listesi:
@@ -975,6 +977,7 @@ def aile_ortak_menu_olustur(
         medication_food_constraints=_dedupe_list(medications),
         health_considerations=_dedupe_list(considerations),
         unresolved_profile_items=_dedupe_list(unresolved),
+        unresolved_allergy_items=_dedupe_list(unresolved_alerji),
         evidence=tuple(evidence),
     )
 

@@ -1,4 +1,5 @@
 import json
+from contextvars import ContextVar
 import re
 import asyncio
 from fastapi import APIRouter, Request, Depends, BackgroundTasks, HTTPException
@@ -21,7 +22,7 @@ from src.database import (
 from src.auth import get_current_account_id, get_current_user
 from src.quota_gate import kota_tuket_veya_reddet
 from src.llm_telemetry import set_llm_context, update_llm_context
-from src.messages import CIKIS_GUVENLI_DEGIL, GUARDRAIL_UYARI, PROFIL_GEREKLI, TIBBI_TESHIS_REDDI
+from src.messages import CIKIS_GUVENLI_DEGIL, GUARDRAIL_UYARI, PROFIL_GEREKLI, TIBBI_TESHIS_REDDI, cozumsuz_alerji_uyarisi
 from src.governance.decision import build_decision_record, calculate_confidence
 from src.agent_state import create_initial_state
 from src.memory import hafizadakini_getir
@@ -377,6 +378,16 @@ def _sse(event: str, payload: dict | None = None) -> str:
     return f"event: {event}\ndata: {json.dumps(payload or {}, ensure_ascii=False)}\n\n"
 
 
+_PROFIL_UYARISI: ContextVar[str | None] = ContextVar("profil_uyarisi", default=None)
+
+
+async def _uyari_ile(stream, uyari: str):
+    """Akışın başına tek `message` parçası: çözümlenemeyen alerji uyarısı (istemci parçaları ekleyerek birleştirir)."""
+    yield _sse("message", {"chunk": uyari})
+    async for parca in stream:
+        yield parca
+
+
 def _chat_stream_response(
     stream,
     snapshot: ResolvedProfileSnapshot | None = None,
@@ -391,6 +402,9 @@ def _chat_stream_response(
         headers["X-CureMenu-Target-Scope"] = str(snapshot.target_scope)
     if resolution is not None:
         headers["X-CureMenu-Resolution-Source"] = str(resolution.source)
+    uyari = _PROFIL_UYARISI.get()
+    if uyari:
+        stream = _uyari_ile(stream, uyari)
     return StreamingResponse(mesaj_kimligi_ekle(stream), media_type="text/event-stream", headers=headers)
 
 def _normalized_message(message: str) -> str:
@@ -1038,6 +1052,11 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
         if history_matches_snapshot(item, snapshot)
     ][:10]
     conversation_context = _local_conversation_context(conversation_logs[:10], snapshot)
+    # Görev 38: çözümlenemeyen alerji öğesi varsa konuşmanın ilk turunda bir kez görünür uyarı (kararlar zaten "Emin değilim").
+    _PROFIL_UYARISI.set(
+        cozumsuz_alerji_uyarisi(tg.fc.unresolved_allergy_items)
+        if tg.fc.unresolved_allergy_items and not conversation_context.has_previous_turn else None
+    )
     local_intent_plan = fallback_intent_plan(req.mesaj, snapshot.target_scope, conversation_context)
     resolved_turn = resolve_semantic_turn(
         local_intent_plan,
