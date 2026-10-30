@@ -114,7 +114,7 @@ _PILOT = [
                  ["süt", "pirinç", "şeker", "nişasta"], "Emin değilim", id="008"),  # uzman cevabı, form madde 6, 2026-10-30
     pytest.param("009", ["hipertansiyon", "kronik böbrek hastalığı"], [], ["ramipril", "spironolakton"],
                  "kuru kayısı, muz", ["kuru kayısı", "muz"], "Emin değilim",
-                 id="009"),  # uzman cevabı, form madde 2, 2026-10-30; KBH profilinde Emin değilim kalır (Görev 33 mekanizması)
+                 id="009"),  # form madde 2 UYGULANMADI (ilaç kuralı taslak, karar b); KBH profilinde Emin değilim (Görev 33 mekanizması, Samet 30 Eki 2026)
     pytest.param("010", ["hipertansiyon"], [], [], "sucuklu yumurta ve turşu",
                  ["sucuk", "yumurta", "turşu"], "Dikkat", id="010"),  # uzman cevabı, form madde 3, 2026-10-30 (önceki beklenti: Kaçın)
     pytest.param("011", [], ["süt alerjisi", "fındık alerjisi"], [], "Şefin Özel Tabağı", [], "Kaçın", id="011"),
