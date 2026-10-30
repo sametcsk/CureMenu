@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "medication_rules:v7",
+  "version": "medication_rules:v8",
   "severity_levels": [
     "info",
     "caution",
@@ -30,6 +30,35 @@
           "severity": "caution",
           "message_key": "warfarin-vitamin-k-consistency:v2",
           "note": "Warfarin kullanıyorsanız K vitamini içeren besinleri tamamen kesmek yerine tüketim miktarını düzenli ve tutarlı tutmanız gerekebilir."
+        },
+        {
+          "ingredients": [
+            "k vitamini takviyesi",
+            "vitamin k takviyesi"
+          ],
+          "severity": "caution",
+          "message_key": "warfarin-vitamin-k-supplement:v1",
+          "note": "Warfarin kullanırken K vitamini takviyesi tamamen yasaklanmamalıdır; alım düzeyi sabit tutulmalıdır."
+        },
+        {
+          "ingredients": [
+            "balık yağı",
+            "balik yagi"
+          ],
+          "severity": "caution",
+          "message_key": "warfarin-fish-oil:v1",
+          "note": "Warfarin kullanırken balık yağı antikoagülasyonu artırabilir ve kanama riski artabilir."
+        },
+        {
+          "ingredients": [
+            "sarı kantaron",
+            "sari kantaron",
+            "st john's wort",
+            "st. john's wort"
+          ],
+          "severity": "avoid",
+          "message_key": "warfarin-st-johns-wort:v1",
+          "note": "Warfarin kullanırken sarı kantaron antikoagülan etkinin kaybına (INR düşüşüne) yol açabilir; kullanmayın, doktorunuza danışın."
         }
       ]
     },

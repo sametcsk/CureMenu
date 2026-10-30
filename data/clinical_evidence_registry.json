@@ -498,6 +498,66 @@
       },
       "kapsam_notu": "Mevcut taslak 'spironolactone-potassium-rich-foods:v1' (tuz ikamesi, potasyum takviyesi, muz) ONAYLANMADI (formda sorulmadı); bu kural ayrı ve onaylıdır."
     },
+    "warfarin-vitamin-k-supplement:v1": {
+      "evidence_summary": "Uzman cevabı (form madde 11): K vitamini takviyesi varfarin kullanan hastada tamamen yasaklanmamalı, alım düzeyi sabit tutulmalıdır. Yalnız uzman formu; etiket sayfası bağlanmadı. Besin terimleri (ıspanak vb.) bu kuralın kapsamında DEĞİL (warfarin-vitamin-k-consistency:v2 ayrı ve dokunulmadı).",
+      "evidence_class": "expert_form",
+      "verification_status": "expert_form_sha256_verified",
+      "clinical_review_status": "approved",
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 11",
+      "onay_kaynagi": "husna_2026-10-30",
+      "onay_cevabi": "dikkat",
+      "onay_notu": "k vitamini tamamen yasaklanmamalı, alım düzeyi sabit tutulmalıdır.",
+      "uzman_formu": {
+        "onay_kaynagi": "husna_2026-10-30",
+        "madde": 11,
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 11",
+        "tarih": "2026-10-30"
+      }
+    },
+    "warfarin-fish-oil:v1": {
+      "evidence_summary": "Uzman cevabı (form madde 12): balık yağı antikoagülasyonu artırabilir ve kanama riski artabilir. Yalnız uzman formu; FDA Coumadin etiketinde balık yağı geçmez.",
+      "evidence_class": "expert_form",
+      "verification_status": "expert_form_sha256_verified",
+      "clinical_review_status": "approved",
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 12",
+      "onay_kaynagi": "husna_2026-10-30",
+      "onay_cevabi": "dikkat",
+      "onay_notu": "balık yağı antikolgülasyonu arttırabilir ve kanama riski artabilir.",
+      "uzman_formu": {
+        "onay_kaynagi": "husna_2026-10-30",
+        "madde": 12,
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 12",
+        "tarih": "2026-10-30"
+      }
+    },
+    "warfarin-st-johns-wort:v1": {
+      "source_id": "warfarin_fda",
+      "pages": [
+        16
+      ],
+      "sections": [
+        "Botanicals and foods (s.16)"
+      ],
+      "evidence_summary": "Etiket (s.16): bazı botanikler COUMADIN etkisini azaltabilir (ör. koenzim Q10, St. John's wort, ginseng). Uzman cevabı (form madde 13): sarı kantaron antikoagülan etki kaybına yol açar; seviye Kaçın.",
+      "evidence_class": "regulatory_label",
+      "verification_status": "source_verified",
+      "clinical_review_status": "approved",
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 13",
+      "onay_kaynagi": "husna_2026-10-30",
+      "onay_cevabi": "kaçın",
+      "onay_notu": "Antikoagülan etkinin kaybı söz konusudur; rasemik varfarinin farmakolojik etkisinde önemli azalma olmaktadır. Kombine kullanımının en sık gözlenen yan etki INR değerinde azalmadır.",
+      "etiket_seviyesi": "etiket seviye vermez (etkiyi azaltabilir)",
+      "kural_seviyesi": "avoid (uzman cevabı, form madde 13)",
+      "uzman_formu": {
+        "onay_kaynagi": "husna_2026-10-30",
+        "madde": 13,
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 13",
+        "tarih": "2026-10-30"
+      }
+    },
     "levothyroxine-absorption-timing:v2": {
       "source_id": "levothyroxine_fda",
       "pages": [
