@@ -1,0 +1,58 @@
+{
+  "kaynak": "husna_2026-10-30",
+  "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 10",
+  "not": "Metinler Hüsna'nın formundan AYNEN alınmıştır (G11); LLM üretmez, değiştirilmez. Eşleşme adları yalnız hangi ilaç kartına gösterileceğini belirler.",
+  "dipnotlar": [
+    {
+      "id": "levotiroksin",
+      "ilac_adlari": [
+        "levotiroksin",
+        "levothyroxine",
+        "euthyrox",
+        "tefor",
+        "levotiron"
+      ],
+      "metin": "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır."
+    },
+    {
+      "id": "metformin",
+      "ilac_adlari": [
+        "metformin",
+        "glucophage",
+        "glifor"
+      ],
+      "metin": "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+    },
+    {
+      "id": "warfarin",
+      "ilac_adlari": [
+        "warfarin",
+        "varfarin",
+        "coumadin",
+        "kumadin",
+        "jantoven"
+      ],
+      "metin": "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+    },
+    {
+      "id": "statinler",
+      "ilac_adlari": [
+        "statin",
+        "atorvastatin",
+        "simvastatin",
+        "rosuvastatin",
+        "lipitor"
+      ],
+      "metin": "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+    },
+    {
+      "id": "demir",
+      "ilac_adlari": [
+        "demir",
+        "demir preparati",
+        "demir takviyesi"
+      ],
+      "metin": "Aç karnına alınmalı,çay,kahve ve kalsiyum kaynakları ile arasına en az 2 saat konulmalıdır."
+    }
+  ]
+}

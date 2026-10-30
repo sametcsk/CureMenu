@@ -44,10 +44,11 @@ class KararKarti:
     karar: str
     gerekce: tuple[str, ...] = ()
     kural_kimlikleri: tuple[str, ...] = ()
+    ilac_dipnotlari: tuple[str, ...] = ()  # Görev 41 (M10): Hüsna'nın ilaç kullanım notları, metin AYNEN; karar değişmez
 
     def sozluk(self) -> dict:
         return {"yemek": self.yemek, "karar": self.karar, "gerekce": list(self.gerekce),
-                "kural_kimlikleri": list(self.kural_kimlikleri)}
+                "kural_kimlikleri": list(self.kural_kimlikleri), "ilac_dipnotlari": list(self.ilac_dipnotlari)}
 
 
 @dataclass(frozen=True)
@@ -59,6 +60,22 @@ class _Giris:
 
 def _json(ad: str) -> dict:
     return json.loads((_VERI / ad).read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def _dipnot_kayitlari() -> tuple[dict, ...]:
+    return tuple(_json("ilac_dipnotlari.json")["dipnotlar"])
+
+
+def ilac_dipnotlari(ilaclar: list[str]) -> tuple[str, ...]:
+    """Profildeki ilaçlar için onaylı kullanım notları (data/ilac_dipnotlari.json, Hüsna form madde 10).
+    Yalnız bilgi: karar/seviye üretmez, LLM metin üretmez."""
+    hedefler = {normalize_catalog_text(i) for i in ilaclar if i}
+    notlar = []
+    for kayit in _dipnot_kayitlari():
+        if hedefler & {normalize_catalog_text(a) for a in kayit["ilac_adlari"]}:
+            notlar.append(kayit["metin"])
+    return tuple(notlar)
 
 
 @lru_cache(maxsize=1)
@@ -214,7 +231,7 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
         karar = DIKKAT
     else:
         karar, gerekce, kimlik = KISIT_YOK, [KISIT_YOK_NOTU], ["rules:no_match"]
-    return KararKarti(ad, karar, tuple(dict.fromkeys(gerekce)), tuple(dict.fromkeys(kimlik)))
+    return KararKarti(ad, karar, tuple(dict.fromkeys(gerekce)), tuple(dict.fromkeys(kimlik)), ilac_dipnotlari(ilaclar))
 
 
 def karar_kartlari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: list[str], adlar) -> list[KararKarti]:

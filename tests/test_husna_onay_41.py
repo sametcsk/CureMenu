@@ -84,3 +84,35 @@ def test_alerjenin_kendisi_dikkat_listesinde_degil():
 
 def test_kuruyemis_alerjisi_yokken_antep_fistigi_dikkat_degil():
     assert _karar({"alerjiler": []}, "antep fıstığı").karar != DIKKAT
+
+
+# --- M10: ilaç dipnotları (Hüsna form madde 10), metin AYNEN -----------------------------------------
+LEVOTIROKSIN = ("Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. "
+                "Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.")
+METFORMIN = "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+WARFARIN = ("K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, "
+            "beslenmede ani değişikliklerden kaçınılmalıdır.")
+STATIN = ("Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; "
+          "özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır.")
+DEMIR = "Aç karnına alınmalı,çay,kahve ve kalsiyum kaynakları ile arasına en az 2 saat konulmalıdır."
+
+
+@pytest.mark.parametrize("ilac,metin", [
+    ("levotiroksin", LEVOTIROKSIN), ("metformin", METFORMIN), ("varfarin", WARFARIN),
+    ("atorvastatin", STATIN), ("demir", DEMIR),
+])
+def test_ilac_dipnotu_husna_metni_aynen(ilac, metin):
+    kart = _karar({"ilaclar": [ilac]}, "pirinç")
+    assert kart.ilac_dipnotlari == (metin,)
+    assert kart.sozluk()["ilac_dipnotlari"] == [metin]
+
+
+def test_dipnot_karari_degistirmez_ve_ilacsiz_bos():
+    assert _karar({"ilaclar": []}, "pirinç").ilac_dipnotlari == ()
+    assert _karar({"ilaclar": ["metformin"]}, "pirinç").karar == _karar({"ilaclar": []}, "pirinç").karar
+
+
+def test_dipnot_dosyasi_provenansli_ve_kaynak_xlsx_ile_ayni():
+    veri = json.loads((YOL.parents[2] / "data" / "ilac_dipnotlari.json").read_text(encoding="utf-8"))
+    assert veri["onaylayan"] == HUSNA + "10" and veri["kaynak"] == "husna_2026-10-30"
+    assert {d["metin"] for d in veri["dipnotlar"]} == {LEVOTIROKSIN, METFORMIN, WARFARIN, STATIN, DEMIR}
