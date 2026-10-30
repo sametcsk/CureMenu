@@ -268,11 +268,11 @@ def test_katalog_kurallari_pozitifte_tetiklemeye_devam_eder(
 
 
 def test_gut_profili_yuksek_purinli_sakatatta_uyarir() -> None:
-    """Gut kuralı 'caution' çıktılı: risk değil uyarı üretir, ama sessizleşmez."""
+    """Gut kuralı 'block' çıktılı (Hüsna Gökçel, form madde 4, 2026-10-30: sakatat Kaçın): risk üretir, sessizleşmez."""
     profil = {"alerjiler": [], "hastaliklar": ["gut"]}
     sonuc = RuleEngine().check_rules(profil, "", ["dana ciğeri"], structured_ingredients=True)
     assert "disease-gout-offal:v1" in sonuc["matched_rules"]
-    assert sonuc["found_warnings"]
+    assert sonuc["found_risks"]
 
 
 # ── HÂL EKLERİ (G4 K1): "sütte", "tereyağında" eskiden eşleşmiyordu ──

@@ -64,7 +64,8 @@ def test_her_kural_terimi_x_6_ek_kuralin_seviyesini_dondurur():
             kok = normalize_text(terim)
             for ek in EKLER:
                 formlar = {kok + ek}
-                if kok[-1] in _YUMUSAMA and ek[0] in "aeiuo" and len(kok.split()[-1]) >= 4:  # kısa kök yumuşamaz (vitamin k)
+                # Türkçe ünsüz yumuşaması İngilizce özel adlara ("St. John's wort") uygulanmaz.
+                if kok[-1] in _YUMUSAMA and ek[0] in "aeiuo" and len(kok.split()[-1]) >= 4 and "'" not in terim:  # kısa kök yumuşamaz (vitamin k)
                     formlar.add(kok[:-1] + _YUMUSAMA[kok[-1]] + ek)
                 for form in formlar:
                     eslesen = [m for m in match_rules([kural.medication], form) if m["rule_id"] == kural.rule_id]

@@ -164,3 +164,49 @@ def test_kacin_emin_degilimden_once_gelir():
 def test_hastalik_etiketi_belirsiz_listeye_sizmaz():
     fc = resolve_food_constraints({"hastaliklar": ["diyabet"]})
     assert "diyabet" not in {t.casefold() for t in fc.belirsiz_ingredients}
+
+
+# --- Bağımsız inceleme bulguları (düşük): terim onayı yükleyicide zorunlu, madde no kesin eşleşir ----------
+def test_terim_onayi_olmayan_terim_yuklemeyi_durdurur(monkeypatch, tmp_path):
+    from src.rules import registry as reg
+    from src.rules.registry import RuleRegistryError
+
+    ham = json.loads(YOL.read_text(encoding="utf-8"))
+    ham["ingredient_groups"]["diabetes_sugary_dessert"]["aliases"].append("çiğ köfte")  # onaysız ek
+    yol = tmp_path / "food_constraints.json"
+    yol.write_text(json.dumps(ham, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(reg, "FOOD_CONSTRAINT_RULE_PATH", yol)
+    reg.load_food_constraint_registry.cache_clear()
+    try:
+        with pytest.raises(RuleRegistryError, match="terim_onaylari"):
+            reg.load_food_constraint_registry()
+    finally:
+        monkeypatch.undo()
+        reg.load_food_constraint_registry.cache_clear()
+
+
+def test_form_madde_1_madde_12_metnine_uymaz(monkeypatch):
+    import copy
+    from src.medical_knowledge import provenance
+
+    kayit = copy.deepcopy(provenance.load_evidence_registry())
+    kural = kayit["rules"]["warfarin-fish-oil:v1"]
+    kural["uzman_formu"]["madde"] = 1  # onaylayan "form madde 12" diyor
+    monkeypatch.setattr(provenance, "load_evidence_registry", lambda: kayit)
+    monkeypatch.setattr(provenance, "load_rule_provenance", lambda: {
+        "rules": dict(kayit["rules"]), "last_source_check": kayit["last_source_check"],
+        "clinical_review_required": True, "sources": kayit["sources"]})
+    assert any("must name 'form madde 1'" in s for s in provenance.validate_rule_provenance())
+
+
+def test_kural_onaylayan_ile_form_blogu_tutarsizsa_reddedilir(monkeypatch):
+    import copy
+    from src.medical_knowledge import provenance
+
+    kayit = copy.deepcopy(provenance.load_evidence_registry())
+    kayit["rules"]["warfarin-fish-oil:v1"]["onaylayan"] = "başka biri, form madde 12"
+    monkeypatch.setattr(provenance, "load_evidence_registry", lambda: kayit)
+    monkeypatch.setattr(provenance, "load_rule_provenance", lambda: {
+        "rules": dict(kayit["rules"]), "last_source_check": kayit["last_source_check"],
+        "clinical_review_required": True, "sources": kayit["sources"]})
+    assert any("differs from rule" in s for s in provenance.validate_rule_provenance())

@@ -153,6 +153,13 @@ def load_food_constraint_registry() -> dict[str, Any]:
         aliases = _as_str_list(raw_group.get("aliases"), field_name=f"{group_name}.aliases")
         if not aliases:
             raise RuleRegistryError(f"Ingredient group {group_name} must contain aliases")
+        # Görev 41: uzman onayı terim bazında tutulan grupta onay kaydı olmayan terim yüklemeyi durdurur
+        # (kapsam dışı ek önce sorulur; sessizce onaylı sayılmaz).
+        onaylar = raw_group.get("terim_onaylari")
+        if onaylar is not None and (
+            not isinstance(onaylar, dict) or any(not str(onaylar.get(a) or "").strip() for a in aliases)
+        ):
+            raise RuleRegistryError(f"Ingredient group {group_name} has terms without terim_onaylari")
         validated_groups[str(group_name)] = {
             "aliases": aliases,
             "allowed_prefixes": _as_str_list(

@@ -78,10 +78,11 @@ def test_kidney_meat_is_still_detected_for_gout():
         ["kuzu böbrek"],
     )
 
-    assert result["found_risks"] == []
-    assert result["found_warnings"] == [
-        "Gut kaydı nedeniyle sakatat ve yüksek pürin yükü dikkat gerektirir."
+    # Görev 41: uzman cevabı, form madde 4, 2026-10-30 — gut + sakatat Kaçın (block).
+    assert result["found_risks"] == [
+        "Gut hastalarına pürinden kısıtlı diyet verilir ve sakatat pürinden zengindir; tüketilmemesi gerekir."
     ]
+    assert result["found_warnings"] == []
 
 
 def test_plant_milk_is_not_mistaken_for_cow_milk_protein():
