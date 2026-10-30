@@ -72,3 +72,6 @@ curemenu-project-video/
 # --- Efemer yerel durum (commit edilmez) ---
 .claude/architecture_gate.json
 .claude/worktrees/
+
+# Mimari kapı onay izi (Görev 43): yerel, commit edilmez
+.claude/kapi_izi.jsonl
