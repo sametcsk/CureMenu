@@ -1,5 +1,5 @@
 {
-  "version": "food_constraints:v25",
+  "version": "food_constraints:v26",
   "ingredient_groups": {
     "cow_milk": {
       "aliases": [
@@ -139,6 +139,22 @@
         "sosis": "Samet (kurucu) — Hüsna'nın 'işlenmiş et ürünleri' kategorisinin terim eşleştirmesi, 2026-10-30",
         "jambon": "Samet (kurucu) — Hüsna'nın 'işlenmiş et ürünleri' kategorisinin terim eşleştirmesi, 2026-10-30",
         "pastırma": "Samet (kurucu) — Hüsna'nın 'işlenmiş et ürünleri' kategorisinin terim eşleştirmesi, 2026-10-30"
+      }
+    },
+    "diabetes_sugary_dessert": {
+      "aliases": ["sütlaç", "kazandibi", "muhallebi", "revani", "şekerpare", "tulumba", "lokma", "helva", "baklava", "künefe"],
+      "allowed_prefixes": [],
+      "terim_onaylari": {
+        "sütlaç": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 6",
+        "kazandibi": "Samet (kurucu) — Hüsna'nın 'eklenmiş şekerli tatlı (sütlaç vb.)' kategorisinin terim eşleştirmesi, 2026-10-30",
+        "muhallebi": "Samet (kurucu) — Hüsna'nın 'eklenmiş şekerli tatlı (sütlaç vb.)' kategorisinin terim eşleştirmesi, 2026-10-30",
+        "revani": "Samet (kurucu) — Hüsna'nın 'eklenmiş şekerli tatlı (sütlaç vb.)' kategorisinin terim eşleştirmesi, 2026-10-30",
+        "şekerpare": "Samet (kurucu) — Hüsna'nın 'eklenmiş şekerli tatlı (sütlaç vb.)' kategorisinin terim eşleştirmesi, 2026-10-30",
+        "tulumba": "Samet (kurucu) — Hüsna'nın 'eklenmiş şekerli tatlı (sütlaç vb.)' kategorisinin terim eşleştirmesi, 2026-10-30",
+        "lokma": "Samet (kurucu) — Hüsna'nın 'eklenmiş şekerli tatlı (sütlaç vb.)' kategorisinin terim eşleştirmesi, 2026-10-30",
+        "helva": "Samet (kurucu) — Hüsna'nın 'eklenmiş şekerli tatlı (sütlaç vb.)' kategorisinin terim eşleştirmesi, 2026-10-30",
+        "baklava": "Samet (kurucu) — Hüsna'nın 'eklenmiş şekerli tatlı (sütlaç vb.)' kategorisinin terim eşleştirmesi, 2026-10-30",
+        "künefe": "Samet (kurucu) — Hüsna'nın 'eklenmiş şekerli tatlı (sütlaç vb.)' kategorisinin terim eşleştirmesi, 2026-10-30"
       }
     },
     "phosphate_additive_processed": {
@@ -327,6 +343,20 @@
         "alerjiler": ["gluten", "gluten alerjisi", "gluten hassasiyeti", "gluten intoleransı", "çölyak", "buğday", "buğday alerjisi"]
       },
       "cross_field_message": "Alerji riski (Kesin İhlal): {profile}"
+    },
+    {
+      "rule_id": "disease-diabetes-sugary-dessert:v1",
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 6",
+      "onay_kaynagi": "husna_2026-10-30",
+      "onay_cevabi": "emin değilim",
+      "onay_notu": "kesinlikle yasak değildir.kişiye ve porsiyona göre değerlendirme yapılmalıdır.",
+      "profile_field": "hastaliklar",
+      "profile_aliases": ["diyabet", "diabetes", "şeker hastalığı", "tip 1 diyabet", "tip 2 diyabet"],
+      "ingredient_group": "diabetes_sugary_dessert",
+      "catalog_conditions": [],
+      "outcome": "unknown",
+      "message": "Diyabette eklenmiş şekerli tatlılar kesin yasak değildir; kişiye ve porsiyona göre değerlendirilmelidir."
     },
     {
       "rule_id": "disease-hypertension-processed-pickle:v1",

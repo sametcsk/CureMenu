@@ -204,9 +204,10 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
     # alanında da yazılsa düşmez (Görev 38: kayıtlı alerji kontrol edilemiyor -> en az "Emin değilim").
     cozumsuz = set(fc.unresolved_allergy_items) | (set(fc.unresolved_profile_items) - set(hastaliklar))
     teyit = avoided_ingredients_in_text(metin, fc.teyit_ingredients)
+    belirsiz = avoided_ingredients_in_text(metin, fc.belirsiz_ingredients)  # Görev 41 (M6): kural "unknown"
     if kesin or ilac["severity"] == "avoid":
         karar = KACIN
-    elif cozumsuz or teyit or ilac["severity"] == "unknown" or ilac.get("taslak_kapsam_disi") or tanimayan_ilac:
+    elif cozumsuz or teyit or belirsiz or ilac["severity"] == "unknown" or ilac.get("taslak_kapsam_disi") or tanimayan_ilac:
         karar = EMIN_DEGIL
         if teyit:
             gerekce.append("Bu yemek kayıtlı kısıtla çakışan bir içerik barındırabilir; içeriği teyit edin.")

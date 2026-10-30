@@ -116,3 +116,51 @@ def test_dipnot_dosyasi_provenansli_ve_kaynak_xlsx_ile_ayni():
     veri = json.loads((YOL.parents[2] / "data" / "ilac_dipnotlari.json").read_text(encoding="utf-8"))
     assert veri["onaylayan"] == HUSNA + "10" and veri["kaynak"] == "husna_2026-10-30"
     assert {d["metin"] for d in veri["dipnotlar"]} == {LEVOTIROKSIN, METFORMIN, WARFARIN, STATIN, DEMIR}
+
+
+# --- M6: diyabet + eklenmiş şekerli tatlı = Emin değilim (yeni "unknown" çıktısı) -----------------------
+from src.quality.besin_karari import EMIN_DEGIL  # noqa: E402
+
+M6_KURUCU = ("kazandibi", "muhallebi", "revani", "şekerpare", "tulumba", "lokma", "helva", "baklava", "künefe")
+
+
+def test_m6_kural_ve_terim_provenansi():
+    kural = _ham_kural("disease-diabetes-sugary-dessert:v1")
+    assert kural["onaylayan"] == HUSNA + "6" and kural["outcome"] == "unknown"
+    grup = json.loads(YOL.read_text(encoding="utf-8"))["ingredient_groups"]["diabetes_sugary_dessert"]
+    assert grup["aliases"] == ["sütlaç", *M6_KURUCU]  # liste dışı ekleme YOK
+    assert grup["terim_onaylari"]["sütlaç"] == HUSNA + "6"
+    for t in M6_KURUCU:
+        assert grup["terim_onaylari"][t].startswith("Samet (kurucu)") and "terim eşleştirmesi" in grup["terim_onaylari"][t]
+
+
+@pytest.mark.parametrize("besin", ["sütlaç", *M6_KURUCU])
+def test_diyabet_sekerli_tatli_emin_degilim(besin):
+    kart = _karar({"hastaliklar": ["tip 2 diyabet"]}, besin)
+    assert kart.karar == EMIN_DEGIL and "disease-diabetes-sugary-dessert:v1" in kart.kural_kimlikleri
+    assert any("porsiyona" in g for g in kart.gerekce)
+
+
+def test_diyabet_olmadan_sutlac_emin_degilim_degil():
+    assert _karar({"hastaliklar": []}, "sütlaç").karar != EMIN_DEGIL
+
+
+def test_diyabet_siradan_besin_emin_degilim_degil():
+    assert _karar({"hastaliklar": ["tip 2 diyabet"]}, "zeytinyağlı taze fasulye").karar != EMIN_DEGIL
+
+
+def test_belirsiz_terimler_caution_listesinde_de_uretici_tuketiciler_degismez():
+    fc = resolve_food_constraints({"hastaliklar": ["diyabet"]})
+    assert "sütlaç" in fc.belirsiz_ingredients and "sütlaç" in fc.caution_ingredients
+    assert not resolve_food_constraints({"hastaliklar": []}).belirsiz_ingredients
+
+
+def test_kacin_emin_degilimden_once_gelir():
+    # Süt alerjisi + diyabet + sütlaç: alerji (Kaçın) kazanır; belirsiz liste Kaçın terimini içermez.
+    profil = {"hastaliklar": ["diyabet"], "alerjiler": ["süt alerjisi"]}
+    assert _karar(profil, "sütlaç").karar == KACIN
+
+
+def test_hastalik_etiketi_belirsiz_listeye_sizmaz():
+    fc = resolve_food_constraints({"hastaliklar": ["diyabet"]})
+    assert "diyabet" not in {t.casefold() for t in fc.belirsiz_ingredients}

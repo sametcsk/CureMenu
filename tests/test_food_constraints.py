@@ -29,11 +29,11 @@ def _check(
 def test_food_constraint_registry_is_versioned_and_data_driven():
     registry = load_food_constraint_registry()
 
-    assert registry["version"] == "food_constraints:v25"
+    assert registry["version"] == "food_constraints:v26"
     assert {"cow_milk", "egg", "peanut", "gluten", "offal"}.issubset(
         registry["ingredient_groups"]
     )
-    assert all(rule["outcome"] in {"block", "caution"} for rule in registry["profile_rules"])
+    assert all(rule["outcome"] in {"block", "caution", "unknown"} for rule in registry["profile_rules"])
 
 
 def test_ingredient_catalog_is_small_versioned_and_schema_complete():

@@ -197,7 +197,7 @@ def load_food_constraint_registry() -> dict[str, Any]:
             raise RuleRegistryError(f"Food constraint rule #{index} is incomplete")
         if profile_field not in {"alerjiler", "hastaliklar"}:
             raise RuleRegistryError(f"Food constraint rule {rule_id} has invalid profile_field")
-        if outcome not in {"block", "caution"}:
+        if outcome not in {"block", "caution", "unknown"}:  # unknown = "Emin değilim" (Görev 41, M6)
             raise RuleRegistryError(f"Food constraint rule {rule_id} has invalid outcome")
         if ingredient_group is not None and ingredient_group not in validated_groups:
             raise RuleRegistryError(f"Food constraint rule {rule_id} references an unknown group")

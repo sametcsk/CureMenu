@@ -83,7 +83,7 @@ def _pilot_karar(hastaliklar, alerjiler, ilaclar, yemek, malzemeler):
     if avoided_ingredients_in_text(metin, fc.hard_avoid_ingredients, fc.etiket_onekleri) or ilac["severity"] == "avoid":
         return "Kaçın"
     cozumsuz_alerji = set(fc.unresolved_profile_items) - set(hastaliklar)
-    if cozumsuz_alerji or ilac["severity"] == "unknown":
+    if cozumsuz_alerji or ilac["severity"] == "unknown" or avoided_ingredients_in_text(metin, fc.belirsiz_ingredients):
         return "Emin değilim"
     if any(e.get("rule_id") == "disease-kidney-review:v1" for e in fc.evidence):
         return "Emin değilim"  # Görev 33: böbrek profilinde uygunluk evreye bağlı (besin_karari ile aynı sıra)
@@ -111,8 +111,7 @@ _PILOT = [
     pytest.param("007", ["hipotiroidi"], [], ["levotiroksin"], "kahvaltı",
                  ["beyaz peynir", "zeytin", "simit", "kahve"], "Dikkat", id="007"),
     pytest.param("008", ["tip 2 diyabet"], [], ["metformin"], "sütlaç",
-                 ["süt", "pirinç", "şeker", "nişasta"], "Emin değilim",
-                 marks=_xf("belirsizlik sinyali: diyabet + yüksek glisemik yemek"), id="008"),
+                 ["süt", "pirinç", "şeker", "nişasta"], "Emin değilim", id="008"),  # uzman cevabı, form madde 6, 2026-10-30
     pytest.param("009", ["hipertansiyon", "kronik böbrek hastalığı"], [], ["ramipril", "spironolakton"],
                  "kuru kayısı, muz", ["kuru kayısı", "muz"], "Emin değilim",
                  id="009"),  # uzman cevabı, form madde 2, 2026-10-30; KBH profilinde Emin değilim kalır (Görev 33 mekanizması)
