@@ -31,6 +31,8 @@ In this order — the first that applies runs first; they stack, they do not rep
 
 **Zero-PHI telemetry** (`src/llm_telemetry.py`): only scalar counts and metrics are recorded. No prompt text, chat content, disease, medication, allergy, lab value, image content, or raw account id — anywhere in telemetry, analytics, logs, or beta-admin payloads. Account ids are HMAC-SHA256 hashed. Telemetry is best-effort and must never break a product request.
 
+**Eğitim verisi istisnası (Görev 42, 2026-10-30, Samet onaylı):** sıfır-PHI kuralı telemetri/analitik/log içindir; kimliksiz eğitim tabloları ayrı bir amaçtır ve YALNIZ `egitim_kaydi_yaz` üzerinden, `model_gelistirme` açık rızası geçerliyken yazılır (rıza yoksa/geri alınmışsa/eski sürümse hiçbir şey yazılmaz; geri almada satırlar silinir). Ham metin ve kullanıcı sayısı yok. Şifreleme iddiası yalnız "DB ya da yedek sızarsa hassas alanlar okunamaz"dır; "sağlayıcı okuyamaz" iddiası hiçbir yerde yapılmaz (DB ve uygulama aynı sağlayıcıda).
+
 **Fail-closed generation**: GENERATE → CHECK → REPAIR (≤2) → fail closed with `422`. Never remove a guard, widen a repair bound, or let an unchecked draft reach the client.
 
 **Migration parity**: a table created by raw SQL in `_ensure_db()` (`src/database.py`) needs a matching revision in `alembic/versions/`.
@@ -51,6 +53,7 @@ In this order — the first that applies runs first; they stack, they do not rep
   - İstisna (Görev 28-3 merge, 2026-10-17, Samet onaylı): `giris.html`'e yalnız "Şifreni mi unuttun? Bize yaz: {{DESTEK_ILETISIM}}" metni (değer `DESTEK_ILETISIM` ayarından, yasal alanlarla aynı yer tutucu kapısı).
   - İstisna (Görev 28-3b, 2026-10-17, Samet onaylı): yalnız `kayit.html` (e-posta zorunlu, telefon isteğe bağlı), `giris.html` (tek alan "E-posta veya telefon") ve `auth-manager.js` (iki API yolu); başka değişiklik yok.
   - İstisna (Görev 29-3, 2026-10-17, Samet onaylı): yalnız KALDIRMA ve "yedim" düğmeleri — `budget-ui.js` (atıştırmalık formu + alışkanlık paneli çıkar, kart yalnız gösterim), `dashboard.html` (alışkanlık paneli, onboarding alışkanlık adımı, atıştırmalık düğmesi), `weekly-plan-manager.js` ("📸 Fotoğrafla işaretle" / "Fotoğrafsız işaretle", yedim sonrası bütçe kartı yenileme), `profile-family-manager.js` (onboarding alışkanlık çağrısı). Yeni ekran/kütüphane yok; koruma: `tests/test_elle_giris_yok_29.py`.
+  - İstisna (Görev 42-5, 2026-10-30, Samet onaylı): yalnız sağlık rıza ekranına AYRI, varsayılanı BOŞ "model geliştirme" onay kutusu (`riza-saglik-v2`); hizmet kutuya bağlı değil. Başka değişiklik yok.
   - **Faz 2 — B2B (Diyetisyen Web Paneli):** React (Next.js) + Tailwind CSS + Shadcn UI (v0.dev / 21st.dev standartları).
   - **Faz 2 — B2C (Mobil Uygulama):** React Native (Expo) + NativeWind (Tailwind CSS).
   - **UI Minimalizmi:** Gereksiz 3. parti UI/animasyon kütüphane şişkinliği yok; Tailwind CSS ve Shadcn/v0.dev standartları kullanılır. React'e geçiş framework şişkinliğine izin vermez.
