@@ -42,6 +42,11 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     CUREMENU_DB_PATH: str = "healmenu.db"
     CUREMENU_DB_TIMEOUT: int = 30
+    CUREMENU_DATABASE_URL: Optional[str] = None
+    CUREMENU_DB_POOL_MIN: int = 2
+    CUREMENU_DB_POOL_MAX: int = 10
+    CUREMENU_DB_SSLMODE: Optional[str] = None
+    CUREMENU_DB_SSLROOTCERT: Optional[str] = None
     CUREMENU_INSTANCE_COUNT: int = 1
     RATE_LIMIT_STORAGE_URI: Optional[str] = None
     DEBUG: bool = False
@@ -238,6 +243,10 @@ class Settings(BaseSettings):
             raise ValueError("JWT_SECRET_KEY must be set in production.")
         return "curemenu_local_dev_secret_do_not_use_in_production"
 
+    def __repr_args__(self):
+        """Bağlantı dizesi (parola içerebilir) repr/log çıktısına girmez."""
+        return [(ad, deger) for ad, deger in super().__repr_args__() if ad != "CUREMENU_DATABASE_URL"]
+
     def validate_startup_security(self) -> None:
         """Fail fast for unsafe production configuration."""
         self.configure_langsmith_tracing()
@@ -249,6 +258,15 @@ class Settings(BaseSettings):
             raise ValueError("CUREMENU_RETENTION_DAYS must be at least 1.")
         if self.CUREMENU_ANALYTICS_RETENTION_DAYS < 1:
             raise ValueError("CUREMENU_ANALYTICS_RETENTION_DAYS must be at least 1.")
+        if self.CUREMENU_DATABASE_URL is not None and self.CUREMENU_DATABASE_URL.strip():
+            if not self.CUREMENU_DATABASE_URL.strip().lower().startswith(
+                ("postgresql://", "postgres://", "postgresql+psycopg://")
+            ):
+                raise ValueError("CUREMENU_DATABASE_URL must be a postgresql:// URL.")
+        if not 1 <= self.CUREMENU_DB_POOL_MIN <= self.CUREMENU_DB_POOL_MAX:
+            raise ValueError("CUREMENU_DB_POOL_MIN/MAX must satisfy 1 <= min <= max.")
+        if self.CUREMENU_DB_SSLMODE not in {None, "disable", "allow", "prefer", "require", "verify-ca", "verify-full"}:
+            raise ValueError("CUREMENU_DB_SSLMODE is not a valid libpq sslmode.")
         if self.CUREMENU_ANALYTICS_ENABLED and not self.CUREMENU_ANALYTICS_HASH_KEY:
             raise ValueError("CUREMENU_ANALYTICS_HASH_KEY must be set when analytics is enabled.")
         if self.is_production:
@@ -266,16 +284,20 @@ class Settings(BaseSettings):
                 raise ValueError("ALLOWED_HOSTS must be explicit in production.")
             if set(self.allowed_hosts_list) == {"localhost", "127.0.0.1", "testserver"}:
                 raise ValueError("ALLOWED_HOSTS must be configured for production hosts.")
-            if self.CUREMENU_DB_PATH.strip() in {"", "healmenu.db"}:
+            if self.postgres_kullaniliyor:
+                if self.CUREMENU_DB_SSLMODE not in {"verify-full", "verify-ca"}:
+                    raise ValueError("CUREMENU_DB_SSLMODE must be verify-full or verify-ca in production.")
+            elif self.CUREMENU_DB_PATH.strip() in {"", "healmenu.db"}:
                 raise ValueError("CUREMENU_DB_PATH must be explicit in production.")
             if self.CUREMENU_INSTANCE_COUNT > 1:
                 if not str(self.RATE_LIMIT_STORAGE_URI or "").strip():
                     raise ValueError(
                         "RATE_LIMIT_STORAGE_URI is required for multi-instance production deployments."
                     )
-                raise ValueError(
-                    "Multi-instance production is not supported while CureMenu uses SQLite."
-                )
+                if not self.postgres_kullaniliyor:
+                    raise ValueError(
+                        "Multi-instance production is not supported while CureMenu uses SQLite."
+                    )
         if self.is_real_user_environment:
             eksik = self.legal_placeholder_fields()
             if eksik:
@@ -283,6 +305,10 @@ class Settings(BaseSettings):
                     "Hukuki metin alanları doldurulmadan gerçek kullanıcı ortamı açılamaz: "
                     + ", ".join(eksik)
                 )
+
+    @property
+    def postgres_kullaniliyor(self) -> bool:
+        return bool((self.CUREMENU_DATABASE_URL or "").strip())
 
     @property
     def text_model_name(self) -> str:

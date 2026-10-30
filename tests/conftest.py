@@ -475,3 +475,47 @@ def _test_ag_kilidi(request, monkeypatch):
 
     if ihlaller:
         pytest.fail(f"test ağa çıkamaz: {len(ihlaller)} girişim ({', '.join(ihlaller[:5])})", pytrace=False)
+
+
+# --------------------------------------------------------------------------
+# PostgreSQL (Görev 42-2): -m postgres testleri; sunucu yoksa atlanır
+# --------------------------------------------------------------------------
+
+_PG_YONETIM_URL = os.environ.get(
+    "CUREMENU_TEST_PG_ADMIN_URL", "postgresql://curemenu_test:curemenu_test@localhost:55432/postgres"
+)
+
+
+@pytest.fixture(scope="session")
+def pg_url():
+    """Worker başına ayrı veritabanı (xdist). Sunucu kapalıysa test atlanır."""
+    import psycopg
+
+    worker = os.environ.get("PYTEST_XDIST_WORKER", "master")
+    ad = f"curemenu_test_{worker}"
+    try:
+        yonetim = psycopg.connect(_PG_YONETIM_URL, autocommit=True, connect_timeout=3)
+    except Exception:
+        pytest.skip("PostgreSQL test sunucusu kapalı (docker compose -f docker-compose.test.yml up -d --wait)")
+    with yonetim:
+        yonetim.execute(f'DROP DATABASE IF EXISTS "{ad}" WITH (FORCE)')
+        yonetim.execute(f'CREATE DATABASE "{ad}"')
+    url = _PG_YONETIM_URL.rsplit("/", 1)[0] + "/" + ad
+    yield url
+    from src.db import dialect
+
+    dialect.havuzlari_kapat()
+    with psycopg.connect(_PG_YONETIM_URL, autocommit=True) as yonetim:
+        yonetim.execute(f'DROP DATABASE IF EXISTS "{ad}" WITH (FORCE)')
+
+
+@pytest.fixture()
+def pg_ayar(pg_url, monkeypatch):
+    """Uygulama ayarını test PostgreSQL'ine çevirir; testten sonra eski haline döner."""
+    from src.config import settings
+
+    monkeypatch.setattr(settings, "CUREMENU_DATABASE_URL", pg_url)
+    monkeypatch.setattr(settings, "CUREMENU_DB_POOL_MIN", 1)
+    monkeypatch.setattr(settings, "CUREMENU_DB_POOL_MAX", 10)
+    monkeypatch.setattr(settings, "CUREMENU_DB_SSLMODE", "disable")
+    return pg_url

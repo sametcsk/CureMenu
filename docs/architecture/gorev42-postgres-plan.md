@@ -198,4 +198,17 @@ Toplam ≈ **13–17 iş günü** (tek oturum, sıralı; avukat/sağlayıcı bek
 
 **Kalan soru S8:** `clinical_decisions`, `saved_artifacts`, `user_goals` şifrelensin mi? (varsayım: hayır; önerim: `clinical_decisions.istek/final_answer` ve `saved_artifacts.data_json` ikinci aşamada şifrelensin). Diğerleri kapandı.
 
+### S8 incelemesi (Görev 42-2, 30 Eki 2026; kod/şema okuması, uygulama 42-4)
+
+| Tablo.alan | İçerik (ölçülen) | 42-4 kararı |
+|---|---|---|
+| `user_goals.engel_nedeni_json` | Engel kodları: `bobrek_yetmezligi_beyani`, `gebelik_emzirme_beyani`, `pediatrik_yas`, `bmi_valide_aralik_disi`, `biyometri_onaylanmadi` (`src/quality/metabolic.py:77`) → **doğrudan hastalık/durum beyanı** | **KAPSAMA GİRER** (karar 1: hastalık). Yalnız bu sütun; satırın geri kalanı açık |
+| `user_goals.bmr_kcal/tdee_kcal/hedef_kcal/protein_g/karbonhidrat_g/yag_g`, `hedef_kodu`, `aktivite_duzeyi`, `makro_profili` | Hesaplanmış sayılar/kategoriler. `hedef_onayla_db` `WHERE hedef_kcal = ?` ile eşitlik sorgular (`goals.py:143`) | Kapsam DIŞI (yaş/boy/kilo gibi sayısal; karar 1) ve sorgu yüzeyi var; şifrelenirse onay akışı bozulur |
+| `clinical_decisions.istek`, `final_answer` | Kullanıcı isteği + model cevabı; `redact_text` yalnız doğrudan kimliği siler (`clinical.py:21-23`), sağlık içeriği kalır | **KAPSAMA GİRER** (ham sohbetle aynı gerekçe) |
+| `clinical_decisions.confidence_data`, `citations`, `component_versions`, skorlar | Güven verisi, kanıt kimlikleri, sürümler | Açık kalır (sağlık verisi değil; `confidence_data` içeriği 42-4'te bir kez daha taranır) |
+| `saved_artifacts.data_json` | Kişiye özel haftalık plan, alışveriş listesi, tarif, öğün alt türü (`meal_status.py:213`, `profile.py:539`, `grocery.py:77`, `tools.py:729/798`); ilaç/alerji/hastalığa göre süzülmüş olduğundan sağlık çıkarımı taşır | **KAPSAMA GİRER**. Arama yüzeyi: `(account_id, target_key, artifact_type)` açık kalır, yalnız `data_json` şifrelenir |
+| `decision_events.metadata` | Olay üst verisi | 42-4'te taranır (S8 dışı) |
+
+Sonuç: S8'in "varsayım: hayır" tarafı **kısmen çürüdü** — `engel_nedeni_json` (hastalık beyanı) şifrelenmeli; `clinical_decisions.istek/final_answer` ve `saved_artifacts.data_json` önerim doğrultusunda şifrelenmeli. Kalan `user_goals` sayıları kapsam dışı. **Onay bekliyor (Samet):** bu üç alan 42-4 kapsamına alınsın mı?
+
 **DUR.** Bu planda kod/şema/bağımlılık değişikliği YOK; mentor-architect onayından sonra 42-2 başlar.
