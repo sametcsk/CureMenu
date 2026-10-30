@@ -55,7 +55,20 @@ SECRET_ASSIGNMENT_RE = re.compile(
     + r")\s*[:=]\s*(?P<quote>[\"']?)(?P<value>[^\"'\s#][^\"'\r\n#]{7,})(?P=quote)\s*(?:#.*)?$"
 )
 
-GENERIC_SECRET_RE = re.compile(
+# Tip bildirimli alan tanımı ve değeri yok/boş: `NAME: Optional[str] = None`, `NAME: str = ""`.
+# Gerçek bir değer taşımaz; yalnız bu biçim muaf tutulur (değer ataması aşağıda ayrıca yakalanır).
+EMPTY_ANNOTATED_RE = re.compile(
+    r"^\s*[A-Za-z_]\w*\s*:\s*[A-Za-z_][\w\[\], .|]*?\s*=\s*(?:None|\"\"|'')\s*(?:#.*)?$"
+)
+
+# Tip bildirimli GERÇEK değer ataması: `NAME: str = "değer"`. Ana desen bu biçimi yakalayamıyordu.
+ANNOTATED_ASSIGNMENT_RE = re.compile(
+    r"(?im)^\s*(?P<name>"
+    + "|".join(re.escape(name) for name in sorted(SENSITIVE_ENV_NAMES))
+    + r")\s*:\s*[A-Za-z_][\w\[\], .|]*?\s*=\s*(?P<quote>[\"'])(?P<value>[^\"'\r\n]{8,})(?P=quote)"
+)
+
+GENERIC_SECRET_RE =re.compile(
     r"(?i)(api[_-]?key|secret|token|password|private[_-]?key)\s*[:=]\s*([\"']?)([A-Za-z0-9._~+/=-]{24,})\2"
 )
 
@@ -100,7 +113,17 @@ def _check_text_for_secrets(text: str, source: str) -> None:
     if not text:
         return
 
+    for match in ANNOTATED_ASSIGNMENT_RE.finditer(text):
+        value = match.group("value").strip()
+        if not _looks_safe_placeholder(value) and _is_high_entropyish(value):
+            raise Blocked(
+                f"Blocked likely secret assignment for {match.group('name')} in {source}. "
+                "Use local secret storage or an ignored .env file instead."
+            )
+
     for match in SECRET_ASSIGNMENT_RE.finditer(text):
+        if EMPTY_ANNOTATED_RE.match(match.group(0)):
+            continue
         name = match.group("name")
         value = match.group("value").strip()
         if _looks_safe_placeholder(value):
