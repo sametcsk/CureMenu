@@ -8,7 +8,8 @@
    "pralin"
   ],
   "kurallar": [
-   "allergy-hazelnut:v1"
+   "allergy-hazelnut:v1",
+   "allergy-nut-cross-contact:v1"
   ],
   "unresolved": []
  },
@@ -103,7 +104,8 @@
    "pralin"
   ],
   "kurallar": [
-   "allergy-hazelnut:v1"
+   "allergy-hazelnut:v1",
+   "allergy-nut-cross-contact:v1"
   ],
   "unresolved": []
  },
@@ -205,6 +207,7 @@
    "şam fıstığı"
   ],
   "kurallar": [
+   "allergy-nut-cross-contact:v1",
    "allergy-pistachio:v1"
   ],
   "unresolved": []
@@ -225,6 +228,7 @@
    "şam fıstığı"
   ],
   "kurallar": [
+   "allergy-nut-cross-contact:v1",
    "allergy-pistachio:v1"
   ],
   "unresolved": []
@@ -238,7 +242,8 @@
    "marzipan"
   ],
   "kurallar": [
-   "allergy-almond:v1"
+   "allergy-almond:v1",
+   "allergy-nut-cross-contact:v1"
   ],
   "unresolved": []
  },
@@ -251,7 +256,8 @@
    "marzipan"
   ],
   "kurallar": [
-   "allergy-almond:v1"
+   "allergy-almond:v1",
+   "allergy-nut-cross-contact:v1"
   ],
   "unresolved": []
  },
@@ -614,6 +620,7 @@
    "walnut"
   ],
   "kurallar": [
+   "allergy-nut-cross-contact:v1",
    "allergy-walnut:v1"
   ],
   "unresolved": []
@@ -633,6 +640,7 @@
    "walnut"
   ],
   "kurallar": [
+   "allergy-nut-cross-contact:v1",
    "allergy-walnut:v1"
   ],
   "unresolved": []
@@ -646,7 +654,8 @@
    "pralin"
   ],
   "kurallar": [
-   "allergy-hazelnut:v1"
+   "allergy-hazelnut:v1",
+   "allergy-nut-cross-contact:v1"
   ],
   "unresolved": []
  },
@@ -659,7 +668,8 @@
    "pralin"
   ],
   "kurallar": [
-   "allergy-hazelnut:v1"
+   "allergy-hazelnut:v1",
+   "allergy-nut-cross-contact:v1"
   ],
   "unresolved": []
  },
@@ -684,6 +694,7 @@
   ],
   "kurallar": [
    "allergy-hazelnut:v1",
+   "allergy-nut-cross-contact:v1",
    "allergy-walnut:v1"
   ],
   "unresolved": []
@@ -715,6 +726,7 @@
   "kurallar": [
    "allergy-almond:v1",
    "allergy-hazelnut:v1",
+   "allergy-nut-cross-contact:v1",
    "allergy-walnut:v1"
   ],
   "unresolved": []
@@ -738,6 +750,7 @@
   ],
   "kurallar": [
    "allergy-hazelnut:v1",
+   "allergy-nut-cross-contact:v1",
    "allergy-sesame:v1"
   ],
   "unresolved": []
@@ -763,6 +776,7 @@
   ],
   "kurallar": [
    "allergy-hazelnut:v1",
+   "allergy-nut-cross-contact:v1",
    "allergy-walnut:v1"
   ],
   "unresolved": []
@@ -788,6 +802,7 @@
   ],
   "kurallar": [
    "allergy-hazelnut:v1",
+   "allergy-nut-cross-contact:v1",
    "allergy-walnut:v1"
   ],
   "unresolved": []
@@ -813,6 +828,7 @@
   ],
   "kurallar": [
    "allergy-hazelnut:v1",
+   "allergy-nut-cross-contact:v1",
    "allergy-walnut:v1"
   ],
   "unresolved": []
@@ -1945,6 +1961,7 @@
   ],
   "kurallar": [
    "allergy-hazelnut:v1",
+   "allergy-nut-cross-contact:v1",
    "allergy-sesame:v1"
   ],
   "unresolved": []
@@ -2209,7 +2226,8 @@
   ],
   "kurallar": [
    "allergy-cow-milk:v1",
-   "allergy-hazelnut:v1"
+   "allergy-hazelnut:v1",
+   "allergy-nut-cross-contact:v1"
   ],
   "unresolved": []
  },
@@ -2519,6 +2537,7 @@
   ],
   "kurallar": [
    "allergy-hazelnut:v1",
+   "allergy-nut-cross-contact:v1",
    "disease-celiac-gluten:v1"
   ],
   "unresolved": []
@@ -2769,7 +2788,14 @@
   "unresolved": []
  },
  "kural:disease-gout-offal:v1": {
-  "hard_avoid": [],
+  "hard_avoid": [
+   "böbrek eti",
+   "ciğer",
+   "dana böbrek",
+   "işkembe",
+   "kuzu böbrek",
+   "sakatat"
+  ],
   "kurallar": [
    "disease-gout-offal:v1"
   ],
@@ -2833,6 +2859,7 @@
   ],
   "kurallar": [
    "allergy-hazelnut:v1",
+   "allergy-nut-cross-contact:v1",
    "allergy-walnut:v1"
   ],
   "unresolved": []

@@ -538,3 +538,35 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
   - [data] BILGI: veri[registry/grup/potassium_salt_substitute/aliases]: yeni alan, tabanda yok
   - [data] BILGI: veri[registry/kural/disease-kidney-phosphate-additive:v1/profile_aliases]: yeni alan, tabanda yok
   - [data] BILGI: veri[registry/kural/disease-kidney-potassium-salt-substitute:v1/profile_aliases]: yeni alan, tabanda yok
+
+## 2026-10-30 — Görev 41: Hüsna Gökçel 30.10.2026 onayları — yalnız sıkılaşma + bilgi (gevşeme 0): M3 HT işlenmiş et/turşu Dikkat, M4 gut sakatat Kaçın, M5 kuruyemiş çapraz bulaş Dikkat, M6 diyabet tatlı Emin değilim, M7 soya onaylı, M11-13 varfarin kuralları; food_constraints:v26, medication_rules:v8
+
+- HEAD: `306cfba`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 21, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 8, bilgi 34
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [constraints] SIKILASMA: cozucu[alerji:  fındık  ]: kural eklendi ['allergy-nut-cross-contact:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:Fındık Alerjisi]: kural eklendi ['allergy-nut-cross-contact:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:antep fıstığı]: kural eklendi ['allergy-nut-cross-contact:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:antep fıstığı alerjisi]: kural eklendi ['allergy-nut-cross-contact:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:badem]: kural eklendi ['allergy-nut-cross-contact:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:badem alerjisi]: kural eklendi ['allergy-nut-cross-contact:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:ceviz]: kural eklendi ['allergy-nut-cross-contact:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:ceviz alerjisi]: kural eklendi ['allergy-nut-cross-contact:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:fındık]: kural eklendi ['allergy-nut-cross-contact:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:fındık alerjisi]: kural eklendi ['allergy-nut-cross-contact:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:fındık ceviz alerjim var]: kural eklendi ['allergy-nut-cross-contact:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:fındık ceviz badem]: kural eklendi ['allergy-nut-cross-contact:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:fındık susam]: kural eklendi ['allergy-nut-cross-contact:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:fındık ve ceviz]: kural eklendi ['allergy-nut-cross-contact:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:fındık, ceviz]: kural eklendi ['allergy-nut-cross-contact:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:fındık-ceviz]: kural eklendi ['allergy-nut-cross-contact:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:susam, fındık]: kural eklendi ['allergy-nut-cross-contact:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:süt, fındık]: kural eklendi ['allergy-nut-cross-contact:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:çölyak, fındık]: kural eklendi ['allergy-nut-cross-contact:v1']
+  - [constraints] SIKILASMA: cozucu[kural:disease-gout-offal:v1]: hard_avoid eklendi ['böbrek eti', 'ciğer', 'dana böbrek', 'işkembe', 'kuzu böbrek', 'sakatat']
