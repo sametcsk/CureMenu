@@ -143,7 +143,25 @@ def test_gecersiz_kcal_gram_uretmez(kcal) -> None:
 def test_taslak_etiketi_alan_bazinda_korunur() -> None:
     s = gunluk_sinirlari_coz([], 2000)
     assert s["tablo_durumu"].startswith("taslak")
-    assert all(s[a]["taslak"] is True for a in ("sodyum_mg_ust", "eklenmis_seker_g_ust", "potasyum_mg_ust"))
+    # Görev 41: varsayılan sodyum (form madde 15) onaylı; varsayılan şeker %10 ve potasyum hâlâ taslak.
+    assert s["sodyum_mg_ust"]["taslak"] is False
+    assert all(s[a]["taslak"] is True for a in ("eklenmis_seker_g_ust", "potasyum_mg_ust"))
+
+
+def test_husna_onayli_degerler_taslak_degil_digerleri_taslak_41() -> None:
+    assert gunluk_sinirlari_coz(["Hipertansiyon"], 2000)["sodyum_mg_ust"]["taslak"] is False  # madde 16
+    dm = gunluk_sinirlari_coz(["Diyabet"], 2000)
+    assert dm["sodyum_mg_ust"]["taslak"] is False and dm["eklenmis_seker_g_ust"]["taslak"] is False  # madde 17
+    assert dm["eklenmis_seker_g_ust"]["deger"] == 25.0  # 2000 kcal * %5 / 4
+    tablo = yukle_gunluk_sinirlar()
+    assert tablo["durum"].startswith("taslak")  # tablo geneli taslak kalır; onay değer bazındadır
+    assert "form madde 15" in tablo["varsayilan"]["sodyum_mg_ust"]["onaylayan"]
+
+
+def test_esit_degerde_onaysiz_aday_taslak_etiketini_korur_41() -> None:
+    # KBH sodyumu (2000, onaysız) varsayılanla (2000, onaylı) eşit: etiket taslak kalmalı.
+    s = gunluk_sinirlari_coz(["kbh"], 2000)
+    assert s["sodyum_mg_ust"]["deger"] == 2000 and s["sodyum_mg_ust"]["taslak"] is True
 
 
 def test_potasyum_sinir_belirlenmedi_serbest_degil_ve_kbh_yonlendirme() -> None:

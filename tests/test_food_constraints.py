@@ -29,11 +29,11 @@ def _check(
 def test_food_constraint_registry_is_versioned_and_data_driven():
     registry = load_food_constraint_registry()
 
-    assert registry["version"] == "food_constraints:v24"
+    assert registry["version"] == "food_constraints:v26"
     assert {"cow_milk", "egg", "peanut", "gluten", "offal"}.issubset(
         registry["ingredient_groups"]
     )
-    assert all(rule["outcome"] in {"block", "caution"} for rule in registry["profile_rules"])
+    assert all(rule["outcome"] in {"block", "caution", "unknown"} for rule in registry["profile_rules"])
 
 
 def test_ingredient_catalog_is_small_versioned_and_schema_complete():
@@ -181,11 +181,11 @@ def test_kidney_disease_does_not_create_offal_warning():
     assert all("sakatat" not in warning.casefold() for warning in result["found_warnings"])
 
 
-def test_gout_offal_is_caution_not_absolute_block():
+def test_gout_offal_is_block_husna_madde_4():
+    # Uzman cevabı, form madde 4, 2026-10-30 (Hüsna Gökçel): gut + sakatat = Kaçın (önceki taslak: Dikkat).
     result = _check(diseases=["gut"], ingredients=["kuzu böbrek"])
 
-    assert result["found_risks"] == []
-    assert result["found_warnings"]
+    assert result["found_risks"]
 
 
 def test_unknown_structured_product_is_marked_uncertain_not_safe():

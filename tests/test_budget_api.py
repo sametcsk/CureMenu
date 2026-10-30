@@ -85,7 +85,7 @@ def test_bugun_hedef_tuketim_ve_bilinmeyen_sodyum(client):
     assert d["tuketilen"]["sodyum_bilinmeyen_kalem"] == 1 and d["tuketilen"]["alt_sinir"] is True
     assert d["planlanan_kalan"]["kalori"] == 600
     assert d["potasyum"]["durum"] == "bilinmiyor" and d["eklenmis_seker"]["durum"] == "bilinmiyor"
-    assert d["hedef"]["tablo_durumu"].startswith("taslak") and d["hedef"]["sodyum_mg_ust"]["taslak"] is True
+    assert d["hedef"]["tablo_durumu"].startswith("taslak") and d["hedef"]["sodyum_mg_ust"]["taslak"] is False  # Görev 41: varsayılan sodyum form madde 15 ile onaylı
 
 
 # ── Önizleme / uygulama ──

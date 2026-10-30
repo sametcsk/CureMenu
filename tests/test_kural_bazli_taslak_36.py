@@ -18,8 +18,8 @@ from src.quality.food_constraints import resolve_food_constraints
 from src.rules.registry import load_medications_unified
 
 ONAYLI_KURAL = "levothyroxine-absorption-timing:v2"
+SOYA_KURALI = "levothyroxine-soy-absorption:v1"  # Görev 41: Hüsna Gökçel form madde 7 ile ONAYLI
 TASLAK_KURALLAR = {
-    "levothyroxine-soy-absorption:v1": "soya unu",
     "levothyroxine-walnut-absorption:v1": "ceviz",
     "levothyroxine-grapefruit-absorption:v1": "greyfurt suyu",
 }
@@ -81,9 +81,9 @@ def test_taslak_onayli_kurali_yumusatmaz(monkeypatch, sira):
 
 
 def test_taslak_onayli_kurali_yumusatmaz_gercek_veri():
-    """Gerçek veri: onaylı kuralın (süt, caution) ve taslağın (soya) aynı metinde birlikte eşleşmesi seviyeyi düşürmez."""
-    sonuc = check_medication_food_safety(["levotiroksin"], "süt ve soya unu")
-    assert {r["rule_id"] for r in sonuc["matched_rules"]} == {ONAYLI_KURAL, "levothyroxine-soy-absorption:v1"}
+    """Gerçek veri: onaylı kuralın (süt, caution) ve taslağın (ceviz) aynı metinde birlikte eşleşmesi seviyeyi düşürmez."""
+    sonuc = check_medication_food_safety(["levotiroksin"], "süt ve ceviz")
+    assert {r["rule_id"] for r in sonuc["matched_rules"]} == {ONAYLI_KURAL, "levothyroxine-walnut-absorption:v1"}
     assert sonuc["severity"] == "caution"
     assert _karar("levotiroksin", "yoğurt").karar == DIKKAT  # onaylı kural taslakların varlığından etkilenmez
 
@@ -168,3 +168,15 @@ def test_karisik_ilacta_eslesmeyen_besin_kartinda_onay_degildir_notu_kalir():
     assert sonuc["severity"] == "safe" and not sonuc["needs_professional_review"]
     kart = _karar("levotiroksin", "kahve")
     assert kart.karar == KISIT_YOK and KISIT_YOK_NOTU in kart.gerekce and "onay değildir" in KISIT_YOK_NOTU
+
+
+def test_soya_kurali_husna_onayli_madde_7_gevsemedi_41():
+    """M7: taslak soya kuralı onaylandı; seviye Dikkat AYNEN, yalnız taslak notu düşer. Ceviz/greyfurt taslak KALIR."""
+    kayit = get_rule_provenance(SOYA_KURALI)
+    assert kayit["onaylayan"] == "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 7"
+    assert kayit["onay_kaynagi"] == "husna_2026-10-30" and not kural_taslak_mi(SOYA_KURALI)
+    kart = _karar("levotiroksin", "soya unu")
+    assert kart.karar == DIKKAT and SOYA_KURALI in kart.kural_kimlikleri and TASLAK_KURAL_NOTU not in kart.gerekce
+    assert check_medication_food_safety(["levotiroksin"], "soya unu")["severity"] == "caution"
+    assert all(kural_taslak_mi(k) for k in TASLAK_KURALLAR)
+

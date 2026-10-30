@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -66,6 +67,36 @@ def get_rule_provenance(rule_id: str) -> dict[str, Any] | None:
     return dict(item) if isinstance(item, dict) else None
 
 
+def _uzman_formu_sorunlari(rule_id: str, form: Any, registry: dict[str, Any], verify_files: bool, kural: dict[str, Any] | None = None) -> list[str]:
+    """`uzman_formu` bloğu: form kaydı (sha256), madde no, onaylayan ve tarih ZORUNLU; dosya hash'i gerçek dosyayla eşleşir."""
+    if not isinstance(form, dict):
+        return [f"{rule_id}: uzman_formu must be an object"]
+    kayit = (registry.get("uzman_onaylari") or {}).get(str(form.get("onay_kaynagi") or ""))
+    if not isinstance(kayit, dict):
+        return [f"{rule_id}: uzman_formu unknown onay_kaynagi"]
+    sorunlar: list[str] = []
+    madde = form.get("madde")
+    if isinstance(madde, bool) or not isinstance(madde, int) or not 1 <= madde <= int(kayit.get("madde_sayisi") or 0):
+        sorunlar.append(f"{rule_id}: uzman_formu invalid madde")
+    onaylayan = form.get("onaylayan")
+    atif = re.search(r"form madde (\d+)(?!\d)", onaylayan) if isinstance(onaylayan, str) else None
+    if not atif or int(atif.group(1)) != madde:
+        sorunlar.append(f"{rule_id}: uzman_formu onaylayan must name 'form madde {madde}'")
+    if kural is not None and (kural.get("onaylayan") != onaylayan or kural.get("onay_kaynagi") != form.get("onay_kaynagi")):
+        sorunlar.append(f"{rule_id}: uzman_formu differs from rule onaylayan/onay_kaynagi")
+    if not form.get("tarih") or form.get("tarih") != kayit.get("tarih"):
+        sorunlar.append(f"{rule_id}: uzman_formu tarih missing or differs from form record")
+    if not kayit.get("sha256"):
+        sorunlar.append(f"{rule_id}: uzman_formu form record has no sha256")
+    elif verify_files:
+        yol = PROJECT_ROOT / str(kayit.get("dosya") or "")
+        if not yol.is_file():
+            sorunlar.append(f"{rule_id}: uzman_formu form file missing")
+        elif _sha256(yol) != str(kayit["sha256"]).upper():
+            sorunlar.append(f"{rule_id}: uzman_formu form hash mismatch")
+    return sorunlar
+
+
 def validate_rule_provenance(*, verify_files: bool = False) -> list[str]:
     """Return validation issues; an empty list means the registry is internally valid."""
     registry = load_evidence_registry()
@@ -122,6 +153,17 @@ def validate_rule_provenance(*, verify_files: bool = False) -> list[str]:
         "clinical_review_status",
     }
     for rule_id, item in (payload.get("rules") or {}).items():
+        # Görev 41: "uzman_formu" kanıt türü. PDF kaynağı olmayan kural YALNIZ geçerli bir uzman formu bloğuyla
+        # kabul edilir; PDF'i de olan kural iki kanıtı birden taşır (PDF kontrolleri aynen uygulanır).
+        form = item.get("uzman_formu")
+        if form is not None:
+            issues.extend(_uzman_formu_sorunlari(rule_id, form, registry, verify_files, item))
+        if form is not None and not item.get("source_id"):
+            gerekli = {"evidence_summary", "evidence_class", "verification_status", "clinical_review_status"}
+            missing = sorted(gerekli - set(item))
+            if missing:
+                issues.append(f"{rule_id}: missing {', '.join(missing)}")
+            continue
         missing = sorted(required - set(item))
         if missing:
             issues.append(f"{rule_id}: missing {', '.join(missing)}")

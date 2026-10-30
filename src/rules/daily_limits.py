@@ -53,8 +53,10 @@ def katla(metin: Any) -> str:
 def _deger_dogrula(yol: str, value: Any, kaynaklar: dict[str, Any], alan: str) -> None:
     if value is None:
         return
-    if not isinstance(value, dict) or set(value) != {"deger", "kaynak"}:
-        raise RuleRegistryError(f"daily_limits: {yol} must be null or {{deger, kaynak}}")
+    if not isinstance(value, dict) or not {"deger", "kaynak"} <= set(value) <= {"deger", "kaynak", "onaylayan", "onay_notu"}:
+        raise RuleRegistryError(f"daily_limits: {yol} must be null or {{deger, kaynak[, onaylayan, onay_notu]}}")
+    if "onaylayan" in value and (not isinstance(value["onaylayan"], str) or not value["onaylayan"].strip()):
+        raise RuleRegistryError(f"daily_limits: {yol}.onaylayan must be non-empty text")
     if not _sayi_mi(value["deger"]) or not 0 < value["deger"] <= _UST_SINIR[alan]:
         raise RuleRegistryError(f"daily_limits: {yol}.deger must be a finite number in (0, {_UST_SINIR[alan]}]")
     if value["kaynak"] not in kaynaklar:
@@ -149,8 +151,9 @@ def hastalik_kodlari(hastaliklar: list[str] | None) -> list[str]:
     return _hastalik_eslesmesi(hastaliklar)[0]
 
 
-def _en_siki(adaylar: list[tuple[float, str, str]]) -> tuple[float, str, str] | None:
-    return min(adaylar, key=lambda a: a[0]) if adaylar else None
+def _en_siki(adaylar: list[tuple[float, str, str, bool]]) -> tuple[float, str, str, bool] | None:
+    # Eşit değerde onaysız aday kazanır: onaylı bir değer, aynı değerdeki taslak değerin taslak etiketini kaldırmaz.
+    return min(adaylar, key=lambda a: (a[0], a[3])) if adaylar else None
 
 
 def _override_dogrula(override: dict[str, Any] | None) -> dict[str, float]:
@@ -182,13 +185,13 @@ def gunluk_sinirlari_coz(
     if not _sayi_mi(hedef_kcal) or not _KCAL_ARALIK[0] <= hedef_kcal <= _KCAL_ARALIK[1]:
         hedef_kcal = None
 
-    def adaylar(alan: str) -> list[tuple[float, str, str]]:
-        sonuc: list[tuple[float, str, str]] = []
+    def adaylar(alan: str) -> list[tuple[float, str, str, bool]]:
+        sonuc: list[tuple[float, str, str, bool]] = []
         if (v := tablo["varsayilan"].get(alan)) is not None:
-            sonuc.append((v["deger"], v["kaynak"], "varsayilan"))
+            sonuc.append((v["deger"], v["kaynak"], "varsayilan", bool(v.get("onaylayan"))))
         for kod in kodlar:
             if (v := tablo["hastaliklar"][kod].get(alan)) is not None:
-                sonuc.append((v["deger"], v["kaynak"], f"hastalik:{kod}"))
+                sonuc.append((v["deger"], v["kaynak"], f"hastalik:{kod}", bool(v.get("onaylayan"))))
         return sonuc
 
     sodyum = _en_siki(adaylar("sodyum_mg_ust"))
@@ -223,9 +226,17 @@ def gunluk_sinirlari_coz(
         }
 
     taslak = str(tablo["durum"]).startswith("taslak")
+    onayli = {
+        "sodyum_mg_ust": bool(sodyum and sodyum[3]),
+        "eklenmis_seker_g_ust": bool(seker_yuzde and seker_yuzde[3]),
+        "potasyum_mg_ust": bool(potasyum and potasyum[3]),
+    }
     for alan in ("sodyum_mg_ust", "eklenmis_seker_g_ust", "potasyum_mg_ust"):
         # Alan tek başına taşınsa da taslak etiketi kaybolmasın (diyetisyen değeri taslak değildir).
-        sinirlar[alan]["taslak"] = taslak and sinirlar[alan].get("kaynak_turu") != KAYNAK_DIYETISYEN
+        # Görev 41: değeri kazanan tablo girdisi `onaylayan` taşıyorsa (uzman onayı) alan taslak değildir.
+        sinirlar[alan]["taslak"] = (
+            taslak and sinirlar[alan].get("kaynak_turu") != KAYNAK_DIYETISYEN and not onayli[alan]
+        )
     sinirlar["cozulemeyen_hastaliklar"] = cozulemeyen
     sinirlar["siniri_tanimsiz_hastaliklar"] = [k for k in eslesen if k not in tablo["hastaliklar"]]
     sinirlar["notlar"] = {kod: tablo["hastaliklar"][kod]["not"] for kod in kodlar if "not" in tablo["hastaliklar"][kod]}

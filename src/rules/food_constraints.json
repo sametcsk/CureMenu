@@ -1,5 +1,5 @@
 {
-  "version": "food_constraints:v24",
+  "version": "food_constraints:v26",
   "ingredient_groups": {
     "cow_milk": {
       "aliases": [
@@ -127,6 +127,35 @@
     "potassium_salt_substitute": {
       "aliases": ["tuz ikamesi", "tuz ikameleri", "potasyumlu tuz", "potasyum klorür", "lo-salt", "lo salt"],
       "allowed_prefixes": []
+    },
+    "hypertension_processed_pickle": {
+      "aliases": ["işlenmiş et", "sucuk", "salam", "turşu", "sosis", "jambon", "pastırma"],
+      "allowed_prefixes": [],
+      "terim_onaylari": {
+        "işlenmiş et": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 3",
+        "sucuk": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 3",
+        "salam": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 3",
+        "turşu": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 3",
+        "sosis": "Samet (kurucu) — Hüsna'nın 'işlenmiş et ürünleri' kategorisinin terim eşleştirmesi, 2026-10-30",
+        "jambon": "Samet (kurucu) — Hüsna'nın 'işlenmiş et ürünleri' kategorisinin terim eşleştirmesi, 2026-10-30",
+        "pastırma": "Samet (kurucu) — Hüsna'nın 'işlenmiş et ürünleri' kategorisinin terim eşleştirmesi, 2026-10-30"
+      }
+    },
+    "diabetes_sugary_dessert": {
+      "aliases": ["sütlaç", "kazandibi", "muhallebi", "revani", "şekerpare", "tulumba", "lokma", "helva", "baklava", "künefe"],
+      "allowed_prefixes": [],
+      "terim_onaylari": {
+        "sütlaç": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 6",
+        "kazandibi": "Samet (kurucu) — Hüsna'nın 'eklenmiş şekerli tatlı (sütlaç vb.)' kategorisinin terim eşleştirmesi, 2026-10-30",
+        "muhallebi": "Samet (kurucu) — Hüsna'nın 'eklenmiş şekerli tatlı (sütlaç vb.)' kategorisinin terim eşleştirmesi, 2026-10-30",
+        "revani": "Samet (kurucu) — Hüsna'nın 'eklenmiş şekerli tatlı (sütlaç vb.)' kategorisinin terim eşleştirmesi, 2026-10-30",
+        "şekerpare": "Samet (kurucu) — Hüsna'nın 'eklenmiş şekerli tatlı (sütlaç vb.)' kategorisinin terim eşleştirmesi, 2026-10-30",
+        "tulumba": "Samet (kurucu) — Hüsna'nın 'eklenmiş şekerli tatlı (sütlaç vb.)' kategorisinin terim eşleştirmesi, 2026-10-30",
+        "lokma": "Samet (kurucu) — Hüsna'nın 'eklenmiş şekerli tatlı (sütlaç vb.)' kategorisinin terim eşleştirmesi, 2026-10-30",
+        "helva": "Samet (kurucu) — Hüsna'nın 'eklenmiş şekerli tatlı (sütlaç vb.)' kategorisinin terim eşleştirmesi, 2026-10-30",
+        "baklava": "Samet (kurucu) — Hüsna'nın 'eklenmiş şekerli tatlı (sütlaç vb.)' kategorisinin terim eşleştirmesi, 2026-10-30",
+        "künefe": "Samet (kurucu) — Hüsna'nın 'eklenmiş şekerli tatlı (sütlaç vb.)' kategorisinin terim eşleştirmesi, 2026-10-30"
+      }
     },
     "phosphate_additive_processed": {
       "aliases": ["yumurta sarısı", "işlenmiş et", "hazır işlenmiş gıda", "işlenmiş gıda", "sosis", "salam", "kola içeceği", "kolalı içecek", "kola gazozu", "coca cola", "cola"],
@@ -316,7 +345,55 @@
       "cross_field_message": "Alerji riski (Kesin İhlal): {profile}"
     },
     {
+      "rule_id": "disease-diabetes-sugary-dessert:v1",
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 6",
+      "onay_kaynagi": "husna_2026-10-30",
+      "onay_cevabi": "emin değilim",
+      "onay_notu": "kesinlikle yasak değildir.kişiye ve porsiyona göre değerlendirme yapılmalıdır.",
+      "profile_field": "hastaliklar",
+      "profile_aliases": ["diyabet", "diabetes", "şeker hastalığı", "tip 1 diyabet", "tip 2 diyabet"],
+      "ingredient_group": "diabetes_sugary_dessert",
+      "catalog_conditions": [],
+      "outcome": "unknown",
+      "message": "Diyabette eklenmiş şekerli tatlılar kesin yasak değildir; kişiye ve porsiyona göre değerlendirilmelidir."
+    },
+    {
+      "rule_id": "disease-hypertension-processed-pickle:v1",
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 3",
+      "onay_kaynagi": "husna_2026-10-30",
+      "onay_cevabi": "Dikkat",
+      "onay_notu": "İşlenmiş et ürünleri ve turşu sodyum içeriği yüksektir, sınırlandırılması gerekir.",
+      "profile_field": "hastaliklar",
+      "profile_aliases": ["hipertansiyon", "hypertension", "yüksek tansiyon", "tansiyon"],
+      "ingredient_group": "hypertension_processed_pickle",
+      "catalog_conditions": [],
+      "outcome": "caution",
+      "message": "Hipertansiyon kaydı nedeniyle işlenmiş et ürünleri ve turşu sodyum içeriği yüksek olduğundan sınırlandırılmalıdır."
+    },
+    {
+      "rule_id": "allergy-nut-cross-contact:v1",
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 5",
+      "onay_kaynagi": "husna_2026-10-30",
+      "onay_cevabi": "dikkat",
+      "onay_notu": "Diğer kuruyemişlere alerjisi olmasa bile çapraz bulaş riskine dikkat edilmelidir.",
+      "profile_field": "alerjiler",
+      "profile_aliases": ["fındık", "hazelnut", "ceviz", "pekan", "walnut", "pecan", "badem", "almond", "antep fıstığı", "antep fıstıkları", "pistachio", "cashew", "kaju", "çam fıstığı", "çam fıstıkları", "pine nut", "sert kabuklu", "sert kabuklu yemiş", "sert kabuklu yemişler", "sert kabuklu meyve", "ağaç yemişi", "ağaç yemişleri", "kabuklu yemiş", "kabuklu yemişler", "kuruyemiş", "tree nut", "tree nuts"],
+      "ingredient_group": "tree_nut",
+      "catalog_conditions": [],
+      "outcome": "caution",
+      "message": "Kuruyemiş alerjisi kaydı var; diğer kuruyemişlerde çapraz bulaş riskine dikkat edin."
+    },
+    {
       "rule_id": "disease-gout-offal:v1",
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 4",
+      "onay_kaynagi": "husna_2026-10-30",
+      "onay_cevabi": "kaçın",
+      "onay_notu": "Gut hastalarına pürinden kısıtlı diyet verilir ve sakatat pürinden zengindir. Tüketilmemesi gerekir.",
+      "onceki_seviye": "caution",
       "profile_field": "hastaliklar",
       "profile_aliases": ["gut", "gout"],
       "ingredient_group": "offal",
@@ -324,8 +401,8 @@
         {"field": "tags", "operator": "contains", "value": "offal"},
         {"field": "purine_level", "operator": "equals", "value": "high"}
       ],
-      "outcome": "caution",
-      "message": "Gut kaydı nedeniyle sakatat ve yüksek pürin yükü dikkat gerektirir."
+      "outcome": "block",
+      "message": "Gut hastalarına pürinden kısıtlı diyet verilir ve sakatat pürinden zengindir; tüketilmemesi gerekir."
     },
     {
       "rule_id": "disease-kidney-review:v1",

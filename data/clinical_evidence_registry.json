@@ -3,6 +3,32 @@
   "collection": "clinical_official_evidence_v1",
   "last_source_check": "2026-10-18",
   "clinical_review_required": true,
+  "uzman_onaylari": {
+    "husna_2026-10-30": {
+      "onaylayan": "Hüsna Gökçel (diyetisyen)",
+      "tarih": "2026-10-30",
+      "dosya": "data/klinik_onay/husna_2026-10-30.xlsx",
+      "sha256": "B890A40EA7CE97BDAFC08D529E5ECEA9EBD84F538088974BEA4C005D55E4413A",
+      "bayt": 13147,
+      "madde_sayisi": 27,
+      "okuma_notu": "A2 hücresi '1+A2:G20' olarak yazılmış (yazım kayması); madde 1 olarak okundu.",
+      "gorev": "Görev 41",
+      "ilke": "onaylayan YALNIZ Hüsna'nın açıkça cevapladığı maddeler için 'Hüsna Gökçel (diyetisyen), 2026-10-30, form madde N' biçiminde yazılır; kapsam dışı ek önce sorulur."
+    }
+  },
+  "uzman_cevaplari_bekleyen": {
+    "husna_2026-10-30_madde_2": {
+      "onay_kaynagi": "husna_2026-10-30",
+      "madde": 2,
+      "cevap": "dikkat",
+      "not": "potasyumdan zengin besinler ve potasyum desteklerinden, aşırı tuzdan kaçınılması gerekir. kesinlikle bu besinlerin yasak olması için hastalığın evresi ve böbrek fonksiyonları değerlendirilmelidir.",
+      "terimler": ["kuru kayısı", "muz"],
+      "ilaclar": ["ramipril (ACE inhibitörü)", "spironolakton"],
+      "kapsam": "yalnız böbrek hastalığı — böbreksiz kullanıcı için cevap bekleniyor (toplu form 6-Açık sorular)",
+      "durum": "kural_yazilmadi",
+      "gerekce": "İlaç kuralı hastalıktan bağımsız tetiklendiği için böbreksiz kullanıcıda Emin değilim'den Dikkat'e inen gevşeme üretiyordu (bağımsız inceleme, Görev 41). ramipril-potassium-salt-substitute:v1 ve spironolactone-potassium-rich-foods:v1 TASLAK (onaylayan=null) kalır. Böbrek profilinde karar Görev 33 mekanizmasıyla Emin değilim."
+    }
+  },
   "compatibility_versions": {
     "medication_rule_provenance": "medication_rule_provenance:v1",
     "official_clinical_scope": "official_clinical_scope:v1"
@@ -406,7 +432,12 @@
       "evidence_summary": "Aşırı greyfurt tüketimi atorvastatin maruziyetini artırabilir; etiket yüksek miktarlarda tüketim konusunda dikkat ve profesyonel görüş önerir.",
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
-      "clinical_review_status": "pending"
+      "clinical_review_status": "pending",
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 9",
+      "onay_kaynagi": "husna_2026-10-30",
+      "onay_cevabi": "dikkat kalsın",
+      "onay_notu": "Bu ilaçlar statinlerin emilimini arttırdığından fazla miktarda greyfurt suyu veya greyfurt içeren besinlerden kaçınılmalı (>946 ml/gün); ayrıca ilaçların etkisini gösterebilmesi için az yağlı, az kolesterollü diyete uyum gösterilmelidir."
     },
     "metformin-excess-alcohol:v2": {
       "source_id": "metformin_fda",
@@ -419,7 +450,72 @@
       "evidence_summary": "Aşırı alkol alımı metforminin laktat metabolizmasına etkisini güçlendirebilir; aşırı kullanıma karşı uyarı gerekir.",
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
-      "clinical_review_status": "pending"
+      "clinical_review_status": "pending",
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 8",
+      "onay_kaynagi": "husna_2026-10-30",
+      "onay_cevabi": "dikkat kalsın",
+      "onay_notu": "Fazla alkol tüketimi laktik asidoz riskini arttırabilir ve kan şekeri seviyelerinde öngörülemeyen değişikliklere neden olabilir; bu da diyabet yönetimini zorlaştırır. Eğer alkol almayı seçerseniz, bunu ölçülü yapın ve her zaman yemekle birlikte tüketin."
+    },
+    "warfarin-vitamin-k-supplement:v1": {
+      "evidence_summary": "Uzman cevabı (form madde 11): K vitamini takviyesi varfarin kullanan hastada tamamen yasaklanmamalı, alım düzeyi sabit tutulmalıdır. Yalnız uzman formu; etiket sayfası bağlanmadı. Besin terimleri (ıspanak vb.) bu kuralın kapsamında DEĞİL (warfarin-vitamin-k-consistency:v2 ayrı ve dokunulmadı).",
+      "evidence_class": "expert_form",
+      "verification_status": "expert_form_sha256_verified",
+      "clinical_review_status": "approved",
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 11",
+      "onay_kaynagi": "husna_2026-10-30",
+      "onay_cevabi": "dikkat",
+      "onay_notu": "k vitamini tamamen yasaklanmamalı, alım düzeyi sabit tutulmalıdır.",
+      "uzman_formu": {
+        "onay_kaynagi": "husna_2026-10-30",
+        "madde": 11,
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 11",
+        "tarih": "2026-10-30"
+      }
+    },
+    "warfarin-fish-oil:v1": {
+      "evidence_summary": "Uzman cevabı (form madde 12): balık yağı antikoagülasyonu artırabilir ve kanama riski artabilir. Yalnız uzman formu; FDA Coumadin etiketinde balık yağı geçmez.",
+      "evidence_class": "expert_form",
+      "verification_status": "expert_form_sha256_verified",
+      "clinical_review_status": "approved",
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 12",
+      "onay_kaynagi": "husna_2026-10-30",
+      "onay_cevabi": "dikkat",
+      "onay_notu": "balık yağı antikolgülasyonu arttırabilir ve kanama riski artabilir.",
+      "uzman_formu": {
+        "onay_kaynagi": "husna_2026-10-30",
+        "madde": 12,
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 12",
+        "tarih": "2026-10-30"
+      }
+    },
+    "warfarin-st-johns-wort:v1": {
+      "source_id": "warfarin_fda",
+      "pages": [
+        16
+      ],
+      "sections": [
+        "Botanicals and foods (s.16)"
+      ],
+      "evidence_summary": "Etiket (s.16): bazı botanikler COUMADIN etkisini azaltabilir (ör. koenzim Q10, St. John's wort, ginseng). Uzman cevabı (form madde 13): sarı kantaron antikoagülan etki kaybına yol açar; seviye Kaçın.",
+      "evidence_class": "regulatory_label",
+      "verification_status": "source_verified",
+      "clinical_review_status": "approved",
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 13",
+      "onay_kaynagi": "husna_2026-10-30",
+      "onay_cevabi": "kaçın",
+      "onay_notu": "Antikoagülan etkinin kaybı söz konusudur; rasemik varfarinin farmakolojik etkisinde önemli azalma olmaktadır. Kombine kullanımının en sık gözlenen yan etki INR değerinde azalmadır.",
+      "etiket_seviyesi": "etiket seviye vermez (etkiyi azaltabilir)",
+      "kural_seviyesi": "avoid (uzman cevabı, form madde 13)",
+      "uzman_formu": {
+        "onay_kaynagi": "husna_2026-10-30",
+        "madde": 13,
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 13",
+        "tarih": "2026-10-30"
+      }
     },
     "levothyroxine-absorption-timing:v2": {
       "source_id": "levothyroxine_fda",
@@ -450,14 +546,17 @@
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
       "clinical_review_status": "pending",
-      "durum": "taslak_diyetisyen_onayi_bekliyor",
-      "onaylayan": null,
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 7",
+      "onay_kaynagi": "husna_2026-10-30",
+      "onay_cevabi": "dikkat",
+      "onay_notu": "Soya proteinleri ve lifler Levotiroksin emilimini bozar; sürekli beslemede doz artırımı gerekebilir. Tüketim tamamen yasaklanmamalı, ilaç ve öğün zamanlaması gerekir.",
       "kaynak_sha256_dogrulandi": "A55AFC986DAA612B25BB54574A7DACB798D743729316381D4D9F23ADE20451D3",
       "yorumlanan_terimler": {
         "soya": "etikette YALNIZ 'soybean flour' (soya unu) geçer; soya ve soya ürünleri genel olarak yorumlanmıştır (sıkı yorum; soya sütü/sosu/fasulyesi de eşleşir)"
       },
       "etiket_seviyesi": "etiket seviye vermez (dozun ayarlanması gerekebilir)",
-      "kural_seviyesi": "caution (taslak)",
+      "kural_seviyesi": "caution (onaylı, Hüsna Gökçel form madde 7)",
       "etiket_ifadesi_alinti_ozet": [
         "p.13 (§7.9): \"Soybean flour, cottonseed meal, walnuts, and dietary fiber may bind and decrease the absorption of SYNTHROID from the gastrointestinal tract.\""
       ]

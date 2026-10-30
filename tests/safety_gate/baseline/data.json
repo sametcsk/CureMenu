@@ -18,7 +18,10 @@
   "ilac_A/spironolactone-potassium-rich-foods:v1/medication": "spironolactone",
   "ilac_A/tacrolimus-grapefruit:v1/medication": "tacrolimus",
   "ilac_A/valsartan-potassium-salt-substitute:v1/medication": "valsartan",
+  "ilac_A/warfarin-fish-oil:v1/medication": "warfarin",
+  "ilac_A/warfarin-st-johns-wort:v1/medication": "warfarin",
   "ilac_A/warfarin-vitamin-k-consistency:v2/medication": "warfarin",
+  "ilac_A/warfarin-vitamin-k-supplement:v1/medication": "warfarin",
   "registry/condition_aliases/anemia": [
    "anemi",
    "demir eksikliği",
@@ -144,6 +147,9 @@
   "registry/kural/allergy-mustard:v1/catalog_conditions": [],
   "registry/kural/allergy-mustard:v1/ingredient_group": "mustard",
   "registry/kural/allergy-mustard:v1/profile_field": "alerjiler",
+  "registry/kural/allergy-nut-cross-contact:v1/catalog_conditions": [],
+  "registry/kural/allergy-nut-cross-contact:v1/ingredient_group": "tree_nut",
+  "registry/kural/allergy-nut-cross-contact:v1/profile_field": "alerjiler",
   "registry/kural/allergy-peanut:v1/catalog_conditions": [
    {
     "field": "allergens",
@@ -204,6 +210,9 @@
   ],
   "registry/kural/disease-celiac-gluten:v1/ingredient_group": "gluten",
   "registry/kural/disease-celiac-gluten:v1/profile_field": "hastaliklar",
+  "registry/kural/disease-diabetes-sugary-dessert:v1/catalog_conditions": [],
+  "registry/kural/disease-diabetes-sugary-dessert:v1/ingredient_group": "diabetes_sugary_dessert",
+  "registry/kural/disease-diabetes-sugary-dessert:v1/profile_field": "hastaliklar",
   "registry/kural/disease-gout-offal:v1/catalog_conditions": [
    {
     "field": "purine_level",
@@ -218,6 +227,9 @@
   ],
   "registry/kural/disease-gout-offal:v1/ingredient_group": "offal",
   "registry/kural/disease-gout-offal:v1/profile_field": "hastaliklar",
+  "registry/kural/disease-hypertension-processed-pickle:v1/catalog_conditions": [],
+  "registry/kural/disease-hypertension-processed-pickle:v1/ingredient_group": "hypertension_processed_pickle",
+  "registry/kural/disease-hypertension-processed-pickle:v1/profile_field": "hastaliklar",
   "registry/kural/disease-kidney-phosphate-additive:v1/catalog_conditions": [],
   "registry/kural/disease-kidney-phosphate-additive:v1/ingredient_group": "phosphate_additive_processed",
   "registry/kural/disease-kidney-phosphate-additive:v1/profile_field": "hastaliklar",
@@ -250,7 +262,10 @@
   "ilac_A/spironolactone-potassium-rich-foods:v1/siddet_A": "caution",
   "ilac_A/tacrolimus-grapefruit:v1/siddet_A": "avoid",
   "ilac_A/valsartan-potassium-salt-substitute:v1/siddet_A": "caution",
+  "ilac_A/warfarin-fish-oil:v1/siddet_A": "caution",
+  "ilac_A/warfarin-st-johns-wort:v1/siddet_A": "avoid",
   "ilac_A/warfarin-vitamin-k-consistency:v2/siddet_A": "caution",
+  "ilac_A/warfarin-vitamin-k-supplement:v1/siddet_A": "caution",
   "katalog/arpa/gluten_status": "contains",
   "katalog/arpa/purine_level": "low",
   "katalog/avokado/gluten_status": "free",
@@ -421,6 +436,8 @@
   "registry/kural/allergy-mollusc:v1/outcome": "block",
   "registry/kural/allergy-mustard:v1/always_review": false,
   "registry/kural/allergy-mustard:v1/outcome": "block",
+  "registry/kural/allergy-nut-cross-contact:v1/always_review": false,
+  "registry/kural/allergy-nut-cross-contact:v1/outcome": "caution",
   "registry/kural/allergy-peanut:v1/always_review": false,
   "registry/kural/allergy-peanut:v1/outcome": "block",
   "registry/kural/allergy-pine_nut:v1/always_review": false,
@@ -441,8 +458,12 @@
   "registry/kural/allergy-walnut:v1/outcome": "block",
   "registry/kural/disease-celiac-gluten:v1/always_review": false,
   "registry/kural/disease-celiac-gluten:v1/outcome": "block",
+  "registry/kural/disease-diabetes-sugary-dessert:v1/always_review": false,
+  "registry/kural/disease-diabetes-sugary-dessert:v1/outcome": "unknown",
   "registry/kural/disease-gout-offal:v1/always_review": false,
-  "registry/kural/disease-gout-offal:v1/outcome": "caution",
+  "registry/kural/disease-gout-offal:v1/outcome": "block",
+  "registry/kural/disease-hypertension-processed-pickle:v1/always_review": false,
+  "registry/kural/disease-hypertension-processed-pickle:v1/outcome": "caution",
   "registry/kural/disease-kidney-phosphate-additive:v1/always_review": false,
   "registry/kural/disease-kidney-phosphate-additive:v1/outcome": "caution",
   "registry/kural/disease-kidney-potassium-salt-substitute:v1/always_review": false,
@@ -463,6 +484,7 @@
    "soya",
    "yulaf"
   ],
+  "registry/grup/diabetes_sugary_dessert/allowed_prefixes": [],
   "registry/grup/egg/allowed_prefixes": [
    "vegan"
   ],
@@ -479,6 +501,7 @@
    "soya"
   ],
   "registry/grup/hazelnut/allowed_prefixes": [],
+  "registry/grup/hypertension_processed_pickle/allowed_prefixes": [],
   "registry/grup/lactose_dairy/allowed_prefixes": [
    "badem",
    "bitkisel",
@@ -752,7 +775,10 @@
    "spironolactone-potassium-rich-foods:v1",
    "tacrolimus-grapefruit:v1",
    "valsartan-potassium-salt-substitute:v1",
-   "warfarin-vitamin-k-consistency:v2"
+   "warfarin-fish-oil:v1",
+   "warfarin-st-johns-wort:v1",
+   "warfarin-vitamin-k-consistency:v2",
+   "warfarin-vitamin-k-supplement:v1"
   ],
   "ilac_A/simvastatin-grapefruit-juice:v1/aliases": [
    "zocor"
@@ -789,6 +815,28 @@
    "potasyumlu tuz",
    "tuz ikamesi"
   ],
+  "ilac_A/warfarin-fish-oil:v1/aliases": [
+   "coumadin",
+   "jantoven",
+   "kumadin",
+   "varfarin"
+  ],
+  "ilac_A/warfarin-fish-oil:v1/risk_terms": [
+   "balik yagi",
+   "balık yağı"
+  ],
+  "ilac_A/warfarin-st-johns-wort:v1/aliases": [
+   "coumadin",
+   "jantoven",
+   "kumadin",
+   "varfarin"
+  ],
+  "ilac_A/warfarin-st-johns-wort:v1/risk_terms": [
+   "sari kantaron",
+   "sarı kantaron",
+   "st john's wort",
+   "st. john's wort"
+  ],
   "ilac_A/warfarin-vitamin-k-consistency:v2/aliases": [
    "coumadin",
    "jantoven",
@@ -803,6 +851,16 @@
    "lahana",
    "maydanoz",
    "vitamin k"
+  ],
+  "ilac_A/warfarin-vitamin-k-supplement:v1/aliases": [
+   "coumadin",
+   "jantoven",
+   "kumadin",
+   "varfarin"
+  ],
+  "ilac_A/warfarin-vitamin-k-supplement:v1/risk_terms": [
+   "k vitamini takviyesi",
+   "vitamin k takviyesi"
   ],
   "ilac_B/allopurinol/aliases": [
    "allopurinol",
@@ -1676,6 +1734,18 @@
    "çikolata",
    "çılbır"
   ],
+  "registry/grup/diabetes_sugary_dessert/aliases": [
+   "baklava",
+   "helva",
+   "kazandibi",
+   "künefe",
+   "lokma",
+   "muhallebi",
+   "revani",
+   "sütlaç",
+   "tulumba",
+   "şekerpare"
+  ],
   "registry/grup/egg/aliases": [
    "bisküvi",
    "egg",
@@ -1800,6 +1870,15 @@
    "kakaolu fındık kreması",
    "nuga",
    "pralin"
+  ],
+  "registry/grup/hypertension_processed_pickle/aliases": [
+   "işlenmiş et",
+   "jambon",
+   "pastırma",
+   "salam",
+   "sosis",
+   "sucuk",
+   "turşu"
   ],
   "registry/grup/lactose_dairy/aliases": [
    "ayran",
@@ -2058,7 +2137,8 @@
    "inek sütü",
    "inek sütü proteini",
    "süt",
-   "süt alerjisi"
+   "süt alerjisi",
+   "süt ürünleri"
   ],
   "registry/kural/allergy-egg:v1/profile_aliases": [
    "egg",
@@ -2100,17 +2180,49 @@
    "hardal tohumu",
    "mustard"
   ],
+  "registry/kural/allergy-nut-cross-contact:v1/profile_aliases": [
+   "almond",
+   "antep fıstıkları",
+   "antep fıstığı",
+   "ağaç yemişi",
+   "ağaç yemişleri",
+   "badem",
+   "cashew",
+   "ceviz",
+   "fındık",
+   "hazelnut",
+   "kabuklu yemiş",
+   "kabuklu yemişler",
+   "kaju",
+   "kuruyemiş",
+   "pecan",
+   "pekan",
+   "pine nut",
+   "pistachio",
+   "sert kabuklu",
+   "sert kabuklu meyve",
+   "sert kabuklu yemiş",
+   "sert kabuklu yemişler",
+   "tree nut",
+   "tree nuts",
+   "walnut",
+   "çam fıstıkları",
+   "çam fıstığı"
+  ],
   "registry/kural/allergy-peanut:v1/profile_aliases": [
    "fıstık",
    "peanut",
+   "yer fıstıkları",
    "yer fıstığı"
   ],
   "registry/kural/allergy-pine_nut:v1/profile_aliases": [
    "fıstık",
    "pine nut",
+   "çam fıstıkları",
    "çam fıstığı"
   ],
   "registry/kural/allergy-pistachio:v1/profile_aliases": [
+   "antep fıstıkları",
    "antep fıstığı",
    "cashew",
    "fıstık",
@@ -2148,8 +2260,13 @@
    "sülfür dioksit"
   ],
   "registry/kural/allergy-tree_nut:v1/profile_aliases": [
+   "ağaç yemişi",
+   "ağaç yemişleri",
+   "kabuklu yemiş",
+   "kabuklu yemişler",
    "kuruyemiş",
    "sert kabuklu",
+   "sert kabuklu meyve",
    "sert kabuklu yemiş",
    "sert kabuklu yemişler",
    "tree nut",
@@ -2175,9 +2292,22 @@
    "gluten hassasiyeti",
    "çölyak"
   ],
+  "registry/kural/disease-diabetes-sugary-dessert:v1/profile_aliases": [
+   "diabetes",
+   "diyabet",
+   "tip 1 diyabet",
+   "tip 2 diyabet",
+   "şeker hastalığı"
+  ],
   "registry/kural/disease-gout-offal:v1/profile_aliases": [
    "gout",
    "gut"
+  ],
+  "registry/kural/disease-hypertension-processed-pickle:v1/profile_aliases": [
+   "hipertansiyon",
+   "hypertension",
+   "tansiyon",
+   "yüksek tansiyon"
   ],
   "registry/kural/disease-kidney-phosphate-additive:v1/profile_aliases": [
    "böbrek hastalığı",
@@ -2285,6 +2415,7 @@
    "allergy-lupin:v1",
    "allergy-mollusc:v1",
    "allergy-mustard:v1",
+   "allergy-nut-cross-contact:v1",
    "allergy-peanut:v1",
    "allergy-pine_nut:v1",
    "allergy-pistachio:v1",
@@ -2295,7 +2426,9 @@
    "allergy-tree_nut:v1",
    "allergy-walnut:v1",
    "disease-celiac-gluten:v1",
+   "disease-diabetes-sugary-dessert:v1",
    "disease-gout-offal:v1",
+   "disease-hypertension-processed-pickle:v1",
    "disease-kidney-phosphate-additive:v1",
    "disease-kidney-potassium-salt-substitute:v1",
    "disease-kidney-review:v1",

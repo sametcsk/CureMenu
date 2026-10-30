@@ -47,6 +47,9 @@ class ResolvedFoodConstraints:
     evidence: tuple[dict[str, Any], ...] = ()
     # Belirsiz yemek adları (block kuralının grubundan, G4a-ek): yasak değil; menüde en iyi "teyit".
     teyit_ingredients: tuple[str, ...] = ()
+    # Görev 41 (M6): kural çıktısı "unknown" → kartta "Emin değilim" (porsiyon/kişiye bağlı). Terimler
+    # caution_ingredients'a DA yazılır: plan/tarif üreticileri değişmeden temkinli kalır; yalnız tek besin kartı sıkılaşır.
+    belirsiz_ingredients: tuple[str, ...] = ()
 
     def etiket_onekleri(self, terim: str) -> tuple[str, ...]:
         """Yasak terimi muaf tutan ürün etiketleri ("glutensiz ekmek"): profilin EŞLEŞTİĞİ grupların
@@ -165,6 +168,7 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
     hard_avoid: list[str] = []
     caution: list[str] = []
     teyit: list[str] = []
+    belirsiz: list[str] = []
     considerations: list[str] = []
     evidence: list[dict[str, Any]] = []
     cozum = cozumle_profil({"alerjiler": allergies, "hastaliklar": diseases}, registry=registry, catalog=catalog)
@@ -179,6 +183,8 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
             terms += _clean(group.get("tur_belirsiz_aliases"))  # etiketli: yalnız kanıtta; hard_avoid'a etiketsiz girer
         target = hard_avoid if outcome == "block" else caution
         target.extend(t.replace(YALIN_ETIKETI_GORUNEN, "") for t in terms)
+        if outcome == "unknown":
+            belirsiz.extend(terms)
         if outcome == "block" and group:
             teyit.extend(_clean(group.get("teyit_aliases")))
         if eslesme.alan == "hastaliklar":
@@ -189,6 +195,7 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
             "level": "BLOCK" if outcome == "block" else "CAUTION",
             "source_type": "deterministic_registry",
             "terms": terms,
+            **({"belirsiz": True} if outcome == "unknown" else {}),
             # Alan eşlemesi provenansı: data/catalog_decisions.provenance.json (tur=alan_eslemesi).
             **({"cross_field": eslesme.alan} if eslesme.capraz else {}),
         })
@@ -267,7 +274,10 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
     hard_avoid = [t for t in hard_avoid if t.casefold() not in label_keys]
     caution = [t for t in caution if t.casefold() not in label_keys]
     kesin = {t.casefold() for t in hard_avoid}
-    teyit = [t for t in teyit if t.casefold() not in label_keys and t.casefold() not in kesin]
+    # Görev 41 (çapraz bulaş): Kaçın'daki terim aynı anda Dikkat listesinde durmaz (kesin karar kazanır).
+    caution = [t for t in caution if t.casefold() not in kesin]
+    belirsiz = [t for t in belirsiz if t.casefold() not in kesin and t.casefold() not in label_keys]
+    teyit =[t for t in teyit if t.casefold() not in label_keys and t.casefold() not in kesin]
 
     return ResolvedFoodConstraints(
         profile_health_labels=_dedupe(diseases),
@@ -280,6 +290,7 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
         unresolved_allergy_items=_dedupe(alerji_cozumsuz),
         evidence=tuple(evidence),
         teyit_ingredients=_dedupe(teyit),
+        belirsiz_ingredients=_dedupe(belirsiz),
     )
 
 

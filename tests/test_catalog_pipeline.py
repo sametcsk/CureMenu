@@ -648,7 +648,8 @@ def test_b2_fistik_ust_kume_cozumu(tmp_path, monkeypatch):
         def kurallar(deger):
             fc = resolve_food_constraints({"alerjiler": [deger], "hastaliklar": []})
             assert fc.unresolved_profile_items == (), deger
-            return {e["rule_id"] for e in fc.evidence if e.get("rule_id")}
+            # Görev 41: çapraz bulaş Dikkat kuralı (form madde 5) bu testin ölçtüğü engelleyici kural çözümü değil.
+            return {e["rule_id"] for e in fc.evidence if e.get("rule_id")} - {"allergy-nut-cross-contact:v1"}
 
         ucu = {"allergy-peanut:v1", "allergy-pistachio:v1", "allergy-pine_nut:v1"}
         assert kurallar("fıstık") == ucu

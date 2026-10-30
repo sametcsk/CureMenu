@@ -15,8 +15,13 @@ def test_every_deterministic_medication_rule_has_verified_provenance():
     for rule in load_high_risk_medication_rules()["rules"]:
         evidence = get_rule_provenance(rule.rule_id)
         assert evidence is not None
+        if evidence.get("uzman_formu") and not evidence.get("source_id"):
+            # Görev 41: yalnız uzman formu kanıtlı kural; doğrulayıcı form hash'ini ve madde numarasını denetler.
+            assert evidence["verification_status"] == "expert_form_sha256_verified"
+            assert evidence["uzman_formu"]["madde"] and evidence["onaylayan"]
+            continue
         assert evidence["verification_status"] == "source_verified"
-        assert evidence["clinical_review_status"] == "pending"
+        assert evidence["clinical_review_status"] in ("pending", "approved")  # approved: uzman onaylı + etiket (Görev 41)
         assert evidence["pages"]
 
 
@@ -44,7 +49,7 @@ def test_warfarin_match_carries_exact_fda_page(monkeypatch):
 def test_component_versions_expose_rule_and_official_rag_versions():
     versions = get_component_versions()
 
-    assert versions["medication_rules"] == "medication_rules:v6"
+    assert versions["medication_rules"] == "medication_rules:v8"
     assert versions["medication_rule_provenance"] == "medication_rule_provenance:v1"
     assert versions["official_clinical_scope"] == "official_clinical_scope:v1"
     assert versions["clinical_evidence_registry"] == "clinical_evidence_registry:v1"

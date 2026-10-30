@@ -153,6 +153,13 @@ def load_food_constraint_registry() -> dict[str, Any]:
         aliases = _as_str_list(raw_group.get("aliases"), field_name=f"{group_name}.aliases")
         if not aliases:
             raise RuleRegistryError(f"Ingredient group {group_name} must contain aliases")
+        # Görev 41: uzman onayı terim bazında tutulan grupta onay kaydı olmayan terim yüklemeyi durdurur
+        # (kapsam dışı ek önce sorulur; sessizce onaylı sayılmaz).
+        onaylar = raw_group.get("terim_onaylari")
+        if onaylar is not None and (
+            not isinstance(onaylar, dict) or any(not str(onaylar.get(a) or "").strip() for a in aliases)
+        ):
+            raise RuleRegistryError(f"Ingredient group {group_name} has terms without terim_onaylari")
         validated_groups[str(group_name)] = {
             "aliases": aliases,
             "allowed_prefixes": _as_str_list(
@@ -197,7 +204,7 @@ def load_food_constraint_registry() -> dict[str, Any]:
             raise RuleRegistryError(f"Food constraint rule #{index} is incomplete")
         if profile_field not in {"alerjiler", "hastaliklar"}:
             raise RuleRegistryError(f"Food constraint rule {rule_id} has invalid profile_field")
-        if outcome not in {"block", "caution"}:
+        if outcome not in {"block", "caution", "unknown"}:  # unknown = "Emin değilim" (Görev 41, M6)
             raise RuleRegistryError(f"Food constraint rule {rule_id} has invalid outcome")
         if ingredient_group is not None and ingredient_group not in validated_groups:
             raise RuleRegistryError(f"Food constraint rule {rule_id} references an unknown group")

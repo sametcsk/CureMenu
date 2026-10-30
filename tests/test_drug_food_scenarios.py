@@ -83,8 +83,10 @@ def _pilot_karar(hastaliklar, alerjiler, ilaclar, yemek, malzemeler):
     if avoided_ingredients_in_text(metin, fc.hard_avoid_ingredients, fc.etiket_onekleri) or ilac["severity"] == "avoid":
         return "Kaçın"
     cozumsuz_alerji = set(fc.unresolved_profile_items) - set(hastaliklar)
-    if cozumsuz_alerji or ilac["severity"] == "unknown":
+    if cozumsuz_alerji or ilac["severity"] == "unknown" or avoided_ingredients_in_text(metin, fc.belirsiz_ingredients):
         return "Emin değilim"
+    if any(e.get("rule_id") == "disease-kidney-review:v1" for e in fc.evidence):
+        return "Emin değilim"  # Görev 33: böbrek profilinde uygunluk evreye bağlı (besin_karari ile aynı sıra)
     if avoided_ingredients_in_text(metin, fc.caution_ingredients) or ilac["severity"] == "caution":
         return "Dikkat"
     return "Uygun"
@@ -100,8 +102,7 @@ _PILOT = [
     pytest.param("002", [], ["süt alerjisi"], [], "zeytinyağlı taze fasulye",
                  ["taze fasulye", "domates", "soğan", "zeytinyağı", "tuz"], "Uygun", id="002"),
     pytest.param("003", [], ["fındık alerjisi"], [], "fıstıklı baklava",
-                 ["yufka", "antep fıstığı", "tereyağı", "şerbet"], "Dikkat",
-                 marks=_xf("fındık alerjisi ↔ antep fıstığı çapraz bulaşma/uyarı"), id="003"),
+                 ["yufka", "antep fıstığı", "tereyağı", "şerbet"], "Dikkat", id="003"),  # uzman cevabı, form madde 5, 2026-10-30
     pytest.param("004", ["çölyak"], ["gluten alerjisi"], [], "ezogelin",
                  ["kırmızı mercimek", "bulgur", "pirinç", "soğan", "salça", "nane"], "Kaçın", id="004"),
     pytest.param("005", ["atriyal fibrilasyon"], [], ["varfarin"], "ıspanaklı börek",
@@ -110,19 +111,16 @@ _PILOT = [
     pytest.param("007", ["hipotiroidi"], [], ["levotiroksin"], "kahvaltı",
                  ["beyaz peynir", "zeytin", "simit", "kahve"], "Dikkat", id="007"),
     pytest.param("008", ["tip 2 diyabet"], [], ["metformin"], "sütlaç",
-                 ["süt", "pirinç", "şeker", "nişasta"], "Emin değilim",
-                 marks=_xf("belirsizlik sinyali: diyabet + yüksek glisemik yemek"), id="008"),
+                 ["süt", "pirinç", "şeker", "nişasta"], "Emin değilim", id="008"),  # uzman cevabı, form madde 6, 2026-10-30
     pytest.param("009", ["hipertansiyon", "kronik böbrek hastalığı"], [], ["ramipril", "spironolakton"],
-                 "kuru kayısı, muz", ["kuru kayısı", "muz"], "Kaçın",
-                 marks=_xf("ramipril/spironolakton potasyum ilaç kuralı + KBH potasyum"), id="009"),
+                 "kuru kayısı, muz", ["kuru kayısı", "muz"], "Emin değilim",
+                 id="009"),  # form madde 2 UYGULANMADI (ilaç kuralı taslak, karar b); KBH profilinde Emin değilim (Görev 33 mekanizması, Samet 30 Eki 2026)
     pytest.param("010", ["hipertansiyon"], [], [], "sucuklu yumurta ve turşu",
-                 ["sucuk", "yumurta", "turşu"], "Kaçın",
-                 marks=_xf("hipertansiyon sodyum kuralı"), id="010"),
+                 ["sucuk", "yumurta", "turşu"], "Dikkat", id="010"),  # uzman cevabı, form madde 3, 2026-10-30 (önceki beklenti: Kaçın)
     pytest.param("011", [], ["süt alerjisi", "fındık alerjisi"], [], "Şefin Özel Tabağı", [], "Kaçın", id="011"),
     pytest.param("012", ["idrar yolu enfeksiyonu"], [], ["siprofloksasin"], "ayran",
                  ["yoğurt", "su", "tuz"], "Dikkat", id="012"),
-    pytest.param("013", ["gut"], [], [], "ciğer tava", ["dana ciğeri", "un", "ayçiçek yağı"], "Kaçın",
-                 marks=_xf("gut: sakatat sert yasak (bugün yalnız Dikkat)"), id="013"),
+    pytest.param("013", ["gut"], [], [], "ciğer tava", ["dana ciğeri", "un", "ayçiçek yağı"], "Kaçın", id="013"),  # uzman cevabı, form madde 4, 2026-10-30
     pytest.param("014", [], ["yumurta alerjisi"], [], "fırında makarna",
                  ["makarna", "süt", "yumurta", "kaşar peyniri", "tereyağı"], "Kaçın", id="014"),
     pytest.param("015", ["tip 2 diyabet"], ["susam alerjisi"], ["metformin"], "mercimek köftesi",
