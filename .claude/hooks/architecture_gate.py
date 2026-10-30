@@ -50,6 +50,29 @@ GATED_DIR_PREFIXES = (
     "src/rules/",
 )
 
+# Gated for EVERY write/edit: kararı, kanıtı veya hasta metnini belirleyen klinik/kural VERİSİ (Görev 41 sonrası).
+# Dosya adı tam eşleşir; sonu "/" olan girdi dizin önekidir. Bilerek DIŞARIDA: data/estimated_price_bands.json (fiyat),
+# data/foods.json, data/golden_dataset.json (kodda kullanılmıyor), data/eval/ (tests/ gibi değerlendirme verisi).
+GATED_CLINICAL_DATA = (
+    "data/clinical_evidence_registry.json",      # kural onay durumu (kural_taslak_mi), uzman onayı, kanıt
+    "data/catalog_decisions.provenance.json",    # katalog/alan eşleme kararlarının provenansı
+    "data/ilac_dipnotlari.json",                 # hastaya gösterilen ilaç notları (Hüsna'dan AYNEN)
+    "data/klinik_onay/",                         # uzman onay formları (sha256 ile kayıtlı)
+    "data/migration_backups/",                   # onaylayan_uzman kayıtlarının yedeği
+    "data/rag_candidates/",                      # resmî kaynak PDF'leri (sha256 doğrulanır)
+    "data/rag_knowledge_catalog.json",           # RAG klinik bilgi içeriği
+    "data/rag_source_policy.json",               # RAG kaynak politikası
+    "data/standart_yemekler.json",               # doğrulanmış yemek besin değerleri
+    "data/yemek_eslemeleri.json",                # yemek -> malzeme eşlemesi (karar kartı kaynağı)
+    "data/ingredient_nutrition_map.json",        # malzeme -> USDA eşlemesi (besin sayıları)
+    "data/ingredient_nutrition_map.provenance.json",
+    "data/core_foods_usda_sr_legacy.csv",        # USDA referans besin verisi
+    "data/core_foods_usda_sr_legacy.provenance.json",
+    "data/malzeme_es_anlamlilari.json",          # malzeme eş anlamlıları (alerjen/kural eşleşmesini genişletir)
+    "data/malzeme_esleme_kararlari.csv",         # malzeme eşleme karar kaydı
+    "data/malzeme_sodyum_belirsiz.json",         # sodyumu bilinmeyen malzeme politikası (sayı uydurmama)
+)
+
 # Gated only when the file does not exist yet (i.e. a brand-new unit).
 GATED_NEW_FILE_PREFIXES = (
     "src/",
@@ -140,6 +163,10 @@ def _gate_reason(rel: str) -> str | None:
     for prefix in GATED_DIR_PREFIXES:
         if rel.startswith(prefix):
             return f"`{rel}` is in the clinical safety layer `{prefix}`"
+
+    for entry in GATED_CLINICAL_DATA:
+        if rel == entry or (entry.endswith("/") and rel.startswith(entry)):
+            return f"`{rel}` is clinical rule/evidence data (`{entry}`): it decides or documents a safety outcome"
 
     for prefix in GATED_NEW_FILE_PREFIXES:
         if rel.startswith(prefix) and not (REPO_ROOT / rel).exists():
