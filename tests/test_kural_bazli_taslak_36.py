@@ -127,13 +127,10 @@ def test_kismen_onayli_ilac_kural_bazinda_tutarli():
     kismen = []
     for ilac in load_medications_unified()["medications"]:
         durumlar = [kural_taslak_mi(i["message_key"]) for i in ilac["interactions"] if i["severity"] != "info"]
-        dar_haric = [kural_taslak_mi(i["message_key"]) or (get_rule_provenance(i["message_key"]) or {}).get("kapsam") == "dar"
-                     for i in ilac["interactions"] if i["severity"] != "info"]
-        assert taslak_ilac_mi(ilac["id"]) == (bool(dar_haric) and all(dar_haric)), ilac["id"]  # dar kapsam ilacı onaylı yapmaz
+        assert taslak_ilac_mi(ilac["id"]) == (bool(durumlar) and all(durumlar)), ilac["id"]
         if len(set(durumlar)) > 1:
             kismen.append(ilac["id"])
-    # yeni kısmen onaylı ilaç bilinçli (Hüsna formuna) eklenmeli; ramipril/spironolakton: form madde 2 (dar kapsam, Görev 41)
-    assert sorted(kismen) == ["levothyroxine", "ramipril", "spironolactone"]
+    assert kismen == ["levothyroxine"]  # yeni kısmen onaylı ilaç bilinçli (Hüsna formuna) eklenmeli
 
 
 # --- Levotiroksin kuralları: kaynak ve kapsam -----------------------------------------------------------
@@ -183,13 +180,3 @@ def test_soya_kurali_husna_onayli_madde_7_gevsemedi_41():
     assert check_medication_food_safety(["levotiroksin"], "soya unu")["severity"] == "caution"
     assert all(kural_taslak_mi(k) for k in TASLAK_KURALLAR)
 
-
-def test_dar_kapsamli_onay_ilaci_genel_onayli_yapmaz_gevseme_yok_41():
-    """M2: ramipril/spironolakton'da yalnız kuru kayısı/muz onaylı (dar). Eşleşmeyen besin hâlâ 'Emin değilim' (gevşeme yok)."""
-    for ilac in ("ramipril", "spironolakton"):
-        assert taslak_ilac_mi(ilac)
-        assert _karar(ilac, "pirinç").karar == EMIN_DEGIL
-        kart = _karar(ilac, "kuru kayısı")
-        assert kart.karar == DIKKAT and TASLAK_KURAL_NOTU not in kart.gerekce
-    kayit = get_rule_provenance("ramipril-potassium-rich-foods:v1")
-    assert kayit["onaylayan"] == "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 2" and kayit["kapsam"] == "dar"

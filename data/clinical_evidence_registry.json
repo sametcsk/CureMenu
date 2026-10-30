@@ -16,6 +16,19 @@
       "ilke": "onaylayan YALNIZ Hüsna'nın açıkça cevapladığı maddeler için 'Hüsna Gökçel (diyetisyen), 2026-10-30, form madde N' biçiminde yazılır; kapsam dışı ek önce sorulur."
     }
   },
+  "uzman_cevaplari_bekleyen": {
+    "husna_2026-10-30_madde_2": {
+      "onay_kaynagi": "husna_2026-10-30",
+      "madde": 2,
+      "cevap": "dikkat",
+      "not": "potasyumdan zengin besinler ve potasyum desteklerinden, aşırı tuzdan kaçınılması gerekir. kesinlikle bu besinlerin yasak olması için hastalığın evresi ve böbrek fonksiyonları değerlendirilmelidir.",
+      "terimler": ["kuru kayısı", "muz"],
+      "ilaclar": ["ramipril (ACE inhibitörü)", "spironolakton"],
+      "kapsam": "yalnız böbrek hastalığı — böbreksiz kullanıcı için cevap bekleniyor (toplu form 6-Açık sorular)",
+      "durum": "kural_yazilmadi",
+      "gerekce": "İlaç kuralı hastalıktan bağımsız tetiklendiği için böbreksiz kullanıcıda Emin değilim'den Dikkat'e inen gevşeme üretiyordu (bağımsız inceleme, Görev 41). ramipril-potassium-salt-substitute:v1 ve spironolactone-potassium-rich-foods:v1 TASLAK (onaylayan=null) kalır. Böbrek profilinde karar Görev 33 mekanizmasıyla Emin değilim."
+    }
+  },
   "compatibility_versions": {
     "medication_rule_provenance": "medication_rule_provenance:v1",
     "official_clinical_scope": "official_clinical_scope:v1"
@@ -443,60 +456,6 @@
       "onay_kaynagi": "husna_2026-10-30",
       "onay_cevabi": "dikkat kalsın",
       "onay_notu": "Fazla alkol tüketimi laktik asidoz riskini arttırabilir ve kan şekeri seviyelerinde öngörülemeyen değişikliklere neden olabilir; bu da diyabet yönetimini zorlaştırır. Eğer alkol almayı seçerseniz, bunu ölçülü yapın ve her zaman yemekle birlikte tüketin."
-    },
-    "ramipril-potassium-rich-foods:v1": {
-      "source_id": "ramipril_fda",
-      "pages": [
-        4,
-        19
-      ],
-      "sections": [
-        "2.4 Administration (potassium)",
-        "17 Patient Counseling Information (Hyperkalemia)"
-      ],
-      "evidence_summary": "Etiket: potasyum takviyesi, potasyum tuz ikameleri veya potasyum tutucu diüretiklerle birlikte kullanım serum potasyumunu artırabilir. Potasyumdan zengin besin (kuru kayısı, muz) örnekleri etikette adıyla geçmez; uzman cevabıyla eklendi.",
-      "evidence_class": "regulatory_label",
-      "verification_status": "source_verified",
-      "clinical_review_status": "pending",
-      "kapsam": "dar",
-      "durum": "diyetisyen_onayli",
-      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 2",
-      "onay_kaynagi": "husna_2026-10-30",
-      "onay_cevabi": "dikkat",
-      "onay_notu": "potasyumdan zengin besinler ve potasyum desteklerinden, aşırı tuzdan kaçınılması gerekir. kesinlikle bu besinlerin yasak olması için hastalığın evresi ve böbrek fonksiyonları değerlendirilmelidir.",
-      "yorumlanan_terimler": {
-        "kuru kayısı": "formda adıyla geçer (madde 2); etikette geçmez",
-        "muz": "formda adıyla geçer (madde 2); etikette geçmez"
-      },
-      "kapsam_notu": "Hüsna'nın cevabı 'böbrek hastalığı' koşulludur; ilaç kuralı hastalıktan bağımsız tetiklenir (yalnız sıkılaştırır, Dikkat). Böbrek profilinde karar Görev 33 mekanizmasıyla 'Emin değilim' kalır."
-    },
-    "spironolactone-potassium-rich-foods-husna:v1": {
-      "source_id": "spironolactone_fda",
-      "pages": [
-        4,
-        9,
-        14
-      ],
-      "sections": [
-        "5.1 Hyperkalemia",
-        "7.1 Drugs and Supplements Increasing Serum Potassium",
-        "17 Patient Counseling Information"
-      ],
-      "evidence_summary": "Etiket: potasyum takviyesi, potasyumlu tuz ikameleri ve potasyumdan zengin diyet hiperkalemi riskini artırır. Kuru kayısı ve muz örnekleri etikette adıyla geçmez; uzman cevabıyla eklendi.",
-      "evidence_class": "regulatory_label",
-      "verification_status": "source_verified",
-      "clinical_review_status": "pending",
-      "kapsam": "dar",
-      "durum": "diyetisyen_onayli",
-      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 2",
-      "onay_kaynagi": "husna_2026-10-30",
-      "onay_cevabi": "dikkat",
-      "onay_notu": "potasyumdan zengin besinler ve potasyum desteklerinden, aşırı tuzdan kaçınılması gerekir. kesinlikle bu besinlerin yasak olması için hastalığın evresi ve böbrek fonksiyonları değerlendirilmelidir.",
-      "yorumlanan_terimler": {
-        "kuru kayısı": "formda adıyla geçer (madde 2); etikette geçmez",
-        "muz": "formda adıyla geçer (madde 2); etikette geçmez"
-      },
-      "kapsam_notu": "Mevcut taslak 'spironolactone-potassium-rich-foods:v1' (tuz ikamesi, potasyum takviyesi, muz) ONAYLANMADI (formda sorulmadı); bu kural ayrı ve onaylıdır."
     },
     "warfarin-vitamin-k-supplement:v1": {
       "evidence_summary": "Uzman cevabı (form madde 11): K vitamini takviyesi varfarin kullanan hastada tamamen yasaklanmamalı, alım düzeyi sabit tutulmalıdır. Yalnız uzman formu; etiket sayfası bağlanmadı. Besin terimleri (ıspanak vb.) bu kuralın kapsamında DEĞİL (warfarin-vitamin-k-consistency:v2 ayrı ve dokunulmadı).",

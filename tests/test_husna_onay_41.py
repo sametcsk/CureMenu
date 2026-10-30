@@ -210,3 +210,36 @@ def test_kural_onaylayan_ile_form_blogu_tutarsizsa_reddedilir(monkeypatch):
         "rules": dict(kayit["rules"]), "last_source_check": kayit["last_source_check"],
         "clinical_review_required": True, "sources": kayit["sources"]})
     assert any("differs from rule" in s for s in provenance.validate_rule_provenance())
+
+
+# --- M2 (karar b, 30 Eki 2026): ilaç kuralı YAZILMADI; gevşeme kilidi -----------------------------------
+from src.medical_knowledge.provenance import get_rule_provenance, load_evidence_registry  # noqa: E402
+
+
+@pytest.mark.parametrize("ilac,besin,beklenen", [
+    ("ramipril", "muz", EMIN_DEGIL),              # gevşeme tablosu satır 1 (önce Emin değilim, bir ara Dikkat'e inmişti)
+    ("ramipril", "kuru kayısı", EMIN_DEGIL),      # satır 2
+    ("spironolakton", "kuru kayısı", EMIN_DEGIL),  # satır 3
+    ("spironolakton", "muz", DIKKAT),             # mevcut TASLAK kural zaten Dikkat veriyordu (değişmedi)
+    ("ramipril", "pirinç", EMIN_DEGIL),
+    ("spironolakton", "pirinç", EMIN_DEGIL),
+])
+def test_m2_gevseme_kilidi_boyreksiz_kullanici(ilac, besin, beklenen):
+    assert _karar({"ilaclar": [ilac]}, besin).karar == beklenen
+
+
+@pytest.mark.parametrize("ilac", ["ramipril", "spironolakton"])
+@pytest.mark.parametrize("besin", ["muz", "kuru kayısı", "pirinç"])
+def test_m2_boyrek_profilinde_emin_degilim_kalir(ilac, besin):
+    profil = {"ilaclar": [ilac], "hastaliklar": ["kronik böbrek hastalığı"]}
+    assert _karar(profil, besin).karar == EMIN_DEGIL
+
+
+def test_m2_ilac_kurallari_taslak_kalir_ve_cevap_bekleyen_notta():
+    for kural in ("ramipril-potassium-salt-substitute:v1", "spironolactone-potassium-rich-foods:v1"):
+        assert get_rule_provenance(kural)["onaylayan"] is None
+    for yazilmayan in ("ramipril-potassium-rich-foods:v1", "spironolactone-potassium-rich-foods-husna:v1"):
+        assert get_rule_provenance(yazilmayan) is None
+    bekleyen = load_evidence_registry()["uzman_cevaplari_bekleyen"]["husna_2026-10-30_madde_2"]
+    assert bekleyen["cevap"] == "dikkat" and bekleyen["durum"] == "kural_yazilmadi"
+    assert "yalnız böbrek hastalığı" in bekleyen["kapsam"] and "6-Açık sorular" in bekleyen["kapsam"]

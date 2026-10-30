@@ -97,14 +97,7 @@ def taslak_ilac_mi(normalized_name: str | None) -> bool:
     - eşleşme yokken tüm kuralları taslaksa "Emin değilim" (bu işlev True): kapsam dar tutulur,
       eşleşmeyen besin için "kayıtlı kısıt yok" denemez. Kuralı olmayan ilaç taslak sayılmaz."""
     kurallar = rules_for_medication(normalized_name)
-    return bool(kurallar) and all(not _genel_kapsam_onayli(k.rule_id) for k in kurallar)
-
-
-def _genel_kapsam_onayli(rule_id: str) -> bool:
-    """Onaylı VE ilacın genel kapsamını taşıyan kural. `kapsam: "dar"` (Görev 41) yalnız adı geçen besin için
-    onaylıdır; eşleşmeyen besin için "kısıt yok" demeye dayanak olmaz (gevşeme olmaz)."""
-    kayit = get_rule_provenance(rule_id)
-    return not kural_taslak_mi(rule_id) and not (isinstance(kayit, dict) and kayit.get("kapsam") == "dar")
+    return bool(kurallar) and all(kural_taslak_mi(k.rule_id) for k in kurallar)
 
 
 def match_rules(normalized_medications: list[str], food_text: str) -> list[dict[str, Any]]:
