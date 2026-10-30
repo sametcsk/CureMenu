@@ -17,7 +17,9 @@
   "varsayilan": {
     "sodyum_mg_ust": {
       "deger": 2000,
-      "kaynak": "who_sodyum_2012"
+      "kaynak": "who_sodyum_2012",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 15",
+      "onay_notu": "Cevap: DOĞRU (hastalığı olmayan yetişkin, sodyum üst sınırı 2000 mg/gün)."
     },
     "eklenmis_seker_kcal_yuzdesi": {
       "deger": 10,
@@ -29,18 +31,24 @@
     "hypertension": {
       "sodyum_mg_ust": {
         "deger": 1500,
-        "kaynak": "aha_2021"
+        "kaynak": "aha_2021",
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 16",
+        "onay_notu": "Cevap: 1500. DASH diyeti sodyumu günlük 1500 miligrama kadar düşürür."
       },
       "not": "Şeker sınırı varsayılandan gelir."
     },
     "diabetes": {
       "sodyum_mg_ust": {
         "deger": 2000,
-        "kaynak": "who_sodyum_2012"
+        "kaynak": "who_sodyum_2012",
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 17",
+        "onay_notu": "Cevap: DOĞRU."
       },
       "eklenmis_seker_kcal_yuzdesi": {
         "deger": 5,
-        "kaynak": "taslak_ilke"
+        "kaynak": "taslak_ilke",
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 17",
+        "onay_notu": "Cevap: DOĞRU; doğru ama %5 genel öneridir, diyabete özgü değildir. Eklenmiş şeker tüketimi her iki diyabet tipinde de sınırlandırılmalıdır. Karbonhidrat sayımı anlamlıdır; insülin dozuna göre ayarlanması, tedaviye ve gereksinime göre önemlidir."
       },
       "not": "Tip 1 ve tip 2 aynı sınırı kullanır. %5 değeri diyabet için DOĞRUDAN bir WHO önerisi değildir; WHO 2015'in genel nüfus için koşullu %5 önerisinden alınmış taslak uyarlamadır. WHO 'serbest şeker' büyüklüğüdür; eklenmiş şeker verisi henüz yüklenmedi (Görev 23a-2)."
     },
