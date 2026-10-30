@@ -267,7 +267,9 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
     hard_avoid = [t for t in hard_avoid if t.casefold() not in label_keys]
     caution = [t for t in caution if t.casefold() not in label_keys]
     kesin = {t.casefold() for t in hard_avoid}
-    teyit = [t for t in teyit if t.casefold() not in label_keys and t.casefold() not in kesin]
+    # Görev 41 (çapraz bulaş): Kaçın'daki terim aynı anda Dikkat listesinde durmaz (kesin karar kazanır).
+    caution = [t for t in caution if t.casefold() not in kesin]
+    teyit =[t for t in teyit if t.casefold() not in label_keys and t.casefold() not in kesin]
 
     return ResolvedFoodConstraints(
         profile_health_labels=_dedupe(diseases),

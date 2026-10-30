@@ -177,8 +177,8 @@ def test_kural_bulunamayan_ilaclar_aranan_kaynaklari_tasir():
 
 def test_ilac_kural_surumu_v5():
     from src.governance.version_registry import get_component_versions
-    assert get_component_versions()["medication_rules"] == "medication_rules:v6"
-    assert load_medications_unified()["version"] == "medication_rules:v6"
+    assert get_component_versions()["medication_rules"] == "medication_rules:v7"
+    assert load_medications_unified()["version"] == "medication_rules:v7"
 
 
 @pytest.mark.parametrize("rid", sorted(YENI_KURALLAR.values()))

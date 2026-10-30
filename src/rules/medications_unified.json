@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "medication_rules:v6",
+  "version": "medication_rules:v7",
   "severity_levels": [
     "info",
     "caution",
@@ -204,6 +204,15 @@
           "severity": "caution",
           "message_key": "ramipril-potassium-salt-substitute:v1",
           "note": "Ramipril kullanırken potasyum içeren tuz ikamesi veya potasyum takviyesi kan potasyumunu yükseltebilir; doktorunuza danışmadan kullanmayın."
+        },
+        {
+          "ingredients": [
+            "kuru kayısı",
+            "muz"
+          ],
+          "severity": "caution",
+          "message_key": "ramipril-potassium-rich-foods:v1",
+          "note": "Ramipril kullanırken potasyumdan zengin besinler (ör. kuru kayısı, muz) kan potasyumunu yükseltebilir; böbrek hastalığında yasak olup olmadığı hastalığın evresine ve böbrek fonksiyonlarına göre diyetisyen veya doktor tarafından değerlendirilmelidir."
         }
       ]
     },
@@ -226,6 +235,15 @@
           "severity": "caution",
           "message_key": "spironolactone-potassium-rich-foods:v1",
           "note": "Spironolakton kullanırken potasyum takviyesi, potasyum içeren tuz ikamesi ve potasyumu yüksek besinler (ör. muz) kan potasyumunu yükseltebilir; doktorunuza danışın."
+        },
+        {
+          "ingredients": [
+            "kuru kayısı",
+            "muz"
+          ],
+          "severity": "caution",
+          "message_key": "spironolactone-potassium-rich-foods-husna:v1",
+          "note": "Spironolakton kullanırken potasyumdan zengin besinler (ör. kuru kayısı, muz) kan potasyumunu yükseltebilir; böbrek hastalığında yasak olup olmadığı hastalığın evresine ve böbrek fonksiyonlarına göre diyetisyen veya doktor tarafından değerlendirilmelidir."
         }
       ]
     },
