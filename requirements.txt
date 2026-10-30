@@ -25,6 +25,8 @@ PyJWT>=2.8.0
 PyYAML>=6.0.0
 alembic>=1.13.0
 SQLAlchemy==2.0.51
+# PostgreSQL sürücüsü + bağlantı havuzu (Görev 42-2); ORM değil, ham SQL
+psycopg[binary,pool]>=3.2
 # src/saat.py zoneinfo için; Windows/slim imajlarda gerekli
 tzdata==2026.2
 

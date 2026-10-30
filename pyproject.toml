@@ -11,6 +11,7 @@ pythonpath = ["."]
 markers = [
     "safety_gate: tam güvenlik kapısı (tests/safety_gate); kırmızıysa push yok; taban yalnız update_baseline ile güncellenir",
     "safety_gate_hizli: hızlı güvenlik kapısı (commit öncesi); kırmızıysa commit yok",
+    "postgres: gerçek PostgreSQL ister (docker-compose.test.yml); sunucu yoksa atlanır, SQLite paketi etkilenmez",
     "llm_istemci_yapilandirmasi: yalnız LLM istemci yapılandırmasını (ağa çıkmadan) inceleyen test; build_llm kilidi kalkar, socket kilidi sürer",
     "rizasiz: kayıt/giriş sonrası rıza OTOMATİK verilmez (rıza kapısını sınayan test); kapı yine de kapatılmaz, yalnız test yardımcısı rıza satırı eklemez",
 ]

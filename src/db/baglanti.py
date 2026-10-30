@@ -9,9 +9,17 @@ from contextlib import contextmanager
 from typing import Generator
 
 from src.config import settings
+import src.db.dialect as dialect
 
 
-def _connect() -> sqlite3.Connection:
+def _connect():
+    """`CUREMENU_DATABASE_URL` doluysa PostgreSQL havuzundan, değilse SQLite dosyasından bağlantı verir."""
+    if dialect.postgres_mi():
+        return dialect.pg_baglan()
+    return _sqlite_baglan()
+
+
+def _sqlite_baglan() -> sqlite3.Connection:
     """Eşzamanlı (Concurrent) isteklerde kilitlenmeyi (Lock) önlemek için WAL modunda bağlanıyoruz."""
     conn = sqlite3.connect(
         settings.CUREMENU_DB_PATH,
@@ -67,11 +75,8 @@ def immediate_transaction(conn: sqlite3.Connection = None) -> Generator[sqlite3.
     own_conn = conn is None
     _conn = conn or _connect()
     try:
-        _conn.execute("BEGIN IMMEDIATE")
-    except sqlite3.OperationalError:
-        pass
-    try:
-        yield _conn
+        with dialect.yazici_kilidi(_conn):
+            yield _conn
         _conn.commit()
     except Exception:
         try:
