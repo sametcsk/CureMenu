@@ -12,6 +12,7 @@ if ! git diff --quiet || ! git diff --cached --quiet; then
 fi
 # Kapı yalnız HEAD'in ağacını test eder: gönderilen her commit HEAD olmalı (silme hariç).
 head_sha="$(git rev-parse HEAD)"
+refs="$(cat)"
 while read -r yerel_ref yerel_sha uzak_ref uzak_sha; do
     case "$yerel_sha" in
         0000000000000000000000000000000000000000|"") continue ;;
@@ -20,7 +21,24 @@ while read -r yerel_ref yerel_sha uzak_ref uzak_sha; do
         echo "pre-push: gönderilen commit ($yerel_ref $yerel_sha) HEAD değil; kapı yalnız HEAD'i test eder. Önce o commit'i checkout et." >&2
         exit 1
     fi
-done
+done <<EOF_REFS
+$refs
+EOF_REFS
+# Görev 43: mimari kapı onay izi (hızlı; test koşusundan önce). Korumalı yola kapısız commit varsa push yok.
+KAPI_PY="${KAPI_PYTHON:-}"
+if [ -z "$KAPI_PY" ]; then
+    for aday in .venv/Scripts/python.exe .venv/bin/python; do
+        if [ -x "$aday" ]; then KAPI_PY="$aday"; break; fi
+    done
+fi
+if [ -z "$KAPI_PY" ]; then
+    echo "pre-push: repo venv'i bulunamadı; mimari kapı denetimi çalıştırılamadı, push iptal (fail-closed)." >&2
+    exit 1
+fi
+if ! printf '%s\n' "$refs" | "$KAPI_PY" scripts/kapi_denetimi.py pre-push; then
+    echo "pre-push: mimari kapı onay izi eksik, push iptal edildi." >&2
+    exit 1
+fi
 # Yalnız repo venv'i: sistem python'una sessizce düşmek, bağımlılıkları farklı bir yorumlayıcıda
 # kapıyı "yeşil" gösterebilir. venv yoksa fail-closed.
 PY=""

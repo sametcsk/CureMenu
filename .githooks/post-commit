@@ -1,0 +1,13 @@
+#!/bin/sh
+# Korumalı yola dokunan commit için kapı durumunu .claude/kapi_izi.jsonl'e yazar (Görev 43). Commit'i asla bozmaz.
+kok="$(git rev-parse --show-toplevel)" || exit 0
+cd "$kok" || exit 0
+PY="${KAPI_PYTHON:-}"
+if [ -z "$PY" ]; then
+    for aday in .venv/Scripts/python.exe .venv/bin/python python3 python; do
+        if command -v "$aday" >/dev/null 2>&1 || [ -x "$aday" ]; then PY="$aday"; break; fi
+    done
+fi
+[ -n "$PY" ] || exit 0
+"$PY" scripts/kapi_denetimi.py post-commit || echo "post-commit: kapı izi yazılamadı (push'ta iz aranır)." >&2
+exit 0

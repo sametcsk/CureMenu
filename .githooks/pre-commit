@@ -1,0 +1,17 @@
+#!/bin/sh
+# Mimari kapıyı commit anında zorlar (Görev 43): korumalı yola kapı onayı olmadan commit yok.
+# Etkinleştirme (repo başına bir kez): git config core.hooksPath .githooks
+# `git commit --no-verify` ile atlamak YASAKTIR (CLAUDE.md); atlanan commit push'ta izsizlikten yakalanır.
+kok="$(git rev-parse --show-toplevel)" || exit 1
+cd "$kok" || exit 1
+PY="${KAPI_PYTHON:-}"
+if [ -z "$PY" ]; then
+    for aday in .venv/Scripts/python.exe .venv/bin/python python3 python; do
+        if command -v "$aday" >/dev/null 2>&1 || [ -x "$aday" ]; then PY="$aday"; break; fi
+    done
+fi
+if [ -z "$PY" ]; then
+    echo "pre-commit: python bulunamadı; kapı denetimi çalıştırılamadı, commit iptal (fail-closed)." >&2
+    exit 1
+fi
+exec "$PY" scripts/kapi_denetimi.py pre-commit
