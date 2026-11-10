@@ -10,7 +10,7 @@ from src.rules.registry import load_medication_food_registry
 
 def test_ilac_kurallari_registryden_yuklenir():
     registry = load_medication_food_registry()
-    assert registry["version"] == "medication_rules:v8"
+    assert registry["version"] == "medication_rules:v9"
     assert any(rule["medication"] == "warfarin" for rule in registry["rules"])
 
 

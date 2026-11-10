@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "medication_rules:v8",
+  "version": "medication_rules:v9",
   "severity_levels": [
     "info",
     "caution",
@@ -148,6 +148,15 @@
         },
         {
           "ingredients": [
+            "pamuk tohumu küspesi",
+            "yüksek lifli besinler"
+          ],
+          "severity": "caution",
+          "message_key": "levothyroxine-fiber-absorption:v1",
+          "note": "Levothyroxine emilimi pamuk tohumu küspesi ve yüksek lifli besinlerle azalabilir; bu besinlerin tüketimini düzenli tutun, ilacınızla ilgili sorularınız için doktorunuza veya eczacınıza danışın."
+        },
+        {
+          "ingredients": [
             "greyfurt",
             "grapefruit"
           ],
@@ -202,7 +211,11 @@
           "ingredients": [
             "tiramin",
             "eski peynir",
+            "olgunlaştırılmış peynir",
             "fermente",
+            "fermente et",
+            "kurutulmuş et",
+            "lahana turşusu",
             "sucuk",
             "salam",
             "soya sosu",
@@ -252,9 +265,9 @@
             "potasyum klorür",
             "muz"
           ],
-          "severity": "caution",
+          "severity": "avoid",
           "message_key": "spironolactone-potassium-rich-foods:v1",
-          "note": "Spironolakton kullanırken potasyum takviyesi, potasyum içeren tuz ikamesi ve potasyumu yüksek besinler (ör. muz) kan potasyumunu yükseltebilir; doktorunuza danışın."
+          "note": "Spironolakton kullanırken potasyum takviyesi, potasyum içeren tuz ikamesi ve potasyumu yüksek besinlerden (ör. muz) kaçınılmalıdır; aşırı potasyum alımı hiperkalemiye neden olabilir. Doktorunuza ya da eczacınıza danışın."
         }
       ]
     },
@@ -275,7 +288,21 @@
           ],
           "severity": "caution",
           "message_key": "lithium-sodium-intake-consistency:v1",
-          "note": "Lityum kullanırken tuz alımını ani değiştirmek veya sıvı kaybı lityum düzeyini etkileyebilir; tuz ve sıvı alışkanlığınızı doktorunuzla netleştirin."
+          "note": "Lityum kullanırken tuz alımını ani değiştirmek veya sıvı kaybı lityum düzeyini etkileyebilir; tuz ve sıvı alışkanlığınızı doktorunuzla netleştirin. Tuz ve sıvı alımı sabit tutulmalı; ani sodyum değişikliğinden kaçınılmalıdır (bu, çok tuz tüketmeniz gerektiği anlamına gelmez)."
+        },
+        {
+          "ingredients": [
+            "kafein",
+            "kahve",
+            "enerji içeceği",
+            "siyah çay",
+            "yeşil çay",
+            "kola",
+            "bitter çikolata"
+          ],
+          "severity": "caution",
+          "message_key": "lithium-caffeine-intake:v1",
+          "note": "Lityum kullanırken kafeinden kaçınılması önerilir; kafein içeren yiyecek ve içecekler konusunda doktorunuza ya da eczacınıza danışın."
         }
       ]
     },

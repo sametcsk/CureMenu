@@ -9,18 +9,20 @@ from src.medical_knowledge import medication_rules
 from src.medical_knowledge.medication_rules import match_rules, taslak_ilac_mi
 from src.medical_knowledge.provenance import get_rule_provenance
 from src.medical_knowledge.safety_checker import check_medication_food_safety
-from src.quality.besin_karari import DIKKAT, EMIN_DEGIL, KISIT_YOK, besin_karari
+from src.quality.besin_karari import DIKKAT, EMIN_DEGIL, KACIN, KISIT_YOK, besin_karari
 from src.quality.food_constraints import resolve_food_constraints
 from src.rules.registry import load_medications_unified
 
 _VERI = Path(__file__).resolve().parents[1] / "data"
 TASLAK = ["ramipril", "spironolakton", "lityum"]
-# (ilaç, eşleşen besin, eşleşmeyen yüksek-K/sodyum besin, nötr besin)
+# (ilaç, eşleşen besin, eşleşmeyen yüksek-K/sodyum besin, nötr besin, eşleşen besinin beklenen seviyesi)
+# Görev 44: spironolakton kuralı Kaçın (Hüsna, kurucu kararı); kuralı onaylı ama eczacı onayı bekleyen ilaçta
+# eşleşmeyen besin hâlâ "Emin değilim" (kapsam açılmaz, G1).
 SENARYO = [
-    ("ramipril", "tuz ikamesi", "portakal", "pirinç"),
-    ("spironolakton", "muz", "portakal", "pirinç"),
-    ("spironolakton", "muz", "patates", "pirinç"),
-    ("lityum", "tuzsuz diyet", "turşu", "pirinç"),
+    ("ramipril", "tuz ikamesi", "portakal", "pirinç", DIKKAT),
+    ("spironolakton", "muz", "portakal", "pirinç", KACIN),
+    ("spironolakton", "muz", "patates", "pirinç", KACIN),
+    ("lityum", "tuzsuz diyet", "turşu", "pirinç", DIKKAT),
 ]
 
 
@@ -29,9 +31,9 @@ def _karar(ilac: str, besin: str):
     return besin_karari(fc, [ilac], [], besin)
 
 
-@pytest.mark.parametrize("ilac,eslesen,yuksek,notr", SENARYO)
-def test_taslak_ilac_seviyeleri(ilac, eslesen, yuksek, notr):
-    assert _karar(ilac, eslesen).karar == DIKKAT
+@pytest.mark.parametrize("ilac,eslesen,yuksek,notr,seviye", SENARYO)
+def test_taslak_ilac_seviyeleri(ilac, eslesen, yuksek, notr, seviye):
+    assert _karar(ilac, eslesen).karar == seviye
     for besin in (yuksek, notr):
         kart = _karar(ilac, besin)
         assert kart.karar == EMIN_DEGIL, (ilac, besin)
@@ -68,20 +70,28 @@ def test_sahte_onayli_fixture_kisit_yok_serbest(monkeypatch):
         kayit = gercek(rule_id)
         if kayit and rule_id.startswith("spironolactone"):
             kayit["onaylayan"] = "Dyt. Test Fixture"
+            kayit.pop("eczaci_onayi_bekliyor", None)  # Görev 44: eczacı bayrağı kapsamı açmaz; fixture tam onayı taklit eder
         return kayit
 
     monkeypatch.setattr(medication_rules, "get_rule_provenance", onayli)
     assert not taslak_ilac_mi("spironolakton")
     assert check_medication_food_safety(["spironolakton"], "portakal")["severity"] == "safe"
     assert _karar("spironolakton", "portakal").karar == KISIT_YOK
-    assert _karar("spironolakton", "muz").karar == DIKKAT
+    assert _karar("spironolakton", "muz").karar == KACIN
     assert taslak_ilac_mi("lityum")  # diğer taslak etkilenmez
 
 
-def test_gercek_veride_taslak_kurallarin_onaylayani_bos():
+def test_gercek_veride_eczaci_bekleyen_kurallar_hasna_onayli_ve_bayrakli():
+    """Görev 44: bu üç kural Hüsna'nın 2026-11-08 formuyla onaylandı; klinik eczacı onayı gelene kadar bayrak açık."""
     for kural in ("ramipril-potassium-salt-substitute:v1", "spironolactone-potassium-rich-foods:v1",
                   "lithium-sodium-intake-consistency:v1"):
-        assert get_rule_provenance(kural)["onaylayan"] is None
+        kayit = get_rule_provenance(kural)
+        assert kayit["onaylayan"].startswith("Hüsna Gökçel (diyetisyen), 2026-11-08, form madde")
+        assert kayit["eczaci_onayi_bekliyor"] is True
+
+
+def test_gercek_veride_simvastatin_taslak_kalir():
+    assert get_rule_provenance("simvastatin-grapefruit-juice:v1")["onaylayan"] is None
 
 
 def test_her_taslak_ilac_eslesmeyen_20_besinde_kisit_yok_cikmaz():

@@ -15,6 +15,19 @@
       "metin": "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır."
     },
     {
+      "id": "levotiroksin_soya_lif",
+      "kaynak": "husna_toplu_2026-11-08",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 6 satır 9 (levotiroksin zamanlama notu); sayfa 1 satır 15 (pamuk tohumu küspesi / yüksek lifli besinler)",
+      "ilac_adlari": [
+        "levotiroksin",
+        "levothyroxine",
+        "euthyrox",
+        "tefor",
+        "levotiron"
+      ],
+      "metin": "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+    },
+    {
       "id": "metformin",
       "ilac_adlari": [
         "metformin",

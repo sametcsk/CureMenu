@@ -6,10 +6,12 @@
   "ilac_A/colchicine-grapefruit:v1/medication": "colchicine",
   "ilac_A/cyclosporine-grapefruit:v1/medication": "cyclosporine",
   "ilac_A/levothyroxine-absorption-timing:v2/medication": "levothyroxine",
+  "ilac_A/levothyroxine-fiber-absorption:v1/medication": "levothyroxine",
   "ilac_A/levothyroxine-grapefruit-absorption:v1/medication": "levothyroxine",
   "ilac_A/levothyroxine-soy-absorption:v1/medication": "levothyroxine",
   "ilac_A/levothyroxine-walnut-absorption:v1/medication": "levothyroxine",
   "ilac_A/linezolid-high-tyramine:v2/medication": "linezolid",
+  "ilac_A/lithium-caffeine-intake:v1/medication": "lithium",
   "ilac_A/lithium-sodium-intake-consistency:v1/medication": "lithium",
   "ilac_A/losartan-potassium-salt-substitute:v1/medication": "losartan",
   "ilac_A/metformin-excess-alcohol:v2/medication": "metformin",
@@ -108,6 +110,9 @@
   "registry/kural/allergy-celery:v1/catalog_conditions": [],
   "registry/kural/allergy-celery:v1/ingredient_group": "celery",
   "registry/kural/allergy-celery:v1/profile_field": "alerjiler",
+  "registry/kural/allergy-coconut-cross-reaction:v1/catalog_conditions": [],
+  "registry/kural/allergy-coconut-cross-reaction:v1/ingredient_group": "coconut",
+  "registry/kural/allergy-coconut-cross-reaction:v1/profile_field": "alerjiler",
   "registry/kural/allergy-cow-milk:v1/catalog_conditions": [
    {
     "field": "allergens",
@@ -162,6 +167,9 @@
   "registry/kural/allergy-pine_nut:v1/catalog_conditions": [],
   "registry/kural/allergy-pine_nut:v1/ingredient_group": "pine_nut",
   "registry/kural/allergy-pine_nut:v1/profile_field": "alerjiler",
+  "registry/kural/allergy-pistachio-cashew-cross-reaction:v1/catalog_conditions": [],
+  "registry/kural/allergy-pistachio-cashew-cross-reaction:v1/ingredient_group": "cashew",
+  "registry/kural/allergy-pistachio-cashew-cross-reaction:v1/profile_field": "alerjiler",
   "registry/kural/allergy-pistachio:v1/catalog_conditions": [],
   "registry/kural/allergy-pistachio:v1/ingredient_group": "pistachio",
   "registry/kural/allergy-pistachio:v1/profile_field": "alerjiler",
@@ -250,16 +258,18 @@
   "ilac_A/colchicine-grapefruit:v1/siddet_A": "avoid",
   "ilac_A/cyclosporine-grapefruit:v1/siddet_A": "avoid",
   "ilac_A/levothyroxine-absorption-timing:v2/siddet_A": "caution",
+  "ilac_A/levothyroxine-fiber-absorption:v1/siddet_A": "caution",
   "ilac_A/levothyroxine-grapefruit-absorption:v1/siddet_A": "caution",
   "ilac_A/levothyroxine-soy-absorption:v1/siddet_A": "caution",
   "ilac_A/levothyroxine-walnut-absorption:v1/siddet_A": "caution",
   "ilac_A/linezolid-high-tyramine:v2/siddet_A": "avoid",
+  "ilac_A/lithium-caffeine-intake:v1/siddet_A": "caution",
   "ilac_A/lithium-sodium-intake-consistency:v1/siddet_A": "caution",
   "ilac_A/losartan-potassium-salt-substitute:v1/siddet_A": "caution",
   "ilac_A/metformin-excess-alcohol:v2/siddet_A": "caution",
   "ilac_A/ramipril-potassium-salt-substitute:v1/siddet_A": "caution",
   "ilac_A/simvastatin-grapefruit-juice:v1/siddet_A": "avoid",
-  "ilac_A/spironolactone-potassium-rich-foods:v1/siddet_A": "caution",
+  "ilac_A/spironolactone-potassium-rich-foods:v1/siddet_A": "avoid",
   "ilac_A/tacrolimus-grapefruit:v1/siddet_A": "avoid",
   "ilac_A/valsartan-potassium-salt-substitute:v1/siddet_A": "caution",
   "ilac_A/warfarin-fish-oil:v1/siddet_A": "caution",
@@ -422,6 +432,8 @@
   "registry/kural/allergy-almond:v1/outcome": "block",
   "registry/kural/allergy-celery:v1/always_review": false,
   "registry/kural/allergy-celery:v1/outcome": "block",
+  "registry/kural/allergy-coconut-cross-reaction:v1/always_review": false,
+  "registry/kural/allergy-coconut-cross-reaction:v1/outcome": "caution",
   "registry/kural/allergy-cow-milk:v1/always_review": false,
   "registry/kural/allergy-cow-milk:v1/outcome": "block",
   "registry/kural/allergy-egg:v1/always_review": false,
@@ -442,6 +454,8 @@
   "registry/kural/allergy-peanut:v1/outcome": "block",
   "registry/kural/allergy-pine_nut:v1/always_review": false,
   "registry/kural/allergy-pine_nut:v1/outcome": "block",
+  "registry/kural/allergy-pistachio-cashew-cross-reaction:v1/always_review": false,
+  "registry/kural/allergy-pistachio-cashew-cross-reaction:v1/outcome": "caution",
   "registry/kural/allergy-pistachio:v1/always_review": false,
   "registry/kural/allergy-pistachio:v1/outcome": "block",
   "registry/kural/allergy-sesame:v1/always_review": false,
@@ -475,7 +489,10 @@
  },
  "subset": {
   "registry/grup/almond/allowed_prefixes": [],
+  "registry/grup/caffeine/allowed_prefixes": [],
+  "registry/grup/cashew/allowed_prefixes": [],
   "registry/grup/celery/allowed_prefixes": [],
+  "registry/grup/coconut/allowed_prefixes": [],
   "registry/grup/cow_milk/allowed_prefixes": [
    "badem",
    "bitkisel",
@@ -489,6 +506,8 @@
    "vegan"
   ],
   "registry/grup/fish/allowed_prefixes": [],
+  "registry/grup/fodmap/allowed_prefixes": [],
+  "registry/grup/fructose/allowed_prefixes": [],
   "registry/grup/gluten/allowed_prefixes": [
    "badem",
    "glutensiz",
@@ -501,6 +520,7 @@
    "soya"
   ],
   "registry/grup/hazelnut/allowed_prefixes": [],
+  "registry/grup/histamine/allowed_prefixes": [],
   "registry/grup/hypertension_processed_pickle/allowed_prefixes": [],
   "registry/grup/lactose_dairy/allowed_prefixes": [
    "badem",
@@ -524,7 +544,9 @@
   "registry/grup/shellfish/allowed_prefixes": [],
   "registry/grup/soy/allowed_prefixes": [],
   "registry/grup/sulphite/allowed_prefixes": [],
-  "registry/grup/tree_nut/allowed_prefixes": [],
+  "registry/grup/tree_nut/allowed_prefixes": [
+   "hindistan"
+  ],
   "registry/grup/walnut/allowed_prefixes": []
  },
  "superset": {
@@ -600,6 +622,16 @@
    "yogurt",
    "yoğurt"
   ],
+  "ilac_A/levothyroxine-fiber-absorption:v1/aliases": [
+   "euthyrox",
+   "levotiroksin",
+   "levotiron",
+   "tefor"
+  ],
+  "ilac_A/levothyroxine-fiber-absorption:v1/risk_terms": [
+   "pamuk tohumu küspesi",
+   "yüksek lifli besinler"
+  ],
   "ilac_A/levothyroxine-grapefruit-absorption:v1/aliases": [
    "euthyrox",
    "levotiroksin",
@@ -644,12 +676,29 @@
    "bira",
    "eski peynir",
    "fermente",
+   "fermente et",
+   "kurutulmuş et",
+   "lahana turşusu",
+   "olgunlaştırılmış peynir",
    "salam",
    "sarap",
    "soya sosu",
    "sucuk",
    "tiramin",
    "şarap"
+  ],
+  "ilac_A/lithium-caffeine-intake:v1/aliases": [
+   "lithobid",
+   "lityum"
+  ],
+  "ilac_A/lithium-caffeine-intake:v1/risk_terms": [
+   "bitter çikolata",
+   "enerji içeceği",
+   "kafein",
+   "kahve",
+   "kola",
+   "siyah çay",
+   "yeşil çay"
   ],
   "ilac_A/lithium-sodium-intake-consistency:v1/aliases": [
    "lithobid",
@@ -763,10 +812,12 @@
    "colchicine-grapefruit:v1",
    "cyclosporine-grapefruit:v1",
    "levothyroxine-absorption-timing:v2",
+   "levothyroxine-fiber-absorption:v1",
    "levothyroxine-grapefruit-absorption:v1",
    "levothyroxine-soy-absorption:v1",
    "levothyroxine-walnut-absorption:v1",
    "linezolid-high-tyramine:v2",
+   "lithium-caffeine-intake:v1",
    "lithium-sodium-intake-consistency:v1",
    "losartan-potassium-salt-substitute:v1",
    "metformin-excess-alcohol:v2",
@@ -1665,6 +1716,21 @@
    "keşkül",
    "marzipan"
   ],
+  "registry/grup/caffeine/aliases": [
+   "bitter çikolata",
+   "dondurulmuş tatlı",
+   "enerji içeceği",
+   "kahve",
+   "kola",
+   "meşrubat",
+   "siyah çay",
+   "soda",
+   "yeşil çay"
+  ],
+  "registry/grup/cashew/aliases": [
+   "cashew",
+   "kaju"
+  ],
   "registry/grup/celery/aliases": [
    "acı sos",
    "baharat",
@@ -1677,6 +1743,18 @@
    "light ketçap",
    "turşu",
    "turşu suyu"
+  ],
+  "registry/grup/coconut/aliases": [
+   "hindistan cevizi",
+   "hindistan cevizi sütü",
+   "hindistan cevizi unu",
+   "hindistan cevizi yağı",
+   "hindistan cevizli",
+   "hindistancevizi",
+   "hindistancevizi sütü",
+   "hindistancevizi unu",
+   "hindistancevizi yağı",
+   "hindistancevizli"
   ],
   "registry/grup/cow_milk/aliases": [
    "ali nazik",
@@ -1788,6 +1866,58 @@
    "çipura",
    "çupra"
   ],
+  "registry/grup/fodmap/aliases": [
+   "agave",
+   "antep fıstığı",
+   "armut",
+   "avokado",
+   "baklagil",
+   "brokoli",
+   "buğday",
+   "dolmalık biber",
+   "elma",
+   "enginar",
+   "erik",
+   "hindiba",
+   "inülin",
+   "izomalt",
+   "karnabahar",
+   "karpuz",
+   "kayısı",
+   "kiraz",
+   "krem peynir",
+   "kuşkonmaz",
+   "lahana",
+   "maltitol",
+   "mango",
+   "mantar",
+   "mısır şurubu",
+   "nektarin",
+   "olgunlaşmamış peynir",
+   "pancar",
+   "patlıcan",
+   "pırasa",
+   "sarımsak",
+   "sorbitol",
+   "soğan",
+   "süt",
+   "süzme peynir",
+   "trabzon hurması",
+   "çavdar",
+   "şeftali"
+  ],
+  "registry/grup/fructose/aliases": [
+   "agave şurubu",
+   "armut",
+   "bal",
+   "elma",
+   "incir",
+   "karpuz",
+   "mango",
+   "pekmez",
+   "yüksek fruktozlu mısır şurubu",
+   "üzüm"
+  ],
   "registry/grup/gluten/aliases": [
    "arpa",
    "aşure",
@@ -1870,6 +2000,37 @@
    "kakaolu fındık kreması",
    "nuga",
    "pralin"
+  ],
+  "registry/grup/histamine/aliases": [
+   "ananas",
+   "armut",
+   "avokado",
+   "badem",
+   "bira",
+   "boza",
+   "ceviz",
+   "domates",
+   "eski peynir",
+   "fermente",
+   "fındık",
+   "işlenmiş et",
+   "kaju",
+   "kuru meyve",
+   "mandalina",
+   "mantar",
+   "olgun peynir",
+   "patlıcan",
+   "portakal",
+   "salamura",
+   "sirke",
+   "turşu",
+   "tütsülenmiş et",
+   "uzun bekletilmiş balık",
+   "yer fıstığı",
+   "çilek",
+   "ıspanak",
+   "şalgam",
+   "şarap"
   ],
   "registry/grup/hypertension_processed_pickle/aliases": [
    "işlenmiş et",
@@ -1968,6 +2129,7 @@
    "kolalı içecek",
    "salam",
    "sosis",
+   "sucuk",
    "yumurta sarısı"
   ],
   "registry/grup/pine_nut/aliases": [
@@ -2116,6 +2278,11 @@
    "ceviz",
    "cevizli sucuk",
    "güllaç",
+   "hindistancevizi",
+   "hindistancevizi sütü",
+   "hindistancevizi unu",
+   "hindistancevizi yağı",
+   "hindistancevizli",
    "içli köfte",
    "içliköfte",
    "muhammara",
@@ -2131,6 +2298,19 @@
   "registry/kural/allergy-celery:v1/profile_aliases": [
    "celery",
    "kereviz"
+  ],
+  "registry/kural/allergy-coconut-cross-reaction:v1/profile_aliases": [
+   "ağaç yemişi",
+   "ağaç yemişleri",
+   "kabuklu yemiş",
+   "kabuklu yemişler",
+   "kuruyemiş",
+   "sert kabuklu",
+   "sert kabuklu meyve",
+   "sert kabuklu yemiş",
+   "sert kabuklu yemişler",
+   "tree nut",
+   "tree nuts"
   ],
   "registry/kural/allergy-cow-milk:v1/profile_aliases": [
    "dairy",
@@ -2220,6 +2400,11 @@
    "pine nut",
    "çam fıstıkları",
    "çam fıstığı"
+  ],
+  "registry/kural/allergy-pistachio-cashew-cross-reaction:v1/profile_aliases": [
+   "antep fıstıkları",
+   "antep fıstığı",
+   "pistachio"
   ],
   "registry/kural/allergy-pistachio:v1/profile_aliases": [
    "antep fıstıkları",
@@ -2408,6 +2593,7 @@
   "registry/rule_ids": [
    "allergy-almond:v1",
    "allergy-celery:v1",
+   "allergy-coconut-cross-reaction:v1",
    "allergy-cow-milk:v1",
    "allergy-egg:v1",
    "allergy-fish:v1",
@@ -2418,6 +2604,7 @@
    "allergy-nut-cross-contact:v1",
    "allergy-peanut:v1",
    "allergy-pine_nut:v1",
+   "allergy-pistachio-cashew-cross-reaction:v1",
    "allergy-pistachio:v1",
    "allergy-sesame:v1",
    "allergy-shellfish:v1",

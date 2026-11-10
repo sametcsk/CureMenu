@@ -253,6 +253,9 @@ def load_food_constraint_registry() -> dict[str, Any]:
                 "always_review": always_review,
                 "catalog_conditions": catalog_conditions,
                 "message": message,
+                # Görev 44: alerji kuralının mesajı normalde kullanıcıya gitmez (iç etiket "Kesin İhlal");
+                # uzman metni olan Dikkat kuralları bunu açıkça işaretler.
+                "kullanici_mesaji": bool(raw_rule.get("kullanici_mesaji", False)),
                 "cross_field_aliases": cross_field_aliases,
                 "cross_field_message": cross_field_message,
             }
@@ -421,6 +424,8 @@ def profile_matches_medication(medications: list[str] | tuple[str, ...], medicat
 
 
 INTOLERANCE_OPTIONS_PATH = RULE_DIR / "intolerance_options.json"
+INTOLERANCE_LEVELS = ("dikkat", "kacin")
+INTOLERANCE_OUTSIDE_LIST = ("kisit_yok", "emin_degilim")
 
 
 def parse_intolerance_options(raw: Any, groups: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -446,11 +451,31 @@ def parse_intolerance_options(raw: Any, groups: dict[str, Any]) -> dict[str, dic
         unknown = [group for group in mapped if group not in groups]
         if unknown:
             raise RuleRegistryError(f"{option_id}: unknown ingredient group {unknown[0]}")
+        # Görev 44: seviye seçenekte tutulur (kalıtsal ve emilim tipi fruktoz aynı listeyi paylaşır, sonuçları farklıdır).
+        # Varsayılanlar eski davranışı korur: Dikkat, listede olmayan besin için kısıt yok, tür sorusu yok.
+        level = str(option.get("seviye") or "dikkat").strip()
+        outside = str(option.get("liste_disi") or "kisit_yok").strip()
+        ask_type = option.get("tur_sorulmali", False)
+        if level not in INTOLERANCE_LEVELS:
+            raise RuleRegistryError(f"{option_id}: invalid seviye {level!r}")
+        if outside not in INTOLERANCE_OUTSIDE_LIST:
+            raise RuleRegistryError(f"{option_id}: invalid liste_disi {outside!r}")
+        if not isinstance(ask_type, bool):
+            raise RuleRegistryError(f"{option_id}: tur_sorulmali must be a boolean")
+        approver = str(option.get("onaylayan") or "").strip()
+        # Varsayılandan sıkı/farklı davranış kanıtsız yüklenmez (değişmez 4: deterministik kanıt).
+        if (level != "dikkat" or outside != "kisit_yok" or ask_type) and not approver:
+            raise RuleRegistryError(f"{option_id}: non-default behaviour needs onaylayan")
         result[option_id] = {
             "id": option_id,
             "etiket": label,
             "ingredient_groups": mapped,
             "aciklama": str(option.get("aciklama") or "").strip(),
+            "seviye": level,
+            "liste_disi": outside,
+            "uyari": str(option.get("uyari") or "").strip(),
+            "tur_sorulmali": ask_type,
+            "onaylayan": approver,
         }
     return result
 

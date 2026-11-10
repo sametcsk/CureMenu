@@ -59,9 +59,13 @@ def assess_item_health(
     if medication_assessment:
         return medication_assessment
 
-    if resolve_intolerances(intolerances)[1]:
+    secenekler, cozulemeyen = resolve_intolerances(intolerances)
+    if cozulemeyen:
         # Seçim listesinde olmayan (eski serbest metin) intolerans: kontrol edilemedi, güvenli varsayılmaz.
         return HealthAssessment("unknown", "Kayıtlı intoleransınız doğrulanamadı; profilinizi güncelleyip listeden seçin.")
+    if any(secenek.get("liste_disi") == "emin_degilim" for secenek in secenekler):
+        # Görev 44: kalıtsal/genel fruktoz — listede olmayan ürün için "kısıt yok" denemez (Hüsna, G3).
+        return HealthAssessment("unknown", "Fruktoz intoleransınız için bu ürün kayıtlı listede yok; güvenli olduğu varsayılmadı.")
 
     if not has_profile_data:
         return HealthAssessment("unknown", "Sağlık profili sınırlı; güvenli olduğu varsayılmadı.")

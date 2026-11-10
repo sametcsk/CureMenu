@@ -3,9 +3,11 @@ from hashlib import sha256
 
 from src.governance.events import make_event
 from src.medical_knowledge.medication_rules import (
-    high_risk_rules_version, highest_severity, kural_metni, match_rules, rules_for_medication, taslak_ilac_mi,
+    high_risk_rules_version, highest_severity, kural_metni, kural_taslak_mi, match_rules, rules_for_medication,
+    taslak_ilac_mi,
 )
 from src.medical_knowledge.provenance import rule_provenance_version
+from src.messages import ECZACI_INCELEMESI_NOTU
 from src.medical_knowledge.normalizer import MedicationNormalizer
 
 
@@ -48,10 +50,20 @@ def check_medication_food_safety(
 
     needs_review = bool(unknown or matched_rules or taslak_kapsam_disi)
     explanation_parts = [kural_metni(rule) for rule in matched_rules]
-    if taslak_kapsam_disi:
+    # Görev 44 (D2): kuralları diyetisyen onaylı ama eczacı onayı bekleyen ilaçta "uzman onaylı değil" denmez.
+    eczaci_bekleyen = [
+        n for n in taslak_kapsam_disi if not any(kural_taslak_mi(k.rule_id) for k in rules_for_medication(n))
+    ]
+    uzman_onaysiz = [n for n in taslak_kapsam_disi if n not in eczaci_bekleyen]
+    if uzman_onaysiz:
         explanation_parts.append(
-            f"{', '.join(taslak_kapsam_disi)} için kurallar henüz uzman onaylı değil; bu besin için etkileşim doğrulanamadı. "
+            f"{', '.join(uzman_onaysiz)} için kurallar henüz uzman onaylı değil; bu besin için etkileşim doğrulanamadı. "
             "Sağlık profesyoneli değerlendirmesi gerekir."
+        )
+    if eczaci_bekleyen:
+        explanation_parts.append(
+            f"{', '.join(eczaci_bekleyen)} için bu besin kayıtlı kurallarla eşleşmedi; etkileşim doğrulanamadı. "
+            f"{ECZACI_INCELEMESI_NOTU} Sağlık profesyoneli değerlendirmesi gerekir."
         )
     if unknown:
         names = ", ".join(item["original"] for item in unknown)

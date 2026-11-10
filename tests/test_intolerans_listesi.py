@@ -45,7 +45,7 @@ def _ham(*secenekler):
 
 
 def test_liste_yalniz_dogrulanmis_uc_secenek():
-    assert list(load_intolerance_options()) == ["laktoz", "gluten_hassasiyeti", "sulfit"]
+    assert list(load_intolerance_options()) == ["laktoz", "gluten_hassasiyeti", "sulfit", "fruktoz_kalitsal", "fruktoz_emilim", "fruktoz", "histamin", "fodmap", "kafein"]
     assert load_intolerance_options()["gluten_hassasiyeti"]["ingredient_groups"] == ["gluten"]
     assert "Hastalıklar bölümünden seçin" in load_intolerance_options()["gluten_hassasiyeti"]["aciklama"]
 
@@ -65,14 +65,14 @@ def test_sema_hatalari_fail_closed(ham):
 
 def test_liste_disi_deger_422_model_seviyesinde():
     with pytest.raises(ValidationError):
-        AileUyesiEkleRequest(ad="Ayse", yas=30, cinsiyet="kadın", intoleranslar=["fruktoz"])
+        AileUyesiEkleRequest(ad="Ayse", yas=30, cinsiyet="kadın", intoleranslar=["kimyon_hassasiyeti"])
     assert AileUyesiEkleRequest(ad="Ayse", yas=30, cinsiyet="kadın", intoleranslar=["laktoz"]).intoleranslar == ["laktoz"]
 
 
 def test_liste_disi_deger_api_422_kayit_aninda(client):
     login_with_profile(client, "05001112233", "Test Kisi")
     kotu = client.post("/api/profile/save", json={
-        "kullanici_adi": "Test Kisi", "ad": "Ali", "yas": 31, "cinsiyet": "erkek", "intoleranslar": ["fruktoz"],
+        "kullanici_adi": "Test Kisi", "ad": "Ali", "yas": 31, "cinsiyet": "erkek", "intoleranslar": ["kimyon_hassasiyeti"],
     })
     assert kotu.status_code == 422
     iyi = client.post("/api/profile/save", json={
@@ -89,7 +89,7 @@ def test_liste_disi_deger_api_422_kayit_aninda(client):
 def test_secenekler_endpointi_listeyi_dondurur(client):
     login_with_profile(client, "05001112234", "Test Kisi")
     govde = client.get("/api/profile/intolerance-options").json()
-    assert [s["id"] for s in govde["secenekler"]] == ["laktoz", "gluten_hassasiyeti", "sulfit"]
+    assert [s["id"] for s in govde["secenekler"]] == ["laktoz", "gluten_hassasiyeti", "sulfit", "fruktoz_kalitsal", "fruktoz_emilim", "fruktoz", "histamin", "fodmap", "kafein"]
 
 
 # ── En sıkı karar kazanır ──
@@ -138,8 +138,8 @@ def test_kisit_cozucu_gluten_celiac_hard_avoid_dikkat_ile_kesismez():
 
 
 def test_cozulemeyen_eski_serbest_metin_fail_closed_kalir():
-    fc = resolve_food_constraints({"alerjiler": [], "hastaliklar": [], "intoleranslar": ["fruktoz"]})
-    assert "fruktoz" in fc.unresolved_profile_items
+    fc = resolve_food_constraints({"alerjiler": [], "hastaliklar": [], "intoleranslar": ["kimyon_hassasiyeti"]})
+    assert "kimyon_hassasiyeti" in fc.unresolved_profile_items
 
 
 # ── Göç ──
@@ -163,8 +163,8 @@ def _uye(**alan):
 def test_goc_birebir_eslesen_id_ye_cevrilir_eslesmeyen_notlara_tasinir(geri_dosyasi):
     conn = _db({
         "h1": {"ana_kullanici": _uye(intoleranslar=["Laktoz", "Gluten hassasiyeti"], notlar="eski not"),
-               "aile_uyeleri": [_uye(id="b2", intoleranslar=["fruktoz"])]},
-        "h2": {"ana_kullanici": _uye(intoleranslar=["sulfit", "histamin"])},
+               "aile_uyeleri": [_uye(id="b2", intoleranslar=["kimyon_hassasiyeti"])]},
+        "h2": {"ana_kullanici": _uye(intoleranslar=["sulfit", "ananas_hassasiyeti"])},
         "h3": {"ana_kullanici": _uye()},
     })
     kuru = goc(conn, apply=False, geri_alma=None)
@@ -177,14 +177,14 @@ def test_goc_birebir_eslesen_id_ye_cevrilir_eslesmeyen_notlara_tasinir(geri_dosy
     assert h1["ana_kullanici"]["intoleranslar"] == ["laktoz", "gluten_hassasiyeti"]
     assert h1["ana_kullanici"]["notlar"] == "eski not"
     assert h1["aile_uyeleri"][0]["intoleranslar"] == []
-    assert h1["aile_uyeleri"][0]["notlar"] == f"{ONEK}fruktoz"   # kaybolmaz
+    assert h1["aile_uyeleri"][0]["notlar"] == f"{ONEK}kimyon_hassasiyeti"   # kaybolmaz
     assert h2["ana_kullanici"]["intoleranslar"] == ["sulfit"]
-    assert h2["ana_kullanici"]["notlar"] == f"{ONEK}histamin"
+    assert h2["ana_kullanici"]["notlar"] == f"{ONEK}ananas_hassasiyeti"
     assert goc(conn, apply=False, geri_alma=None)["degisen_profil"] == 0  # idempotent
 
 
 def test_goc_geri_alinabilir(geri_dosyasi):
-    ilk = {"ana_kullanici": _uye(intoleranslar=["Laktoz", "fruktoz"])}
+    ilk = {"ana_kullanici": _uye(intoleranslar=["Laktoz", "kimyon_hassasiyeti"])}
     conn = _db({"h1": ilk})
     ham = conn.execute("SELECT profil_data FROM profiles").fetchone()[0]
     geri = geri_dosyasi

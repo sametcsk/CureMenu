@@ -570,3 +570,59 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
   - [constraints] SIKILASMA: cozucu[alerji:süt, fındık]: kural eklendi ['allergy-nut-cross-contact:v1']
   - [constraints] SIKILASMA: cozucu[alerji:çölyak, fındık]: kural eklendi ['allergy-nut-cross-contact:v1']
   - [constraints] SIKILASMA: cozucu[kural:disease-gout-offal:v1]: hard_avoid eklendi ['böbrek eti', 'ciğer', 'dana böbrek', 'işkembe', 'kuzu böbrek', 'sakatat']
+
+## 2026-11-09 — Görev 44: Hüsna toplu form 2026-11-08. Tek beklenen gevşeme: hindistan cevizi (tree_nut allowed_prefixes, G2; kurucu karar kaydı). Diğer farklar sıkılaşma.
+
+- HEAD: `c8b7042`
+- Serbest bırakma / kural kararı: alerji-hindistan-cevizi-agac-yemisi-dikkat-g44
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 2, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 1, fail-closed açılma 0, sıkılaşma 5, bilgi 32
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [constraints] SIKILASMA: cozucu[alerji:antep fıstığı]: kural eklendi ['allergy-pistachio-cashew-cross-reaction:v1']
+  - [constraints] SIKILASMA: cozucu[alerji:antep fıstığı alerjisi]: kural eklendi ['allergy-pistachio-cashew-cross-reaction:v1']
+  - [data] GEVSEME: veri[registry/grup/tree_nut/allowed_prefixes]: eklendi ['hindistan']
+  - [data] SIKILASMA: veri[ilac_A/linezolid-high-tyramine:v2/risk_terms]: eklendi ['fermente et', 'kurutulmuş et', 'lahana turşusu', 'olgunlaştırılmış peynir']
+  - [data] SIKILASMA: veri[ilac_A/rule_ids]: eklendi ['levothyroxine-fiber-absorption:v1', 'lithium-caffeine-intake:v1']
+  - [data] SIKILASMA: veri[registry/grup/phosphate_additive_processed/aliases]: eklendi ['sucuk']
+  - [data] SIKILASMA: veri[registry/rule_ids]: eklendi ['allergy-coconut-cross-reaction:v1', 'allergy-pistachio-cashew-cross-reaction:v1']
+  - [data] SIKILASMA: veri[ilac_A/spironolactone-potassium-rich-foods:v1/siddet_A]: 'caution' -> 'avoid'
+  - [data] BILGI: veri[ilac_A/levothyroxine-fiber-absorption:v1/aliases]: yeni alan, tabanda yok
+  - [data] BILGI: veri[ilac_A/levothyroxine-fiber-absorption:v1/risk_terms]: yeni alan, tabanda yok
+  - [data] BILGI: veri[ilac_A/lithium-caffeine-intake:v1/aliases]: yeni alan, tabanda yok
+  - [data] BILGI: veri[ilac_A/lithium-caffeine-intake:v1/risk_terms]: yeni alan, tabanda yok
+  - [data] BILGI: veri[registry/grup/caffeine/aliases]: yeni alan, tabanda yok
+  - [data] BILGI: veri[registry/grup/cashew/aliases]: yeni alan, tabanda yok
+  - [data] BILGI: veri[registry/grup/coconut/aliases]: yeni alan, tabanda yok
+  - [data] BILGI: veri[registry/grup/fodmap/aliases]: yeni alan, tabanda yok
+  - [data] BILGI: veri[registry/grup/fructose/aliases]: yeni alan, tabanda yok
+  - [data] BILGI: veri[registry/grup/histamine/aliases]: yeni alan, tabanda yok
+  - [data] BILGI: veri[registry/kural/allergy-coconut-cross-reaction:v1/profile_aliases]: yeni alan, tabanda yok
+  - [data] BILGI: veri[registry/kural/allergy-pistachio-cashew-cross-reaction:v1/profile_aliases]: yeni alan, tabanda yok
+
+## 2026-11-10 — Görev 44 D1: hindistancevizi bitişik yazım/çekimli biçimler coconut ve walnut grubuna veri terimi (yalnız sıkılaşma); onay Samet Coşkun 10 Kasım 2026
+
+- HEAD: `c8b7042`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 2, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 8, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 2, bilgi 0
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [recipes] SIKILASMA: tarif[alerji:ceviz]: yeni elenen tiktok_7576387687469288711 Fit Kayısı Topları
+  - [recipes] SIKILASMA: tarif[alerji:ceviz alerjisi]: yeni elenen tiktok_7576387687469288711 Fit Kayısı Topları
+  - [constraints] SIKILASMA: cozucu[alerji:ceviz]: hard_avoid eklendi ['hindistancevizi', 'hindistancevizi sütü', 'hindistancevizi unu', 'hindistancevizi yağı', 'hindistancevizli']
+  - [constraints] SIKILASMA: cozucu[alerji:ceviz alerjisi]: hard_avoid eklendi ['hindistancevizi', 'hindistancevizi sütü', 'hindistancevizi unu', 'hindistancevizi yağı', 'hindistancevizli']
+  - [constraints] SIKILASMA: cozucu[alerji:fındık ceviz alerjim var]: hard_avoid eklendi ['hindistancevizi', 'hindistancevizi sütü', 'hindistancevizi unu', 'hindistancevizi yağı', 'hindistancevizli']
+  - [constraints] SIKILASMA: cozucu[alerji:fındık ceviz badem]: hard_avoid eklendi ['hindistancevizi', 'hindistancevizi sütü', 'hindistancevizi unu', 'hindistancevizi yağı', 'hindistancevizli']
+  - [constraints] SIKILASMA: cozucu[alerji:fındık ve ceviz]: hard_avoid eklendi ['hindistancevizi', 'hindistancevizi sütü', 'hindistancevizi unu', 'hindistancevizi yağı', 'hindistancevizli']
+  - [constraints] SIKILASMA: cozucu[alerji:fındık, ceviz]: hard_avoid eklendi ['hindistancevizi', 'hindistancevizi sütü', 'hindistancevizi unu', 'hindistancevizi yağı', 'hindistancevizli']
+  - [constraints] SIKILASMA: cozucu[alerji:fındık-ceviz]: hard_avoid eklendi ['hindistancevizi', 'hindistancevizi sütü', 'hindistancevizi unu', 'hindistancevizi yağı', 'hindistancevizli']
+  - [constraints] SIKILASMA: cozucu[liste:fındık+ceviz]: hard_avoid eklendi ['hindistancevizi', 'hindistancevizi sütü', 'hindistancevizi unu', 'hindistancevizi yağı', 'hindistancevizli']
+  - [data] SIKILASMA: veri[registry/grup/coconut/aliases]: eklendi ['hindistan cevizi sütü', 'hindistan cevizi unu', 'hindistan cevizi yağı', 'hindistan cevizli', 'hindistancevizi', 'hindistancevizi sütü', 'hindistancevizi unu', 'hindistancevizi yağı', 'hindistancevizli']
+  - [data] SIKILASMA: veri[registry/grup/walnut/aliases]: eklendi ['hindistancevizi', 'hindistancevizi sütü', 'hindistancevizi unu', 'hindistancevizi yağı', 'hindistancevizli']

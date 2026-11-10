@@ -50,6 +50,10 @@ class ResolvedFoodConstraints:
     # Görev 41 (M6): kural çıktısı "unknown" → kartta "Emin değilim" (porsiyon/kişiye bağlı). Terimler
     # caution_ingredients'a DA yazılır: plan/tarif üreticileri değişmeden temkinli kalır; yalnız tek besin kartı sıkılaşır.
     belirsiz_ingredients: tuple[str, ...] = ()
+    # Görev 44 (G3): listesi tam olmayan intolerans (kalıtsal/genel fruktoz) → listede olmayan besin de "Emin değilim".
+    liste_disi_belirsiz: tuple[str, ...] = ()
+    # Görev 44: türü sorulması gereken intolerans seçenek id'leri (genel "fruktoz"); API alanı `tur_sorulmali`.
+    tur_sorulacak: tuple[str, ...] = ()
 
     def etiket_onekleri(self, terim: str) -> tuple[str, ...]:
         """Yasak terimi muaf tutan ürün etiketleri ("glutensiz ekmek"): profilin EŞLEŞTİĞİ grupların
@@ -227,24 +231,36 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
     # Görev 19: intolerans -> yalnız Dikkat (caution). Alerji (hard_avoid) kazanır: aynı terim
     # hard_avoid'daysa Dikkat listesine eklenmez. Çözülemeyen metin sessizce düşmez (değişmez 5).
     intoleranslar = _clean(profile.get("intoleranslar"))
+    liste_disi_belirsiz: list[str] = []
+    tur_sorulacak: list[str] = []
     if intoleranslar:
         # Görev 20: değerler seçim listesindeki id'lerdir; her biri bir malzeme grubuna bağlıdır.
-        # En sıkı karar kazanır: hard_avoid'daki terim Dikkat'e düşmez.
-        kesin_terimler = {t.casefold() for t in hard_avoid}
+        # Görev 44: seviye seçenekte tutulur (varsayılan Dikkat); "kacin" seçenek terimleri hard_avoid'a girer.
+        # En sıkı karar kazanır: Kaçın önce işlenir, hard_avoid'daki terim Dikkat'e düşmez (değişmez 3).
         secenekler, i_taninmayan = resolve_intolerances(intoleranslar)
         unresolved.extend(i_taninmayan)
-        for secenek in secenekler:
+        for secenek in sorted(secenekler, key=lambda s: s["seviye"] != "kacin"):
+            kacin = secenek["seviye"] == "kacin"
+            kesin_terimler = {t.casefold() for t in hard_avoid}
             for group_name in secenek["ingredient_groups"]:
                 terms = _clean(groups[group_name].get("aliases"))
-                caution.extend(t for t in terms if t.casefold() not in kesin_terimler)
+                if kacin:
+                    hard_avoid.extend(terms)
+                else:
+                    caution.extend(t for t in terms if t.casefold() not in kesin_terimler)
                 evidence.append({
                     "rule_id": f"intolerance-{secenek['id']}:v1",
                     "ingredient_group": group_name,
-                    "level": "CAUTION",
+                    "level": "BLOCK" if kacin else "CAUTION",
                     "source_type": "deterministic_registry",
                     "terms": terms,
                     "intolerance": True,
+                    **({"uyari": secenek["uyari"]} if secenek.get("uyari") else {}),
                 })
+            if secenek.get("liste_disi") == "emin_degilim":
+                liste_disi_belirsiz.append(secenek["etiket"])
+            if secenek.get("tur_sorulmali"):
+                tur_sorulacak.append(secenek["id"])
 
     condition_aliases = registry.get("condition_aliases", {})
     all_known_conditions: list[str] = []
@@ -291,6 +307,8 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
         evidence=tuple(evidence),
         teyit_ingredients=_dedupe(teyit),
         belirsiz_ingredients=_dedupe(belirsiz),
+        liste_disi_belirsiz=_dedupe(liste_disi_belirsiz),
+        tur_sorulacak=_dedupe(tur_sorulacak),
     )
 
 
@@ -303,6 +321,19 @@ def resolve_food_constraints_from_snapshot(snapshot) -> ResolvedFoodConstraints:
         "intoleranslar": list(getattr(snapshot, "intolerances", []) or []),
         "dietary_preferences": list(getattr(snapshot, "goals", []) or []),
     })
+
+
+def otomatik_uretim_engeli(constraints: ResolvedFoodConstraints) -> str:
+    """Görev 44 (kurucu kararı): kalıtsal / türü seçilmemiş fruktozda OTOMATİK plan/tarif üretilmez.
+
+    Tek ortak kapı: plan, tarif, dolap taraması, CureBot araçları ve sohbet grafiği bunu çağırır; yeni bir üretim
+    yolu eklenince de buradan geçmelidir (`tests/test_fruktoz_plan_yonlendirme_44.py::test_uretim_yollari_ortak_kapiyi_kullanir`).
+    Boş string = engel yok. Besin kararı ve menü ANALİZİ bu kapıdan geçmez ("Emin değilim" ile sürer)."""
+    if constraints.liste_disi_belirsiz:
+        from src.messages import FRUKTOZ_PLAN_DIYETISYEN
+
+        return FRUKTOZ_PLAN_DIYETISYEN
+    return ""
 
 
 async def generate_with_safety_repair(*, generate, check, constraints: ResolvedFoodConstraints, max_repairs: int = 2):

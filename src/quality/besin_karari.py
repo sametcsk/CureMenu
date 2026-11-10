@@ -22,10 +22,13 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-from src.messages import FISTIK_TURU_BELIRTILMEMIS, KBH_BESIN_DEGERLENDIR, TASLAK_KURAL_NOTU
-from src.medical_knowledge.medication_rules import kural_taslak_mi
+from src.messages import (
+    FISTIK_TURU_BELIRTILMEMIS, ECZACI_INCELEMESI_NOTU, INTOLERANS_LISTE_DISI, INTOLERANS_TUR_SOR, KBH_BESIN_DEGERLENDIR, TASLAK_KURAL_NOTU,
+)
+from src.medical_knowledge.medication_rules import eczaci_onayi_bekliyor_mu, kural_taslak_mi
 from src.medical_knowledge.safety_checker import check_medication_food_safety
 from src.quality.food_constraints import ResolvedFoodConstraints, avoided_ingredients_in_text, tr_lower
+from src.quality.hastalik_kombinasyon import kombinasyon_notlari
 from src.quality.ingredient_catalog import normalize_catalog_text
 from src.quality.turkce_eslestirici import govde_deseni
 from src.rules.registry import load_food_constraint_registry, load_ingredient_catalog, load_medications_unified
@@ -45,10 +48,13 @@ class KararKarti:
     gerekce: tuple[str, ...] = ()
     kural_kimlikleri: tuple[str, ...] = ()
     ilac_dipnotlari: tuple[str, ...] = ()  # Görev 41 (M10): Hüsna'nın ilaç kullanım notları, metin AYNEN; karar değişmez
+    kombinasyon_notlari: tuple[str, ...] = ()  # Görev 44: hastalık kombinasyonu (sayısız genel metin); karar değişmez
+    tur_sorulmali: bool = False  # Görev 44: tür belirtilmemiş fıstık / genel fruktoz → istemci türü sorabilir
 
     def sozluk(self) -> dict:
         return {"yemek": self.yemek, "karar": self.karar, "gerekce": list(self.gerekce),
-                "kural_kimlikleri": list(self.kural_kimlikleri), "ilac_dipnotlari": list(self.ilac_dipnotlari)}
+                "kural_kimlikleri": list(self.kural_kimlikleri), "ilac_dipnotlari": list(self.ilac_dipnotlari),
+                "kombinasyon_notlari": list(self.kombinasyon_notlari), "tur_sorulmali": self.tur_sorulmali}
 
 
 @dataclass(frozen=True)
@@ -157,7 +163,7 @@ def _malzemeler(ad: str) -> tuple[str, ...]:
 
 def _kural_mesajlari() -> dict[str, str]:
     """Hastalık kuralları kendi mesajını taşır; alerji kurallarında iç etiket ("Kesin İhlal") kullanıcıya gitmez."""
-    return {r["rule_id"]: "" if r.get("profile_field") == "alerjiler" else (r.get("message") or "")
+    return {r["rule_id"]: "" if r.get("profile_field") == "alerjiler" and not r.get("kullanici_mesaji") else (r.get("message") or "")
             for r in load_food_constraint_registry()["profile_rules"]}
 
 
@@ -173,6 +179,8 @@ def _gerekce(fc: ResolvedFoodConstraints, eslesen: tuple[str, ...]) -> tuple[lis
         ortak = ", ".join(sorted(terimler & hedef))
         if kanit.get("intolerance"):
             metin = f"Kayıtlı intolerans ile eşleşen besin: {ortak}"
+            if kanit.get("uyari"):
+                metin = f"{metin}. {kanit['uyari']}"
         elif kural_mesaji.get(kanit.get("rule_id")):
             metin = kural_mesaji[kanit["rule_id"]].replace("{profile}", ortak)
         elif ortak.casefold() in {"fıstık", "fıstık (yalın)"}:
@@ -200,15 +208,24 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
         kimlik.append(kural["rule_id"])
         if kural_taslak_mi(kural["rule_id"]):
             gerekce.append(TASLAK_KURAL_NOTU)
+        elif eczaci_onayi_bekliyor_mu(kural["rule_id"]) and ECZACI_INCELEMESI_NOTU not in gerekce:
+            gerekce.append(ECZACI_INCELEMESI_NOTU)
     # Hastalık alanındaki çözümsüz metin kısıt değildir (değişmez 1); ama ALERJİ kökenli çözümsüz öğe aynı metin hastalık
     # alanında da yazılsa düşmez (Görev 38: kayıtlı alerji kontrol edilemiyor -> en az "Emin değilim").
     cozumsuz = set(fc.unresolved_allergy_items) | (set(fc.unresolved_profile_items) - set(hastaliklar))
     teyit = avoided_ingredients_in_text(metin, fc.teyit_ingredients)
     belirsiz = avoided_ingredients_in_text(metin, fc.belirsiz_ingredients)  # Görev 41 (M6): kural "unknown"
+    if fc.tur_sorulacak and (kesin or fc.liste_disi_belirsiz):
+        gerekce.append(INTOLERANS_TUR_SOR)  # Görev 44: genel "fruktoz" → tür sorulana kadar en sıkı seviye
     if kesin or ilac["severity"] == "avoid":
         karar = KACIN
-    elif cozumsuz or teyit or belirsiz or ilac["severity"] == "unknown" or ilac.get("taslak_kapsam_disi") or tanimayan_ilac:
+    elif (cozumsuz or teyit or belirsiz or fc.liste_disi_belirsiz or ilac["severity"] == "unknown"
+          or ilac.get("taslak_kapsam_disi") or tanimayan_ilac):
         karar = EMIN_DEGIL
+        # Görev 44 (G3): listesi tam olmayan intolerans — listede olmayan besin "kısıt yok" olamaz.
+        for etiket in fc.liste_disi_belirsiz:
+            gerekce.append(INTOLERANS_LISTE_DISI.format(etiket=etiket))
+            kimlik.append("intolerance:liste_disi")
         if teyit:
             gerekce.append("Bu yemek kayıtlı kısıtla çakışan bir içerik barındırabilir; içeriği teyit edin.")
             kimlik.append("food_constraints:teyit")
@@ -232,7 +249,12 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
         karar = DIKKAT
     else:
         karar, gerekce, kimlik = KISIT_YOK, [KISIT_YOK_NOTU], ["rules:no_match"]
-    return KararKarti(ad, karar, tuple(dict.fromkeys(gerekce)), tuple(dict.fromkeys(kimlik)), ilac_dipnotlari(ilaclar))
+    kimlikler = {e.get("rule_id") for e in fc.evidence}
+    yalin_fistik = {"allergy-peanut:v1", "allergy-pistachio:v1", "allergy-pine_nut:v1"} <= kimlikler  # üç tür birlikte = tür belirtilmemiş
+    return KararKarti(
+        ad, karar, tuple(dict.fromkeys(gerekce)), tuple(dict.fromkeys(kimlik)), ilac_dipnotlari(ilaclar),
+        kombinasyon_notlari(hastaliklar), bool(fc.tur_sorulacak) or yalin_fistik,
+    )
 
 
 def karar_kartlari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: list[str], adlar) -> list[KararKarti]:

@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "kaynak": {
+    "dosya": "data/klinik_onay/husna_toplu_2026-11-08.xlsx",
+    "sha256": "7587E1F87A77D567FA90CE7C2F6DDEA9A09BF1BEE7C57E15FA44CE97419C3C13",
+    "sayfa": "3-Hastalık kombinasyonları",
+    "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08"
+  },
+  "aciklama": "Hastalık kombinasyonlarında kullanıcıya gösterilen SAYISIZ genel metin (kararı değiştirmez, karta not olarak eklenir). tur=yonlendir: kişiye özel planlama diyetisyene/hekime yönlendirilir; tur=motor_notu: motor karar verebilir, metin kural notudur. Yönlendirme metni önce, motor notları altında gösterilir (kurucu kararı, Görev 44). `ic_kanit` Hüsna'nın metnidir (sayılar dahil), BİREBİR; ekranda gösterilmez ve motor tarafından okunmaz. Motorun günlük sınırları (daily_limits.json) bu dosyadan etkilenmez.",
+  "kombinasyonlar": [
+    {
+      "id": "kbh_diyabet",
+      "kodlar": ["kidney", "diabetes"],
+      "tur": "yonlendir",
+      "metin": "Böbrek hastalığı ile diyabet birlikteyken protein, potasyum, fosfor ve karbonhidrat/insülin planı birbirini etkiler. Bu plan böbrek hastalığının evresine, tahlillere ve kullandığın ilaçlara göre belirlenir. Kişiye özel planlama için diyetisyenine ya da hekimine danış.",
+      "ic_kanit": {
+        "sayfa_satir": "sayfa 3, satır 2",
+        "husna_metni": "Protein miktarını böbrek hastalığının evresi ve diyaliz durumuna göre belirlemeli. G3–G5 diyaliz dışı yetişkinlerde KDIGO yaklaşık 0,8 g/kg/gün protein önerir. Potasyum ve fosfor kısıtlamasını laboratuvar sonuçlarına göre yapmalı. Karbonhidrat miktarı ve dağılımını glisemik kontrol ve ilaç/insülin kullanımına göre düzenlemeli.",
+        "diyetisyene_bagli_olmayan_kullanici": "hayır,diyetisyene yönlendir",
+        "husna_notu": "protein, potasyum ve karbonhidrat/insülin planı için yönlendir"
+      }
+    },
+    {
+      "id": "kbh_hipertansiyon",
+      "kodlar": ["kidney", "hypertension"],
+      "tur": "motor_notu",
+      "metin": "Böbrek hastalığı ile hipertansiyon birlikteyken sodyum (tuz) alımının sınırlı tutulması önemlidir. Potasyumdan zengin besinler otomatik olarak yasaklanmaz; serum potasyumun, böbrek fonksiyonların ve ilaçların birlikte değerlendirilmesi gerekir.",
+      "ic_kanit": {
+        "sayfa_satir": "sayfa 3, satır 3",
+        "husna_metni": "Sodyum alımını genel olarak günlük 2 g'ın altında tutmayı hedefleyebilir Potasyumdan zengin besinleri otomatik yasaklamayalım serum potasyumu, böbrek fonksiyonları ve ilaçları değerlendirelim",
+        "diyetisyene_bagli_olmayan_kullanici": "evet",
+        "husna_notu": ""
+      }
+    },
+    {
+      "id": "kbh_kalp_yetmezligi",
+      "kodlar": ["kidney", "heart"],
+      "tur": "yonlendir",
+      "metin": "Böbrek hastalığı ile kalp hastalığı birlikteyken sodyum, sıvı ve potasyum yönetimi birlikte değerlendirilmelidir; herkese aynı sıvı ya da potasyum kısıtlaması uygulanmaz. Bu miktarları durumuna göre diyetisyenin ya da hekimin belirlemesi gerekir. Diyetisyenine ya da hekimine danış.",
+      "ic_kanit": {
+        "sayfa_satir": "sayfa 3, satır 4",
+        "husna_metni": "Sodyum, sıvı ve potasyum yönetimini birlikte değerlendirmeli. Ödem, idrar miktarı, kalp yetmezliğinin klinik durumu, böbrek fonksiyonları ve ilaçlar dikkate alınmalı. Her hastaya sabit sıvı kısıtlaması veya potasyum kısıtlaması uygulanmamalı.",
+        "diyetisyene_bagli_olmayan_kullanici": "hayır,diyetisyene yönlendir",
+        "husna_notu": "hastaya göre sodyum,sıvı,potasyum miktarını diyetisyen/hekim değerlendirsin"
+      }
+    },
+    {
+      "id": "diyabet_hipertansiyon",
+      "kodlar": ["diabetes", "hypertension"],
+      "tur": "motor_notu",
+      "metin": "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin.",
+      "ic_kanit": {
+        "sayfa_satir": "sayfa 3, satır 5",
+        "husna_metni": "Karbonhidrat kalitesini ve porsiyonlarını glisemik hedeflere göre düzenlemeli. Şekerli içecekler ve ilave şeker içeren ürünleri sınırlandırsın. Sodyum alımını günlük 2.300 mg'ın altında tutabilir",
+        "diyetisyene_bagli_olmayan_kullanici": "evet",
+        "husna_notu": "ilaç ve insülin kullananlarda kişiselleştirmek için diyetisyene gelebilir."
+      }
+    },
+    {
+      "id": "gut_diyabet",
+      "kodlar": ["gout", "diabetes"],
+      "tur": "motor_notu",
+      "metin": "Gut ile diyabet birlikteyken yüksek fruktozlu mısır şurubu içeren ürünleri, şekerli içecekleri ve aşırı ilave şekeri sınırla; pürinden zengin sakatatı ve bazı et/deniz ürünlerini azalt. Bütün meyveler, baklagiller ya da protein kaynakları otomatik olarak yasaklanmaz. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin.",
+      "ic_kanit": {
+        "sayfa_satir": "sayfa 3, satır 6",
+        "husna_metni": "Yüksek fruktozlu mısır şurubu içeren ürünleri, şekerli içecekleri ve aşırı ilave şeker tüketimini sınırlandır Pürinden zengin sakatat ve bazı et/deniz ürünlerini azaltsın. Bütün meyveleri, baklagilleri veya protein kaynaklarını otomatik yasaklamamalı.",
+        "diyetisyene_bagli_olmayan_kullanici": "evet",
+        "husna_notu": "ilaç ve insülin kullananlarda kişiselleştirmek için diyetisyene gelebilir."
+      }
+    },
+    {
+      "id": "gut_kbh",
+      "kodlar": ["gout", "kidney"],
+      "tur": "yonlendir",
+      "metin": "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış.",
+      "ic_kanit": {
+        "sayfa_satir": "sayfa 3, satır 7",
+        "husna_metni": "Pürinden zengin sakatat ve bazı et/deniz ürünlerinin tüketimini sınırlansın. Ancak gut nedeniyle protein kısıtlaması yapmamalı; protein miktarını KBH evresi ve diyaliz durumuna göre belirlemeli. Potasyum ve fosfor kısıtlamaları laboratuvar bulgularına göre yapılmalı.",
+        "diyetisyene_bagli_olmayan_kullanici": "hayır,diyetisyene yönlendir",
+        "husna_notu": "genel düşük pürin önerisi sunabilir; protein ve mineral kısıtlamaları için klinik değerlendirmeyi hekim/dyt yapmalı."
+      }
+    },
+    {
+      "id": "colyak_diyabet",
+      "kodlar": ["celiac", "diabetes"],
+      "tur": "motor_notu",
+      "metin": "Çölyak ile diyabet birlikteyken glutensiz beslenme zorunluluğu korunur. Glutensiz ürünlerin karbonhidrat miktarı, lif içeriği ve ilave şekeri değerlendirilmelidir; glutensiz ürünler otomatik olarak düşük karbonhidratlı ya da diyabete uygun sayılmaz. Hazır bir gıda alırken etiketi mutlaka kontrol et: glutensiz ürünler özellikle ilave şeker içerebilir.",
+      "ic_kanit": {
+        "sayfa_satir": "sayfa 3, satır 8",
+        "husna_metni": "Glutensiz beslenme zorunluluğunu korumalı Glutensiz ürünlerin karbonhidrat miktarını, lif içeriğini ve ilave şekerini değerlendirmeli. Glutensiz ürünleri otomatik olarak düşük karbonhidratlı veya diyabete uygun kabul etmemeli.",
+        "diyetisyene_bagli_olmayan_kullanici": "evet",
+        "husna_notu": "glutensiz ürünler özellikle ilave şeker içermektedir,kullanıcıya hazır bir gıda alırken mutlaka etiketinin kontrol edilmesi gerektiği bildirilmelidir."
+      }
+    },
+    {
+      "id": "hipertansiyon_kbh_diyabet",
+      "kodlar": ["hypertension", "kidney", "diabetes"],
+      "tur": "yonlendir",
+      "metin": "Hipertansiyon, böbrek hastalığı ve diyabet birlikteyken sodyum, protein, potasyum, fosfor ve karbonhidrat hedefleri birlikte değerlendirilmelidir; bunlardan en kısıtlayıcı olanı otomatik olarak seçilmez. Genel öneriler sunulabilir ancak kişiye özel planlama için diyetisyenine ya da hekimine danış.",
+      "ic_kanit": {
+        "sayfa_satir": "sayfa 3, satır 9",
+        "husna_metni": "Sodyum, protein, potasyum, fosfor ve karbonhidrat hedeflerini birlikte değerlendirmeli. KBH evresi, eGFR, ACR, serum potasyum/fosfor değerleri, kan basıncı ve diyabet tedavisi dikkate alınmalı. En kısıtlayıcı değeri otomatik seçmemeli.",
+        "diyetisyene_bagli_olmayan_kullanici": "hayır,diyetisyene yönlendir",
+        "husna_notu": "genel öneriler sunsun ama kişiye özel planlama için diyetisyene yönlendir."
+      }
+    }
+  ]
+}

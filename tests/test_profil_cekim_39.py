@@ -11,7 +11,7 @@ def _alerji(deger: str):
 
 def _kurallar(fc) -> set[str]:
     # Görev 41: çapraz bulaş Dikkat kuralı (form madde 5) engelleyici kural çözümünü ölçen bu testlerin konusu değil.
-    return {e["rule_id"] for e in fc.evidence if e.get("rule_id")} - {"allergy-nut-cross-contact:v1"}
+    return {e["rule_id"] for e in fc.evidence if e.get("rule_id")} - {"allergy-nut-cross-contact:v1", "allergy-pistachio-cashew-cross-reaction:v1"}
 
 
 CEKIM_CIFTLERI = [
