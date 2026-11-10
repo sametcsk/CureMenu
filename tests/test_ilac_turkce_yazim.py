@@ -79,6 +79,9 @@ def test_provenans_kayitlari_eslemeyle_tutarli():
     degerler = kayit["alan_degerleri"]
     for karar in kayit["decisions"]:
         assert karar["onaylayan"] == "kurucu"
+        if karar["yon"] == "gevsetme":  # Görev 44: gevşetme kararı kendi onay türünü taşır, geçici kısıtlama değildir
+            assert karar["onay_turu"] == "kurucu_karari" and karar["uzman_onayi"] == "onaylandi"
+            continue
         assert karar["onay_turu"] == "gecici_kisitlama"
         assert karar["uzman_onayi"] in degerler["uzman_onayi"]
         assert karar["gerekli_uzman"] in degerler["gerekli_uzman"]

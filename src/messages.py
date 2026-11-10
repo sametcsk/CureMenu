@@ -22,13 +22,26 @@ GUARDRAIL_UYARI = "Güvenli öneri oluşturulamadı: {sebep}"
 INTOLERANS_MESAJI = (
     "İntoleransınız olan {malzeme} içeriyor; porsiyona ve toleransınıza göre dikkatli olun."
 )
-FISTIK_TURU_BELIRTILMEMIS = "Fıstık türü belirtilmemiş; yer fıstığı olabilir."
+FISTIK_TURU_BELIRTILMEMIS = (
+    "Fıstık türü belirtilmemiş; yer fıstığı olabilir. Hangi fıstığa (yer, Antep, çam) alerjiniz olduğunu "
+    "profilinizde belirtin; o zamana kadar üç tür de Kaçın sayılır."
+)
+# Görev 44 (G3): listesi tam olmayan intolerans (kalıtsal/genel fruktoz): listede olmayan besin "kısıt yok" olamaz.
+INTOLERANS_LISTE_DISI = (
+    "{etiket} için besin listesi tam değil; bu besin için değerlendirme yapılamadı. "
+    "Doktorunuza ya da diyetisyeninize danışın."
+)
+# Görev 44 (kurucu kararı 3): kalıtsal / türü seçilmemiş genel fruktozda otomatik plan/tarif ÜRETİLMEZ.
+FRUKTOZ_PLAN_DIYETISYEN = "Kalıtsal fruktoz intoleransında beslenme planını diyetisyeninle birlikte hazırlaman gerekir."
+INTOLERANS_TUR_SOR = "Fruktoz intoleransınızın türünü (kalıtsal mı, emilim bozukluğu mu) doktorunuza ya da diyetisyeninize sorun."
 # Görev 33: böbrek hastalığı profilinde kuralı olmayan besin "kısıt yok" (onay gibi okunur) olamaz.
 KBH_BESIN_DEGERLENDIR = (
     "Böbrek hastalığında besin seçimi evreye ve tahlillere göre değişir; bu besini diyetisyeninle değerlendir."
 )
 # Görev 36: eşleşen kural taslaksa (onaylayan=null) kart bunu açıkça söyler; seviye yine de uygulanır (yalnız sıkılaştırır).
-TASLAK_KURAL_NOTU = "Bu uyarı kuralı uzman onayı bekliyor; temkinli tarafta tutuldu."
+# Görev 44: diyetisyen onaylı ama klinik eczacı incelemesi süren ilaç-besin kuralları (sayısız, seviyeyi değiştirmez).
+ECZACI_INCELEMESI_NOTU = "Bu ilaç-besin bilgisi diyetisyen onaylıdır; klinik eczacı incelemesi sürmektedir."
+TASLAK_KURAL_NOTU ="Bu uyarı kuralı uzman onayı bekliyor; temkinli tarafta tutuldu."
 DENETIM_DOGRULANAMADI = (
     "Bu öneri tıbbi denetimden doğrulanarak geçemedi; bu yüzden sunmuyorum. "
     "Farklı bir seçenek isteyebilir ya da sağlık profesyonelinize danışabilirsiniz."

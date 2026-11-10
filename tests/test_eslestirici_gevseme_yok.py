@@ -41,6 +41,10 @@ EVRENSEL_YANLIS_POZITIF = _INGILIZCE_UN | {
     "mantık", "bırakın", "birazdan", "salamura", "dolmamış", "şirket", "soyadı", "arpacık soğan", "maltodekstrin",
     # Teyit kökü "kek"/"pişi" eski eşleştiricide kekik/kekiği ve (noktalı İ normalizasyonuyla) "pişmiş" sözcüklerini yakalıyordu.
     "kekik", "dağ kekiği",
+    # Görev 44: fruktoz intoleransı "bal" teriminin eski eşleştirici sağ-açık alt dize yanlış pozitifleri
+    # (bal = honey değil: balkabağı, balsamik, balık, balls). Fail-closed kayıp değil: gerçek bal/ballı ürünler yakalanır.
+    "balkabağı", "balsamik sirke", "balıketi", "cantaloupe balls", "cup, balls", "konserve ton balığı",
+    "ton balığı", "vinegar, balsamic", "watermelon balls",
 }
 # "antep/çam fıstığı", yer fıstığı alerjisinde mevcut diyetisyen kararıyla serbesttir (çapraz reaktivite varsayılmaz).
 ACIK_ISTISNALAR: dict[str, set[str]] = {"allergy-peanut": {"antep fıstığı", "antep fıstığı içi", "çam fıstığı"}}

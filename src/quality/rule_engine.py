@@ -86,7 +86,12 @@ _URUN_ETIKETLERI = frozenset({"glutensiz", "laktozsuz", "vegan"})
 # Önekin ürünün alternatif tabanını söylediği terimler ("pirinç yufkası", "hindistan cevizi kreması").
 _ONEK_TABAN_TERIMLERI = frozenset({"sut", "un", "krema", "yufka", "tortilla", "protein tozu"})
 # "bitkisel krema" sık sık kazein içerir: "bitkisel" yalnız süt ve protein tozunda muaf tutar.
-_DAR_ONEKLER = {"bitkisel": frozenset({"sut", "protein tozu"})}
+_DAR_ONEKLER = {
+    "bitkisel": frozenset({"sut", "protein tozu"}),
+    # Görev 44 (G2): "hindistan cevizi" ceviz değildir; muafiyet yalnız tree_nut grubunun `allowed_prefixes`'indedir
+    # (ceviz alerjisi grubu `walnut` muaf tutmaz -> Kaçın kalır). Hindistan cevizi için ayrı Dikkat kuralı var.
+    "hindistan": frozenset({"ceviz"}),
+}
 
 
 def gecerli_onekler(term: str, safe_prefixes) -> tuple[str, ...]:
@@ -618,8 +623,14 @@ class RuleEngine:
                 if grup in matched_groups:
                     continue
                 if _group_evidence(texts, groups[grup]):
-                    found_warnings.append(INTOLERANS_MESAJI.format(malzeme=secenek["etiket"].casefold()))
-                    risk_score = max(risk_score, 0.4)
+                    mesaj = INTOLERANS_MESAJI.format(malzeme=secenek["etiket"].casefold())
+                    if secenek.get("seviye") == "kacin":
+                        # Görev 44: kalıtsal/genel fruktoz — liste içindeki besin Kaçın (menü/tarif reddedilir).
+                        found_risks.append(mesaj)
+                        risk_score = 1.0
+                    else:
+                        found_warnings.append(f"{mesaj} {secenek['uyari']}" if secenek.get("uyari") else mesaj)
+                        risk_score = max(risk_score, 0.4)
 
         for allergy_text in dict.fromkeys(igne.metin for igne in cozum.igneler if not igne.kurala_bagli):
             matches = [text for text in texts if contains_positive_food_mention(text, allergy_text)]

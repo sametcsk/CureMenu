@@ -7,7 +7,6 @@ konu dışı korumayı değil, 429'u sınamaya başlar.
 """
 import pytest
 from unittest.mock import patch, MagicMock
-from api import app
 
 from src.auth import get_current_user, get_current_account_id
 from src.db.profiles import profil_olustur_db
@@ -15,6 +14,11 @@ from src.models import AileUyesi, KullaniciProfili
 
 @pytest.fixture
 def mock_auth(riza_ver_hesaba):
+    # KÖK NEDEN (Görev 44): modül düzeyinde `from api import app` içe aktarma anındaki `app` nesnesini bağlar.
+    # tests/test_production_readiness.py `importlib.reload(api)` yapınca yeni bir `app` oluşur; `client` fixture'ı
+    # (conftest) yeni olanı kullanır, bu dosyadaki ezmeler eskisine yazılır -> 401. Aynı xdist işçisinde
+    # production_readiness bu dosyadan önce koşarsa kırmızı. Çözüm: `app`i her seferinde fixture içinde al.
+    from api import app
     # Söküm yalnızca kendi koyduğu iki anahtarı kaldırır. Sözlüğün tamamını
     # `{}` ile değiştiren bir sürüm, `app` süreç genelinde tekil olduğu için
     # dış kapsamdaki başka bir ezmeyi de sessizce siler.

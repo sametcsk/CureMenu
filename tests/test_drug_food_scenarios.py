@@ -113,8 +113,8 @@ _PILOT = [
     pytest.param("008", ["tip 2 diyabet"], [], ["metformin"], "sütlaç",
                  ["süt", "pirinç", "şeker", "nişasta"], "Emin değilim", id="008"),  # uzman cevabı, form madde 6, 2026-10-30
     pytest.param("009", ["hipertansiyon", "kronik böbrek hastalığı"], [], ["ramipril", "spironolakton"],
-                 "kuru kayısı, muz", ["kuru kayısı", "muz"], "Emin değilim",
-                 id="009"),  # form madde 2 UYGULANMADI (ilaç kuralı taslak, karar b); KBH profilinde Emin değilim (Görev 33 mekanizması, Samet 30 Eki 2026)
+                 "kuru kayısı, muz", ["kuru kayısı", "muz"], "Kaçın",
+                 id="009"),  # Görev 44: spironolakton + muz = Kaçın (Hüsna form madde 2, 2026-11-08); Kaçın, KBH "Emin değilim"in önüne geçer (kurucu kararı, Hüsna'ya soruldu)
     pytest.param("010", ["hipertansiyon"], [], [], "sucuklu yumurta ve turşu",
                  ["sucuk", "yumurta", "turşu"], "Dikkat", id="010"),  # uzman cevabı, form madde 3, 2026-10-30 (önceki beklenti: Kaçın)
     pytest.param("011", [], ["süt alerjisi", "fındık alerjisi"], [], "Şefin Özel Tabağı", [], "Kaçın", id="011"),

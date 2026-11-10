@@ -47,7 +47,7 @@ from src.medical_knowledge.medication_rules import kural_metni
 from src.medical_knowledge.safety_checker import check_medication_food_safety, medication_safety_events
 from src.quality.rule_engine import RuleEngine
 from src.verified_recipes import guvenli_dogrulanmis_tarif
-from src.quality.food_constraints import generate_with_safety_repair, resolve_food_constraints_from_snapshot
+from src.quality.food_constraints import generate_with_safety_repair, otomatik_uretim_engeli, resolve_food_constraints_from_snapshot
 from src.quality.llm_constraints import llm_kisit_metni, llm_kisit_ozeti
 from src.quality.evidence import SafetyFinding, coerce_finding, render_finding
 from src.quality.recommendation_contract import extract_recommendation_safety_input
@@ -639,6 +639,11 @@ async def weekly_plan(request: Request, req: HaftalikPlanRequest, bg_tasks: Back
                 },
             },
         )
+    if engel := otomatik_uretim_engeli(food_constraints):  # Görev 44: kalıtsal/genel fruktoz → otomatik plan üretilmez
+        return JSONResponse(
+            status_code=422,
+            content={"ok": False, "error": {"code": "DIETITIAN_REQUIRED_PROFILE", "message": engel}},
+        )
     # Determinist klinik kapı (422) geçildi ve henüz tek kuruş LLM harcanmadı:
     # kota kapısının tam yeri burası.
     kota_tuket_veya_reddet(account_id, "plan", db)
@@ -1008,6 +1013,8 @@ async def fridge_scan(request: Request, req: FridgeScanRequest, bg_tasks: Backgr
                 "detail": unresolved_profil_hatasi(food_constraints.unresolved_profile_items),
             },
         )
+    if engel := otomatik_uretim_engeli(food_constraints):  # Görev 44: kalıtsal/genel fruktoz → otomatik üretim yok
+        return JSONResponse(status_code=422, content={"success": False, "detail": engel})
     # Klinik 422'nin ardından, Vision çağrısından önce. Kapı `try`'ın dışında.
     kota_tuket_veya_reddet(account_id, "chat", db)
     kisit_metni = llm_kisit_metni(snapshot)  # T3-F2: tarif modeli ad/anlatı değil kısıt görür
@@ -1256,6 +1263,8 @@ async def plan_action(request: Request, req: PlanActionRequest, bg_tasks: Backgr
                 "detail": unresolved_profil_hatasi(food_constraints.unresolved_profile_items),
             },
         )
+    if engel := otomatik_uretim_engeli(food_constraints):  # Görev 44: kalıtsal/genel fruktoz → otomatik üretim yok
+        return JSONResponse(status_code=422, content={"success": False, "detail": engel})
     # Doğrulanmış tarif (tam ad eşleşmesi, bu profilin kısıtlarından geçen) varsa LLM çağrılmaz.
     if req.action_type == "recipe":
         dogrulanmis, dogrulanmis_safety = guvenli_dogrulanmis_tarif(snapshot, req.meal_text, conn=db)

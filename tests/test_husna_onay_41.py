@@ -103,6 +103,9 @@ DEMIR = "Aç karnına alınmalı,çay,kahve ve kalsiyum kaynakları ile arasına
 ])
 def test_ilac_dipnotu_husna_metni_aynen(ilac, metin):
     kart = _karar({"ilaclar": [ilac]}, "pirinç")
+    if ilac == "levotiroksin":  # Görev 44: ikinci dipnot (soya/lif) eklendi; ilki aynen ve önce gelir
+        assert kart.ilac_dipnotlari[0] == metin and len(kart.ilac_dipnotlari) == 2
+        return
     assert kart.ilac_dipnotlari == (metin,)
     assert kart.sozluk()["ilac_dipnotlari"] == [metin]
 
@@ -115,7 +118,11 @@ def test_dipnot_karari_degistirmez_ve_ilacsiz_bos():
 def test_dipnot_dosyasi_provenansli_ve_kaynak_xlsx_ile_ayni():
     veri = json.loads((YOL.parents[2] / "data" / "ilac_dipnotlari.json").read_text(encoding="utf-8"))
     assert veri["onaylayan"] == HUSNA + "10" and veri["kaynak"] == "husna_2026-10-30"
-    assert {d["metin"] for d in veri["dipnotlar"]} == {LEVOTIROKSIN, METFORMIN, WARFARIN, STATIN, DEMIR}
+    # Görev 44: levotiroksin soya/lif dipnotu (2026-11-08) ayrı kayıt olarak eklendi; 2026-10-30 metinleri aynen.
+    eski = [d for d in veri["dipnotlar"] if d.get("kaynak") is None]
+    assert {d["metin"] for d in eski} == {LEVOTIROKSIN, METFORMIN, WARFARIN, STATIN, DEMIR}
+    yeni = [d for d in veri["dipnotlar"] if d.get("kaynak") == "husna_toplu_2026-11-08"]
+    assert [d["id"] for d in yeni] == ["levotiroksin_soya_lif"]
 
 
 # --- M6: diyabet + eklenmiş şekerli tatlı = Emin değilim (yeni "unknown" çıktısı) -----------------------
@@ -220,7 +227,7 @@ from src.medical_knowledge.provenance import get_rule_provenance, load_evidence_
     ("ramipril", "muz", EMIN_DEGIL),              # gevşeme tablosu satır 1 (önce Emin değilim, bir ara Dikkat'e inmişti)
     ("ramipril", "kuru kayısı", EMIN_DEGIL),      # satır 2
     ("spironolakton", "kuru kayısı", EMIN_DEGIL),  # satır 3
-    ("spironolakton", "muz", DIKKAT),             # mevcut TASLAK kural zaten Dikkat veriyordu (değişmedi)
+    ("spironolakton", "muz", KACIN),              # Görev 44: Hüsna form madde 2 (2026-11-08) Dikkat→Kaçın, kapsam yalnız muz/tuz ikamesi/K takviyesi
     ("ramipril", "pirinç", EMIN_DEGIL),
     ("spironolakton", "pirinç", EMIN_DEGIL),
 ])
@@ -228,18 +235,23 @@ def test_m2_gevseme_kilidi_boyreksiz_kullanici(ilac, besin, beklenen):
     assert _karar({"ilaclar": [ilac]}, besin).karar == beklenen
 
 
-@pytest.mark.parametrize("ilac", ["ramipril", "spironolakton"])
-@pytest.mark.parametrize("besin", ["muz", "kuru kayısı", "pirinç"])
-def test_m2_boyrek_profilinde_emin_degilim_kalir(ilac, besin):
+@pytest.mark.parametrize("ilac,besin,beklenen", [
+    ("ramipril", "muz", EMIN_DEGIL), ("ramipril", "kuru kayısı", EMIN_DEGIL), ("ramipril", "pirinç", EMIN_DEGIL),
+    ("spironolakton", "kuru kayısı", EMIN_DEGIL), ("spironolakton", "pirinç", EMIN_DEGIL),
+    ("spironolakton", "muz", KACIN),  # Görev 44: eşleşen Kaçın kuralı böbrek "Emin değilim"in önüne geçer (kurucu kararı, Hüsna'ya soruldu)
+])
+def test_m2_boyrek_profilinde_emin_degilim_kalir(ilac, besin, beklenen):
     profil = {"ilaclar": [ilac], "hastaliklar": ["kronik böbrek hastalığı"]}
-    assert _karar(profil, besin).karar == EMIN_DEGIL
+    assert _karar(profil, besin).karar == beklenen
 
 
-def test_m2_ilac_kurallari_taslak_kalir_ve_cevap_bekleyen_notta():
+def test_m2_ilac_kurallari_g44te_onaylandi_eczaci_bayragi_acik():
     for kural in ("ramipril-potassium-salt-substitute:v1", "spironolactone-potassium-rich-foods:v1"):
-        assert get_rule_provenance(kural)["onaylayan"] is None
+        kayit = get_rule_provenance(kural)
+        assert kayit["onaylayan"].startswith("Hüsna Gökçel (diyetisyen), 2026-11-08, form madde")
+        assert kayit["eczaci_onayi_bekliyor"] is True
     for yazilmayan in ("ramipril-potassium-rich-foods:v1", "spironolactone-potassium-rich-foods-husna:v1"):
         assert get_rule_provenance(yazilmayan) is None
     bekleyen = load_evidence_registry()["uzman_cevaplari_bekleyen"]["husna_2026-10-30_madde_2"]
-    assert bekleyen["cevap"] == "dikkat" and bekleyen["durum"] == "kural_yazilmadi"
+    assert bekleyen["cevap"] == "dikkat" and bekleyen["durum"] == "kapandi_g44"
     assert "yalnız böbrek hastalığı" in bekleyen["kapsam"] and "6-Açık sorular" in bekleyen["kapsam"]

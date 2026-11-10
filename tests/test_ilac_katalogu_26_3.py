@@ -132,8 +132,13 @@ def test_kurallar_yalniz_caution_ve_provenansta_onaysiz_ve_kaynakli():
             assert get_rule_provenance(rid)["etiket_seviyesi"] == "avoid"
             assert get_rule_provenance(rid)["etiket_ifadesi_alinti_ozet"]
         kayit = get_rule_provenance(rid)
-        assert kayit["durum"] == "taslak_diyetisyen_onayi_bekliyor"
-        assert kayit["onaylayan"] is None and kayit["clinical_review_status"] == "pending"
+        if ilac == "simvastatin":  # Görev 44: simvastatin taslak KALIR (Hüsna kaynağa tekrar bakacak)
+            assert kayit["durum"] == "taslak_diyetisyen_onayi_bekliyor"
+            assert kayit["onaylayan"] is None and kayit["clinical_review_status"] == "pending"
+        else:  # Hüsna onayladı (2026-11-08); klinik eczacı onayı bekleniyor
+            assert kayit["durum"] == "diyetisyen_onayli_eczaci_bekliyor"
+            assert kayit["onaylayan"].startswith("Hüsna Gökçel (diyetisyen), 2026-11-08, form madde")
+            assert kayit["eczaci_onayi_bekliyor"] is True
         assert kayit["authority"] == "FDA" and re.fullmatch(r"[0-9A-F]{64}", kayit["sha256"])
         assert kayit["source_url"].startswith("https://dailymed.nlm.nih.gov/")
         kaynak = kayit_defteri["sources"][kayit["source_id"]]
@@ -160,11 +165,12 @@ def test_levotiroksin_onayli_kural_degismedi_taslaklar_eklendi():
     """Görev 36: soya/ceviz/greyfurt taslak kural olarak eklendi; onaylı zamanlama kuralı aynen durur, ilaç hâlâ 'taslak ilaç' değil."""
     assert [r.rule_id for r in rules_for_medication("levothyroxine")] == [
         "levothyroxine-absorption-timing:v2", "levothyroxine-soy-absorption:v1",
-        "levothyroxine-walnut-absorption:v1", "levothyroxine-grapefruit-absorption:v1"]
+        "levothyroxine-walnut-absorption:v1", "levothyroxine-fiber-absorption:v1",
+        "levothyroxine-grapefruit-absorption:v1"]  # Görev 44: lif kuralı eklendi
     assert not taslak_ilac_mi("levotiroksin")
     assert not match_rules(["levothyroxine"], "kahve")  # kahve etikette yok: kural yazılmaz
     kayit = load_evidence_registry()["kural_bulunamayan_ilaclar"]["levothyroxine_soya_ceviz_greyfurt"]
-    assert kayit["durum"] == "uygulandi_taslak_kural_bazli" and kayit["sayfalar"] == [13]
+    assert kayit["durum"].startswith("uygulandi") and kayit["sayfalar"] == [13]
 
 
 def test_kural_bulunamayan_ilaclar_aranan_kaynaklari_tasir():
@@ -177,8 +183,8 @@ def test_kural_bulunamayan_ilaclar_aranan_kaynaklari_tasir():
 
 def test_ilac_kural_surumu_v5():
     from src.governance.version_registry import get_component_versions
-    assert get_component_versions()["medication_rules"] == "medication_rules:v8"
-    assert load_medications_unified()["version"] == "medication_rules:v8"
+    assert get_component_versions()["medication_rules"] == "medication_rules:v9"
+    assert load_medications_unified()["version"] == "medication_rules:v9"
 
 
 @pytest.mark.parametrize("rid", sorted(YENI_KURALLAR.values()))

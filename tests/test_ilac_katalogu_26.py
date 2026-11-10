@@ -51,7 +51,8 @@ def test_kuralsiz_ilac_bilinmeyen_kalir_ve_kisit_yok_demez(ilac):
 )
 def test_taslak_kural_tetiklenir_ve_tetiklenmez(ilac, tetikleyen, tetiklemeyen, kural):
     tetik = check_medication_food_safety([ilac], tetikleyen)
-    assert tetik["severity"] == "caution"
+    # Görev 44: spironolakton kuralı Kaçın (Hüsna, form madde 2); diğerleri Dikkat.
+    assert tetik["severity"] == ("avoid" if ilac == "spironolakton" else "caution")
     assert kural in {r["rule_id"] for r in tetik["matched_rules"]}
     # Taslak ilaç: eşleşmeyen besin "safe" değil "unknown" (Görev 26-2b; kuralın yokluğu onay değildir).
     assert check_medication_food_safety([ilac], tetiklemeyen)["severity"] == "unknown"
@@ -63,11 +64,12 @@ def test_taslak_kurallar_yalniz_caution_ve_provenansta_onaysiz():
         for m in load_medications_unified()["medications"] for i in m["interactions"]
     }
     for rid in YENI_KURALLAR:
-        assert kurallar[rid]["severity"] == "caution"
+        assert kurallar[rid]["severity"] == ("avoid" if rid.startswith("spironolactone") else "caution")
         kayit = get_rule_provenance(rid)
-        assert kayit["durum"] == "taslak_diyetisyen_onayi_bekliyor"
-        assert kayit["onaylayan"] is None
-        assert kayit["clinical_review_status"] == "pending"
+        # Görev 44: Hüsna onayladı (2026-11-08); klinik eczacı onayı bekleniyor (kapsam açılmaz).
+        assert kayit["durum"] == "diyetisyen_onayli_eczaci_bekliyor"
+        assert kayit["onaylayan"].startswith("Hüsna Gökçel (diyetisyen), 2026-11-08, form madde")
+        assert kayit["eczaci_onayi_bekliyor"] is True
         assert kayit["authority"] == "FDA" and kayit["sha256"]
 
 

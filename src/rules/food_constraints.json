@@ -158,7 +158,7 @@
       }
     },
     "phosphate_additive_processed": {
-      "aliases": ["yumurta sarısı", "işlenmiş et", "hazır işlenmiş gıda", "işlenmiş gıda", "sosis", "salam", "kola içeceği", "kolalı içecek", "kola gazozu", "coca cola", "cola"],
+      "aliases": ["yumurta sarısı", "işlenmiş et", "hazır işlenmiş gıda", "işlenmiş gıda", "sosis", "salam", "sucuk", "kola içeceği", "kolalı içecek", "kola gazozu", "coca cola", "cola"],
       "allowed_prefixes": []
     },
     "offal": {
@@ -206,14 +206,144 @@
       "allowed_prefixes": []
     },
     "walnut": {
-      "aliases": ["ceviz", "pekan", "pecan", "walnut", "baklava", "cevizli sucuk", "pestil", "güllaç", "içli köfte", "içliköfte", "muhammara"],
+      "aliases": ["ceviz", "pekan", "pecan", "walnut", "baklava", "cevizli sucuk", "pestil", "güllaç", "içli köfte", "içliköfte", "muhammara", "hindistancevizi", "hindistancevizli", "hindistancevizi sütü", "hindistancevizi unu", "hindistancevizi yağı"],
       "allowed_prefixes": [],
       "teyit_aliases": ["aşure", "kadayıf", "tarator"]
     },
     "tree_nut": {
       "aliases": ["fındık", "ceviz", "badem", "kaju", "antep fıstığı", "pekan", "makadamya", "badem sütü", "badem içeceği", "badem sütlü", "orman fındığı", "almond", "baklava", "brezilya cevizi", "cashew", "cevizli sucuk", "fıstık", "hazelnut", "künefe", "kuruyemiş", "macadamia", "marzipan", "nuga", "pecan", "pestil", "pistachio", "pralin", "şam fıstığı", "walnut", "aşure", "güllaç", "içli köfte", "içliköfte", "keşkül", "muhammara", "tarator"],
-      "allowed_prefixes": [],
+      "allowed_prefixes": ["hindistan"],
       "teyit_aliases": ["kadayıf", "katmer"]
+    },
+    "fructose": {
+      "aliases": ["elma", "armut", "mango", "karpuz", "bal", "agave şurubu", "yüksek fruktozlu mısır şurubu", "pekmez", "üzüm", "incir"],
+      "allowed_prefixes": [],
+      "terim_onaylari": {
+        "elma": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 2: Düzelt, 2026-11-08",
+        "armut": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 2: Düzelt, 2026-11-08",
+        "mango": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 2: Düzelt, 2026-11-08",
+        "karpuz": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 2: Düzelt, 2026-11-08",
+        "bal": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 2 (taslakta ve eklenenlerde)",
+        "agave şurubu": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 2: Düzelt, 2026-11-08",
+        "yüksek fruktozlu mısır şurubu": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 2: Düzelt, 2026-11-08",
+        "pekmez": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 2 (eklenen)",
+        "üzüm": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 2 (eklenen)",
+        "incir": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 2 (eklenen)"
+      }
+    },
+    "histamine": {
+      "aliases": ["eski peynir", "olgun peynir", "salamura", "fermente", "tütsülenmiş et", "işlenmiş et", "uzun bekletilmiş balık", "şarap", "bira", "domates", "patlıcan", "ıspanak", "mantar", "çilek", "armut", "avokado", "ananas", "kuru meyve", "yer fıstığı", "ceviz", "badem", "fındık", "kaju", "portakal", "mandalina", "turşu", "sirke", "şalgam", "boza"],
+      "allowed_prefixes": [],
+      "terim_onaylari": {
+        "eski peynir": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 3: Onay, 2026-11-08",
+        "olgun peynir": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 3: Onay, 2026-11-08",
+        "salamura": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 3: Onay, 2026-11-08",
+        "fermente": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 3: Onay, 2026-11-08",
+        "tütsülenmiş et": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 3: Onay, 2026-11-08",
+        "işlenmiş et": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 3: Onay, 2026-11-08",
+        "uzun bekletilmiş balık": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 3: Onay, 2026-11-08",
+        "şarap": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 3: Onay, 2026-11-08",
+        "bira": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 3: Onay, 2026-11-08",
+        "domates": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3 (eklenen)",
+        "patlıcan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3 (eklenen)",
+        "ıspanak": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3 (eklenen)",
+        "mantar": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3 (eklenen)",
+        "çilek": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3 (eklenen)",
+        "armut": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3 (eklenen)",
+        "avokado": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3 (eklenen)",
+        "ananas": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3 (eklenen)",
+        "kuru meyve": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3 (eklenen: kuru meyveler)",
+        "yer fıstığı": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3 (eklenen: yağlı tohumlardan yer fıstığı)",
+        "ceviz": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3 (eklenen: yağlı tohumlardan ceviz)",
+        "badem": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3 (eklenen: yağlı tohumlardan badem)",
+        "fındık": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3 (eklenen: yağlı tohumlardan fındık)",
+        "kaju": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3 (eklenen: kajunun doğal yapısında histamin bulunduğu belirlenmiş)",
+        "portakal": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3 (eklenen: turunçgiller az miktarda histamin içerir, uyarısı verilsin)",
+        "mandalina": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3 (eklenen: turunçgiller az miktarda histamin içerir, uyarısı verilsin)",
+        "turşu": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3 (eklenen)",
+        "sirke": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3 (eklenen)",
+        "şalgam": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3 (eklenen)",
+        "boza": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3 (eklenen)"
+      }
+    },
+    "fodmap": {
+      "aliases": ["soğan", "sarımsak", "buğday", "baklagil", "elma", "armut", "süt", "çavdar", "enginar", "kuşkonmaz", "pancar", "brokoli", "lahana", "patlıcan", "pırasa", "antep fıstığı", "hindiba", "inülin", "trabzon hurması", "karpuz", "mango", "agave", "mısır şurubu", "süzme peynir", "krem peynir", "olgunlaşmamış peynir", "kayısı", "avokado", "kiraz", "şeftali", "nektarin", "erik", "mantar", "dolmalık biber", "karnabahar", "izomalt", "maltitol", "sorbitol"],
+      "allowed_prefixes": [],
+      "terim_onaylari": {
+        "soğan": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 4: Düzelt, 2026-11-08",
+        "sarımsak": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 4: Düzelt, 2026-11-08",
+        "buğday": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 4: Düzelt; eklenen: çavdar/buğday ürünleri, 2026-11-08",
+        "baklagil": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 4: Düzelt, 2026-11-08",
+        "elma": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 4: Düzelt, 2026-11-08",
+        "armut": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 4: Düzelt, 2026-11-08",
+        "süt": "Taslak liste (Hüsna, ilk form 2026-10-30: süt ve bazı süt ürünleri); sayfa 4 satır 4: Düzelt, 2026-11-08",
+        "çavdar": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen: çavdar/buğday ürünleri)",
+        "enginar": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "kuşkonmaz": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "pancar": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "brokoli": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "lahana": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "patlıcan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "pırasa": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "antep fıstığı": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen: antep fıst.)",
+        "hindiba": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "inülin": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen: inülin içeren ürünler)",
+        "trabzon hurması": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "karpuz": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "mango": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "agave": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "mısır şurubu": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "süzme peynir": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "krem peynir": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "olgunlaşmamış peynir": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen: olgunlaşmamış peynirler)",
+        "kayısı": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "avokado": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "kiraz": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "şeftali": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "nektarin": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "erik": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "mantar": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "dolmalık biber": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "karnabahar": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen)",
+        "izomalt": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen: tatlandırıcılar)",
+        "maltitol": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen: tatlandırıcılar)",
+        "sorbitol": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4 (eklenen: tatlandırıcılar)"
+      }
+    },
+    "caffeine": {
+      "aliases": ["kahve", "enerji içeceği", "siyah çay", "yeşil çay", "kola", "bitter çikolata", "soda", "meşrubat", "dondurulmuş tatlı"],
+      "allowed_prefixes": [],
+      "terim_onaylari": {
+        "kahve": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 5: Onay, 2026-11-08",
+        "enerji içeceği": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 5: Onay, 2026-11-08",
+        "siyah çay": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 5: Onay, 2026-11-08",
+        "yeşil çay": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 5: Onay, 2026-11-08",
+        "kola": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 5: Onay, 2026-11-08 (bizim eklememizdi)",
+        "bitter çikolata": "Taslak liste (Hüsna, ilk form 2026-10-30); sayfa 4 satır 5: Onay, 2026-11-08 (bizim eklememizdi)",
+        "soda": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 5 (ekstra olarak eklenebilir)",
+        "meşrubat": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 5 (ekstra olarak eklenebilir: meşrubatlar)",
+        "dondurulmuş tatlı": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 5 (ekstra olarak eklenebilir: dondurulmuş tatlılar)"
+      }
+    },
+    "coconut": {
+      "aliases": ["hindistan cevizi", "hindistan cevizli", "hindistan cevizi sütü", "hindistan cevizi unu", "hindistan cevizi yağı", "hindistancevizi", "hindistancevizli", "hindistancevizi sütü", "hindistancevizi unu", "hindistancevizi yağı"],
+      "terim_onaylari": {
+        "hindistan cevizi": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 6 satır 2",
+        "hindistan cevizli": "Samet Coşkun (kurucu), 2026-11-09: biçim eki; G2 kapsamı Dikkat'tir, 'kısıt yok' değildir",
+        "hindistan cevizi sütü": "Samet Coşkun (kurucu), 2026-11-09: biçim eki; G2 kapsamı Dikkat'tir, 'kısıt yok' değildir",
+        "hindistan cevizi unu": "Samet Coşkun (kurucu), 2026-11-09: biçim eki; G2 kapsamı Dikkat'tir, 'kısıt yok' değildir",
+        "hindistan cevizi yağı": "Samet Coşkun (kurucu), 2026-11-09: biçim eki; G2 kapsamı Dikkat'tir, 'kısıt yok' değildir",
+        "hindistancevizi": "Samet Coşkun (kurucu), 2026-11-10: bitişik yazım eki; G2 kapsamı Dikkat'tir, 'kısıt yok' değildir",
+        "hindistancevizli": "Samet Coşkun (kurucu), 2026-11-10: bitişik yazım eki; G2 kapsamı Dikkat'tir, 'kısıt yok' değildir",
+        "hindistancevizi sütü": "Samet Coşkun (kurucu), 2026-11-10: bitişik yazım eki; G2 kapsamı Dikkat'tir, 'kısıt yok' değildir",
+        "hindistancevizi unu": "Samet Coşkun (kurucu), 2026-11-10: bitişik yazım eki; G2 kapsamı Dikkat'tir, 'kısıt yok' değildir",
+        "hindistancevizi yağı": "Samet Coşkun (kurucu), 2026-11-10: bitişik yazım eki; G2 kapsamı Dikkat'tir, 'kısıt yok' değildir"
+      },
+      "allowed_prefixes": []
+    },
+    "cashew": {
+      "aliases": ["kaju", "cashew"],
+      "allowed_prefixes": []
     },
     "sulphite": {
       "aliases": ["sülfit", "dondurulmuş patates", "hazır patates püresi", "kükürt dioksit", "kükürtlü", "kuru kayısı", "kuru meyve", "kuru üzüm", "nar ekşisi", "patates cipsi", "şarap", "sirke", "turşu", "vinegar", "wine"],
@@ -387,6 +517,38 @@
       "message": "Kuruyemiş alerjisi kaydı var; diğer kuruyemişlerde çapraz bulaş riskine dikkat edin."
     },
     {
+      "rule_id": "allergy-coconut-cross-reaction:v1",
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 6 satır 2",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "hayır",
+      "onay_notu": "Ağaç yemişi alerjisi olan kişinin Hindistan cevizinden kaçınması gerekmez. Ancak nadir çapraz reaksiyonlar ve eş duyarlanma görülebildiği için karar gerçek tüketim öyküsüne göre verilmelidir.",
+      "onay_kapsami": "Yalnız ağaç yemişi alerjisi (kurucu kararı, Görev 44 G2). Ceviz alerjisinde hindistan cevizi Kaçın kalır (allergy-walnut:v1); hindistan öneki yalnız tree_nut grubunda muaftır.",
+      "kullanici_mesaji": true,
+      "profile_field": "alerjiler",
+      "profile_aliases": ["sert kabuklu", "sert kabuklu yemiş", "sert kabuklu yemişler", "sert kabuklu meyve", "ağaç yemişi", "ağaç yemişleri", "kabuklu yemiş", "kabuklu yemişler", "kuruyemiş", "tree nut", "tree nuts"],
+      "ingredient_group": "coconut",
+      "catalog_conditions": [],
+      "outcome": "caution",
+      "message": "Hindistan cevizi ağaç yemişi alerjisinde kaçınmayı gerektirmez; ancak nadir çapraz reaksiyon ve eş duyarlanma görülebilir, karar gerçek tüketim öykünüze göre verilmelidir."
+    },
+    {
+      "rule_id": "allergy-pistachio-cashew-cross-reaction:v1",
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 6 satır 7",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "ek uyarı yapılsın",
+      "onay_notu": "antep fıstığı ve kaju arasında yüksek çapraz reaksiyon olasılığı vardır. kaju için alerji uzmanı değerlendirmesi olmadan güvenli kabul edilmemeli.",
+      "onay_kapsami": "Yalnız uyarı metni eklenir; kaju antep fıstığı alerjisinde Kaçın KALIR (pistachio grubu). Seviye düşürülmedi (Görev 44 G4).",
+      "kullanici_mesaji": true,
+      "profile_field": "alerjiler",
+      "profile_aliases": ["antep fıstığı", "antep fıstıkları", "pistachio"],
+      "ingredient_group": "cashew",
+      "catalog_conditions": [],
+      "outcome": "caution",
+      "message": "Antep fıstığı ile kaju arasında yüksek çapraz reaksiyon olasılığı vardır; kaju, alerji uzmanı değerlendirmesi olmadan güvenli kabul edilmemelidir."
+    },
+    {
       "rule_id": "disease-gout-offal:v1",
       "durum": "diyetisyen_onayli",
       "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-10-30, form madde 4",
@@ -406,6 +568,11 @@
     },
     {
       "rule_id": "disease-kidney-review:v1",
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 2 satır 6",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "Onay",
+      "onay_notu": "genel yaklaşım uygun.evreye ve böbrek fonksiyonlarına göre diyaliz durumuna göre diyetisyene yönlendirilmelidir.",
       "profile_field": "hastaliklar",
       "profile_aliases": ["kronik böbrek hastalığı", "böbrek hastalığı", "chronic kidney disease", "ckd", "kbh", "kronik böbrek yetmezliği", "böbrek yetmezliği", "böbrek yetersizliği", "kby", "renal yetmezlik", "böbrek nakli", "böbrek nakil", "böbrek transplantı", "renal transplant", "kidney transplant", "diyaliz", "diyalizi", "hemodiyaliz", "periton diyalizi", "dialysis", "diyalize", "diyalizden", "diyalizde", "böbrek yetmezliğim", "böbrek nakilli", "nefropati", "kbhli", "kbh'li"],
       "ingredient_group": null,
@@ -416,8 +583,12 @@
     },
     {
       "rule_id": "disease-kidney-potassium-salt-substitute:v1",
-      "durum": "taslak_diyetisyen_onayi_bekliyor",
-      "onaylayan": null,
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 2 satır 2",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "Onay",
+      "onay_notu": "Potasyum içeren tuz ikameleri, kronik böbrek hastalarında hiperkalemi riskini artırabilir. Ürünlerin kullanımı öncesinde serum potasyum düzeyi, böbrek fonksiyonları ve kullanılan ilaçlar değerlendirilmelidir. hekim veya renal diyetisyen önerisi olmadan kullanılmamalıdır. Hiperkalemi veya hekim tarafından belirlenmiş potasyum kısıtlaması bulunan bireylerde kaçınılmalıdır.",
+      "onay_kapsami": "Seviye Dikkat kalır (satır 2 sorusu: Dikkat/Kaçın; cevap: Onay). KBH profilinde karar zaten Emin değilim (disease-kidney-review).",
       "profile_field": "hastaliklar",
       "profile_aliases": ["kronik böbrek hastalığı", "böbrek hastalığı", "chronic kidney disease", "ckd", "kbh", "kronik böbrek yetmezliği", "böbrek yetmezliği", "böbrek yetersizliği", "kby", "renal yetmezlik", "böbrek nakli", "böbrek nakil", "böbrek transplantı", "renal transplant", "kidney transplant", "diyaliz", "diyalizi", "hemodiyaliz", "periton diyalizi", "dialysis", "diyalize", "diyalizden", "diyalizde", "böbrek yetmezliğim", "böbrek nakilli", "nefropati", "kbhli", "kbh'li"],
       "ingredient_group": "potassium_salt_substitute",
@@ -427,8 +598,11 @@
     },
     {
       "rule_id": "disease-kidney-phosphate-additive:v1",
-      "durum": "taslak_diyetisyen_onayi_bekliyor",
-      "onaylayan": null,
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 2 satır 3, 4, 5",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "Onay",
+      "onay_notu": "Satır 3 (fosfat katkılı işlenmiş gıdalar): Fosfat katkı maddeleri içeren işlenmiş gıdalar, yüksek biyoyararlanıma sahip fosfor içermeleri nedeniyle kronik böbrek hastalarında dikkatle değerlendirilmelidir. Tüm işlenmiş gıdalar otomatik olarak yasaklanmamalıdır. Satır 4 (yumurta sarısı): Yumurta sarısı doğal fosfor içeren bir besindir ancak kronik böbrek hastalarında otomatik olarak yasaklanmamalıdır. Satır 5 (sucuk, sosis, salam): işlenmiş et ürünlerinde fosfat katkısı vardır dolayısıyla kurala dahil edilsin.",
       "profile_field": "hastaliklar",
       "profile_aliases": ["kronik böbrek hastalığı", "böbrek hastalığı", "chronic kidney disease", "ckd", "kbh", "kronik böbrek yetmezliği", "böbrek yetmezliği", "böbrek yetersizliği", "kby", "renal yetmezlik", "böbrek nakli", "böbrek nakil", "böbrek transplantı", "renal transplant", "kidney transplant", "diyaliz", "diyalizi", "hemodiyaliz", "periton diyalizi", "dialysis", "diyalize", "diyalizden", "diyalizde", "böbrek yetmezliğim", "böbrek nakilli", "nefropati", "kbhli", "kbh'li"],
       "ingredient_group": "phosphate_additive_processed",

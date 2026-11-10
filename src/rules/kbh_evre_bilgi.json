@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "kaynak": {
+    "dosya": "data/klinik_onay/husna_toplu_2026-11-08.xlsx",
+    "sha256": "7587E1F87A77D567FA90CE7C2F6DDEA9A09BF1BEE7C57E15FA44CE97419C3C13",
+    "sayfa": "2-Böbrek (KBH), evre tablosu (satır 10-18)",
+    "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08",
+    "kaynak_sutunu_notu": "Formdaki evre tablosunda ayrı bir 'Kaynak' sütunu yoktur; sütunlar Potasyum, Fosfor, Protein, Sodyum, Not'tur. Kılavuz adları (KDIGO 2024, KDOQI) Hüsna'nın metin hücrelerinin içinde geçer ve olduğu gibi saklanır."
+  },
+  "motor_kullanimi": false,
+  "gosterim_notu": "Evre seçilince gösterilecek GENEL BİLGİ metinleridir; kesin değeri diyetisyen/hekim belirler. Metinlerdeki sayılar yalnız bilgidir: plan motoru, günlük sınır çözümü ve karar kartları bu dosyayı OKUMAZ ve bu sayıları hedef olarak KULLANMAZ (ayrı görev). Kullanıcı hiçbir yerde sayı girmez. gosterim=false olan hücreler hasta metninden çıkarılmıştır (neden `gerekce`de); `metin` yine de formdan birebir saklanır.",
+  "gosterim_uyarisi": "Bu bilgi genel amaçlıdır; kesin değeri diyetisyenin/hekimin belirler.",
+  "evreler": [
+    {
+      "id": "evre_1_2",
+      "etiket": "Evre 1–2",
+      "sayfa_satir": "sayfa 2, satır 10",
+      "alanlar": {
+        "potasyum": {"metin": "Serum potasyumu ve ilaçlar değerlendirilir; otomatik kısıtlama yapılmaz.", "gosterim": true},
+        "fosfor": {"metin": "Fosfor yüksekliği veya başka klinik gerekçe yoksa otomatik kısıtlama yapılmaz.", "gosterim": true},
+        "protein": {"metin": "Tek başına evre nedeniyle protein kısıtlaması yapılmaz.", "gosterim": true},
+        "sodyum": {"metin": "Genel kby önerisi ve klinik durum dikkate alınır.", "gosterim": true},
+        "uzman_notu": {"metin": "kby de genel sodyum bilgilendirmesi:1.8-2.5 g/gün terminal dönemde özellikle oligüri ve anüri varsa sodyum sınırlanır.(450-900 mg/gün)hipertansiyon,ödem gibi sorunlar varsa na sınırlanır.", "gosterim": true}
+      }
+    },
+    {
+      "id": "evre_3a",
+      "etiket": "Evre 3a",
+      "sayfa_satir": "sayfa 2, satır 11",
+      "alanlar": {
+        "potasyum": {"metin": "Serum potasyumu, ilaçlar ve besin kaynakları değerlendirilir.", "gosterim": true},
+        "fosfor": {"metin": "Kalsiyum, fosfor ve PTH izlemi başlar; fosfor kısıtlaması laboratuvar sonuçlarına göre yapılır", "gosterim": true},
+        "protein": {"metin": "KDIGO 2024'te G3–G5 için 0,8 g/kg/gün önerisi bulunur. KDOQI'nin daha düşük protein hedefi seçilmiş hastalarda ve yakın izlemle uygulanabilir.", "gosterim": true},
+        "sodyum": {"metin": "Genel olarak 2 g/gün altında sodyum hedefi değerlendirilir.", "gosterim": true}
+      }
+    },
+    {
+      "id": "evre_3b",
+      "etiket": "Evre 3b",
+      "sayfa_satir": "sayfa 2, satır 12",
+      "alanlar": {
+        "potasyum": {"metin": "Serum potasyumu, ilaçlar ve besin kaynakları değerlendirilir.", "gosterim": true},
+        "fosfor": {"metin": "Kalsiyum, fosfor ve PTH izlemi başlar; fosfor kısıtlaması laboratuvar sonuçlarına göre yapılır", "gosterim": true},
+        "protein": {"metin": "KDIGO 2024'te G3–G5 için 0,8 g/kg/gün önerisi bulunur. KDOQI'nin daha düşük protein hedefi seçilmiş hastalarda ve yakın izlemle uygulanabilir.", "gosterim": true},
+        "sodyum": {"metin": "Genel olarak 2 g/gün altında sodyum hedefi değerlendirilir.", "gosterim": true}
+      }
+    },
+    {
+      "id": "evre_4",
+      "etiket": "Evre 4",
+      "sayfa_satir": "sayfa 2, satır 13",
+      "alanlar": {
+        "potasyum": {"metin": "Hiperpotasemi varsa kişiye özel düzenleme yapılır", "gosterim": true},
+        "fosfor": {"metin": "Fosfor, kalsiyum ve PTH izlemi daha sık yapılır; kısıtlama klinik gerekliliğe bağlı", "gosterim": true},
+        "sodyum": {"metin": "Kan basıncı ve sıvı durumu dikkate alınır", "gosterim": true},
+        "uzman_notu": {"metin": "genel olarak KDOQI beslenme önerisine göre 1-4 evrelerde: protein :0.8 (GFR>25),0.6-.75 (GFR<25);Fosfor : lab değerlerine göre , evre 3-4 kby de serum fosforu yükseldiğinde veya tam pth ,kby evresine göre hedef aralığın üzerine çıktıysa 800-1000 mg/gün olarak sınırlansın.Sodyum lab ve kan basıncına göre,potasyum lab değerlerine göre.", "gosterim": true}
+      },
+      "bos_hucreler": ["protein (satır 13, sütun D boş)"]
+    },
+    {
+      "id": "evre_5_diyaliz_yok",
+      "etiket": "Evre 5 (diyaliz yok)",
+      "sayfa_satir": "sayfa 2, satır 14",
+      "alanlar": {
+        "potasyum": {"metin": "Serum potasyumuna göre düzenlenir.", "gosterim": true},
+        "fosfor": {"metin": "fosfor, kalsiyum ve PTH sonuçlarına göre düzenlenir.", "gosterim": true},
+        "protein": {"metin": "KDIGO 0,8 g/kg/gün önerisi; KDOQI'nin seçilmiş hastalarda düşük protein yaklaşımı yakın izlem gerektirir.", "gosterim": true},
+        "sodyum": {"metin": "Kan basıncı ve volüm kontrolüne göre düzenlenir.", "gosterim": true}
+      }
+    },
+    {
+      "id": "hemodiyaliz",
+      "etiket": "Hemodiyaliz",
+      "sayfa_satir": "sayfa 2, satır 15",
+      "alanlar": {
+        "potasyum": {"metin": "serum seviyesine göre ayarla", "gosterim": true},
+        "fosfor": {"metin": "Fosfor düzeyi ve diyaliz yeterliliği dikkate alınır.", "gosterim": true},
+        "protein": {"metin": "1.2 stabil", "gosterim": false, "gerekce": "Birim ve ifade belirsiz ('1.2 stabil'); Hüsna netleştirene kadar hasta metninden çıkarıldı."},
+        "sodyum": {"metin": "Sıvı ve volüm kontrolüyle birlikte değerlendirilir.", "gosterim": true},
+        "uzman_notu": {"metin": "potasyum 2-3g/gün serum sev.göre,fosfor 800-1000 mg/gün,,,hastanın vücut ağırlığı,kan basıncı,çıkarılan idrar miktarı ve ödeme göre sodyum ayarlanır.genelde bu bulgulardabn birkaçı olduğu için tuzsuz diyet verilir.diyaliz sırasında hastada  hipotansiyon oluştuğundan yüksek sodyumlu besinler önerilir.", "gosterim": false, "gerekce": "Sodyum cümleleri birbiriyle çelişiyor ('tuzsuz diyet verilir' / 'yüksek sodyumlu besinler önerilir') ve metin bozuk; kurucu kararı (Görev 44, madde 11): Hüsna netleştirene kadar hasta metninden çıkarıldı. docs/klinik/husna_sorular_2.md madde 5."}
+      }
+    },
+    {
+      "id": "periton_diyalizi",
+      "etiket": "Periton diyalizi",
+      "sayfa_satir": "sayfa 2, satır 16",
+      "alanlar": {
+        "potasyum": {"metin": "Hiperpotasemi kadar hipopotasemi riski de değerlendirilir.", "gosterim": true},
+        "fosfor": {"metin": "Fosfor düzeyi ve diyalizle kayıplar dikkate alınır.", "gosterim": true},
+        "protein": {"metin": "1.2-1.3 gr/gün", "gosterim": false, "gerekce": "Birim belirsiz (protein için g/kg/gün mü g/gün mü); Hüsna netleştirene kadar hasta metninden çıkarıldı."},
+        "sodyum": {"metin": "Volüm durumu ve diyaliz reçetesiyle birlikte değerlendirilir.", "gosterim": true},
+        "uzman_notu": {"metin": "fosfor max 1200 mg/gün,sodyum: 1.8-2.5 g/gün anüri,oligüri,HT varsa kısıtlanır.", "gosterim": true}
+      }
+    },
+    {
+      "id": "bobrek_nakli",
+      "etiket": "Böbrek nakli",
+      "sayfa_satir": "sayfa 2, satır 17",
+      "alanlar": {
+        "potasyum": {"metin": "İlaçlar ve serum potasyumu dikkate alınır.", "gosterim": true},
+        "fosfor": {"metin": "hipofosfatemi gelişebileceği için otomatik fosfor kısıtlaması yapılmaz.", "gosterim": true},
+        "protein": {"metin": "Nakil sonrası dönem, böbrek fonksiyonu ve klinik durum dikkate alınır.", "gosterim": true},
+        "sodyum": {"metin": "Kan basıncı ve volüm kontrolü değerlendirili", "gosterim": false, "gerekce": "Formdaki hücre kesik ('değerlendirili'); Hüsna tamamlayana kadar hasta metninden çıkarıldı."}
+      }
+    },
+    {
+      "id": "evre_bilinmiyor",
+      "etiket": "Evresini bilmiyor",
+      "sayfa_satir": "sayfa 2, satır 18",
+      "alanlar": {
+        "potasyum": {"metin": "Kan potasyum düzeyi ve böbrek fonksiyonları bilinmeden potasyumdan zengin besinler otomatik olarak yasaklanmamalıdır.", "gosterim": true},
+        "fosfor": {"metin": "Serum fosfor düzeyi bilinmeden genel fosfor kısıtlaması uygulanmamalıdır. Özellikle fosfat katkı maddesi içeren işlenmiş ürünlerin tüketimi sınırlandırılabilir.", "gosterim": true},
+        "protein": {"metin": "Evre ve diyaliz durumu bilinmeden sabit protein kısıtlaması yapılmamalıdır. Aşırı protein tüketiminden kaçınılmalı.", "gosterim": true},
+        "sodyum": {"metin": "KDIGO 2024'e göre, sodyum kaybettiren nefropati gibi özel durumlar dışında günlük sodyum alımının 2 g'ın altında (yaklaşık 5 g tuz) olması hedeflenebilir", "gosterim": true}
+      }
+    }
+  ]
+}

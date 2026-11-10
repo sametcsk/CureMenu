@@ -81,7 +81,9 @@ def test_kok_ek_arasi_ek_olmayan_harf_eslesmez():
             kok = normalize_text(terim)
             if len(kok.split()[-1]) >= 4:
                 continue  # Görev 26-5c: her seviyede ≥4 harfli kök sağ-açık (bitişik yazım yakalanır)
-            assert not [m for m in match_rules([kural.medication], kok + "zq") if m["rule_id"] == kural.rule_id], (kural.rule_id, terim)
+            # Görev 44: "fermente et" gibi ≥4 harfli kökü zaten kapsayan terimlerin ("fermente") eşleşmesi bu terime ait değildir.
+            assert not [m for m in match_rules([kural.medication], kok + "zq")
+                        if m["rule_id"] == kural.rule_id and kok in m["matched_terms"]], (kural.rule_id, terim)
 
 
 def test_taslak_ilacta_cekimli_terim_artik_kapsam_ici():

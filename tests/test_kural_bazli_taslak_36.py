@@ -8,7 +8,7 @@ import pytest
 
 from src.medical_knowledge import medication_rules
 from src.medical_knowledge.medication_rules import (
-    MedicationFoodRule, highest_severity, kural_taslak_mi, match_rules, taslak_ilac_mi,
+    MedicationFoodRule, highest_severity, kapsam_onayli_mi, kural_taslak_mi, match_rules, taslak_ilac_mi,
 )
 from src.medical_knowledge.provenance import get_rule_provenance
 from src.medical_knowledge.safety_checker import check_medication_food_safety
@@ -53,8 +53,12 @@ def test_eslesen_onayli_kural_seviyesini_verir():
 
 # --- Satır 2: eşleşen TASLAK kural → seviyesi + "uzman onayı bekliyor" notu ---------------------------
 @pytest.mark.parametrize("kural,besin", TASLAK_KURALLAR.items())
-def test_eslesen_taslak_kural_seviyesini_verir_ve_not_dusar(kural, besin):
-    assert kural_taslak_mi(kural) and get_rule_provenance(kural)["onaylayan"] is None
+def test_eslesen_taslak_kural_seviyesini_verir_ve_not_dusar(monkeypatch, kural, besin):
+    # Görev 44: gerçek veride ceviz/greyfurt artık Hüsna onaylı; mekanizma sahte taslak durumuyla sınanır.
+    gercek = get_rule_provenance
+    monkeypatch.setattr(medication_rules, "get_rule_provenance",
+                        lambda rid: {**gercek(rid), "onaylayan": None} if rid == kural else gercek(rid))
+    assert kural_taslak_mi(kural)
     kart = _karar("levotiroksin", besin)
     assert kart.karar == DIKKAT and kural in kart.kural_kimlikleri
     assert TASLAK_KURAL_NOTU in kart.gerekce
@@ -127,17 +131,21 @@ def test_kismen_onayli_ilac_kural_bazinda_tutarli():
     kismen = []
     for ilac in load_medications_unified()["medications"]:
         durumlar = [kural_taslak_mi(i["message_key"]) for i in ilac["interactions"] if i["severity"] != "info"]
-        assert taslak_ilac_mi(ilac["id"]) == (bool(durumlar) and all(durumlar)), ilac["id"]
+        kapsamsiz = [not kapsam_onayli_mi(i["message_key"]) for i in ilac["interactions"] if i["severity"] != "info"]
+        # Görev 44: ilaç kapsamı, taslak YA DA eczacı onayı bekleyen kurallarla kapalı kalır (G1).
+        assert taslak_ilac_mi(ilac["id"]) == (bool(kapsamsiz) and all(kapsamsiz)), ilac["id"]
         if len(set(durumlar)) > 1:
             kismen.append(ilac["id"])
-    assert kismen == ["levothyroxine"]  # yeni kısmen onaylı ilaç bilinçli (Hüsna formuna) eklenmeli
+    # Görev 44: levotiroksin kuralları Hüsna onayıyla tamamlandı; kısmen onaylı ilaç kalmadı.
+    assert kismen == []  # yeni kısmen onaylı ilaç bilinçli (Hüsna formuna) eklenmeli
 
 
 # --- Levotiroksin kuralları: kaynak ve kapsam -----------------------------------------------------------
 def test_levotiroksin_taslak_kurallari_kaynak_ve_isaretli():
     for kural in TASLAK_KURALLAR:
         kayit = get_rule_provenance(kural)
-        assert kayit["onaylayan"] is None and kayit["durum"] == "taslak_diyetisyen_onayi_bekliyor"
+        assert kayit["onaylayan"].startswith("Hüsna Gökçel (diyetisyen), 2026-11-08, form madde")
+        assert kayit["durum"] == "diyetisyen_onayli_eczaci_bekliyor" and kayit["eczaci_onayi_bekliyor"] is True
         assert kayit["source_id"] == "levothyroxine_fda" and kayit["pages"] == [13]
         assert kayit["kaynak_sha256_dogrulandi"] == kayit["sha256"].upper()
         assert kayit["yorumlanan_terimler"], kural  # yorumlanan terimler işaretli
@@ -178,5 +186,5 @@ def test_soya_kurali_husna_onayli_madde_7_gevsemedi_41():
     kart = _karar("levotiroksin", "soya unu")
     assert kart.karar == DIKKAT and SOYA_KURALI in kart.kural_kimlikleri and TASLAK_KURAL_NOTU not in kart.gerekce
     assert check_medication_food_safety(["levotiroksin"], "soya unu")["severity"] == "caution"
-    assert all(kural_taslak_mi(k) for k in TASLAK_KURALLAR)
+    assert not any(kural_taslak_mi(k) for k in TASLAK_KURALLAR)  # Görev 44: ceviz/greyfurt de onaylandı
 

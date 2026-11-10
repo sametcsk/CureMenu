@@ -1189,7 +1189,8 @@ def test_chat_explicit_allergy_conflict_returns_without_model(client, monkeypatc
     assert "İnek sütü proteini" in response.text
     assert "yumurta" in response.text
     assert "yer fıstığı" in response.text
-    assert "sakatat" not in response.text
+    # Görev 44: karar kartındaki gut+böbrek kombinasyon notu (Hüsna onaylı) "sakatat" geçirir; yanıt METNİ gut'a değinmemeli.
+    assert "sakatat" not in response.text.split("event: karar_karti")[0]
     assert "Kesin İhlal" not in response.text
     assert '"input_safety": true' in response.text
 

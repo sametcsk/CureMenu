@@ -10,7 +10,7 @@ from src.logger import get_logger
 from src.messages import (
     MENU_ANALIZ_DOGRULANAMADI, MENU_BOLUM_BASLIKLARI, MENU_BOS, MENU_DOGRULANAMADI_ACIKLAMA,
     MENU_AD_OKUNAMADI, MENU_DOGRULANAMADI_BASLIK, MENU_GEREKCE_DIKKAT, MENU_GEREKCE_DOGRULANAMADI, MENU_GEREKCE_KISIT,
-    ICERIK_BELIRSIZ_MESAJI, MENU_GEREKCE_ILAC_BELIRSIZ, MENU_GEREKCE_OLASI, MENU_GEREKCE_TAHMIN, MENU_NOTU, garson_sorusu, unresolved_profil_hatasi,
+    ICERIK_BELIRSIZ_MESAJI, INTOLERANS_LISTE_DISI, MENU_GEREKCE_ILAC_BELIRSIZ, MENU_GEREKCE_OLASI, MENU_GEREKCE_TAHMIN, MENU_NOTU, garson_sorusu, unresolved_profil_hatasi,
 )
 from src.models import MenuAnalizi, MenuSonucu, MenuSonucYemegi, MufettisKarari
 from src.presentation import klinik_sayilari_temizle
@@ -206,7 +206,7 @@ def menu_yapisal_analiz(ham_metin: str, snapshot) -> MenuSonucu:
         aday_mufettis = indirmeler.get(sira, "uygun")
         belirsiz = alerji_icerik_belirsiz(snapshot.allergies, malzemeler)
         aday_det = "kacin" if ihlaller or belirsiz else "dogrulanamadi" if not malzemeler or ad == MENU_AD_OKUNAMADI else (
-            "dikkatli" if dikkat else "teyit" if kaynak_beyan == "tahmin" or olasi or ilac_belirsiz else "uygun")
+            "dikkatli" if dikkat else "teyit" if kaynak_beyan == "tahmin" or olasi or ilac_belirsiz or fc.liste_disi_belirsiz else "uygun")
         sinif = _en_kotu(y.sinif, aday_mufettis, aday_det, mufettis_tavani)
         kaynak = ("deterministik" if sinif == aday_det and sinif != y.sinif
                   else "mufettis" if sinif == aday_mufettis and sinif != y.sinif else "model")
@@ -225,6 +225,8 @@ def menu_yapisal_analiz(ham_metin: str, snapshot) -> MenuSonucu:
             gerekce = MENU_GEREKCE_TAHMIN
         if ilac_belirsiz and sinif in {"teyit", "dikkatli"}:
             gerekce = f"{gerekce} {MENU_GEREKCE_ILAC_BELIRSIZ}".strip()
+        if fc.liste_disi_belirsiz and sinif in {"teyit", "dikkatli"}:  # Görev 44: kalıtsal/genel fruktoz, listede olmayan yemek "Emin değilim"
+            gerekce = f"{gerekce} {' '.join(INTOLERANS_LISTE_DISI.format(etiket=e) for e in fc.liste_disi_belirsiz)}".strip()
         sorular = [garson_sorusu(terimler)] if sinif in {"teyit", "dikkatli", "dogrulanamadi"} else []
         yemekler.append(MenuSonucYemegi(
             ad=ad, sinif=sinif, gerekce=gerekce, malzemeler=malzemeler,

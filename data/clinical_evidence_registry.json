@@ -14,6 +14,33 @@
       "okuma_notu": "A2 hücresi '1+A2:G20' olarak yazılmış (yazım kayması); madde 1 olarak okundu.",
       "gorev": "Görev 41",
       "ilke": "onaylayan YALNIZ Hüsna'nın açıkça cevapladığı maddeler için 'Hüsna Gökçel (diyetisyen), 2026-10-30, form madde N' biçiminde yazılır; kapsam dışı ek önce sorulur."
+    },
+    "husna_toplu_2026-11-08": {
+      "onaylayan": "Hüsna Gökçel (diyetisyen)",
+      "tarih": "2026-11-08",
+      "dosya": "data/klinik_onay/husna_toplu_2026-11-08.xlsx",
+      "sha256": "7587E1F87A77D567FA90CE7C2F6DDEA9A09BF1BEE7C57E15FA44CE97419C3C13",
+      "bayt": 31970,
+      "madde_sayisi": 15,
+      "madde_tanimi": "İlaç kuralı maddeleri: 'form madde N' = sayfa 1 (İlaç kuralları) satır N+1 (N=1..15). Diğer sayfalar (KBH, kombinasyon, intolerans, açık sorular) 'form sayfa S satır R' biçiminde anılır.",
+      "okuma_notu": "Form başlığı '30 Ekim 2026' yazar (gönderim tarihi); Hüsna'nın cevap tarihi 2026-11-08 (kurucu beyanı). Aynı içerik 'CureMenu_klinik_onay_toplu_2026-10-30 son.xlsx' adıyla da vardır (aynı sha256); yalnız bu dosya kayıtlıdır.",
+      "gorev": "Görev 44",
+      "ilke": "onaylayan YALNIZ Hüsna'nın açıkça cevapladığı maddeler için yazılır; kapsam dışı ek önce sorulur. İlaç kuralları klinik eczacı (Melih Bey) onayı gelene kadar eczaci_onayi_bekliyor=true taşır; bayrak yalnız eczacı onayıyla kalkar."
+    }
+  },
+  "uzman_yazili_mesajlar": {
+    "husna_whatsapp_2026-11-08": {
+      "kanit_turu": "uzman_yazili_mesaj",
+      "onaylayan": "Hüsna Gökçel (diyetisyen)",
+      "tarih": "2026-11-08",
+      "kaynak": "WhatsApp (kurucu aktarımı, Görev 44)",
+      "mesajlar": [
+        {"saat": "22:17", "konu": "fruktoz intoleransı türü", "metin": "Ya normalde kalıtsal fruktoz int ise bunlar kaçındır ama sadece intolerans ise pors kontrolü ile dikkat diyebiliriz bunun ayrımını soralım hatta uygulamada"},
+        {"saat": "22:21", "konu": "enerji (Görev 30 girdisi, kodlanmadı)", "metin": "Sabit bir kalori olmasın hastanın bmh ve fiziksel aktivite düzeyine göre enerji hesaplansın.sonrasında sahip olduğu hastalığın beslenme ilkelerine doğru olacak şekilde günlük kkal planlasın (örneğin sadece zayıflama da -500-1000 kkal) gibi"},
+        {"saat": "22:23", "konu": "simvastatin + greyfurt", "metin": "Diğerini yazdigim kitap yanımda değil ona bakacağım tekrar"},
+        {"saat": "22:48", "konu": "enerji (Görev 30 girdisi, kodlanmadı)", "metin": "Ya şimdi şöyle zatwn kadın yaşlıysa eşlik eden net bir hastalık vardır o yüzden hastalığın ilkesindeki yüzdeler referans alınsın"},
+        {"saat": "23:02", "konu": "enerji (Görev 30 girdisi, kodlanmadı)", "metin": "ilk olarak hastanın boy kilo ve yaşına göre BMH hesaplansın\nFiziksel aktivite düzeyine göre tahmini enerji gereksinimi bulunsun.\nEğer kullanıcı sağlıklı herhangi bir kronik rahatsızlığı bulunmayan sadece kilo verme talebinde bulunan birisi ise tahmini enerji gereksiniminden\n-500-1000 kkal çıkartılsın.(diyet enerjisi)\nÇıkan aralıkt BMH tan düşük olmayacak şekilde planlama yapılsın.\nÖrneğin bmh : 1800\nTeh : 2800\nDiyet enerjisi 1800-2300\nBmhtan düşük olmayacak şekilde 1900-2000-2100-2200-2300 kkal diyet yazılabilir hastaya direkt 2100 kkal liste verilerek baslanılabilir\nEnerji gereksinimi düşük olan yaşlılarda malnütrisyon riski bulunan veya kronik hastalığı olan bireylerde (çocuk/yaşlı ) ve gebelerde emzirenlerde bu kilo verme algoritması uygulanmasın diyetisyen değerlendirmesi istensin."}
+      ]
     }
   },
   "uzman_cevaplari_bekleyen": {
@@ -25,8 +52,14 @@
       "terimler": ["kuru kayısı", "muz"],
       "ilaclar": ["ramipril (ACE inhibitörü)", "spironolakton"],
       "kapsam": "yalnız böbrek hastalığı — böbreksiz kullanıcı için cevap bekleniyor (toplu form 6-Açık sorular)",
-      "durum": "kural_yazilmadi",
-      "gerekce": "İlaç kuralı hastalıktan bağımsız tetiklendiği için böbreksiz kullanıcıda Emin değilim'den Dikkat'e inen gevşeme üretiyordu (bağımsız inceleme, Görev 41). ramipril-potassium-salt-substitute:v1 ve spironolactone-potassium-rich-foods:v1 TASLAK (onaylayan=null) kalır. Böbrek profilinde karar Görev 33 mekanizmasıyla Emin değilim."
+      "durum": "kapandi_g44",
+      "gerekce": "İlaç kuralı hastalıktan bağımsız tetiklendiği için böbreksiz kullanıcıda Emin değilim'den Dikkat'e inen gevşeme üretiyordu (bağımsız inceleme, Görev 41). Böbrek profilinde karar Görev 33 mekanizmasıyla Emin değilim.",
+      "cevap_2026_11_08": {
+        "onay_kaynagi": "husna_toplu_2026-11-08",
+        "sayfa_satir": "sayfa 6, satır 8",
+        "cevap": "emin değilim",
+        "uygulama": "Ramipril + potasyumdan zengin besin (muz, kuru kayısı), böbreksiz kullanıcı: ramipril kuralının kapsamı (tuz ikamesi, potasyum takviyesi) dışında kalan besin 'Emin değilim' kalır — eczaci_onayi_bekliyor bayrağı kapsamı açmaz (Görev 44 G1). Spironolakton: kural Kaçın (muz, tuz ikamesi, potasyum takviyesi); çelişkide Kaçın öncelikli (kurucu kararı); listede olmayan potasyumlu besin (kuru kayısı) Emin değilim kalır. Çelişki Hüsna'ya sorulacak: docs/klinik/husna_sorular_2.md madde 3."
+      }
     }
   },
   "compatibility_versions": {
@@ -557,6 +590,7 @@
       },
       "etiket_seviyesi": "etiket seviye vermez (dozun ayarlanması gerekebilir)",
       "kural_seviyesi": "caution (onaylı, Hüsna Gökçel form madde 7)",
+      "eczaci_onayi_bekliyor": true,
       "etiket_ifadesi_alinti_ozet": [
         "p.13 (§7.9): \"Soybean flour, cottonseed meal, walnuts, and dietary fiber may bind and decrease the absorption of SYNTHROID from the gastrointestinal tract.\""
       ]
@@ -573,14 +607,24 @@
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
       "clinical_review_status": "pending",
-      "durum": "taslak_diyetisyen_onayi_bekliyor",
-      "onaylayan": null,
+      "durum": "diyetisyen_onayli_eczaci_bekliyor",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 12 (sayfa 1 satır 13)",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "Onay",
+      "onay_notu": "FDA onaylı levotiroksin ilaç bilgisinde emilimi azaltabilecek besinler arasında belirtilmektedir ancak ceviz tüketiminin tamamen yasaklanması uygun değil",
+      "eczaci_onayi_bekliyor": true,
+      "uzman_formu": {
+        "onay_kaynagi": "husna_toplu_2026-11-08",
+        "madde": 12,
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 12 (sayfa 1 satır 13)",
+        "tarih": "2026-11-08"
+      },
       "kaynak_sha256_dogrulandi": "A55AFC986DAA612B25BB54574A7DACB798D743729316381D4D9F23ADE20451D3",
       "yorumlanan_terimler": {
         "ceviz": "etikette 'walnuts' (birebir karşılık)"
       },
       "etiket_seviyesi": "etiket seviye vermez (dozun ayarlanması gerekebilir)",
-      "kural_seviyesi": "caution (taslak)",
+      "kural_seviyesi": "caution (diyetisyen onaylı, eczacı onayı bekliyor)",
       "etiket_ifadesi_alinti_ozet": [
         "p.13 (§7.9): \"Soybean flour, cottonseed meal, walnuts, and dietary fiber may bind and decrease the absorption of SYNTHROID from the gastrointestinal tract.\""
       ]
@@ -597,17 +641,62 @@
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
       "clinical_review_status": "pending",
-      "durum": "taslak_diyetisyen_onayi_bekliyor",
-      "onaylayan": null,
+      "durum": "diyetisyen_onayli_eczaci_bekliyor",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 13 (sayfa 1 satır 14)",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "Onay",
+      "onay_notu": "Greyfurt suyu, levotiroksinin emilimini geciktirebilir ve biyoyararlanımını azaltabilir.kaynaklarda greyfurt suyu şeklinde geçiyor.",
+      "eczaci_onayi_bekliyor": true,
+      "uzman_formu": {
+        "onay_kaynagi": "husna_toplu_2026-11-08",
+        "madde": 13,
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 13 (sayfa 1 satır 14)",
+        "tarih": "2026-11-08"
+      },
       "kaynak_sha256_dogrulandi": "A55AFC986DAA612B25BB54574A7DACB798D743729316381D4D9F23ADE20451D3",
       "yorumlanan_terimler": {
-        "greyfurt": "etikette YALNIZ 'grapefruit juice' geçer; meyvenin kendisi yorumlanmıştır (sıkı yorum)",
+        "greyfurt": "etikette YALNIZ 'grapefruit juice' geçer; meyvenin kendisi yorumlanmıştır (sıkı yorum; greyfurt suyu dahil)",
         "grapefruit": "etikette 'grapefruit juice'; meyve yorumlanmıştır"
       },
       "etiket_seviyesi": "etiket seviye vermez (dozun ayarlanması gerekebilir)",
-      "kural_seviyesi": "caution (taslak)",
+      "kural_seviyesi": "caution (diyetisyen onaylı, eczacı onayı bekliyor)",
       "etiket_ifadesi_alinti_ozet": [
         "p.13 (§7.9): \"Grapefruit juice may delay the absorption of levothyroxine and reduce its bioavailability.\""
+      ]
+    },
+    "levothyroxine-fiber-absorption:v1": {
+      "source_id": "levothyroxine_fda",
+      "pages": [
+        13
+      ],
+      "sections": [
+        "7.9 Drug-Food Interactions"
+      ],
+      "evidence_summary": "Etiket (SYNTHROID §7.9): pamuk tohumu küspesi ve diyet lifi emilimi azaltabilir (gastrointestinal sistemden bağlanarak). Hüsna formuna göre pamuk tohumu küspesi ve yüksek lifli besinler için Dikkat kuralı (Görev 44). 'yüksek lifli besinler' genel bir ifadedir; hangi besinlerin bu gruba girdiği listelenmedi (liste üretilmedi).",
+      "evidence_class": "regulatory_label",
+      "verification_status": "source_verified",
+      "clinical_review_status": "pending",
+      "durum": "diyetisyen_onayli_eczaci_bekliyor",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 14 (sayfa 1 satır 15)",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "Onay",
+      "onay_notu": "kural olarak eklensin.kaynakta ilacın dozunda değişikliğe ihtiyaç duyulabilir şeklinde geçiyor.",
+      "eczaci_onayi_bekliyor": true,
+      "uzman_formu": {
+        "onay_kaynagi": "husna_toplu_2026-11-08",
+        "madde": 14,
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 14 (sayfa 1 satır 15)",
+        "tarih": "2026-11-08"
+      },
+      "kaynak_sha256_dogrulandi": "A55AFC986DAA612B25BB54574A7DACB798D743729316381D4D9F23ADE20451D3",
+      "yorumlanan_terimler": {
+        "pamuk tohumu küspesi": "etikette 'cottonseed meal' (birebir karşılık)",
+        "yüksek lifli besinler": "etikette 'dietary fiber'; genel ifade, besin listesi verilmedi (terim yalnız yazıldığı gibi eşleşir)"
+      },
+      "etiket_seviyesi": "etiket seviye vermez (dozun ayarlanması gerekebilir)",
+      "kural_seviyesi": "caution (diyetisyen onaylı, eczacı onayı bekliyor)",
+      "etiket_ifadesi_alinti_ozet": [
+        "p.13 (§7.9): \"Soybean flour, cottonseed meal, walnuts, and dietary fiber may bind and decrease the absorption of SYNTHROID from the gastrointestinal tract.\""
       ]
     },
     "ciprofloxacin-dairy-alone-timing:v2": {
@@ -635,10 +724,21 @@
         "7.3 Adrenergic and Serotonergic Agents",
         "Patient Counseling Information"
       ],
-      "evidence_summary": "Linezolid tedavisinde yüksek tiramin içeren gıdaların büyük miktarda tüketiminden kaçınılmalıdır.",
+      "evidence_summary": "Linezolid tedavisinde yüksek tiramin içeren gıdaların büyük miktarda tüketiminden kaçınılmalıdır. Görev 44: Hüsna'nın eklediği terimler (olgunlaştırılmış peynir, fermente et, kurutulmuş et, lahana turşusu) mevcut terimlere EKLENDİ; mevcut terim silinmedi.",
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
-      "clinical_review_status": "pending"
+      "clinical_review_status": "pending",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 15 (sayfa 1 satır 16)",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "Düzelt",
+      "onay_notu": "FDA etiketinde özellikle yüksek tiramin içeren besin ve içeceklerin büyük miktarlarda tüketilmemesi gerektiği belirtilmektedir.Olgunlaştırılmış peynirler,fermente ve kurutulmuş etler,lahana turşusu.",
+      "onay_kapsami": "Ekleme (sıkılaştırma). Kural seviyesi (Kaçın) ve önceki onay durumu değişmedi; eczaci_onayi_bekliyor bayrağı konmadı (kural zaten onaylı çalışıyordu, bayrak kapsamı daraltırdı).",
+      "uzman_formu": {
+        "onay_kaynagi": "husna_toplu_2026-11-08",
+        "madde": 15,
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 15 (sayfa 1 satır 16)",
+        "tarih": "2026-11-08"
+      }
     },
     "ramipril-potassium-salt-substitute:v1": {
       "source_id": "ramipril_fda",
@@ -654,8 +754,18 @@
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
       "clinical_review_status": "pending",
-      "durum": "taslak_diyetisyen_onayi_bekliyor",
-      "onaylayan": null
+      "durum": "diyetisyen_onayli_eczaci_bekliyor",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 1 (sayfa 1 satır 2)",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "Onay",
+      "onay_notu": "yüksek potasyumlu besinlerle veya potasyum destekleri ile beraber alımına dikkat edilmelidir.tuz ikamelerinden kaçınılmalıdır ve yeterli hidrasyon mutlaka sağlanmalıdır.Potasyum içeren besinlerin doğrudan yasaklanması uygun değildir.",
+      "eczaci_onayi_bekliyor": true,
+      "uzman_formu": {
+        "onay_kaynagi": "husna_toplu_2026-11-08",
+        "madde": 1,
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 1 (sayfa 1 satır 2)",
+        "tarih": "2026-11-08"
+      }
     },
     "spironolactone-potassium-rich-foods:v1": {
       "source_id": "spironolactone_fda",
@@ -669,12 +779,24 @@
         "7.1 Drugs and Supplements Increasing Serum Potassium",
         "17 Patient Counseling Information"
       ],
-      "evidence_summary": "Etiket: potasyum takviyesi, potasyumlu tuz ikameleri ve potasyumdan zengin diyet hiperkalemi riskini artırır; hasta potasyum takviyelerinden ve yüksek potasyumlu besinlerden kaçınmaya yönlendirilir. 'muz' etikette adıyla geçmez; yüksek potasyumlu besin örneğidir (diyetisyen onayı gerekir).",
+      "evidence_summary": "Etiket: potasyum takviyesi, potasyumlu tuz ikameleri ve potasyumdan zengin diyet hiperkalemi riskini artırır; hasta potasyum takviyelerinden ve yüksek potasyumlu besinlerden kaçınmaya yönlendirilir. 'muz' etikette adıyla geçmez; yüksek potasyumlu besin örneğidir. Görev 44: seviye Dikkat → Kaçın (Hüsna: kaçınılmalıdır; kurucu kararı: kapsam şimdilik yalnız tuz ikamesi, potasyum takviyesi ve muz; diğer potasyumdan zengin besin listesi Hüsna'dan beklenir).",
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
       "clinical_review_status": "pending",
-      "durum": "taslak_diyetisyen_onayi_bekliyor",
-      "onaylayan": null
+      "durum": "diyetisyen_onayli_eczaci_bekliyor",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 2 (sayfa 1 satır 3)",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "Düzelt",
+      "onay_notu": "potasyumdan zengin besinlerden ,takviyelerinden ve tuz ikamelerinden kaçınılmalıdır.Aşırı potasyum alımı, spironolakton alan hastalarda hiperkalemiye neden olabilir.Diğer potasyum içeriği yüksek olan besinler de örnek olarak mutlaka verilmeli.",
+      "degisiklik_notu": "2026-11-08: kural kimliği v1 olarak KALDI (kurucu kararı); seviye Dikkat → Kaçın aynı kimlikte değişti. Dayanak: Hüsna Gökçel toplu formu husna_toplu_2026-11-08.xlsx, sha256 7587E1F87A77D567FA90CE7C2F6DDEA9A09BF1BEE7C57E15FA44CE97419C3C13, sayfa 1 satır 3 (madde 2, Düzelt).",
+      "onay_kapsami": "Kaçın kapsamı yalnız: tuz ikamesi, potasyumlu tuz, potasyum takviyesi, potasyum klorür, muz. Diğer potasyumdan zengin besinler mevcut davranışta kalır (Görev 44 kararı 7); liste Hüsna'dan beklenir (docs/klinik/husna_sorular_2.md madde 2).",
+      "eczaci_onayi_bekliyor": true,
+      "uzman_formu": {
+        "onay_kaynagi": "husna_toplu_2026-11-08",
+        "madde": 2,
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 2 (sayfa 1 satır 3)",
+        "tarih": "2026-11-08"
+      }
     },
     "lithium-sodium-intake-consistency:v1": {
       "source_id": "lithium_fda",
@@ -690,8 +812,37 @@
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
       "clinical_review_status": "pending",
-      "durum": "taslak_diyetisyen_onayi_bekliyor",
-      "onaylayan": null
+      "durum": "diyetisyen_onayli_eczaci_bekliyor",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 3 (sayfa 1 satır 4)",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "Onay",
+      "onay_notu": "tuz ve sıvı alımı sabit tutulmalı.tuzsuz diyet veya yetersiz sodyumdan ve kafeinden kaçınılmalı.'tuzsuz diyet 'uyarısı kalabilir.ayrıca bu ilacın kullanımında yüksek tuzun tüketilmesi gerektiği anlamına gelmez. amaç, sodyum alımının ani değişiklik göstermemesidir.buda not şeklinde eklenebilir.",
+      "eczaci_onayi_bekliyor": true,
+      "uzman_formu": {
+        "onay_kaynagi": "husna_toplu_2026-11-08",
+        "madde": 3,
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 3 (sayfa 1 satır 4)",
+        "tarih": "2026-11-08"
+      }
+    },
+    "lithium-caffeine-intake:v1": {
+      "evidence_summary": "Uzman cevabı (form madde 3, sayfa 1 satır 4): lityum kullanımında kafeinden kaçınılmalı. Yalnız uzman formu; FDA lityum etiketi sayfa referansı bu kural için kaydedilmedi (mevcut etiket sayfaları tuz/sıvı kuralına aittir). Seviye Dikkat (Görev 44).",
+      "evidence_class": "expert_form",
+      "verification_status": "expert_form_sha256_verified",
+      "clinical_review_status": "pending",
+      "durum": "diyetisyen_onayli_eczaci_bekliyor",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 3 (sayfa 1 satır 4)",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "Onay",
+      "onay_notu": "tuz ve sıvı alımı sabit tutulmalı.tuzsuz diyet veya yetersiz sodyumdan ve kafeinden kaçınılmalı.",
+      "onay_kapsami": "Terimler: kafein ve intolerans listesindeki Hüsna-onaylı çekirdek kafein kaynakları (kahve, enerji içeceği, siyah çay, yeşil çay, kola, bitter çikolata). 'soda/meşrubat/dondurulmuş tatlı' intolerans listesine özgüdür, kafein kaynağı sayılmadığı için ilaç kuralına alınmadı.",
+      "eczaci_onayi_bekliyor": true,
+      "uzman_formu": {
+        "onay_kaynagi": "husna_toplu_2026-11-08",
+        "madde": 3,
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 3 (sayfa 1 satır 4)",
+        "tarih": "2026-11-08"
+      }
     },
     "losartan-potassium-salt-substitute:v1": {
       "source_id": "losartan_fda",
@@ -709,8 +860,18 @@
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
       "clinical_review_status": "pending",
-      "durum": "taslak_diyetisyen_onayi_bekliyor",
-      "onaylayan": null,
+      "durum": "diyetisyen_onayli_eczaci_bekliyor",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 4 (sayfa 1 satır 5)",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "Onay",
+      "onay_notu": "Losartan kullanımı serum potasyum düzeyinde artışa neden olabilir.potasyum içeren tuz ikameleri ve potasyum takviyeleri hiperkalemi riskini artırabileceğinden dikkatli kullanılmalıdır.",
+      "eczaci_onayi_bekliyor": true,
+      "uzman_formu": {
+        "onay_kaynagi": "husna_toplu_2026-11-08",
+        "madde": 4,
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 4 (sayfa 1 satır 5)",
+        "tarih": "2026-11-08"
+      },
       "yorumlanan_terimler": {
         "tuz ikamesi": "etikette 'salt substitutes containing potassium'in Türkçe karşılığı (ramipril kuralıyla aynı)",
         "potasyumlu tuz": "aynı ifadenin eş anlamlısı; etikette birebir geçmez",
@@ -732,8 +893,18 @@
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
       "clinical_review_status": "pending",
-      "durum": "taslak_diyetisyen_onayi_bekliyor",
-      "onaylayan": null,
+      "durum": "diyetisyen_onayli_eczaci_bekliyor",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 5 (sayfa 1 satır 6)",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "Onay",
+      "onay_notu": "tuz ikameleri ve potasyum takviyeleri hiperkalemi riskini artırabilir. Ürünlerin kullanımı öncesinde hekim değerlendirmesi yapılmalıdır. potasyum içeren doğal besinler ise bireyin böbrek fonksiyonları ve laboratuvar sonuçlarına göre değerlendirilmelidir.",
+      "eczaci_onayi_bekliyor": true,
+      "uzman_formu": {
+        "onay_kaynagi": "husna_toplu_2026-11-08",
+        "madde": 5,
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 5 (sayfa 1 satır 6)",
+        "tarih": "2026-11-08"
+      },
       "yorumlanan_terimler": {
         "tuz ikamesi": "etikette 'salt substitutes containing potassium'in Türkçe karşılığı",
         "potasyumlu tuz": "aynı ifadenin eş anlamlısı; etikette birebir geçmez",
@@ -757,14 +928,24 @@
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
       "clinical_review_status": "pending",
-      "durum": "taslak_diyetisyen_onayi_bekliyor",
-      "onaylayan": null,
+      "durum": "diyetisyen_onayli_eczaci_bekliyor",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 6 (sayfa 1 satır 7)",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "Onay",
+      "onay_notu": "",
+      "eczaci_onayi_bekliyor": true,
+      "uzman_formu": {
+        "onay_kaynagi": "husna_toplu_2026-11-08",
+        "madde": 6,
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 6 (sayfa 1 satır 7)",
+        "tarih": "2026-11-08"
+      },
       "yorumlanan_terimler": {
         "greyfurt": "etikette 'grapefruit' ve 'grapefruit juice' geçer; Türkçe karşılık",
         "grapefruit": "etikette birebir"
       },
       "etiket_seviyesi": "avoid",
-      "kural_seviyesi": "avoid (taslak)",
+      "kural_seviyesi": "avoid (diyetisyen onaylı, eczacı onayı bekliyor)",
       "etiket_ifadesi_alinti_ozet": [
         "p.5 (§7.1): \"The concomitant use of MITIGARE and CYP3A4 inhibitors (e.g., clarithromycin, ketoconazole, grapefruit juice, erythromycin, verapamil, etc.) should be avoided\"",
         "p.13 (§17): \"Grapefruit and grapefruit juice may also interact and should not be consumed during treatment with MITIGARE.\""
@@ -813,14 +994,24 @@
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
       "clinical_review_status": "pending",
-      "durum": "taslak_diyetisyen_onayi_bekliyor",
-      "onaylayan": null,
+      "durum": "diyetisyen_onayli_eczaci_bekliyor",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 8 (sayfa 1 satır 9)",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "Onay",
+      "onay_notu": "Greyfurt tüketimi takrolimusun kan düzeyini artırarak toksisite ve ciddi yan etki riskini yükseltebilir",
+      "eczaci_onayi_bekliyor": true,
+      "uzman_formu": {
+        "onay_kaynagi": "husna_toplu_2026-11-08",
+        "madde": 8,
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 8 (sayfa 1 satır 9)",
+        "tarih": "2026-11-08"
+      },
       "yorumlanan_terimler": {
         "greyfurt": "etikette 'grapefruit' ve 'grapefruit juice'; Türkçe karşılık",
         "grapefruit": "etikette birebir"
       },
       "etiket_seviyesi": "avoid",
-      "kural_seviyesi": "avoid (taslak)",
+      "kural_seviyesi": "avoid (diyetisyen onaylı, eczacı onayı bekliyor)",
       "etiket_ifadesi_alinti_ozet": [
         "p.6 (§2.1): \"Patients should not eat grapefruit or drink grapefruit juice in combination with PROGRAF\"",
         "p.29 (Tablo 15, §7.2): \"Avoid grapefruit or grapefruit juice.\""
@@ -840,14 +1031,24 @@
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
       "clinical_review_status": "pending",
-      "durum": "taslak_diyetisyen_onayi_bekliyor",
-      "onaylayan": null,
+      "durum": "diyetisyen_onayli_eczaci_bekliyor",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 9 (sayfa 1 satır 10)",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "Onay",
+      "onay_notu": "",
+      "eczaci_onayi_bekliyor": true,
+      "uzman_formu": {
+        "onay_kaynagi": "husna_toplu_2026-11-08",
+        "madde": 9,
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 9 (sayfa 1 satır 10)",
+        "tarih": "2026-11-08"
+      },
       "yorumlanan_terimler": {
         "greyfurt": "etikette 'grapefruit' ve 'grapefruit juice'; Türkçe karşılık",
         "grapefruit": "etikette birebir"
       },
       "etiket_seviyesi": "avoid",
-      "kural_seviyesi": "avoid (taslak)",
+      "kural_seviyesi": "avoid (diyetisyen onaylı, eczacı onayı bekliyor)",
       "etiket_ifadesi_alinti_ozet": [
         "p.16 (Drug Interactions): \"Grapefruit and grapefruit juice affect metabolism, increasing blood concentrations of cyclosporine, thus should be avoided.\""
       ]
@@ -866,8 +1067,18 @@
       "evidence_class": "regulatory_label",
       "verification_status": "source_verified",
       "clinical_review_status": "pending",
-      "durum": "taslak_diyetisyen_onayi_bekliyor",
-      "onaylayan": null,
+      "durum": "diyetisyen_onayli_eczaci_bekliyor",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 10 (sayfa 1 satır 11)",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "Onay",
+      "onay_notu": "Alkol ürik asit seviyelerini artırabilir ve allopurinolün etkinliğini etkileyebilir hemde ilacın yan etkilerinden birisi uyuşukluktur alkol alımı bu durumu arttırabilir",
+      "eczaci_onayi_bekliyor": true,
+      "uzman_formu": {
+        "onay_kaynagi": "husna_toplu_2026-11-08",
+        "madde": 10,
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form madde 10 (sayfa 1 satır 11)",
+        "tarih": "2026-11-08"
+      },
       "yorumlanan_terimler": {
         "alkol": "etikette birebir: 'alcohol'",
         "bira": "alkollü içecek adı; etikette geçmez, yorumlanmıştır; yanlış-pozitif olabilir (alkolsüz bira, bira mayası) — muhafazakâr yön, kabul",
@@ -892,8 +1103,16 @@
       "evidence_class": "clinical_guideline",
       "verification_status": "source_verified",
       "clinical_review_status": "pending",
-      "durum": "taslak_diyetisyen_onayi_bekliyor",
-      "onaylayan": null,
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 2 satır 2",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "Onay",
+      "uzman_formu": {
+        "onay_kaynagi": "husna_toplu_2026-11-08",
+        "sayfa_satir": "sayfa 2, satır 2",
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 2 satır 2",
+        "tarih": "2026-11-08"
+      },
       "yorumlanan_terimler": {
         "tuz ikamesi": "kılavuzda 'salt substitutes made with potassium chloride'in Türkçe karşılığı",
         "potasyumlu tuz": "aynı ifadenin eş anlamlısı; kılavuzda birebir geçmez",
@@ -913,9 +1132,18 @@
       "evidence_class": "national_clinical_protocol",
       "verification_status": "source_verified",
       "clinical_review_status": "pending",
-      "durum": "taslak_diyetisyen_onayi_bekliyor",
-      "onaylayan": null,
+      "durum": "diyetisyen_onayli",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 2 satır 3, 4, 5",
+      "onay_kaynagi": "husna_toplu_2026-11-08",
+      "onay_cevabi": "Onay",
+      "uzman_formu": {
+        "onay_kaynagi": "husna_toplu_2026-11-08",
+        "sayfa_satir": "sayfa 2, satır 3, 4, 5",
+        "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 2 satır 3, 4, 5",
+        "tarih": "2026-11-08"
+      },
       "yorumlanan_terimler": {
+        "sucuk": "işlenmiş et örneği; protokolde geçmez, Hüsna'nın isteğiyle eklendi (sayfa 2 satır 5: 'işlenmiş et ürünlerinde fosfat katkısı vardır dolayısıyla kurala dahil edilsin')",
         "yumurta sarısı": "protokolde adıyla geçer",
         "hazır işlenmiş gıda": "protokolde birebir: 'hazır-işlenmiş gıdalar'",
         "işlenmiş gıda": "aynı ifadenin kısa yazımı",

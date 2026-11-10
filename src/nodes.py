@@ -22,6 +22,7 @@ from src.medical_knowledge.safety_checker import check_medication_food_safety, m
 from src.quality.food_constraints import (
     avoided_ingredients_in_text,
     generate_with_safety_repair_sync,
+    otomatik_uretim_engeli,
     resolve_food_constraints,
     ResolvedFoodConstraints,
 )
@@ -790,6 +791,19 @@ def mutfak_sefi_node(state: AgentState) -> dict:
     constraints = resolve_food_constraints(quality_profile)
     ilaclar = state.get("ilaclar") or quality_profile.get("ilaclar") or []
 
+    if engel := otomatik_uretim_engeli(constraints):
+        # Görev 44: kalıtsal/genel fruktozda LLM'e hiç gidilmez; diyetisyene yönlendirme (fail-closed).
+        return _governance_update(
+            state,
+            "FinalAnswerBlocked",
+            "chef_capability",
+            status="blocked",
+            metadata={"reasons": ["otomatik_uretim_engeli"], "repairs": 0},
+            guvenli_mi=False,
+            uyari_mesaji=engel,
+            tarif_metni=engel,
+        )
+
     base_prompt = f"""
     You are an expert Clinical Dietitian and Master Chef. Create a detailed recipe for the meal provided.
     If the meal name looks like a full paragraph instead of a name, extract the main dish idea and write a recipe for it.
@@ -934,6 +948,7 @@ def aile_ortak_menu_olustur(
     unresolved: list[str] = []
     unresolved_alerji: list[str] = []
     evidence: list[dict] = []
+    liste_disi: list[str] = []
 
     if family_profiles:
         for prof in family_profiles:
@@ -946,6 +961,7 @@ def aile_ortak_menu_olustur(
             considerations.extend(fc.health_considerations)
             unresolved.extend(fc.unresolved_profile_items)
             unresolved_alerji.extend(fc.unresolved_allergy_items)
+            liste_disi.extend(fc.liste_disi_belirsiz)
             evidence.extend(fc.evidence)
 
     if profil_ozeti_listesi:
@@ -978,6 +994,7 @@ def aile_ortak_menu_olustur(
         health_considerations=_dedupe_list(considerations),
         unresolved_profile_items=_dedupe_list(unresolved),
         unresolved_allergy_items=_dedupe_list(unresolved_alerji),
+        liste_disi_belirsiz=_dedupe_list(liste_disi),
         evidence=tuple(evidence),
     )
 

@@ -18,6 +18,55 @@
       "etiket": "Sülfit",
       "ingredient_groups": ["sulphite"],
       "aciklama": "Sülfit içeren kuru meyve, şarap, sirke, turşu gibi ürünlerde rahatsızlık. Sülfit alerjiniz varsa bunu Alerjiler bölümüne yazın."
+    },
+    {
+      "id": "fruktoz_kalitsal",
+      "etiket": "Kalıtsal fruktoz intoleransı",
+      "ingredient_groups": ["fructose"],
+      "aciklama": "Doktor tarafından konmuş kalıtsal fruktoz intoleransında listedeki besinlerden kaçınılır. Listede olmayan besinler için de kesin bir değerlendirme yapılamaz; doktorunuza ya da diyetisyeninize danışın.",
+      "seviye": "kacin",
+      "liste_disi": "emin_degilim",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), WhatsApp 2026-11-08 22:17 ('kalıtsal fruktoz int ise bunlar kaçındır'); liste: form sayfa 4 satır 2; listede olmayan besin Emin değilim: kurucu kararı (Görev 44 G3)"
+    },
+    {
+      "id": "fruktoz_emilim",
+      "etiket": "Fruktoz intoleransı (emilim bozukluğu)",
+      "ingredient_groups": ["fructose"],
+      "aciklama": "Fruktozun yeterince emilememesi. Listedeki besinler porsiyon kontrolüyle tüketilir.",
+      "seviye": "dikkat",
+      "uyari": "Bu besin fruktoz içerir; porsiyon kontrolüyle tüketin.",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), WhatsApp 2026-11-08 22:17 ('sadece intolerans ise pors kontrolü ile dikkat diyebiliriz'); liste: form sayfa 4 satır 2"
+    },
+    {
+      "id": "fruktoz",
+      "etiket": "Fruktoz intoleransı (türünü bilmiyorum)",
+      "ingredient_groups": ["fructose"],
+      "aciklama": "Fruktoz intoleransının kalıtsal mı yoksa emilim bozukluğu mu olduğunu bilmiyorsanız bunu doktorunuza ya da diyetisyeninize sorun. Öğrenene kadar en temkinli seviye uygulanır.",
+      "seviye": "kacin",
+      "liste_disi": "emin_degilim",
+      "tur_sorulmali": true,
+      "onaylayan": "Hüsna Gökçel (diyetisyen), WhatsApp 2026-11-08 22:17 ('bunun ayrımını soralım hatta uygulamada'); tür bilinmeyince Kaçın: kurucu kararı (Görev 44)"
+    },
+    {
+      "id": "histamin",
+      "etiket": "Histamin intoleransı",
+      "ingredient_groups": ["histamine"],
+      "aciklama": "Histamin içeren ya da histamin salgılatan besinlerde rahatsızlık.",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 3"
+    },
+    {
+      "id": "fodmap",
+      "etiket": "FODMAP hassasiyeti",
+      "ingredient_groups": ["fodmap"],
+      "aciklama": "Fermente olabilen karbonhidratlara (FODMAP) hassasiyet.",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 4"
+    },
+    {
+      "id": "kafein",
+      "etiket": "Kafein hassasiyeti",
+      "ingredient_groups": ["caffeine"],
+      "aciklama": "Kahve, çay, kola ve benzeri kafein içeren yiyecek ve içeceklerde rahatsızlık.",
+      "onaylayan": "Hüsna Gökçel (diyetisyen), 2026-11-08, form sayfa 4 satır 5"
     }
   ]
 }

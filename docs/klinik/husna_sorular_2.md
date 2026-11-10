@@ -1,0 +1,53 @@
+# Hüsna'ya sorular — 2. tur (Görev 44, 8 Kasım 2026)
+
+Kaynak form: `data/klinik_onay/husna_toplu_2026-11-08.xlsx` (sha256 `7587e1f87a77d567fa90ce7c2f6ddea9a09bf1bee7c57e15fa44ce97419c3c13`).
+Bu sorular, formda ve WhatsApp mesajlarında açık kalan ya da birbiriyle çelişen noktalardır. Cevap gelene kadar ilgili davranış temkinli tarafta kalır.
+
+## 1. Ceviz alerjisi ↔ hindistan cevizi
+Hindistan cevizi "ağaç yemişi" alerjisi kapsamından çıkarıldı (Dikkat + nadir çapraz reaksiyon notu).
+Yalnızca **ceviz** alerjisi olan kullanıcıda hindistan cevizi şimdilik **Kaçın** kalıyor.
+Soru: Ceviz alerjisinde de hindistan cevizi Dikkat olabilir mi?
+
+## 2. Spironolakton: potasyumdan zengin besin listesi
+Spironolakton Kaçın kapsamı şimdilik yalnız tuz ikamesi, potasyum takviyesi ve muz.
+Formda "diğer potasyum içeriği yüksek besinler de örnek olarak mutlaka verilmeli" denmiş; onaylı bir liste repoda yok ve biz üretmiyoruz.
+Soru: Hangi besinler bu listeye girsin? (Liste, Kaçın seviyesinde mi olmalı?)
+
+## 3. Spironolakton Kaçın ↔ "Emin değilim" (M2) çelişkisi
+Böbrek hastalığı olmayan kullanıcıda spironolakton + potasyumdan zengin besin için Hüsna "Emin değilim" demişti (sayfa 6, satır 8).
+Spironolakton kuralı Kaçın yapıldığı için muz bu kullanıcıda **Kaçın** çıkıyor (kurucu kararı: Kaçın öncelikli). Kuru kayısı gibi listede olmayan besinler Emin değilim kalıyor.
+Soru: Böbreksiz kullanıcıda spironolakton + muz için Kaçın uygun mu, yoksa Emin değilim mi kalsın?
+
+## 4. Sodyum sayı çelişkisi
+Motorun mevcut sınırları: hipertansiyon 1500 mg/gün (Hüsna, 2026-10-30, madde 16), diyabet 2000 mg/gün.
+Kombinasyon sayfasında: KBH+HT "2 g'ın altında", Diyabet+HT "2300 mg'ın altında" yazıyor.
+Ekranda sayı gösterilmiyor; motor sınırları değişmedi.
+Soru: Kombinasyonlarda hangisi geçerli? HT varsa 1500 mg her zaman mı baskın?
+
+## 5. Hemodiyaliz sodyum satırı
+Formdaki not: "diyaliz sırasında hastada hipotansiyon oluştuğundan yüksek sodyumlu besinler önerilir" ve aynı satırda "genelde tuzsuz diyet verilir".
+İki cümle birbiriyle çelişiyor ve sayılar birimsiz ("1.2 stabil"). Bu satır hasta metninden **çıkarıldı**.
+Soru: Hemodiyaliz için hasta metni ne olmalı? Birim ve koşullar nedir?
+
+## 6. Simvastatin + greyfurt
+Simvastatin Kaçın (taslak) kalıyor. Hüsna kaynağa (kitabına) tekrar bakacak (WhatsApp 22:23).
+Formdaki not: yüksek miktarda greyfurt suyu (>946 ml/gün), tüm statinler tek grupta olmasın.
+Soru: Simvastatin için Kaçın mı Dikkat mi? Miktar eşiği kuralda yer alsın mı?
+
+## 7. Kalıtsal fruktoz intoleransı: sakaroz / sorbitol
+Hüsna'nın listesi: elma, armut, mango, karpuz, bal, agave şurubu, yüksek fruktozlu mısır şurubu, pekmez, üzüm, incir, tatlı meyveler.
+Kalıtsal fruktoz intoleransında sakaroz (sofra şekeri) ve sorbitol de sorun olabilir; listede yok ve biz eklemiyoruz.
+Bu profilde listede olmayan besin "Emin değilim" kalıyor.
+Soru: Kalıtsal fruktoz için tam liste nedir (sakaroz, sorbitol, diğer)?
+
+## 8. Enerji (Görev 30 girdisi, kodlanmadı)
+Hüsna'nın mesajları `docs/klinik/gorev30_girdileri.md` içinde birebir duruyor. Açık kalanlar:
+- (a) Başlangıç kalorisi her zaman aralığın ortası mı? **Kısmen cevaplandı** (8 Kasım 23:10: ortadan başlanabilir, geri dönüşe göre yeniden düzenlenir, BMH'nin altına inilmez).
+- (b) Kronik hastalığı olup kilo vermek istemeyen kullanıcıda hedef toplam enerji harcaması (TEH) mı, yoksa diyetisyene yönlendirme mi?
+- (c) "Yaşlı" ve "çocuk" için yaş sınırları nedir? **Kısmen cevaplandı** (8 Kasım 23:13: 1–10 çocuk, 10–18 adölesan, 18–64 yetişkin, 65–74 yaşlı). Açık kalanlar: 75+ sınıfı nedir; adölesan (10–18) kilo verme algoritmasının dışında mı?
+- Açık kalan (b): kronik hastalıklı + kilo vermek istemeyen kullanıcının hedefi (kronik rahatsızlığı olmayan için TEH doğrudan kullanılabilir — 23:11).
+- Geçici kural (Görev 30 tasarımına kadar): ≥65 ve <18 diyetisyene yönlendirilir.
+
+## 9. Kalıtsal fruktoz — plan yönlendirmesi (Görev 44, kurucu kararı)
+Kalıtsal fruktoz ve türü seçilmemiş genel fruktoz kullanıcısında otomatik plan/tarif üretilmiyor; "Kalıtsal fruktoz intoleransında beslenme planını diyetisyeninle birlikte hazırlaman gerekir." gösteriliyor. Besin kararı ve menü analizi "Emin değilim" ile sürüyor.
+Soru: Bu yönlendirme doğru mu, yoksa plan belirli bir güvenli besin listesiyle üretilebilir mi?

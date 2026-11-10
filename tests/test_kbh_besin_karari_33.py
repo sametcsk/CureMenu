@@ -79,11 +79,13 @@ def test_bobrek_profilinde_hicbir_besin_dikkat_ya_da_kisit_yok_almaz():
             assert kart.karar in (EMIN_DEGIL, KACIN), (profil, kart.yemek, kart.karar)
 
 
-def test_bobrek_ozel_kurallari_taslak_ve_kacin_degil():
+def test_bobrek_ozel_kurallari_onayli_ve_kacin_degil():
+    """Görev 44: Hüsna Gökçel 2026-11-08 formuyla onayladı; seviye Dikkat AYNEN (gevşeme/sıkılaşma yok)."""
     kurallar = {r["rule_id"]: r for r in json.loads((KOK / "src/rules/food_constraints.json").read_text("utf-8"))["profile_rules"]
                 if r["rule_id"].startswith("disease-kidney-")}
     for kimlik in ("disease-kidney-potassium-salt-substitute:v1", "disease-kidney-phosphate-additive:v1"):
-        assert kurallar[kimlik]["onaylayan"] is None and kurallar[kimlik]["outcome"] == "caution"
+        assert kurallar[kimlik]["onaylayan"].startswith("Hüsna Gökçel (diyetisyen), 2026-11-08")
+        assert kurallar[kimlik]["outcome"] == "caution"
     assert "kbh" in kurallar[KBH_KURAL_KIMLIGI]["profile_aliases"]
     assert all(k.karar != KACIN for k in _kartlar(["KBH"]))
 
@@ -95,7 +97,7 @@ def test_bobrek_kurallarinin_kaniti_kayitli_ve_kaynak_dosyasi_dogrulanir():
     kurallar = {r["rule_id"] for r in json.loads((KOK / "src/rules/food_constraints.json").read_text("utf-8"))["profile_rules"]}
     for kimlik, k in kayit["hastalik_kurallari"].items():
         kaynak = kayit["sources"][k["source_id"]]
-        assert kimlik in kurallar and k["onaylayan"] is None
+        assert kimlik in kurallar and k["onaylayan"].startswith("Hüsna Gökçel (diyetisyen), 2026-11-08")
         assert set(k["pages"]) <= set(kaynak["included_pages"])
         pdf = KOK / "data/rag_candidates/official" / kaynak["filename"]
         if pdf.exists():  # data/rag_candidates git'te değil; yerelde varsa sha256 tutmalı

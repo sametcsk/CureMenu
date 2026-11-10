@@ -5,7 +5,7 @@ from typing import Any
 
 from src.medical_knowledge.normalizer import normalize_text
 from src.quality.turkce_eslestirici import normalize, terim_deseni
-from src.messages import TASLAK_KURAL_NOTU
+from src.messages import ECZACI_INCELEMESI_NOTU, TASLAK_KURAL_NOTU
 from src.medical_knowledge.provenance import get_rule_provenance, rule_provenance_version
 from src.rules.registry import load_medications_unified
 
@@ -87,17 +87,32 @@ def kural_metni(kural: dict[str, Any]) -> str:
     metin = str(kural.get("explanation") or "")
     if metin and kural_taslak_mi(str(kural.get("rule_id") or "")):
         return f"{metin} {TASLAK_KURAL_NOTU}"
+    if metin and eczaci_onayi_bekliyor_mu(str(kural.get("rule_id") or "")):
+        return f"{metin} {ECZACI_INCELEMESI_NOTU}"
     return metin
 
 
+def eczaci_onayi_bekliyor_mu(rule_id: str) -> bool:
+    """Görev 44: diyetisyen onaylı ama klinik eczacı (ulaşılamadı) onayı bekleyen kural. Bayrak yalnız eczacı onayıyla kalkar."""
+    kayit = get_rule_provenance(rule_id)
+    # Fail-closed: "true" gibi metin/rakam da bayrağı AÇIK sayar; yalnız anahtarın yokluğu ya da False/None/boş kapatır.
+    return isinstance(kayit, dict) and bool(kayit.get("eczaci_onayi_bekliyor"))
+
+
+def kapsam_onayli_mi(rule_id: str) -> bool:
+    """Kural, KURALI OLMAYAN besinde "kayıtlı kısıt yok" diyebilecek kadar onaylı mı? Taslak ya da eczacı onayı
+    bekleyen kural eşleşen besinde kendi seviyesini verir ama eşleşmeyen besinin kapsamını açmaz."""
+    return not kural_taslak_mi(rule_id) and not eczaci_onayi_bekliyor_mu(rule_id)
+
+
 def taslak_ilac_mi(normalized_name: str | None) -> bool:
-    """İlacın karar etkili TÜM kuralları taslak mı? Karar kural bazındadır (Görev 36):
+    """İlacın karar etkili kurallarından HİÇBİRİ kapsam açacak kadar onaylı değil mi? Karar kural bazındadır (Görev 36):
     - eşleşen kural kendi seviyesini verir; taslak kural yalnız sıkılaştırır (`highest_severity` en sıkıyı alır);
-    - eşleşme yokken ilacın en az bir ONAYLI kuralı varsa mevcut onaylı davranış (bu işlev False);
-    - eşleşme yokken tüm kuralları taslaksa "Emin değilim" (bu işlev True): kapsam dar tutulur,
-      eşleşmeyen besin için "kayıtlı kısıt yok" denemez. Kuralı olmayan ilaç taslak sayılmaz."""
+    - eşleşme yokken ilacın en az bir TAM onaylı kuralı varsa mevcut onaylı davranış (bu işlev False);
+    - eşleşme yokken tüm kuralları taslak ya da eczacı onayı bekliyorsa "Emin değilim" (bu işlev True): kapsam dar
+      tutulur, eşleşmeyen besin için "kayıtlı kısıt yok" denemez (Görev 44, G1). Kuralı olmayan ilaç taslak sayılmaz."""
     kurallar = rules_for_medication(normalized_name)
-    return bool(kurallar) and all(kural_taslak_mi(k.rule_id) for k in kurallar)
+    return bool(kurallar) and not any(kapsam_onayli_mi(k.rule_id) for k in kurallar)
 
 
 def match_rules(normalized_medications: list[str], food_text: str) -> list[dict[str, Any]]:

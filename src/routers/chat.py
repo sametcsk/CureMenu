@@ -32,7 +32,7 @@ from src.curebot_tools import CureBotContext, curebot_araclari_calistir, curebot
 from src.nodes import _quality_profile_from_snapshot
 from src.quality.policy_engine import PolicyEngine
 from src.quality.rule_engine import RuleEngine
-from src.quality.food_constraints import generate_with_safety_repair, resolve_food_constraints_from_snapshot
+from src.quality.food_constraints import generate_with_safety_repair, otomatik_uretim_engeli, resolve_food_constraints_from_snapshot
 from src.medical_knowledge.safety_checker import check_medication_food_safety
 from src.chat_guvenlik import (
     cikis_celiskisi, cikis_kartlari, cikisi_denetle, deterministik_cevap, dogrudan_karar_cevabi, hata_cevabi, kart_olayi,
@@ -1348,6 +1348,8 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
         # draft is REPAIRED (bounded) rather than immediately dropped to a
         # template. The deterministic safety gate itself is unchanged.
         food_constraints = resolve_food_constraints_from_snapshot(snapshot)
+        if engel := otomatik_uretim_engeli(food_constraints):  # Görev 44: kalıtsal/genel fruktozda LLM öğün önerisi üretilmez
+            return _sabit_yanit(engel, "fruktoz_uretim_engeli", intent_plan, resolved_turn)
 
         async def _generate_natural(feedback):
             return await asyncio.wait_for(

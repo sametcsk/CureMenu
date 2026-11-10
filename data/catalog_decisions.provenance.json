@@ -21,10 +21,39 @@
       "alerji_kurali_olusturma",
       "tarif_veri_duzeltmesi",
       "profil_aliasi_ekleme",
-      "teyit_aliasi_ekleme"
+      "teyit_aliasi_ekleme",
+      "gevsetme_karari"
     ]
   },
   "decisions": [
+    {
+      "decision_id": "alerji-hindistan-cevizi-agac-yemisi-dikkat-g44",
+      "tur": "gevsetme_karari",
+      "hedefler": [
+        "src/rules/food_constraints.json:ingredient_groups.tree_nut.allowed_prefixes",
+        "src/rules/food_constraints.json:profile_rules.allergy-coconut-cross-reaction:v1"
+      ],
+      "etkilenen_kurallar": [
+        "allergy-tree_nut:v1",
+        "allergy-coconut-cross-reaction:v1"
+      ],
+      "yon": "gevsetme",
+      "yetki_alani": "TR",
+      "onaylayan": "kurucu",
+      "onay_notu": "Samet Coşkun, 8 Kasım 2026: Hindistan cevizi ağaç yemişi alerjisi kapsamından çıkarılır, Dikkat + nadir çapraz reaksiyon notu. Dayanak: Hüsna Gökçel toplu form sha256 7587e1f8…419c3c13, sayfa 6 satır 2. Ceviz alerjisinde Kaçın kalır.",
+      "onay_turu": "kurucu_karari",
+      "alias": "hindistan cevizi",
+      "uzman_onayi": "onaylandi",
+      "gerekli_uzman": "diyetisyen",
+      "tarih": "2026-11-08",
+      "kaynak_sha256": "7587E1F87A77D567FA90CE7C2F6DDEA9A09BF1BEE7C57E15FA44CE97419C3C13",
+      "test_ids": [
+        "tests/test_husna_toplu_44.py",
+        "tests/safety_gate"
+      ],
+      "kapsam_eki": "Samet Coşkun, 9 Kasım 2026: coconut grubuna hindistan cevizli, hindistan cevizi sütü, hindistan cevizi unu ve hindistan cevizi yağı biçimleri eklendi. Gerekçe: onaylanan G2 kapsamı Dikkat'tir, 'kısıt yok' değildir (bağımsız inceleme bulgu 2). Samet Coşkun, 10 Kasım 2026: bitişik yazım ve çekimli biçimler (hindistancevizi, hindistancevizli, hindistancevizi sütü/unu/yağı) veri terimi olarak eklendi; eşleştiriciye ve ilaç kuralına dokunulmadı.",
+      "gerekce": "Görev 44 G2: yalnız ağaç yemişi alerjisinde Kaçın→Dikkat; ceviz alerjisinde hindistan cevizi Kaçın kalır (tree_nut grubuna özel önek istisnası, walnut grubu etkilenmez)."
+    },
     {
       "decision_id": "ilac-alias-varfarin",
       "tur": "ilac_ad_eslemesi",

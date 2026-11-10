@@ -40,6 +40,7 @@ from src.models import RecipeRecommendation, StructuredMealRecommendation
 from src.profile_context import resolve_profile_snapshot
 from src.quality.food_constraints import (
     generate_with_safety_repair,
+    otomatik_uretim_engeli,
     resolve_food_constraints_from_snapshot,
 )
 from src.quality.llm_constraints import llm_kisit_metni, llm_kisit_ozeti
@@ -138,6 +139,8 @@ def _unresolved_engeli(snapshot) -> tuple:
     constraints = resolve_food_constraints_from_snapshot(snapshot)
     if constraints.unresolved_profile_items:
         return constraints, unresolved_profil_hatasi(constraints.unresolved_profile_items)
+    if engel := otomatik_uretim_engeli(constraints):  # Görev 44: kalıtsal/genel fruktoz → otomatik üretim yok
+        return constraints, engel
     return constraints, ""
 
 

@@ -7,7 +7,7 @@ from src.quality.food_constraints import resolve_food_constraints
 def _kurallar(deger):
     fc = resolve_food_constraints({"alerjiler": [deger]})
     # Görev 41: çapraz bulaş Dikkat kuralı (form madde 5) engelleyici kural çözümünü ölçen bu testlerin konusu değil.
-    return fc, {e["rule_id"] for e in fc.evidence if e.get("rule_id")} - {"allergy-nut-cross-contact:v1"}
+    return fc, {e["rule_id"] for e in fc.evidence if e.get("rule_id")} - {"allergy-nut-cross-contact:v1", "allergy-pistachio-cashew-cross-reaction:v1"}
 
 
 @pytest.mark.parametrize("deger,beklenen", [
