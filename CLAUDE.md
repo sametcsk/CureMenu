@@ -117,6 +117,26 @@ Updated 17 Oct 2026 (Görev 28-2/4, 25e-6): menü taraması ve `ilac_etkilesim.y
 
 Also known: routers re-implement the bounded repair loop inline instead of calling `generate_with_safety_repair`. Converge it when touching that code; do not copy the pattern further. Note there are now **two** signatures of that contract — `generate_with_safety_repair` (async) and `generate_with_safety_repair_sync` (for the synchronous classic graph in `src/nodes.py`). Changing one obliges changing the other.
 
+## İş akışı kuralları (Görev 47)
+
+**(a) Kök neden protokolü**
+- Kırmızı ya da kararsız testte önce hatayı yeniden üret; yeniden üretemediğin hatayı "düzeldi" sayma.
+- Hipotez kur, tek değişkenle dene, kanıtı (komut + çıktı) göster.
+- "Tekrar koştum geçti" kök neden değildir ve kabul edilmez (Görev 31/40 kuralıyla aynı).
+- Kök neden, denenen hipotezler ve kanıt `.tmp/reports/gunluk_rapor.md`'ye yazılır.
+
+**(b) Bitti demeden önce kanıt**
+- Her "tamam" iddiası için komutu, çıktının ham son satırını, test sayısını ve dosya yolunu ver.
+- Koşmadığın testi geçti sayma; atlanan (skipped) testleri ayrıca say ve nedenini yaz.
+- Kapı testi atlanıyorsa (ör. `test_architecture_gate_data.py` açık kapı yüzünden) o test koşmamış sayılır.
+
+**(c) pr-review-toolkit kullanım kuralı**
+- `/review-pr` tam hâliyle kullanılmaz (çok alt ajan başlatır, Orkestrasyon kuralına aykırı).
+- Yalnız `silent-failure-hunter` ve `pr-test-analyzer`, korumalı görevlerde bağımsız inceleme adımının parçası olarak, elle çağrılır (Orkestrasyon madde 2'nin sınırları geçerli).
+- İki agent birlikte çağrılmaz; 1. tur silent-failure-hunter, 2. tur yalnız test kapsamı şüpheliyse pr-test-analyzer (görev başına tek ajan, en fazla 2 tur sınırı korunur).
+- `code-simplifier` `src/quality/`, `src/rules/` ve klinik `data/` yollarında çalıştırılmaz.
+- Bu agent'lar korumalı yollara yazmaz, yalnız rapor verir; düzeltmeyi ana oturum Write/Edit ile ve kapı açıkken yapar.
+
 ## Token ekonomisi
 
 - 300 satırdan büyük dosyayı bütün okuma: önce Grep ile yeri bul, sonra Read ile `offset`/`limit` kullan.
