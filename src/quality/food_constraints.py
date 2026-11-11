@@ -54,6 +54,9 @@ class ResolvedFoodConstraints:
     liste_disi_belirsiz: tuple[str, ...] = ()
     # Görev 44: türü sorulması gereken intolerans seçenek id'leri (genel "fruktoz"); API alanı `tur_sorulmali`.
     tur_sorulacak: tuple[str, ...] = ()
+    # Görev 50 (Y2/ORTA-1): profilin ALERJİ alanı dolu mu (kural, katalog ya da çapraz alan yolundan bağımsız).
+    # Doluysa içeriği bilinmeyen besin tek besin kartında "kısıt yok" olamaz (besin_karari.alerji_profili).
+    alerji_alani_dolu: bool = False
 
     def etiket_onekleri(self, terim: str) -> tuple[str, ...]:
         """Yasak terimi muaf tutan ürün etiketleri ("glutensiz ekmek"): profilin EŞLEŞTİĞİ grupların
@@ -309,6 +312,7 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
         belirsiz_ingredients=_dedupe(belirsiz),
         liste_disi_belirsiz=_dedupe(liste_disi_belirsiz),
         tur_sorulacak=_dedupe(tur_sorulacak),
+        alerji_alani_dolu=bool(allergies),
     )
 
 

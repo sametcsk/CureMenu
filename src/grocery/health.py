@@ -4,6 +4,8 @@ from src.medical_knowledge.bioportal_client import BioPortalClient
 from src.medical_knowledge.medication_rules import kural_metni
 from src.medical_knowledge.normalizer import MedicationNormalizer
 from src.medical_knowledge.safety_checker import check_medication_food_safety
+from src.quality.besin_karari import DIKKAT, EMIN_DEGIL, KACIN, besin_karari
+from src.quality.food_constraints import resolve_food_constraints
 from src.quality.rule_engine import RuleEngine
 from src.rules.registry import resolve_intolerances
 
@@ -14,7 +16,41 @@ class HealthAssessment:
     reason: str
 
 
+# Kısıtlayıcılık sırası (düşükten yükseğe) ve karar kartı → market durumu eşlemesi (Görev 50 Y3).
+_SIRA = ("safe", "caution", "unknown", "avoid")
+_KARTTAN = {KACIN: "avoid", EMIN_DEGIL: "unknown", DIKKAT: "caution"}
+
+
+def _kart_degerlendirmesi(item_name: str, allergies, diseases, medications, intolerances) -> HealthAssessment | None:
+    """Alerjili profilde tek besin karar kartı (sohbet/CureBot ile aynı çekirdek, aynı girdiler). İlaç adları
+    marketin çevrimdışı normalizer'ıyla çözülür (ağ çağrısı yok)."""
+    fc = resolve_food_constraints({"alerjiler": list(allergies), "hastaliklar": list(diseases),
+                                   "intoleranslar": list(intolerances or [])})
+    kart = besin_karari(fc, list(medications or []), list(diseases), item_name,
+                        normalizer=MedicationNormalizer(BioPortalClient(api_key="")))
+    durum = _KARTTAN.get(kart.karar)
+    return HealthAssessment(durum, " ".join(kart.gerekce)) if durum else None
+
+
 def assess_item_health(
+    item_name: str,
+    *,
+    allergies: list[str],
+    diseases: list[str],
+    medications: list[str] | None = None,
+    intolerances: list[str] | None = None,
+) -> HealthAssessment:
+    """Market ürünü sağlık durumu. Alerjili profilde karar kartıyla tutarlıdır (Görev 50 Y3): kural motoru ve
+    kart sonucundan SIKI olan döner — kart marketi hiçbir zaman gevşetmez."""
+    sonuc = _kural_motoru_degerlendirmesi(item_name, allergies=allergies, diseases=diseases,
+                                          medications=medications, intolerances=intolerances)
+    if not allergies:
+        return sonuc
+    kart = _kart_degerlendirmesi(item_name, allergies, diseases, medications, intolerances)
+    return kart if kart and _SIRA.index(kart.status) > _SIRA.index(sonuc.status) else sonuc
+
+
+def _kural_motoru_degerlendirmesi(
     item_name: str,
     *,
     allergies: list[str],

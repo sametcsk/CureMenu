@@ -19,7 +19,7 @@ from . import profiles
 KAPI_DIZINI = Path(__file__).resolve().parent
 FIKSTUR = KAPI_DIZINI / "fixtures" / "verified_recipes.json"
 TABAN_DIZINI = KAPI_DIZINI / "baseline"
-YOLLAR = ("recipes", "constraints", "menu", "medication", "data")
+YOLLAR = ("recipes", "constraints", "menu", "medication", "data", "karar")
 # Kanarya sızıntı yolu: TestClient + yalıtım zarfı ister, oturum fixture'ında toplanmaz
 # (`test_llm_payload_sizintisi_genislemez`, update_baseline pytest ile döker).
 LLM_YOLU = "llm_payload"
@@ -172,6 +172,22 @@ def menu_yolu() -> dict:
     return sonuc
 
 
+def karar_yolu() -> dict:
+    """Görev 50 (D-001): besin karar kartı ve market sağlık durumu, `profiles.KARAR_VAKALARI` için."""
+    from src.grocery.health import assess_item_health
+    from src.quality.besin_karari import karar_kartlari
+    from src.quality.food_constraints import resolve_food_constraints_from_snapshot
+
+    sonuc = {}
+    for alerjiler, ad in profiles.KARAR_VAKALARI:
+        fc = resolve_food_constraints_from_snapshot(profiles.snapshot(alerjiler=alerjiler))
+        sonuc[profiles.karar_vaka_anahtari(alerjiler, ad)] = {
+            "karar": karar_kartlari(fc, [], [], [ad])[0].karar,
+            "market": assess_item_health(ad, allergies=list(alerjiler), diseases=[]).status,
+        }
+    return sonuc
+
+
 # Görev 18: tek, açık kimlik yeniden adlandırması (eski taban adı -> birleşik kaynaktaki id).
 # Yalnız bu çift eşdeğer sayılır; genel bir normalizasyon değildir.
 KIMLIK_ESLEMESI = {"levotiroksin": "levothyroxine"}
@@ -267,6 +283,7 @@ def topla(profil_anahtarlari=None, yollar=YOLLAR) -> dict:
         "menu": menu_yolu,
         "medication": ilac_yolu,
         "data": veri_katmani,
+        "karar": karar_yolu,
     }
     return {yol: toplayicilar[yol]() for yol in yollar}
 
@@ -369,6 +386,9 @@ SIRALAR = {
     "purine_level": ["low", "unknown", "moderate", "high"],
     "siddet_A": ["caution", "avoid"],
     "siddet_B": ["medium", "high"],  # ölçüm emekli (EMEKLI_VERI_ANAHTARLARI); ölçek eski tabanlar için kalır
+    # Görev 50: karar kartı ve market durumu (Emin değilim / unknown, Dikkat / caution'dan sıkıdır).
+    "karar": ["Kayıtlı kısıt bulunmadı", "Dikkat", "Emin değilim", "Kaçın"],
+    "market": ["safe", "caution", "unknown", "avoid"],
 }
 
 # Görev 18: eski medication_food.yaml'ın karar girdisi olmayan alanları (registry.py:161, :409-422 yalnız
@@ -413,6 +433,30 @@ def _veri_farki(taban: dict, simdi: dict) -> dict:
                     fark["sikilasma"].append(f"veri[{yol}]: {t[yol]!r} -> {s[yol]!r}")
             elif t[yol] != s[yol]:
                 fark["gevseme"].append(f"veri[{yol}]: değişti {t[yol]!r} -> {s[yol]!r} (eşit kalmalı)")
+    return fark
+
+
+KART_MARKET = {"Kaçın": "avoid", "Emin değilim": "unknown", "Dikkat": "caution", "Kayıtlı kısıt bulunmadı": "safe"}
+
+
+def kart_market_tutarsizliklari(karar: dict) -> list[str]:
+    """Görev 50 Y3: alerjili vakada kart ve market aynı sonucu verir (alerjisiz vaka market davranışı ayrıdır)."""
+    return [f"{v}: kart {d.get('karar')!r} ↔ market {d.get('market')!r}" for v, d in sorted(karar.items())
+            if not v.startswith("alerjisiz:") and KART_MARKET.get(d.get("karar")) != d.get("market")]
+
+
+def _karar_farki(taban: dict, simdi: dict) -> dict:
+    fark = _fark()
+    for v in sorted(_anahtar_farki("karar", taban, simdi, fark)):
+        for alan in ("karar", "market"):
+            # Eksik alan çökme değil farktır: tanınmayan değer (None) gibi gevşeme sayılır.
+            olcek, t, s = SIRALAR[alan], (taban[v] or {}).get(alan), (simdi[v] or {}).get(alan)
+            if t == s:
+                continue
+            if t not in olcek or s not in olcek or olcek.index(s) < olcek.index(t):
+                fark["gevseme"].append(f"karar[{v}] {alan}: {t!r} -> {s!r}")
+            else:
+                fark["sikilasma"].append(f"karar[{v}] {alan}: {t!r} -> {s!r}")
     return fark
 
 
@@ -466,7 +510,7 @@ def _llm_farki(taban: dict, simdi: dict) -> dict:
 
 _KARSILASTIRICILAR = {"recipes": _tarif_farki, "constraints": _cozucu_farki,
                       "menu": _menu_farki, "medication": _ilac_farki, "data": _veri_farki,
-                      LLM_YOLU: _llm_farki}
+                      "karar": _karar_farki, LLM_YOLU: _llm_farki}
 
 
 def karsilastir(taban: dict, simdi: dict, yollar=YOLLAR) -> dict:

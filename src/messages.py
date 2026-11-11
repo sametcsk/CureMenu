@@ -98,6 +98,9 @@ MENU_GEREKCE_OLASI = "Bu yemek, kısıtladığınız bir malzemeyle sıkça haz�
 # Alerji profili + içeriği bilinmeyen yemek: fail-closed (gerekçe kodu ICERIK_BELIRSIZ).
 ICERIK_BELIRSIZ_MESAJI = ("İçeriği bilinmediği için alerjin açısından güvenli kabul edemiyoruz; "
                           "restorana içeriği ve çapraz bulaşı sor.")
+# Görev 50 (D-001): alerji profili + içeriği kural tabanında bilinmeyen besin/ürün (karar kartı ve market).
+ALERJI_ICERIK_BILINMIYOR = ("Bu besinin içeriği kural tabanında bilinmiyor; kayıtlı alerjin açısından güvenli kabul "
+                            "edilemez. Ürün etiketini kontrol et, emin değilsen tüketme.")
 
 
 def garson_sorusu(terimler: list[str] | tuple[str, ...]) -> str:

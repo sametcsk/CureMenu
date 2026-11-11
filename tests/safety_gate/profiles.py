@@ -62,6 +62,23 @@ MENU_VAKALARI = [
     ("Susam alerjim var", None, "Helva"), ("soya alerjisi", None, "Miso çorbası"),
 ]
 
+# Görev 50 (D-001): karar kartı + market yolu, (alerjiler, besin adı). Alerjili profilde içeriği bilinmeyen
+# besin en az "Emin değilim"; alerjisiz profil kontrol vakasıdır (davranış değişmez).
+KARAR_VAKALARI = [
+    (("fındık",), "nutella"), (("yer fıstığı",), "snickers"), (("yumurta",), "beze"),
+    (("süt",), "puding"), (("süt",), "beşamel"), (("balık",), "surimi"), (("balık",), "ançüez"),
+    ((), "nutella"),
+    # Görev 50 Y1-Y3 (bağımsız inceleme 1. tur): grup adı "bilinir" değil, katalogla çözülen alerji, çapraz alan,
+    # market standart yemek malzemesi / teyit terimi.
+    (("fındık",), "çikolata"), (("fındık",), "kek"), (("fındık",), "pesto"), (("çilek",), "reçel"),
+    (("süt",), "mercimek çorbası"), (("süt",), "dondurma"), (("gluten",), "nutella"), (("gluten",), "ekmek"),
+    (("fındık",), "elma"),
+]
+
+
+def karar_vaka_anahtari(alerjiler, ad: str) -> str:
+    return f"{'+'.join(alerjiler) or 'alerjisiz'}:{ad}"
+
 # M1: ilaç adlarının Türkçe yazımları / TR markaları.
 ILAC_YAZIMLARI = [
     "warfarin", "varfarin", "varfarin sodyum", "Coumadin", "kumadin",
