@@ -5,6 +5,7 @@ import logging
 import sqlite3
 
 from src.db.core import _ensure_db, kimlik_cozumle, get_connection
+from src.governance.events import kalici_metadata
 from src.governance.kpi import calculate_clinical_kpis
 from src.privacy.redaction import dumps_redacted_json, redact_text
 
@@ -77,7 +78,8 @@ def klinik_karar_kaydet(record: dict, conn: sqlite3.Connection = None) -> None:
                     event.get("event_type", ""),
                     event.get("component", ""),
                     event.get("status", "ok"),
-                    dumps_redacted_json(event.get("metadata", {})),
+                    # Görev 48: sıfır-PHI izin listesi (ilaç/hastalık/alerji adı, serbest metin, ad özeti düşer).
+                    dumps_redacted_json(kalici_metadata(event.get("metadata"))),
                     event.get("created_at", datetime.now().isoformat()),
                 ),
             )

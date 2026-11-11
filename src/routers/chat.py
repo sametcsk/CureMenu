@@ -428,7 +428,7 @@ def _prompt_injection_warning(message: str) -> str | None:
 
 def _guardrail_block_state(initial_state: dict, content: str) -> dict:
     confidence = calculate_confidence(safe=False, evidence_found=False, citations=[], deterministic_block=True)
-    blocked_state = apply_event(initial_state, "InputGuardrailBlocked", "nemo_guardrails", status="blocked", metadata={"reason": "pre_graph_guardrail", "response_preview": content[:160]})
+    blocked_state = apply_event(initial_state, "InputGuardrailBlocked", "nemo_guardrails", status="blocked", metadata={"reason": "pre_graph_guardrail", "response_chars": len(content)})
     blocked_state.update({
         "hedef_islem": "INPUT_GUARDRAIL_BLOCKED", "guvenli_mi": False, "uyari_mesaji": content, "tarif_metni": None,
         "uzman_onerisi": None, "risk_score": confidence["medical_risk"], "confidence": confidence, "citations": []
@@ -680,7 +680,7 @@ def _chat_fallback_message(profil_ozeti: str, user_message: str) -> str:
 
 def _chat_fallback_state(initial_state: dict, fallback_message: str, error: Exception) -> dict:
     confidence = calculate_confidence(safe=True, evidence_found=False, citations=[])
-    fallback_state = apply_event(initial_state, "AIFallbackActivated", "api.chat", status="fallback", metadata={"error_type": type(error).__name__, "message": str(error)[:180]})
+    fallback_state = apply_event(initial_state, "AIFallbackActivated", "api.chat", status="fallback", metadata={"error_type": type(error).__name__})
     fallback_state.update({
         "hedef_islem": "SOHBET_FALLBACK", "guvenli_mi": True, "uyari_mesaji": "", "tarif_metni": fallback_message,
         "uzman_onerisi": None, "risk_score": confidence["medical_risk"], "confidence": confidence, "citations": []

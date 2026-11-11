@@ -35,6 +35,11 @@ def event_requires_review(event: dict[str, Any]) -> bool:
 
 def _contains_pending_clinical_review(value: Any) -> bool:
     if isinstance(value, dict):
+        # Görev 48: olay artık kural sözlüğü değil sayaç taşır (sıfır-PHI); eski iç içe biçim de okunur.
+        for anahtar in ("pending_review_rule_count", "pending_review_citation_count"):
+            sayac = value.get(anahtar)
+            if isinstance(sayac, int) and not isinstance(sayac, bool) and sayac > 0:
+                return True
         if value.get("clinical_review_status") == "pending":
             return True
         return any(_contains_pending_clinical_review(item) for item in value.values())

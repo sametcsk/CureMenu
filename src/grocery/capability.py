@@ -57,7 +57,7 @@ def build_smart_grocery(
                 "caution": basket["caution_items"],
                 "avoid": basket["avoid_items"],
                 "unknown": basket["unknown_items"],
-                "risk_items": basket["risk_items"],
+                "risk_item_count": len(basket["risk_items"]),  # sıfır-PHI (Görev 48): ad/gerekçe yanıtta, olayda değil
             },
         ),
         make_event(
