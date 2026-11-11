@@ -139,11 +139,15 @@ def build_decision_record(
     
     log_entry = ExplainabilityLogger().log_decision(
         decision_id=decision_id or "unknown",
-        user_id=telefon,
         final_score=float(confidence.get("final_score", 0.0)),
         rules_applied=[str(rule) for rule in state.get("applied_rules", [])],
         policies_applied=[],
         citations=state.get("citations", [])
+    )
+    # Görev 48: kaynak listesi artık yazılmaz; KPI "bekleyen klinik inceleme" sinyali sayaçla korunur.
+    log_entry["pending_review_citation_count"] = sum(
+        1 for c in state.get("citations", []) or []
+        if isinstance(c, dict) and c.get("clinical_review_status") == "pending"
     )
     events.append(make_event("ExplainabilityLogged", "quality.explainability", metadata=log_entry))
 

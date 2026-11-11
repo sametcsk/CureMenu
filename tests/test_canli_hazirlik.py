@@ -174,7 +174,11 @@ def _render_ortami(tmp_path: Path, hukuk_dolu: bool) -> dict:
 
 def _api_ac(env: dict) -> subprocess.CompletedProcess:
     env.pop("QUOTA_BYPASS", None)
-    return subprocess.run([sys.executable, "-c", "import api"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)
+    # Çocuğun stderr kodlaması ebeveyn ortamına bağlıydı (PYTHONIOENCODING varsa UTF-8, yoksa cp1254): iki uç da
+    # UTF-8'e sabitlenir, Türkçe hata metni hangi kabukta koşulursa koşulsun aynı çözülür.
+    env["PYTHONIOENCODING"] = "utf-8"
+    return subprocess.run([sys.executable, "-c", "import api"], cwd=ROOT, env=env, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", timeout=300)
 
 
 def test_render_ortaminda_hukuki_alanlar_bossa_uygulama_acilmaz(tmp_path):

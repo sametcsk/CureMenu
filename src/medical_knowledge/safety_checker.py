@@ -1,5 +1,4 @@
 from typing import Any
-from hashlib import sha256
 
 from src.governance.events import make_event
 from src.medical_knowledge.medication_rules import (
@@ -91,6 +90,8 @@ def check_medication_food_safety(
 
 
 def medication_safety_events(result: dict[str, Any]) -> list[dict[str, Any]]:
+    """Karar izi olayları — sıfır-PHI (Görev 48): ilaç adı, ham girdi ya da adın özeti (hash) YOK; yalnız sayaç,
+    kural kimliği ve sürüm. Ad gereken kullanıcı metni `result` üzerinden üretilir, olaydan değil."""
     normalized = result.get("normalized_medications") or []
     matched = result.get("matched_rules") or []
     severity = result.get("severity", "unknown")
@@ -104,12 +105,7 @@ def medication_safety_events(result: dict[str, Any]) -> list[dict[str, Any]]:
             metadata={
                 "medication_count": len(normalized),
                 "normalized_count": len([item for item in normalized if item.get("normalized_name")]),
-                "normalized_names": sorted({item.get("normalized_name") for item in normalized if item.get("normalized_name")}),
                 "unknown_count": len(unknown_items),
-                "unknown_hashes": [
-                    sha256(str(item.get("original", "")).casefold().encode("utf-8")).hexdigest()[:12]
-                    for item in unknown_items
-                ],
                 "source_types": sorted({item.get("source_type", "unknown") for item in normalized}),
             },
         ),
@@ -119,7 +115,12 @@ def medication_safety_events(result: dict[str, Any]) -> list[dict[str, Any]]:
             status="review" if matched else "ok",
             metadata={
                 "matched_count": len(matched),
-                "matched_rules": matched,
+                "matched_rule_ids": sorted({str(rule.get("rule_id")) for rule in matched if rule.get("rule_id")}),
+                "pending_review_rule_count": sum(
+                    1 for rule in matched
+                    if isinstance(rule.get("evidence"), dict)
+                    and rule["evidence"].get("clinical_review_status") == "pending"
+                ),
                 "rule_version": result.get("rule_version"),
                 "rule_provenance_version": result.get("rule_provenance_version"),
             },

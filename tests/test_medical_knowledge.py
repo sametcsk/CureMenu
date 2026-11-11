@@ -100,16 +100,22 @@ def test_bilinmeyen_ilac_unknown_professional_review(monkeypatch):
     assert result["normalized_medications"][0]["normalized_name"] is None
 
 
-def test_medication_safety_event_metadata_normalized_ve_unknown_detay_tasir(monkeypatch):
+def test_medication_safety_event_metadata_yalniz_sayac_tasir_ad_tasimaz(monkeypatch):
+    """Görev 48 (sıfır-PHI): olay ilaç adı ya da adın özetini (hash) taşımaz; yalnız sayaç."""
+    import json
+
     monkeypatch.delenv("BIOPORTAL_API_KEY", raising=False)
 
     result = check_medication_food_safety(["Lipitor", "BilinmeyenIlac"], "Mercimek çorbası")
     events = medication_safety_events(result)
     normalized_event = next(event for event in events if event["event_type"] == "MedicalTermNormalized")
 
-    assert "atorvastatin" in normalized_event["metadata"]["normalized_names"]
+    assert normalized_event["metadata"]["normalized_count"] == 1
     assert normalized_event["metadata"]["unknown_count"] == 1
-    assert len(normalized_event["metadata"]["unknown_hashes"][0]) == 12
+    assert "normalized_names" not in normalized_event["metadata"]
+    assert "unknown_hashes" not in normalized_event["metadata"]
+    dokum = json.dumps(events, ensure_ascii=False).casefold()
+    assert "atorvastatin" not in dokum and "lipitor" not in dokum and "bilinmeyenilac" not in dokum
 
 
 def test_bioportal_client_mock_response_normalize_edilir(monkeypatch):

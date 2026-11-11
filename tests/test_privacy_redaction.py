@@ -163,8 +163,9 @@ def test_clinical_decision_event_metadata_identifier_redacted(test_db_path):
     assert "[REDACTED_ID]" in serialized
     assert "[REDACTED_EMAIL]" in serialized
     assert "[REDACTED_PHONE]" in serialized
-    assert "[REDACTED_IBAN]" in serialized
-    assert "[REDACTED_SECRET]" in serialized
+    # Görev 48: olay metadata'sı artık maskelenmekle kalmaz, izin listesinde olmayan alan hiç yazılmaz.
+    olay = loaded["events"][0]["metadata"]
+    assert set(olay) == {"dropped_field_count"} and olay["dropped_field_count"] == 3
 
 
 def test_media_uid_rastgele_hex_icindeki_11_rakam_maskelenmez():

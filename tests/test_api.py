@@ -2931,8 +2931,11 @@ def test_smart_grocery_governance_risk_metadata_tasir(client):
     health_event = next(event for event in decision["events"] if event["event_type"] == "HealthComplianceChecked")
     basket_event = next(event for event in decision["events"] if event["event_type"] == "GroceryBasketSuggested")
 
-    assert health_event["metadata"]["risk_items"][0]["name"] == "Yumurta"
-    assert health_event["metadata"]["risk_items"][0]["status"] == "avoid"
+    # Görev 48 (sıfır-PHI): kalıcı olayda alerjen adı yok, yalnız sayaç; ad yanıtta (body) kalır.
+    assert health_event["metadata"]["risk_item_count"] == 1
+    assert "risk_items" not in health_event["metadata"]
+    assert "yumurta" not in str(health_event["metadata"]).casefold()
+    assert body["risk_items"][0]["name"] == "Yumurta"
     assert basket_event["metadata"]["included_item_count"] == 0
     assert basket_event["metadata"]["excluded_item_count"] == 1
 

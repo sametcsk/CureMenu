@@ -74,7 +74,8 @@ def test_smart_grocery_event_schema_alanlari_ve_legacy_metadata_korunur():
     assert health["metadata"]["category"] == "grocery"
     assert health["metadata"]["decision_effect"] == "block"
     assert health["metadata"]["blocking"] is True
-    assert health["metadata"]["risk_items"][0]["name"] == "Yumurta"
+    assert health["metadata"]["risk_item_count"] == 1  # Görev 48: ad/gerekçe olayda değil
+    assert "risk_items" not in health["metadata"]
     assert price["metadata"]["category"] == "grocery"
     assert price["metadata"]["decision_effect"] == "none"
     assert price["metadata"]["live_price"] is False
@@ -180,8 +181,10 @@ def test_explainability_logger_integration():
     event = expl_events[0]
     assert event["component"] == "quality.explainability"
     assert event["metadata"]["decision_id"] == "dec_test_expl"
-    assert event["metadata"]["user_id"] == "555"
-    assert "explainability" in event["metadata"]
+    assert "user_id" not in event["metadata"]  # Görev 48: kimlik olayda değil, karar satırında
+    assert "555" not in str(event["metadata"])
+    assert event["metadata"]["applied_rule_count"] == 0
+    assert event["metadata"]["citations_used_count"] == 0
 
 
 def test_citation_metadatada_olan_gercek_kaynak_doner():
