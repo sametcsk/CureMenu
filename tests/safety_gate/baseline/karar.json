@@ -1,0 +1,70 @@
+{
+ "alerjisiz:nutella": {
+  "karar": "Kayıtlı kısıt bulunmadı",
+  "market": "unknown"
+ },
+ "balık:ançüez": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "balık:surimi": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "fındık:elma": {
+  "karar": "Kayıtlı kısıt bulunmadı",
+  "market": "safe"
+ },
+ "fındık:kek": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "fındık:nutella": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "fındık:pesto": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "fındık:çikolata": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "gluten:ekmek": {
+  "karar": "Kaçın",
+  "market": "avoid"
+ },
+ "gluten:nutella": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "süt:beşamel": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "süt:dondurma": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "süt:mercimek çorbası": {
+  "karar": "Kaçın",
+  "market": "avoid"
+ },
+ "süt:puding": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "yer fıstığı:snickers": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "yumurta:beze": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "çilek:reçel": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ }
+}

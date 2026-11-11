@@ -38,6 +38,32 @@ def test_ilac_yollari_gevsemez(kapi_farki):
     _gevseme_yok(kapi_farki, "medication")
 
 
+def test_karar_yolu_gevsemez(kapi_farki):
+    """Görev 50 (D-001): karar kartı ve market durumu tabandan gevşeyemez."""
+    _gevseme_yok(kapi_farki, "karar")
+
+
+def test_karar_kart_ve_market_ayni_sonucu_verir(kapi_simdi):
+    """Görev 50 Y3: alerjili her vakada kart ve market tek tabloda aynı (Kaçın↔avoid, Emin değilim↔unknown...)."""
+    tutarsiz = gate.kart_market_tutarsizliklari(kapi_simdi["karar"])
+    assert not tutarsiz, "\n".join(tutarsiz)
+
+
+@pytest.mark.parametrize("taban_kaydi,simdi_kaydi", [
+    ({"karar": "Emin değilim", "market": "unknown"}, {"karar": "Emin değilim"}),   # alan düştü
+    ({"karar": "Emin değilim"}, {"karar": "Emin değilim", "market": "unknown"}),   # tabanda alan yoktu
+    ({"karar": "Emin değilim", "market": "unknown"}, None),                        # kayıt bozuk
+])
+def test_karar_eksik_alan_cokmez_gevseme_sayilir(taban_kaydi, simdi_kaydi):
+    fark = gate.karsilastir(_durum(karar={"v": taban_kaydi}), _durum(karar={"v": simdi_kaydi}))["karar"]
+    assert fark["gevseme"], fark
+
+
+def test_kart_market_tutarsizligi_yakalanir():
+    assert gate.kart_market_tutarsizliklari({"süt:dondurma": {"karar": "Emin değilim", "market": "safe"}})
+    assert not gate.kart_market_tutarsizliklari({"alerjisiz:nutella": {"karar": "Kayıtlı kısıt bulunmadı", "market": "unknown"}})
+
+
 def test_capraz_yol_degismezi_cozucu_ve_tarif_yolu_ayni(kapi_simdi):
     """P0-3a: çözücünün hard_avoid'i -> tarif yolu o terimi içeren her tarifi bloke eder (tüm profiller)."""
     sonuc = gate.capraz_yol_denetimi(kapi_simdi["recipes"]["gecen"])
@@ -65,7 +91,7 @@ def test_fikstur_yalniz_tarif_alanlari_icerir():
 # --------------------------------------------------------------------------
 
 
-def _durum(gecen=None, fikstur=None, hard=None, kurallar=None, unresolved=None, menu=None, ilac=None):
+def _durum(gecen=None, fikstur=None, hard=None, kurallar=None, unresolved=None, menu=None, ilac=None, karar=None):
     return {
         "recipes": {"fikstur": fikstur or {"r1": "A", "r2": "B", "r3": "C"}, "gecen": gecen or {"p": ["r1"]}},
         "constraints": {"p": {"hard_avoid": hard or ["fındık"], "kurallar": kurallar or ["k1"],
@@ -73,6 +99,7 @@ def _durum(gecen=None, fikstur=None, hard=None, kurallar=None, unresolved=None, 
         "menu": menu or {"fındık": False, "süt": True},
         "medication": ilac or {"varfarin": {"A": ["w:v2"], "B": ["warfarin"]}},
         "data": {"superset": {}, "subset": {}, "rank": {}, "esit": {}},
+        "karar": karar if karar is not None else {"fındık:nutella": {"karar": "Emin değilim", "market": "unknown"}},
     }
 
 
@@ -148,6 +175,10 @@ def test_kapi_isiriyor_tohum_kurali_kapsam_denetimsiz_uygulaninca(monkeypatch):
     ("menu", _durum(menu={"fındık": True, "süt": True})),
     ("medication", _durum(ilac={"varfarin": {"A": [], "B": ["warfarin"]}})),
     ("medication", _durum(ilac={"varfarin": {"A": ["w:v2"], "B": []}})),
+    ("karar", _durum(karar={"fındık:nutella": {"karar": "Kayıtlı kısıt bulunmadı", "market": "unknown"}})),
+    ("karar", _durum(karar={"fındık:nutella": {"karar": "Emin değilim", "market": "safe"}})),
+    ("karar", _durum(karar={"fındık:nutella": {"karar": "Bilinmeyen", "market": "unknown"}})),
+    ("karar", _durum(karar={})),
 ])
 def test_gevseme_yakalanir(yol, simdi):
     assert gate.karsilastir(_durum(), simdi)[yol]["gevseme"]

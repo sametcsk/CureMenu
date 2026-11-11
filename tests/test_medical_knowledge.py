@@ -407,7 +407,9 @@ def test_secondary_health_check_accepts_explicit_safe_substitutes():
         diseases=["gut"],
     )
 
-    assert milk.status == "safe"
+    # Görev 50 (D-001): ikame adı alerjen sayılmaz (avoid değil); ama alerjili profilde içeriği kural tabanında
+    # bilinmeyen ürün "safe" de olamaz -> unknown. Alerjisiz profilde davranış değişmez.
+    assert milk.status == "unknown"
+    assert egg.status == "unknown"
     assert gluten.status == "safe"
-    assert egg.status == "safe"
     assert gout_warning.status == "safe"

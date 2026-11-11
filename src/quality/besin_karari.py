@@ -12,7 +12,8 @@ aynı fonksiyonları çağırır; "greyfurt" girişte Dikkat, çıkışta başka
 - `celiskili_sunumlar(cevap, kartlar)`: Kaçın kararlı öğeyi uyarısız/olumlu sunan cümleler.
 
 Değişmez kurallar: hastalık adı hiçbir zaman besin olmaz (karar yalnız çözülmüş kısıtlardan gelir),
-her kart kural kimliği taşır, çözülemeyen profil öğesi "Emin değilim" verir.
+her kart kural kimliği taşır, çözülemeyen profil öğesi "Emin değilim" verir; alerjili profilde içeriği
+bilinmeyen besin (`icerik_bilinir` False) "kısıt yok" değil "Emin değilim" alır (Görev 50, D-001).
 """
 from __future__ import annotations
 
@@ -23,7 +24,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from src.messages import (
-    FISTIK_TURU_BELIRTILMEMIS, ECZACI_INCELEMESI_NOTU, INTOLERANS_LISTE_DISI, INTOLERANS_TUR_SOR, KBH_BESIN_DEGERLENDIR, TASLAK_KURAL_NOTU,
+    ALERJI_ICERIK_BILINMIYOR, FISTIK_TURU_BELIRTILMEMIS, ECZACI_INCELEMESI_NOTU, INTOLERANS_LISTE_DISI, INTOLERANS_TUR_SOR, KBH_BESIN_DEGERLENDIR, TASLAK_KURAL_NOTU,
 )
 from src.medical_knowledge.medication_rules import eczaci_onayi_bekliyor_mu, kural_taslak_mi
 from src.medical_knowledge.safety_checker import check_medication_food_safety
@@ -36,6 +37,7 @@ from src.rules.registry import load_food_constraint_registry, load_ingredient_ca
 KACIN, EMIN_DEGIL, DIKKAT, KISIT_YOK = "Kaçın", "Emin değilim", "Dikkat", "Kayıtlı kısıt bulunmadı"
 KISIT_YOK_NOTU = "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
 KBH_KURAL_KIMLIGI = "disease-kidney-review:v1"  # böbrek/diyaliz/nakil profilinde her zaman tetiklenen genel kural
+ALERJI_ICERIK_KURAL_KIMLIGI = "allergy:icerik_bilinmiyor"  # Görev 50 (D-001)
 _VERI = Path(__file__).resolve().parents[2] / "data"
 # Bir adı aday yapmayan genel kelimeler (sözlüklerde tek başına geçebilir).
 _GENEL = frozenset({"su", "tuz", "yag", "seker", "et", "sut urunleri", "yemek", "ogun", "tatli", "icecek", "meyve", "sebze"})
@@ -161,6 +163,30 @@ def _malzemeler(ad: str) -> tuple[str, ...]:
     return next((g.malzemeler for g, _ in _sozluk() if g.norm in aday and g.malzemeler), ())
 
 
+@lru_cache(maxsize=1)
+def _icerik_bilinen_adlar() -> frozenset[str]:
+    """İçeriği (alerjen etiketleri) kayıtlı adlar: YALNIZ katalog girdisi (canonical + alias).
+    Kısıt grubu adı bilgi değildir (Görev 50 Y1): "çikolata" süt/soya grubunda olması fındık hakkında bir şey söylemez."""
+    return frozenset(normalize_catalog_text(a) for ing in load_ingredient_catalog()["ingredients"]
+                     for a in [ing["canonical_name"], *ing["aliases"]])
+
+
+def icerik_bilinir(ad: str) -> bool:
+    """Görev 50 (D-001/Y1): adın içeriği bilinir mi — malzemeli standart yemek ya da katalog girdisi.
+    Kısıt grubu adı, besin haritası / ilaç terimi / yemek eşlemesinden gelen ya da sözlükte olmayan ad bilinmez.
+    Yoksun sıfatlı adda ("laktozsuz süt") yalın ada da bakılır; muafiyete yine karar anında katalog karar verir."""
+    norm = normalize_catalog_text(ad)
+    ilk, _, kalan = norm.partition(" ")
+    yalin = kalan if kalan and _YOKSUN_SIFAT.search(ilk + " ") else norm
+    return bool(_malzemeler(ad)) or norm in _icerik_bilinen_adlar() or yalin in _icerik_bilinen_adlar()
+
+
+def alerji_profili(fc: ResolvedFoodConstraints) -> bool:
+    """Profilin alerji alanı dolu mu (Görev 50 Y2/ORTA-1): kural, katalog ("çilek") ya da çapraz alan ("gluten" →
+    çölyak kuralı) yolundan bağımsız. Kural kimliğine bakmak katalogla çözülen alerjiyi kaçırıyordu."""
+    return fc.alerji_alani_dolu or bool(fc.unresolved_allergy_items)
+
+
 def _kural_mesajlari() -> dict[str, str]:
     """Hastalık kuralları kendi mesajını taşır; alerji kurallarında iç etiket ("Kesin İhlal") kullanıcıya gitmez."""
     return {r["rule_id"]: "" if r.get("profile_field") == "alerjiler" and not r.get("kullanici_mesaji") else (r.get("message") or "")
@@ -194,12 +220,14 @@ def _gerekce(fc: ResolvedFoodConstraints, eslesen: tuple[str, ...]) -> tuple[lis
     return mesajlar, kimlikler
 
 
-def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: list[str], ad: str) -> KararKarti:
-    """Tek ad için karar. Standart yemekse malzemeleri de değerlendirilir ("mantı" → yoğurt)."""
+def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: list[str], ad: str,
+                 *, normalizer=None) -> KararKarti:
+    """Tek ad için karar. Standart yemekse malzemeleri de değerlendirilir ("mantı" → yoğurt).
+    `normalizer`: ilaç adı çözücüsü; market çevrimdışı olanını verir (Görev 50 Y3), varsayılan davranış aynı."""
     metin = ", ".join([ad, *_malzemeler(ad)])
     kesin = avoided_ingredients_in_text(metin, fc.hard_avoid_ingredients, fc.etiket_onekleri)
     temkin = avoided_ingredients_in_text(metin, fc.caution_ingredients)
-    ilac = check_medication_food_safety(list(ilaclar), metin)
+    ilac = check_medication_food_safety(list(ilaclar), metin, normalizer=normalizer)
     gerekce, kimlik = _gerekce(fc, kesin if kesin else temkin)
     # Tanınmayan ilaç, eşleşen başka bir ilacın `caution` kuralıyla maskelenmez ("Dikkat" değil "Emin değilim"; avoid yine "Kaçın").
     tanimayan_ilac = any(not n.get("normalized_name") for n in ilac.get("normalized_medications", []))
@@ -247,6 +275,11 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
         kimlik.append(KBH_KURAL_KIMLIGI)
     elif temkin or ilac["severity"] == "caution":
         karar = DIKKAT
+    elif alerji_profili(fc) and not icerik_bilinir(ad):
+        # Görev 50 (D-001): alerjili profilde içeriği bilinmeyen besin "kısıt yok" olamaz (fail-closed).
+        karar = EMIN_DEGIL
+        gerekce.append(ALERJI_ICERIK_BILINMIYOR)
+        kimlik.append(ALERJI_ICERIK_KURAL_KIMLIGI)
     else:
         karar, gerekce, kimlik = KISIT_YOK, [KISIT_YOK_NOTU], ["rules:no_match"]
     kimlikler = {e.get("rule_id") for e in fc.evidence}

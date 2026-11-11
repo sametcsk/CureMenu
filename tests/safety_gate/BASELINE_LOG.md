@@ -626,3 +626,66 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
   - [constraints] SIKILASMA: cozucu[liste:fındık+ceviz]: hard_avoid eklendi ['hindistancevizi', 'hindistancevizi sütü', 'hindistancevizi unu', 'hindistancevizi yağı', 'hindistancevizli']
   - [data] SIKILASMA: veri[registry/grup/coconut/aliases]: eklendi ['hindistan cevizi sütü', 'hindistan cevizi unu', 'hindistan cevizi yağı', 'hindistan cevizli', 'hindistancevizi', 'hindistancevizi sütü', 'hindistancevizi unu', 'hindistancevizi yağı', 'hindistancevizli']
   - [data] SIKILASMA: veri[registry/grup/walnut/aliases]: eklendi ['hindistancevizi', 'hindistancevizi sütü', 'hindistancevizi unu', 'hindistancevizi yağı', 'hindistancevizli']
+
+## 2026-11-11 — Görev 50: karar yolu başlatıldı (D-001 düzeltmesi ÖNCESİ davranış)
+
+- HEAD: `a3e0dd2`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- karar: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 1
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [karar] BILGI: yeni yol başlatıldı: karar
+
+## 2026-11-11 — Görev 50 D-001, yalnız sıkılaşma
+
+- HEAD: `a3e0dd2`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- karar: gevşeme 0, fail-closed açılma 0, sıkılaşma 14, bilgi 0
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [karar] SIKILASMA: karar[balık:ançüez] karar: 'Kayıtlı kısıt bulunmadı' -> 'Emin değilim'
+  - [karar] SIKILASMA: karar[balık:ançüez] market: 'safe' -> 'unknown'
+  - [karar] SIKILASMA: karar[balık:surimi] karar: 'Kayıtlı kısıt bulunmadı' -> 'Emin değilim'
+  - [karar] SIKILASMA: karar[balık:surimi] market: 'safe' -> 'unknown'
+  - [karar] SIKILASMA: karar[fındık:nutella] karar: 'Kayıtlı kısıt bulunmadı' -> 'Emin değilim'
+  - [karar] SIKILASMA: karar[fındık:nutella] market: 'safe' -> 'unknown'
+  - [karar] SIKILASMA: karar[süt:beşamel] karar: 'Kayıtlı kısıt bulunmadı' -> 'Emin değilim'
+  - [karar] SIKILASMA: karar[süt:beşamel] market: 'safe' -> 'unknown'
+  - [karar] SIKILASMA: karar[süt:puding] karar: 'Kayıtlı kısıt bulunmadı' -> 'Emin değilim'
+  - [karar] SIKILASMA: karar[süt:puding] market: 'safe' -> 'unknown'
+  - [karar] SIKILASMA: karar[yer fıstığı:snickers] karar: 'Kayıtlı kısıt bulunmadı' -> 'Emin değilim'
+  - [karar] SIKILASMA: karar[yer fıstığı:snickers] market: 'safe' -> 'unknown'
+  - [karar] SIKILASMA: karar[yumurta:beze] karar: 'Kayıtlı kısıt bulunmadı' -> 'Emin değilim'
+  - [karar] SIKILASMA: karar[yumurta:beze] market: 'safe' -> 'unknown'
+
+## 2026-11-11 — Görev 50 Y1-Y3, yalnız sıkılaşma
+
+- HEAD: `a3e0dd2`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- karar: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 9
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [karar] BILGI: karar[fındık:elma]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[fındık:kek]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[fındık:pesto]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[fındık:çikolata]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[gluten:ekmek]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[gluten:nutella]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[süt:dondurma]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[süt:mercimek çorbası]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[çilek:reçel]: yeni profil/vaka, tabanda yok

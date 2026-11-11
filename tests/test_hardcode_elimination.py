@@ -81,13 +81,24 @@ def test_grocery_health_medication_interaction():
 
 
 def test_grocery_health_safe_item():
-    """Items compatible with user profile are marked safe."""
+    """Items compatible with user profile are marked safe (katalogda içeriği bilinen ürün)."""
+    result = assess_item_health(
+        "Elma",
+        allergies=["fıstık"],
+        diseases=["diyabet"],
+    )
+    assert result.status == "safe"
+
+
+def test_grocery_health_icerigi_bilinmeyen_urun_alerjide_unknown():
+    """Görev 50 (D-001): zeytinyağı katalogda yok (yalnız besin haritasında); fıstık alerjisinde "safe" değil
+    "unknown" — bilinçli fazla temkin (kurucu kararı, 2026-11-11)."""
     result = assess_item_health(
         "Zeytinyağı",
         allergies=["fıstık"],
         diseases=["diyabet"],
     )
-    assert result.status == "safe"
+    assert result.status == "unknown"
 
 
 def test_grocery_health_empty_profile():
