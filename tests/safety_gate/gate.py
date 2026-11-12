@@ -8,7 +8,7 @@ import json
 import os
 import re
 import sqlite3
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -185,6 +185,17 @@ def karar_yolu() -> dict:
             "karar": karar_kartlari(fc, [], [], [ad])[0].karar,
             "market": assess_item_health(ad, allergies=list(alerjiler), diseases=[]).status,
         }
+    # Görev 51: Kaçın düzeyi kurallı ilaç / hastalık profili (onay simülasyonu: taslak ilaç bayrağı düşer).
+    for etiket, alanlar, ad, onay_sim in profiles.KARAR_KACIN_VAKALARI:
+        snap = profiles.snapshot(**alanlar)
+        fc = resolve_food_constraints_from_snapshot(snap)
+        with (patch("src.medical_knowledge.safety_checker.taslak_ilac_mi", return_value=False) if onay_sim
+              else nullcontext()):
+            sonuc[profiles.kacin_vaka_anahtari(etiket, ad)] = {
+                "karar": karar_kartlari(fc, list(snap.medications), list(snap.diseases), [ad])[0].karar,
+                "market": assess_item_health(ad, allergies=list(snap.allergies), diseases=list(snap.diseases),
+                                             medications=list(snap.medications)).status,
+            }
     return sonuc
 
 

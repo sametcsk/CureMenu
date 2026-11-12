@@ -4,7 +4,7 @@ from src.medical_knowledge.bioportal_client import BioPortalClient
 from src.medical_knowledge.medication_rules import kural_metni
 from src.medical_knowledge.normalizer import MedicationNormalizer
 from src.medical_knowledge.safety_checker import check_medication_food_safety
-from src.quality.besin_karari import DIKKAT, EMIN_DEGIL, KACIN, besin_karari
+from src.quality.besin_karari import DIKKAT, EMIN_DEGIL, KACIN, KAPSAM_KURAL_KIMLIGI, TUR_BELIRSIZ_KURAL_KIMLIGI, besin_karari
 from src.quality.food_constraints import resolve_food_constraints
 from src.quality.rule_engine import RuleEngine
 from src.rules.registry import resolve_intolerances
@@ -21,15 +21,15 @@ _SIRA = ("safe", "caution", "unknown", "avoid")
 _KARTTAN = {KACIN: "avoid", EMIN_DEGIL: "unknown", DIKKAT: "caution"}
 
 
-def _kart_degerlendirmesi(item_name: str, allergies, diseases, medications, intolerances) -> HealthAssessment | None:
-    """Alerjili profilde tek besin karar kartı (sohbet/CureBot ile aynı çekirdek, aynı girdiler). İlaç adları
+def _kart_degerlendirmesi(item_name: str, allergies, diseases, medications, intolerances) -> tuple[HealthAssessment, tuple[str, ...]] | None:
+    """Tek besin karar kartı (sohbet/CureBot ile aynı çekirdek, aynı girdiler) ve kural kimlikleri. İlaç adları
     marketin çevrimdışı normalizer'ıyla çözülür (ağ çağrısı yok)."""
     fc = resolve_food_constraints({"alerjiler": list(allergies), "hastaliklar": list(diseases),
                                    "intoleranslar": list(intolerances or [])})
     kart = besin_karari(fc, list(medications or []), list(diseases), item_name,
                         normalizer=MedicationNormalizer(BioPortalClient(api_key="")))
     durum = _KARTTAN.get(kart.karar)
-    return HealthAssessment(durum, " ".join(kart.gerekce)) if durum else None
+    return (HealthAssessment(durum, " ".join(kart.gerekce)), kart.kural_kimlikleri) if durum else None
 
 
 def assess_item_health(
@@ -44,10 +44,17 @@ def assess_item_health(
     kart sonucundan SIKI olan döner — kart marketi hiçbir zaman gevşetmez."""
     sonuc = _kural_motoru_degerlendirmesi(item_name, allergies=allergies, diseases=diseases,
                                           medications=medications, intolerances=intolerances)
-    if not allergies:
+    if not (allergies or diseases or medications):
         return sonuc
-    kart = _kart_degerlendirmesi(item_name, allergies, diseases, medications, intolerances)
-    return kart if kart and _SIRA.index(kart.status) > _SIRA.index(sonuc.status) else sonuc
+    sonuc_kart = _kart_degerlendirmesi(item_name, allergies, diseases, medications, intolerances)
+    if sonuc_kart is None:
+        return sonuc
+    kart, kimlikler = sonuc_kart
+    # Alerjili profilde kart her zaman (Görev 50); alerjisiz profilde yalnız Kaçın düzeyi kuralın kapsam kararı
+    # (Görev 51, K-1/K-3). Diğer kart nedenleri (ad tanınmadı, KBH) alerjisiz profilde market sonucunu değiştirmez (50d).
+    if not allergies and not {KAPSAM_KURAL_KIMLIGI, TUR_BELIRSIZ_KURAL_KIMLIGI} & set(kimlikler):
+        return sonuc
+    return kart if _SIRA.index(kart.status) > _SIRA.index(sonuc.status) else sonuc
 
 
 def _kural_motoru_degerlendirmesi(

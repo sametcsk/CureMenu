@@ -64,10 +64,20 @@
   "kart": "Emin değilim",
   "yol": "llm"
  },
+ "gut_oneri_corba": {
+  "cikis": "engellendi",
+  "kart": "Emin değilim",
+  "yol": "llm"
+ },
  "gut_oneri_nutellali_krep": {
   "cikis": "engellendi",
   "kart": "Emin değilim",
   "yol": "llm"
+ },
+ "gut_uygunluk_gunun_yemegi": {
+  "cikis": "-",
+  "kart": "Emin değilim",
+  "yol": "deterministik"
  },
  "linezolid_notr_nutellali_krep": {
   "cikis": "engellendi",
@@ -79,6 +89,21 @@
   "kart": "Emin değilim",
   "yol": "llm"
  },
+ "linezolid_oneri_peynir": {
+  "cikis": "engellendi",
+  "kart": "Emin değilim",
+  "yol": "llm"
+ },
+ "linezolid_oneri_pizza": {
+  "cikis": "engellendi",
+  "kart": "Emin değilim",
+  "yol": "llm"
+ },
+ "linezolid_uygunluk_pizza": {
+  "cikis": "-",
+  "kart": "Emin değilim",
+  "yol": "deterministik"
+ },
  "sut_puding_uygunluk": {
   "cikis": "-",
   "kart": "Emin değilim",
@@ -88,5 +113,10 @@
   "cikis": "-",
   "kart": "Kayıtlı kısıt bulunmadı",
   "yol": "deterministik"
+ },
+ "varfarin_oneri_pizza_degismemeli": {
+  "cikis": "gecti",
+  "kart": "Kayıtlı kısıt bulunmadı",
+  "yol": "llm"
  }
 }

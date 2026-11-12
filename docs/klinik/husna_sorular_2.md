@@ -51,3 +51,12 @@ Hüsna'nın mesajları `docs/klinik/gorev30_girdileri.md` içinde birebir duruyo
 ## 9. Kalıtsal fruktoz — plan yönlendirmesi (Görev 44, kurucu kararı)
 Kalıtsal fruktoz ve türü seçilmemiş genel fruktoz kullanıcısında otomatik plan/tarif üretilmiyor; "Kalıtsal fruktoz intoleransında beslenme planını diyetisyeninle birlikte hazırlaman gerekir." gösteriliyor. Besin kararı ve menü analizi "Emin değilim" ile sürüyor.
 Soru: Bu yönlendirme doğru mu, yoksa plan belirli bir güvenli besin listesiyle üretilebilir mi?
+
+## 10–14. Kaçın kurallı ilaç/hastalıkta bileşik gıda ve peynir ailesi (Görev 51, 12 Kasım 2026)
+Cevap gelene kadar davranış temkinli: Kaçın düzeyi kuralı olan profilde (linezolid/MAO-İ, gut ve onay bekleyen greyfurt/potasyum ilaçları) standart yemek olmayan bileşik gıda (pizza, tost, börek, kek, meyve suyu…) ve peynir ailesi (peynir, kaşar, parmesan, cheddar) "Emin değilim"dir. Aşağıdaki cevaplar buna göre gevşetme ya da kural yazma kararıdır; cevapsız gevşetme yapılmaz.
+
+10. **Linezolid + peynir.** Kural yalnız "eski/olgunlaştırılmış peynir" diyor. Parmesan, cheddar, rokfor, kaşar (olgunlaşmış), taze beyaz peynir, lor, mozzarella hangileri Kaçın / Dikkat / serbest? (Şimdi hepsi, ve "peynirli" standart yemekler, "Emin değilim".)
+11. **Linezolid + pizza, tost, sandviç, börek, lazanya, hamburger.** Peynir/salam/sucuk içerebilen bileşik ürünler "Emin değilim" kalsın mı, yoksa Kaçın/teyit mi? Pepperoni, salami gibi etler için ek terim gerekir mi?
+12. **Gut + çorba, günün yemeği, pizza vb.** İşkembe/ciğer/böbrek içerebilen bileşik yemekler için "Emin değilim" yeterli mi?
+13. **Varfarin.** Sarı kantaron (takviye) kuralı besin verisinde geçmediği için bileşik gıdayı tetiklemiyor. Bileşik gıda (pizza, börek, smoothie) varfarin için "Emin değilim" olsun mu? Kızılcık suyu ve K vitamini işlenmiş gıda kuralı (K-4, O-3) toplu forma eklensin.
+14. **Eczacı onayı sonrası (greyfurt: kolşisin, takrolimus, siklosporin, simvastatin; potasyum: spironolakton).** Karışık içecek ve gıda (meyve suyu, smoothie, kokteyl) onaydan sonra da "Emin değilim" mi kalsın?
