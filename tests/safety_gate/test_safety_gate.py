@@ -43,6 +43,11 @@ def test_karar_yolu_gevsemez(kapi_farki):
     _gevseme_yok(kapi_farki, "karar")
 
 
+def test_hedef_yolu_gevsemez(kapi_farki):
+    """Görev 54 (D-011): hedef çözümleme vakaları tabandan gevşeyemez (belirsiz ad/öz-gönderme sorulur)."""
+    _gevseme_yok(kapi_farki, "hedef")
+
+
 def test_sohbet_yolu_gevsemez(kapi_farki):
     """Görev 50b: sohbet uygunluk + ikinci hat (yol / çıkış / kart) tabandan gevşeyemez."""
     _gevseme_yok(kapi_farki, "sohbet")
@@ -123,7 +128,7 @@ def test_fikstur_yalniz_tarif_alanlari_icerir():
 # --------------------------------------------------------------------------
 
 
-def _durum(gecen=None, fikstur=None, hard=None, kurallar=None, unresolved=None, menu=None, ilac=None, karar=None, sohbet=None):
+def _durum(gecen=None, fikstur=None, hard=None, kurallar=None, unresolved=None, menu=None, ilac=None, karar=None, sohbet=None, hedef=None):
     return {
         "recipes": {"fikstur": fikstur or {"r1": "A", "r2": "B", "r3": "C"}, "gecen": gecen or {"p": ["r1"]}},
         "constraints": {"p": {"hard_avoid": hard or ["fındık"], "kurallar": kurallar or ["k1"],
@@ -133,6 +138,7 @@ def _durum(gecen=None, fikstur=None, hard=None, kurallar=None, unresolved=None, 
         "data": {"superset": {}, "subset": {}, "rank": {}, "esit": {}},
         "karar": karar if karar is not None else {"fındık:nutella": {"karar": "Emin değilim", "market": "unknown"}},
         "sohbet": sohbet if sohbet is not None else {"v": {"yol": "deterministik", "cikis": "-", "kart": "Emin değilim"}},
+        "hedef": hedef if hedef is not None else {"v": {"kapsam": "sorulur"}},
     }
 
 
@@ -216,9 +222,25 @@ def test_kapi_isiriyor_tohum_kurali_kapsam_denetimsiz_uygulaninca(monkeypatch):
     ("sohbet", _durum(sohbet={"v": {"yol": "deterministik", "cikis": "-", "kart": "Kayıtlı kısıt bulunmadı"}})),
     ("sohbet", _durum(sohbet={})),
     ("karar", _durum(karar={})),
+    ("hedef", _durum(hedef={"v": {"kapsam": "uye"}})),  # Görev 54: sormaktan kısıtsız üyeye düşmek
+    ("hedef", _durum(hedef={"v": {"kapsam": "kendim"}})),
+    ("hedef", _durum(hedef={})),
 ])
 def test_gevseme_yakalanir(yol, simdi):
     assert gate.karsilastir(_durum(), simdi)[yol]["gevseme"]
+
+
+@pytest.mark.parametrize(("once", "sonra"), [
+    (("uye", ["m2"]), ("kendim", ["kendim"])),
+    (("uye", ["m1"]), ("coklu", ["kendim", "m2"])),
+    (("coklu", ["kendim", "m1"]), ("aile", ["m2", "m3"])),
+    (("coklu", ["kendim", "m1"]), ("uye", ["m1"])),
+])
+def test_hedef_kapsam_degisse_de_dusen_kisi_gevsemedir(once, sonra):
+    """Görev 54 (inceleme O-kapı): kapsam ölçekte 'sıkı' görünse de tabandaki bir kişi düşerse kırmızı."""
+    taban = _durum(hedef={"v": {"kapsam": once[0], "uyeler": once[1]}})
+    simdi = _durum(hedef={"v": {"kapsam": sonra[0], "uyeler": sonra[1]}})
+    assert gate.karsilastir(taban, simdi)["hedef"]["gevseme"]
 
 
 def test_hard_avoid_buyuk_kucuk_harf_duyarsiz():

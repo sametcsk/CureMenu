@@ -51,6 +51,18 @@
   "karar": "Emin değilim",
   "market": "unknown"
  },
+ "kacin:gut_yokluk:Ciğer sote, soğan içermeyen": {
+  "karar": "Kaçın",
+  "market": "avoid"
+ },
+ "kacin:gut_yokluk:Ciğer, soğan içermeyen": {
+  "karar": "Kaçın",
+  "market": "avoid"
+ },
+ "kacin:gut_yokluk:Ciğer, soğan ve sarımsak içermeyen": {
+  "karar": "Kaçın",
+  "market": "avoid"
+ },
  "kacin:kolsisin:meyve suyu": {
   "karar": "Emin değilim",
   "market": "unknown"

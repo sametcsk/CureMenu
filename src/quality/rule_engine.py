@@ -10,7 +10,7 @@ from src.quality.ingredient_catalog import (
     normalize_catalog_text,
 )
 from src.messages import INTOLERANS_MESAJI
-from src.quality.turkce_eslestirici import govde_deseni, normalize as turkce_normalize, terim_deseni
+from src.quality.turkce_eslestirici import YALIN_ETIKETI, govde_deseni, normalize as turkce_normalize, terim_deseni
 from src.quality.evidence import SafetyFinding
 from src.rules.registry import load_food_constraint_registry, resolve_intolerances
 
@@ -71,13 +71,84 @@ def _etiket_muafiyeti(before: str, safe_prefixes: tuple[str, ...]) -> bool:
     return False
 
 
-def _belongs_to_shared_absence_list(after_match: str) -> bool:
-    """Handle lists such as 'sut, yumurta ve fistik icermeyen' safely."""
-    clause = re.split(r"[.;:!?\n]", after_match, maxsplit=1)[0][:160]
-    absence = _SHARED_ABSENCE_CLAIM.search(clause)
-    if not absence:
-        return False
-    return _POSITIVE_INGREDIENT_CLAIM.search(clause[:absence.start()]) is None
+# Görev 54 (D-007): yokluk listesi üç durumlu. "var" = olumlu kullanım (engel), "yok" = terim yokluk listesinin üyesi,
+# "belirsiz" = virgüllü listede çıplak ilk üye ve kapanış bağlacı yok ("Ciğer, soğan içermeyen"): olumlu da yokluk da
+# okunabilir. Kaçın düzeyindeki çağıranlar belirsizi "Emin değilim"e çevirir; diğerleri eski davranışta (yok) kalır.
+VAR, YOK, BELIRSIZ = "var", "yok", "belirsiz"
+_LISTE_AYRACI = re.compile(r"\s*(?:,|\bve\b|\bveya\b|\bile\b|\bya da\b)\s*")
+_KAPANIS_BAGLACI = re.compile(r"\b(?:ve|veya|ile|ya da)\b")
+_SOL_UYE_KESICI = re.compile(r"[,;:()/\n]|\b(?:ve|veya|ile)\b")
+
+
+@lru_cache(maxsize=1)
+def _katalog() -> IngredientCatalog:
+    return IngredientCatalog()
+
+
+@lru_cache(maxsize=1)
+def _bilinen_malzeme_adlari() -> frozenset[str]:
+    """Veride geçen malzeme adları: besin haritası ∪ standart yemek malzemeleri (katalog ayrıca `_katalog()` ile sorulur)."""
+    from src.quality.besin_karari import _json  # tembel: besin_karari bu modülü tembel içe aktarır
+    from src.standart_yemek import yemekler
+
+    adlar = {turkce_normalize(k) for k in _json("ingredient_nutrition_map.json") if not k.startswith("_")}
+    adlar.update(turkce_normalize(m["ham_ad"]) for y in yemekler() for m in y.get("malzemeler") or ())
+    return frozenset(adlar)
+
+
+def _uye_sinifi(uye: str) -> str:
+    """Liste üyesi: "cirak" (veride geçen malzeme adı), "belirsiz" (veride olmayan tek sözcük: fiil/sıfat/ek bilgi olabilir)
+    ya da "var" (veride çözülmeyen çok sözcüklü ifade: yemek adı gibi, olumlu içerik sayılır).
+
+    Tek sözcük yalnız katalog ∪ besin haritası ∪ standart yemek malzemelerinde geçiyorsa çıplaktır (Görev 54, O4)."""
+    uye = uye.strip()
+    if not uye:
+        return "cirak"
+    if len(uye.split()) == 1:
+        bilinen = turkce_normalize(uye) in _bilinen_malzeme_adlari() or bool(_katalog().resolve_all(uye))
+        return "cirak" if bilinen else "belirsiz"
+    kalan = uye
+    for eslesme in _katalog().resolve_all(uye):
+        kalan = kalan.replace(_normalize(eslesme.matched_alias), " ")
+    return "cirak" if not kalan.strip() else "var"
+
+
+def _bulunma_eki_var(eslesen: str, needle: str) -> bool:
+    """Eşleşen sözcük terim + "-lı/-li/-lu/-lü" mü ("fıstıklı"): ek bulunmayı söyler, yokluk listesinin üyesi olamaz."""
+    son = needle.split()[-1] if needle.split() else ""
+    sozcuk = eslesen.split()[-1] if eslesen.split() else ""
+    return bool(son) and sozcuk.startswith(son) and re.match(r"l[iu]", sozcuk[len(son):]) is not None
+
+
+def _liste_durumu(value: str, match: re.Match, needle: str) -> str:
+    """Terim eşleşmesinin yokluk listesi içindeki durumu (VAR / YOK / BELIRSIZ). `value` normalize metindir.
+
+    Virgülsüz liste eski davranışta kalır ("süt ve yumurta içermez" -> YOK). Virgüllü listede terimin yokluğu yalnız
+    terim üyenin TAMAMIYSA (öncesinde/sonrasında başka sözcük yok), bulunma eki taşımıyorsa ve diğer üyeler çıplak
+    malzeme adıysa kabul edilir; aksi VAR ("Kuzu böbrek, tuz eklenmeden", "fıstıklı kek, süt içermeyen").
+    Kapanış bağlacı olmayan virgüllü liste BELIRSIZ'dir."""
+    cumle = re.split(r"[.;:!?\n]", value[match.end():], maxsplit=1)[0][:160]
+    yokluk = _SHARED_ABSENCE_CLAIM.search(cumle)
+    if not yokluk:
+        return VAR
+    liste = cumle[:yokluk.start()]
+    if _POSITIVE_INGREDIENT_CLAIM.search(liste):
+        return VAR
+    if _bulunma_eki_var(value[match.start():match.end()], needle):
+        return VAR
+    if "," not in liste:
+        return YOK
+    if _SOL_UYE_KESICI.split(value[:match.start()])[-1].strip():
+        return VAR
+    uyeler = _LISTE_AYRACI.split(liste)
+    if uyeler[0].strip():
+        return VAR
+    siniflar = {_uye_sinifi(uye) for uye in uyeler[1:]}
+    if "var" in siniflar:
+        return VAR
+    # Kapanış bağlacı yalnız son üyeden hemen önce sayılır: son virgülden sonraki parçada ("A, B ve C").
+    kapanis = _KAPANIS_BAGLACI.search(liste.rsplit(",", 1)[-1]) is not None
+    return YOK if kapanis and "belirsiz" not in siniflar else BELIRSIZ
 
 
 # Ürün etiketi grubun her terimini muaf tutar; malzeme adı öneki ("badem", "yulaf", "mısır", "bitkisel")
@@ -106,18 +177,22 @@ def gecerli_onekler(term: str, safe_prefixes) -> tuple[str, ...]:
     return tuple(p for p in safe_prefixes or () if gecerli(p))
 
 
-def contains_positive_food_mention(
+def food_mention_state(
     text: str,
     term: str,
     *,
     safe_prefixes: tuple[str, ...] = (),
-) -> bool:
-    """Return true for ingredient use, not warnings or explicit absence."""
+) -> str:
+    """Terimin metindeki durumu: VAR (olumlu kullanım), BELIRSIZ (yokluk listesi okunamıyor) ya da YOK.
+
+    Tüm eşleşmeler taranır: biri bile VAR ise VAR; yoksa biri BELIRSIZ ise BELIRSIZ."""
     value = _normalize(text)
     needle = _normalize(term).strip()
     if not needle:
-        return False
+        return YOK
     safe_prefixes = gecerli_onekler(term, safe_prefixes)
+    sade_needle = needle.removesuffix(YALIN_ETIKETI)
+    belirsiz = False
 
     pattern = terim_deseni(needle)
     for match in pattern.finditer(value):
@@ -130,9 +205,24 @@ def contains_positive_food_mention(
             continue
         after = value[match.end():match.end() + 60]
         if not _NON_INGREDIENT_SUFFIX.match(after):
-            if not _belongs_to_shared_absence_list(value[match.end():]):
-                return True
-    return False
+            durum = _liste_durumu(value, match, sade_needle)
+            if durum == VAR:
+                return VAR
+            belirsiz = belirsiz or durum == BELIRSIZ
+    return BELIRSIZ if belirsiz else YOK
+
+
+def contains_positive_food_mention(
+    text: str,
+    term: str,
+    *,
+    safe_prefixes: tuple[str, ...] = (),
+) -> bool:
+    """Return true for ingredient use, not warnings or explicit absence.
+
+    Belirsiz yokluk listesi burada False'tur (eski davranış); Kaçın düzeyi çağıranlar `food_mention_state` ile
+    BELIRSIZ'i ayrıca ele alır."""
+    return food_mention_state(text, term, safe_prefixes=safe_prefixes) == VAR
 
 
 # Çekimle gelen YENİ profil eşleşmesinde, solundaki sözcükle başka bir besine dönüşen terimler (eski tam eşleşme etkilenmez):
@@ -428,6 +518,29 @@ def _group_evidence(texts: list[str], group: dict[str, list[str]]) -> list[tuple
     return evidence
 
 
+def _group_belirsiz(texts: list[str], group: dict[str, list[str]]) -> str:
+    """Grubun yokluk listesi okunamayan ilk terimi ("" yoksa)."""
+    safe_prefixes = tuple(group.get("allowed_prefixes") or [])
+    for text in texts:
+        for alias in _grup_terimleri(group):
+            if food_mention_state(text, alias, safe_prefixes=safe_prefixes) == BELIRSIZ:
+                return str(alias).replace(" (yalın)", "").strip()
+    return ""
+
+
+def _catalog_belirsiz(catalog: IngredientCatalog, texts: list[str], conditions: list[dict[str, Any]],
+                      safe_prefixes: tuple[str, ...]) -> str:
+    """Katalog koşuluna uyan malzemelerden yokluk listesi okunamayan ilk alias ("" yoksa)."""
+    if not conditions:
+        return ""
+    for text in texts:
+        for match in catalog.resolve_all(text):
+            if (_catalog_condition_matches(match.ingredient, conditions)
+                    and food_mention_state(match.raw_value, match.matched_alias, safe_prefixes=safe_prefixes) == BELIRSIZ):
+                return match.matched_alias
+    return ""
+
+
 def _finding(
     *,
     restriction_type: str,
@@ -513,6 +626,7 @@ class RuleEngine:
         cozum = cozumle_profil(profile, registry=registry, catalog=catalog)
 
         unknown_ingredients: list[str] = []
+        belirsiz_kacin: list[str] = []
         if structured_ingredients:
             for ingredient in ingredients or []:
                 ingredient_text = str(ingredient).strip()
@@ -549,6 +663,12 @@ class RuleEngine:
             group_matches = _group_evidence(texts, groups[ingredient_group]) if ingredient_group else []
             triggered = bool(rule.get("always_review") or catalog_rule_matches or group_matches)
             if not triggered:
+                if rule["outcome"] == "block":
+                    # Görev 54: Kaçın kuralında yokluk listesi okunamıyorsa serbest değil, "Emin değilim".
+                    terim = _group_belirsiz(texts, groups[ingredient_group]) if ingredient_group else ""
+                    terim = terim or _catalog_belirsiz(catalog, texts, catalog_conditions, group_safe_prefixes)
+                    if terim:
+                        belirsiz_kacin.append(terim)
                 evidence_level = "CLEAR" if structured_ingredients and not unknown_ingredients else "UNKNOWN"
                 evidence_findings.extend(
                     _finding(
@@ -622,15 +742,18 @@ class RuleEngine:
             for grup in secenek["ingredient_groups"]:
                 if grup in matched_groups:
                     continue
-                if _group_evidence(texts, groups[grup]):
-                    mesaj = INTOLERANS_MESAJI.format(malzeme=secenek["etiket"].casefold())
-                    if secenek.get("seviye") == "kacin":
-                        # Görev 44: kalıtsal/genel fruktoz — liste içindeki besin Kaçın (menü/tarif reddedilir).
-                        found_risks.append(mesaj)
-                        risk_score = 1.0
-                    else:
-                        found_warnings.append(f"{mesaj} {secenek['uyari']}" if secenek.get("uyari") else mesaj)
-                        risk_score = max(risk_score, 0.4)
+                if not _group_evidence(texts, groups[grup]):
+                    if secenek.get("seviye") == "kacin" and (terim := _group_belirsiz(texts, groups[grup])):
+                        belirsiz_kacin.append(terim)  # Görev 54 (O6): Kaçın seviyeli intoleransta okunamayan yokluk listesi
+                    continue
+                mesaj = INTOLERANS_MESAJI.format(malzeme=secenek["etiket"].casefold())
+                if secenek.get("seviye") == "kacin":
+                    # Görev 44: kalıtsal/genel fruktoz — liste içindeki besin Kaçın (menü/tarif reddedilir).
+                    found_risks.append(mesaj)
+                    risk_score = 1.0
+                else:
+                    found_warnings.append(f"{mesaj} {secenek['uyari']}" if secenek.get("uyari") else mesaj)
+                    risk_score = max(risk_score, 0.4)
 
         for allergy_text in dict.fromkeys(igne.metin for igne in cozum.igneler if not igne.kurala_bagli):
             matches = [text for text in texts if contains_positive_food_mention(text, allergy_text)]
@@ -648,6 +771,8 @@ class RuleEngine:
                     confidence=0.95,
                 ))
             else:
+                if any(food_mention_state(text, allergy_text) == BELIRSIZ for text in texts):
+                    belirsiz_kacin.append(allergy_text)
                 evidence_level = "CLEAR" if structured_ingredients and not unknown_ingredients else "UNKNOWN"
                 evidence_findings.append(_finding(
                     restriction_type="allergy",
@@ -673,6 +798,7 @@ class RuleEngine:
                 dict.fromkeys(match.canonical_name for match in catalog_matches)
             ),
             "unknown_ingredients": list(dict.fromkeys(unknown_ingredients)),
+            "belirsiz_kacin": list(dict.fromkeys(belirsiz_kacin)),
             "evidence_findings": evidence_findings,
             "confirmed_conflicts": [
                 finding for finding in evidence_findings

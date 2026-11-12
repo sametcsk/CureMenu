@@ -19,7 +19,7 @@ def hizli_simdi(tmp_path_factory) -> dict:
     db_yolu = tmp_path_factory.mktemp("safety_gate_hizli") / "gate.db"
     with gate.gecici_ortam(db_yolu):
         gate.fiksturu_db_ye_yaz(gate.fiksturu_yukle())
-        simdi = gate.topla(yollar=("constraints", "medication", "data", "karar", "sohbet"))
+        simdi = gate.topla(yollar=("constraints", "medication", "data", "karar", "sohbet", "hedef"))
         simdi.update(gate.topla(profil_anahtarlari=ORNEKLEM, yollar=("recipes",)))
     return simdi
 
@@ -31,7 +31,7 @@ def _alt_taban() -> dict:
     return taban
 
 
-@pytest.mark.parametrize("yol", ["recipes", "constraints", "medication", "data", "karar", "sohbet"])
+@pytest.mark.parametrize("yol", ["recipes", "constraints", "medication", "data", "karar", "sohbet", "hedef"])
 def test_hizli_yol_gevsemez(hizli_simdi, yol):
     fark = gate.karsilastir(_alt_taban(), hizli_simdi, yollar=(yol,))[yol]
     kirmizi = gate.kirmizi(fark)

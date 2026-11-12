@@ -412,4 +412,6 @@ def test_secondary_health_check_accepts_explicit_safe_substitutes():
     assert milk.status == "unknown"
     assert egg.status == "unknown"
     assert gluten.status == "safe"
-    assert gout_warning.status == "safe"
+    # Görev 54 (kurucu kararı): Kaçın kurallı alerjisiz profilde market, kart "Kaçın" derse kartı izler (Görev 50 ilkesi).
+    # Kart olumsuzlama/uyarı cümlesini ayırt etmez; bu cümle de fail-closed avoid olur (kural motoru tek başına safe der).
+    assert gout_warning.status == "avoid"
