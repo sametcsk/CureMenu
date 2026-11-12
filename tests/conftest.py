@@ -261,6 +261,18 @@ def _memory_tekillerini_sifirla(memory) -> None:
 
 
 @pytest.fixture(autouse=True)
+def sahte_sohbet_ayristirici(monkeypatch):
+    """Görev 50b: sohbet ayrıştırıcısı varsayılan olarak NÖTR sahtedir (50b öncesi davranış, yeni engel yok; bkz.
+    tests/sahte_ayristirici.py). Ayrıştırıcıyı sınayan test kendi sahtesini `monkeypatch` ile üzerine yazar; gerçek
+    fonksiyon `tests.sahte_ayristirici.GERCEK_AYRISTIR`. Değer: sahte (çağrı sayısı için)."""
+    from tests.sahte_ayristirici import notr_ayristir
+
+    sahte = notr_ayristir()
+    monkeypatch.setattr("src.sohbet_ayristirici.ayristir", sahte)
+    return sahte
+
+
+@pytest.fixture(autouse=True)
 def disable_external_curebot_generation(monkeypatch):
     """Keep API tests deterministic without requiring a model provider."""
     from src.curebot_intent import classify_intent_plan

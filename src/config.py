@@ -80,6 +80,10 @@ class Settings(BaseSettings):
     LLM_MAX_RETRIES: int = 2
     # Görev 25c: /api/chat isteğinin toplam üst süresi (sn). Aşımda niyete uygun nötr cevap döner.
     CHAT_TOPLAM_SURE_SN: float = 30.0
+    # Görev 50b: sohbet mesajı/taslağı yapılandırılmış ayrıştırma çağrısının üst süresi (sn); aşım = ayrıştırılamadı.
+    # Gemini istemcisinin asgari zaman aşımı 10 sn (llm.ASGARI_ZAMAN_ASIMI_SN): daha kısa bekleme, arka planda süren
+    # çağrıyı durdurmaz. Ölçüm (20 mesaj): p50 1,3 sn, p95 3,1 sn; soğuk başlangıç ~6 sn.
+    SOHBET_AYRISTIRMA_SURE_SN: float = 10.0
     TAVILY_API_KEY: Optional[str] = None
     
     # LangSmith Observability

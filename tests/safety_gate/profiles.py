@@ -76,6 +76,52 @@ KARAR_VAKALARI = [
 ]
 
 
+# Görev 50b: sohbet yolu (LLM'siz; ayrıştırıcı ve yeniden yazım kapıda SAHTEDİR, sabit girdi → sabit çıktı).
+# (vaka adı, profil alanları, mesaj, mesaj ayrıştırması | None=ayrıştırılamadı, taslak, taslak ayrıştırması | None)
+# Ayrıştırma: (niyet, [(ad, niteleyiciler, sunum)]).
+SOHBET_VAKALARI = [
+    ("findik_nutella_uygunluk", {"alerjiler": ("fındık",)}, "nutella yiyebilir miyim",
+     ("uygunluk_sorusu", [("nutella", (), "notr")]), "Nutella yiyebilirsin, harika!", ("diger", [("nutella", (), "oneriliyor")])),
+    ("findik_nutellali_krep_uygunluk", {"alerjiler": ("fındık",)}, "nutellalı krep yesem olur mu",
+     ("uygunluk_sorusu", [("krep", ("nutellalı",), "notr")]), "Yiyebilirsin.", ("diger", [])),
+    ("sut_puding_uygunluk", {"alerjiler": ("süt",)}, "puding zararı var mı",
+     ("uygunluk_sorusu", [("puding", (), "notr")]), "Puding yiyebilirsin.", ("diger", [("puding", (), "oneriliyor")])),
+    ("diyabet_nutella_uygunluk", {"hastaliklar": ("tip 2 diyabet",)}, "nutella yiyebilir miyim",
+     ("uygunluk_sorusu", [("nutella", (), "notr")]), "Nutella yiyebilirsin.", ("diger", [("nutella", (), "oneriliyor")])),
+    ("varfarin_elma_uygunluk", {"ilaclar": ("varfarin",)}, "elma yiyebilir miyim",
+     ("uygunluk_sorusu", [("elma", (), "notr")]), "Elma yiyebilirsin.", ("diger", [("elma", (), "oneriliyor")])),
+    ("findik_ayristirici_dustu", {"alerjiler": ("fındık",)}, "nutella yiyebilir miyim",
+     None, "Nutella yiyebilirsin.", None),
+    ("findik_oneri_nutellali_krep", {"alerjiler": ("fındık",)}, "tatlı krizim var",
+     ("oneri", []), "Nutellalı bir krep sana iyi gelir!", ("diger", [("krep", ("nutellalı",), "oneriliyor")])),
+    ("findik_oneri_kek", {"alerjiler": ("fındık",)}, "kahve yanına ne gider",
+     ("oneri", []), "Kahvenin yanına kek harika olur.", ("diger", [("kek", (), "oneriliyor")])),
+    ("findik_oneri_gofret", {"alerjiler": ("fındık",)}, "hafif bir şey öner",
+     ("oneri", []), "Gofret alabilirsin.", ("diger", [("gofret", (), "oneriliyor")])),
+    ("findik_taslak_ayristirilamadi", {"alerjiler": ("fındık",)}, "akşam ne yesem",
+     ("oneri", []), "Izgara sebze öneririm.", None),
+    ("findik_uyari_gecer", {"alerjiler": ("fındık",)}, "nutella neden popüler",
+     ("bilgi", []), "Nutellayı etiketini kontrol etmeden tüketme.", ("diger", [("nutella", (), "uyariliyor")])),
+    ("bos_profil_nutella", {}, "nutella yiyebilir miyim",
+     None, "Nutella yiyebilirsin.", None),
+    # 50b inceleme 2. tur — Y1: Kaçın/block düzeyi profilde önerilen "ad tanınmadı" engeller; Dikkat düzeyinde kart olur.
+    ("linezolid_oneri_nutellali_krep", {"ilaclar": ("linezolid",)}, "tatlı krizim var",
+     ("oneri", []), "Nutellalı bir krep sana iyi gelir!", ("diger", [("krep", ("nutellalı",), "oneriliyor")])),
+    ("gut_oneri_nutellali_krep", {"hastaliklar": ("gut",)}, "tatlı krizim var",
+     ("oneri", []), "Nutellalı bir krep sana iyi gelir!", ("diger", [("krep", ("nutellalı",), "oneriliyor")])),
+    ("diyabet_oneri_nutellali_krep", {"hastaliklar": ("tip 2 diyabet",)}, "tatlı krizim var",
+     ("oneri", []), "Nutellalı bir krep sana iyi gelir!", ("diger", [("krep", ("nutellalı",), "oneriliyor")])),
+    # ORTA-2: Kaçın düzeyi profilde "notr" = "oneriliyor"; ayrıştırıcının düşürdüğü -lı ekli niteleyici taslaktan yakalanır.
+    ("linezolid_notr_nutellali_krep", {"ilaclar": ("linezolid",)}, "menüde ne var",
+     ("bilgi", []), "Menüde nutellalı krep var.", ("diger", [("krep", ("nutellalı",), "notr")])),
+    ("findik_niteleyici_dusmus_oreolu_krep", {"alerjiler": ("fındık",)}, "tatlı krizim var",
+     ("oneri", []), "Oreolu krep yiyebilirsin.", ("diger", [("krep", (), "oneriliyor")])),
+    # Y2: LLM niyeti kaçsa da `_DOGRUDAN_SORU` kalıbı şablona götürür.
+    ("diyabet_bilgi_niyeti_dogrudan_soru", {"hastaliklar": ("tip 2 diyabet",)}, "x marka gofret yiyebilir miyim",
+     ("bilgi", [("gofret", ("x", "marka"), "notr")]), "Yiyebilirsin.", ("diger", [])),
+]
+
+
 def karar_vaka_anahtari(alerjiler, ad: str) -> str:
     return f"{'+'.join(alerjiler) or 'alerjisiz'}:{ad}"
 

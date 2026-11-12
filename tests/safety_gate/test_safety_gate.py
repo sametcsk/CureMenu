@@ -43,6 +43,38 @@ def test_karar_yolu_gevsemez(kapi_farki):
     _gevseme_yok(kapi_farki, "karar")
 
 
+def test_sohbet_yolu_gevsemez(kapi_farki):
+    """Görev 50b: sohbet uygunluk + ikinci hat (yol / çıkış / kart) tabandan gevşeyemez."""
+    _gevseme_yok(kapi_farki, "sohbet")
+
+
+def test_sohbet_kapisi_isiriyor_ikinci_hat_kapatilinca(monkeypatch):
+    """İkinci hat devre dışı kalırsa (her öğe engellemez) kapı gevşeme görür."""
+    from src import chat_guvenlik as cg
+
+    taban = gate.sohbet_yolu()
+    monkeypatch.setattr(cg, "_cikista_engeller", lambda kart: False)
+    fark = gate._sohbet_farki(taban, gate.sohbet_yolu())
+    assert any("findik_oneri_kek" in g for g in fark["gevseme"]), fark
+
+
+def test_sohbet_kapisi_isiriyor_uygunluk_llme_dusunce(monkeypatch):
+    """Uygunluk niyeti LLM yoluna düşerse (şablon kalkarsa) kapı gevşeme görür."""
+    from src import chat_guvenlik as cg
+
+    taban = gate.sohbet_yolu()
+    asil = cg.uygunluk_cevabi
+
+    async def sablonsuz(tg, mesaj, **kw):
+        await asil(tg, mesaj, **kw)
+        tg.sablon = None
+        return None
+
+    monkeypatch.setattr(cg, "uygunluk_cevabi", sablonsuz)
+    fark = gate._sohbet_farki(taban, gate.sohbet_yolu())
+    assert any("findik_nutella_uygunluk] yol" in g for g in fark["gevseme"]), fark
+
+
 def test_karar_kart_ve_market_ayni_sonucu_verir(kapi_simdi):
     """Görev 50 Y3: alerjili her vakada kart ve market tek tabloda aynı (Kaçın↔avoid, Emin değilim↔unknown...)."""
     tutarsiz = gate.kart_market_tutarsizliklari(kapi_simdi["karar"])
@@ -91,7 +123,7 @@ def test_fikstur_yalniz_tarif_alanlari_icerir():
 # --------------------------------------------------------------------------
 
 
-def _durum(gecen=None, fikstur=None, hard=None, kurallar=None, unresolved=None, menu=None, ilac=None, karar=None):
+def _durum(gecen=None, fikstur=None, hard=None, kurallar=None, unresolved=None, menu=None, ilac=None, karar=None, sohbet=None):
     return {
         "recipes": {"fikstur": fikstur or {"r1": "A", "r2": "B", "r3": "C"}, "gecen": gecen or {"p": ["r1"]}},
         "constraints": {"p": {"hard_avoid": hard or ["fındık"], "kurallar": kurallar or ["k1"],
@@ -100,6 +132,7 @@ def _durum(gecen=None, fikstur=None, hard=None, kurallar=None, unresolved=None, 
         "medication": ilac or {"varfarin": {"A": ["w:v2"], "B": ["warfarin"]}},
         "data": {"superset": {}, "subset": {}, "rank": {}, "esit": {}},
         "karar": karar if karar is not None else {"fındık:nutella": {"karar": "Emin değilim", "market": "unknown"}},
+        "sohbet": sohbet if sohbet is not None else {"v": {"yol": "deterministik", "cikis": "-", "kart": "Emin değilim"}},
     }
 
 
@@ -178,6 +211,10 @@ def test_kapi_isiriyor_tohum_kurali_kapsam_denetimsiz_uygulaninca(monkeypatch):
     ("karar", _durum(karar={"fındık:nutella": {"karar": "Kayıtlı kısıt bulunmadı", "market": "unknown"}})),
     ("karar", _durum(karar={"fındık:nutella": {"karar": "Emin değilim", "market": "safe"}})),
     ("karar", _durum(karar={"fındık:nutella": {"karar": "Bilinmeyen", "market": "unknown"}})),
+    ("sohbet", _durum(sohbet={"v": {"yol": "llm", "cikis": "-", "kart": "Emin değilim"}})),
+    ("sohbet", _durum(sohbet={"v": {"yol": "deterministik", "cikis": "gecti", "kart": "Emin değilim"}})),
+    ("sohbet", _durum(sohbet={"v": {"yol": "deterministik", "cikis": "-", "kart": "Kayıtlı kısıt bulunmadı"}})),
+    ("sohbet", _durum(sohbet={})),
     ("karar", _durum(karar={})),
 ])
 def test_gevseme_yakalanir(yol, simdi):

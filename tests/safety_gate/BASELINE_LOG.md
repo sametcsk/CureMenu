@@ -689,3 +689,52 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
   - [karar] BILGI: karar[süt:dondurma]: yeni profil/vaka, tabanda yok
   - [karar] BILGI: karar[süt:mercimek çorbası]: yeni profil/vaka, tabanda yok
   - [karar] BILGI: karar[çilek:reçel]: yeni profil/vaka, tabanda yok
+
+## 2026-11-11 — Görev 50b: sohbet yolu (uygunluk deterministik + ikinci hat) ve K1b ad tanınmadı
+
+- HEAD: `3b843ee`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- karar: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- sohbet: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 1
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [sohbet] BILGI: yeni yol başlatıldı: sohbet
+
+## 2026-11-12 — Görev 50b inceleme 2. tur: Y1 (Kaçın düzeyi profilde önerilen ad tanınmadı engeller) ve Y2 (_DOGRUDAN_SORU ikinci sinyal) için 4 yeni sohbet vakası; yalnız yeni vaka
+
+- HEAD: `3b843ee`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- karar: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- sohbet: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 4
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [sohbet] BILGI: sohbet[diyabet_bilgi_niyeti_dogrudan_soru]: yeni profil/vaka, tabanda yok
+  - [sohbet] BILGI: sohbet[diyabet_oneri_nutellali_krep]: yeni profil/vaka, tabanda yok
+  - [sohbet] BILGI: sohbet[gut_oneri_nutellali_krep]: yeni profil/vaka, tabanda yok
+  - [sohbet] BILGI: sohbet[linezolid_oneri_nutellali_krep]: yeni profil/vaka, tabanda yok
+
+## 2026-11-12 — Görev 50b inceleme 2. tur düzeltmeleri: YÜKSEK-1 niyet hızlı cevabı çıkış denetimi, ORTA-1, ORTA-2 (Kaçın profilde notr=oneriliyor, -lı ekli düşmüş niteleyici); 2 yeni sohbet vakası
+
+- HEAD: `3b843ee`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- karar: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- sohbet: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 2
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [sohbet] BILGI: sohbet[findik_niteleyici_dusmus_oreolu_krep]: yeni profil/vaka, tabanda yok
+  - [sohbet] BILGI: sohbet[linezolid_notr_nutellali_krep]: yeni profil/vaka, tabanda yok

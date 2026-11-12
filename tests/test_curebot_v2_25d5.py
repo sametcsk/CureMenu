@@ -200,19 +200,30 @@ def test_arac_basarisiz_olursa_zorunluluk_saglanmis_sayilmaz(client, sahte_llm, 
 
 # ---------- 5) "emin değilim" → deterministik ek (karar-08) ----------
 # Görev 26-2: Ramipril artık tanınıyor; "bilinmeyen ilaç" örneği Lisinopril (kuralsız, tanınmıyor).
-def test_karar_08_bilinmeyen_ilac_kbh_ek_metin(client, sahte_llm):
+def _bilgi_niyeti(monkeypatch):
+    """Görev 50b: kısıtlı profilde uygunluk niyeti artık LLM'siz şablondur (tests/test_sohbet_uygunluk_50b.py).
+    Bu testler LLM/araç yolundaki `emin_degilim_eki`'ni sınar: ayrıştırıcı uygunluk dışı niyet döndürür."""
+    from src.sohbet_ayristirici import Ayristirma
+    from tests.sahte_ayristirici import SahteAyristirici
+
+    monkeypatch.setattr("src.sohbet_ayristirici.ayristir", SahteAyristirici(lambda m, k: Ayristirma(niyet="bilgi" if k == "mesaj" else "diger")))
+
+
+def test_karar_08_bilinmeyen_ilac_kbh_ek_metin(client, sahte_llm, monkeypatch):
+    _bilgi_niyeti(monkeypatch)
     tb = _tb(client, "5558800020", "Emin Bir", hastaliklar=["Kronik böbrek hastalığı"], ilaclar=["Lisinopril"])
     sahte_llm.kuyruk = [ARAC("besin_karar", adlar=["muz"]), "Muz tüketimi konusunda emin değilim."]
-    s = calistir(tb, "Muz yiyebilir miyim?")
+    s = calistir(tb, "Muz yenir mi?")  # 50b Y2: "yiyebilir miyim" `_DOGRUDAN_SORU` ile şablona gider; burada LLM yolu sınanır
     assert s.mod == "karar" and s.kullanilan_araclar == ["besin_karar"]
     assert CUREBOT_V2_EMIN_DEGIL_EKI in s.reply and "doktorunuza veya diyetisyeninize" in s.reply
     assert KIDNEY_GUIDANCE in s.reply and MEDICATION_GUIDANCE in s.reply  # profilde KBH + ilaç var
 
 
-def test_emin_degilim_eki_profilde_olmayan_uyariyi_eklemez(client, sahte_llm):
+def test_emin_degilim_eki_profilde_olmayan_uyariyi_eklemez(client, sahte_llm, monkeypatch):
+    _bilgi_niyeti(monkeypatch)
     tb = _tb(client, "5558800021", "Emin Iki", ilaclar=["Lisinopril"])
     sahte_llm.kuyruk = [ARAC("besin_karar", adlar=["muz"]), "Muz tüketimi konusunda emin değilim."]
-    s = calistir(tb, "Muz yiyebilir miyim?")
+    s = calistir(tb, "Muz yenir mi?")  # 50b Y2: bkz. üstteki test
     assert CUREBOT_V2_EMIN_DEGIL_EKI in s.reply and MEDICATION_GUIDANCE in s.reply and KIDNEY_GUIDANCE not in s.reply
 
 
