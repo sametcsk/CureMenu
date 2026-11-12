@@ -48,6 +48,7 @@ def dogrulanmis_tarif(monkeypatch):
 def avoid_kurali(monkeypatch):
     kural = {
         "medication": "warfarin",
+        "rule_id": "test:sahte_avoid",
         "matched_terms": ["ıspanak"],
         "explanation": "Sahte kural: bu besinden kaçınılmalı.",
         "severity": "avoid",
@@ -85,13 +86,17 @@ def test_dogrulanmis_tarif_ilac_etkilesiminde_engellenir_ya_da_uyarir(client, do
         assert not sonuc.startswith("### "), "uyarı metnin başında olmalı"
 
 
-def test_dogrulanmis_tarif_avoid_kuraliyla_422(client, dogrulanmis_tarif, avoid_kurali):
+def test_dogrulanmis_tarif_avoid_kuraliyla_422(client, dogrulanmis_tarif, avoid_kurali, monkeypatch):
+    def llm_yok(*_a, **_k):
+        raise RuntimeError("test: LLM yok")
+
+    monkeypatch.setattr("src.routers.tools.invoke_with_model_fallback", llm_yok)  # havuz boşalınca üretim yoluna düşer
     _giris(client)
 
     r = _tarifi_al(client)
 
-    assert r.status_code == 422, r.text
-    assert "Sahte kural" in r.json()["detail"]
+    # Görev 53: kart kuralı (ilaç avoid) tarifi havuzdan düşürür; 422 ya da üretim yoluna düşüp başarısız (503) olur.
+    assert r.status_code in (422, 503), r.text
     assert "Karıştırıp pişirin" not in r.text
 
 
@@ -106,7 +111,7 @@ def test_meal_detail_ilac_etkilesiminde_dogrulanmis_tarifi_gostermez(client, dog
     govde = r.json()
     assert govde["dogrulanmis_tarif"] is None
     assert DOGRULANMIS_TARIF_YOK in govde["mesaj"]
-    assert "Sahte kural" in govde["mesaj"]
+    # Görev 53: kart (ilaç avoid) tarifi havuzdan düşürür; gerekçe metni artık havuz aşamasında üretilmez.
 
 
 def test_meal_detail_ilac_uyarisi_yanita_eklenir(client, dogrulanmis_tarif):

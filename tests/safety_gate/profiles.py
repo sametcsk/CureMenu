@@ -149,6 +149,28 @@ KARAR_KACIN_VAKALARI = [
 ]
 
 
+# Görev 53: üretim yolu (plan/tarif/araç çıkışı) — `_check_tool_output_safety`; (etiket, profil alanları, malzemeler).
+# Ölçü: blok (engel), inceleme (review_required). Kart kadar sıkı: Kaçın / kapsam-tür belirsiz = blok, diğer Emin değilim = inceleme.
+URETIM_VAKALARI = [
+    ("linezolid", {"ilaclar": ("linezolid",)}, ("pizza",)),
+    ("linezolid", {"ilaclar": ("linezolid",)}, ("tavuk", "soğan")),
+    ("linezolid", {"ilaclar": ("linezolid",)}, ("peynir",)),
+    ("gut", {"hastaliklar": ("gut",)}, ("sandviç", "domates")),
+    ("gut", {"hastaliklar": ("gut",)}, ("tavuk", "pirinç")),
+    ("colyak", {"hastaliklar": ("çölyak",)}, ("glutensiz ekmek", "avokado")),
+    ("colyak", {"hastaliklar": ("çölyak",)}, ("makarna",)),
+    ("sut", {"alerjiler": ("süt",)}, ("tavuk", "pirinç")),
+    ("findik", {"alerjiler": ("fındık",)}, ("nutella",)),
+    ("kolsisin", {"ilaclar": ("kolşisin",)}, ("meyve suyu",)),
+    ("varfarin", {"ilaclar": ("varfarin",)}, ("pizza",)),
+    ("kbh", {"hastaliklar": ("kronik böbrek hastalığı",)}, ("tavuk",)),
+]
+
+
+def uretim_vaka_anahtari(etiket: str, malzemeler) -> str:
+    return f"uretim:{etiket}:{'+'.join(malzemeler)}"
+
+
 def kacin_vaka_anahtari(etiket: str, ad: str) -> str:
     return f"kacin:{etiket}:{ad}"
 

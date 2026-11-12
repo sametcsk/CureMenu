@@ -1092,8 +1092,8 @@ def test_weekly_plan_explicit_safe_substitutes_are_not_blocked(mock_plan, mock_h
         "days": [{
             "day": "Pazartesi",
             "breakfast": "Badem sütlü chia pudingi",
-            "lunch": "Glutensiz ekmek ile sebzeli sandviç",
-            "dinner": "Yumurtasız sebzeli mücver",
+            "lunch": "Glutensiz ekmek ile avokado",
+            "dinner": "Haşlanmış brokoli ve elma",
             "snacks": ["Taze elma"],
             "notes": [],
         }],

@@ -13,6 +13,8 @@ import json
 from src.database import dogrulanmis_tarifleri_getir, uzman_kurallari_getir
 from src.grocery.profile import grocery_profile_facts
 from src.logger import get_logger
+from src.quality.besin_karari import uretim_karari
+from src.quality.food_constraints import resolve_food_constraints_from_snapshot
 from src.quality.rule_engine import RuleEngine, _contains_profile_alias, _normalize
 
 logger = get_logger(__name__)
@@ -91,6 +93,9 @@ def suz_tarifleri(
     profile = facts.quality_profile()
     engine = RuleEngine()
     uyarilar = _uzman_uyarilari(facts.diseases, facts.allergies, conn=conn)
+    fc = resolve_food_constraints_from_snapshot(snapshot)
+    ilaclar = [*facts.medications, *fc.medication_food_constraints]
+    kart_elenen = 0
 
     uygun: list[dict] = []
     # limit=None: eleme kısıt katmanında yapılır, SQL tavanında değil. Varsayılan 100
@@ -105,6 +110,12 @@ def suz_tarifleri(
         result = engine.check_rules(profile, "", kontrol_terimleri, structured_ingredients=True)
         if result.get("found_risks"):
             continue  # conflicts with a registered allergy or restriction
+        # Görev 53: kart tek karar kaynağı. Kaçın ya da kapsam/tür belirsiz malzemeli tarif havuzdan düşer;
+        # diğer "Emin değilim" gerekçeleri tarifin uyarısı olur (açık uyarı, engel değil).
+        uretim = uretim_karari(fc, ilaclar, facts.diseases, malzemeler)
+        if uretim.engel:
+            kart_elenen += 1
+            continue
         yaklasik = _yaklasik_mi(recipe)
         # usda_partial_v1 ama yaklaşık bayrağı yoksa sayılar dışarı verilmez (fail-closed).
         sayilar_acik = recipe.get("besin_kaynagi") != "usda_partial_v1" or yaklasik
@@ -130,10 +141,12 @@ def suz_tarifleri(
             "icerik_kaynagi": recipe.get("icerik_kaynagi") or "",
             "yaklasik": yaklasik,
             "besin_kaynagi": recipe.get("besin_kaynagi"),
-            "uyarilar": [*uyarilar, *(result.get("found_warnings") or [])],
+            "uyarilar": [*uyarilar, *(result.get("found_warnings") or []), *uretim.uyari],
         })
         if limit is not None and len(uygun) >= limit:
             break
+    # Profil başına kalan havuz sayısı (yalnız sayılar; PHI yok).
+    logger.info("event=tarif_havuzu component=verified_recipes kalan=%d kart_elenen=%d", len(uygun), kart_elenen)
     return uygun
 
 
@@ -159,15 +172,22 @@ def malzeme_kisit_degerlendirmesi(snapshot, terimler: list[str]) -> tuple[list[s
     """(riskler, uyarılar): riskler ENGELLER (gösterilmez), uyarılar (ör. ilaç-besin 'dikkat') kayıtta görünür. `suz_tarifleri` ile AYNI motor."""
     facts = grocery_profile_facts(snapshot)
     sonuc = RuleEngine().check_rules(facts.quality_profile(), "", list(terimler), structured_ingredients=True)
-    return list(sonuc.get("found_risks") or []), list(dict.fromkeys(sonuc.get("found_warnings") or []))
+    uretim = _kart_uretim_karari(snapshot, facts, terimler)  # Görev 53: kart tek karar kaynağı
+    return (
+        list(dict.fromkeys([*(sonuc.get("found_risks") or []), *uretim.engel])),
+        list(dict.fromkeys([*(sonuc.get("found_warnings") or []), *uretim.uyari])),
+    )
+
+
+def _kart_uretim_karari(snapshot, facts, terimler):
+    fc = resolve_food_constraints_from_snapshot(snapshot)
+    return uretim_karari(fc, [*facts.medications, *fc.medication_food_constraints], facts.diseases, terimler)
 
 
 def malzeme_kisit_riskleri(snapshot, terimler: list[str]) -> list[str]:
     """Profil kısıtlarına (alerji/hastalık/ilaç) göre bu malzeme adlarında RİSK bulgusu; boş liste = temiz.
-    `suz_tarifleri` ile AYNI motor ve profil görünümü (`check_rules`): ikinci bir kısıt kapısı DEĞİL."""
-    facts = grocery_profile_facts(snapshot)
-    sonuc = RuleEngine().check_rules(facts.quality_profile(), "", list(terimler), structured_ingredients=True)
-    return list(sonuc.get("found_risks") or [])
+    `suz_tarifleri` ile AYNI motor ve profil görünümü (`check_rules`) + kart engeli (Görev 53): ikinci bir kısıt kapısı DEĞİL."""
+    return malzeme_kisit_degerlendirmesi(snapshot, terimler)[0]
 
 
 def ham_ad_eksikleri(malzemeler: list) -> list[str]:

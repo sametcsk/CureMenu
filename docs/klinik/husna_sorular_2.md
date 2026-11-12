@@ -60,3 +60,8 @@ Cevap gelene kadar davranış temkinli: Kaçın düzeyi kuralı olan profilde (l
 12. **Gut + çorba, günün yemeği, pizza vb.** İşkembe/ciğer/böbrek içerebilen bileşik yemekler için "Emin değilim" yeterli mi?
 13. **Varfarin.** Sarı kantaron (takviye) kuralı besin verisinde geçmediği için bileşik gıdayı tetiklemiyor. Bileşik gıda (pizza, börek, smoothie) varfarin için "Emin değilim" olsun mu? Kızılcık suyu ve K vitamini işlenmiş gıda kuralı (K-4, O-3) toplu forma eklensin.
 14. **Eczacı onayı sonrası (greyfurt: kolşisin, takrolimus, siklosporin, simvastatin; potasyum: spironolakton).** Karışık içecek ve gıda (meyve suyu, smoothie, kokteyl) onaydan sonra da "Emin değilim" mi kalsın?
+
+## 15. Çölyak + "glutensiz yulaf unu" (Görev 53, 12 Kasım 2026)
+Üretim yolları artık karar kartıyla aynı sıkılıkta; kart "yulaf"ı çölyakta Kaçın sayıyor ve "glutensiz" etiketi yulafı aklamıyor (çapraz bulaşma kuralı). Eski tarif havuzu "glutensiz yulaf unu"nu çölyakta geçiriyordu; şimdi havuzdan düşüyor.
+
+15. **Sertifikalı/etiketli glutensiz yulaf** çölyakta Kaçın mı kalsın, Dikkat (etiket ve hekim onayı notuyla) mı olsun, yoksa serbest mi? Cevap gelene kadar davranış temkinli (Kaçın).

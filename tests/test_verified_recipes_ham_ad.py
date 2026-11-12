@@ -87,9 +87,9 @@ def test_karisik_alerji_degerinde_cozulemeyen_parca_tarifi_eler(hazir_db):
 
 
 def test_glutensiz_etiketli_ham_ad_yanlislikla_elenmez(hazir_db):
-    """Olumsuzlama eki korunur: "glutensiz yulaf unu" çölyakta elenmemeli."""
+    """Olumsuzlama eki korunur: "glutensiz ekmek" çölyakta elenmemeli."""
     _tarif_ekle(hazir_db, "r-glutensiz", "Tahinli kurabiye",
-                [{"ham_ad": "glutensiz yulaf unu", "ad": "glutensiz yulaf"}, {"ham_ad": "tahin", "ad": "tahin"}])
+                [{"ham_ad": "glutensiz ekmek", "ad": "glutensiz ekmek"}, {"ham_ad": "tahin", "ad": "tahin"}])
 
     adlar = {tarif["ad"] for tarif in suz_tarifleri(_snapshot(hastaliklar=["çölyak"]))}
 

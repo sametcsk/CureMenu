@@ -26,6 +26,7 @@ from src.quality.food_constraints import (
     resolve_food_constraints,
     ResolvedFoodConstraints,
 )
+from src.quality.besin_karari import olumlu_besin_adlari, uretim_karari
 from src.quality.llm_constraints import llm_kisit_metni, llm_kisit_ozeti
 from src.quality.policy_engine import PolicyEngine
 from src.quality.rule_engine import RuleEngine, contains_positive_food_mention
@@ -325,6 +326,17 @@ def denetleyici_node(state: AgentState) -> dict:
         rule_inputs.append(istek_metni)
     rule_result = RuleEngine().check_rules(quality_profile, onerilen_yemek, rule_inputs)
     rule_warnings = list(rule_result.get("found_warnings") or [])
+    # Görev 53: kart tek karar kaynağı — öneri adı karttan geçer (Kaçın + kapsam/tür belirsiz = engel; diğer belirsizlik = uyarı).
+    _fc_oneri = resolve_food_constraints(quality_profile)
+    _uretim = uretim_karari(
+        _fc_oneri,
+        [*(state.get("ilaclar") or []), *_fc_oneri.medication_food_constraints],
+        quality_profile.get("hastaliklar") or [],
+        olumlu_besin_adlari(onerilen_yemek) or [onerilen_yemek],
+    )
+    if _uretim.engel:
+        rule_result = {**rule_result, "found_risks": [*(rule_result.get("found_risks") or []), *_uretim.engel]}
+    rule_warnings.extend(_uretim.uyari)
     quality_events = [
         make_event(
             "PolicyChecked",
@@ -886,12 +898,23 @@ def mutfak_sefi_node(state: AgentState) -> dict:
                 reasons.append(f"Tarifte yasaklı malzeme tespit edildi: {avoid}")
                 findings.append(f"Yasaklı malzeme: {avoid}")
 
+        # 4. Görev 53: kart tek karar kaynağı (Kaçın + kapsam/tür belirsiz = engel; diğer belirsizlik = uyarı).
+        uretim = uretim_karari(
+            constraints,
+            [*ilaclar, *constraints.medication_food_constraints],
+            quality_profile.get("hastaliklar") or [],
+            olumlu_besin_adlari(tarif_text),
+        )
+        reasons.extend(uretim.engel)
+        findings.extend(uretim.engel)
+
         reasons = list(dict.fromkeys(reasons))
         findings = list(dict.fromkeys(findings))
         return {
             "blocked": bool(reasons),
             "reasons": reasons,
             "findings": findings,
+            "warnings": list(uretim.uyari),
         }
 
     tarif, safety, repair_attempts = generate_with_safety_repair_sync(
@@ -923,12 +946,14 @@ def mutfak_sefi_node(state: AgentState) -> dict:
             tarif_metni=blocked_text,
         )
 
+    belirsizlik = "\n".join(f"- {w}" for w in (safety.get("warnings") or ()))
+    uyari_blogu = f"\n\nDikkat — doğrulanamayan noktalar (uygulamadan önce uzmanınıza danışın):\n{belirsizlik}" if belirsizlik else ""
     return _governance_update(
         state,
         "FinalAnswerGenerated",
         "chef_capability",
         metadata={"output_chars": len(tarif), "repairs": repair_attempts},
-        tarif_metni=f"{klinik_sayilari_temizle(tarif).rstrip()}\n\n{KALORI_HESAPLANAMADI}",
+        tarif_metni=f"{klinik_sayilari_temizle(tarif).rstrip()}{uyari_blogu}\n\n{KALORI_HESAPLANAMADI}",
     )
 
 def aile_ortak_menu_olustur(
@@ -1079,12 +1104,23 @@ def aile_ortak_menu_olustur(
                 reasons.append(f"Aile ortak menüsünde yasaklı malzeme tespit edildi: {avoid}")
                 findings.append(f"Yasaklı malzeme: {avoid}")
 
+        # 4. Görev 53: kart tek karar kaynağı. (Ölü kod: canlı yola bağlanırsa uyarılar da çıktıya eklenmeli.)
+        uretim = uretim_karari(
+            combined_constraints,
+            list(combined_constraints.medication_food_constraints),
+            list(combined_constraints.profile_health_labels),
+            olumlu_besin_adlari(menu_text),
+        )
+        reasons.extend(uretim.engel)
+        findings.extend(uretim.engel)
+
         reasons = list(dict.fromkeys(reasons))
         findings = list(dict.fromkeys(findings))
         return {
             "blocked": bool(reasons),
             "reasons": reasons,
             "findings": findings,
+            "warnings": list(uretim.uyari),
         }
 
     menu_text, safety, repair_attempts = generate_with_safety_repair_sync(

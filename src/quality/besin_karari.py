@@ -433,6 +433,49 @@ def cikista_engelleyici_mi(k: KararKarti) -> bool:
     return bool(kimlikler - {AD_TANINMADI_KURAL_KIMLIGI}) and kimlikler != {KBH_KURAL_KIMLIGI}
 
 
+# --- üretim yolları (plan/tarif/atıştırmalık/öğün değişimi/araçlar): Görev 53 ----------------------
+_URETIM_ENGEL_KIMLIKLERI = frozenset({KAPSAM_KURAL_KIMLIGI, TUR_BELIRSIZ_KURAL_KIMLIGI})
+
+
+def olumlu_besin_adlari(metin: str) -> list[str]:
+    """Serbest üretilmiş metinde OLUMLU anılan besin adları: "gluten içermez" / "şekersiz" anlatımı besin kullanımı
+    sayılmaz (kural motoruyla aynı olumsuzluk ölçütü `contains_positive_food_mention`). Yapılandırılmış malzeme
+    listesi varsa bu yol kullanılmaz; ad doğrudan karta gider."""
+    from src.quality.rule_engine import contains_positive_food_mention
+
+    return [a for a in besin_adlarini_cikar(metin) if contains_positive_food_mention(metin, a)]
+
+
+@dataclass(frozen=True)
+class UretimKarari:
+    """Üretilen çıktının malzeme kartlarından türeyen kararı (Görev 53, kademeli model).
+
+    `engel`: Kaçın kartları + Emin değilim(kapsam/tür belirsiz) → onarım ≤2 → 422. `uyari`: diğer Emin değilim
+    kartlarının gerekçesi (alerji içeriği, taslak/tanınmayan ilaç, KBH, çözümsüz profil, ad tanınmadı) → açık
+    uyarı + `review_required`; engel DEĞİL."""
+    engel: tuple[str, ...] = ()
+    uyari: tuple[str, ...] = ()
+    kartlar: tuple[KararKarti, ...] = ()
+
+
+def uretim_karari(fc: ResolvedFoodConstraints, ilaclar, hastaliklar, adlar) -> UretimKarari:
+    """Üretim yollarının ORTAK kapısı: her malzeme adı (yoksa yemek adı) tek karar kaynağından (`besin_karari`) geçer.
+    İlaç kaynağı çağıranın verdiği listedir; çağıran `snapshot.medications ∪ fc.medication_food_constraints` vermelidir."""
+    ilaclar = list(dict.fromkeys(str(i) for i in (ilaclar or ()) if i))
+    hastaliklar = list(hastaliklar or ())
+    engel: list[str] = []
+    uyari: list[str] = []
+    kartlar: list[KararKarti] = []
+    for ad in dict.fromkeys(str(a).strip() for a in (adlar or ()) if a and str(a).strip()):
+        kart = besin_karari(fc, ilaclar, hastaliklar, ad)
+        kartlar.append(kart)
+        if kart.karar == KACIN or (kart.karar == EMIN_DEGIL and _URETIM_ENGEL_KIMLIKLERI & set(kart.kural_kimlikleri)):
+            engel.extend(f"{ad}: {g}" for g in kart.gerekce)
+        elif kart.karar == EMIN_DEGIL:
+            uyari.extend(f"{ad}: {g}" for g in kart.gerekce)
+    return UretimKarari(tuple(dict.fromkeys(engel)), tuple(dict.fromkeys(uyari)), tuple(kartlar))
+
+
 # --- girişte: doğrudan evet/hayır sorusu mu? -------------------------------------------------------
 _DOGRUDAN_SORU = re.compile(
     r"(yiyebilir|icebilir|tuketebilir|kullanabilir)\s*mi(yim|y[iı]z|sin|siniz)?\b|\byesem\b|\bicsem\b|\btuketsem\b"
