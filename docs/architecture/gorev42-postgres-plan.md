@@ -198,6 +198,7 @@ Toplam ≈ **13–17 iş günü** (tek oturum, sıralı; avukat/sağlayıcı bek
 | + | ~~Render sayımı 0 değilse plan DURUR~~ → **12 Kas 2026: kaldırıldı.** PG sıfırdan, Render verisi taşınmaz, Render silinecek |
 | 8 | S8 ONAYLI (42-4 kapsamı: hastalık beyanları, `clinical_decisions.istek/final_answer`, `saved_artifacts.data_json`, `decision_events.metadata`, `interaction_logs`) |
 | 9 | Barındırma Türkiye'de (DB + yedek) |
+| 10 | 42-3 K1–K4 onaylı (12 Kas 2026): ayrı PG Alembic ağacı, kaynak başı kilit, `decision_events.metadata` bölünmesi (karar 1a'nın daraltılmış yorumu), baseline=parite. Ek: 42-3a ilk adım = SQLite'ta FK=ON. K5 (Docker) bekliyor |
 
 **Kalan soru S8:** `clinical_decisions`, `saved_artifacts`, `user_goals` şifrelensin mi? (varsayım: hayır; önerim: `clinical_decisions.istek/final_answer` ve `saved_artifacts.data_json` ikinci aşamada şifrelensin). Diğerleri kapandı.
 
@@ -401,17 +402,19 @@ Konum notu: kapı hook'u `alembic/versions/` ön ekini korur; `alembic/versions/
 ### 8. Karar noktaları (Samet onayı)
 | # | Karar | Önerim |
 |---|---|---|
-| K1 | Alembic: `alembic/versions/pg/` ayrı ağaç + tek baseline | **Evet** (4.2-A) |
-| K2 | Yazıcı kilidi kaynak başına (hesap bazlı) + yazar denetimi | **Evet**; olmazsa genel kilit ve denetim yine şart |
-| K3 | `decision_events.metadata` bölünür (sayaçlar açık, `matched_rule_ids` şifreli) | **Evet** (42-4'te; karar 1a'yı daraltıp yorumlar) |
-| K4 | 42-3 baseline = bugünkü şemanın eşi; şifre/eğitim sütunları sonraki PG revizyonları | **Evet** |
-| K5 | Docker Desktop bu makinede açılır (42-3a engelleyici) | **Zorunlu** |
+| K1 | Alembic: `alembic/versions/pg/` ayrı ağaç + tek baseline | **ONAYLANDI (Samet, 12 Kas 2026)** |
+| K2 | Yazıcı kilidi kaynak başına (hesap bazlı) + yazar denetimi | **ONAYLANDI (12 Kas 2026)**; yazar denetimi yine şart, kilitsiz yazar bulunursa o yazma `FOR UPDATE`/koşullu `UPDATE … RETURNING` alır |
+| K3 | `decision_events.metadata` bölünür (sayaçlar açık, `matched_rule_ids` şifreli) | **ONAYLANDI (12 Kas 2026) — karar 1a'nın DARALTILMIŞ yorumu olarak.** Karar 1a ("`decision_events.metadata` şifrelensin") şöyle okunur: metadata'nın PHI/ilaç ima eden kısmı (`matched_rule_ids`) şifrelenir; sayı/bool/sabit-küme alanları açık kalır (KPI ve saklama değişmez). Uygulama 42-4'te |
+| K4 | 42-3 baseline = bugünkü şemanın eşi; şifre/eğitim sütunları sonraki PG revizyonları | **ONAYLANDI (12 Kas 2026)** |
+| K5 | Docker Desktop bu makinede açılır (42-3a'nın PG adımları için engelleyici) | **Bekliyor.** Not: FK adımı (aşağıda) SQLite'ta koşar, Docker gerektirmez |
+
+**Ek karar (Samet, 12 Kas 2026): 42-3a'nın İLK adımı PG değil, SQLite'ta FK'dir.** `PRAGMA foreign_keys=ON` SQLite bağlantısında açılır (`baglanti.py::_sqlite_baglan`), tam paket koşulur, kırılan fixture/kod yolları düzeltilir. Amaç: madde 15'teki FK kırmızılarını PG'den ÖNCE, ucuz ortamda yakalamak. Kurallar: (a) her kırmızı kök nedenle düzeltilir; testi gevşetmek ya da FK'yi kapatmak çözüm sayılmaz (yetim satır gerçek bir veri modeli ihlaliyse kod düzeltilir); (b) `PRAGMA foreign_keys` bağlantı başınadır, `_ensure_db`'nin tablo yeniden inşa göçleri (`sema_kimlik.py:246-252`, `sema_tablolar.py:331-339` DROP/RENAME) FK açıkken kırılabilir → o göç yolunda bağlantı geçici olarak FK kapalı çalışır (SQLite belgesinin önerdiği desen) ve bu istisna testle sabitlenir; (c) silme sırası (`src/db/privacy.py:372,444`, `src/db/retention.py:54`) FK altında doğrulanır; (d) çıktı `-rf --tb=short` ile dosyaya, kırmızı listesi `.tmp/reports/fk_kirmizilari.txt`; (e) FK açık hâliyle tam paket yeşil olmadan 42-3a'nın PG adımlarına geçilmez.
 
 ### 9. İş bölümü güncellemesi (42-2 sonrası)
 
 | Alt görev | İçerik | Tahmin |
 |---|---|---|
-| **42-3a** | Docker doğrulaması + hipotez testleri (lock_timeout–advisory, `to_char` DEFAULT, `ON CONFLICT`, bool→int); sorgu uyumu envanteri uygulaması (madde 1-3, 6-7, 13-17); `_siki_islem` kilit kipi; hata demetleri; `env.py` URL; `_ensure_db` PG'de NO-OP; `pg_0001_baseline`; parite katmanları 2-3; psycopg sürüm sabitleme; havuz ayarları + kendi-kendini-kilitleme denetimi; `silent-failure-hunter` turu | 4–5 gün |
+| **42-3a** | **(0) SQLite'ta `PRAGMA foreign_keys=ON` + kırılan fixture/kod yollarının düzeltilmesi (Docker gerekmez; tam paket FK açıkken yeşil olmadan (1)'e geçilmez).** (1) Docker doğrulaması + hipotez testleri (lock_timeout–advisory, `to_char` DEFAULT, `ON CONFLICT`, bool→int); sorgu uyumu envanteri uygulaması (madde 1-3, 6-7, 13-17); `_siki_islem` kilit kipi; hata demetleri; `env.py` URL; `_ensure_db` PG'de NO-OP; `pg_0001_baseline`; parite katmanları 2-3; psycopg sürüm sabitleme; havuz ayarları + kendi-kendini-kilitleme denetimi; `silent-failure-hunter` turu | 4–5 gün |
 | **42-3b** | Test sınıflandırma betiği (A/B/C), `db_baglan` yardımcı, şablon DB + TRUNCATE altyapısı, B sınıfının taşınması, tam paket PG'de yeşil (+ SQLite aynı sayılarla), FK yetim fixture düzeltmeleri, süre ölçümü | 3–4 gün |
 | 42-4 | Şifreleme (karar K3 ile) — `pg_0002` + `_ensure_db` eşi; `kural_kimlikleri_enc`, `conversation_id` açık sütun | 3–4 gün (değişmedi) |
 | 42-5 | Eğitim verisi — `pg_0003`; `riza-saglik-v2` artık "yeni DB'de ilk sürüm" (sürüm tuzağı yok) | 3–4 gün (değişmedi) |
@@ -428,4 +431,4 @@ Toplam ≈ **16–21 iş günü** (önceki 13–17; fark: 42-3'ün ikiye bölün
 6. **Sağlayıcı PG sürümü / log ayarı kısıtı** (>=13 kısıtı ve 4.5-2). Önlem: teklifte sor.
 7. **Geri dönüş:** bu görev yalnız kod ekler; SQLite yolu 42-6'ya dek çalışır durumda kalır. `CUREMENU_DATABASE_URL` boşaltılırsa uygulama SQLite'a döner. Üretimde tek yönlü adım yalnız 42-6 (SQLite silme) — o adımdan önce PG'de tam paket + yedek geri yükleme testi yeşil olmalı.
 
-**DUR.** Bu planda kod/şema/bağımlılık değişikliği YOK; Samet K1–K5'i onaylayıp "Mantığı anladım, kodu yaz" dedikten sonra 42-3a başlar (kapı: `--approve --paths alembic/versions/pg/pg_0001_baseline.py`).
+**DUR.** Bu planda kod/şema/bağımlılık değişikliği YOK; K1–K4 onaylandı (12 Kas 2026), K5 ve "Mantığı anladım, kodu yaz" cümlesi beklenir; sonra 42-3a başlar (ilk adım SQLite FK=ON, kapı gerektirmez; baseline dosyası için kapı) (kapı: `--approve --paths alembic/versions/pg/pg_0001_baseline.py`).
