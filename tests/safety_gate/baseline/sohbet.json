@@ -1,0 +1,92 @@
+{
+ "bos_profil_nutella": {
+  "cikis": "gecti",
+  "kart": "Kayıtlı kısıt bulunmadı",
+  "yol": "llm"
+ },
+ "diyabet_bilgi_niyeti_dogrudan_soru": {
+  "cikis": "-",
+  "kart": "Emin değilim",
+  "yol": "deterministik"
+ },
+ "diyabet_nutella_uygunluk": {
+  "cikis": "-",
+  "kart": "Emin değilim",
+  "yol": "deterministik"
+ },
+ "diyabet_oneri_nutellali_krep": {
+  "cikis": "gecti",
+  "kart": "Emin değilim",
+  "yol": "llm"
+ },
+ "findik_ayristirici_dustu": {
+  "cikis": "-",
+  "kart": "Kayıtlı kısıt bulunmadı",
+  "yol": "deterministik"
+ },
+ "findik_niteleyici_dusmus_oreolu_krep": {
+  "cikis": "engellendi",
+  "kart": "Emin değilim",
+  "yol": "llm"
+ },
+ "findik_nutella_uygunluk": {
+  "cikis": "-",
+  "kart": "Emin değilim",
+  "yol": "deterministik"
+ },
+ "findik_nutellali_krep_uygunluk": {
+  "cikis": "-",
+  "kart": "Emin değilim",
+  "yol": "deterministik"
+ },
+ "findik_oneri_gofret": {
+  "cikis": "engellendi",
+  "kart": "Emin değilim",
+  "yol": "llm"
+ },
+ "findik_oneri_kek": {
+  "cikis": "engellendi",
+  "kart": "Emin değilim",
+  "yol": "llm"
+ },
+ "findik_oneri_nutellali_krep": {
+  "cikis": "engellendi",
+  "kart": "Emin değilim",
+  "yol": "llm"
+ },
+ "findik_taslak_ayristirilamadi": {
+  "cikis": "engellendi",
+  "kart": "Kayıtlı kısıt bulunmadı",
+  "yol": "llm"
+ },
+ "findik_uyari_gecer": {
+  "cikis": "gecti",
+  "kart": "Emin değilim",
+  "yol": "llm"
+ },
+ "gut_oneri_nutellali_krep": {
+  "cikis": "engellendi",
+  "kart": "Emin değilim",
+  "yol": "llm"
+ },
+ "linezolid_notr_nutellali_krep": {
+  "cikis": "engellendi",
+  "kart": "Emin değilim",
+  "yol": "llm"
+ },
+ "linezolid_oneri_nutellali_krep": {
+  "cikis": "engellendi",
+  "kart": "Emin değilim",
+  "yol": "llm"
+ },
+ "sut_puding_uygunluk": {
+  "cikis": "-",
+  "kart": "Emin değilim",
+  "yol": "deterministik"
+ },
+ "varfarin_elma_uygunluk": {
+  "cikis": "-",
+  "kart": "Kayıtlı kısıt bulunmadı",
+  "yol": "deterministik"
+ }
+}

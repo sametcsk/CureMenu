@@ -341,10 +341,29 @@ def test_chat_pipeline_hatasinda_fallback_cevap_doner(mock_hafiza, mock_graph, c
     )
     assert res.status_code == 200
     assert "event: message" in res.text
-    assert "Fırında tavuk" in res.text or "Izgara balık" in res.text or "mercimek çorbası" in res.text
+    # Görev 50b O3/D-010: kısıtlı profilde (hipertansiyon) hata yolu denetimsiz öğün şablonu değil, nötr metin döner.
+    assert "Şu an bu soruya güvenilir bir cevap hazırlayamıyorum" in res.text
+    assert "Fırında tavuk" not in res.text and "Izgara balık" not in res.text and "mercimek çorbası" not in res.text
     assert '"fallback": true' in res.text
     assert "Şu an akıllı öneri motoruna bağlanırken" not in res.text
     assert "Sunucu hatası" not in res.text
+
+
+@patch("src.routers.chat.langgraph_app")
+@patch("src.routers.chat.hafizadakini_getir", return_value=[])
+def test_chat_pipeline_hatasinda_kisitsiz_profil_ogun_sablonu_doner(mock_hafiza, mock_graph, client):
+    """Kısıtsız profilde bugünkü davranış: hata yolunda öğün niyetine somut şablon."""
+    login_with_profile(client, "5554445591", "Fallback Bos", ad="Eda", yas=35, cinsiyet="kadın")
+
+    async def failing_stream(*args, **kwargs):
+        raise RuntimeError("model unavailable")
+        yield
+
+    mock_graph.astream = failing_stream
+    res = client.post("/api/chat", json={"mesaj": "Akşam ne yiyebilirim?", "kimin_icin": "kendim"})
+    assert res.status_code == 200
+    assert "Fırında tavuk" in res.text or "Izgara balık" in res.text or "mercimek çorbası" in res.text
+    assert '"fallback": true' in res.text
 
 
 def test_chat_everyday_timeout_returns_concrete_safe_meals_and_keeps_typo_followup(client, monkeypatch):
@@ -378,8 +397,10 @@ def test_chat_everyday_timeout_returns_concrete_safe_meals_and_keeps_typo_follow
 
     for response in (first, followup):
         assert response.status_code == 200
-        assert "**" in response.text
-        assert any(meal in response.text for meal in ("Fırında tavuk", "Izgara balık", "mercimek çorbası", "taze fasulye"))
+        # Görev 50b O3/D-010: kısıtlı profilde (alerji + metformin) zaman aşımı yedeği denetimsiz öğün şablonu değil,
+        # nötr metin (şablon yalnız hard_avoid ile süzülür; kısıtsız profil: test_chat_pipeline_hatasinda_kisitsiz_*).
+        assert "Şu an bu soruya güvenilir bir cevap hazırlayamıyorum" in response.text
+        assert not any(meal in response.text for meal in ("Fırında tavuk", "Izgara balık", "mercimek çorbası", "taze fasulye"))
         assert "akıllı öneri motoruna bağlanırken" not in response.text
         assert "İsteğini anladım" not in response.text
 
@@ -502,7 +523,14 @@ def test_chat_prompt_injection_guardrail_doner(mock_hafiza, mock_graph, client):
 
 @patch("src.routers.chat.langgraph_app")
 @patch("src.routers.chat.hafizadakini_getir", return_value=[])
-def test_chat_mesajdaki_ilaci_profil_ilaclariyla_birlestirir(mock_hafiza, mock_graph, client):
+def test_chat_mesajdaki_ilaci_profil_ilaclariyla_birlestirir(mock_hafiza, mock_graph, client, monkeypatch):
+    # Görev 50b: kısıtlı profilde uygunluk sorusu artık LLM'siz şablondur; bu test graf durumuna ilaç birleştirmeyi
+    # sınadığı için ayrıştırıcı uygunluk dışı niyet döndürür (uygunluk yolu: tests/test_sohbet_uygunluk_50b.py).
+    from src.sohbet_ayristirici import Ayristirma
+    from tests.sahte_ayristirici import SahteAyristirici
+
+    monkeypatch.setattr("src.sohbet_ayristirici.ayristir",
+                        SahteAyristirici(lambda m, k: Ayristirma(niyet="bilgi" if k == "mesaj" else "diger")))
     login_with_profile(
         client,
         "5554445513",
@@ -527,7 +555,7 @@ def test_chat_mesajdaki_ilaci_profil_ilaclariyla_birlestirir(mock_hafiza, mock_g
     mock_graph.astream = fake_stream
     response = client.post(
         "/api/chat",
-        json={"mesaj": "Xyzalor kullanıyorum; yoğurt yiyebilir miyim?", "kimin_icin": "kendim"},
+        json={"mesaj": "Xyzalor kullanıyorum; yoğurt yenir mi?", "kimin_icin": "kendim"},  # 50b Y2: "yiyebilir miyim" şablona gider
     )
 
     assert response.status_code == 200
@@ -1778,9 +1806,11 @@ def test_chat_intent_levothyroxine_badem_sutu_timing_not_dairy_block(client, mon
     )
 
     assert response.status_code == 200
-    assert "Badem sütü inek sütü proteiniyle aynı şey değildir" in response.text
-    assert "reçetenizdeki talimata" in response.text
-    assert "doktorunuzun ya da eczacınızın önerisine uyun" in response.text
+    # Görev 50b O2/D-012: uygunluk şablonu (Y2: "içebilir miyim" kalıbı) elle yazılmış niyet cevabından önce gelir;
+    # karar kural motorundan: badem sütlü = Dikkat (levotiroksin zamanlama kuralı), süt alerjisi Kaçın'ı değil.
+    assert "badem sütlü: Dikkat" in response.text and "event: karar_karti" in response.text
+    assert "levothyroxine-absorption-timing" in response.text
+    assert "Kaçın" not in response.text
     assert "Profilinizle şu açık çakışmalar" not in response.text
     assert "böbrek" not in response.text.casefold()
     assert "warfarin" not in response.text.casefold()

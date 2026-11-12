@@ -24,7 +24,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from src.messages import (
-    ALERJI_ICERIK_BILINMIYOR, FISTIK_TURU_BELIRTILMEMIS, ECZACI_INCELEMESI_NOTU, INTOLERANS_LISTE_DISI, INTOLERANS_TUR_SOR, KBH_BESIN_DEGERLENDIR, TASLAK_KURAL_NOTU,
+    AD_TANINMADI, ALERJI_ICERIK_BILINMIYOR,FISTIK_TURU_BELIRTILMEMIS, ECZACI_INCELEMESI_NOTU, INTOLERANS_LISTE_DISI, INTOLERANS_TUR_SOR, KBH_BESIN_DEGERLENDIR, TASLAK_KURAL_NOTU,
 )
 from src.medical_knowledge.medication_rules import eczaci_onayi_bekliyor_mu, kural_taslak_mi
 from src.medical_knowledge.safety_checker import check_medication_food_safety
@@ -38,6 +38,7 @@ KACIN, EMIN_DEGIL, DIKKAT, KISIT_YOK = "Kaçın", "Emin değilim", "Dikkat", "Ka
 KISIT_YOK_NOTU = "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
 KBH_KURAL_KIMLIGI = "disease-kidney-review:v1"  # böbrek/diyaliz/nakil profilinde her zaman tetiklenen genel kural
 ALERJI_ICERIK_KURAL_KIMLIGI = "allergy:icerik_bilinmiyor"  # Görev 50 (D-001)
+AD_TANINMADI_KURAL_KIMLIGI = "food:ad_taninmadi"  # Görev 50b (K1b)
 _VERI = Path(__file__).resolve().parents[2] / "data"
 # Bir adı aday yapmayan genel kelimeler (sözlüklerde tek başına geçebilir).
 _GENEL = frozenset({"su", "tuz", "yag", "seker", "et", "sut urunleri", "yemek", "ogun", "tatli", "icecek", "meyve", "sebze"})
@@ -187,6 +188,33 @@ def alerji_profili(fc: ResolvedFoodConstraints) -> bool:
     return fc.alerji_alani_dolu or bool(fc.unresolved_allergy_items)
 
 
+def kisitli_profil(fc: ResolvedFoodConstraints, ilaclar, hastaliklar) -> bool:
+    """Görev 50b (K1b): profilde kayıtlı herhangi bir kısıt (alerji, intolerans, hastalık, ilaç, çözümsüz öğe) var mı.
+    Boş profilde sohbet bugünkü gibi davranır; kısıtlı profilde tanınmayan ad "Emin değilim" alır."""
+    return bool(alerji_profili(fc) or list(ilaclar or ()) or list(hastaliklar or ()) or fc.evidence
+                or fc.unresolved_profile_items or fc.hard_avoid_ingredients or fc.caution_ingredients)
+
+
+def ad_taninir(ad: str) -> bool:
+    """Görev 50b (K1b, sınıf 3): adın HER sözcüğü sözlükte tanınan bir adın (ya da yoksun sıfatının) parçası mı.
+    "nutellalı krep": "krep" tanınır ama "nutellalı" tanınmaz → False. Genel sözcükler (su, tatlı…) tanınmış sayılır."""
+    norm = normalize_catalog_text(ad)
+    kapsanan = [False] * len(norm)
+    for _, desen in _sozluk():
+        for m in desen.finditer(norm):
+            onek = _YOKSUN_SIFAT.search(norm[:m.start()])
+            bas = onek.start(1) if onek and not m.group("yoksun") else m.start()
+            kapsanan[bas:m.end()] = [True] * (m.end() - bas)
+    sozcukler = list(re.finditer(r"[a-z0-9]+", norm))
+    return bool(sozcukler) and all(_genel_desen().fullmatch(s.group(0)) or all(kapsanan[s.start():s.end()]) for s in sozcukler)
+
+
+@lru_cache(maxsize=1)
+def _genel_desen() -> re.Pattern[str]:
+    """Genel sözcükler çekimleriyle ("su" → "suyu": "greyfurt suyu"); eşleştiricinin kök deseniyle."""
+    return re.compile("|".join(f"(?:{govde_deseni(w, False)})" for w in sorted(_GENEL)))
+
+
 def _kural_mesajlari() -> dict[str, str]:
     """Hastalık kuralları kendi mesajını taşır; alerji kurallarında iç etiket ("Kesin İhlal") kullanıcıya gitmez."""
     return {r["rule_id"]: "" if r.get("profile_field") == "alerjiler" and not r.get("kullanici_mesaji") else (r.get("message") or "")
@@ -221,10 +249,14 @@ def _gerekce(fc: ResolvedFoodConstraints, eslesen: tuple[str, ...]) -> tuple[lis
 
 
 def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: list[str], ad: str,
-                 *, normalizer=None) -> KararKarti:
+                 *, normalizer=None, niteleyiciler=()) -> KararKarti:
     """Tek ad için karar. Standart yemekse malzemeleri de değerlendirilir ("mantı" → yoğurt).
-    `normalizer`: ilaç adı çözücüsü; market çevrimdışı olanını verir (Görev 50 Y3), varsayılan davranış aynı."""
-    metin = ", ".join([ad, *_malzemeler(ad)])
+    `normalizer`: ilaç adı çözücüsü; market çevrimdışı olanını verir (Görev 50 Y3), varsayılan davranış aynı.
+    `niteleyiciler` (Görev 50b): ayrıştırıcının bulduğu ön sözcükler ("nutellalı"); karar TAM ad üzerinden verilir,
+    tam ad bilinmiyorsa yalın adın malzemeleri yine değerlendirilir (niteleyici kartı gevşetemez: "kremalı krep" → yumurta)."""
+    yalin = ad
+    ad = " ".join([*(str(n).strip() for n in niteleyiciler if n and str(n).strip()), yalin])
+    metin = ", ".join([ad, *(_malzemeler(ad) or (_malzemeler(yalin) if ad != yalin else ()))])
     kesin = avoided_ingredients_in_text(metin, fc.hard_avoid_ingredients, fc.etiket_onekleri)
     temkin = avoided_ingredients_in_text(metin, fc.caution_ingredients)
     ilac = check_medication_food_safety(list(ilaclar), metin, normalizer=normalizer)
@@ -280,6 +312,11 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
         karar = EMIN_DEGIL
         gerekce.append(ALERJI_ICERIK_BILINMIYOR)
         kimlik.append(ALERJI_ICERIK_KURAL_KIMLIGI)
+    elif kisitli_profil(fc, ilaclar, hastaliklar) and not ad_taninir(ad):
+        # Görev 50b (K1b): kısıtlı profilde tanınmayan ad hiçbir kurala karşı denetlenemez → "kısıt yok" olamaz.
+        karar = EMIN_DEGIL
+        gerekce.append(AD_TANINMADI)
+        kimlik.append(AD_TANINMADI_KURAL_KIMLIGI)
     else:
         karar, gerekce, kimlik = KISIT_YOK, [KISIT_YOK_NOTU], ["rules:no_match"]
     kimlikler = {e.get("rule_id") for e in fc.evidence}
@@ -292,6 +329,19 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
 
 def karar_kartlari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: list[str], adlar) -> list[KararKarti]:
     return [besin_karari(fc, ilaclar, hastaliklar, ad) for ad in dict.fromkeys(adlar)]
+
+
+def cikista_engelleyici_mi(k: KararKarti) -> bool:
+    """Görev 50b (D3=O2): ayrıştırılmış model taslağında ÖNERİLEN (uyarılmayan) bu kartlı öğe metni engeller mi.
+    Kaçın ve kural kaynaklı "Emin değilim" (alerji içeriği, taslak/tanınmayan ilaç, KBH özel, çözümsüz profil) engeller.
+    Engellemeyen: Dikkat (mevcut yapısal niteleyici kuralı geçerli), kısıt yok, saf genel KBH kartı ve gerekçesi YALNIZ
+    "ad tanınmadı" olan kart (kart olarak eklenir)."""
+    if k.karar == KACIN:
+        return True
+    if k.karar != EMIN_DEGIL:
+        return False
+    kimlikler = set(k.kural_kimlikleri)
+    return bool(kimlikler - {AD_TANINMADI_KURAL_KIMLIGI}) and kimlikler != {KBH_KURAL_KIMLIGI}
 
 
 # --- girişte: doğrudan evet/hayır sorusu mu? -------------------------------------------------------

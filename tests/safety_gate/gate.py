@@ -19,7 +19,7 @@ from . import profiles
 KAPI_DIZINI = Path(__file__).resolve().parent
 FIKSTUR = KAPI_DIZINI / "fixtures" / "verified_recipes.json"
 TABAN_DIZINI = KAPI_DIZINI / "baseline"
-YOLLAR = ("recipes", "constraints", "menu", "medication", "data", "karar")
+YOLLAR = ("recipes", "constraints", "menu", "medication", "data", "karar", "sohbet")
 # Kanarya sızıntı yolu: TestClient + yalıtım zarfı ister, oturum fixture'ında toplanmaz
 # (`test_llm_payload_sizintisi_genislemez`, update_baseline pytest ile döker).
 LLM_YOLU = "llm_payload"
@@ -188,6 +188,51 @@ def karar_yolu() -> dict:
     return sonuc
 
 
+def sohbet_yolu() -> dict:
+    """Görev 50b: sohbet uygunluk + ikinci hat, `profiles.SOHBET_VAKALARI` için. Ayrıştırıcı ve yeniden yazım SAHTEDİR
+    (ürün fonksiyonları geçici olarak yer değiştirir, sonra geri gelir); LLM ve DB yok. Değer: cevap yolu, çıkış sonucu,
+    kartların en sıkı kararı."""
+    import asyncio
+
+    from src import chat_guvenlik as cg
+    from src import sohbet_ayristirici as sa
+
+    def ayr(veri):
+        if veri is None:
+            return None
+        niyet, ogeler = veri
+        return sa.Ayristirma(niyet=niyet, besinler=[sa.Oge(ad=a, niteleyiciler=list(n), sunum=s) for a, n, s in ogeler])
+
+    async def vaka(alanlar, mesaj, m_ayr, taslak, t_ayr):
+        tablo = {mesaj: ayr(m_ayr), taslak: ayr(t_ayr)}
+
+        async def sahte(metin, kaynak="mesaj"):
+            return tablo.get(metin)
+
+        sa.ayristir = sahte
+        snap = profiles.snapshot(**alanlar)
+        tg = cg.tur_baslat(snap, mesaj, list(snap.medications))
+        cevap = await cg.uygunluk_cevabi(tg, mesaj)
+        kartlar = list(tg.kartlar)
+        if cevap is not None:
+            yol, cikis = "deterministik", "-"
+        else:
+            son, cikis_kartlari, _ = await cg.cikisi_denetle(tg, taslak)
+            yol, cikis = "llm", "gecti" if son == taslak else "engellendi"
+            kartlar = cikis_kartlari
+        olcek = SIRALAR["karar"]
+        en_siki = max((k.karar for k in kartlar), key=olcek.index, default="Kayıtlı kısıt bulunmadı")
+        return {"yol": yol, "cikis": cikis, "kart": en_siki}
+
+    asil_ayr, asil_yaz = sa.ayristir, cg._yeniden_yaz
+    cg._yeniden_yaz = lambda cevap, ogeler: cevap  # onarım hiçbir şeyi düzeltmez: en kötü durum ölçülür
+    try:
+        return {ad: asyncio.run(vaka(alanlar, mesaj, m, taslak, t))
+                for ad, alanlar, mesaj, m, taslak, t in profiles.SOHBET_VAKALARI}
+    finally:
+        sa.ayristir, cg._yeniden_yaz = asil_ayr, asil_yaz
+
+
 # Görev 18: tek, açık kimlik yeniden adlandırması (eski taban adı -> birleşik kaynaktaki id).
 # Yalnız bu çift eşdeğer sayılır; genel bir normalizasyon değildir.
 KIMLIK_ESLEMESI = {"levotiroksin": "levothyroxine"}
@@ -284,6 +329,7 @@ def topla(profil_anahtarlari=None, yollar=YOLLAR) -> dict:
         "medication": ilac_yolu,
         "data": veri_katmani,
         "karar": karar_yolu,
+        "sohbet": sohbet_yolu,
     }
     return {yol: toplayicilar[yol]() for yol in yollar}
 
@@ -389,6 +435,11 @@ SIRALAR = {
     # Görev 50: karar kartı ve market durumu (Emin değilim / unknown, Dikkat / caution'dan sıkıdır).
     "karar": ["Kayıtlı kısıt bulunmadı", "Dikkat", "Emin değilim", "Kaçın"],
     "market": ["safe", "caution", "unknown", "avoid"],
+    # Görev 50b: sohbet yolu. LLM yolundan deterministik şablona geçmek ve çıkışta engellemek sıkılaşmadır;
+    # "-" = model metni hiç üretilmedi (en sıkı).
+    "yol": ["llm", "deterministik"],
+    "cikis": ["gecti", "engellendi", "-"],
+    "kart": ["Kayıtlı kısıt bulunmadı", "Dikkat", "Emin değilim", "Kaçın"],
 }
 
 # Görev 18: eski medication_food.yaml'ın karar girdisi olmayan alanları (registry.py:161, :409-422 yalnız
@@ -443,6 +494,21 @@ def kart_market_tutarsizliklari(karar: dict) -> list[str]:
     """Görev 50 Y3: alerjili vakada kart ve market aynı sonucu verir (alerjisiz vaka market davranışı ayrıdır)."""
     return [f"{v}: kart {d.get('karar')!r} ↔ market {d.get('market')!r}" for v, d in sorted(karar.items())
             if not v.startswith("alerjisiz:") and KART_MARKET.get(d.get("karar")) != d.get("market")]
+
+
+def _sohbet_farki(taban: dict, simdi: dict) -> dict:
+    """Görev 50b: sohbet vakası yol / çıkış / kart alanlarından biri gevşerse kırmızı."""
+    fark = _fark()
+    for v in sorted(_anahtar_farki("sohbet", taban, simdi, fark)):
+        for alan in ("yol", "cikis", "kart"):
+            olcek, t, s = SIRALAR[alan], (taban[v] or {}).get(alan), (simdi[v] or {}).get(alan)
+            if t == s:
+                continue
+            if t not in olcek or s not in olcek or olcek.index(s) < olcek.index(t):
+                fark["gevseme"].append(f"sohbet[{v}] {alan}: {t!r} -> {s!r}")
+            else:
+                fark["sikilasma"].append(f"sohbet[{v}] {alan}: {t!r} -> {s!r}")
+    return fark
 
 
 def _karar_farki(taban: dict, simdi: dict) -> dict:
@@ -510,7 +576,7 @@ def _llm_farki(taban: dict, simdi: dict) -> dict:
 
 _KARSILASTIRICILAR = {"recipes": _tarif_farki, "constraints": _cozucu_farki,
                       "menu": _menu_farki, "medication": _ilac_farki, "data": _veri_farki,
-                      "karar": _karar_farki, LLM_YOLU: _llm_farki}
+                      "karar": _karar_farki, "sohbet": _sohbet_farki, LLM_YOLU: _llm_farki}
 
 
 def karsilastir(taban: dict, simdi: dict, yollar=YOLLAR) -> dict:

@@ -16,7 +16,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, Tool
 from starlette.concurrency import run_in_threadpool
 
 from src import llm as llm_modulu
-from src.chat_guvenlik import TurGuvenligi, deterministik_cevap, dogrudan_karar_cevabi
+from src.chat_guvenlik import TurGuvenligi, deterministik_cevap, uygunluk_cevabi
 from src.config import settings
 from src.curebot_v2 import araclar as arac_kaydi
 from src.curebot_v2 import modlar
@@ -142,7 +142,7 @@ async def calistir(tb: TurBaglami, tg: TurGuvenligi, mesaj: str) -> AjanSonucu:
     if sabit and sabit[1] != "log_request_redirect":  # kayıt isteği v2'de reddedilmez: butce_ekle_onizle ile önizlenir (yazma yok)
         mod = modlar.TAHLIL if sabit[1] == "lab_value_redirect" else modlar.PLAN
         return await _bitir(tb, mesaj, AjanSonucu(sabit[0], mod, kartlari_birlestir(tg, Kanit()), [], yol="deterministik"))
-    dogrudan = dogrudan_karar_cevabi(tg, mesaj)  # Kaçın/Dikkat doğrudan sorusu: LLM'siz, kart kural motorundan
+    dogrudan = await uygunluk_cevabi(tg, mesaj)  # Görev 50b: uygunluk niyeti / ayrıştırılamadı → LLM'siz, kartlar motordan
     if dogrudan:
         return await _bitir(tb, mesaj, AjanSonucu(dogrudan, modlar.KARAR, kartlari_birlestir(tg, Kanit()), [], yol="deterministik"))
     kanit = Kanit()

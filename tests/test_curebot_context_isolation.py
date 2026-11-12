@@ -473,7 +473,9 @@ def test_real_household_conversation_preserves_semantics_artifacts_and_profile_i
     def local_plan(message, conversation, target, _profile_names, _health_flags):
         return fallback_intent_plan(message, target, conversation)
 
-    def natural_answer(plan, snapshot, message, _safety_context="", conversation_context=None, resolved_turn=None):
+    # Görev 50b: gerçek çağrı 8 argüman verir (food_constraints, feedback); eski 6 parametreli sahte TypeError atıyor ve
+    # doğal yol istisnası sessizce yutuluyordu (ORTA-1 logu görünür kıldı).
+    def natural_answer(plan, snapshot, message, _safety_context="", conversation_context=None, resolved_turn=None, *_rest):
         natural_calls.append((message, plan, conversation_context, snapshot.target_scope))
         if snapshot.target_scope == "member":
             assert "warfarin" not in {item.casefold() for item in snapshot.medications}
@@ -502,6 +504,9 @@ def test_real_household_conversation_preserves_semantics_artifacts_and_profile_i
     monkeypatch.setattr("src.routers.chat.plan_curebot_semantically", local_plan)
     monkeypatch.setattr("src.routers.chat.generate_curebot_natural_answer", natural_answer)
     monkeypatch.setattr("src.routers.chat._intent_fast_answer", fast_answer)
+    # Sahte cevaplar açıklama türünde (besin önermez); gerçek tür fonksiyonu bu mesajlarda şablon bulamaz → fail-closed
+    # "öneriyor" sayıp çıkış denetimine (LLM onarımı) sokardı (Görev 50b YÜKSEK-1).
+    monkeypatch.setattr("src.routers.chat._intent_fast_answer_besin_onerir", lambda _context: False)
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", graph_must_not_run)
 
     turns = [

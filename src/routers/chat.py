@@ -35,8 +35,8 @@ from src.quality.rule_engine import RuleEngine
 from src.quality.food_constraints import generate_with_safety_repair, otomatik_uretim_engeli, resolve_food_constraints_from_snapshot
 from src.medical_knowledge.safety_checker import check_medication_food_safety
 from src.chat_guvenlik import (
-    cikis_celiskisi, cikis_kartlari, cikisi_denetle, deterministik_cevap, dogrudan_karar_cevabi, hata_cevabi, kart_olayi,
-    kisit_kartlari, tur_baslat,
+    ayristirarak, cikis_celiskisi, cikis_kartlari, cikisi_denetle, deterministik_cevap, hata_cevabi, kart_olayi,
+    kisit_kartlari, notr_cevap, tur_baslat, uygunluk_cevabi,
 )
 from src.llm import kalan_sure
 from src.quality.evidence import (
@@ -49,7 +49,7 @@ from src.logger import get_logger, log_failure
 from src.config import settings
 from src.profile_context import ResolvedProfileSnapshot, history_matches_snapshot, resolve_profile_snapshot, resolve_target_snapshot
 from src.target_resolution import TargetResolution, clarification_prompt
-from src.chat_intents import intent_fast_answer, merge_medications, normalized_message
+from src.chat_intents import intent_fast_answer, intent_fast_answer_besin_onerir, merge_medications, normalized_message
 from src.chat_response import final_response_text, mesaj_kimligi_ekle, safety_outcome
 from src.curebot_intent import (
     CureBotConversationContext,
@@ -586,6 +586,10 @@ def _intent_fast_answer(context: CureBotResponseContext) -> str | None:
     if context.snapshot is None:
         return None
     return intent_fast_answer(context.snapshot, context.response_input)
+
+
+def _intent_fast_answer_besin_onerir(context: CureBotResponseContext) -> bool:
+    return context.snapshot is None or intent_fast_answer_besin_onerir(context.snapshot, context.response_input)
 
 
 def _merge_medications(profile_medications: list[str], message: str) -> tuple[list[str], list[str]]:
@@ -1236,9 +1240,9 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
     # Görev 25c: LLM'siz deterministik cevaplar (bütçe sayısı, "yedim ekle", tahlil değeri) ve kartlı
     # (Kaçın/Dikkat) öğe hakkında doğrudan evet/hayır sorusu. Kartlar her iki durumda da gönderilir.
     sabit = deterministik_cevap(req.mesaj, telefon=telefon, account_id=account_id, snapshot=snapshot, db=db)
-    # Mevcut deterministik yollar (RuleEngine CONFIRMED kapısı, elle yazılmış niyet cevabı) cevaplıyorsa onlar kalır.
-    mevcut_yol = _explicit_input_safety_answer(response_context) or _intent_fast_answer(response_context)
-    karar_cevabi = None if sabit or mevcut_yol else dogrudan_karar_cevabi(tg, req.mesaj)
+    # RuleEngine CONFIRMED kapısı cevaplıyorsa o kalır; uygunluk şablonu niyet/basit/doğal yollardan önce gelir (50b O2).
+    mevcut_yol = _explicit_input_safety_answer(response_context)
+    karar_cevabi = None if sabit else await uygunluk_cevabi(tg, req.mesaj, mevcut_yol=bool(mevcut_yol))  # Görev 50b
     if sabit or karar_cevabi:
         sabit_cevap, sabit_yol = sabit or (karar_cevabi, "deterministic_decision")
         return _sabit_yanit(sabit_cevap, sabit_yol, local_intent_plan, resolved_turn, kartlar=tg.kartlar)
@@ -1333,6 +1337,8 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
 
     input_safety_decision = _explicit_input_safety_answer(response_context)
     input_safety_answer = input_safety_decision.answer if input_safety_decision else None
+    if tg.sablon is not None and not input_safety_answer:  # Görev 50b O2/D-012: şablon varsa LLM/araç/niyet yolu yok
+        return _sabit_yanit(tg.sablon, "deterministic_decision", intent_plan, resolved_turn, kartlar=tg.kartlar)
     artifact_followup = _artifact_followup_decision(response_context)
     if not input_safety_answer and artifact_followup:
         return _sabit_yanit(artifact_followup.answer, "artifact_followup", intent_plan, resolved_turn,
@@ -1386,23 +1392,24 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
             try:
                 # Central bounded repair loop: GENERATE -> SAFETY -> bounded REPAIR (<=2)
                 natural_answer, safety, _ = await generate_with_safety_repair(
-                    generate=_generate_natural,
+                    generate=ayristirarak(tg, _generate_natural),  # Görev 50b: taslak ayrıştırma (ikinci hat)
                     check=_check_natural,
                     constraints=food_constraints,
                     max_repairs=2,
                 )
                 natural_state = safety.get("state") or _simple_chat_state(initial_state, natural_answer)
-            except Exception:
-                natural_answer = None
-                natural_state = None
+            except Exception as e:  # 50b ORTA-1: loglanır; kısıtlı profilde nötr metin (denetimsiz şablona düşmez)
+                log_failure(logger, "natural_fast_path", e, component="chat")
+                natural_answer = notr_cevap(tg) if tg.kisitli else None
+                natural_state = _simple_chat_state(initial_state, natural_answer) if natural_answer else None
 
             # No draft at all (model unavailable / empty output) is not an answer:
             # fall through to the deterministic intent ladder below rather than
             # streaming a generic template over a question it never addressed.
             if natural_answer:
                 if natural_state and natural_state.get("guvenli_mi") is False:
-                    # Never leave the user with a bare refusal: deterministic safe template.
-                    natural_answer = natural_fallback_answer(intent_plan, snapshot, conversation_context, resolved_turn)
+                    # Never leave the user with a bare refusal: deterministic safe template (kısıtlı profilde nötr, 50b O3).
+                    natural_answer = notr_cevap(tg) if tg.kisitli else natural_fallback_answer(intent_plan, snapshot, conversation_context, resolved_turn)
                     natural_state = _simple_chat_state(initial_state, natural_answer)
                     if natural_state.get("guvenli_mi") is False:
                         natural_answer = (
@@ -1469,7 +1476,14 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
         # in order to exclude it ("badem sütü inek sütü proteini değildir") or to
         # show the user their own allergy list — invariants #1/#2: a health or
         # allergy name is never, by itself, a forbidden food.
+        # Görev 50b YÜKSEK-1: kısıtlı profilde besin ÖNEREN şablon yalnız hard_avoid ile süzülmüştür → çıkış denetimi
+        # (ayrıştırma + yapısal, onarım ≤2, olmazsa fail-closed). Öneri yapmayan (açıklama, ilaç zamanlaması) geçmez.
+        intent_kartlar = []
+        if tg.kisitli and _intent_fast_answer_besin_onerir(response_context):
+            intent_answer, intent_kartlar, _ = await cikisi_denetle(tg, intent_answer)
         intent_state = _simple_chat_state(initial_state, intent_answer)
+        if intent_answer == CIKIS_GUVENLI_DEGIL:  # kayıt kullanıcıya gideni yansıtsın
+            intent_state["guvenli_mi"] = False
         decision_record = build_decision_record(intent_state, telefon=telefon, kimin_icin=snapshot.target_key, final_answer=intent_answer)
         bg_tasks.add_task(klinik_karar_kaydet, decision_record)
         _schedule_turn_commit(
@@ -1481,6 +1495,8 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
         async def intent_stream():
             yield _sse("status", {"status": "Yanıt hazırlanıyor..."})
             yield _sse("message", {"chunk": intent_answer})
+            if intent_kartlar:
+                yield _sse("karar_karti", kart_olayi(intent_kartlar))
             yield _sse("governance", {"decision_id": decision_record["decision_id"], "risk_score": decision_record["risk_score"], "confidence_score": decision_record["confidence_score"], "fast_path": True})
             yield _sse("done")
 

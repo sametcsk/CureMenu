@@ -226,28 +226,42 @@ def _explanation_followup_answer(snapshot: ResolvedProfileSnapshot) -> str:
 
 
 def intent_fast_answer(snapshot: ResolvedProfileSnapshot, message: str) -> str | None:
+    sonuc = intent_fast_answer_turlu(snapshot, message)
+    return sonuc[0] if sonuc else None
+
+
+def intent_fast_answer_besin_onerir(snapshot: ResolvedProfileSnapshot, message: str) -> bool:
+    """Görev 50b: elle yazılmış cevap besin ÖNERİYOR mu? Kısıtlı profilde öneren cevap çıkış denetiminden geçer; öneri
+    yapmayan (açıklama, ürün/güven bilgisi, ilaç zamanlaması) geçmez — yalnız alerjeni ANAN metin engellenmesin
+    (değişmez #1/#2). Bilinmeyen durumda True (fail-closed)."""
+    sonuc = intent_fast_answer_turlu(snapshot, message)
+    return True if sonuc is None else sonuc[1]
+
+
+def intent_fast_answer_turlu(snapshot: ResolvedProfileSnapshot, message: str) -> tuple[str, bool] | None:
+    """(cevap, besin_onerir). İkinci değer dalın kendisinden gelir; dal eklenirken açıkça seçilir."""
     text = normalized_message(message)
     if any(phrase in text for phrase in ("bu oneriyi hangi kriter", "neden bu oneriyi", "neye gore verdin", "hangi kriterlere")):
-        return _explanation_followup_answer(snapshot)
+        return _explanation_followup_answer(snapshot), False
     if any(phrase in text for phrase in ("cani tatli cekti", "tatli canim", "tatli ne yesem", "tatli istiyorum")):
-        return _dessert_craving_answer(snapshot)
+        return _dessert_craving_answer(snapshot), True
     if any(phrase in text for phrase in ("kahveyi cok seviyorum", "kahve iciyorum", "kahvem", "kahve saglig")):
-        return _coffee_habit_answer(snapshot)
+        return _coffee_habit_answer(snapshot), True
     if any(phrase in text for phrase in ("arkanda ne var", "nasil yapiyorsun", "sana guven", "guvenebilir miyim", "neye gore calis")):
-        return _product_trust_answer()
+        return _product_trust_answer(), False
     if any(phrase in text for phrase in ("curemenu nedir", "nasil kis", "nasil calis", "yemek kararlarimi nasil", "verilerimi nasil", "verilerimi neden")):
-        return _product_info_answer()
+        return _product_info_answer(), False
     if any(phrase in text for phrase in ("neden verdin", "hangi saglik bilgilerimi", "neyi dikkate aldin", "neden oner")):
         bullets = _profile_bullets(snapshot)
         if not bullets:
-            return "Bu öneride kayıtlı profil bilgilerinizden belirgin bir sağlık kısıtı görünmüyor. Yine de tercih, hedef ve önceki kullanım bilgileriniz önerinin kişiselleştirilmesinde kullanılabilir."
-        return "Önceki öneriyi, seçtiğiniz profilin ihtiyaçlarıyla çakışmayacak bir seçenek sunmak için verdim. Özellikle şunları dikkate aldım:\n" + "\n".join(f"- {item}" for item in bullets)
+            return "Bu öneride kayıtlı profil bilgilerinizden belirgin bir sağlık kısıtı görünmüyor. Yine de tercih, hedef ve önceki kullanım bilgileriniz önerinin kişiselleştirilmesinde kullanılabilir.", False
+        return "Önceki öneriyi, seçtiğiniz profilin ihtiyaçlarıyla çakışmayacak bir seçenek sunmak için verdim. Özellikle şunları dikkate aldım:\n" + "\n".join(f"- {item}" for item in bullets), False
     if "levotiroksin" in text or "levothyroxine" in text:
-        return _levothyroxine_timing_answer(snapshot, message)
+        return _levothyroxine_timing_answer(snapshot, message), False
     if "warfarin" in text or "coumadin" in text:
-        return _warfarin_food_answer(snapshot)
+        return _warfarin_food_answer(snapshot), False
     if "ibs" in text or "irritabl" in text:
-        return _ibs_tolerance_answer()
+        return _ibs_tolerance_answer(), True
     safe_request = bool(re.search(r"\boner(?:i|ir|irsin|ir misin|ebilir misin)?\b", text)) or any(
         term in text for term in ("alternatif", "ara ogun")
     )
@@ -261,13 +275,13 @@ def intent_fast_answer(snapshot: ResolvedProfileSnapshot, message: str) -> str |
         term in text for term in ("yumurtasiz", "sutsuz", "glutensiz", "diyabete uygun", "tatli iste")
     )
     if safe_request and "tatli" in text:
-        return _diabetes_snack_answer()
+        return _diabetes_snack_answer(), True
     if breakfast_request:
-        return _safe_breakfast_answer(snapshot)
+        return _safe_breakfast_answer(snapshot), True
     if dinner_request:
-        return _safe_dinner_answer(snapshot)
+        return _safe_dinner_answer(snapshot), True
     if safe_request:
-        return _safe_breakfast_answer(snapshot)
+        return _safe_breakfast_answer(snapshot), True
     return None
 
 

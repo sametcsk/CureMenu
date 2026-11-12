@@ -101,6 +101,17 @@ ICERIK_BELIRSIZ_MESAJI = ("İçeriği bilinmediği için alerjin açısından g�
 # Görev 50 (D-001): alerji profili + içeriği kural tabanında bilinmeyen besin/ürün (karar kartı ve market).
 ALERJI_ICERIK_BILINMIYOR = ("Bu besinin içeriği kural tabanında bilinmiyor; kayıtlı alerjin açısından güvenli kabul "
                             "edilemez. Ürün etiketini kontrol et, emin değilsen tüketme.")
+# Görev 50b (K1b): kısıtlı profilde adı kural tabanında tanınmayan besin.
+AD_TANINMADI = ("Bu besin adı kural tabanında tanınmadı; kayıtlı kısıtlarına göre değerlendirilemedi. "
+                "Ürün etiketini kontrol et ve diyetisyenine danış.")
+# Görev 50b: kısıtlı profilde sohbet mesajı ayrıştırılamadı (hata / zaman aşımı / şema) → fail-closed.
+SOHBET_AYRISTIRILAMADI = ("Emin değilim: mesajını şu anda güvenle değerlendiremedim, bu yüzden bir öneri ya da "
+                          "uygunluk kararı veremiyorum. Lütfen biraz sonra tekrar dene; bu arada ürün etiketini kontrol et "
+                          "ve emin değilsen diyetisyenine danış.")
+# Görev 50b: uygunluk sorusunda sorulan besin hiç bulunamadı.
+UYGUNLUK_BESIN_BULUNAMADI = ("Emin değilim: hangi besini sorduğunu tanıyamadım, bu yüzden kayıtlı kısıtlarına göre "
+                             "değerlendiremedim. Besinin adını yazarsan kural motoruyla kontrol edebilirim; o zamana kadar "
+                             "ürün etiketini kontrol et ve diyetisyenine danış.")
 
 
 def garson_sorusu(terimler: list[str] | tuple[str, ...]) -> str:

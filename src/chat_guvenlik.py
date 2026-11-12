@@ -8,25 +8,38 @@
 - `cikisi_denetle`: model metnindeki Kaçın öğesi olumlu sunulmuşsa ≤2 kısıtlı yeniden yazım,
   olmazsa fail-closed güvenli metin; Kaçın/Dikkat öğelerinin kartları her durumda eklenir.
 - `hata_cevabi`: sağlayıcı hatası/süre aşımı → öğün şablonu yalnız öğün niyetinde, diğerinde nötr metin.
+- Görev 50b (kısıtlı profil): `uygunluk_cevabi` mesajı `sohbet_ayristirici` ile ayrıştırır (LLM yalnız ayrıştırır);
+  uygunluk niyetinde cevap TAMAMEN deterministiktir (kartlar + şablon), ayrıştırılamazsa "Emin değilim". Diğer niyetlerde
+  model taslağı da ayrıştırılır; önerilen Kaçın / kural kaynaklı "Emin değilim" öğesi ≤2 onarım, olmazsa fail-closed.
+  Kalıp listesi yok; mevcut yapısal denetim (`celiskili_sunumlar`) birleşimde aynen çalışır.
 """
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from functools import lru_cache
 
+from src import sohbet_ayristirici
 from src.config import settings
 from src.llm import invoke_with_model_fallback, istek_suresi_baslat, parse_llm_response
 from src.quota_gate import tavan_hatasinda_iade_et
 from src.logger import get_logger
 from src.messages import (
-    CIKIS_GUVENLI_DEGIL, KAYIT_SOHBETTEN_YAPILMAZ, LLM_GUNLUK_TAVAN_ASILDI, NOTR_HATA_CEVABI, NOTR_HATA_KART_NOTU, TAHLIL_YORUMLANMAZ,
-    butce_gun_cevabi, karar_kisa_cevabi,
+    CIKIS_GUVENLI_DEGIL, KAYIT_SOHBETTEN_YAPILMAZ, LLM_GUNLUK_TAVAN_ASILDI, NOTR_HATA_CEVABI, NOTR_HATA_KART_NOTU, SOHBET_AYRISTIRILAMADI,
+    TAHLIL_YORUMLANMAZ, UYGUNLUK_BESIN_BULUNAMADI, butce_gun_cevabi, karar_kisa_cevabi,
 )
 from src.quality.besin_karari import (
-    EMIN_DEGIL, KACIN, KBH_KURAL_KIMLIGI, KISIT_YOK, KararKarti, uyari_karti_mi, besin_adlarini_cikar, dogrudan_karar_sorusu, karar_kartlari, celiskili_sunumlar,
+    AD_TANINMADI_KURAL_KIMLIGI, ALERJI_ICERIK_KURAL_KIMLIGI, DIKKAT, EMIN_DEGIL, KACIN, KBH_KURAL_KIMLIGI, KISIT_YOK,
+    KararKarti, uyari_karti_mi, ad_taninir, alerji_profili, besin_adlarini_cikar, besin_karari, cikista_engelleyici_mi,
+    dogrudan_karar_sorusu, karar_kartlari, celiskili_sunumlar, kisitli_profil,
+    _DOGRUDAN_SORU, _HARIC, _ONERI_ISTEGI,
 )
+from src.medical_knowledge.medication_rules import rules_for_medication
+from src.medical_knowledge.normalizer import canonical_medication_name
+from src.rules.registry import load_food_constraint_registry
 from src.quality.food_constraints import generate_with_safety_repair, resolve_food_constraints_from_snapshot
 from src.quality.ingredient_catalog import normalize_catalog_text
+from src.quality.turkce_eslestirici import govde_deseni
 from src.quality.llm_constraints import tur_kararlarini_kur
 
 logger = get_logger(__name__)
@@ -57,6 +70,10 @@ class TurGuvenligi:
     ilaclar: list[str]
     kartlar: list[KararKarti] = field(default_factory=list)
     fc: object = None
+    kisitli: bool = False  # Görev 50b (K1b): kısıtlı profilde ayrıştırma + fail-closed; boş profilde bugünkü davranış
+    kacin_profili: bool = False  # Görev 50b Y1: Kaçın/block düzeyinde kural var → önerilen "ad tanınmadı" öğesi engeller
+    sablon: str | None = None  # uygunluk niyeti / ayrıştırılamadı: LLM serbest metni yerine geçen deterministik cevap
+    taslak_ayristirma: dict = field(default_factory=dict)  # taslak metni → Ayristirma | None (None = ayrıştırılamadı)
 
     def kartlar_ile(self, ekler) -> list[KararKarti]:
         """Giriş kartları + ek kartlar (aynı ad bir kez; giriş kartı önce)."""
@@ -69,10 +86,27 @@ class TurGuvenligi:
         return sonuc
 
 
+def kacin_duzeyi_profil(fc, ilaclar) -> bool:
+    """Görev 50b Y1 (kurucu kararı): profilde Kaçın/block düzeyinde kural var mı — alerji, block hastalık kuralı
+    (`hard_avoid`), Kaçın (avoid) kuralı olan ilaç. Fail-closed: tanınmayan ilaç ve çözümsüz profil öğesinin kuralı
+    bilinemez, onlar da sayılır. Yalnız Dikkat düzeyinde kısıtı olan profilde False (kart gösterilir, metin engellenmez)."""
+    if alerji_profili(fc) or fc.hard_avoid_ingredients or fc.unresolved_profile_items:
+        return True
+    for ilac in ilaclar:
+        if not (ilac or "").strip():
+            continue
+        ad = canonical_medication_name(ilac)
+        if ad is None or any(k.severity == "avoid" for k in rules_for_medication(ad)):
+            return True
+    return False
+
+
 def tur_baslat(snapshot, mesaj: str, ilaclar: list[str]) -> TurGuvenligi:
     istek_suresi_baslat(settings.CHAT_TOPLAM_SURE_SN)
     fc = resolve_food_constraints_from_snapshot(snapshot)
-    tg = TurGuvenligi(snapshot=snapshot, ilaclar=list(ilaclar), fc=fc)
+    tg = TurGuvenligi(snapshot=snapshot, ilaclar=list(ilaclar), fc=fc,
+                      kisitli=kisitli_profil(fc, list(ilaclar), list(snapshot.diseases)),
+                      kacin_profili=kacin_duzeyi_profil(fc, list(ilaclar)))
     kartlar = karar_kartlari(fc, tg.ilaclar, list(snapshot.diseases), besin_adlarini_cikar(mesaj, haric_dahil=True))
     # "Kayıtlı kısıt bulunmadı" yalnız doğrudan sorulan öğe için gösterilir; aksi hâlde gürültü ve onay gibi okunur.
     tg.kartlar = [k for k in kartlar if k.karar != KISIT_YOK or dogrudan_karar_sorusu(mesaj, k)]
@@ -113,6 +147,167 @@ def dogrudan_karar_cevabi(tg: TurGuvenligi, mesaj: str) -> str | None:
     return karar_kisa_cevabi([k.sozluk() for k in hedef]) if hedef else None
 
 
+_SIDDET = {KISIT_YOK: 0, DIKKAT: 1, EMIN_DEGIL: 2, KACIN: 3}
+
+
+def _oge_karti(tg: TurGuvenligi, oge) -> KararKarti:
+    """Ayrıştırılmış öğe → kural motoru kartı (niteleyicileriyle). Karar yalnız `besin_karari`'ndan."""
+    return besin_karari(tg.fc, tg.ilaclar, list(tg.snapshot.diseases), oge.ad, niteleyiciler=tuple(oge.niteleyiciler))
+
+
+def _uygunluk_kartlari(tg: TurGuvenligi, mesaj: str, ayristirma) -> list[KararKarti]:
+    """Ayrıştırıcı kartları + sözlük kartları. Sözlük kartı ("krep") daha uzun bir ayrıştırıcı adının ("nutellalı krep")
+    parçasıysa ve ondan sıkı değilse gösterilmez (yalın ad "kısıt yok" diye yanıltmasın); daha sıkıysa kalır."""
+    ogeler = [_oge_karti(tg, o) for o in ayristirma.besinler]
+    sozluk = karar_kartlari(tg.fc, tg.ilaclar, list(tg.snapshot.diseases), besin_adlarini_cikar(mesaj, haric_dahil=True))
+
+    def ortulu(k: KararKarti) -> bool:
+        ad = f" {normalize_catalog_text(k.yemek)} "
+        return any(ad in f" {normalize_catalog_text(o.yemek)} " and _SIDDET[k.karar] <= _SIDDET[o.karar] for o in ogeler)
+
+    gorulen, sonuc = set(), []
+    for k in [*ogeler, *(k for k in sozluk if not ortulu(k))]:
+        anahtar = normalize_catalog_text(k.yemek)
+        if anahtar not in gorulen:
+            gorulen.add(anahtar)
+            sonuc.append(k)
+    return sonuc
+
+
+def _dogrudan_soru_kalibi(mesaj: str) -> bool:
+    """`dogrudan_karar_sorusu` ile aynı kalıplar (öneri isteği / hariç tutma bağlamı yoksa evet/hayır sorusu)."""
+    norm = normalize_catalog_text(mesaj)
+    return bool(_DOGRUDAN_SORU.search(norm)) and not _ONERI_ISTEGI.search(norm) and not _HARIC.search(norm)
+
+
+async def uygunluk_cevabi(tg: TurGuvenligi, mesaj: str, *, mevcut_yol: bool = False) -> str | None:
+    """Görev 50b giriş adımı (kota ve enjeksiyon denetiminden SONRA çağrılır). Deterministik cevap ya da None (LLM yolu).
+
+    Boş profil: bugünkü davranış (`dogrudan_karar_cevabi`), ayrıştırma yok.
+    Kısıtlı profil: mesaj ayrıştırılır. Ayrıştırılamazsa "Emin değilim" (fail-closed). Niyet uygunluk sorusuysa kartlar
+    (kısıt yok dahil) şablonla döner, LLM serbest metin üretmez. `mevcut_yol`: merdivenin mevcut deterministik cevabı
+    (RuleEngine kapısı / niyet cevabı) önceliklidir; o yol sonradan LLM'e düşerse `tg.sablon` model metninin yerine geçer."""
+    if not tg.kisitli:
+        return None if mevcut_yol else dogrudan_karar_cevabi(tg, mesaj)
+    ayristirma = await sohbet_ayristirici.ayristir(mesaj, "mesaj")
+    if ayristirma is None:
+        if tavan_hatasinda_iade_et():
+            tg.sablon = LLM_GUNLUK_TAVAN_ASILDI
+        else:
+            tg.sablon = SOHBET_AYRISTIRILAMADI
+        return None if mevcut_yol else tg.sablon
+    kartlar = _uygunluk_kartlari(tg, mesaj, ayristirma)
+    # Y2 (kurucu kararı): LLM niyeti tek sinyal değil; mevcut `_DOGRUDAN_SORU` kalıbı ikinci sinyal (VEYA). Yeni kalıp yok.
+    if ayristirma.niyet != "uygunluk_sorusu" and not (kartlar and _dogrudan_soru_kalibi(mesaj)):
+        return None if mevcut_yol else dogrudan_karar_cevabi(tg, mesaj)
+    tg.kartlar = kartlar
+    tur_kararlarini_kur((k.yemek, k.karar) for k in kisit_kartlari(tg))
+    tg.sablon = karar_kisa_cevabi([k.sozluk() for k in tg.kartlar]) if tg.kartlar else UYGUNLUK_BESIN_BULUNAMADI
+    return None if mevcut_yol else tg.sablon
+
+
+async def taslak_ayristir(tg: TurGuvenligi, taslak: str) -> None:
+    """Kısıtlı profilde model taslağını bir kez ayrıştırır (önbellek: aynı metin yeniden çağrılmaz)."""
+    if tg.kisitli and taslak and taslak not in tg.taslak_ayristirma:
+        tg.taslak_ayristirma[taslak] = await sohbet_ayristirici.ayristir(taslak, "taslak")
+
+
+def ayristirarak(tg: TurGuvenligi, generate):
+    """Onarım döngüsünün `generate`'i için sarmalayıcı: her taslak üretildiği anda ayrıştırılır (senkron `check` önbellekten
+    okur, olay döngüsü bloklanmaz). Şablon varsa model metni hiç kullanılmaz; ayrıştırılamayan taslak onarılmaz (fail-closed)."""
+    son = {"taslak": None}
+
+    async def sarili(geri_bildirim):
+        if tg.sablon is not None:
+            return tg.sablon
+        if geri_bildirim is not None and tg.kisitli and son["taslak"] and tg.taslak_ayristirma.get(son["taslak"]) is None:
+            return son["taslak"]
+        taslak = await generate(geri_bildirim)
+        await taslak_ayristir(tg, taslak)
+        son["taslak"] = taslak
+        return taslak
+
+    return sarili
+
+
+_AYRISTIRILAMADI_GEREKCESI = "(taslak ayrıştırılamadı)"
+
+
+@lru_cache(maxsize=1)
+def _alerjen_grup_adlari() -> frozenset[str]:
+    """Alerji kurallarının bağlı olduğu kısıt gruplarının alias'ları (mevcut veriden; yeni liste yok). Bu gruplarda geçen
+    ad (kek, çikolata, pasta, kurabiye, dondurma…) işlenmiş / çok bileşenli gıda sinyalidir."""
+    kayit = load_food_constraint_registry()
+    gruplar = {r.get("ingredient_group") for r in kayit["profile_rules"] if r.get("profile_field") == "alerjiler"}
+    return frozenset(normalize_catalog_text(a) for gid, g in kayit["ingredient_groups"].items() if gid in gruplar
+                     for a in [*(g.get("aliases") or ()), *(g.get("teyit_aliases") or ()), *(g.get("tur_belirsiz_aliases") or ())])
+
+
+def _cikista_engeller(kart: KararKarti) -> bool:
+    """Çıkış engeli (D3=O2, kurucu kararı 1. seçenek + ek kural). Gerekçesi YALNIZ "alerji içeriği bilinmiyor" olan kart,
+    (a) adında sözlükte olmayan sözcük (marka/niteleyici) ya da (b) alerjen grubu alias'ı olan bir ad varsa engeller;
+    yoksa (tarçın, soğan, sebze) yalnız kart olarak gösterilir. Diğer engelleyici kurallar aynen."""
+    if not cikista_engelleyici_mi(kart):
+        return False
+    if set(kart.kural_kimlikleri) != {ALERJI_ICERIK_KURAL_KIMLIGI}:
+        return True
+    adlar = {normalize_catalog_text(kart.yemek), *(normalize_catalog_text(a) for a in besin_adlarini_cikar(kart.yemek))}
+    return not ad_taninir(kart.yemek) or bool(adlar & _alerjen_grup_adlari())
+
+
+def _taslak_komsulari(taslak: str, oge) -> list[str]:
+    """ORTA-2 (kurucu kararı, dar biçim): taslakta öğe ifadesinin (niteleyiciler + ad) hemen ÖNÜNDE duran, noktalamayla
+    ayrılmamış, "-lı/-li/-lu/-lü" ekli ve sözlükte TANINMAYAN sıfat. Ayrıştırıcının düşürdüğü niteleyiciyi ("nutellalı"
+    krep) deterministik yakalar; yeni liste yok, tanıma `ad_taninir`'dan (sözlükten) türetilir. Harfiyen (önde+arkada,
+    her sözcük) biçim "bir", "ve", "yiyebilirsin" yüzünden derlemde engeli 15 → 31'e çıkardı. Bilinen açık: ek almamış
+    niteleyici ("x marka gofret", "nutella krep") yakalanmaz (docs/klinik/bilinen_sorunlar.md, 50d)."""
+    norm = normalize_catalog_text(taslak)
+    ifade = normalize_catalog_text(" ".join([*oge.niteleyiciler, oge.ad]))
+    govde = govde_deseni(ifade, False) if ifade else ""  # ortak eşleştirici (yerel besin regex'i yok), sınırlı ek zinciri
+    if not govde:
+        return []
+    komsular = []
+    for m in re.finditer(rf"(?<![a-z0-9'])(?:{govde})(?![a-z0-9])", norm):
+        # Önceki sözcük -lı/-li/-lu/-lü ekli (normalize: ı→i, ü→u); özel ad/marka eki kesmeyle de yazılır ("nutella'lı").
+        once = re.search(r"(?<![a-z0-9'])([a-z0-9]+'?l[iu])[ \t]+$", norm[:m.start()])
+        if once and not ad_taninir(once.group(1).replace("'", "")):
+            # Kart adı taslaktaki özgün yazımla ("nutellalı", normalize "nutellali" değil).
+            ozgun = next((w.group(0) for w in re.finditer(r"[\w']+", taslak) if normalize_catalog_text(w.group(0)) == once.group(1)),
+                         once.group(1))
+            komsular.append(ozgun.replace("I", "ı").replace("İ", "i").lower())  # Türkçe küçültme ("NUTELLALI" → "nutellalı")
+    return list(dict.fromkeys(komsular))
+
+
+def _taslak_kartlari(tg: TurGuvenligi, cevap: str):
+    """Ayrıştırılmış taslağın (öğe, kart) çiftleri. Kaçın düzeyi profilde taslakta sözlük dışı komşusu olan öğe
+    niteleyicili sayılır (ORTA-2): kart tam ifade üzerinden verilir ("bir krep" → ad tanınmadı)."""
+    ayristirma = tg.taslak_ayristirma.get(cevap)
+    for oge in ayristirma.besinler if ayristirma is not None else ():
+        komsular = _taslak_komsulari(cevap, oge) if tg.kacin_profili else []
+        if komsular:
+            oge = oge.model_copy(update={"niteleyiciler": [*komsular, *oge.niteleyiciler]})
+        yield oge, _oge_karti(tg, oge)
+
+
+def _ayristirma_celiskisi(tg: TurGuvenligi, cevap: str) -> list[str]:
+    """İkinci hat (D3=O2): ayrıştırılmış taslakta uyarılmadan anılan engelleyici kartlı öğeler. Kalıp listesi yok.
+    Y1 + ORTA-2 (kurucu kararı): Kaçın/block düzeyi profilde sunum etiketi fail-closed okunur ("notr" = "oneriliyor";
+    yalnız açıkça "uyariliyor" engellemez) ve "ad tanınmadı" öğesi engeller; yalnız Dikkat düzeyinde kısıtı olan
+    profilde kart olarak kalır."""
+    if not tg.kisitli or not cevap:
+        return []
+    if tg.taslak_ayristirma.get(cevap) is None:  # ayrıştırılamadı ya da hiç ayrıştırılmadı: fail-closed
+        return [_AYRISTIRILAMADI_GEREKCESI]
+    bulunan = []
+    for oge, kart in _taslak_kartlari(tg, cevap):
+        if oge.sunum == "uyariliyor":
+            continue
+        ad_taninmadi = tg.kacin_profili and AD_TANINMADI_KURAL_KIMLIGI in kart.kural_kimlikleri
+        if _cikista_engeller(kart) or ad_taninmadi:
+            bulunan.append(kart.yemek)
+    return bulunan
+
+
 def _gun_durumu(telefon: str, account_id: str, snapshot, db) -> dict | None:
     from src.budget import servis
     from src.routers.budget import _baglam
@@ -141,14 +336,25 @@ def deterministik_cevap(mesaj: str, *, telefon: str, account_id: str, snapshot, 
     return None
 
 
-def cikis_kartlari(tg: TurGuvenligi, cevap: str) -> list[KararKarti]:
-    """Cevapta adı geçen Kaçın/Dikkat öğelerinin kartları (dışarıda bırakılan adlar sayılmaz)."""
+def _sozluk_cikis_kartlari(tg: TurGuvenligi, cevap: str) -> list[KararKarti]:
     kartlar = karar_kartlari(tg.fc, tg.ilaclar, list(tg.snapshot.diseases), besin_adlarini_cikar(cevap))
     return [k for k in kartlar if uyari_karti_mi(k)]
 
 
+def cikis_kartlari(tg: TurGuvenligi, cevap: str) -> list[KararKarti]:
+    """Cevapta adı geçen Kaçın/Dikkat öğelerinin kartları (dışarıda bırakılan adlar sayılmaz) + kısıtlı profilde
+    ayrıştırılmış taslaktaki "kısıt yok" dışındaki kartlar (Görev 50b; "ad tanınmadı" kartı da burada gösterilir)."""
+    kartlar = _sozluk_cikis_kartlari(tg, cevap)
+    if tg.kisitli:
+        kartlar += [k for _, k in _taslak_kartlari(tg, cevap) if k.karar != KISIT_YOK]
+    return kartlar
+
+
 def cikis_celiskisi(tg: TurGuvenligi, cevap: str) -> list[str]:
-    return celiskili_sunumlar(cevap or "", tg.kartlar_ile(cikis_kartlari(tg, cevap or "")))
+    if tg.sablon is not None and cevap == tg.sablon:
+        return []  # deterministik şablon: model metni değil
+    yapisal = celiskili_sunumlar(cevap or "", tg.kartlar_ile(_sozluk_cikis_kartlari(tg, cevap or "")))
+    return list(dict.fromkeys([*yapisal, *_ayristirma_celiskisi(tg, cevap or "")]))
 
 
 def _yeniden_yaz(cevap: str, ogeler: list[tuple[str, str]]) -> str:
@@ -174,14 +380,21 @@ async def cikisi_denetle(tg: TurGuvenligi, cevap: str, max_onarim: int = 2) -> t
         celiski = cikis_celiskisi(tg, taslak)
         return {"blocked": bool(celiski) or not (taslak or "").strip(), "reasons": celiski}
 
+    if tg.sablon is not None:  # Görev 50b: uygunluk niyeti / ayrıştırılamadı → model metni istemciye gitmez
+        return tg.sablon, list(tg.kartlar), 0
     ilk = cevap
+    await taslak_ayristir(tg, ilk)
     karar_of = {k.yemek: k.karar for k in tg.kartlar_ile(cikis_kartlari(tg, ilk))}
 
     async def uret(geri_bildirim):
         if geri_bildirim is None:
             return ilk
+        if tg.kisitli and tg.taslak_ayristirma.get(ilk) is None:
+            return ilk  # ayrıştırılamayan taslak onarılmaz: fail-closed (D4)
         ogeler = [(ad, karar_of.get(ad, KACIN)) for ad in geri_bildirim.get("blocked_ingredients") or []]
-        return await run_in_threadpool(_yeniden_yaz, ilk, ogeler)
+        yeni = await run_in_threadpool(_yeniden_yaz, ilk, ogeler)
+        await taslak_ayristir(tg, yeni)
+        return yeni
 
     try:
         son, guvenlik, onarim = await generate_with_safety_repair(generate=uret, check=denetle, constraints=tg.fc, max_repairs=max_onarim)
@@ -194,18 +407,24 @@ async def cikisi_denetle(tg: TurGuvenligi, cevap: str, max_onarim: int = 2) -> t
 
 
 def ogun_sablonu_uygun_mu(plan, tg: TurGuvenligi | None) -> bool:
-    """Öğün şablonu yalnız öğün niyetinde ve girişte kartlı bir besin/soru yokken."""
+    """Öğün şablonu yalnız öğün niyetinde ve girişte kartlı bir besin/soru yokken. Kısıtlı profilde hiç (Görev 50b
+    O3/D-010: şablon yalnız `hard_avoid` ile süzülür; ilaç Kaçın, KBH ve "Emin değilim" kümelerini görmez)."""
     return (getattr(plan, "intent", "") in _OGUN_NIYETLERI and not getattr(plan, "needs_safety_gate", False)
-            and getattr(plan, "risk_subject", "") != "explicit_food_request" and not (tg and tg.kartlar))
+            and getattr(plan, "risk_subject", "") != "explicit_food_request" and not (tg and (tg.kartlar or tg.kisitli)))
+
+
+def notr_cevap(tg: TurGuvenligi | None) -> str:
+    """Nötr hata/yedek metni; kart varsa kart notuyla."""
+    return NOTR_HATA_CEVABI + (NOTR_HATA_KART_NOTU if tg and tg.kartlar else "")
 
 
 def hata_cevabi(plan, tg: TurGuvenligi | None, sablon) -> str:
-    """Sağlayıcı hatası / süre aşımı cevabı. `sablon()` yalnız öğün niyetinde çağrılır.
+    """Sağlayıcı hatası / süre aşımı cevabı. `sablon()` yalnız öğün niyetinde ve kısıtsız profilde çağrılır.
 
     Hata günlük LLM harcama tavanındansa (Görev 28-2) öğün şablonu da dahil sabit nazik metin döner."""
     if tavan_hatasinda_iade_et():  # kota hakkı da geri verilir
         return LLM_GUNLUK_TAVAN_ASILDI
     if ogun_sablonu_uygun_mu(plan, tg):
         return sablon()
-    return NOTR_HATA_CEVABI + (NOTR_HATA_KART_NOTU if tg and tg.kartlar else "")
+    return notr_cevap(tg)
 

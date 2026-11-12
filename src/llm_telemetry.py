@@ -20,6 +20,7 @@ import hashlib
 import hmac
 import time
 import uuid
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
@@ -113,6 +114,18 @@ def set_llm_context(
 def update_llm_context(**fields: Any) -> None:
     ctx = _CTX.get()
     _CTX.set(LLMContext(**{**asdict(ctx), **fields}))
+
+
+@contextmanager
+def llm_baglami(**fields: Any):
+    """Kapsamlı bağlam (Görev 50b): yan çağrı (ör. sohbet ayrıştırma) kendi `feature`'ıyla kaydedilir, çıkışta önceki
+    bağlam AYNEN geri gelir. `update_llm_context` kalıcı üzerine yazar; yan çağrıda kullanılırsa ana çağrının maliyeti
+    yanlış özelliğe yazılır (bağlam sızıntısı)."""
+    token = _CTX.set(LLMContext(**{**asdict(_CTX.get()), **fields}))
+    try:
+        yield
+    finally:
+        _CTX.reset(token)
 
 
 def get_llm_context() -> LLMContext:

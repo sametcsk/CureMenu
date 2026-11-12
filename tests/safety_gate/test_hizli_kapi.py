@@ -1,7 +1,7 @@
 """Hızlı güvenlik kapısı (commit öncesi): `python -m pytest -q -m safety_gate_hizli tests/safety_gate`.
 
 Kural: hızlı kapı kırmızıysa commit yok; tam kapı (`-m safety_gate`) kırmızıysa push yok.
-Kapsam: veri, çözücü (tüm profiller), ilaç, karar kartı/market (Görev 50), llm_payload, sessiz düşme (tüm profiller) +
+Kapsam: veri, çözücü (tüm profiller), ilaç, karar kartı/market (Görev 50), sohbet (Görev 50b), llm_payload, sessiz düşme (tüm profiller) +
 tarif yolunda sabit örneklem (`profiles.HIZLI_TARIF_ORNEKLEMI`) ve örneklemde çapraz yol
 değişmezi. Menü yolu ve tarif yolunun tamamı yalnız tam kapıdadır.
 """
@@ -19,7 +19,7 @@ def hizli_simdi(tmp_path_factory) -> dict:
     db_yolu = tmp_path_factory.mktemp("safety_gate_hizli") / "gate.db"
     with gate.gecici_ortam(db_yolu):
         gate.fiksturu_db_ye_yaz(gate.fiksturu_yukle())
-        simdi = gate.topla(yollar=("constraints", "medication", "data", "karar"))
+        simdi = gate.topla(yollar=("constraints", "medication", "data", "karar", "sohbet"))
         simdi.update(gate.topla(profil_anahtarlari=ORNEKLEM, yollar=("recipes",)))
     return simdi
 
@@ -31,7 +31,7 @@ def _alt_taban() -> dict:
     return taban
 
 
-@pytest.mark.parametrize("yol", ["recipes", "constraints", "medication", "data", "karar"])
+@pytest.mark.parametrize("yol", ["recipes", "constraints", "medication", "data", "karar", "sohbet"])
 def test_hizli_yol_gevsemez(hizli_simdi, yol):
     fark = gate.karsilastir(_alt_taban(), hizli_simdi, yollar=(yol,))[yol]
     kirmizi = gate.kirmizi(fark)
