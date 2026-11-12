@@ -170,7 +170,7 @@ README'ye "her klonda `git config core.hooksPath .githooks` çalıştır (aksi h
 | Alt görev | İçerik | Tahmini |
 |---|---|---|
 | 42-2 | mentor-architect diyagramı onayı → bağlantı katmanı (`dialect`, psycopg, pool, env ayarları) + `immediate_transaction` PG karşılığı + Docker PG test altyapısı (SQLite hâlâ) | 2–3 gün |
-| 42-3 | Tüm `src/db/*` + router sorgu uyumu (`INSERT OR`, `lastrowid`, `PRAGMA table_info`, trigger), PG baseline Alembic + parite testi, tam paket PG'de yeşil | 3–4 gün |
+| 42-3 | Tüm `src/db/*` + router sorgu uyumu (`INSERT OR`, `lastrowid`, `PRAGMA table_info`, trigger), PG baseline Alembic + parite testi, tam paket PG'de yeşil; **`lock_timeout` (Görev 55 notu):** `dialect.yazici_kilidi` PG'de `pg_advisory_xact_lock` ile sınırsız bekler; SQLite yolu artık süre dolunca `VeritabaniMesgul` (503) verir. PG için `SET lock_timeout` + aynı `VeritabaniMesgul` eşlemesi (`psycopg.errors.LockNotAvailable`) eklenmeli, PG testi `-m postgres` | 3–4 gün |
 | 42-4 | Şifreleme: `cryptography`, zarf şifreleme, `profiles/interaction_logs/clinical_decisions/saved_artifacts/user_goals`, KEK döndürme betiği, anahtar prosedürü dokümanı, fail-closed testleri | 3–4 gün |
 | 42-5 | Eğitim verisi: 3 tablo + rıza türü `model_gelistirme` + `riza-saglik-v2` taslak + UI kutusu (`frontend/` istisnası: yalnız rıza ekranına kutu — **CLAUDE.md istisna maddesi Samet onayı**) + `egitim_kaydi_yaz` kapısı + silme/dışa aktarma | 3–4 gün |
 | 42-6 | Yedekleme + geri yükleme testi betiği, dağıtım dokümanı, `render.yaml` ayrıştırma, README notu (D), `readiness`, SQLite test modu kararı | 2 gün |

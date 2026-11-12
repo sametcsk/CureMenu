@@ -49,6 +49,7 @@ def create_tokens(user_id: str, role: str = "user", sifre_hash: str | None = Non
     access_payload = {
         "sub": user_id,
         "role": role,
+        "type": "access",
         "iat": now,
         "exp": now + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
         "jti": generate_jti(),
@@ -129,7 +130,8 @@ def get_current_user(request: Request) -> str:
             detail="Kimlik doğrulama gereklidir (Giriş yapın)",
         )
         
-    payload = verify_token(token)
+    # Yalnız erişim jetonu: `type`'sız (eski) ve yenileme jetonları reddedilir (Görev 55, D-014; geçiş köprüsü yok).
+    payload = verify_token(token, expected_type="access")
     user_id = payload.get("sub")
     if not user_id:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Geçersiz kullanıcı kimliği")
