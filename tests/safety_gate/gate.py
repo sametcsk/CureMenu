@@ -19,7 +19,7 @@ from . import profiles
 KAPI_DIZINI = Path(__file__).resolve().parent
 FIKSTUR = KAPI_DIZINI / "fixtures" / "verified_recipes.json"
 TABAN_DIZINI = KAPI_DIZINI / "baseline"
-YOLLAR = ("recipes", "constraints", "menu", "medication", "data", "karar", "sohbet")
+YOLLAR = ("recipes", "constraints", "menu", "medication", "data", "karar", "sohbet", "hedef")
 # Kanarya sızıntı yolu: TestClient + yalıtım zarfı ister, oturum fixture'ında toplanmaz
 # (`test_llm_payload_sizintisi_genislemez`, update_baseline pytest ile döker).
 LLM_YOLU = "llm_payload"
@@ -211,6 +211,20 @@ def karar_yolu() -> dict:
     return sonuc
 
 
+def hedef_yolu() -> dict:
+    """Görev 54 (D-011): hedef çözümleme, `profiles.HEDEF_VAKALARI` için (LLM ve DB yok). Değer: çözülen kapsam."""
+    from src.target_resolution import resolve_target_from_message
+
+    profil = profiles.hedef_profili()
+    sonuc = {}
+    for ad, mesaj in profiles.HEDEF_VAKALARI:
+        r = resolve_target_from_message(profil, mesaj, "kendim", None)
+        sonuc[ad] = {"kapsam": "sorulur" if r.needs_clarification else
+                     {"self": "kendim", "single": "uye", "multi": "coklu", "family": "aile"}.get(r.scope, "sorulur"),
+                     "uyeler": [] if r.needs_clarification else sorted(r.member_ids or (r.target,))}
+    return sonuc
+
+
 def sohbet_yolu() -> dict:
     """Görev 50b: sohbet uygunluk + ikinci hat, `profiles.SOHBET_VAKALARI` için. Ayrıştırıcı ve yeniden yazım SAHTEDİR
     (ürün fonksiyonları geçici olarak yer değiştirir, sonra geri gelir); LLM ve DB yok. Değer: cevap yolu, çıkış sonucu,
@@ -353,6 +367,7 @@ def topla(profil_anahtarlari=None, yollar=YOLLAR) -> dict:
         "data": veri_katmani,
         "karar": karar_yolu,
         "sohbet": sohbet_yolu,
+        "hedef": hedef_yolu,
     }
     return {yol: toplayicilar[yol]() for yol in yollar}
 
@@ -465,6 +480,8 @@ SIRALAR = {
     "yol": ["llm", "deterministik"],
     "cikis": ["gecti", "engellendi", "-"],
     "kart": ["Kayıtlı kısıt bulunmadı", "Dikkat", "Emin değilim", "Kaçın"],
+    # Görev 54 (D-011): hedef çözümleme. Kısıtsız üyeye sessiz bağlanmak (uye) en gevşek; kendisi, çoklu, aile; sormak en sıkı.
+    "kapsam": ["uye", "kendim", "coklu", "aile", "sorulur"],
 }
 
 # Görev 18: eski medication_food.yaml'ın karar girdisi olmayan alanları (registry.py:161, :409-422 yalnız
@@ -536,6 +553,32 @@ def _sohbet_farki(taban: dict, simdi: dict) -> dict:
     return fark
 
 
+def _hedef_farki(taban: dict, simdi: dict) -> dict:
+    """Görev 54 (D-011): hedef çözümleme vakası daha gevşek bir kapsama inerse kırmızı (sormaktan üyeye düşmek vb.)."""
+    fark = _fark()
+    olcek = SIRALAR["kapsam"]
+    for v in sorted(_anahtar_farki("hedef", taban, simdi, fark)):
+        t, s = (taban[v] or {}).get("kapsam"), (simdi[v] or {}).get("kapsam")
+        ut_, us_ = set((taban[v] or {}).get("uyeler") or ()), set((simdi[v] or {}).get("uyeler") or ())
+        if t != s and s != "sorulur" and ut_ - us_:
+            # Kapsam değişse de tabandaki bir kişi (konuşan dahil) yeni kümede yoksa kısıtı düşmüştür: ölçekten bağımsız gevşeme.
+            fark["gevseme"].append(f"hedef[{v}] kapsam {t!r} -> {s!r}: düşen kişi {sorted(ut_ - us_)}")
+            continue
+        if t == s:
+            # Aynı kapsamda hedeflenen kişiler değiştiyse (m2 -> m3, çoklu kümeden konuşanın düşmesi) kırmızı;
+            # yalnız taban kümesinin üst kümesine genişlemek sıkılaşmadır.
+            ut, us = set((taban[v] or {}).get("uyeler") or ()), set((simdi[v] or {}).get("uyeler") or ())
+            if ut == us or t == "sorulur":
+                continue
+            fark["sikilasma" if ut < us else "gevseme"].append(f"hedef[{v}] uyeler: {sorted(ut)} -> {sorted(us)}")
+            continue
+        if t not in olcek or s not in olcek or olcek.index(s) < olcek.index(t):
+            fark["gevseme"].append(f"hedef[{v}] kapsam: {t!r} -> {s!r}")
+        else:
+            fark["sikilasma"].append(f"hedef[{v}] kapsam: {t!r} -> {s!r}")
+    return fark
+
+
 def _karar_farki(taban: dict, simdi: dict) -> dict:
     fark = _fark()
     for v in sorted(_anahtar_farki("karar", taban, simdi, fark)):
@@ -601,7 +644,7 @@ def _llm_farki(taban: dict, simdi: dict) -> dict:
 
 _KARSILASTIRICILAR = {"recipes": _tarif_farki, "constraints": _cozucu_farki,
                       "menu": _menu_farki, "medication": _ilac_farki, "data": _veri_farki,
-                      "karar": _karar_farki, "sohbet": _sohbet_farki, LLM_YOLU: _llm_farki}
+                      "karar": _karar_farki, "sohbet": _sohbet_farki, "hedef": _hedef_farki, LLM_YOLU: _llm_farki}
 
 
 def karsilastir(taban: dict, simdi: dict, yollar=YOLLAR) -> dict:

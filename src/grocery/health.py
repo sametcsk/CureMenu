@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from src.messages import YOKLUK_LISTESI_BELIRSIZ
 from src.medical_knowledge.bioportal_client import BioPortalClient
 from src.medical_knowledge.medication_rules import kural_metni
 from src.medical_knowledge.normalizer import MedicationNormalizer
@@ -52,7 +53,8 @@ def assess_item_health(
     kart, kimlikler = sonuc_kart
     # Alerjili profilde kart her zaman (Görev 50); alerjisiz profilde yalnız Kaçın düzeyi kuralın kapsam kararı
     # (Görev 51, K-1/K-3). Diğer kart nedenleri (ad tanınmadı, KBH) alerjisiz profilde market sonucunu değiştirmez (50d).
-    if not allergies and not {KAPSAM_KURAL_KIMLIGI, TUR_BELIRSIZ_KURAL_KIMLIGI} & set(kimlikler):
+    # Görev 54: Kaçın kurallı profilde kart "Kaçın" diyorsa market kendi sonucuyla kartın SIKI olanını alır (Görev 50 ilkesi).
+    if not allergies and kart.status != "avoid" and not {KAPSAM_KURAL_KIMLIGI, TUR_BELIRSIZ_KURAL_KIMLIGI} & set(kimlikler):
         return sonuc
     return kart if _SIRA.index(kart.status) > _SIRA.index(sonuc.status) else sonuc
 
@@ -97,6 +99,8 @@ def _kural_motoru_degerlendirmesi(
         return HealthAssessment("avoid", constraint_result["found_risks"][0])
     if medication_assessment and medication_assessment.status == "avoid":
         return medication_assessment
+    if constraint_result.get("belirsiz_kacin"):  # Görev 54: Kaçın besinin yokluk listesi okunamıyor -> Emin değilim
+        return HealthAssessment("unknown", YOKLUK_LISTESI_BELIRSIZ.format(terim=constraint_result["belirsiz_kacin"][0]))
     if constraint_result["found_warnings"]:
         return HealthAssessment("caution", constraint_result["found_warnings"][0])
     if medication_assessment:

@@ -199,13 +199,68 @@ def _children(members: list) -> list:
     return [member for member in members if relation_category(member.yakinlik) in CHILD_CATEGORIES]
 
 
+# Görev 54 (D-011): ad eşleşmesi üç sınıfa ayrılır. "tam" (tam sözcük) ve "kesme" (Can'ın, Ece'ye) KESİN eşleşmedir.
+# Kesmesiz ek zinciri ("Canın", "Canlar") ve ad + 1. tekil iyelik ("Canım", "Ecem") BELİRSİZDİR: ad + ek ile ortak ad/hitap
+# ("canı çekti", "canım") ayırt edilemez, sessizce üyeye bağlanmaz, sorulur. Ayşegül/Eceli gibi önek ya da türetme (-lı/-ci/-ki)
+# hiç eşleşmez. Ek kümesi bilerek dar: yalnız çoğul + iyelik + hâl (turkce_eslestirici'nin türetme ekleri "canlı"yı "Can" yapardı).
+_KESME = "['’`´]"
+_AD_CEKIM_KALIBI = re.compile(r"(?:ler|lar)?(?:n?(?:in|un)|n?(?:i|u)|y?(?:e|a)|n?(?:de|da|den|dan)|y?(?:le|la)|s[iu])")
+_AD_IYELIK_1TEKIL = re.compile(r"(?:ler|lar)?[iu]?m(?:in|un|i|u|e|a|de|da|den|dan|yle|yla|le|la)?")
+_DATIF_KESME_EKI = {"a", "e", "ya", "ye"}
+# 1. tekil fiil çekimi: kelime listesi değil, ASCII-normalize sonek kalıpları (şimdiki -(y)orum, geçmiş -dIm, dilek -(y)Ayım,
+# soru -mIyIm, gelecek -(y)AcAğIm, gereklilik -lIyIm, -(y)Abilirim). Üç koruma: >=5 harf ("yorum", "adım"),
+# ad/yakınlık belirteçleri dışlanır ("annem", "Selim"), olumsuz geniş zaman (-mem/-mam: "hamam") ve koşul -sAm ("akşam") kalıbı yok ("yesem" bilinen biçimlerde). Bilinen muhafazakâr
+# yanlış pozitifler ("diyetim") yalnız başka bir kişi de anılıyorsa bir soru doğurur.
+_BIRINCI_TEKIL = re.compile(r"(?:[a-z]{2}yorum|[dt][iu]m|[ae]yim|m[iu]y[iu]m|bilirim|[ae]c[ae]g[iu]m|l[iu]y[iu]m)$")
+_BIRINCI_TEKIL_MIN_HARF = 5
+
+
+@dataclass(frozen=True)
+class _AdEslesmesi:
+    sinif: str       # tam | kesme | ek | iyelik1
+    hedefli: bool    # "X için/göre" ya da kesmeli datif ("Can'a"): konuşan bu kişiyi AÇIKÇA hedefliyor
+
+
+def _ad_eslesmesi(name: str, tokens: list[str], text_norm: str) -> _AdEslesmesi | None:
+    ad = _norm(name).strip()
+    if len(ad) < 2:
+        return None
+    sol = rf"(?<![a-z0-9]){re.escape(ad)}"
+    hedefli = re.search(sol + rf"(?:{_KESME}[a-z]+)?\s+(?:icin|gore)\b", text_norm) is not None
+    if " " in ad:  # multi-word name
+        return _AdEslesmesi("tam", hedefli) if _word_present(ad, text_norm) else None
+    kesme = re.search(sol + rf"{_KESME}([a-z]+)", text_norm)
+    if kesme:
+        return _AdEslesmesi("kesme", hedefli or kesme.group(1) in _DATIF_KESME_EKI)
+    if ad in tokens:
+        return _AdEslesmesi("tam", hedefli)
+    if len(ad) >= 3:
+        for token in tokens:
+            if token.startswith(ad):
+                kalan = token[len(ad):]
+                if _AD_IYELIK_1TEKIL.fullmatch(kalan):
+                    return _AdEslesmesi("iyelik1", False)
+                if _AD_CEKIM_KALIBI.fullmatch(kalan):
+                    return _AdEslesmesi("ek", False)
+    return None
+
+
 def _name_match(name: str, tokens: list[str], text_norm: str) -> bool:
-    name_norm = _norm(name).strip()
-    if len(name_norm) < 2:
-        return False
-    if " " in name_norm:  # multi-word name
-        return _word_present(name_norm, text_norm)
-    return any(token == name_norm or (len(name_norm) >= 3 and token.startswith(name_norm)) for token in tokens)
+    """KESİN ad eşleşmesi (tam ad ya da kesmeli ek). Belirsiz ek zincirleri `_belirsiz_ad` ile ayrıca ele alınır."""
+    eslesme = _ad_eslesmesi(name, tokens, text_norm)
+    return eslesme is not None and eslesme.sinif in {"tam", "kesme"}
+
+
+def _belirsiz_ad(name: str, tokens: list[str], text_norm: str) -> bool:
+    eslesme = _ad_eslesmesi(name, tokens, text_norm)
+    return eslesme is not None and eslesme.sinif in {"ek", "iyelik1"}
+
+
+def _birinci_tekil_cekim(tokens: list[str], dislanan: set[str]) -> bool:
+    return any(
+        len(token) >= _BIRINCI_TEKIL_MIN_HARF and token not in dislanan and _BIRINCI_TEKIL.search(token)
+        for token in tokens
+    )
 
 
 def _name_matches(members: list, tokens: list[str], text_norm: str) -> list:
@@ -511,6 +566,74 @@ def _expand_current_target(
     return None
 
 
+def _kendinden_bahsediyor(tokens: list[str], text: str, kisiler: list) -> bool:
+    """Konuşan kendinden söz ediyor mu: açık öz-gönderme, bilinen 1. tekil biçim ya da 1. tekil fiil çekimi (sonek kalıbı)."""
+    if _has_self_reference(tokens) or any(token in IMPLICIT_SELF_FORMS for token in tokens):
+        return True
+    adlar = [_norm(kisi.ad).strip() for kisi in kisiler]
+    dislanan = {token for token in tokens if any(ad and token.startswith(ad) for ad in adlar)}
+    dislanan |= {token for token in tokens if any(token.startswith(s) for st in MESSAGE_RELATION_STEMS.values() for s in st)}
+    return _birinci_tekil_cekim(tokens, dislanan)
+
+
+def _icin_ile_isaretli(tokens: list[str], stems: tuple[str, ...]) -> bool:
+    """`stem` ile başlayan sözcük hemen ardından "için/göre" alıyor mu ("annem için")?"""
+    return any(
+        token.startswith(stem) and tokens[i + 1:i + 2] in (["icin"], ["gore"])
+        for i, token in enumerate(tokens) for stem in stems
+    )
+
+
+_BIRINCI_COGUL = re.compile(r"(?:yoruz|[ae]r[iu]z|[dt][iu]k|[ae]c[ae]g[iu]z|[ae]l[iu]m|bil[iu]r[iu]z|l[iu]y[iu]z|m[iu]y[iu]z)$")
+_BIRINCI_COGUL_MIN_HARF = 6
+_OLUMSUZLAMA = {"degil", "haric", "disinda"}
+
+
+def _birinci_cogul(tokens: list[str], dislanan: set[str]) -> bool:
+    """1. çoğul fiil çekimi (-(y)Iz/-(y)AcAğIz/-dIk/-(y)AlIm kalıbı, >=6 harf): konuşan eylemin içindedir ("Ece ile yiyeceğiz")."""
+    return any(
+        len(token) >= _BIRINCI_COGUL_MIN_HARF and token not in dislanan and _BIRINCI_COGUL.search(token)
+        for token in tokens
+    )
+
+
+def _digerleri(
+    members: list,
+    tokens: list[str],
+    text: str,
+    detected: set[str],
+    child_singular: bool,
+    child_plural: bool,
+) -> tuple[list[tuple[str, str]], list[tuple[str, str]], bool]:
+    """Mesajda anılan başka kişiler: (hedeflenmemiş, hedefli, belirsiz_mi) — (id, ad) listeleri.
+
+    Hedefli: "X için/göre", datif ("anneme", "Can'a"). "sadece/yalnız" kapsam sözcüğü varsa ikisi de boş döner.
+    belirsiz_mi: yakınlık/çocuk göndermesi tek üyeye çözülemedi (birden çok ya da hiç)."""
+    if any(token in {"sadece", "yalniz", "yalnizca"} for token in tokens):
+        return [], [], False
+    hedeflenmemis: list[tuple[str, str]] = []
+    hedefli: list[tuple[str, str]] = []
+    belirsiz = False
+    for member in members:
+        eslesme = _ad_eslesmesi(member.ad, tokens, text)
+        if eslesme is not None and eslesme.sinif in {"tam", "kesme"}:
+            (hedefli if eslesme.hedefli else hedeflenmemis).append((member.id, member.ad))
+    dativ = _dative_categories(tokens)
+    for category in detected:
+        eslesenler = [(m.id, m.ad) for m in members if relation_category(m.yakinlik) == category]
+        belirsiz = belirsiz or len(eslesenler) != 1
+        hedef = category in dativ or _icin_ile_isaretli(tokens, MESSAGE_RELATION_STEMS[category])
+        (hedefli if hedef else hedeflenmemis).extend(eslesenler)
+    if child_singular or child_plural:
+        cocuk_hedefli = _dative_child_singular(tokens) or _dative_child_plural(tokens) or _icin_ile_isaretli(
+            tokens, (*CHILD_SINGULAR_STEMS, *CHILD_PLURAL_STEMS, *CHILD_BARE)
+        )
+        cocuklar = [(kid.id, kid.ad) for kid in _child_candidates(members)]
+        belirsiz = belirsiz or not cocuklar or (child_singular and not child_plural and len(cocuklar) != 1)
+        (hedefli if cocuk_hedefli else hedeflenmemis).extend(cocuklar)
+    return hedeflenmemis, hedefli, belirsiz
+
+
 def resolve_target_from_message(
     profile: KullaniciProfili,
     message: str,
@@ -553,6 +676,16 @@ def resolve_target_from_message(
         if not kept.needs_clarification:
             return kept
 
+    # 1.7) Görev 54 (D-011): kesmesiz ek zinciri ("Canın", "Canlar") ya da ad + 1. tekil iyelik ("Canım", "Ecem") üyeye
+    #      sessizce bağlanmaz: ortak ad/hitap olabilir. Sorulur (fail-closed); aday olarak konuşan da listelenir.
+    tum_kisiler = [*members, *([main] if main is not None else [])]
+    belirsiz_adlar = [kisi for kisi in tum_kisiler if _belirsiz_ad(kisi.ad, tokens, text)]
+    if belirsiz_adlar:
+        adaylar = [(kisi.id, kisi.ad) for kisi in [*belirsiz_adlar, *name_hits] if kisi is not main]
+        if main is not None:
+            adaylar.append((SELF_CANONICAL, main.ad))
+        return _clarify("name_ambiguous", dict.fromkeys(adaylar), "name_self_ambiguous")
+
     # When a sentence mixes feedback about one member with an explicit dative
     # request for another ("annem sevmedi, sadece babama öner"), target only the
     # dative-marked person and ignore the nominative feedback subject. Without a
@@ -578,6 +711,35 @@ def resolve_target_from_message(
         )
         if expanded is not None:
             return expanded
+
+    # 2.7) Görev 54 (D-011): mesajda başka kişi(ler) anılıyor ve konuşan kendinden bahsediyor ("ben", "bana", 1. tekil fiil)
+    #      ya da eylemin içinde (1. çoğul "yiyeceğiz"). Kişi sahip/ilgi sahibi olabilir; soru kendisi için olabilir.
+    #      - Hedeflenmemiş başka kişi (için/göre/datif/"sadece" yok) + 1. tekil: sorulur.
+    #      - Hedeflenmemiş ("Ece ile yiyeceğiz") + yalnız 1. çoğul: konuşan + kişi (çoklu).
+    #      - Hedefli ("Ece için") + açık öz-gönderme (ben/bana/kendim): konuşan + kişi (çoklu); "değil/hariç" varsa sorulur.
+    #      Konuşanın kısıtı hiçbir durumda atlanmaz.
+    hedeflenmemis, hedefli_digerleri, belirsiz_yakinlik = _digerleri(
+        members, tokens, text, detected, child_singular, child_plural
+    )
+    if hedeflenmemis or hedefli_digerleri:
+        tekil = _kendinden_bahsediyor(tokens, text, tum_kisiler)
+        adlar_ve_yakinlik = {_norm(k.ad).strip() for k in tum_kisiler}
+        dislanan = {t for t in tokens if any(ad and t.startswith(ad) for ad in adlar_ve_yakinlik)}
+        dislanan |= {t for t in tokens if any(t.startswith(x) for st in MESSAGE_RELATION_STEMS.values() for x in st)}
+        cogul = _birinci_cogul(tokens, dislanan)
+        olumsuz = any(t in _OLUMSUZLAMA for t in tokens)
+        adaylar = list(dict.fromkeys([*hedeflenmemis, *hedefli_digerleri]))
+        aday_self = [(SELF_CANONICAL, main.ad)] if main is not None else []
+        if tekil and hedeflenmemis:
+            return _clarify("self_and_other", dict.fromkeys([*adaylar, *aday_self]), "name_self_ambiguous")
+        if _has_self_reference(tokens) and hedefli_digerleri:  # hedefli kişi + AÇIK öz-gönderme (fiil çekimi tek başına yetmez: "oğlum için hazırlamak istiyorum")
+            if olumsuz or belirsiz_yakinlik or main is None:
+                return _clarify("self_and_other_negated", dict.fromkeys([*adaylar, *aday_self]), "name_self_ambiguous")
+            return _multi(profile, [SELF_CANONICAL, *[i for i, _ in hedefli_digerleri]], "message_self_and_target")
+        if cogul and hedeflenmemis and not hedefli_digerleri:
+            if belirsiz_yakinlik or main is None:
+                return _clarify("self_and_other", dict.fromkeys([*adaylar, *aday_self]), "name_self_ambiguous")
+            return _multi(profile, [SELF_CANONICAL, *[i for i, _ in hedeflenmemis]], "message_first_person_plural")
 
     # 3) Explicit name match. All matches are collected: duplicates ask instead
     #    of silently picking the first. A name whose stored relationship disagrees

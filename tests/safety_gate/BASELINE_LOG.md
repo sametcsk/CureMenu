@@ -804,3 +804,84 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
   - [recipes] SIKILASMA: tarif[alerji:süt, fındık]: yeni elenen tiktok_7657235074580057352 Çilekli Brezilya Limonatası
   - [recipes] SIKILASMA: tarif[alerji:çölyak]: yeni elenen tiktok_7572637495364439314 Muzlu Krep, tiktok_7573412727608085767 Bitter Çikolatalı Fıstık Ezmeli Muzlu Karabuğday Sandviçi, tiktok_7575627731250220295 Narlı Çikolata, tiktok_7578563956030115080 Böğürtlenli Cheesecake, tiktok_7578944984255188242 2 Malzemeli Cennet Hurmalı Kurabiye, tiktok_7583402446093831442 20 g Proteinli San Sebastian, tiktok_7589325426292493575 Narlı Yoğurtlu Dondurulmuş Tatlı, tiktok_7596406054129241362 Çıtır Çikolata Diskleri, tiktok_7600087055103724818 Fit Saray Muhallebisi, tiktok_7601213819297271048 Gün Kurusu veya Kuru İncirli Sütlü Karışım, tiktok_7607898472964017426 Havuç Burger, tiktok_7610157763913600263 Kabızlık Giderici Lif Karışımı, tiktok_7613070570451717384 Vişneli Proteinli Brownie, tiktok_7618317629148744968 Probiyotik Puding, tiktok_7675404671384636690 Tavuklu Kabak Spagetti
   - [recipes] SIKILASMA: tarif[alerji:çölyak, fındık]: yeni elenen tiktok_7572637495364439314 Muzlu Krep, tiktok_7573412727608085767 Bitter Çikolatalı Fıstık Ezmeli Muzlu Karabuğday Sandviçi, tiktok_7575627731250220295 Narlı Çikolata, tiktok_7578563956030115080 Böğürtlenli Cheesecake, tiktok_7578944984255188242 2 Malzemeli Cennet Hurmalı Kurabiye, tiktok_7583402446093831442 20 g Proteinli San Sebastian, tiktok_7589325426292493575 Narlı Yoğurtlu Dondurulmuş Tatlı, tiktok_7596406054129241362 Çıtır Çikolata Diskleri, tiktok_7601213819297271048 Gün Kurusu veya Kuru İncirli Sütlü Karışım, tiktok_7607898472964017426 Havuç Burger, tiktok_7610157763913600263 Kabızlık Giderici Lif Karışımı, tiktok_7613070570451717384 Vişneli Proteinli Brownie, tiktok_7618317629148744968 Probiyotik Puding, tiktok_7675404671384636690 Tavuklu Kabak Spagetti
+
+## 2026-11-12 — Görev 54: D-007 virgüllü yokluk listesi (KARAR/MENU vakaları) + D-011 hedef_yolu; gevşeme 0 beklenir
+
+- HEAD: `3e86c52`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- karar: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 3
+- sohbet: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- hedef: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 1
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [karar] BILGI: karar[kacin:gut:Ciğer sote, soğan içermeyen]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[kacin:gut:Ciğer, soğan içermeyen]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[kacin:gut:Ciğer, soğan ve sarımsak içermeyen]: yeni profil/vaka, tabanda yok
+  - [hedef] BILGI: yeni yol başlatıldı: hedef
+
+## 2026-11-12 — Görev 54: menü vakaları anahtar çakışması düzeltildi (yeni 3 menü vakası); gevşeme 0 beklenir
+
+- HEAD: `3e86c52`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 3
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- karar: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- sohbet: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- hedef: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [menu] BILGI: menu[fıstık]: yeni profil/vaka, tabanda yok
+  - [menu] BILGI: menu[inek sütü alerjisi]: yeni profil/vaka, tabanda yok
+  - [menu] BILGI: menu[yumurta]: yeni profil/vaka, tabanda yok
+
+## 2026-11-12 — Görev 54: D-007 gut yokluk vakaları + 3 menü vakası + D-011 hedef_yolu; gevşeme 0 beklenir
+
+- HEAD: `3e86c52`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 3
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- karar: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 3
+- sohbet: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- hedef: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 1
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [menu] BILGI: menu[fıstık]: yeni profil/vaka, tabanda yok
+  - [menu] BILGI: menu[inek sütü alerjisi]: yeni profil/vaka, tabanda yok
+  - [menu] BILGI: menu[yumurta]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[kacin:gut_yokluk:Ciğer sote, soğan içermeyen]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[kacin:gut_yokluk:Ciğer, soğan içermeyen]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[kacin:gut_yokluk:Ciğer, soğan ve sarımsak içermeyen]: yeni profil/vaka, tabanda yok
+  - [hedef] BILGI: yeni yol başlatıldı: hedef
+
+## 2026-11-12 — Görev 54 (2. tur): O3/O4/O6 + market kartı sıkı + Y1/O2 hedef vakaları; gevşeme 0 beklenir
+
+- HEAD: `3e86c52`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 3
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- karar: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 3
+- sohbet: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- hedef: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 1
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [menu] BILGI: menu[fıstık]: yeni profil/vaka, tabanda yok
+  - [menu] BILGI: menu[inek sütü alerjisi]: yeni profil/vaka, tabanda yok
+  - [menu] BILGI: menu[yumurta]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[kacin:gut_yokluk:Ciğer sote, soğan içermeyen]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[kacin:gut_yokluk:Ciğer, soğan içermeyen]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[kacin:gut_yokluk:Ciğer, soğan ve sarımsak içermeyen]: yeni profil/vaka, tabanda yok
+  - [hedef] BILGI: yeni yol başlatıldı: hedef

@@ -20,7 +20,7 @@ from src.quality.besin_karari import (
 from src.quality.food_constraints import alerji_icerik_belirsiz, resolve_food_constraints
 from src.quality.ingredient_catalog import normalize_catalog_text
 from src.quality.llm_constraints import llm_kisit_ozeti
-from src.quality.rule_engine import RuleEngine, contains_positive_food_mention
+from src.quality.rule_engine import BELIRSIZ, RuleEngine, contains_positive_food_mention, food_mention_state
 from src.medical_knowledge.medication_rules import kural_metni
 from src.medical_knowledge.safety_checker import check_medication_food_safety
 
@@ -105,6 +105,19 @@ def _yemek_denetimi(parcalar: list[str], snapshot, fc=None) -> tuple[list[str], 
             else:  # avoid, block ve bilinmeyen her şiddet: fail-closed
                 ihlaller.append(kural_metni(r) or "ilaç-besin kuralı")
     return list(dict.fromkeys(i for i in ihlaller if i)), dikkat
+
+
+def _yokluk_belirsiz_mi(parcalar: list[str], snapshot, fc) -> bool:
+    """Kaçın düzeyindeki bir besinin yokluk listesi okunamıyor mu ("Ciğer, soğan içermeyen"; Görev 54)? Yemek teyit olur."""
+    metin = "\n".join(p for p in (str(x).strip() for x in parcalar) if p)
+    if any(food_mention_state(metin, str(t).strip(), safe_prefixes=fc.etiket_onekleri(str(t).strip())) == BELIRSIZ
+           for t in fc.hard_avoid_ingredients if str(t).strip()):
+        return True
+    kural = RuleEngine().check_rules(
+        {"alerjiler": list(snapshot.allergies), "hastaliklar": list(fc.profile_health_labels),
+         "intoleranslar": list(getattr(snapshot, "intolerances", ()))}, "", [p for p in parcalar if p],
+    )
+    return bool(kural.get("belirsiz_kacin"))
 
 
 def _ilac_belirsiz_mi(parcalar: list[str], fc) -> bool:
@@ -228,13 +241,14 @@ def menu_yapisal_analiz(ham_metin: str, snapshot) -> MenuSonucu:
             kaynak_beyan = "tahmin"
         parcalar = [y.ad, *malzemeler, gerekce, ham_satir or ""]
         ihlaller, dikkat = _yemek_denetimi(parcalar, snapshot, fc)
+        yokluk_belirsiz = _yokluk_belirsiz_mi(parcalar, snapshot, fc)
         ilac_belirsiz = _ilac_belirsiz_mi(parcalar, fc)  # taslak/tanınmayan ilaç: "Emin değilim" (25e-6); yemeği listeden silmez
         # G4a-ek: belirsiz yemek adı ("kebap" marinesi) kısıtlı malzemeyi sıkça içerir -> en iyi "teyit".
         olasi = any(contains_positive_food_mention("\n".join(parcalar), t) for t in fc.teyit_ingredients)
         aday_mufettis = indirmeler.get(sira, "uygun")
         belirsiz = alerji_icerik_belirsiz(snapshot.allergies, malzemeler)
         aday_det = "kacin" if ihlaller or belirsiz else "dogrulanamadi" if not malzemeler or ad == MENU_AD_OKUNAMADI else (
-            "dikkatli" if dikkat else "teyit" if kaynak_beyan == "tahmin" or olasi or ilac_belirsiz or fc.liste_disi_belirsiz else "uygun")
+            "dikkatli" if dikkat else "teyit" if kaynak_beyan == "tahmin" or olasi or ilac_belirsiz or yokluk_belirsiz or fc.liste_disi_belirsiz else "uygun")
         tavan = _kart_tavani(snapshot, fc, y.ad, malzemeler)  # Görev 51: kart tek karar kaynağı, yalnız yükseltir
         tavan_yukseltti = SINIF_SIRASI.index(tavan) > SINIF_SIRASI.index(aday_det)
         aday_det = _en_kotu(aday_det, tavan)

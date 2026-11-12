@@ -22,6 +22,10 @@ GUARDRAIL_UYARI = "Güvenli öneri oluşturulamadı: {sebep}"
 INTOLERANS_MESAJI = (
     "İntoleransınız olan {malzeme} içeriyor; porsiyona ve toleransınıza göre dikkatli olun."
 )
+# Görev 54 (D-007): "Ciğer, soğan içermeyen" gibi virgüllü listede kayıtlı Kaçın besinin olup olmadığı okunamıyor.
+YOKLUK_LISTESI_BELIRSIZ = (
+    "Ürün adındaki içerik listesi net değil ({terim} olabilir); güvenli olduğu varsayılmadı, etiketi kontrol edin."
+)
 FISTIK_TURU_BELIRTILMEMIS = (
     "Fıstık türü belirtilmemiş; yer fıstığı olabilir. Hangi fıstığa (yer, Antep, çam) alerjiniz olduğunu "
     "profilinizde belirtin; o zamana kadar üç tür de Kaçın sayılır."

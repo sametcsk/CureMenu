@@ -1,0 +1,88 @@
+{
+ "anne_tarifi_bana": {
+  "kapsam": "sorulur",
+  "uyeler": []
+ },
+ "aysegul_onek": {
+  "kapsam": "kendim",
+  "uyeler": [
+   "kendim"
+  ]
+ },
+ "canim_hitap": {
+  "kapsam": "sorulur",
+  "uyeler": []
+ },
+ "canimi_sikan": {
+  "kapsam": "sorulur",
+  "uyeler": []
+ },
+ "ecelerin": {
+  "kapsam": "sorulur",
+  "uyeler": []
+ },
+ "ek_zinciri_canin": {
+  "kapsam": "sorulur",
+  "uyeler": []
+ },
+ "icin_degil_kendim": {
+  "kapsam": "sorulur",
+  "uyeler": []
+ },
+ "icin_ve_ben": {
+  "kapsam": "coklu",
+  "uyeler": [
+   "kendim",
+   "m2"
+  ]
+ },
+ "ile_yiyecegiz": {
+  "kapsam": "coklu",
+  "uyeler": [
+   "kendim",
+   "m2"
+  ]
+ },
+ "kesmeli_sahip": {
+  "kapsam": "sorulur",
+  "uyeler": []
+ },
+ "kontrol_alici_datif": {
+  "kapsam": "uye",
+  "uyeler": [
+   "m1"
+  ]
+ },
+ "kontrol_coklu": {
+  "kapsam": "coklu",
+  "uyeler": [
+   "kendim",
+   "m1"
+  ]
+ },
+ "kontrol_genisletme": {
+  "kapsam": "coklu",
+  "uyeler": [
+   "kendim",
+   "m1"
+  ]
+ },
+ "kontrol_hazirlamak": {
+  "kapsam": "uye",
+  "uyeler": [
+   "m1"
+  ]
+ },
+ "kontrol_icin": {
+  "kapsam": "uye",
+  "uyeler": [
+   "m2"
+  ]
+ },
+ "kontrol_tam_ad": {
+  "kapsam": "uye",
+  "uyeler": [
+   "m1"
+  ]
+ }
+}

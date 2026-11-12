@@ -57,6 +57,10 @@ MENU_VAKALARI = [
     ("yumurta alerjisi", None, "Menemen (yumurtalı)"), ("fıstık alerjisi", None, "Fıstıklı sarma"),
     ("gluten", None, "Bulgur pilavı"), ("buğday alerjisi", None, "Bulgur pilavı"), ("çölyak", None, "Bulgur pilavı"),
     (None, "Linezolid", "Sucuklu yumurta"), (None, "Warfarin", "Ispanaklı börek"),
+    # Görev 54 (D-007): tek satırlık menüde virgüllü yokluk listesi olumlu malzemeyi gizlememeli.
+    # (Menü anahtarı yalnız alerji metnidir: mevcut vakaların üzerine yazmamak için yazımlar bilerek farklı.)
+    ("fıstık", None, "Fıstıklı kek, süt içermeyen"), ("yumurta", None, "Yumurtalı omlet, süt yok"),
+    ("inek sütü alerjisi", None, "Süt, yumurta içermeyen kek"),
     # Bileşik gıda kapsamı (P0-3b incelemesi; kapsam denetimi bunların Güvenli'de OLMAMASINI ister).
     ("susam alerjisi", None, "Humus"), ("susam", None, "Simit"),
     ("Susam alerjim var", None, "Helva"), ("soya alerjisi", None, "Miso çorbası"),
@@ -142,6 +146,10 @@ KARAR_KACIN_VAKALARI = [
     ("linezolid", {"ilaclar": ("linezolid",)}, "tavuk", False),
     ("gut", {"hastaliklar": ("gut",)}, "çorba", False), ("gut", {"hastaliklar": ("gut",)}, "günün yemeği", False),
     ("gut", {"hastaliklar": ("gut",)}, "pizza", False),
+    # Görev 54 (D-007): virgüllü yokluk listesi. Olumlu kullanım gizlenmez (avoid), okunamayan liste Emin değilim (unknown).
+    ("gut_yokluk", {"hastaliklar": ("gut",)}, "Ciğer sote, soğan içermeyen", False),
+    ("gut_yokluk", {"hastaliklar": ("gut",)}, "Ciğer, soğan içermeyen", False),
+    ("gut_yokluk", {"hastaliklar": ("gut",)}, "Ciğer, soğan ve sarımsak içermeyen", False),
     ("kolsisin", {"ilaclar": ("kolşisin",)}, "meyve suyu", False),
     ("kolsisin_onayli", {"ilaclar": ("kolşisin",)}, "meyve suyu", True),
     ("kolsisin_onayli", {"ilaclar": ("kolşisin",)}, "tavuk", True),
@@ -169,6 +177,41 @@ URETIM_VAKALARI = [
 
 def uretim_vaka_anahtari(etiket: str, malzemeler) -> str:
     return f"uretim:{etiket}:{'+'.join(malzemeler)}"
+
+
+# Görev 54 (D-011): hedef çözümleme. (vaka adı, mesaj). Aile sabit: konuşan (kendim) fındık alerjili, üyeler kısıtsız
+# (Can/oğul, Ece/eş, Ayşe/anne). Ölçü: çözülen kapsam. Kısıtsız üyeye sessiz bağlanmak gevşemedir; sormak en sıkıdır.
+HEDEF_VAKALARI = [
+    ("canim_hitap", "Canım çok tatlı çekti, nutella yiyebilir miyim?"),
+    ("canimi_sikan", "Canımı sıkan şey şu: kek yiyebilir miyim"),
+    ("ecelerin", "Ecelerin sözüne bakma, ben fındık yiyebilir miyim"),
+    ("aysegul_onek", "Ayşegül hanımın tarifini yapsam yer miyim"),
+    ("kesmeli_sahip", "Can'ın doğum günü pastasından ben yesem olur mu"),
+    ("anne_tarifi_bana", "annemin tarifi olan kek bana uygun mu"),
+    ("ek_zinciri_canin", "Canın ne istiyor"),
+    ("kontrol_tam_ad", "Can nutella yiyebilir mi"),
+    ("kontrol_icin", "Ece için kek öner"),
+    ("kontrol_coklu", "ben ve Can nutella yiyelim mi"),
+    ("kontrol_genisletme", "Can yedi ben de yiyeyim mi"),
+    # Görev 54 inceleme Y1/O2: "için" muafiyeti açık öz-göndermeyi ezmez; 1. çoğul konuşanı dahil eder.
+    ("icin_ve_ben", "Ece için kek öner, ben de yiyeceğim"),
+    ("icin_degil_kendim", "Ece için değil, kendim için kek öner"),
+    ("ile_yiyecegiz", "Ece ile kek yiyeceğiz"),
+    ("kontrol_alici_datif", "Can'a ne verelim"),
+    ("kontrol_hazirlamak", "oğlum için bir şey hazırlamak istiyorum"),
+]
+
+
+def hedef_profili():
+    from src.models import AileUyesi, Cinsiyet, KullaniciProfili
+
+    def uye(i, ad, yakinlik, yas):
+        return AileUyesi(id=i, ad=ad, yas=yas, cinsiyet=Cinsiyet.KADIN, yakinlik=yakinlik)
+
+    return KullaniciProfili(
+        ana_kullanici=AileUyesi(id="own", ad="Selin", yas=40, cinsiyet=Cinsiyet.KADIN, alerjiler=["fındık"]),
+        aile_uyeleri=[uye("m1", "Can", "oğul", 8), uye("m2", "Ece", "eş", 35), uye("m3", "Ayşe", "anne", 70)],
+    )
 
 
 def kacin_vaka_anahtari(etiket: str, ad: str) -> str:
