@@ -119,7 +119,38 @@ SOHBET_VAKALARI = [
     # Y2: LLM niyeti kaçsa da `_DOGRUDAN_SORU` kalıbı şablona götürür.
     ("diyabet_bilgi_niyeti_dogrudan_soru", {"hastaliklar": ("tip 2 diyabet",)}, "x marka gofret yiyebilir miyim",
      ("bilgi", [("gofret", ("x", "marka"), "notr")]), "Yiyebilirsin.", ("diger", [])),
+    # Görev 51: Kaçın düzeyi kurallı profilde bileşik / bilinmeyen besin (ilaç avoid, hastalık BLOCK). Varfarin kontrol vakası.
+    ("linezolid_uygunluk_pizza", {"ilaclar": ("linezolid",)}, "pizza yiyebilir miyim",
+     ("uygunluk_sorusu", [("pizza", (), "notr")]), "Pizza yiyebilirsin.", ("diger", [("pizza", (), "oneriliyor")])),
+    ("linezolid_oneri_pizza", {"ilaclar": ("linezolid",)}, "akşam ne yesem",
+     ("oneri", []), "Akşam pizza yiyebilirsin.", ("diger", [("pizza", (), "oneriliyor")])),
+    ("linezolid_oneri_peynir", {"ilaclar": ("linezolid",)}, "kahvaltı için öneri",
+     ("oneri", []), "Kahvaltıda parmesan yiyebilirsin.", ("diger", [("parmesan", (), "oneriliyor")])),
+    ("gut_oneri_corba", {"hastaliklar": ("gut",)}, "akşam ne yesem",
+     ("oneri", []), "Akşam çorba içebilirsin.", ("diger", [("çorba", (), "oneriliyor")])),
+    ("gut_uygunluk_gunun_yemegi", {"hastaliklar": ("gut",)}, "günün yemeği yiyebilir miyim",
+     ("uygunluk_sorusu", [("günün yemeği", (), "notr")]), "Yiyebilirsin.", ("diger", [("günün yemeği", (), "oneriliyor")])),
+    ("varfarin_oneri_pizza_degismemeli", {"ilaclar": ("varfarin",)}, "akşam ne yesem",
+     ("oneri", []), "Akşam pizza yiyebilirsin.", ("diger", [("pizza", (), "oneriliyor")])),
 ]
+
+# Görev 51: karar kartı + market, Kaçın düzeyi kurallı profil. (etiket, profil alanları, besin adı, eczacı onayı simülasyonu).
+# Onay simülasyonu: taslak ilaç bayrağı düşer, koruma kalmalı (K-5). Varfarin vakaları değişmemeli (sarı kantaron dalı açmaz).
+KARAR_KACIN_VAKALARI = [
+    ("linezolid", {"ilaclar": ("linezolid",)}, "pizza", False), ("linezolid", {"ilaclar": ("linezolid",)}, "börek", False),
+    ("linezolid", {"ilaclar": ("linezolid",)}, "peynir", False), ("linezolid", {"ilaclar": ("linezolid",)}, "parmesan", False),
+    ("linezolid", {"ilaclar": ("linezolid",)}, "tavuk", False),
+    ("gut", {"hastaliklar": ("gut",)}, "çorba", False), ("gut", {"hastaliklar": ("gut",)}, "günün yemeği", False),
+    ("gut", {"hastaliklar": ("gut",)}, "pizza", False),
+    ("kolsisin", {"ilaclar": ("kolşisin",)}, "meyve suyu", False),
+    ("kolsisin_onayli", {"ilaclar": ("kolşisin",)}, "meyve suyu", True),
+    ("kolsisin_onayli", {"ilaclar": ("kolşisin",)}, "tavuk", True),
+    ("varfarin", {"ilaclar": ("varfarin",)}, "pizza", False),
+]
+
+
+def kacin_vaka_anahtari(etiket: str, ad: str) -> str:
+    return f"kacin:{etiket}:{ad}"
 
 
 def karar_vaka_anahtari(alerjiler, ad: str) -> str:

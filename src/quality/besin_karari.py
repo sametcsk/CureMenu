@@ -24,9 +24,9 @@ from functools import lru_cache
 from pathlib import Path
 
 from src.messages import (
-    AD_TANINMADI, ALERJI_ICERIK_BILINMIYOR,FISTIK_TURU_BELIRTILMEMIS, ECZACI_INCELEMESI_NOTU, INTOLERANS_LISTE_DISI, INTOLERANS_TUR_SOR, KBH_BESIN_DEGERLENDIR, TASLAK_KURAL_NOTU,
+    AD_TANINMADI, ALERJI_ICERIK_BILINMIYOR,FISTIK_TURU_BELIRTILMEMIS, ECZACI_INCELEMESI_NOTU, INTOLERANS_LISTE_DISI, INTOLERANS_TUR_SOR, KAPSAM_BILINMIYOR, KAPSAM_TUR_BELIRSIZ, KBH_BESIN_DEGERLENDIR, TASLAK_KURAL_NOTU,
 )
-from src.medical_knowledge.medication_rules import eczaci_onayi_bekliyor_mu, kural_taslak_mi
+from src.medical_knowledge.medication_rules import eczaci_onayi_bekliyor_mu, kural_taslak_mi, rules_for_medication
 from src.medical_knowledge.safety_checker import check_medication_food_safety
 from src.quality.food_constraints import ResolvedFoodConstraints, avoided_ingredients_in_text, tr_lower
 from src.quality.hastalik_kombinasyon import kombinasyon_notlari
@@ -39,6 +39,8 @@ KISIT_YOK_NOTU = "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu 
 KBH_KURAL_KIMLIGI = "disease-kidney-review:v1"  # böbrek/diyaliz/nakil profilinde her zaman tetiklenen genel kural
 ALERJI_ICERIK_KURAL_KIMLIGI = "allergy:icerik_bilinmiyor"  # Görev 50 (D-001)
 AD_TANINMADI_KURAL_KIMLIGI = "food:ad_taninmadi"  # Görev 50b (K1b)
+KAPSAM_KURAL_KIMLIGI = "food:kapsam_bilinmiyor"  # Görev 51: Kaçın düzeyi kural + bileşik/bilinmeyen besin
+TUR_BELIRSIZ_KURAL_KIMLIGI = "food:tur_belirsiz"  # Görev 51: Kaçın teriminin üst adı (peynir ↔ eski peynir)
 _VERI = Path(__file__).resolve().parents[2] / "data"
 # Bir adı aday yapmayan genel kelimeler (sözlüklerde tek başına geçebilir).
 _GENEL = frozenset({"su", "tuz", "yag", "seker", "et", "sut urunleri", "yemek", "ogun", "tatli", "icecek", "meyve", "sebze"})
@@ -215,6 +217,86 @@ def _genel_desen() -> re.Pattern[str]:
     return re.compile("|".join(f"(?:{govde_deseni(w, False)})" for w in sorted(_GENEL)))
 
 
+# --- Görev 51: Kaçın düzeyi kuralı olan profilde bileşik / içeriği bilinmeyen besin -------------------------
+@lru_cache(maxsize=1)
+def _besin_verisi() -> tuple[frozenset[str], dict[str, str], frozenset[str]]:
+    """(terim eşleme adları, ad → USDA ilk bölümü, tek bileşenli bilinen adlar). Yalnız mevcut veriden: standart yemek
+    malzemeleri ∪ besin haritası ∪ kısıt grubu alias'ları (yalnız terim eşleme için). Tek bileşenli bilinen ad:
+    malzemeler ∪ harita; kısıt grubu alias'ı ("pizza", "kek") işlenmiş gıda sinyalidir, içerik bilgisi DEĞİLDİR."""
+    from src.standart_yemek import yemekler
+
+    harita = {normalize_catalog_text(k): str(v.get("food_name_en") or "").split(",")[0].strip().casefold()
+              for k, v in _json("ingredient_nutrition_map.json").items() if not k.startswith("_") and isinstance(v, dict)}
+    malzeme_adlari = {normalize_catalog_text(m["ham_ad"]) for y in yemekler() for m in y.get("malzemeler") or ()}
+    adlar = set(harita) | malzeme_adlari
+    for grup in load_food_constraint_registry()["ingredient_groups"].values():
+        adlar.update(normalize_catalog_text(a) for a in [*(grup.get("aliases") or ()), *(grup.get("teyit_aliases") or ())])
+    # Katalog girdisi (canonical + alias'lar) USDA'ya eşliyse (adlarından biri haritada) tüm adları tek bileşenli sayılır
+    # ("tavuk eti" ← tavuk). Haritasız girdi ("soya peyniri", "tofu", "glutensiz ekmek") kapsam sorusuna girer (DÜŞÜK-1).
+    katalog_t2 = {normalize_catalog_text(a) for ing in load_ingredient_catalog()["ingredients"]
+                  for adlar_ in [[ing["canonical_name"], *ing["aliases"]]]
+                  if any(normalize_catalog_text(x) in harita for x in adlar_) for a in adlar_}
+    return (frozenset(a for a in adlar if len(a) >= 3 and a not in _GENEL), harita,
+            frozenset(set(harita) | malzeme_adlari | katalog_t2))
+
+
+@lru_cache(maxsize=2048)
+def _terim_besin_verisinde(terim: str) -> bool:
+    """Kural teriminin tam sözcük dizisi içinde bir besin adı geçiyor mu ("eski peynir" ← "peynir"). Takviye / bitki
+    terimi ("sarı kantaron") besin verisinde yoktur: böyle bir kural bileşik gıda için kapsam sorusu açmaz."""
+    metin = f" {normalize_catalog_text(terim)} "
+    return any(f" {a} " in metin for a in _besin_verisi()[0])  # terim eşleme adları (indeks 0)
+
+
+@lru_cache(maxsize=1)
+def _kural_alanlari() -> dict[str, str]:
+    return {r["rule_id"]: r.get("profile_field") or "" for r in load_food_constraint_registry()["profile_rules"]}
+
+
+def _kacin_terim_gruplari(fc: ResolvedFoodConstraints, ilac: dict) -> list[tuple[str, ...]]:
+    """Kaçın düzeyi kuralların terim grupları, ONAY DURUMUNDAN BAĞIMSIZ (taslak / eczacı bekleyen avoid da sayılır;
+    onay gelince koruma düşmesin — K-5). İlaç: `avoid` şiddetli kural. Hastalık: kayıt defterinde `hastaliklar`
+    alanından gelen BLOCK kanıtı (alerji kökenli BLOCK'u Görev 50 dalı yönetir)."""
+    gruplar: list[tuple[str, ...]] = []
+    for n in ilac.get("normalized_medications") or ():
+        for kural in rules_for_medication(n.get("normalized_name")):
+            if kural.severity == "avoid":
+                gruplar.append(tuple(kural.risk_terms))
+    for kanit in fc.evidence:
+        if str(kanit.get("level") or "").upper() == "BLOCK" and _kural_alanlari().get(kanit.get("rule_id")) == "hastaliklar":
+            gruplar.append(tuple(str(t) for t in (kanit.get("terms") or ())))
+    return gruplar
+
+
+def _kapsam_karari(fc: ResolvedFoodConstraints, ilac: dict, ad: str) -> tuple[str, str] | None:
+    """(kural kimliği, gerekçe) ya da None. Dal YALNIZ terimlerinden en az biri besin verisinde geçen Kaçın kuralıyla
+    tetiklenir. Sonra: (1) üst ad — kural teriminin baş adı (son sözcük) besin haritasında USDA ailesi olan bir ad ise
+    ("eski peynir" → peynir ailesi: peynir, kaşar, parmesan, cheddar) ve besin o ailedeyse ama terimin tamamını
+    taşımıyorsa tür belirsiz; (2) besin ne standart yemek ne harita/katalog adı ise (bileşik / bilinmeyen) kapsam bilinmiyor."""
+    gruplar = [g for g in _kacin_terim_gruplari(fc, ilac) if any(_terim_besin_verisinde(t) for t in g)]
+    if not gruplar:
+        return None
+    _, harita, tek_bilesenli = _besin_verisi()
+    parcalar = [normalize_catalog_text(p) for p in (ad, *_malzemeler(ad))]
+    for grup in gruplar:
+        for terim in grup:
+            sozcukler = normalize_catalog_text(terim).split()
+            aile = harita.get(sozcukler[-1]) if len(sozcukler) > 1 else None
+            if not aile:
+                continue
+            for p in parcalar:
+                if harita.get(p) == aile and f" {' '.join(sozcukler)} " not in f" {p} ":
+                    return TUR_BELIRSIZ_KURAL_KIMLIGI, KAPSAM_TUR_BELIRSIZ
+    norm = normalize_catalog_text(ad)
+    # Muafiyet yalnız tek bileşenli, USDA eşli ad ya da standart yemek (DÜŞÜK-1): katalog girdisi olmak yetmez
+    # ("soya peyniri", "beyaz ekmek" bileşiktir; katalog yalnız alerjen etiketi taşır).
+    ilk, _, kalan = norm.partition(" ")  # yoksun sıfatlı ad ("glutensiz makarna") yalın adıyla ("makarna") aranır
+    yalin = kalan if kalan and _YOKSUN_SIFAT.search(ilk + " ") else norm
+    if not (_malzemeler(ad) or norm in tek_bilesenli or yalin in tek_bilesenli):
+        return KAPSAM_KURAL_KIMLIGI, KAPSAM_BILINMIYOR
+    return None
+
+
 def _kural_mesajlari() -> dict[str, str]:
     """Hastalık kuralları kendi mesajını taşır; alerji kurallarında iç etiket ("Kesin İhlal") kullanıcıya gitmez."""
     return {r["rule_id"]: "" if r.get("profile_field") == "alerjiler" and not r.get("kullanici_mesaji") else (r.get("message") or "")
@@ -305,6 +387,13 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
         karar = EMIN_DEGIL
         gerekce.append(KBH_BESIN_DEGERLENDIR)
         kimlik.append(KBH_KURAL_KIMLIGI)
+    elif (kapsam := _kapsam_karari(fc, ilac, ad)) is not None:
+        # Görev 51: Kaçın düzeyi kural (ilaç avoid / hastalık BLOCK) + bileşik, bilinmeyen ya da türü belirsiz besin.
+        # Sıra Kaçın > Emin değilim > Dikkat: besin başka bir kuralla Dikkat alsa da kapsam sorusu sorulur (ORTA-1);
+        # Dikkat gerekçesi `gerekce` listesinde korunur.
+        karar = EMIN_DEGIL
+        kimlik.append(kapsam[0])
+        gerekce.append(kapsam[1])
     elif temkin or ilac["severity"] == "caution":
         karar = DIKKAT
     elif alerji_profili(fc) and not icerik_bilinir(ad):

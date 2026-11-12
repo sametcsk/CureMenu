@@ -328,10 +328,11 @@ def test_orta2_ek_almamis_ya_da_taninan_komsu_niteleyici_sayilmaz(monkeypatch, y
     assert son == taslak
 
 
-@pytest.mark.xfail(strict=True, reason="Bilinen açık (50d): ek almamış niteleyici/marka ('x marka gofret', 'nutella krep') "
-                                       "ayrıştırıcı düşürürse yakalanmaz — docs/klinik/bilinen_sorunlar.md")
 @pytest.mark.parametrize("taslak,ad", [("X marka krep alabilirsin.", "krep"), ("Nutella krep yiyebilirsin.", "krep")])
-def test_orta2_bilinen_acik_eksiz_niteleyici(monkeypatch, yeniden_yazim_yok, taslak, ad):
+def test_orta2_eksiz_niteleyici_bilesik_gida_gorev51_ile_engellenir(monkeypatch, yeniden_yazim_yok, taslak, ad):
+    """Eski açık (50d, xfail strict): ayrıştırıcı ek almamış niteleyiciyi düşürünce yalın "krep" linezolid'de "kısıt yok"
+    kalıyordu. Görev 51: krep bileşik gıda (Kaçın kuralı + besin verisinde tek bileşenli değil) → "Emin değilim" → engel.
+    Niteleyiciyi YAKALAMA açığı sürer (tek bileşenli öğede zararsız: yalın ad zaten doğru karar verir)."""
     son, _, _ = _cikis(monkeypatch, taslak, _taslak(oge(ad, (), "oneriliyor")), ilaclar=["linezolid"])
     assert son == CIKIS_GUVENLI_DEGIL
 

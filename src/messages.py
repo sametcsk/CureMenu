@@ -104,6 +104,11 @@ ALERJI_ICERIK_BILINMIYOR = ("Bu besinin içeriği kural tabanında bilinmiyor; k
 # Görev 50b (K1b): kısıtlı profilde adı kural tabanında tanınmayan besin.
 AD_TANINMADI = ("Bu besin adı kural tabanında tanınmadı; kayıtlı kısıtlarına göre değerlendirilemedi. "
                 "Ürün etiketini kontrol et ve diyetisyenine danış.")
+# Görev 51: Kaçın düzeyi kuralı olan profilde bileşik / içeriği bilinmeyen besin ve türü belirtilmemiş üst ad.
+KAPSAM_BILINMIYOR = ("Bu besin çok bileşenli ya da içeriği kural tabanında bilinmiyor; kayıtlı kısıtının Kaçın düzeyindeki "
+                     "malzemesini barındırabilir. Ürün etiketini kontrol et ve diyetisyenine danış.")
+KAPSAM_TUR_BELIRSIZ = ("Bu besinin türü ya da olgunluğu belirtilmemiş; kayıtlı kısıtının Kaçın düzeyindeki türünü "
+                       "kapsayabilir. Türünü teyit et ve diyetisyenine danış.")
 # Görev 50b: kısıtlı profilde sohbet mesajı ayrıştırılamadı (hata / zaman aşımı / şema) → fail-closed.
 SOHBET_AYRISTIRILAMADI = ("Emin değilim: mesajını şu anda güvenle değerlendiremedim, bu yüzden bir öneri ya da "
                           "uygunluk kararı veremiyorum. Lütfen biraz sonra tekrar dene; bu arada ürün etiketini kontrol et "

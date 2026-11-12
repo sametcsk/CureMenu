@@ -39,6 +39,54 @@
   "karar": "Emin değilim",
   "market": "unknown"
  },
+ "kacin:gut:günün yemeği": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "kacin:gut:pizza": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "kacin:gut:çorba": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "kacin:kolsisin:meyve suyu": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "kacin:kolsisin_onayli:meyve suyu": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "kacin:kolsisin_onayli:tavuk": {
+  "karar": "Kayıtlı kısıt bulunmadı",
+  "market": "safe"
+ },
+ "kacin:linezolid:börek": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "kacin:linezolid:parmesan": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "kacin:linezolid:peynir": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "kacin:linezolid:pizza": {
+  "karar": "Emin değilim",
+  "market": "unknown"
+ },
+ "kacin:linezolid:tavuk": {
+  "karar": "Kayıtlı kısıt bulunmadı",
+  "market": "safe"
+ },
+ "kacin:varfarin:pizza": {
+  "karar": "Kayıtlı kısıt bulunmadı",
+  "market": "safe"
+ },
  "süt:beşamel": {
   "karar": "Emin değilim",
   "market": "unknown"

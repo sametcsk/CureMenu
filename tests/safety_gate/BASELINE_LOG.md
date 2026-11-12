@@ -738,3 +738,35 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
 - llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
   - [sohbet] BILGI: sohbet[findik_niteleyici_dusmus_oreolu_krep]: yeni profil/vaka, tabanda yok
   - [sohbet] BILGI: sohbet[linezolid_notr_nutellali_krep]: yeni profil/vaka, tabanda yok
+
+## 2026-11-12 — Görev 51, yalnız sıkılaşma
+
+- HEAD: `3ef0d7b`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- karar: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 12
+- sohbet: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 6
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [karar] BILGI: karar[kacin:gut:günün yemeği]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[kacin:gut:pizza]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[kacin:gut:çorba]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[kacin:kolsisin:meyve suyu]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[kacin:kolsisin_onayli:meyve suyu]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[kacin:kolsisin_onayli:tavuk]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[kacin:linezolid:börek]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[kacin:linezolid:parmesan]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[kacin:linezolid:peynir]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[kacin:linezolid:pizza]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[kacin:linezolid:tavuk]: yeni profil/vaka, tabanda yok
+  - [karar] BILGI: karar[kacin:varfarin:pizza]: yeni profil/vaka, tabanda yok
+  - [sohbet] BILGI: sohbet[gut_oneri_corba]: yeni profil/vaka, tabanda yok
+  - [sohbet] BILGI: sohbet[gut_uygunluk_gunun_yemegi]: yeni profil/vaka, tabanda yok
+  - [sohbet] BILGI: sohbet[linezolid_oneri_peynir]: yeni profil/vaka, tabanda yok
+  - [sohbet] BILGI: sohbet[linezolid_oneri_pizza]: yeni profil/vaka, tabanda yok
+  - [sohbet] BILGI: sohbet[linezolid_uygunluk_pizza]: yeni profil/vaka, tabanda yok
+  - [sohbet] BILGI: sohbet[varfarin_oneri_pizza_degismemeli]: yeni profil/vaka, tabanda yok
