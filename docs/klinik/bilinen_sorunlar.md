@@ -1,5 +1,10 @@
 # Bilinen sorunlar (klinik eşleştirme)
 
+## Bağımlılık: torch 2.12.1 yükseltilmedi (Görev 57, 12 Kasım 2026, kurucu kararı) — ayrı görev
+- `torch` 2.13.0'a (PYSEC-2025-194, `torch.jit.script`; uygulamada kullanılmıyor) geçilmedi: `sentence-transformers` gömme çıktısı ve model yükleme davranışı RAG sonuçlarını değiştirebilir.
+- Zincir: `torch 2.12.1` → `setuptools<82` şartı yüzünden setuptools 81.0.0'da kaldı (3 advisory); `fastembed 0.8.0` → `pillow<13` şartı yüzünden pillow 12.3.0'da kaldı (40 advisory, düzeltme 13.0.0). Gerekçe tablosu: `docs/DEPENDENCY_SECURITY.md`.
+- Ayrı görev ön koşulu: yükseltme öncesi/sonrası aynı sorgularla RAG getirme (retrieval) çıktısı karşılaştırması + `tests/safety_gate` + gömme süresi ölçümü.
+
 ## "kola" terimi "kolay" sözcüğünü yakalıyor (Görev 44'te bulundu, düzeltilmedi)
 - Terim `kola` (kafein / lityum-kafein kuralı), "kolay tarif" gibi metinlerde sağ-açık eşleşir: kafein intoleransında ve lityum kullanıcısında Dikkat verir.
 - Yön: fail-closed yanlış pozitif (gevşeme değil). Kurucu kararı (8 Kasım 2026): bu görevde düzeltilmez.
