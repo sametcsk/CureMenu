@@ -58,7 +58,7 @@ class TestAileOrtakMenuSafety:
             "2. Izgara Tavuk ve Mevsim Salatası\n"
             "3. Fırın Somon\n"
             "4. Yeşil Mercimek Yemeği\n"
-            "5. Etli Biber Dolması (Karabuğdaylı)"
+            "5. Haşlanmış Karabuğday ve Tavuk"
         )
         mock_invoke.side_effect = [
             SimpleNamespace(content=unsafe_draft),

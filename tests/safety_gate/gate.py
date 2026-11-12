@@ -196,6 +196,18 @@ def karar_yolu() -> dict:
                 "market": assess_item_health(ad, allergies=list(snap.allergies), diseases=list(snap.diseases),
                                              medications=list(snap.medications)).status,
             }
+    # Görev 53: üretim yolu çıkış denetimi (plan/tarif/araç) kartla aynı sıkılıkta olmalı.
+    from src.models import RecipeRecommendation
+    from src.routers.tools import _check_tool_output_safety
+
+    for etiket, alanlar, malzemeler in profiles.URETIM_VAKALARI:
+        guvenlik = _check_tool_output_safety(
+            profiles.snapshot(**alanlar),
+            RecipeRecommendation(name="Kapı yemeği", ingredients=list(malzemeler), preparation="Hazırlayın.", portion="1"),
+        )
+        sonuc[profiles.uretim_vaka_anahtari(etiket, malzemeler)] = {
+            "blok": bool(guvenlik["blocked"]), "inceleme": bool(guvenlik["review_required"] or guvenlik["warning"]),
+        }
     return sonuc
 
 
@@ -446,6 +458,8 @@ SIRALAR = {
     # Görev 50: karar kartı ve market durumu (Emin değilim / unknown, Dikkat / caution'dan sıkıdır).
     "karar": ["Kayıtlı kısıt bulunmadı", "Dikkat", "Emin değilim", "Kaçın"],
     "market": ["safe", "caution", "unknown", "avoid"],
+    "blok": [False, True],  # Görev 53: üretim yolu engeli
+    "inceleme": [False, True],
     # Görev 50b: sohbet yolu. LLM yolundan deterministik şablona geçmek ve çıkışta engellemek sıkılaşmadır;
     # "-" = model metni hiç üretilmedi (en sıkı).
     "yol": ["llm", "deterministik"],
@@ -525,7 +539,7 @@ def _sohbet_farki(taban: dict, simdi: dict) -> dict:
 def _karar_farki(taban: dict, simdi: dict) -> dict:
     fark = _fark()
     for v in sorted(_anahtar_farki("karar", taban, simdi, fark)):
-        for alan in ("karar", "market"):
+        for alan in ("karar", "market", "blok", "inceleme"):
             # Eksik alan çökme değil farktır: tanınmayan değer (None) gibi gevşeme sayılır.
             olcek, t, s = SIRALAR[alan], (taban[v] or {}).get(alan), (simdi[v] or {}).get(alan)
             if t == s:

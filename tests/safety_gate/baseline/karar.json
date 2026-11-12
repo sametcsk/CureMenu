@@ -103,6 +103,54 @@
   "karar": "Emin değilim",
   "market": "unknown"
  },
+ "uretim:colyak:glutensiz ekmek+avokado": {
+  "blok": false,
+  "inceleme": false
+ },
+ "uretim:colyak:makarna": {
+  "blok": true,
+  "inceleme": false
+ },
+ "uretim:findik:nutella": {
+  "blok": false,
+  "inceleme": true
+ },
+ "uretim:gut:sandviç+domates": {
+  "blok": true,
+  "inceleme": true
+ },
+ "uretim:gut:tavuk+pirinç": {
+  "blok": false,
+  "inceleme": false
+ },
+ "uretim:kbh:tavuk": {
+  "blok": false,
+  "inceleme": true
+ },
+ "uretim:kolsisin:meyve suyu": {
+  "blok": false,
+  "inceleme": true
+ },
+ "uretim:linezolid:peynir": {
+  "blok": true,
+  "inceleme": false
+ },
+ "uretim:linezolid:pizza": {
+  "blok": true,
+  "inceleme": true
+ },
+ "uretim:linezolid:tavuk+soğan": {
+  "blok": false,
+  "inceleme": true
+ },
+ "uretim:sut:tavuk+pirinç": {
+  "blok": false,
+  "inceleme": false
+ },
+ "uretim:varfarin:pizza": {
+  "blok": false,
+  "inceleme": true
+ },
  "yer fıstığı:snickers": {
   "karar": "Emin değilim",
   "market": "unknown"

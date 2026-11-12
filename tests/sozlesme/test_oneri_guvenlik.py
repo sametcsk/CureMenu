@@ -108,7 +108,7 @@ class Ortam:
         from src.db.artifacts import artifact_getir
         return artifact_getir(self.kimlik, "kendim", "weekly_plan")["data_json"]
 
-    def asim_kalemi(self, asim: float, ad: str = "Test Kek", sodyum: float | None = 0.0) -> dict[str, Any]:
+    def asim_kalemi(self, asim: float, ad: str = "Elma", sodyum: float | None = 0.0) -> dict[str, Any]:
         """Günü TAM `asim` kcal aşan, sentetik kalem (onaylı tablodan geldiği varsayılan değer)."""
         d = servis.gun_durumu(self.butce(), SABIT_GUN)
         kcal = d["hedef"]["kcal"]

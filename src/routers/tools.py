@@ -46,6 +46,7 @@ from src.profile_context import ResolvedProfileSnapshot, resolve_profile_snapsho
 from src.medical_knowledge.medication_rules import kural_metni
 from src.medical_knowledge.safety_checker import check_medication_food_safety, medication_safety_events
 from src.quality.rule_engine import RuleEngine
+from src.quality.besin_karari import olumlu_besin_adlari, uretim_karari
 from src.verified_recipes import guvenli_dogrulanmis_tarif
 from src.quality.food_constraints import generate_with_safety_repair, otomatik_uretim_engeli, resolve_food_constraints_from_snapshot
 from src.quality.llm_constraints import llm_kisit_metni, llm_kisit_ozeti
@@ -321,8 +322,17 @@ def _check_tool_output_safety(snapshot: ResolvedProfileSnapshot, output) -> dict
     if health_assessment.status == "avoid":
         blocked_reasons.append(health_assessment.reason)
     blocked_reasons.extend(kural_metni(rule) for rule in avoid_rules)
+    # Görev 53: kart tek karar kaynağı. Her malzeme (yapılandırılmışsa; yoksa görünen metindeki besin adları) karttan geçer.
+    # Kaçın + kapsam/tür belirsiz = engel (onarım ≤2 → 422); diğer "Emin değilim" = kart gerekçeli açık uyarı.
+    fc = resolve_food_constraints_from_snapshot(snapshot)
+    kart_adlari = ingredients if safety_input.has_structured_ingredients else olumlu_besin_adlari(safety_text)
+    uretim = uretim_karari(
+        fc, [*facts.medications, *fc.medication_food_constraints], facts.diseases,
+        kart_adlari or ([recommendation[:120]] if recommendation.strip() else []),  # ad bulunamazsa yemek adı karttan geçer
+    )
+    blocked_reasons.extend(uretim.engel)
     blocked_reasons = list(dict.fromkeys(reason for reason in blocked_reasons if reason))
-    rule_warnings = list(rule_result.get("found_warnings") or [])
+    rule_warnings = [*(rule_result.get("found_warnings") or []), *uretim.uyari]
     review_required = bool(
         rule_warnings or medication_result.get("needs_professional_review") or scope_reasons
     )
