@@ -10,10 +10,8 @@ from src.database import (
     get_db,
     profil_getir_db,
     sifre_hash_getir,
-    analytics_delete_account_db,
 )
 from src.db.privacy import account_media_export_db
-from src.db.telemetry import llm_usage_hesap_sil_db
 from src.llm_telemetry import anonymize_account
 from src.db.dietitians import (
     danisan_onami_geri_al_by_consent_id,
@@ -106,10 +104,32 @@ async def update_account_contact(
     """E-posta ve/veya hesap adını günceller (şifre doğrulamalı). Şifre değiştirme burada YOK."""
     if not verify_password(req.sifre, sifre_hash_getir(telefon, conn=db) or ""):
         raise HTTPException(status_code=401, detail="Şifre doğrulanamadı.")
+    # Eski `sub` anahtarlı hafıza alanları, e-posta değişmeden ÖNCE çözülür (değişince profil eski kimlikle bulunamaz).
+    eski_alanlar: set[str] = set()
+    alan_cozulemedi = False
+    if req.email:
+        try:
+            eski_alanlar = _current_memory_namespaces(telefon, profil_getir_db(telefon, conn=db))
+            eski_alanlar |= _historical_memory_namespaces(telefon, account_memory_metadata_db(telefon, conn=db))
+        except Exception as exc:  # hesap anahtarı (account_key) silmesi yine de çalışır
+            log_failure(logger, "contact_memory_namespaces", exc, component="privacy")
+            eski_alanlar = set()
+            alan_cozulemedi = True
     try:
         sonuc = iletisim_guncelle_db(account_id, email=req.email, kullanici_adi=req.kullanici_adi, conn=db)
     except EpostaCakismasi:
         raise HTTPException(status_code=409, detail="Bu e-posta adresi zaten kayıtlı.")
+    eski_kimlik = sonuc.pop("eski_kimlik", None)
+    if eski_kimlik:
+        # Sayaçlar iletişim güncellemesiyle AYNI işlemde silindi; Chroma ayrı mağaza, işlem sonrası. Geri alma yok:
+        # başarısızsa uyarı döner, yetim süpürme (30 gün) yakalar.
+        try:
+            delete_account_memory(eski_kimlik, eski_alanlar)
+        except Exception as exc:
+            log_failure(logger, "contact_old_memory_delete", exc, component="privacy")
+            alan_cozulemedi = True
+        if alan_cozulemedi:  # silme başarısız ya da ad alanları çözülemediği için eksik kalmış olabilir
+            sonuc["temizlenemeyen"] = ["hafiza"]
     if sonuc["email_degisti"]:
         # Telefonsuz hesapta JWT `sub` e-postadır: yenisiyle oturumu yeniden kur, eski kimlik düşer.
         yeni_kimlik = login_kimligi_by_account_id(account_id, conn=db)
@@ -167,23 +187,21 @@ async def delete_account(
             detail="Kullanıcı hafızası temizlenemediği için hesap silme işlemi başlatılmadı.",
         ) from exc
 
-    deleted_relational = delete_account_relational_db(telefon, conn=db)
     # Analitik açık/kapalı fark etmez: silme hakkı bayrağa bağlı değildir.
     # Anahtar hiç yoksa takma kimlik üretilemez; o zaman bu hesaba bağlanmış olay da yazılamamıştır.
     try:
         anonymous_id = pseudonymous_account_id(telefon)
     except ValueError:
-        deleted_analytics = 0
-    else:
-        deleted_analytics = analytics_delete_account_db(anonymous_id, conn=db)
-    deleted_llm_usage = llm_usage_hesap_sil_db(anonymize_account(telefon), conn=db)
+        anonymous_id = None
+    # Görev 56 (D-016): ilişkisel + analitik + LLM-kullanım silmesi TEK işlem; yarım silinmiş hesap oluşmaz.
+    deleted_relational = delete_account_relational_db(
+        telefon, conn=db, analytics_anon_id=anonymous_id, llm_anon_id=anonymize_account(telefon),
+    )
     _clear_auth_cookies(response)
     return {
         "success": True,
         "deleted": {
             "user_memory_records": deleted_memory_records,
-            "analytics_events": deleted_analytics,
-            "llm_usage": deleted_llm_usage,
             **deleted_relational,
         },
     }
