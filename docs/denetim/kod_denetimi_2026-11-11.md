@@ -1,16 +1,20 @@
 # Görev 49 — CureMenu Tam Kod Denetimi (2026-11-11)
 
-> **Durum: YARIM (2026-11-12 güncellemesi).** A1 ve A2 kurucu daraltmasıyla tamamlandı. A3 ve A4 hedefli tarandı (ayrıntı §6, §7). A5–A9 başlamadı. Kapsam daraltması (kurucu kararı): `.claude/skills/**` ve üçüncü taraf dosyalar yalnız yapı kontrolü.
+> **Durum: TAMAMLANDI (daraltılmış kapsam; 2026-11-12 ikinci oturum).** A1 ve A2 kurucu daraltmasıyla tamamlandı. A3 ve A4 hedefli tarandı. A5, A6, A7, A9 hedefli tarandı (grep + hedefli okuma; tüm dosyalar okunmadı, ayrıntı §7). A8 repoda tanımlı değil (kapsam tablosunda dosyası yok); bu oturumda "göç gövdeleri + çapraz doğrulama" olarak ele alındı (varsayım). Kapsam daraltması (kurucu kararı): `.claude/skills/**` ve üçüncü taraf dosyalar yalnız yapı kontrolü.
+> **Kapanan bulgular (kapandı = ilgili görev, commit):** D-001 (Görev 50 `d329b89` / merge `3b843ee`; 50b `533e514` / merge `616200f`), D-007 + D-011 (Görev 54 `e809de0` / merge `104854d`), D-010 + D-012 (Görev 50b `533e514` / merge `616200f`), D-013 (Görev 55 `3d6808d`) ve D-014 (Görev 55 `3324861`; merge `f00a275`). D-013/D-014 için çalışma ağacındaki kodu bu oturumda yeniden okudum (`src/auth.py:134` `expected_type="access"`, `src/routers/auth.py:227-229` `VeritabaniMesgul` → 503). D-001/D-007/D-010/D-011/D-012 için kapanış kurucu bildirimine ve commit başlıklarına dayanıyor; bu oturumda yeniden üretilmedi.
 > İlk oturumda başlatılan salt okunur alt ajanların hepsi kullanım sınırı ya da takılma nedeniyle sonuç vermeden durdu. Raporda alt ajan bulgusu **yok**; buradaki her bulgu ana oturumda doğrulandı.
 
 ## 1. Yönetici özeti
 
 - Karar çekirdeği (eşleştirici + `besin_karari`) çekim eki, bitişik yazım, büyük-küçük harf ve ı/i farklarında sağlam (§6 A1 deneme tablosu).
 - **D-001 KRİTİK — KAPANDI.** Görev 50 ve 50b ile kapandı: alerjili profilde tanınmayan besin artık "Emin değilim".
-- **Açık en büyük risk 1 (D-007, YÜKSEK):** Ortak kural motoru virgülden sonraki yokluk ifadesiyle önceki pozitif malzemeyi siliyor. Örnek: gut profilinde markette `"Ciğer sote, soğan içermeyen"` → `safe`.
-- **Açık en büyük risk 2 (D-011, YÜKSEK):** Aile hedef çözümlemesi "Canım …" mesajını "Can" adlı üyeye bağlıyor. Konuşanın alerjisi yerine kısıtsız üyenin profiliyle karar veriliyor.
-- **Açık en büyük risk 3 (D-002 + Görev 50c):** Kaçın kurallı ilaç ve hastalık profillerinde (linezolid, gut) içeriği bilinmeyen işlenmiş gıda "kısıt yok" alıyor. Ayrıntı: `docs/denetim/g50c_olcum.md`.
-- **Güvenlik (D-014, ORTA):** Yenileme jetonu erişim jetonu olarak kabul ediliyor. Çıkış sonrası iptal ve şifre değişikliği, ele geçirilmiş jetonun erişim kullanımını kesmiyor.
+- ~~D-007 (YÜKSEK, virgüllü yokluk fail-open)~~ **kapandı (Görev 54, `e809de0`).**
+- ~~D-011 (YÜKSEK, "Canım" → Can)~~ **kapandı (Görev 54, `e809de0`).**
+- **Açık en büyük risk 1 (D-002 + Görev 50c):** Kaçın kurallı ilaç ve hastalık profillerinde (linezolid, gut) içeriği bilinmeyen işlenmiş gıda "kısıt yok" alıyor. Ayrıntı: `docs/denetim/g50c_olcum.md`.
+- **Açık en büyük risk 2 (D-017, ORTA, A4):** Kimlik anahtarı kayması: hafıza, analitik ve LLM-kullanım takma kimlikleri `sub` (telefon/e-posta) üzerinden türetiliyor; telefonsuz hesapta e-posta değişince eski kayıtlar hesap silmede kapsam dışı kalıyor (okuma kanıtı, yeniden üretilmedi).
+- **Açık en büyük risk 3 (D-016, ORTA, A4):** Hesap silme çok mağazalı ve atomik değil; ilişkisel silme sonrası bir sonraki adım hata verirse istemci "Hiçbir veri silinmedi" diyor ama hesap gitmiş.
+- **Açık en büyük risk 4 (D-023, ORTA, A5):** Mimari kapı kendini koruyamıyor: hook dosyası, `.claude/settings.json`, `.githooks/*` ve `scripts/kapi_denetimi.py` Write/Edit ile kapısız değiştirilebiliyor (probe ile doğrulandı); şema artık `src/db/sema_*.py`/`baglanti.py`'de ama kapı hâlâ `src/database.py` cephesini koruyor.
+- ~~D-014 (ORTA, yenileme jetonu erişim jetonu)~~ **kapandı (Görev 55, `3324861`).** ~~D-013~~ **kapandı (Görev 55, `3d6808d`).**
 - **Doğrulanmış temiz alanlar:**
   - Yönetici uçları `require_admin`.
   - Sohbet uçlarında hem oran sınırı hem kota var (D-005 yanlış alarm).
@@ -24,26 +28,35 @@
 |---|---|---|---|---|---|
 | A1 | 0 (D-001 kapandı) | 2 (D-002 kısmen, D-007) | 2 (D-003, D-008) | 1 (D-009) | tamam (daraltılmış) |
 | A2 | 0 | 1 (D-011) | 3 (D-004, D-010, D-012) | 1 (D-006) | tamam (daraltılmış) |
-| A3 | 0 | 0 | 1 (D-013) | 0 | hedefli tarama |
-| A4 | 0 | 0 | 1 (D-014) | 1 (D-015) | hedefli tarama |
-| A5–A9 | – | – | – | – | başlamadı |
+| A3 | 0 | 0 | 0 (D-013 kapandı) | 0 | hedefli tarama |
+| A4 | 0 | 0 | 2 (D-016, D-017; D-014 kapandı) | 5 (D-015, D-018, D-019, D-020, D-021) | hedefli tarama |
+| A5 | 0 | 0 | 3 (D-022, D-023, D-024) | 2 (D-025, D-026) | hedefli tarama |
+| A6 | 0 | 0 | 0 | 1 (D-028) | hedefli tarama |
+| A7 | 0 | 0 | 1 (D-030) | 0 | hedefli tarama |
+| A8 | 0 | 0 | 0 | 0 | göç gövdeleri: yalnız grep (ayrıntı §6 A8) |
+| A9 | 0 | 0 | 1 (D-031) | 0 | hedefli tarama |
 
-Kapandı/yanlış alarm: D-001 (kapandı, Görev 50/50b), D-005 (yanlış alarm). Görev 50c KRİTİK bulguları (K-1…K-5) ayrı raporda: `g50c_olcum.md`.
+A1/A2 tablosunda D-007 ve D-011 (YÜKSEK) ile D-010/D-012 (ORTA) artık kapalı: açık sayılar A1: 1 YÜKSEK (D-002 kısmen), A2: 0 YÜKSEK. (Satırlar tarihî olarak korundu.)
+
+Kapandı/yanlış alarm: D-001 (Görev 50/50b), D-007 + D-011 (54), D-010 + D-012 (50b), D-013 + D-014 (55), D-005 (yanlış alarm). Görev 50c KRİTİK bulguları (K-1…K-5) ayrı raporda: `g50c_olcum.md`.
 
 ## 3. En kritik (açık, öncelik sırasıyla)
 
-1. D-007 YÜKSEK: kural motorunda virgüllü yokluk ifadesi fail-open (market, gut: `block` → `safe`)
-2. D-011 YÜKSEK: hedef çözümleme "Canım" → üye "Can"; konuşanın alerjisi uygulanmıyor
-3. 50c K-1/K-3: linezolid/MAO-İ ve gut profilinde içeriği bilinmeyen işlenmiş gıda "kısıt yok" / market `safe`
-4. D-002 YÜKSEK (kısmen): ilaç kural adı boşlukları (parmesan, pepperoni; varfarin + kızılcık)
-5. D-010 ORTA: hata ve yedek öğün şablonları ilaç, KBH ve "Emin değilim" kümelerini görmüyor
-6. D-014 ORTA: yenileme jetonu erişim jetonu olarak kabul ediliyor
-7. D-013 ORTA: SQLite yazıcı kilidi alınamazsa sessizce kilitsiz devam (kota, jeton)
-8. D-012 ORTA: niyet hızlı cevabı uygunluk şablonunu ve kartları kaybediyor
-9. D-004 ORTA: v2 araçları üretim engeli kapısının dışında; koruma testi zayıf
-10. D-003 ORTA: hastalık alanına yazılan intolerans sessizce düşüyor
-11. D-008 ORTA: alerji kurallarında kural başına onay/kaynak yok
-12. D-009 DÜŞÜK, D-015 DÜŞÜK, D-006 DÜŞÜK
+Kapananlar (üstü çizili, gerekçe için 1. bölüm): D-001, D-007, D-010, D-011, D-012, D-013, D-014.
+
+1. 50c K-1/K-3: linezolid/MAO-İ ve gut profilinde içeriği bilinmeyen işlenmiş gıda "kısıt yok" / market `safe`
+2. D-002 YÜKSEK (kısmen): ilaç kural adı boşlukları (parmesan, pepperoni; varfarin + kızılcık)
+3. D-023 ORTA: mimari kapı kendini (hook, settings, githooks, kapı betiği) ve gerçek şema modüllerini korumuyor
+4. D-016 ORTA: hesap silme atomik değil; kısmi başarıda arayüz "hiçbir veri silinmedi" diyor
+5. D-017 ORTA: takma kimlikler `sub`'dan türetiliyor; e-posta değişince eski kayıtlar silmede kapsam dışı
+6. D-022 ORTA: 20 pakette 215 advisory (PyJWT, pillow, pypdf, aiohttp…); çoğu çalışma zamanı yolunda değil ama belge "tek advisory" diyor
+7. D-024 ORTA: CI 30 dk sınırı ve seri koşu; safety_gate / kapı denetimi CI'da yok
+8. D-031 ORTA: yedek/silme iddiaları tutarsız; geri yüklemede silinmiş hesap dirilir, hukuki metinler yedekten söz etmiyor
+9. D-030 ORTA: bu bulguları sınayan test yok
+10. D-004 ORTA: v2 araçları üretim engeli kapısının dışında; koruma testi zayıf
+11. D-003 ORTA: hastalık alanına yazılan intolerans sessizce düşüyor
+12. D-008 ORTA: alerji kurallarında kural başına onay/kaynak yok
+13. DÜŞÜK: D-009, D-015, D-006, D-018…D-021, D-025, D-026, D-028
 
 ## 4. PostgreSQL geçişini doğrudan etkileyen bulgular (A3, 2026-11-12)
 
@@ -356,6 +369,125 @@ Ardından `contains_positive_food_mention`, `RuleEngine.check_rules`, `assess_it
 - **Not:** Sahiplik filtreli: `media_getir(telefon, …)` → `WHERE account_id = ? AND target_key = ?` (`db/media.py:62`). **IDOR yok.**
 - **Doğrulama:** Kod okuma.
 
+#### A4 devamı (2026-11-12, ikinci oturum): `routers/auth.py` (Görev 55 sonrası), `routers/privacy.py`, `routers/consent.py`, `db/privacy.py`, `db/consent.py`, `privacy/consent.py`
+
+**Yöntem:** Dosyalar baştan sona okundu; silme/ihraç kapsamı `KVKK_TABLO_SINIFI` ile `delete_account_relational_db` karşılaştırıldı; takma kimlik türetme çağrıları grep ile izlendi (`set_llm_context`, `anonymize_account`, `pseudonymous_account_id`, `build_account_memory_key`). Hiçbir bulgu çalıştırılarak yeniden üretilmedi (salt okunur).
+
+**Doğrulanmış temiz:**
+- Silme kapsamı: `KVKK_TABLO_SINIFI`'ndaki her `export_sil`/`sadece_sil` tablo ya `delete_account_relational_db` içinde ya da yönlendirici tarafında siliniyor (`analytics_events`, `llm_usage`). Yetki: önce şifre doğrulaması (`privacy.py:151`), Chroma silme hata verirse hiçbir şey silinmeden 503 (`privacy.py:161-168`).
+- Dışa aktarma: hafıza okunamazsa 503 (eksik ihraç sessiz verilmiyor), ödeme referansları bilerek dışarıda, medya sahiplik filtreli (`db/privacy.py:308-311`).
+- Şifre sıfırlama (`db/profiles.py:427-482`): kod HMAC, tek kullanım, kod başına 5 deneme, hesap başına saatlik sınır, kod tüketimi ile şifre yazımı aynı işlemde, kilit alınamazsa fail-closed, hesap yoksa aynı yanıt ve benzer iş yükü. Giriş: bilinmeyen kimlikte de `hash_password` çalışıyor (zamanlama).
+- Silinmiş hesabın jetonuyla profil yeniden doğmuyor: `profil_kaydet_db` bilinmeyen kimlikte hesap OLUŞTURUR (`db/profiles.py:288-302`), fakat `POST /api/profile/save` `saglik_rizasi_sart` bağımlılığına sahip ve `_hesap` çözülemeyen kimlikte 404 veriyor (`privacy/consent.py:89-95`); rıza satırları da silinmiş. Koruma tek bir bağımlılığa dayanıyor (bkz. D-021 notu).
+- Rıza kapısı: `llm_izni_kontrol` hesap bağlamı yoksa gerçek kullanıcı ortamında reddediyor; Render `APP_ENV=staging` (`render.yaml:28`), `_REAL_USER_ENVIRONMENTS` içinde.
+
+#### D-016 — ORTA — Hesap silme çok mağazalı ve atomik değil; kısmi başarıda arayüz "Hiçbir veri silinmedi" diyor
+- **Dosya:** `src/routers/privacy.py:161-179` (sıra: Chroma → `delete_account_relational_db` (tek commit) → `analytics_delete_account_db` → `llm_usage_hesap_sil_db`; her biri ayrı bağlantı/commit). `frontend/modules/profile-privacy.js:108`: `!res.ok` → "Hesap silinemedi. Hiçbir veri silinmedi, biraz sonra tekrar dene."
+- **Senaryo:** İlişkisel silme commit edildikten sonra analitik ya da LLM-kullanım silmesi hata verirse (ör. SQLite kilidi → Görev 55 sonrası `VeritabaniMesgul` 503, PG geçişinde bağlantı hatası) uç nokta 5xx döner, çerezler silinmez, istemci "hiçbir veri silinmedi" gösterir. Oysa profil, rıza, bütçe, hafıza gitmiştir. Yeniden denemede `sifre_hash_getir` `None` döner → 401 "Şifre doğrulanamadı": kullanıcı kalan satırları kendi başına tamamlayamaz.
+- **Etki:** Kalan satırlar takma kimlikli sayaçlar (PHI içermez); yetim süpürme (`SILINMIS_HESAP_EN_GEC_GUN = 30`) garantiyi 30 güne bağlıyor. Asıl sorun kullanıcıya yanlış beyan ve silme hakkının yeniden denenememesi.
+- **Düzeltme yönü:** Analitik ve LLM-kullanım silmesini `delete_account_relational_db` ile aynı işleme taşı (aynı bağlantı), ya da başarısızlıkta 207/200 + `kalan: [...]` dön ve çerezleri sil; arayüz metnini "bir kısmı silinmiş olabilir" diye düzelt.
+- **Doğrulama:** Kod okuma; `tests/test_account_privacy.py` yalnız Chroma hatası senaryosunu (satır 61) ve tam başarıyı sınıyor, ilişkisel sonrası hata senaryosu yok.
+
+#### D-017 — ORTA — Takma kimlikler `sub`'dan türetiliyor; e-posta değişince eski kayıtlar silme kapsamından düşüyor
+- **Dosya:** `src/routers/chat.py:985`, `chat_v2.py:49`, `tools.py:625…` `set_llm_context(account_id=telefon)` (telefon = JWT `sub`: telefon ya da e-posta); `src/routers/analytics.py:34-46` `validate_event(account_id=sub)`; `privacy.py:162,174,179` silme de `telefon` ile. Buna karşılık `geri_bildirim` `anonymize_account(account_id)` (değişmez uuid): `chat_v2.py:104`, `db/privacy.py:437`. Aynı hesap için üç ayrı anahtar uzayı var.
+- **Senaryo:** Yalnız e-postayla kayıtlı hesap `PUT /api/account/contact` ile e-postasını değiştirir (`privacy.py:113-118` yeni `sub` ile oturum kurar). Önceki e-posta altında yazılmış `llm_usage`, `analytics_events` ve Chroma hafıza kayıtları eski anahtarla duruyor; hesap silerken yalnız YENİ `sub` türetilip siliniyor. Eski satırlar 12 ay (`LLM_USAGE_SAKLAMA_GUN = 365`) / analitik saklama süresine kadar kalır.
+- **Etki:** Sayaç kayıtları PHI içermez (takma kimlik + metrik). Hafıza kayıtları (`kullanici_hafizasi`: tercih notları, tahlil özetleri) ise sağlık içeriği taşır; `delete_account_memory` yalnız `account_key` ve profil meta verisinden çıkarılan ad alanlarını siler. Eski `sub` ad alanları `interaction_logs.metadata`'dan bulunuyor olabilir; eski anahtarlı `account_key` kayıtları için bu yol DOĞRULANMADI.
+- **Düzeltme yönü:** Tüm takma kimlikleri değişmez `account_id` (uuid) üzerinden türet; geçişte eski `sub`'ı da silme listesine ekle (profil e-posta geçmişi tutulmuyorsa değişim anında eski anahtarı sil).
+- **Doğrulama:** Kod okuma; yeniden üretilmedi. Test yok (`tests/test_account_contact_export.py` e-posta değişimini sınıyor, değişimden sonra silmeyi sınamıyor).
+
+#### D-018 — DÜŞÜK — `POST /api/consent` oran sınırsız; yalnız-ekleme tablosu şişirilebilir
+- **Dosya:** `src/routers/consent.py:64-90` (`@limiter` yok; `Limiter` varsayılan sınırı tanımsız: `rate_limit.py:40-43`). Her çağrı `consent_records`'a satır ekliyor (UPDATE tetikleyicisi kapalı).
+- **Etki:** Kimlikli kullanıcı sınırsız satır yazabilir; ihraç dosyası (`consent_history`) ve `riza_guncel_durumlar_db` sorgusu büyür. Hesap silinince gider.
+- **Düzeltme yönü:** `@limiter.limit("60/hour", key_func=authenticated_user_or_ip)`.
+
+#### D-019 — DÜŞÜK — Kayıt iki ayrı işlemde: profil satırı ile şifre özeti; arada hata → şifresiz, kilitli hesap
+- **Dosya:** `src/routers/auth.py:145-154` (`profil_olustur_db` commit, sonra `sifre_hash_kaydet`). Ayrıca `except sqlite3.IntegrityError` (satır 149) PostgreSQL'de `psycopg.errors.UniqueViolation`'ı yakalamaz → eşzamanlı kayıtta 409 yerine 500 (42-3 kapsamı).
+- **Senaryo:** İki işlem arasında süreç ölürse ya da kilit hatası olursa e-posta/telefon alınmış, şifre `NULL`; yeniden kayıt 409, giriş 401, şifre sıfırlama kodu hesabı bulur ama kullanıcı admin olmadan çıkamaz.
+- **Düzeltme yönü:** Şifreyi `profil_olustur_db` içinde aynı INSERT'e ver; PG için hata sınıfı `dialect`'ten.
+
+#### D-020 — DÜŞÜK — E-posta doğrulanmıyor; admin destekli sıfırlama e-postaya güveniyor
+- **Dosya:** `routers/auth.py:123-134` (kayıt), `routers/privacy.py:96-119` (iletişim güncelleme); `scripts/admin_sifre_sifirla.py` yalnız "hesap var" kontrolü yapıyor.
+- **Senaryo:** Başkasının e-postasıyla kayıt/e-posta değiştirme mümkün; sıfırlama isteği geldiğinde admin kodu o e-postayı yazan kişiye iletir. Beta'da davet listesi (`beta_davetli_epostalar`) hafifletiyor ama davetlinin e-postasıyla ondan önce kayıt olan (squatting) engellenmiyor.
+- **Düzeltme yönü:** Canlıya geçişte e-posta doğrulama akışı (CLAUDE.md "telefonla kayıtlı eski hesaplar" borcuyla birlikte).
+
+#### D-021 — DÜŞÜK — Yenileme jetonu tekrar kullanımında aile iptali yok; profil oluşturma koruması tek bağımlılığa dayanıyor
+- **Dosya:** `routers/auth.py:252-253`: kullanılmış jeton tekrar gelirse yalnız 401; çalındığı varsayılan jetonun yeni ürettiği zincir iptal edilmiyor (çalan ilk yenileyen taraf zinciri sürdürür). `db/profiles.py:288-302` `profil_kaydet_db` bilinmeyen kimlikte hesap yaratır; silinmiş hesaba yeniden doğuşu yalnız `saglik_rizasi_sart` engelliyor (bir yeni `profil_kaydet_db` çağıranı bu bağımlılığı unutursa silinmiş hesap şifresiz yeniden doğar).
+- **Düzeltme yönü:** Tekrar kullanımda hesabın tüm yenileme jetonlarını iptal et (`pv` döndür); `profil_kaydet_db`'ye "yalnız var olan hesap" kipi.
+
+### A5 — Hooks, kapı, betikler, yapılandırma, bağımlılıklar (hedefli, 2026-11-12)
+
+**Yöntem:** `architecture_gate.py` ve `secret_env_guard.py` baştan sona okundu; kapı `_gate_reason` işlevi 31 yola karşı salt okunur sınandı (`importlib` ile yükleme, dosya yazılmadı); `.githooks/pre-commit`, `pre-push`, `.github/workflows/ci.yml`, `render.yaml`, `requirements.txt`, `constraints.txt` okundu; `pip-audit -r constraints.txt --no-deps` çalıştırıldı (yalnız paket adı/sürümü OSV/PyPI'ye gider; sonuç `.tmp/reports/pip_audit_2026-11-12.json`). `scripts/kapi_denetimi.py` (283 satır), `.githooks/post-commit`, `scripts/start_railway.py`, `zero_phi_temizlik_48.py` **okunmadı**.
+
+**Doğrulanmış temiz:** Mutlak yollar `resolve()` ile kanonikleşiyor: `SRC\database.py`, `src\QUALITY\...`, `src\quality\..\database.py` hepsi doğru yola eşlendi (Windows büyük/küçük harf ve `..` atlatması yok). `--approve` TTY + elle yazılan onay kelimesi + glob reddi. Üretim ayarları: `render.yaml` `APP_ENV=staging`, `CUREMENU_COOKIE_SECURE=true`, LangSmith kapalı, `ALLOWED_HOSTS` dar, `/docs` üretimde kapalı, HSTS/`nosniff`/`X-Frame-Options: DENY`/`frame-ancestors 'none'` (`api.py:92-119`). Admin sıfırlama betiği: `https` zorunlu, parça (`#`) içinde kod, loga yazılmıyor.
+
+#### D-022 — ORTA — Bağımlılık taraması: 20 pakette 215 advisory kaydı; belge "tek advisory" diyor
+- **Kanıt:** `pip-audit -r constraints.txt --no-deps --disable-pip` → `.tmp/reports/pip_audit_2026-11-12.json`: aiohttp 3.14.1 (14), anyio (3), certifi (2), chromadb 1.5.9 (5; düzeltme sürümü yok), cryptography 49.0.0 (2; düzeltme 50.0.0), filelock (9), gitpython (39), langgraph-sdk (2), msgpack, multidict, oauthlib (3), opentelemetry-api, **pillow 12.2.0 (65; düzeltme 12.3.0)**, pyasn1 (10), **PyJWT 2.13.0 (15; düzeltme 2.14.0/2.15.0)**, **pypdf 6.14.2 (34; düzeltme 6.21.4)**, setuptools (3), soupsieve (2), torch 2.12.1, urllib3 2.7.0 (3).
+- **Uygulanabilirlik (kod okuma + grep):**
+  - PyJWT: uygulama yalnız `jwt.decode(..., algorithms=[ALGORITHM])` ile HS256 kullanıyor (`src/auth.py:85-88`); `PyJWKClient`/JWK/RSA yolları kullanılmıyor, bulguların çoğu bu yollara ait. `PYSEC-2026-4147` (base64url dışı imza karakteri kabulü) imza değişkenliği doğurur; iptal listesi `jti`'ye bağlı olduğu için jeton iptalini aşmaz. Yine de kimlik kütüphanesi: 2.15.0'a yükseltmek düşük maliyetli.
+  - chromadb: `HttpClient`/sunucu kipi kullanılmıyor (grep boş), yalnız gömülü `PersistentClient` → "pre-auth code injection" sunucu bulguları uygulanamaz görünüyor.
+  - pillow, pypdf, aiohttp, gitpython: `src/` içinde import yok (grep; yalnız `scripts/memory_probe.py` birini içe aktarıyor) → geçişli bağımlılık; çalışma zamanı yüzeyi doğrulanmadı.
+  - cryptography (PKCS7 şifre çözme raporlama) ve urllib3/certifi: doğrudan kullanım izi bulunmadı; yükseltme önerilir.
+- **Belge tutarsızlığı:** `docs/DEPENDENCY_SECURITY.md` (20 Temmuz) "tek advisory chromadb" diyor; bugün 20 paket. CI'da `pip-audit` adımı yok (`docs/plan/load_testing_plan.md` T.4 hâlâ plan).
+- **Düzeltme yönü:** `constraints.txt` yükseltmesi (PyJWT 2.15.0, cryptography 50, urllib3 2.8, certifi, aiohttp 3.14.4, pillow 13/12.3, pypdf) + kontrollü tam paket; CI'ya haftalık `pip-audit`.
+
+#### D-023 — ORTA — Mimari kapı kendini ve dayanaklarını korumuyor; şema koruması taşınmış dosyaya bakıyor
+- **Kanıt (probe, `_gate_reason` çıktısı `None` = serbest):** `.claude/hooks/architecture_gate.py`, `.claude/hooks/secret_env_guard.py`, `.claude/settings.json`, `.githooks/pre-commit`, `scripts/kapi_denetimi.py` (`scripts/` `NEVER_GATED_PREFIXES` içinde), `src/db/sema_tablolar.py`, `src/db/baglanti.py`, `src/db/privacy.py`, `src/auth.py`, `src/llm_telemetry.py`, `src/privacy/consent.py`, `render.yaml`. Kapalı olanlar: `src/database.py` (130 satırlık cephe, CLAUDE.md "doğrudan düzenleme"), `src/graph.py`, `requirements.txt`, `src/quality/`, `src/rules/`, listelenen klinik `data/` dosyaları, `src/`/`apps/`/`alembic/versions/` altındaki YENİ dosyalar.
+- **Senaryo:** (1) Bir ajan hook'u ya da `settings.json`'u düzenleyerek kapıyı kaldırabilir; `pre-commit`/`pre-push` de aynı dosyalara dayanıyor ve bu dosyalar `_gate_reason` listesinde olmadığından `kapi_denetimi.py` onları "korumalı yol" saymaz. (2) Gerçek şema (`CREATE TABLE` 28 adet) `src/db/sema_*.py`'de; var olan şema dosyasını değiştirmek (sütun/CHECK/tetikleyici silme) kapıdan geçmez, yalnız yeni alembic dosyası kapıdan geçer. (3) Kimlik/silme/rıza kodu (`auth.py`, `db/privacy.py`, `privacy/consent.py`, `llm_telemetry.py`) CLAUDE.md'de değişmez olarak sayılıyor ama kapıda değil.
+- **Ek:** `_run_hook` her istisnada ve bozuk JSON'da izin veriyor (`architecture_gate.py:222-245`, tasarım gereği "oturumu kilitleme"); `secret_env_guard.py:182-190` yalnız `JSONDecodeError`'ı yakalıyor, başka istisna hook'u hata koduyla çökertir (engelleme değil uyarı sayılır) → fail-open.
+- **Düzeltme yönü:** `GATED_FILES`'a `.claude/hooks/`, `.claude/settings.json`, `.githooks/`, `scripts/kapi_denetimi.py`, `src/db/sema_*.py`, `src/db/baglanti.py`, `src/db/dialect.py` ekle (kapı bu görevde açık olmalı; liste tek kaynak olduğundan pre-commit de otomatik izler). `NEVER_GATED_PREFIXES`'tan `scripts/kapi_denetimi.py` ayrıştır.
+- **Doğrulama:** Probe betiği: `...\scratchpad\probe_gate.py` (salt okunur; `_gate_reason` çağrıları).
+
+#### D-024 — ORTA — CI iş akışı yerel kapıları doğrulamıyor ve süre sınırına sığmıyor
+- **Dosya:** `.github/workflows/ci.yml`: `timeout-minutes: 30`, seri `pytest -q tests --ignore=tests/e2e`; CLAUDE.md seri koşuyu ~40 dk (paralel ~11 dk, `pytest-xdist` `requirements-dev`'de) veriyor. CI `requirements.txt`'i yükler, `requirements-dev` ve xdist'i yüklemez. Python 3.11 (Render 3.12.13).
+- **Etki:** (a) Tam paket CI'da zaman aşımına düşer ya da hiç kullanılmıyor (bilinmiyor: GitHub'daki geçmiş koşular okunamadı). (b) CI `safety_gate`, `kapi_denetimi` ve `-m postgres` koşturmuyor; `core.hooksPath` yerel yapılandırma olduğundan taze klonda yerel kancalar çalışmaz → kapı atlatmasını sunucu tarafında yakalayan bir şey yok. (c) Python sürüm farkı (3.11 vs 3.12) üretim davranışını denemiyor.
+- **Düzeltme yönü:** Python 3.12, `-n 12 --dist loadfile`, `safety_gate` işi ve `scripts/kapi_denetimi.py pre-push` benzeri bir doğrulama adımı; `pip-audit` (D-022).
+
+#### D-025 — DÜŞÜK — `opencv-python-headless` sürüm kısıtı yok; `constraints.txt` yanlış paketi sabitliyor
+- **Dosya:** `requirements.txt` "opencv-python-headless", `constraints.txt:105` `opencv-python==4.13.0.92`. Kısıt dosyası kurulmayan pakete uygulanıyor; headless sürümü sınırsız (belge: `DEPENDENCY_SECURITY.md` temiz kurulumda `5.0.0.93`).
+- **Düzeltme yönü:** `constraints.txt`'te `opencv-python-headless==<doğrulanan sürüm>`.
+
+#### D-026 — DÜŞÜK — `secret_env_guard` yalnız Write/Edit içeriğine bakıyor, gizli anahtar biçimleri dar
+- **Dosya:** `.claude/hooks/secret_env_guard.py:52-73`: yalnız listelenmiş ad = değer atamaları ve `api_key|secret|token|password=` kalıbı; adsız anahtar biçimleri (Google `AIza…`, `ghp_…`) tek başına yakalanmıyor. Bash/PowerShell ile yazma kapsam dışı (CLAUDE.md Görev 43 ile aynı sınır).
+- **Düzeltme yönü:** Bilinen sağlayıcı önek kalıpları ekle; `pre-commit` içinde `git diff --cached` taraması.
+
+### A6 — Frontend: sağlık verisi depolama, XSS, LLM metni (hedefli, 2026-11-12)
+
+**Yöntem:** `frontend/` altında `localStorage|sessionStorage|indexedDB` kullanımı ve `innerHTML =` atamaları grep ile sayıldı (103 atama); `${}` içeren ve aynı satırda `escapeHtml/DOMPurify` bulunmayan atamalar tek tek açıldı (yalnız 2: `menu-scanner.js:275`, `smart-grocery.js:49`); `api-client.js`, `auth-manager.js`, `chat-widget.js`, `weekly-actions.js`, `smart-grocery.js`, `profile-privacy.js` ilgili aralıkları okundu. Çok satırlı şablonlarda `escapeHtml` eksikliği grep ile **taranamadı**; 103 atamanın tamamı tek tek okunmadı. Tarayıcıda çalıştırma **yapılmadı**.
+
+**Doğrulanmış temiz:**
+- LLM metni HTML'e `DOMPurify.sanitize(marked.parse(...))` (`api-client.js:126-127`, `chat-widget.js:393-394`, `consent-gate.js:57`, `yasal.js:5`) ya da `escapeHtml` ile basılıyor; hata durumunda düz metne düşüyor.
+- `menu-scanner.js:275` önizleme değeri `safePreviewDataUrl` ile `data:image/(jpeg|png|webp);base64,` kalıbına zorlanıyor (satır 75-78); `smart-grocery.js:49` sabit yükleme göstergesi. `weekly-actions.js` modal alt başlığı `textContent`.
+- Çıkış (`auth-manager.js:95-98`) sohbet, kayıtlı plan, sepet ve hedef önbelleklerini hesap anahtarıyla siliyor; oturum yenilenemezse `window.logout?.()` aynı yolu çalıştırıyor (`api-client.js:65-72`); hesap silme sonrası da `AuthManager.logout` (`profile-privacy.js:109`).
+- CSP: `default-src 'self'`, dış kaynak yok, `frame-ancestors 'none'`; `'unsafe-inline'` bilinen zayıflık (`api.py:78-82` yorumu), yeniden raporlanmıyor. Vendored kütüphaneler sabit sürümlü ve `tests/test_frontend_dependencies.py` ile sınanıyor (DOMPurify 3.4.12, marked 12.0.2).
+
+#### D-028 — DÜŞÜK — Sağlık içerikli sohbet ve plan önbelleği `localStorage`'da çıkış yapılmazsa kalıyor
+- **Dosya:** `frontend/modules/chat-widget.js:92-107` (son 30 mesaj × 3000 karakter, `cm_chat_v3_<hesap>_<konuşma>`), `weekly-actions.js:181` / `weekly-plan-manager.js` (`cm_saved_plan_json_…`), `smart-grocery.js:213` (`cm_grocery_…`), ayrıca `cm_telefon` (telefon/e-posta).
+- **Senaryo:** Ortak cihazda çıkış yapmadan sekme kapatılırsa (access çerezi 15 dk, yenileme 7 gün) sonraki kullanıcı DevTools ile önbelleği okuyabilir; temizlik yalnız `logout()` veya yenileme hatasında çalışıyor, boşta kalma/sekme kapama yolunda değil.
+- **Etki:** Cihaz erişimi gerektirir; sağlık/PHI sınıfı içerik (sohbet metni). CLAUDE.md "Legacy frontend dondurulmuş, bug ve güvenlik düzeltmesi evet" kapsamında küçük düzeltme: `sessionStorage`'a taşıma ya da sohbet önbelleğini kaldırma (sunucu zaten geçmişi tutuyor).
+
+### A7 — Testler (hedefli, 2026-11-12)
+
+**Yöntem:** `tests/` 230 `test_*.py` dosyası; `pytest.skip|xfail` ve `except Exception` grep'i, `pyproject.toml` işaretçileri, KVKK/silme testlerinin test adları okundu. Test gövdelerinin çoğu **okunmadı**; hiçbir test bu oturumda koşturulmadı (CLAUDE.md "koşmadığın testi geçti sayma").
+
+**Atlananlar (kod okuma, 11 yer):** `tests/test_batch_portion_fix.py:8` modül düzeyinde atlama (gerekçeli: "UYGULANMAYACAK"; ölü test, silinebilir); `tests/test_architecture_gate_data.py:62` kapı dosyası varken atlıyor (CLAUDE.md Görev 47(b) kuralı: o test koşmamış sayılır); `tests/conftest.py:511` PG sunucusu yoksa atlıyor (`-m postgres`); `tests/sozlesme/test_oneri_guvenlik.py:464,627` sağlayıcı kancası yoksa atlıyor (sessiz kapsam kaybı olabilir); `tests/safety_gate/test_safety_gate.py:481` yalnız `update_baseline`; `tests/e2e/*` harici sunucu; `tests/test_tiktok_harvester.py:153,159` yerel DB yoksa; `tests/test_drug_food_scenarios.py:96` `xfail(strict=True)` (kural yok işaretleri; bir kural eklenince test kırmızıya döner: iyi, bilinçli).
+
+#### D-030 — ORTA — Kritik KVKK ve kimlik yolları için eksik test: kısmi silme, e-posta değişimi sonrası silme, kapı kendini koruma
+- **Kanıt:** `tests/test_account_privacy.py` (12 test, adlar okundu): Chroma hatası, tam silme, analitik kapalıyken silme, Faz 2 satırları, e-posta-sadece hesap. Eksik: (i) ilişkisel silme sonrası analitik/LLM-kullanım hatası (D-016); (ii) e-posta değişiminden sonra silme (D-017); (iii) `profil_kaydet_db`'nin silinmiş kimlikle hesap yaratmadığını sınayan doğrudan test; (iv) `architecture_gate._gate_reason`'ın kapı/hook dosyalarını koruduğuna dair test (D-023).
+- **Düzeltme yönü:** Önce bu dört testi kırmızı yaz (bulguların yeniden üretimi), sonra kodu düzelt (Görev 47(a) kök neden protokolü).
+
+### A8 — Göç gövdeleri ve çapraz doğrulama (hedefli, 2026-11-12; kapsam varsayımı)
+
+A8 repo belgelerinde tanımlı değil; bu oturumda A3'te "okunmadı" olarak bırakılan alembic göçleri ve bulguların çapraz tutarlılığı olarak ele alındı. Yapılan: `alembic/versions/` dosya adları listelendi (21 göç, son: `0021_sifre_sifirlama`); `DROP TABLE|drop_column|DELETE FROM` içerenler bulundu (`0001`, `0002`, `0003`, `0004`, `0005`, `0007`, `0008`, `0009`, `0010`, `0011`…). **Gövdeler okunmadı**; yıkıcı işlem içeren göçlerin (özellikle `0007_identity_contract`) geri alma (`downgrade`) davranışı ve veri kaybı sınanmadı. Çapraz tutarlılık: `KVKK_TABLO_SINIFI` 28 tablo + alembic 30 `CREATE TABLE` (A3: 28/28 parite) ile tutarlı; D-016/D-017 bulguları A2 `target_resolution` (D-011) ile çelişmiyor.
+- **Açık iş:** `0007`, `0013_genetik_hastaliklar_sil` ve `0010_clear_icd11_cache` gövdelerinin okunması (özellikle `0013`: sağlık verisi silen göç; geri alınabilirliği ve KVKK silme kapsamıyla uyumu).
+
+### A9 — Belgeler ve iddia–kod tutarlılığı (hedefli, 2026-11-12)
+
+**Yöntem:** 110 belge dosyasından yalnız şunlar okundu/tarandı: `docs/BACKUP_RESTORE_RUNBOOK.md`, `docs/DEPENDENCY_SECURITY.md`, `docs/DATA_LIFECYCLE.md` (grep), `docs/legal/*` (grep "yedek"), `CLAUDE.md`. `docs/audit/*`, `specs/*`, `docs/plan/*` ve geri kalan belgeler **okunmadı**.
+
+#### D-031 — ORTA — Yedek ve silme iddiaları belgeler arasında tutarsız; hukuki metinler yedekten söz etmiyor
+- **Kanıt:** `docs/BACKUP_RESTORE_RUNBOOK.md:18` "Hesap silme artığı yedeklerde en çok 7 gün kalır"; aynı belge madde 6 yedeklerin sunucu dışı, şifreli bir depoda tutulmasını ve hosting snapshot'ını öneriyor (saklama süresi belirtilmemiş) ve geri yükleme adımlarında silinmiş hesapları yeniden silme (tombstone) adımı yok. `src/retention.py:40` yalnız disk üzerindeki günlük kopyayı 7 güne bağlıyor. `docs/legal/*` içinde "yedek" geçmiyor (grep). `docs/DATA_LIFECYCLE.md` yedekten söz etmiyor.
+- **Senaryo:** (a) Sunucu dışı kopya veya hosting snapshot 7 günden uzun saklanırsa "en çok 7 gün" iddiası yanlış. (b) Yedekten geri yükleme silinmiş hesabı geri getirir; yeniden silme prosedürü yok. (c) Aydınlatma metni yedek saklama süresini bildirmiyor (KVKK aydınlatma yükümlülüğü için avukat sorusu).
+- **Düzeltme yönü:** Runbook'a "geri yükleme sonrası silme günlüğünü yeniden uygula" adımı ve silinen `account_id`/HMAC günlüğü (PHI'sız); yedek süresi tek yerde tanımlı; hukuki metinde yedek maddesi (avukat). Not: `DEPENDENCY_SECURITY.md` "tek advisory" iddiası da bayat (D-022).
+
 ## 7. İncelenemeyenler ve devam noktası (2026-11-12)
 
 - **A1 (tamam, daraltılmış):** `rule_engine.py`, `registry.py`, `provenance.py`, `medication_rules.py` ve kural JSON yapısı incelendi.
@@ -364,7 +496,19 @@ Ardından `contains_positive_food_mention`, `RuleEngine.check_rules`, `assess_it
   - **Okunmadı:** `tools.py` üretim gövdeleri (yalnız `_check_tool_output_safety`), `curebot_tools.py`, `scanner.py`, `budget/**`, `target_resolution.py`'nin çoğul/çoklu-hedef dalları.
 - **A3 (hedefli):** f-string SQL kaynağı, SQLite'a özgü yapılar, yazıcı kilidi ve göç paritesi.
   - **Okunmadı:** alembic göçlerinin gövdeleri, `privacy.py` silme kapsamı, `dietitians.py`, `billing.py` iş mantığı.
-- **A4 (hedefli):** `auth.py` jeton doğrulama, sohbet oran sınırı ve kotası, `routers/media.py`.
-  - **Okunmadı:** `routers/auth.py` (şifre sıfırlama akışı), `privacy/**`, `governance/**`, `llm_telemetry.py` (50b değişikliği dışı), `analytics.py`, `config.py` sır yönetimi.
-- **A5–A9:** başlamadı.
-- **Devam noktası:** A4 → `src/routers/auth.py` (şifre sıfırlama, kayıt, yenileme) ve `src/privacy/**`; ardından A3 → `src/db/privacy.py` silme/dışa aktarma kapsamı; sonra A5.
+- **A3 ek (2. oturum):** `src/db/privacy.py` silme/ihraç kapsamı tamamen okundu (A4 devamı). Hâlâ okunmadı: alembic göç gövdeleri, `dietitians.py`, `billing.py`.
+- **A4 (hedefli, 2. oturumla genişledi):** `auth.py` jeton doğrulama, sohbet oran sınırı/kotası, `routers/media.py`, `routers/auth.py`, `routers/privacy.py`, `routers/consent.py`, `db/privacy.py`, `db/consent.py`, `privacy/consent.py`, `privacy/legal.py` (ilk 60 satır).
+  - **Okunmadı:** `privacy/llm_context.py`, `privacy/redaction.py`, `governance/**`, `llm_telemetry.py` (yalnız `anonymize_account`/bağlam), `analytics.py` (yalnız `validate_event`), `config.py` sır yönetimi, `db/profiles.py` (şifre sıfırlama ve iletişim güncelleme dışı), `memory.py` (yalnız silme işlevi).
+- **A5 (hedefli):** `architecture_gate.py`, `secret_env_guard.py`, `.claude/settings.json`, `.githooks/pre-commit`, `pre-push`, `ci.yml`, `render.yaml` (bölümler), `requirements.txt`, `constraints.txt` (pip-audit), `scripts/bootstrap_staging.py`, `scripts/admin_sifre_sifirla.py`.
+  - **Okunmadı:** `scripts/kapi_denetimi.py` (283 satır), `.githooks/post-commit`, `scripts/start_railway.py`, `zero_phi_temizlik_48.py`, kalan ~40 betik, `.agents/**` ve `.claude/skills/**` (yalnız yapı kontrolü; kurucu kararı), `config.py`.
+- **A6 (hedefli):** `localStorage/innerHTML` taraması ve ilgili modül aralıkları (§6 A6). **Okunmadı:** 103 `innerHTML` atamasının çoğu (yalnız `${}`+kaçışsız olanlar süzüldü), `beta-admin.js`, `analytics-dashboard.js`, `kayit.html`/`giris.html` gövdeleri, tarayıcıda çalıştırma yok.
+- **A7 (hedefli):** yalnız atlama/xfail grep'i, `pyproject.toml`, `test_account_privacy.py` test adları. Hiçbir test koşturulmadı.
+- **A8:** tanımsız; göç dosya adları ve DROP/DELETE grep'i (gövdeler okunmadı).
+- **A9:** `BACKUP_RESTORE_RUNBOOK.md`, `DEPENDENCY_SECURITY.md`, `DATA_LIFECYCLE.md` (grep), `CLAUDE.md`. 100+ belgenin kalanı okunmadı.
+- **Yapılmayanlar (tümü):** hiçbir bulgu çalıştırılarak yeniden üretilmedi (D-016, D-017, D-019, D-021, D-023 kod okuma / probe; D-023 probe `_gate_reason` çağrısı); tam paket koşulmadı; GitHub CI geçmişi okunamadı.
+- **Devam noktası (sonraki oturum, öncelik sırasıyla):**
+  1. `scripts/kapi_denetimi.py` + `.githooks/post-commit` okuma (D-023'ün pre-commit tarafı).
+  2. D-016/D-017 yeniden üretim testleri (kırmızı test önce; Görev 47(a)).
+  3. A8: `alembic/versions/0007`, `0010`, `0013` gövdeleri.
+  4. A6: kalan `innerHTML` atamaları (çok satırlı şablonlar) için `escapeHtml` eksiği taraması.
+  5. A2 okunmayanlar: `tools.py` üretim gövdeleri, `curebot_tools.py`, `scanner.py`, `budget/**`.
