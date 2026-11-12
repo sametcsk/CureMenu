@@ -22,6 +22,7 @@ from functools import lru_cache
 from src import sohbet_ayristirici
 from src.config import settings
 from src.llm import invoke_with_model_fallback, istek_suresi_baslat, parse_llm_response
+from src.privacy.consent import RizaGerekli
 from src.quota_gate import tavan_hatasinda_iade_et
 from src.logger import get_logger
 from src.messages import (
@@ -398,6 +399,8 @@ async def cikisi_denetle(tg: TurGuvenligi, cevap: str, max_onarim: int = 2) -> t
 
     try:
         son, guvenlik, onarim = await generate_with_safety_repair(generate=uret, check=denetle, constraints=tg.fc, max_repairs=max_onarim)
+    except RizaGerekli:
+        raise  # rıza akışı yutulmaz: 403 consent_required (v2 denetim.py ile aynı desen, Görev 51)
     except Exception as e:  # yeniden yazım çağrısı düştü: denetlenmemiş metin ASLA geçmez
         logger.info("event=chat_output_repair_failed error_type=%s", type(e).__name__)
         son, guvenlik, onarim = ilk, denetle(ilk), 0
