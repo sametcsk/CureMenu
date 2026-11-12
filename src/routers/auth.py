@@ -18,7 +18,8 @@ from src.rate_limit import authenticated_user_or_ip, limiter
 router = APIRouter()
 
 from src.config import settings
-from src.messages import KAYIT_DAVET_GEREKLI, SIFIRLAMA_GECERSIZ
+from src.messages import CIKIS_TAMAMLANAMADI, KAYIT_DAVET_GEREKLI, SIFIRLAMA_GECERSIZ
+from src.db.dialect import VeritabaniMesgul
 
 PASSWORD_HASH_SCHEME = "pbkdf2_sha256"
 DEFAULT_PASSWORD_HASH_ITERATIONS = 600_000
@@ -222,7 +223,10 @@ async def logout(request: Request, response: Response, db: sqlite3.Connection = 
             payload = verify_token(token, expected_type="refresh", conn=db)
             revoke_token_jti(payload.get("jti"), payload.get("exp"), conn=db)
         except HTTPException:
-            pass
+            pass  # zaten geçersiz/iptal jeton: çıkış yine tamamlanır
+        except VeritabaniMesgul:
+            # İptal yazılamadı: çerez SİLİNMEZ (jeton canlı kalıp çıkış yapılmış görünmesin); istemci tekrar dener (Görev 55).
+            raise HTTPException(status_code=503, detail=CIKIS_TAMAMLANAMADI, headers={"Retry-After": "2"})
     response.delete_cookie("access_token")
     response.delete_cookie("refresh_token", path="/api")
     # Remove refresh cookies issued by older CureMenu versions as well.
@@ -288,8 +292,8 @@ async def change_password(
         try:
             eski = verify_token(eski_refresh, expected_type="refresh", conn=db)
             revoke_token_jti(eski.get("jti"), eski.get("exp"), conn=db)
-        except HTTPException:
-            pass
+        except (HTTPException, VeritabaniMesgul):
+            pass  # şifre yazıldı; eski jeton `pv` uyuşmazlığıyla zaten geçersiz (kilit alınamasa da oturum açık kalmaz)
     access_token, refresh_token = create_tokens(user_id=telefon, sifre_hash=yeni_hash)
     _set_auth_cookies(request, response, access_token, refresh_token)
     return {"success": True}

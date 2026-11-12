@@ -29,7 +29,7 @@ def authenticated_user_or_ip(request: Request) -> str:
                 issuer="curemenu",
             )
             account_id = str(payload.get("sub") or "").strip()
-            if account_id:
+            if account_id and payload.get("type") == "access":  # yenileme/type'sız jeton kimlik sayılmaz (Görev 55)
                 digest = hashlib.sha256(account_id.encode("utf-8")).hexdigest()
                 return f"user:{digest}"
         except jwt.InvalidTokenError:
