@@ -104,10 +104,10 @@
                 body: JSON.stringify({ sifre: $('privacyDeletePassword').value, confirmation: API_CONFIRMATION }),
             });
             if (res.status === 401) { say('privacyDeleteMsg', 'Şifre doğrulanamadı.'); return; }
-            if (!res.ok) { say('privacyDeleteMsg', 'Hesap silinemedi. Hiçbir veri silinmedi, biraz sonra tekrar dene.'); return; }
+            if (!res.ok) { say('privacyDeleteMsg', 'Hesap silinemedi; hafıza kayıtların silinmiş olabilir. Biraz sonra tekrar dene.'); return; }
             await window.AuthManager.logout('/giris');
         } catch (_) {
-            say('privacyDeleteMsg', 'Bağlantı kurulamadı. Hiçbir veri silinmedi.');
+            say('privacyDeleteMsg', 'Bağlantı kurulamadı; silme tamamlanmamış olabilir. Biraz sonra tekrar dene.');
         } finally {
             syncDeleteButton();
         }

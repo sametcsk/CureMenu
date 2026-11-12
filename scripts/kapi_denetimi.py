@@ -56,6 +56,41 @@ def _git(*args: str) -> bytes:
     return subprocess.run(["git", *args], cwd=KOK, check=True, capture_output=True).stdout
 
 
+_REF_MODULLERI: dict[str, object] = {}
+
+
+def _hook_yukle_ref(ref: str):
+    """`ref`'teki (commit'lenmiş) hook sürümünü yükler; yoksa (kök commit, dosya yok) None.
+    Görev 56: çalışma ağacında gevşetilmiş hook kendi commit'ini onaylayamasın diye karar iki sürümün birleşimiyle verilir."""
+    if ref in _REF_MODULLERI:
+        return _REF_MODULLERI[ref]
+    modul = None
+    try:
+        kaynak = _git("show", f"{ref}:.claude/hooks/architecture_gate.py")
+    except subprocess.CalledProcessError:
+        kaynak = None
+    if kaynak:
+        with tempfile.TemporaryDirectory() as d:
+            dosya = Path(d) / "architecture_gate_ref.py"
+            dosya.write_bytes(kaynak)
+            spec = importlib.util.spec_from_file_location("architecture_gate_ref", dosya)
+            modul = importlib.util.module_from_spec(spec)
+            try:
+                spec.loader.exec_module(modul)
+            except Exception as exc:
+                modul = None  # bozuk eski sürüm: çalışma ağacı sürümü yine de uygulanır
+                print(f"kapi_denetimi: UYARI {ref} hook sürümü yüklenemedi ({type(exc).__name__}); yalnız çalışma ağacı sürümü uygulanıyor.", file=sys.stderr)
+    _REF_MODULLERI[ref] = modul
+    return modul
+
+
+def _siniflandiricilar(*refs: str) -> list:
+    """[çalışma ağacı hook'u, her `ref`'in hook'u (varsa)]. Bir yol herhangi biri korumalı derse korumalıdır."""
+    g = _hook_yukle()
+    eskiler = [m for m in (_hook_yukle_ref(r) for r in refs) if m is not None]
+    return [g] + eskiler
+
+
 def _ad_durum(ham: bytes) -> list[tuple[str, str]]:
     """`--name-status -z --no-renames` çıktısı -> [(yol, A|M|D|...)]."""
     parcalar = [p for p in ham.decode("utf-8", "replace").split("\0") if p]
@@ -82,11 +117,13 @@ def _neden(g, rel: str, durum: str) -> str | None:
     return None
 
 
-def _korumali(g, dosyalar: list[tuple[str, str]]) -> list[tuple[str, str, str]]:
+def _korumali(gs, dosyalar: list[tuple[str, str]]) -> list[tuple[str, str, str]]:
+    """`gs`: tek modül ya da modül listesi (ilki çalışma ağacı sürümü); birleşim korumalı sayar."""
+    gs = gs if isinstance(gs, list) else [gs]
     sonuc = []
     for rel, durum in dosyalar:
-        rel = g._normalise(rel)
-        neden = _neden(g, rel, durum)
+        rel = gs[0]._normalise(rel)
+        neden = next((n for n in (_neden(g, rel, durum) for g in gs) if n), None)
         if neden:
             sonuc.append((rel, durum, neden))
     return sonuc
@@ -142,9 +179,10 @@ def _pre_commit() -> int:
     if _git_var("MERGE_HEAD"):
         print("kapi_denetimi: birleştirme commit'i; içerik özgün commit'lerde denetlendi, atlanıyor.", file=sys.stderr)
         return 0
-    g = _hook_yukle()
+    gs = _siniflandiricilar("HEAD")
+    g = gs[0]
     dosyalar = _ad_durum(_git("diff", "--cached", "--name-status", "-z", "--no-renames"))
-    reddedilen = [(r, d, n) for r, d, n in _korumali(g, dosyalar) if not g._gate_allows(r)]
+    reddedilen = [(r, d, n) for r, d, n in _korumali(gs, dosyalar) if not g._gate_allows(r)]
     if not reddedilen:
         return 0
     kapi = _kapi_anlik()
@@ -171,12 +209,11 @@ def _commit_bilgi(sha: str) -> tuple[int, list[str], list[tuple[str, str]]]:
 
 def _post_commit() -> int:
     _baslangic()
-    g = _hook_yukle()
     sha = _git("rev-parse", "HEAD").decode().strip()
     ts, ebeveynler, dosyalar = _commit_bilgi(sha)
     if len(ebeveynler) > 1:
         return 0
-    korumali = _korumali(g, dosyalar)
+    korumali = _korumali(_siniflandiricilar(f"{sha}^", sha), dosyalar)
     if korumali:
         kapi = _kapi_anlik()
         _iz_ekle({
@@ -232,7 +269,7 @@ def _pre_push(stdin) -> int:
             ts, _, dosyalar = _commit_bilgi(sha)
             if ts < baslangic:
                 continue  # kanca öncesi geçmiş
-            korumali = _korumali(g, dosyalar)
+            korumali = _korumali(_siniflandiricilar(f"{sha}^", sha), dosyalar)
             if not korumali:
                 continue
             izi = izler.get(sha)

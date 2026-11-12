@@ -332,8 +332,17 @@ def account_memory_metadata_db(telefon: str, conn: sqlite3.Connection = None) ->
     return result
 
 
-def delete_account_relational_db(telefon: str, conn: sqlite3.Connection = None) -> dict[str, int]:
-    """Delete one account's relational records in a single SQLite transaction."""
+def delete_account_relational_db(
+    telefon: str,
+    conn: sqlite3.Connection = None,
+    *,
+    analytics_anon_id: str | None = None,
+    llm_anon_id: str | None = None,
+) -> dict[str, int]:
+    """Delete one account's relational records in a single SQLite transaction.
+
+    Takma kimlikli sayaç tabloları (`analytics_events`, `llm_usage`) AYNI işlemde silinir (D-016): sonraki bir adım
+    hata verirse profil de geri gelir, "yarım silinmiş hesap" oluşmaz. Kimlik verilmezse o tablo atlanır."""
     _ensure_db()
     with get_connection(conn) as _conn:
         try:
@@ -448,11 +457,23 @@ def delete_account_relational_db(telefon: str, conn: sqlite3.Connection = None) 
                 if account_id
                 else 0
             )
+            analytics_count = (
+                _conn.execute("DELETE FROM analytics_events WHERE anonymous_user_id = ?", (analytics_anon_id,)).rowcount
+                if analytics_anon_id
+                else 0
+            )
+            llm_count = (
+                _conn.execute("DELETE FROM llm_usage WHERE anon_user_id = ?", (llm_anon_id,)).rowcount
+                if llm_anon_id
+                else 0
+            )
             _conn.commit()
         except Exception:
             _conn.rollback()
             raise
     return {
+        "analytics_events": int(analytics_count or 0),
+        "llm_usage": int(llm_count or 0),
         "profiles": profile_count,
         "interactions": interaction_count,
         "clinical_decisions": decision_count,

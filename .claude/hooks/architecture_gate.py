@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import posixpath
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -73,6 +74,27 @@ GATED_CLINICAL_DATA = (
     "data/malzeme_sodyum_belirsiz.json",         # sodyumu bilinmeyen malzeme politikası (sayı uydurmama)
 )
 
+# Gated for EVERY write/edit (Görev 56, D-023): kapının kendisi ve dayanakları. Sonu "/" olan girdi dizin önekidir,
+# diğerleri tam yol ya da dosya adı öneki (`src/db/sema_` -> sema_*.py). `scripts/` ve `.md` istisnasından ÖNCE bakılır.
+GATED_KAPI_DAYANAKLARI = (
+    ".claude/hooks/",                 # bu dosya + secret_env_guard
+    ".claude/settings.json",          # hook kaydı
+    ".claude/settings.local.json",
+    ".claude/kapi_izi.jsonl",         # push denetiminin dayandığı iz
+    ".githooks/",                     # pre-commit / post-commit / pre-push
+    ".git/",                          # core.hooksPath (.git/config) ve .git/hooks ile zinciri kapatmayı önler
+    "scripts/kapi_denetimi.py",
+    "src/db/sema_",                   # gerçek şema: sema_tablolar / sema_kimlik / sema_ek
+    "src/db/baglanti.py",
+    "src/db/dialect.py",
+    "src/db/privacy.py",              # hesap silme / dışa aktarma
+    "src/auth.py",
+    "src/privacy/consent.py",
+    "src/llm_telemetry.py",           # sıfır-PHI telemetri
+    "render.yaml",                    # üretim ayarları
+    ".github/workflows/ci.yml",       # bağımsız son savunma hattı
+)
+
 # Gated only when the file does not exist yet (i.e. a brand-new unit).
 GATED_NEW_FILE_PREFIXES = (
     "src/",
@@ -90,7 +112,11 @@ def _normalise(rel: str) -> str:
     rel = rel.strip().replace("\\", "/")
     while rel.startswith("./"):
         rel = rel[2:]
-    return rel.lstrip("/")
+    rel = rel.lstrip("/")
+    if not rel:
+        return rel
+    # Görev 56: `src/../src/db/x.py` ve büyük/küçük harf (Windows dosya sistemi duyarsız) kapıyı atlatmasın.
+    return posixpath.normpath(rel).casefold()
 
 
 def _relative_path(raw: str | None) -> str | None:
@@ -126,6 +152,7 @@ def _gate_allows(rel: str) -> bool:
     if datetime.now(timezone.utc) >= expires:
         return False
 
+    rel = _normalise(rel)
     approved = gate.get("paths")
     if not isinstance(approved, list):
         return False
@@ -138,14 +165,26 @@ def _gate_allows(rel: str) -> bool:
     return False
 
 
-def _gate_reason(rel: str) -> str | None:
-    """Return why this path is gated, or None when it is free to edit."""
+def _kapi_dayanagi_mi(rel: str) -> bool:
+    for entry in GATED_KAPI_DAYANAKLARI:
+        if rel == entry or rel.startswith(entry) and (entry.endswith("/") or entry.endswith("_")):
+            return True
+    return False
+
+
+def _statik_neden(rel: str) -> str | None:
+    """Dosya sistemine bakmayan sınıflandırma (yeni-dosya dalı hariç). `_gate_reason` istisna verirse yedek olarak
+    kullanılır: korumalı yolda hook istisnası reddedilir (fail-closed)."""
+    rel = _normalise(rel)
     if rel == GATE_REL:
         return (
             "The architecture gate file itself cannot be edited with file tools. "
             "It is opened from a terminal by the Founder:\n"
             "  python .claude/hooks/architecture_gate.py --approve --paths <path> --reason \"...\""
         )
+
+    if _kapi_dayanagi_mi(rel):
+        return f"`{rel}` is part of the gate itself or its enforcement chain (hooks, settings, git hooks, schema/identity/privacy core)"
 
     if rel.endswith(".md"):
         return None
@@ -167,6 +206,18 @@ def _gate_reason(rel: str) -> str | None:
     for entry in GATED_CLINICAL_DATA:
         if rel == entry or (entry.endswith("/") and rel.startswith(entry)):
             return f"`{rel}` is clinical rule/evidence data (`{entry}`): it decides or documents a safety outcome"
+
+    return None
+
+
+def _gate_reason(rel: str) -> str | None:
+    """Return why this path is gated, or None when it is free to edit."""
+    rel = _normalise(rel)
+    neden = _statik_neden(rel)
+    if neden:
+        return neden
+    if rel.endswith(".md") or any(rel.startswith(prefix) for prefix in NEVER_GATED_PREFIXES):
+        return None
 
     for prefix in GATED_NEW_FILE_PREFIXES:
         if rel.startswith(prefix) and not (REPO_ROOT / rel).exists():
@@ -233,9 +284,18 @@ def _run_hook() -> int:
         if not rel:
             _allow()
             return 0
-        why = _gate_reason(rel)
-        if why and not _gate_allows(rel):
-            raise Blocked(_denial_message(rel, why))
+        # Görev 56: korumalı yolda hook istisnası REDDEDİLİR (fail-closed); korumasız yolda dış `except` izin verir.
+        try:
+            why = _gate_reason(rel)
+        except Exception:
+            why = _statik_neden(rel)
+        if why:
+            try:
+                izinli = _gate_allows(rel)
+            except Exception:
+                izinli = False
+            if not izinli:
+                raise Blocked(_denial_message(rel, why))
     except Blocked as exc:
         _deny(str(exc))
         return 0

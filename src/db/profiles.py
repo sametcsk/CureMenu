@@ -351,19 +351,41 @@ def iletisim_guncelle_db(
             sahibi = kimlik_cozumle(_conn, yeni_eposta)
             if sahibi and sahibi != account_id:
                 raise EpostaCakismasi("Bu e-posta adresi zaten kayıtlı.")
-        mevcut = _conn.execute("SELECT email FROM profiles WHERE account_id = ?", (account_id,)).fetchone()
+        mevcut = _conn.execute("SELECT email, telefon FROM profiles WHERE account_id = ?", (account_id,)).fetchone()
         if mevcut is None:
             raise ValueError("hesap bulunamadı")
+        email_degisti = bool(yeni_eposta) and yeni_eposta != (mevcut[0] or "").lower()
+        # Telefonsuz hesapta JWT `sub` e-postadır; değişince eski `sub` altındaki takma kimlikli sayaçlar (D-017) yeni
+        # `sub`'dan türetilemez. Aynı işlemde silinir. Telefonlu hesapta `sub` değişmez, dokunulmaz.
+        eski_kimlik = (mevcut[0] or None) if (email_degisti and not mevcut[1]) else None
         try:
             if yeni_eposta:
                 _conn.execute("UPDATE profiles SET email = ? WHERE account_id = ?", (yeni_eposta, account_id))
             if kullanici_adi:
                 _conn.execute("UPDATE profiles SET kullanici_adi = ? WHERE account_id = ?", (kullanici_adi, account_id))
+            if eski_kimlik:
+                _eski_sayaclari_sil(_conn, eski_kimlik)
             _conn.commit()
         except sqlite3.IntegrityError as exc:  # yarış: UNIQUE indeks
             _conn.rollback()
             raise EpostaCakismasi("Bu e-posta adresi zaten kayıtlı.") from exc
-    return {"email_degisti": bool(yeni_eposta) and yeni_eposta != (mevcut[0] or "").lower()}
+        except Exception:
+            _conn.rollback()
+            raise
+    return {"email_degisti": email_degisti, "eski_kimlik": eski_kimlik}
+
+
+def _eski_sayaclari_sil(conn: sqlite3.Connection, eski_kimlik: str) -> None:
+    """Eski `sub` anahtarlı `llm_usage` ve `analytics_events` satırlarını çağıranın işleminde siler (commit yok)."""
+    from src.analytics import pseudonymous_account_id
+    from src.llm_telemetry import anonymize_account
+
+    conn.execute("DELETE FROM llm_usage WHERE anon_user_id = ?", (anonymize_account(eski_kimlik),))
+    try:
+        analitik_id = pseudonymous_account_id(eski_kimlik)
+    except ValueError:  # anahtar yoksa bu hesaba bağlı olay da yazılamamıştır
+        return
+    conn.execute("DELETE FROM analytics_events WHERE anonymous_user_id = ?", (analitik_id,))
 
 
 # --- Admin destekli şifre sıfırlama (Görev 28-3; alembic 20261017_0021) -----------------------------------------
