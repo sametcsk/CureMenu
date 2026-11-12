@@ -16,6 +16,7 @@ from src.models import AlternativeMealsPayload, FridgeScanRequest, GeriBildirimR
 from src.database import get_db, etkilesim_logla, klinik_karar_kaydet, artifact_kaydet, artifact_getir, media_kaydet
 from src.auth import get_current_account_id, get_current_user
 from src.db.billing import KotaAsildi
+from src.db.dialect import VeritabaniMesgul
 from src.db.meal_status import alternatif_sakla
 from src.quota_gate import kota_tuket_veya_reddet
 from src.messages import (
@@ -1234,7 +1235,7 @@ async def upload_health_record(
         )
         
         return {"success": True, "ozet": ozet, "lab_report_date": lab_report_date}
-    except KotaAsildi:
+    except (KotaAsildi, VeritabaniMesgul):  # VeritabaniMesgul: kilit alınamadı -> uygulama handler'ı 503 + Retry-After (Görev 55)
         # Ticari ret, altyapı arızası değil: aşağıdaki genel `except`'e düşerse kullanıcı
         # 429 yerine "servis şu anda okunamadı" (503) görürdü. Uygulama düzeyindeki
         # `@app.exception_handler(KotaAsildi)` doğru gövdeyi üretsin diye yukarı bırakılır.

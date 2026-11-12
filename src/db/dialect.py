@@ -31,6 +31,13 @@ class VeritabaniBaglantiHatasi(RuntimeError):
     """Sabit metinli bağlantı hatası; DSN ve sürücü ayrıntısı taşımaz."""
 
 
+class VeritabaniMesgul(RuntimeError):
+    """Yazıcı kilidi süre içinde alınamadı (Görev 55); sabit metinli, sürücü ayrıntısı taşımaz. API'de 503 + Retry-After."""
+
+    def __init__(self) -> None:
+        super().__init__("Veritabanı şu an meşgul.")
+
+
 def postgres_mi() -> bool:
     url = (getattr(settings, "CUREMENU_DATABASE_URL", None) or "").strip().lower()
     return url.startswith(_PG_ONEKLERI)
@@ -188,11 +195,16 @@ def yazici_kilidi(conn) -> Iterator[None]:
     """İşlem başında genel yazıcı kilidi: SQLite `BEGIN IMMEDIATE` / PG tek `pg_advisory_xact_lock`."""
     if isinstance(conn, PgBaglanti):
         conn._ham.execute("SELECT pg_advisory_xact_lock(%s)", (GENEL_YAZICI_KILIDI,))
-    else:
+    elif not conn.in_transaction:
+        # Çağıranın açık işlemi varsa işlemi o sahiplenmiştir: iç içe BEGIN denenmez (eski davranış).
+        # Sınır: açık işlem yalnız SELECT ile başlamışsa yazıcı kilidi yoktur (mevcut çağıranlarda böylesi bulunmadı).
+        # Aksi halde kilit alınamazsa HATA verilir; kilitsiz sürmek çift harcamaya yol açardı (Görev 55, D-013).
         try:
             conn.execute("BEGIN IMMEDIATE")
-        except sqlite3.OperationalError:
-            pass
+        except sqlite3.OperationalError as hata:
+            if "locked" in str(hata).lower() or "busy" in str(hata).lower():
+                raise VeritabaniMesgul() from None
+            raise  # disk dolu / bozuk dosya gibi gerçek hatalar "meşgul" diye gizlenmez
     yield
 
 

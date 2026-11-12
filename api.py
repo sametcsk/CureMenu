@@ -24,10 +24,11 @@ from src import messages
 from src.config import settings
 from src.privacy.consent import RizaGerekli
 from src.messages import (
-    COK_FAZLA_ISTEK, kota_asildi_metni, kullanici_hatasi, POSITIONING_TAGLINE,
+    COK_FAZLA_ISTEK, VERITABANI_MESGUL, kota_asildi_metni, kullanici_hatasi, POSITIONING_TAGLINE,
     TIBBI_FERAGAT, TIBBI_FERAGAT_KISA, ONBOARDING_ORNEK_SORULAR
 )
 from src.db.billing import KotaAsildi
+from src.db.dialect import VeritabaniMesgul
 from src.quota_gate import iade_gerekir_mi, istek_fis_defteri_ac, kota_iade_et
 from src.ilac_etkilesim import YAYGIN_ILACLAR
 from src.routers import analytics, auth, profile, chat, tools, governance, grocery, privacy, beta_admin, media, dietitians, legal, consent, budget, foods, chat_v2
@@ -171,6 +172,11 @@ async def kota_asildi_handler(request: Request, exc: KotaAsildi):
         status_code=429,
         content={"detail": kota_asildi_metni(exc.islem, exc.sifirlanma_tarihi)},
     )
+
+@app.exception_handler(VeritabaniMesgul)
+async def veritabani_mesgul_handler(request: Request, exc: VeritabaniMesgul):
+    """Yazıcı kilidi alınamadı (Görev 55): fail-closed, kota/jeton değişmedi; istemci kısa süre sonra yeniden dener."""
+    return JSONResponse(status_code=503, content={"detail": VERITABANI_MESGUL}, headers={"Retry-After": "2"})
 
 @app.exception_handler(RizaGerekli)
 async def riza_gerekli_handler(request: Request, exc: RizaGerekli):
