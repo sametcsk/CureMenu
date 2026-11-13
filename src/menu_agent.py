@@ -10,7 +10,8 @@ from src.logger import get_logger
 from src.messages import (
     MENU_ANALIZ_DOGRULANAMADI, MENU_BOLUM_BASLIKLARI, MENU_BOS, MENU_DOGRULANAMADI_ACIKLAMA,
     MENU_AD_OKUNAMADI, MENU_DOGRULANAMADI_BASLIK, MENU_GEREKCE_DIKKAT, MENU_GEREKCE_DOGRULANAMADI, MENU_GEREKCE_KISIT,
-    ICERIK_BELIRSIZ_MESAJI, INTOLERANS_LISTE_DISI, MENU_GEREKCE_ILAC_BELIRSIZ, MENU_GEREKCE_OLASI, MENU_GEREKCE_TAHMIN, MENU_NOTU, garson_sorusu, unresolved_profil_hatasi,
+    ICERIK_BELIRSIZ_MESAJI, INTOLERANS_LISTE_DISI, MENU_GEREKCE_ILAC_BELIRSIZ, MENU_GEREKCE_MODEL, MENU_GEREKCE_OLASI, MENU_GEREKCE_TAHMIN,
+    MENU_GEREKCE_YOKLUK, MENU_NOTU, garson_sorusu, unresolved_profil_hatasi,
 )
 from src.models import MenuAnalizi, MenuSonucu, MenuSonucYemegi, MufettisKarari
 from src.presentation import klinik_sayilari_temizle
@@ -253,26 +254,27 @@ def menu_yapisal_analiz(ham_metin: str, snapshot) -> MenuSonucu:
         tavan_yukseltti = SINIF_SIRASI.index(tavan) > SINIF_SIRASI.index(aday_det)
         aday_det = _en_kotu(aday_det, tavan)
         sinif = _en_kotu(y.sinif, aday_mufettis, aday_det, mufettis_tavani)
-        kaynak = ("deterministik" if sinif == aday_det and sinif != y.sinif
-                  else "mufettis" if sinif == aday_mufettis and sinif != y.sinif else "model")
-        if ihlaller:
+        # Görev 62 K3: seviye ve gerekçe aynı kaynaktan. Gerekçe deterministik seviyeden sabit metinle kurulur; LLM
+        # (model/müfettiş) daha temkinliyse sabit MENU_GEREKCE_MODEL eklenir — seviye düşmez, modelin klinik cümlesi gitmez.
+        llm_yukseltti = SINIF_SIRASI.index(sinif) > SINIF_SIRASI.index(aday_det)
+        kaynak = ("deterministik" if not llm_yukseltti and sinif != "uygun"
+                  else "mufettis" if sinif in {aday_mufettis, mufettis_tavani} and sinif != y.sinif else "model")
+        if ihlaller or (tavan_yukseltti and tavan == "kacin"):
             ihlal_sayisi += 1
             gerekce = MENU_GEREKCE_KISIT
         elif belirsiz:
             gerekce = ICERIK_BELIRSIZ_MESAJI
-        elif tavan_yukseltti and tavan == "kacin" and sinif == "kacin":
-            ihlal_sayisi += 1
-            gerekce = MENU_GEREKCE_KISIT
-        elif tavan_yukseltti and tavan == "teyit" and sinif == "teyit":
-            gerekce = MENU_GEREKCE_OLASI
-        elif sinif == "dogrulanamadi":
+        elif aday_det == "dogrulanamadi":
             gerekce = MENU_GEREKCE_DOGRULANAMADI
-        elif sinif == "dikkatli" and dikkat and y.sinif == "uygun":
+        elif aday_det == "dikkatli":
             gerekce = MENU_GEREKCE_DIKKAT
-        elif sinif == "teyit" and olasi:
-            gerekce = MENU_GEREKCE_OLASI
-        elif sinif == "teyit" and not gerekce:
-            gerekce = MENU_GEREKCE_TAHMIN
+        elif aday_det == "teyit":
+            gerekce = (MENU_GEREKCE_OLASI if olasi or tavan_yukseltti else MENU_GEREKCE_TAHMIN if kaynak_beyan == "tahmin"
+                       else MENU_GEREKCE_YOKLUK if yokluk_belirsiz else "")
+        elif llm_yukseltti:
+            gerekce = ""
+        if llm_yukseltti:
+            gerekce = f"{MENU_GEREKCE_MODEL} {gerekce}".strip()
         if ilac_belirsiz and sinif in {"teyit", "dikkatli"}:
             gerekce = f"{gerekce} {MENU_GEREKCE_ILAC_BELIRSIZ}".strip()
         if fc.liste_disi_belirsiz and sinif in {"teyit", "dikkatli"}:  # Görev 44: kalıtsal/genel fruktoz, listede olmayan yemek "Emin değilim"

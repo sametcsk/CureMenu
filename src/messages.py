@@ -100,7 +100,11 @@ MENU_GEREKCE_DOGRULANAMADI = "Malzemeleri belirlenemedi."
 MENU_GEREKCE_KISIT = "Profilinizdeki bir kısıtla uyuşmuyor."
 MENU_GEREKCE_DIKKAT = "Profilinizdeki bir dikkat notuyla ilgili olabilir."
 MENU_GEREKCE_ILAC_BELIRSIZ = "Emin değilim: kayıtlı ilacınızın bu yemekle etkileşimi doğrulanamadı; hekim veya eczacınıza danışın."
-MENU_GEREKCE_OLASI = "Bu yemek, kısıtladığınız bir malzemeyle sıkça hazırlanır (sos, marine ya da hamur); garsona sorun."
+# Görev 62 K3: seviyeyi menü yorumlayıcısı (LLM) yükselttiyse gerekçe sabittir; modelin klinik cümlesi gösterilmez.
+MENU_GEREKCE_MODEL = ("Menü yorumlayıcısı bu yemeği daha temkinli sınıfladı; bu sınıf kayıtlı kurallarınızdan değil, menü "
+                      "metninin yorumundan geliyor. İçeriğini garsona sorun.")
+MENU_GEREKCE_YOKLUK = "Menüde çıkarıldığı yazan bir malzemenin gerçekten yer almadığı doğrulanamadı; garsona sorun."
+MENU_GEREKCE_OLASI ="Bu yemek, kısıtladığınız bir malzemeyle sıkça hazırlanır (sos, marine ya da hamur); garsona sorun."
 # Alerji profili + içeriği bilinmeyen yemek: fail-closed (gerekçe kodu ICERIK_BELIRSIZ).
 ICERIK_BELIRSIZ_MESAJI = ("İçeriği bilinmediği için alerjin açısından güvenli kabul edemiyoruz; "
                           "restorana içeriği ve çapraz bulaşı sor.")
