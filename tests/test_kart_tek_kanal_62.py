@@ -84,7 +84,20 @@ def test_kart_metni_tum_gerekceleri_yazar_taslak_notu_kaybolmaz():
     assert "Birinci gerekçe." in metin and TASLAK_KURAL_NOTU in metin
 
 
-@pytest.mark.parametrize("dosya",["src/routers/chat.py", "src/curebot_v2/ajan.py"])
+def test_kart_metni_ilac_dipnotu_ve_kombinasyon_notunu_bir_kez_yazar():
+    """Odaklı inceleme ORTA-1: `ilac_dipnotlari` (M10, metin AYNEN) ve `kombinasyon_notlari` gerekçe dışında taşınır;
+    kart olaydan düşünce metinde de yoksa hiçbir kanalda kalmaz. Profile bağlıdır (her kartta aynı) → metinde bir kez."""
+    from src import chat_guvenlik as cg
+    from src.quality.besin_karari import DIKKAT, KACIN, KararKarti
+
+    tg = cg.TurGuvenligi(snapshot=None, ilaclar=[])
+    ek = {"ilac_dipnotlari": ("Dipnot A.",), "kombinasyon_notlari": ("Kombinasyon B.",)}
+    metin = cg.kart_metni(tg, [KararKarti(yemek="ceviz", karar=KACIN, gerekce=("G1.",), **ek),
+                               KararKarti(yemek="elma", karar=DIKKAT, gerekce=("G2.",), **ek)])
+    assert metin.count("Dipnot A.") == 1 and metin.count("Kombinasyon B.") == 1, metin
+
+
+@pytest.mark.parametrize("dosya", ["src/routers/chat.py", "src/curebot_v2/ajan.py"])
 def test_karar_kisa_cevabi_yalniz_kart_metni_uzerinden(dosya):
     """Yazıcı tek: kartları metne yazan her yol `kart_metni`'nden geçer (kayıt atlanamaz)."""
     from pathlib import Path

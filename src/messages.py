@@ -468,7 +468,11 @@ def karar_kisa_cevabi(kartlar: list[dict]) -> str:
         # Görev 62 K4: metin tek kanal (kart olayı tekrar gönderilmez) → kartın TÜM gerekçeleri (taslak/eczacı notu dahil).
         gerekce = " ".join(dict.fromkeys(g for g in k["gerekce"] if g))
         satirlar.append(f"- **{k['yemek']}: {k['karar']}**" + (f" — {gerekce}" if gerekce else ""))
+    # İlaç dipnotu (M10, AYNEN) ve kombinasyon notu profile bağlı (her kartta aynı) → bir kez. `tur_sorulmali` arayüz
+    # bayrağıdır; içeriği ilgili yemeğin gerekçesinde zaten var (FISTIK_TURU_BELIRTILMEMIS / INTOLERANS_TUR_SOR).
+    notlar = dict.fromkeys(n for k in kartlar for n in (*k.get("ilac_dipnotlari", ()), *k.get("kombinasyon_notlari", ())) if n)
     return ("Kayıtlı profiline göre kural motorunun kararı:\n" + "\n".join(satirlar)
+            + "".join(f"\n\n{n}" for n in notlar)
             + "\n\nMiktar ve kişisel durumun için hekimine ya da diyetisyenine danış. "
               "İstersen bunun yerine profiline uygun bir alternatif önerebilirim.")
 
