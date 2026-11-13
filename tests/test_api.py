@@ -1651,7 +1651,10 @@ def test_chat_allergy_declaration_is_not_treated_as_food_conflict(client, monkey
         raise AssertionError("Safe profile declaration should use the natural path")
         yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
-    monkeypatch.setattr("src.routers.chat.generate_curebot_natural_answer", natural_answer)
+    # Görev 62 K1: Kaçın düzeyi profil (fındık) doğal yolda havuz üreticisini kullanır; serbest üretici çağrılmaz.
+    monkeypatch.setattr("src.routers.chat.havuz_cevabi", natural_answer)
+    monkeypatch.setattr("src.routers.chat.generate_curebot_natural_answer",
+                        lambda *a, **k: (_ for _ in ()).throw(AssertionError("Kaçın düzeyi profil serbest üretime gitmez")))
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", should_not_run)
     response = client.post(
         "/api/chat",
@@ -1684,11 +1687,13 @@ def test_chat_family_followup_and_nutrition_overwhelm_use_structured_context(cli
 
     generated_calls = []
 
-    def natural_answer(plan, _snapshot, _message, _safety_context="", conversation_context=None, resolved_turn=None, food_constraints=None, repair_feedback=None):
-        generated_calls.append((plan, conversation_context))
-        if plan.intent == "meal_followup":
+    # Görev 62 K1: profil Kaçın düzeyi (KBH + warfarin) → doğal yol havuz üreticisinden; yerel etiketler (niyet,
+    # önceki öğün) havuz üreticisine aynen ulaşır. Serbest üretici çağrılmaz.
+    def natural_answer(_havuz, _message, _feedback, niyet="", onceki_ogun="", son_oneriler=()):
+        generated_calls.append((niyet, onceki_ogun, tuple(son_oneriler)))
+        if niyet == "meal_followup":
             return "Önceki akşam öğününü tamamlayalım.\n\n- **Ekmek:** İçeriği net, ölçülü bir seçenek kullanabilirsiniz."
-        if plan.intent == "emotional_support":
+        if niyet == "emotional_support":
             return "Bu kadar çok ayrıntıyı düşünmek yorucu olabilir.\n\n- **Tek adım:** Şimdilik yalnızca bir sonraki öğünü birlikte seçelim."
         return "Aile için sade bir akşam öğünü seçelim.\n\n- **Fırında sebzeli tavuk:** Protein ve sebzeyi birlikte hazırlayabilirsiniz."
 
@@ -1696,7 +1701,9 @@ def test_chat_family_followup_and_nutrition_overwhelm_use_structured_context(cli
         raise AssertionError("Structured everyday context should bypass the model graph")
         yield _state  # async üreteç: çağrılınca korutin değil, yinelenince hata
 
-    monkeypatch.setattr("src.routers.chat.generate_curebot_natural_answer", natural_answer)
+    monkeypatch.setattr("src.routers.chat.havuz_cevabi", natural_answer)
+    monkeypatch.setattr("src.routers.chat.generate_curebot_natural_answer",
+                        lambda *a, **k: (_ for _ in ()).throw(AssertionError("Kaçın düzeyi profil serbest üretime gitmez")))
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", should_not_run)
 
     dinner = client.post(
@@ -1721,16 +1728,12 @@ def test_chat_family_followup_and_nutrition_overwhelm_use_structured_context(cli
     assert "Böbrek hastalığında" not in asistan_metni
     assert "event: karar_karti" in followup.text and "Böbrek hastalığında besin seçimi" in followup.text
     assert "yorucu olabilir" in overwhelmed.text
-    assert [call[0].intent for call in generated_calls] == [
+    assert [call[0] for call in generated_calls] == [
         "meal_recommendation",
         "meal_followup",
         "emotional_support",
     ]
-    followup_context = generated_calls[1][1]
-    assert followup_context.last_intent == "meal_recommendation"
-    assert followup_context.last_meal_context == "dinner"
-    assert followup_context.last_target_scope == "family"
-    assert followup_context.recent_suggestion_topics == ("Fırında sebzeli tavuk",)
+    assert generated_calls[1][1:] == ("dinner", ("Fırında sebzeli tavuk",))
 
 
 def test_chat_router_uses_semantic_triage_plan_before_graph(client, monkeypatch):

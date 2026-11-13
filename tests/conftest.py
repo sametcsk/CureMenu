@@ -282,6 +282,11 @@ def disable_external_curebot_generation(monkeypatch):
         lambda diseases: ", ".join(str(item) for item in diseases) if diseases else "Bilinen hastalık yok",
     )
     monkeypatch.setattr("src.routers.chat.generate_curebot_natural_answer", lambda *_args, **_kwargs: "")
+
+    def _havuz_modeli_yok(*_args, **_kwargs):  # Görev 62 K1: havuz yolunun eşi — model yok → boş taslak (merdivene düşer)
+        raise RuntimeError("test: havuz modeli yok")
+
+    monkeypatch.setattr("src.sohbet_oneri.secim_uret", _havuz_modeli_yok)
     monkeypatch.setattr(
         "src.routers.chat.plan_curebot_semantically",
         lambda message, conversation=None, target="self", profile_names=None, health_flags=None: classify_intent_plan(

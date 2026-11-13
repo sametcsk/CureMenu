@@ -39,6 +39,7 @@ from src.chat_guvenlik import (
     kisit_kartlari, notr_cevap, tur_baslat, uygunluk_cevabi,
 )
 from src.llm import kalan_sure
+from src.sohbet_oneri import havuz_cevabi, havuz_hazirla
 from src.quality.evidence import (
     SafetyFinding,
     carry_findings_without_new_evidence,
@@ -1348,31 +1349,24 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
         "meal_recommendation", "meal_followup", "dessert_craving", "coffee_habit",
         "explanation_followup", "emotional_support", "product_question",
     } and not plan_requires_safety_gate(intent_plan):
-        # Central food constraints for the generative food intents: the
-        # generator is TOLD which deterministically-verified foods to avoid
-        # (food terms only, never raw disease/allergy names), then an unsafe
-        # draft is REPAIRED (bounded) rather than immediately dropped to a
-        # template. The deterministic safety gate itself is unchanged.
+        # Generative food intents: the generator is TOLD which verified foods to avoid (food terms only), an unsafe draft
+        # is REPAIRED (bounded), the deterministic gate is unchanged. Görev 62 K1: Kaçın düzeyi profilde (motorun
+        # yüklemi) besin adları motorun aday havuzundan gelir (src/sohbet_oneri.py); diğer profiller serbest üretim.
         food_constraints = resolve_food_constraints_from_snapshot(snapshot)
         if engel := otomatik_uretim_engeli(food_constraints):  # Görev 44: kalıtsal/genel fruktozda LLM öğün önerisi üretilmez
             return _sabit_yanit(engel, "fruktoz_uretim_engeli", intent_plan, resolved_turn)
+        havuz = await havuz_hazirla(tg, intent_plan, food_constraints)  # dar havuz → taslak yok → aşağıdaki merdiven
 
         async def _generate_natural(feedback):
-            return await asyncio.wait_for(
-                run_in_threadpool(
-                    generate_curebot_natural_answer,
-                    intent_plan,
-                    snapshot,
-                    req.mesaj,
-                    ("Önceki konuşma bağlamı yerel etiketlerle mevcut. " if conversation_context.has_previous_turn else "")
-                    + "".join(f"Kural kararı (çelişme): {k.yemek}={k.karar}. " for k in kisit_kartlari(tg)),
-                    conversation_context,
-                    resolved_turn,
-                    food_constraints,
-                    feedback,
-                ),  # Görev 62 K2: tek süre kaynağı isteğin son tarihi (sabit 6 sn değil); dolunca fail-closed
-                timeout=max(0.0, kalan if (kalan := kalan_sure()) is not None else settings.CHAT_TOPLAM_SURE_SN),
-            )
+            uretici = (havuz_cevabi, havuz, req.mesaj, feedback, intent_plan.intent,  # yerel etiketler (PHI değil)
+                       conversation_context.last_meal_context or "", conversation_context.recent_suggestion_topics
+                       ) if havuz is not None else (
+                generate_curebot_natural_answer, intent_plan, snapshot, req.mesaj,
+                ("Önceki konuşma bağlamı yerel etiketlerle mevcut. " if conversation_context.has_previous_turn else "")
+                + "".join(f"Kural kararı (çelişme): {k.yemek}={k.karar}. " for k in kisit_kartlari(tg)),
+                conversation_context, resolved_turn, food_constraints, feedback)
+            return await asyncio.wait_for(  # Görev 62 K2: tek süre kaynağı isteğin son tarihi (sabit 6 sn değil); dolunca fail-closed
+                run_in_threadpool(*uretici), timeout=max(0.0, kalan if (kalan := kalan_sure()) is not None else settings.CHAT_TOPLAM_SURE_SN))
 
         if normalized_message(req.mesaj).strip() in {"öner", "oner", "alternatif", "başka", "baska", "detay", "tarif"} and not sohbet_gecmisi:
             natural_answer = "Neye alternatif istediğini tam çıkaramadım. İstersen tatlı, kahvaltı ya da akşam yemeği olarak uyarlayabilirim."

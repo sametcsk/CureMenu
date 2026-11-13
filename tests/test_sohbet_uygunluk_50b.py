@@ -570,6 +570,8 @@ def test_v1_http_orta1_kisitli_profilde_dogal_yol_istisnasi_loglanir_notr_doner(
     monkeypatch.setattr("src.routers.chat.langgraph_app.astream", graf_calisti)
     monkeypatch.setattr("src.routers.chat.generate_curebot_natural_answer",
                         lambda *a, **k: (_ for _ in ()).throw(RuntimeError("sağlayıcı")))
+    # Görev 62 K1: Kaçın düzeyi profil (fındık) havuz yolundan üretir; üreticiden kaçan istisna aynı işleyiciye düşmeli.
+    monkeypatch.setattr("src.routers.chat.havuz_cevabi", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("sağlayıcı")))
     login_with_profile(client, "5555050108", "Dogal Istisna", alerjiler=["fındık"])
     with caplog.at_level(logging.ERROR, logger="src.routers.chat"):
         r = client.post("/api/chat", json={"mesaj": "Bu akşam hafif ve pratik ne yiyebilirim?", "kimin_icin": "kendim"})

@@ -431,6 +431,9 @@ ARAMA_TASLAK_MESAJI = "Bu yemek için değerler diyetisyen onayı bekliyor; onay
 ARAMA_KISIT_MESAJI = "Bu yemek profilindeki bir kısıt (alerji/hastalık/ilaç) nedeniyle gösterilmiyor."
 ARAMA_PROFIL_GEREKLI = "Standart yemek değerleri için önce profilini oluştur."
 
+# Görev 62 K1: Kaçın düzeyi profilde öneri, motorun aday havuzundan.
+HAVUZ_DIKKAT_NOTU = "Bu seçenek kayıtlı profilin için temkin gerektirir; miktar ve zamanlama için hekimine ya da diyetisyenine danış."
+
 # CureBot güvenlik yamaları (Görev 25c)
 NOTR_HATA_CEVABI = ("Şu an bu soruya güvenilir bir cevap hazırlayamıyorum. Birazdan tekrar dener misin? "
                     "Ani ya da şiddetli bir belirtin (göğüs ağrısı, nefes darlığı, bayılma gibi) varsa beklemeden 112'yi ara.")
