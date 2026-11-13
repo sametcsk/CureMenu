@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
-from src.messages import YOKLUK_LISTESI_BELIRSIZ
+from src.messages import KISIT_CAKISMASI_GENEL, YOKLUK_LISTESI_BELIRSIZ
+from src.presentation import format_rule_risks_for_user
 from src.medical_knowledge.bioportal_client import BioPortalClient
 from src.medical_knowledge.medication_rules import kural_metni
 from src.medical_knowledge.normalizer import MedicationNormalizer
@@ -96,7 +97,9 @@ def _kural_motoru_degerlendirmesi(
         [item_name],
     )
     if constraint_result["found_risks"]:
-        return HealthAssessment("avoid", constraint_result["found_risks"][0])
+        # Görev 64: kural mesajı iç etiket olabilir ("Kesin İhlal"); kullanıcı metni mesaj politikasından.
+        neden = format_rule_risks_for_user(constraint_result["found_risks"])  # boş öğeler süzülür
+        return HealthAssessment("avoid", neden[0] if neden else KISIT_CAKISMASI_GENEL)
     if medication_assessment and medication_assessment.status == "avoid":
         return medication_assessment
     if constraint_result.get("belirsiz_kacin"):  # Görev 54: Kaçın besinin yokluk listesi okunamıyor -> Emin değilim

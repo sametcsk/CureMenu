@@ -22,7 +22,8 @@ from src.database import (
 from src.auth import get_current_account_id, get_current_user
 from src.quota_gate import kota_tuket_veya_reddet
 from src.llm_telemetry import set_llm_context, update_llm_context
-from src.messages import CIKIS_GUVENLI_DEGIL, GUARDRAIL_UYARI, PROFIL_GEREKLI, TIBBI_TESHIS_REDDI, cozumsuz_alerji_uyarisi
+from src.messages import (CIKIS_GUVENLI_DEGIL, GUARDRAIL_UYARI, PROFIL_GEREKLI, TIBBI_TESHIS_REDDI, cozumsuz_alerji_uyarisi,
+                          guvenlik_ret_cevabi)
 from src.governance.decision import build_decision_record, calculate_confidence
 from src.agent_state import create_initial_state
 from src.memory import hafizadakini_getir
@@ -43,8 +44,8 @@ from src.sohbet_oneri import havuz_cevabi, havuz_hazirla
 from src.quality.evidence import (
     SafetyFinding,
     carry_findings_without_new_evidence,
+    bulgu_satirlari,
     coerce_finding,
-    render_finding,
 )
 from src.logger import get_logger, log_failure
 from src.config import settings
@@ -749,14 +750,7 @@ def _explicit_input_safety_answer(context: CureBotResponseContext) -> ResponseDe
     confirmed = tuple(item for item in findings if item.evidence_level == "CONFIRMED")
     if not confirmed:
         return None
-    risk_lines = "\n".join(f"- {render_finding(finding)}" for finding in confirmed)
-    answer = (
-        "Bu seçeneği mevcut haliyle önermiyorum. Profilinizle şu açık çakışmalar bulundu:\n"
-        f"{risk_lines}\n\n"
-        "Bu malzemeleri kullanmadan hazırlanmış bir alternatif seçin. İsterseniz aynı öğünün kayıtlı "
-        "alerjenleri içermeyen bir alternatifini önerebilirim."
-    )
-    return ResponseDecision(answer=answer, findings=findings)
+    return ResponseDecision(answer=guvenlik_ret_cevabi(bulgu_satirlari(confirmed)), findings=findings)
 
 def _is_weekly_plan_recall(text: str) -> bool:
     return any(cue in text for cue in (
@@ -871,7 +865,7 @@ def _menu_recall_answer(log: dict, snapshot: ResolvedProfileSnapshot) -> Respons
     findings = _artifact_evidence_findings(metadata, snapshot, "menu_analysis")
     relevant = tuple(item for item in findings if item.evidence_level != "CLEAR")
     if relevant:
-        bullets = "\n".join(f"- {render_finding(item)}" for item in relevant[:6])
+        bullets = "\n".join(f"- {s}" for s in bulgu_satirlari(relevant)[:6])
         return ResponseDecision(
             answer=f"{label} için geçen menü analizindeki yapılandırılmış bulgular:\n{bullets}",
             findings=findings,
@@ -965,7 +959,7 @@ def _artifact_followup_decision(context: CureBotResponseContext) -> ResponseDeci
             ),
             findings=inherited,
         )
-    bullets = "\n".join(f"- {render_finding(item)}" for item in relevant[:6])
+    bullets = "\n".join(f"- {s}" for s in bulgu_satirlari(relevant)[:6])
     return ResponseDecision(
         answer=(
             "Önceki analizdeki kanıt düzeyini değiştirmeden daha güvenli seçim için şu bulguları koruyorum:\n"

@@ -410,9 +410,16 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
         karar, gerekce, kimlik = KISIT_YOK, [KISIT_YOK_NOTU], ["rules:no_match"]
     kimlikler = {e.get("rule_id") for e in fc.evidence}
     yalin_fistik = {"allergy-peanut:v1", "allergy-pistachio:v1", "allergy-pine_nut:v1"} <= kimlikler  # üç tür birlikte = tür belirtilmemiş
+    # Görev 64 inceleme ORTA-1: kombinasyon notu kartın kimliklerine değil besinin eşleştiği BÜTÜN kurallara bakar; kesin
+    # (alerji) kural hastalık kuralını kart kimliğinden düşürse de not düşmez. Kartın kimlik/gerekçesi değişmez.
+    _, eslesen_kurallar = _gerekce(fc, tuple(dict.fromkeys((*kesin, *temkin, *teyit, *belirsiz))))
+    # Terimsiz (profil geneli, ör. KBH) kanıt her besine uygulanır: koşulsuz katılır (odaklı inceleme ORTA-A).
+    profil_geneli = (e["rule_id"] for e in fc.evidence if e.get("rule_id") and not (e.get("terms") or e.get("term")))
+    not_kimlikleri = tuple(dict.fromkeys((*kimlik, *eslesen_kurallar, *profil_geneli)))
     return KararKarti(
         ad, karar, tuple(dict.fromkeys(gerekce)), tuple(dict.fromkeys(kimlik)), ilac_dipnotlari(ilaclar),
-        kombinasyon_notlari(hastaliklar), bool(fc.tur_sorulacak) or yalin_fistik,
+        kombinasyon_notlari(hastaliklar, kural_kimlikleri=not_kimlikleri, kisit_yok=karar == KISIT_YOK),
+        bool(fc.tur_sorulacak) or yalin_fistik,
     )
 
 

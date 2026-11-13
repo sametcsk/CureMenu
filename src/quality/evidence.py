@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Any, Literal
+import re
+from typing import Any, Iterable, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -99,14 +100,35 @@ def coerce_finding(
     return finding.model_copy(update=updates) if updates else finding
 
 
+# Alerji kuralının iç etiketi (registry `kullanici_mesaji=False`, Görev 44): kullanıcıya hiçbir yüzeyde gitmez.
+# Tek kaynak: `render_finding` ve `presentation.format_rule_risks_for_user` bu deseni kullanır (Görev 64).
+_IC_ETIKET = re.compile(r"\s*Alerji riski \(Kesin İhlal\):[ \t]*([^\n]*)", re.IGNORECASE)  # yalnız etiket SATIRI
+_SEVIYE_SIRASI = {"CONFIRMED": 0, "INFERRED-LIKELY": 1, "UNKNOWN": 2, "CLEAR": 3}
+
+
+def ic_etiketi_ayir(metin: str) -> tuple[str | None, str]:
+    """(terim, kalan): metin iç etiket satırıyla başlıyorsa etiketteki profil terimi ve etiketten SONRAKİ metin
+    (inceleme DÜŞÜK-1: ek açıklama kaybolmaz); başlamıyorsa (None, metin)."""
+    metin = str(metin or "")
+    eslesme = _IC_ETIKET.match(metin)
+    if not eslesme:
+        return None, metin.strip()
+    return eslesme.group(1).strip(), metin[eslesme.end():].strip()
+
+
+def _kullanici_aciklamasi(finding: SafetyFinding) -> str:
+    return ic_etiketi_ayir(finding.explanation)[1]
+
+
 def render_finding(value: SafetyFinding | dict[str, Any]) -> str:
+    """Tek bulgunun metni. Kullanıcı yüzeyleri bunu doğrudan değil `bulgu_satirlari` üzerinden çağırır."""
     finding = coerce_finding(value)
     restriction = finding.restriction_identifier.strip() or "kayıtlı kısıt"
     matched = finding.matched_ingredient.strip()
 
     if finding.evidence_level == "CONFIRMED":
         base = f"{matched} içeriği ile kayıtlı {restriction} kısıtı arasında eşleşme bulundu."
-        explanation = finding.explanation.strip()
+        explanation = _kullanici_aciklamasi(finding)
         return f"{base} {explanation}" if explanation and explanation not in base else base
     if finding.evidence_level == "INFERRED-LIKELY":
         subject = matched or "Bu ürün kategorisi"
@@ -120,6 +142,32 @@ def render_finding(value: SafetyFinding | dict[str, Any]) -> str:
         f"{restriction} açısından içerik bilgisi kesin karar vermek için yeterli değil; "
         "etiket veya üretici bilgisi kontrol edilmelidir."
     )
+
+
+def bulgu_satirlari(bulgular: Iterable[SafetyFinding | dict[str, Any]]) -> list[str]:
+    """Kullanıcıya giden bulgu satırları — bulgu başına TEK metin (Görev 64; menü kutusu K5 ile aynı anahtar).
+
+    1) Aynı kimlikte (`SafetyFinding.identity`) yalnız en ağır seviye kalır.
+    2) Satır anahtarı (hedef, kısıt türü, kısıt, seviye): aynı kısıtın farklı malzemeleri TEK satırda birleşir
+       (yalın "fıstık" üç kural tetikler → bir satır; malzeme adı düşmez). Seviyeler aynı satıra karışmaz.
+    3) Açıklamalar tekilleşir; iç etiket ("Kesin İhlal") yazılmaz.
+    Seviye/karar değiştirmez; yalnız metin üretir. CLEAR süzmek çağıranın işidir."""
+    agir: dict[tuple, SafetyFinding] = {}
+    for finding in sorted((coerce_finding(b) for b in bulgular),
+                          key=lambda f: _SEVIYE_SIRASI.get(f.evidence_level, 2)):
+        agir.setdefault(finding.identity, finding)
+    gruplar: dict[tuple, list[SafetyFinding]] = {}
+    for finding in agir.values():
+        anahtar = (finding.target_profile_id, finding.restriction_type,
+                   finding.restriction_identifier.casefold(), finding.evidence_level)
+        gruplar.setdefault(anahtar, []).append(finding)
+    satirlar: list[str] = []
+    for grup in gruplar.values():
+        malzemeler = ", ".join(dict.fromkeys(f.matched_ingredient.strip() for f in grup if f.matched_ingredient.strip()))
+        aciklama = " ".join(dict.fromkeys(a for a in map(_kullanici_aciklamasi, grup) if a))
+        satirlar.append(render_finding(grup[0].model_copy(update={"matched_ingredient": malzemeler,
+                                                                     "explanation": aciklama})))
+    return list(dict.fromkeys(satirlar))
 
 
 def carry_findings_without_new_evidence(

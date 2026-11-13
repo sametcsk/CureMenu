@@ -88,22 +88,24 @@ def _profile_context(profile: dict | None) -> dict[str, bool]:
 
 def format_rule_risks_for_user(risks: list[str]) -> list[str]:
     """Keep rule outcomes intact while removing internal rule-engine labels."""
+    from src.quality.evidence import ic_etiketi_ayir  # iç etiket deseni tek kaynak (Görev 64)
+
     formatted: list[str] = []
     for risk in risks:
-        allergy_match = re.match(r"Alerji riski \(Kesin İhlal\):\s*(.+)", str(risk), re.IGNORECASE)
-        if allergy_match:
-            formatted.append(f"Kayıtlı alerjenle eşleşme bulundu: {allergy_match.group(1).strip()}.")
-            continue
-        formatted.append(str(risk).strip())
-    return [item for item in formatted if item]
+        terim, kalan = ic_etiketi_ayir(str(risk))
+        etiket = "" if terim is None else (f"Kayıtlı alerjenle eşleşme bulundu: {terim}." if terim
+                                            else "Kayıtlı alerjenle eşleşme bulundu.")
+        formatted.append(" ".join(p for p in (etiket, kalan) if p))
+    return list(dict.fromkeys(item for item in formatted if item))  # ham etiket + kullanıcı metni = tek satır
 
 
 def menu_guvenlik_kutusu(analysis: str, safety: dict) -> str:
     """Menü "Profil İçin Zorunlu Güvenlik Uyarıları" kutusu (Görev 62 K5). Satır anahtarı TİPLİ, metin değil:
     kart (yemek) başına bir satır — kart tek karar kaynağı (Görev 53), bütün gerekçeleri aynı satırda; kartın adında
-    geçmeyen malzemenin bulgusu, kimliği (`SafetyFinding.identity`) başına bir satır; kart metni olan `reasons`
-    dizgisi tekrar yazılmaz; rehber metni paragraf başına bir satır. İç etiket ("Kesin İhlal") kullanıcıya gitmez."""
-    from src.quality.evidence import coerce_finding, render_finding
+    geçmeyen malzemenin bulguları `bulgu_satirlari` ile (Görev 64: sohbetle aynı anahtar — kısıt ve seviye başına bir
+    satır, malzemeler birleşir); kart metni olan `reasons` dizgisi tekrar yazılmaz; rehber metni paragraf başına bir
+    satır. İç etiket ("Kesin İhlal") kullanıcıya gitmez."""
+    from src.quality.evidence import bulgu_satirlari, coerce_finding
     from src.quality.ingredient_catalog import normalize_catalog_text
 
     if not safety.get("reasons") and not safety.get("warning"):
@@ -114,20 +116,22 @@ def menu_guvenlik_kutusu(analysis: str, safety: dict) -> str:
     for k in kartlar:
         gerekce = " ".join(format_rule_risks_for_user(list(dict.fromkeys(k.get("gerekce") or []))))
         satirlar.setdefault(("kart", normalize_catalog_text(k["yemek"])), f"{k['yemek']}: {k['karar']}" + (f" — {gerekce}" if gerekce else ""))
-    sira = {"CONFIRMED": 0, "INFERRED-LIKELY": 1, "UNKNOWN": 2, "CLEAR": 3}  # aynı kimlikte ağır seviye önce yazılır
-    bulgular = sorted((coerce_finding(f) for f in (safety.get("evidence_findings") or []) if isinstance(f, dict)),
-                      key=lambda f: sira.get(f.evidence_level, 2))
-    for f in bulgular:
-        malzeme = normalize_catalog_text(f.matched_ingredient)
+    bulgular = [coerce_finding(f) for f in (safety.get("evidence_findings") or []) if isinstance(f, dict)]
+
+    def _kart_kapsar(f) -> bool:
         # Kart bulguyu kapsar yalnız malzeme kart adında TAM sözcükse ya da "-lı/-li" sıfatıysa ("fıstık" ⊂ "fıstıklı
         # baklava"); önek değil ("süt" ⊄ "sütlaç").
-        if f.evidence_level == "CLEAR" or (malzeme and any(re.search(rf"(^|\s){re.escape(malzeme)}(li|lu)?(\s|$)", ad) for ad in kart_adlari)):
-            continue
-        aciklama = " ".join(format_rule_risks_for_user([f.explanation])) if f.explanation.strip() else ""
-        satirlar.setdefault(("bulgu", *f.identity), render_finding(f.model_copy(update={"explanation": aciklama})))
-    atla = {f.explanation for f in bulgular if f.explanation} | set(safety.get("kart_metinleri") or ())
-    for neden in format_rule_risks_for_user([r for r in safety.get("reasons") or [] if str(r).strip() not in atla]):
-        satirlar.setdefault(("neden", neden), neden)
+        malzeme = normalize_catalog_text(f.matched_ingredient)
+        return bool(malzeme) and any(re.search(rf"(^|\s){re.escape(malzeme)}(li|lu)?(\s|$)", ad) for ad in kart_adlari)
+
+    for satir in bulgu_satirlari(f for f in bulgular if f.evidence_level != "CLEAR" and not _kart_kapsar(f)):
+        satirlar.setdefault(("bulgu", satir), satir)
+    # Karşılaştırma kullanıcı metni uzayında (Görev 64): ham iç etiket ile onun kullanıcı metni aynı nedendir.
+    atla = set(format_rule_risks_for_user([f.explanation for f in bulgular if f.explanation]))
+    atla |= set(format_rule_risks_for_user(list(safety.get("kart_metinleri") or ())))
+    for neden in format_rule_risks_for_user(list(safety.get("reasons") or [])):
+        if neden not in atla:
+            satirlar.setdefault(("neden", neden), neden)
     for paragraf in str(safety.get("warning") or "").split("\n"):
         if paragraf.strip():
             satirlar.setdefault(("rehber", paragraf.strip()), paragraf.strip())
