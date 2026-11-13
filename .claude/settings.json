@@ -2,6 +2,12 @@
   "enabledMcpjsonServers": [
     "playwright"
   ],
+  "permissions": {
+    "ask": [
+      "Bash(npx skills *)",
+      "PowerShell(npx skills *)"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {
