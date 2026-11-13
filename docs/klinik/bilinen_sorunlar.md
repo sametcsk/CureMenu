@@ -1,5 +1,15 @@
 # Bilinen sorunlar (klinik eşleştirme)
 
+## Görev 64 — sohbet deterministik güvenlik cevabı ve kombinasyon notu sıklığı (Görev 62 duman tekrarında bulundu, ayrı görev)
+- `response_path=deterministic_safety` cevabı ("Bu seçeneği mevcut haliyle önermiyorum…") iç etiketi ("Alerji riski (Kesin İhlal): fıstık") ve aynı bulguyu birden çok kez yazıyor. Kaynak: `src/routers/chat.py:752`, CONFIRMED bulguları tekilleştirmeden `render_finding` ile yazıyor. Aynı metnin ikinci üreticisi `src/chat_response.py:82`. Görev 62 K5'in menü kutusunda giderdiği kökün (tipsiz kanal + iç etiket) sohbet belirtisi. Kanıt: `docs/operasyon/smoke_62.md`.
+- Kombinasyon notu ("Diyabet ile hipertansiyon birlikteyken…") Görev 62 ORTA-1 düzeltmesinden (`d4a9024`) sonra her sohbet karar cevabının sonunda yazılıyor (metin tek kanal). Konumu ve sıklığı ürün kararı.
+
+## Görev 62 — kabul edilen anlam değişikliği ve düşük bulgular (13 Kas 2026)
+- **D3, kabul (kurucu):** menü yemeğinin `kaynak` alanı artık "son seviyeyi kim belirledi" anlamında (`src/models.py` `MenuSonucYemegi.kaynak`). Seviye deterministik adayla aynıysa (model aynı ya da daha az temkinli olsa da) `deterministik`; LLM seviyeyi yükselttiyse `mufettis`/`model`. Eski anlam "modelin sınıfı değişti mi" idi. Bu alanı okuyan analiz/rapor buna göre yorumlanmalı.
+- **DÜŞÜK-1 (tasarım gereği):** motorun kendi kurduğu karar metni (`tg.sablon`, v2 `_bitir`) `cikis_celiskisi`'nden ve v2 `_sayi_denetle`'den geçmiyor (`chat_guvenlik.py:380-381`, `ajan.py:185-188`). Görev 62 Y1 düzeltmesinden sonra ikinci ve sonraki ilaç kuralı açıklamaları da bu yoldan gidiyor. Metinler kural tabanından geliyor. "Metinde kanıtsız sayı yok" kuralı bu yolda uygulanmıyor.
+- **DÜŞÜK-2 (biçim):** `karar_kisa_cevabi` gerekçeleri boşlukla birleştiriyor. Noktayla bitmeyen gerekçe sonraki cümleye bitişebiliyor; çok öğeli mesajda satırlar uzuyor.
+- **DÜŞÜK-3 (test):** Görev 62 tek kanal metni yalnız sentetik `KararKarti` ile kilitli. Gerçek taslak kurallı ilaçla v1 HTTP + v2 uçtan uca kilit (kart olayda yok + not metinde var) yok.
+
 ## Bağımlılık: torch 2.12.1 yükseltilmedi (Görev 57, 12 Kasım 2026, kurucu kararı) — ayrı görev
 - `torch` 2.13.0'a (PYSEC-2025-194, `torch.jit.script`; uygulamada kullanılmıyor) geçilmedi: `sentence-transformers` gömme çıktısı ve model yükleme davranışı RAG sonuçlarını değiştirebilir.
 - Zincir: `torch 2.12.1` → `setuptools<82` şartı yüzünden setuptools 81.0.0'da kaldı (3 advisory); `fastembed 0.8.0` → `pillow<13` şartı yüzünden pillow 12.3.0'da kaldı (40 advisory, düzeltme 13.0.0). Gerekçe tablosu: `docs/DEPENDENCY_SECURITY.md`.
