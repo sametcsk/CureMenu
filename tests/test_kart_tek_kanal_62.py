@@ -73,7 +73,18 @@ def test_v2_uygunluk_karti_bir_kez(client, monkeypatch):
     assert "nutella" not in [k.get("yemek") for k in s.kartlar]
 
 
-@pytest.mark.parametrize("dosya", ["src/routers/chat.py", "src/curebot_v2/ajan.py"])
+def test_kart_metni_tum_gerekceleri_yazar_taslak_notu_kaybolmaz():
+    """İnceleme Y1: kart olaydan düşünce metin kartın gösterdiği her gerekçeyi taşımalı (önce yalnız gerekce[0])."""
+    from src import chat_guvenlik as cg
+    from src.messages import TASLAK_KURAL_NOTU
+    from src.quality.besin_karari import KACIN, KararKarti
+
+    tg = cg.TurGuvenligi(snapshot=None, ilaclar=[])
+    metin = cg.kart_metni(tg, [KararKarti(yemek="ceviz", karar=KACIN, gerekce=("Birinci gerekçe.", TASLAK_KURAL_NOTU))])
+    assert "Birinci gerekçe." in metin and TASLAK_KURAL_NOTU in metin
+
+
+@pytest.mark.parametrize("dosya",["src/routers/chat.py", "src/curebot_v2/ajan.py"])
 def test_karar_kisa_cevabi_yalniz_kart_metni_uzerinden(dosya):
     """Yazıcı tek: kartları metne yazan her yol `kart_metni`'nden geçer (kayıt atlanamaz)."""
     from pathlib import Path

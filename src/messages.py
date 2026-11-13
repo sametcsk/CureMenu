@@ -465,7 +465,8 @@ def karar_kisa_cevabi(kartlar: list[dict]) -> str:
     """Doğrudan evet/hayır sorusuna LLM'siz cevap: kararlar ve kural metni (gerekçe) kartın kendisinden."""
     satirlar = []
     for k in kartlar:
-        gerekce = k["gerekce"][0] if k["gerekce"] else ""
+        # Görev 62 K4: metin tek kanal (kart olayı tekrar gönderilmez) → kartın TÜM gerekçeleri (taslak/eczacı notu dahil).
+        gerekce = " ".join(dict.fromkeys(g for g in k["gerekce"] if g))
         satirlar.append(f"- **{k['yemek']}: {k['karar']}**" + (f" — {gerekce}" if gerekce else ""))
     return ("Kayıtlı profiline göre kural motorunun kararı:\n" + "\n".join(satirlar)
             + "\n\nMiktar ve kişisel durumun için hekimine ya da diyetisyenine danış. "
