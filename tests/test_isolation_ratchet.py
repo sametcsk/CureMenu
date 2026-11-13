@@ -264,13 +264,30 @@ def test_zarf_chromayi_gercek_depodan_uzaga_yonlendirir():
     assert Path(settings.CHROMA_PERSIST_DIR).resolve() != gercek
 
 
+def _sir_ozeti(deger) -> str:
+    """Kırmızıda sırrın kendisi değil, yalnız uzunluğu ve maskesi görünür."""
+    deger = str(deger or "")
+    return f"uzunluk={len(deger)}, maske={'*' * min(len(deger), 4)}"
+
+
 def test_zarf_gercek_saglayici_sirlarini_sizdirmaz():
+    """Sır değeri `assert` ifadesine girmez: pytest yeniden yazımı kırmızıda ifadedeki değerleri basar."""
     from src.config import settings
 
-    assert settings.jwt_secret_key.startswith("test-only-"), "gerçek JWT_SECRET_KEY test sürecinde"
-    assert (settings.GOOGLE_API_KEY or "").startswith("test-only-")
-    assert (settings.TAVILY_API_KEY or "").startswith("test-only-")
-    assert not settings.LANGCHAIN_API_KEY, "gerçek LangSmith anahtarı test sürecinde"
+    for ad, test_onekli_olmali in (
+        ("jwt_secret_key", True),
+        ("GOOGLE_API_KEY", True),
+        ("TAVILY_API_KEY", True),
+        ("LANGCHAIN_API_KEY", False),
+    ):
+        deger = getattr(settings, ad) or ""
+        if test_onekli_olmali:
+            gecerli = deger.startswith("test-only-")
+        else:
+            gecerli = not deger
+        ozet = "" if gecerli else _sir_ozeti(deger)
+        del deger
+        assert gecerli, f"gerçek {ad} test sürecinde ({ozet})"
 
 
 def test_zarf_gomme_modelini_yuklemez():

@@ -39,6 +39,9 @@ def _sqlite_baglan() -> sqlite3.Connection:
                 raise
             time.sleep(0.05)
     conn.execute(f"PRAGMA busy_timeout = {int(settings.CUREMENU_DB_TIMEOUT * 1000)}")
+    # FK bağlantı başınadır, SQLite varsayılanı kapalı; PG her zaman uygular (Görev 42-3a). Tek açma noktası burası:
+    # `src/` altında başka SQLite bağlantısı açılamaz (`tests/test_fk_acik_42_3a.py`).
+    conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
 
