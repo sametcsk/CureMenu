@@ -8,7 +8,7 @@ from fastapi.concurrency import run_in_threadpool
 import sqlite3
 from dataclasses import dataclass
 
-from src.privacy.consent import yurtdisi_rizasi_sart
+from src.privacy.consent import RizaGerekli, yurtdisi_rizasi_sart
 from src.models import ChatRequest
 from src.database import (
     get_db,
@@ -36,9 +36,10 @@ from src.quality.food_constraints import generate_with_safety_repair, otomatik_u
 from src.medical_knowledge.safety_checker import check_medication_food_safety
 from src.chat_guvenlik import (
     ayristirarak, cikis_celiskisi, cikis_kartlari, cikisi_denetle, deterministik_cevap, hata_cevabi, kart_olayi,
-    kisit_kartlari, notr_cevap, tur_baslat, uygunluk_cevabi,
+    kisit_kartlari, notr_cevap, olay_kartlari, tur_baslat, uygunluk_cevabi,
 )
 from src.llm import kalan_sure
+from src.sohbet_oneri import havuz_cevabi, havuz_hazirla
 from src.quality.evidence import (
     SafetyFinding,
     carry_findings_without_new_evidence,
@@ -1125,8 +1126,8 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
         )
 
     def _sabit_yanit(cevap, yol, plan, turn, *, kartlar=(), governance=True, findings=()):
-        """Deterministik (LLM'siz) cevabın ortak akışı: karar kaydı + tur kaydı + SSE (varsa karar kartı)."""
-        st = _simple_chat_state(initial_state, cevap)
+        """Deterministik (LLM'siz) cevabın ortak akışı: karar kaydı + tur kaydı + SSE (metnin yazmadığı karar kartları)."""
+        kartlar, st = olay_kartlari(tg, kartlar, cevap) if kartlar else (), _simple_chat_state(initial_state, cevap)
         kayit = build_decision_record(st, telefon=telefon, kimin_icin=snapshot.target_key, final_answer=cevap)
         bg_tasks.add_task(klinik_karar_kaydet, kayit)
         _schedule_turn_commit(bg_tasks, telefon=telefon, snapshot=snapshot, user_message=req.mesaj, answer_text=cevap,
@@ -1348,41 +1349,34 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
         "meal_recommendation", "meal_followup", "dessert_craving", "coffee_habit",
         "explanation_followup", "emotional_support", "product_question",
     } and not plan_requires_safety_gate(intent_plan):
-        # Central food constraints for the generative food intents: the
-        # generator is TOLD which deterministically-verified foods to avoid
-        # (food terms only, never raw disease/allergy names), then an unsafe
-        # draft is REPAIRED (bounded) rather than immediately dropped to a
-        # template. The deterministic safety gate itself is unchanged.
+        # Generative food intents: the generator is TOLD which verified foods to avoid (food terms only), an unsafe draft
+        # is REPAIRED (bounded), the deterministic gate is unchanged. Görev 62 K1: Kaçın düzeyi profilde (motorun
+        # yüklemi) besin adları motorun aday havuzundan gelir (src/sohbet_oneri.py); diğer profiller serbest üretim.
         food_constraints = resolve_food_constraints_from_snapshot(snapshot)
         if engel := otomatik_uretim_engeli(food_constraints):  # Görev 44: kalıtsal/genel fruktozda LLM öğün önerisi üretilmez
             return _sabit_yanit(engel, "fruktoz_uretim_engeli", intent_plan, resolved_turn)
+        havuz = await havuz_hazirla(tg, intent_plan, food_constraints)  # dar havuz → taslak yok → aşağıdaki merdiven
 
         async def _generate_natural(feedback):
-            return await asyncio.wait_for(
-                run_in_threadpool(
-                    generate_curebot_natural_answer,
-                    intent_plan,
-                    snapshot,
-                    req.mesaj,
-                    ("Önceki konuşma bağlamı yerel etiketlerle mevcut. " if conversation_context.has_previous_turn else "")
-                    + "".join(f"Kural kararı (çelişme): {k.yemek}={k.karar}. " for k in kisit_kartlari(tg)),
-                    conversation_context,
-                    resolved_turn,
-                    food_constraints,
-                    feedback,
-                ),
-                timeout=6,
-            )
+            uretici = (havuz_cevabi, havuz, req.mesaj, feedback, intent_plan.intent,  # yerel etiketler (PHI değil)
+                       conversation_context.last_meal_context or "", conversation_context.recent_suggestion_topics
+                       ) if havuz is not None else (
+                generate_curebot_natural_answer, intent_plan, snapshot, req.mesaj,
+                ("Önceki konuşma bağlamı yerel etiketlerle mevcut. " if conversation_context.has_previous_turn else "")
+                + "".join(f"Kural kararı (çelişme): {k.yemek}={k.karar}. " for k in kisit_kartlari(tg)),
+                conversation_context, resolved_turn, food_constraints, feedback)
+            return await asyncio.wait_for(  # Görev 62 K2: tek süre kaynağı isteğin son tarihi (sabit 6 sn değil); dolunca fail-closed
+                run_in_threadpool(*uretici), timeout=max(0.0, kalan if (kalan := kalan_sure()) is not None else settings.CHAT_TOPLAM_SURE_SN))
 
         if normalized_message(req.mesaj).strip() in {"öner", "oner", "alternatif", "başka", "baska", "detay", "tarif"} and not sohbet_gecmisi:
             natural_answer = "Neye alternatif istediğini tam çıkaramadım. İstersen tatlı, kahvaltı ya da akşam yemeği olarak uyarlayabilirim."
             natural_state = _simple_chat_state(initial_state, natural_answer)
         else:
             def _check_natural(draft):
-                if not draft:
-                    return {"blocked": True, "reasons": ["bos_taslak"], "state": None}
+                if not draft:  # Görev 62: boş taslak da ret günlüğüne (yalnız sayı)
+                    return {"blocked": True, "reasons": ["bos_taslak", *cikis_celiskisi(tg, "", yol="natural_fast_path")], "state": None}
                 st = _simple_chat_state(initial_state, draft)
-                celiski = cikis_celiskisi(tg, draft)  # Görev 25c: Kaçın öğesi olumlu sunulmuş mu
+                celiski = cikis_celiskisi(tg, draft, yol="natural_fast_path", motor_riski=st.get("guvenli_mi") is False)  # 25c
                 blocked = st.get("guvenli_mi") is False or bool(celiski)
                 reasons = [r for r in (st.get("uyari_mesaji") or "").split("\n") if r.strip()] + celiski if blocked else []
                 if celiski:
@@ -1398,8 +1392,11 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
                     max_repairs=2,
                 )
                 natural_state = safety.get("state") or _simple_chat_state(initial_state, natural_answer)
+            except RizaGerekli:
+                raise  # rıza akışı yutulmaz: 403 consent_required (chat_guvenlik.cikisi_denetle ile aynı desen)
             except Exception as e:  # 50b ORTA-1: loglanır; kısıtlı profilde nötr metin (denetimsiz şablona düşmez)
                 log_failure(logger, "natural_fast_path", e, component="chat")
+                logger.info("event=chat_fail_closed neden=%s yol=natural_fast_path", "zaman_asimi" if isinstance(e, TimeoutError) else "hata")
                 natural_answer = notr_cevap(tg) if tg.kisitli else None
                 natural_state = _simple_chat_state(initial_state, natural_answer) if natural_answer else None
 
@@ -1408,7 +1405,7 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
             # streaming a generic template over a question it never addressed.
             if natural_answer:
                 if natural_state and natural_state.get("guvenli_mi") is False:
-                    # Never leave the user with a bare refusal: deterministic safe template (kısıtlı profilde nötr, 50b O3).
+                    logger.info("event=chat_fail_closed neden=denetim yol=natural_fast_path")  # yedek: nötr/şablon (50b O3)
                     natural_answer = notr_cevap(tg) if tg.kisitli else natural_fallback_answer(intent_plan, snapshot, conversation_context, resolved_turn)
                     natural_state = _simple_chat_state(initial_state, natural_answer)
                     if natural_state.get("guvenli_mi") is False:
@@ -1425,7 +1422,7 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
                     plan=intent_plan,
                 )
 
-                natural_kartlar = tg.kartlar_ile(cikis_kartlari(tg, natural_answer))
+                natural_kartlar = olay_kartlari(tg, tg.kartlar_ile(cikis_kartlari(tg, natural_answer)), natural_answer)
 
                 async def natural_stream():
                     yield _sse("message", {"chunk": natural_answer})

@@ -1,5 +1,38 @@
 # Bilinen sorunlar (klinik eşleştirme)
 
+## Görev 64 — sohbet deterministik güvenlik cevabı ve kombinasyon notu sıklığı (Görev 62 duman tekrarında bulundu, ayrı görev)
+- `response_path=deterministic_safety` cevabı ("Bu seçeneği mevcut haliyle önermiyorum…") iç etiketi ("Alerji riski (Kesin İhlal): fıstık") ve aynı bulguyu birden çok kez yazıyor. Kaynak: `src/routers/chat.py:752`, CONFIRMED bulguları tekilleştirmeden `render_finding` ile yazıyor. Aynı metnin ikinci üreticisi `src/chat_response.py:82`. Görev 62 K5'in menü kutusunda giderdiği kökün (tipsiz kanal + iç etiket) sohbet belirtisi. Kanıt: `docs/operasyon/smoke_62.md`.
+- Kombinasyon notu ("Diyabet ile hipertansiyon birlikteyken…") Görev 62 ORTA-1 düzeltmesinden (`d4a9024`) sonra her sohbet karar cevabının sonunda yazılıyor (metin tek kanal). Konumu ve sıklığı ürün kararı.
+
+## ~~Görev 62 — E2E kırmızısı `test_family_target_selectors_and_chat_payload`~~ — KAPANDI (kök neden: makine bekleme moduna girdi, 13 Kas 2026)
+- E2E 1. koşu (`.tmp/reports/g62_e2e.txt`): `1 failed, 59 passed in 3901.56s`, `Page.goto: Timeout 30000ms exceeded`.
+- Kanıt, Windows Sistem günlüğü (Kernel-Power):
+  - 506 bekleme girişi 17:37:23;
+  - 507/506 kısa uyanma ve yeniden giriş 17:48:26;
+  - 507 çıkış 18:35:15 (yerel).
+- Test izi (`.tmp/reports/e2e_failures/test_family_target_selectors_and_chat_payload/trace.zip`):
+  - bağlam 17:48:30'da açıldı;
+  - sunucu `/dashboard` ve betikleri 24–190 ms'de 200 döndürdü;
+  - 47 dk hiç ağ olayı yok;
+  - 18:35:15'te devam etti.
+- 65 dakikanın 58'i bekleme. Kaynak/port çakışması yok: aralıkta başka koşu yok, E2E her koşuda boş port seçer (`tests/e2e/conftest.py:82`).
+- Tekrar: tek test 5/5 `1 passed` (`g62_e2e_family_1..5.txt`), tam e2e `60 passed in 428.03s`.
+
+## Görev 62 — hızlı kapı kırmızısı: kök neden BİLİNMİYOR (kurucu istisnasıyla merge edildi, 13 Kas 2026)
+- Hızlı kapı bir koşuda `1 failed, 16 passed, 88 deselected` verdi (17:07:45 yerel). Çıktı kaydedilmedi: ekrana yalnız son satır basılmıştı. Hangi test olduğu bilinmiyor.
+- Aynı aralıkta arka plan işi ve güç olayı yok.
+- 18/18 tekrar yeşil:
+  - 8 tekrar aynı gün (`g62_hizli_kirmizi.txt`, `g62_hizli_tekrar1..4.txt`, `g62_hizli_sira1..2.txt` ve dosyasız bir tekrar);
+  - 10 tekrar `g62_hizli_kanit_1..10.txt`.
+- Kurucu istisnasıyla merge edildi (13 Kas 2026). Bu tek seferlik bir istisnadır; "kırmızının kök nedeni bulunmadan merge yok" kuralı değişmedi.
+- Tekrar görülürse çıktı artık kayıtlı olacak (CLAUDE.md, Görev 62 çıktı kuralı); o zaman kök neden aranır.
+
+## Görev 62 — kabul edilen anlam değişikliği ve düşük bulgular (13 Kas 2026)
+- **D3, kabul (kurucu):** menü yemeğinin `kaynak` alanı artık "son seviyeyi kim belirledi" anlamında (`src/models.py` `MenuSonucYemegi.kaynak`). Seviye deterministik adayla aynıysa (model aynı ya da daha az temkinli olsa da) `deterministik`; LLM seviyeyi yükselttiyse `mufettis`/`model`. Eski anlam "modelin sınıfı değişti mi" idi. Bu alanı okuyan analiz/rapor buna göre yorumlanmalı.
+- **DÜŞÜK-1 (tasarım gereği):** motorun kendi kurduğu karar metni (`tg.sablon`, v2 `_bitir`) `cikis_celiskisi`'nden ve v2 `_sayi_denetle`'den geçmiyor (`chat_guvenlik.py:380-381`, `ajan.py:185-188`). Görev 62 Y1 düzeltmesinden sonra ikinci ve sonraki ilaç kuralı açıklamaları da bu yoldan gidiyor. Metinler kural tabanından geliyor. "Metinde kanıtsız sayı yok" kuralı bu yolda uygulanmıyor.
+- **DÜŞÜK-2 (biçim):** `karar_kisa_cevabi` gerekçeleri boşlukla birleştiriyor. Noktayla bitmeyen gerekçe sonraki cümleye bitişebiliyor; çok öğeli mesajda satırlar uzuyor.
+- **DÜŞÜK-3 (test):** Görev 62 tek kanal metni yalnız sentetik `KararKarti` ile kilitli. Gerçek taslak kurallı ilaçla v1 HTTP + v2 uçtan uca kilit (kart olayda yok + not metinde var) yok.
+
 ## Bağımlılık: torch 2.12.1 yükseltilmedi (Görev 57, 12 Kasım 2026, kurucu kararı) — ayrı görev
 - `torch` 2.13.0'a (PYSEC-2025-194, `torch.jit.script`; uygulamada kullanılmıyor) geçilmedi: `sentence-transformers` gömme çıktısı ve model yükleme davranışı RAG sonuçlarını değiştirebilir.
 - Zincir: `torch 2.12.1` → `setuptools<82` şartı yüzünden setuptools 81.0.0'da kaldı (3 advisory); `fastembed 0.8.0` → `pillow<13` şartı yüzünden pillow 12.3.0'da kaldı (40 advisory, düzeltme 13.0.0). Gerekçe tablosu: `docs/DEPENDENCY_SECURITY.md`.
@@ -38,6 +71,8 @@
 - Görev 50b çıkış hattı bu kartları (gerekçesi yalnız "alerji içeriği bilinmiyor", adı tanınan, alerjen grubu alias'ı olmayan) ENGELLEMEZ, yalnız kart olarak gösterir (kurucu kararı, 11 Kasım 2026). Kart yine "Emin değilim" der.
 - Yapılacak: tek bileşenli temel gıdaları yapısal bir kuralla (liste değil) "içeriği bilinir" işaretlemek. **Kural Hüsna onayına.**
 - İlgili kesin sonuç (Görev 50b ölçümü, fındık profili): "ızgara tavuk", "mevsim salata", "tam tahıl" öneri metninde ENGELLENİR (niteleyici sözcük sözlükte yok, kural (a)); fail-closed yanlış pozitif.
+- **Görev 62 K1 (13 Kas 2026): ÖNERİ YOLU çözüldü, SORGU YOLU AÇIK.** Kaçın düzeyi profilde (`kacin_duzeyi_profil`) sohbet öğün önerisi besin adlarını motorun aday havuzundan alır (`src/sohbet_oneri.py`; T1 standart yemek ∪ T2 katalog, `uretim_karari` süzgeci); CHECK değişmedi. Kullanıcının kendi sorgusundaki niteleyici ("taze elma yiyebilir miyim" → "Emin değilim") bu yolla çözülmez, açık kalır (motor `besin_karari.py:340` niteleyiciyi ada katar; ayrım kelime listesi ya da gevşeme ister).
+- Görev 62 K1 bilinçli kabul: havuz dar (30 yemek + 76 katalog girdisi; zeytin, bal, reçel, çay yok) ve adlar kanonik yazılır ("normal ekmek", "kırmızı et", "Poğaça (peynirli)"). Veride ayrı gösterim adı alanı YOK (T1 `es_adlar`, T2 `aliases` eşleme takma adlarıdır; seçimi yeni bir karar noktası olurdu). **50d ile genişler.** Havuz 3'ün altındaysa (KBH, tanınmayan ilaç, çözümsüz alerji profilinde 0) LLM çağrılmaz, taslak yok sayılır ve mevcut denetimli deterministik merdiven cevap verir (serbest üretime dönülmez).
 - 50b inceleme 2. tur (Y1, 12 Kasım 2026): aynı yanlış pozitif artık Kaçın düzeyi her profilde (ör. varfarin: "ızgara tavuk / mevsim salata") — önerilen "ad tanınmadı" öğesi engeller. "notr" sunum da engeller (ör. varfarin bilgi cevabında "tam tahıl").
 - **Bilinen açık (50b ORTA-2, kurucu kararı 12 Kasım 2026):** ayrıştırıcı model taslağındaki niteleyiciyi düşürürse taslaktan deterministik geri kazanım YALNIZ öğenin hemen önündeki, "-lı/-li/-lu/-lü" ekli ve sözlükte tanınmayan sıfatı yakalar ("nutellalı krep", "oreolu krep"). Ek almamış niteleyici ya da marka ("X marka gofret", "nutella krep") ayrıştırıcı düşürürse YAKALANMAZ; öğe yalın adıyla ("krep") değerlendirilir. Harfiyen biçim (önde+arkada her sözlük dışı sözcük) "bir", "ve", "yiyebilirsin" yüzünden derlemde engeli 15 → 31'e çıkardı, reddedildi. Kilit: `tests/test_sohbet_uygunluk_50b.py::test_orta2_bilinen_acik_eksiz_niteleyici` (xfail strict).
 - Kabul edilen fail-closed yanlış pozitif (50b odaklı inceleme DÜŞÜK): sözlükte olmayan yiyecek dışı -lı sıfatlar ("proteinli kahvaltı", "lezzetli çorba", "dengeli etli") Kaçın düzeyi profilde öğeyi "ad tanınmadı" yapar ve öneri metnini engeller. Kesmeli marka eki ("Nutella'lı") yakalanır.

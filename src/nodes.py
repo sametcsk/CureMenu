@@ -1168,7 +1168,7 @@ def mutfak_asistani(kisit_metni: str, malzemeler: str, hard_avoid_terms: list[st
     STRICT MEDICAL GUARDRAILS:
     1. The recipe MUST comply with every profile constraint above.
     2. If the available ingredients list contains ANY forbidden food or medication-rule food to avoid, you MUST NOT use that ingredient in the recipe!
-    3. In `why_it_fits`, provide the former detailed "Şefin Yorumu ve Tıbbi Uyarı" style explanation: state which visible ingredients were excluded and connect the decision to the relevant supplied profile restriction.
+    3. In `why_it_fits`, provide the former detailed "Şefin Yorumu ve Profil Notu" style explanation (decision support, not medical advice): state which visible ingredients were excluded and connect the decision to the relevant supplied profile restriction.
     4. Keep the explanation useful and specific, but do not claim clinical certainty or invent profile facts.
     5. If an ingredient is unknown, do not use it. Briefly ask the user to identify it if they want it considered later.
     
@@ -1180,7 +1180,7 @@ def mutfak_asistani(kisit_metni: str, malzemeler: str, hard_avoid_terms: list[st
       "ingredients": ["miktarıyla kullanılan gerçek malzeme 1", "miktarıyla kullanılan gerçek malzeme 2"],
       "preparation": "Kısa ve uygulanabilir hazırlama adımları",
       "portion": "Porsiyon bilgisi",
-      "why_it_fits": "Şefin Yorumu ve Tıbbi Uyarı: Kullanılan ve kullanılmayan malzemeleri, ilgili profil kısıtlarıyla birlikte ayrıntılı açıklama"
+      "why_it_fits": "Şefin Yorumu ve Profil Notu: Kullanılan ve kullanılmayan malzemeleri, ilgili profil kısıtlarıyla birlikte ayrıntılı açıklama"
     }}
     """
     

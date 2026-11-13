@@ -33,7 +33,8 @@ def test_login_enumeration_same_status_and_response(client):
     wrong_password = client.post("/api/login", json={"telefon": "5557000001", "sifre": "wrong-password"})
 
     assert unknown.status_code == wrong_password.status_code == 401
-    assert unknown.json() == wrong_password.json() == {"detail": "Telefon veya şifre hatalı."}
+    # Görev 62: giriş e-posta ya da telefonla; metin ikisini de söyler, iki durumda aynı (numaralandırma sızıntısı yok).
+    assert unknown.json() == wrong_password.json() == {"detail": "E-posta/telefon veya şifre hatalı."}
 
 
 def test_telefonsuz_hesap_eposta_ile_giris_yapabilir(client, test_db_path):

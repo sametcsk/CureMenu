@@ -542,6 +542,9 @@ class MenuSonucYemegi(BaseModel):
     gerekce: str = ""
     malzemeler: list[str] = Field(default_factory=list)
     malzeme_kaynagi: Literal["menude_yazan", "tahmin"] = "tahmin"
+    # Görev 62 K3 (D3, kurucu kabulü 13 Kas 2026): son seviyeyi kim BELİRLEDİ. "deterministik" = seviye deterministik
+    # adayla aynı (model aynı ya da daha az temkinliyse de; "uygun" hariç); "mufettis"/"model" = LLM seviyeyi yükseltti.
+    # Önceki anlam "modelin sınıfı değişti mi" idi; yükseltmeyen model kararı artık "model" değil "deterministik".
     kaynak: Literal["model", "mufettis", "deterministik"] = "model"
     garsona_sorular: list[str] = Field(default_factory=list)
 

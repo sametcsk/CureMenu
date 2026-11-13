@@ -89,6 +89,19 @@ Hepsi giriş ucuna aitti; uç 410 (`test_elle_giris_yok_29::test_kaldirilan_ucla
 | ::test_eslenemeyen_yemekte_deger_uydurulmaz_neden_gosterilir | f `test_f_kalemin_kalorisi_bilinmiyorsa_sayi_ve_oneri_yok`; `test_butce_ekle_onizle_eslesme_yoksa_sayi_uretmez` | tam |
 | ::test_taslak_yemekte_sayi_yok_onay_bekliyor_bilgisi_gorunur | `test_standart_yemek_arama::test_taslak_yemekler_gorunmez_sayi_donmez_hepsi` | tam |
 
+## Görev 62 K1 — sohbet aday havuzu (`src/sohbet_oneri.py`)
+
+`Saglayici` arayüzü (plan kalemi + kcal) sohbet havuzuna uymadığı için maddeler ayrı sözleşmede uygulanır
+(kurucu kararı, 13 Kas 2026): `test_sohbet_havuzu_62.py`. Silinen test yok; yeni sağlayıcının madde eşlemesi:
+
+| Madde | Koruyan test |
+|---|---|
+| a alerji/Kaçın + block hastalık | `test_a_alerji_ve_block_hastalik_ogeleri_havuzda_yok`, `test_havuz_yalniz_kisit_yok_ve_dikkat_icerir_karar_motordan` |
+| b ilaç (Dikkat gerekçeli) | `test_dikkat_adayi_motor_gerekcesini_tasir` |
+| c taslak/bilinmeyen ilaç, çözümsüz profil · j KBH | `test_c_j_dogrulanamayan_profilde_havuz_bos` |
+| k duyarlılık (mutasyon) | `test_k_duyarlilik_motor_kisit_yok_derse_yasakli_havuza_girer` |
+| kayıt | `test_sohbet_oneri_dosyasi_kayitli` (`KAYITLI_DOSYALAR`) |
+
 ## Sonuç
 
 YOK satır yok. "Kısmi" olanlar yalnız arayüz/sunum kısmıdır (Faz 2 / Görev 30 arayüzünde yeniden yazılacak); güvenlik özü sözleşmede.

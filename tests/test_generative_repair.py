@@ -185,7 +185,10 @@ def test_curebot_food_generation_repairs_unsafe_then_safe(client, monkeypatch):
         calls["n"] += 1
         return next(answers)
 
-    monkeypatch.setattr("src.routers.chat.generate_curebot_natural_answer", fake_generate)
+    # Görev 62 K1: alerji = Kaçın düzeyi profil → doğal yol havuz üreticisinden (CHECK + onarım ≤2 aynı).
+    monkeypatch.setattr("src.routers.chat.havuz_cevabi", fake_generate)
+    monkeypatch.setattr("src.routers.chat.generate_curebot_natural_answer",
+                        lambda *a, **k: (_ for _ in ()).throw(AssertionError("Kaçın düzeyi profil serbest üretime gitmez")))
 
     async def should_not_run(_state):
         raise AssertionError("food generation must resolve on the repair fast-path, not the graph")

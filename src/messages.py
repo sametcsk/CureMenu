@@ -100,7 +100,11 @@ MENU_GEREKCE_DOGRULANAMADI = "Malzemeleri belirlenemedi."
 MENU_GEREKCE_KISIT = "Profilinizdeki bir kısıtla uyuşmuyor."
 MENU_GEREKCE_DIKKAT = "Profilinizdeki bir dikkat notuyla ilgili olabilir."
 MENU_GEREKCE_ILAC_BELIRSIZ = "Emin değilim: kayıtlı ilacınızın bu yemekle etkileşimi doğrulanamadı; hekim veya eczacınıza danışın."
-MENU_GEREKCE_OLASI = "Bu yemek, kısıtladığınız bir malzemeyle sıkça hazırlanır (sos, marine ya da hamur); garsona sorun."
+# Görev 62 K3: seviyeyi menü yorumlayıcısı (LLM) yükselttiyse gerekçe sabittir; modelin klinik cümlesi gösterilmez.
+MENU_GEREKCE_MODEL = ("Menü yorumlayıcısı bu yemeği daha temkinli sınıfladı; bu sınıf kayıtlı kurallarınızdan değil, menü "
+                      "metninin yorumundan geliyor. İçeriğini garsona sorun.")
+MENU_GEREKCE_YOKLUK = "Menüde çıkarıldığı yazan bir malzemenin gerçekten yer almadığı doğrulanamadı; garsona sorun."
+MENU_GEREKCE_OLASI ="Bu yemek, kısıtladığınız bir malzemeyle sıkça hazırlanır (sos, marine ya da hamur); garsona sorun."
 # Alerji profili + içeriği bilinmeyen yemek: fail-closed (gerekçe kodu ICERIK_BELIRSIZ).
 ICERIK_BELIRSIZ_MESAJI = ("İçeriği bilinmediği için alerjin açısından güvenli kabul edemiyoruz; "
                           "restorana içeriği ve çapraz bulaşı sor.")
@@ -177,6 +181,8 @@ ONBOARDING_ORNEK_SORULAR = [
 ]
 
 # Kapalı beta: davet listesinde olmayan e-posta (Görev 28-2). Listenin içeriği sızdırılmaz.
+# Görev 62: giriş e-posta ya da telefonla (28-3b); bilinmeyen hesap ve yanlış şifrede AYNI metin (numaralandırma yok).
+GIRIS_HATALI = "E-posta/telefon veya şifre hatalı."
 KAYIT_DAVET_GEREKLI = (
     "Beta şu an davetle; davet aldığın e-postayı kullan."
 )
@@ -431,6 +437,9 @@ ARAMA_TASLAK_MESAJI = "Bu yemek için değerler diyetisyen onayı bekliyor; onay
 ARAMA_KISIT_MESAJI = "Bu yemek profilindeki bir kısıt (alerji/hastalık/ilaç) nedeniyle gösterilmiyor."
 ARAMA_PROFIL_GEREKLI = "Standart yemek değerleri için önce profilini oluştur."
 
+# Görev 62 K1: Kaçın düzeyi profilde öneri, motorun aday havuzundan.
+HAVUZ_DIKKAT_NOTU = "Bu seçenek kayıtlı profilin için temkin gerektirir; miktar ve zamanlama için hekimine ya da diyetisyenine danış."
+
 # CureBot güvenlik yamaları (Görev 25c)
 NOTR_HATA_CEVABI = ("Şu an bu soruya güvenilir bir cevap hazırlayamıyorum. Birazdan tekrar dener misin? "
                     "Ani ya da şiddetli bir belirtin (göğüs ağrısı, nefes darlığı, bayılma gibi) varsa beklemeden 112'yi ara.")
@@ -456,9 +465,14 @@ def karar_kisa_cevabi(kartlar: list[dict]) -> str:
     """Doğrudan evet/hayır sorusuna LLM'siz cevap: kararlar ve kural metni (gerekçe) kartın kendisinden."""
     satirlar = []
     for k in kartlar:
-        gerekce = k["gerekce"][0] if k["gerekce"] else ""
+        # Görev 62 K4: metin tek kanal (kart olayı tekrar gönderilmez) → kartın TÜM gerekçeleri (taslak/eczacı notu dahil).
+        gerekce = " ".join(dict.fromkeys(g for g in k["gerekce"] if g))
         satirlar.append(f"- **{k['yemek']}: {k['karar']}**" + (f" — {gerekce}" if gerekce else ""))
+    # İlaç dipnotu (M10, AYNEN) ve kombinasyon notu profile bağlı (her kartta aynı) → bir kez. `tur_sorulmali` arayüz
+    # bayrağıdır; içeriği ilgili yemeğin gerekçesinde zaten var (FISTIK_TURU_BELIRTILMEMIS / INTOLERANS_TUR_SOR).
+    notlar = dict.fromkeys(n for k in kartlar for n in (*k.get("ilac_dipnotlari", ()), *k.get("kombinasyon_notlari", ())) if n)
     return ("Kayıtlı profiline göre kural motorunun kararı:\n" + "\n".join(satirlar)
+            + "".join(f"\n\n{n}" for n in notlar)
             + "\n\nMiktar ve kişisel durumun için hekimine ya da diyetisyenine danış. "
               "İstersen bunun yerine profiline uygun bir alternatif önerebilirim.")
 

@@ -144,7 +144,7 @@ async def calistir(tb: TurBaglami, tg: TurGuvenligi, mesaj: str) -> AjanSonucu:
         return await _bitir(tb, mesaj, AjanSonucu(sabit[0], mod, kartlari_birlestir(tg, Kanit()), [], yol="deterministik"))
     dogrudan = await uygunluk_cevabi(tg, mesaj)  # Görev 50b: uygunluk niyeti / ayrıştırılamadı → LLM'siz, kartlar motordan
     if dogrudan:
-        return await _bitir(tb, mesaj, AjanSonucu(dogrudan, modlar.KARAR, kartlari_birlestir(tg, Kanit()), [], yol="deterministik"))
+        return await _bitir(tb, mesaj, AjanSonucu(dogrudan, modlar.KARAR, kartlari_birlestir(tg, Kanit(), metin=dogrudan), [], yol="deterministik"))
     kanit = Kanit()
     mod = await modlar.mod_belirle(mesaj, tg.kartlar)
     politika = modlar.POLITIKALAR[mod]
@@ -178,7 +178,7 @@ async def calistir(tb: TurBaglami, tg: TurGuvenligi, mesaj: str) -> AjanSonucu:
     metin = d.metin
     if not d.guvenli_metin and (ek := emin_degilim_eki(kanit, tb.snapshot)):
         metin = f"{metin}\n\n{ek}"  # araç "bilinmiyor" dedi: sabit metinli danışma + profil uyarısı (model yazmaz)
-    return await _bitir(tb, mesaj, AjanSonucu(metin, mod, kartlari_birlestir(tg, kanit, d.kartlar), [a["ad"] for a in kanit.araclar],
+    return await _bitir(tb, mesaj, AjanSonucu(metin, mod, kartlari_birlestir(tg, kanit, d.kartlar, metin=d.metin), [a["ad"] for a in kanit.araclar],
                                               yol="guvenli_metin" if d.guvenli_metin else "ajan"))
 
 

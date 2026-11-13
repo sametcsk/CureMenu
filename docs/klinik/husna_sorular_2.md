@@ -65,3 +65,9 @@ Cevap gelene kadar davranış temkinli: Kaçın düzeyi kuralı olan profilde (l
 Üretim yolları artık karar kartıyla aynı sıkılıkta; kart "yulaf"ı çölyakta Kaçın sayıyor ve "glutensiz" etiketi yulafı aklamıyor (çapraz bulaşma kuralı). Eski tarif havuzu "glutensiz yulaf unu"nu çölyakta geçiriyordu; şimdi havuzdan düşüyor.
 
 15. **Sertifikalı/etiketli glutensiz yulaf** çölyakta Kaçın mı kalsın, Dikkat (etiket ve hekim onayı notuyla) mı olsun, yoksa serbest mi? Cevap gelene kadar davranış temkinli (Kaçın).
+
+## 16–17. Menü analizinde yapay zekâ seviyesi ve warfarin + greyfurt (Görev 62, 13 Kasım 2026)
+Duman testinde aynı profilde (warfarin + fıstık + hipertansiyon + tip 2 diyabet) sohbet greyfurt için "Emin değilim", menü analizi "Kaçın" dedi. Kural tabanında warfarin için greyfurt kuralı yok; menüdeki "Kaçın"ı menü yorumlayıcısı (yapay zekâ) verdi. Görev 62'de yalnız gevşemesiz adım atıldı: seviye korunuyor, yapay zekânın kendi klinik gerekçesi artık gösterilmiyor; yerine sabit "Menü yorumlayıcısı bu yemeği daha temkinli sınıfladı; bu sınıf kayıtlı kurallarınızdan değil, menü metninin yorumundan geliyor. İçeriğini garsona sorun." yazıyor. Kural eklenmedi.
+
+16. **Yapay zekânın kurala dayanmayan yükseltmesi.** Kural tabanı bir yemeğe "uygun"/"Dikkat" derken yapay zekâ "Kaçın" diyorsa ekranda yapay zekânın seviyesi mi kalsın (bugün), yoksa kural tabanının seviyesi + "yorumlayıcı temkinli" notu mu gösterilsin? (İkincisi seviye düşürmedir; cevapsız yapılmaz.)
+17. **Warfarin + greyfurt.** Warfarin için greyfurt (ve greyfurt suyu) kuralı yazılsın mı; yazılırsa düzeyi ne (Kaçın / Dikkat / kural yok) ve kaynağı ne olmalı?

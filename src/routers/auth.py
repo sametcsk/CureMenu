@@ -18,7 +18,7 @@ from src.rate_limit import authenticated_user_or_ip, limiter
 router = APIRouter()
 
 from src.config import settings
-from src.messages import CIKIS_TAMAMLANAMADI, KAYIT_DAVET_GEREKLI, SIFIRLAMA_GECERSIZ
+from src.messages import CIKIS_TAMAMLANAMADI, GIRIS_HATALI, KAYIT_DAVET_GEREKLI, SIFIRLAMA_GECERSIZ
 from src.db.dialect import VeritabaniMesgul
 
 PASSWORD_HASH_SCHEME = "pbkdf2_sha256"
@@ -193,7 +193,7 @@ async def login(request: Request, response: Response, req: LoginRequest, bg_task
     else:
         password_valid = verify_password(req.sifre, stored_hash)
     if profil is None or not password_valid:
-        raise HTTPException(status_code=401, detail="Telefon veya şifre hatalı.")
+        raise HTTPException(status_code=401, detail=GIRIS_HATALI)
     if password_needs_rehash(stored_hash):
         stored_hash = hash_password(req.sifre)
         sifre_hash_kaydet(oturum_kimligi, stored_hash, conn=db)

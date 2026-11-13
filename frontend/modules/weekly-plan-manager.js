@@ -71,6 +71,7 @@ window.WeeklyPlanManager = {
         const generateBtn = document.getElementById('generatePlanBtn');
         if (generateBtn) {
             generateBtn.addEventListener('click', () => this.generatePlan());
+            generateBtn.disabled = false; // Görev 62: HTML'de kapalı doğar; dinleyici bağlanınca açılır (ölü tıklama yok)
         }
 
         // The regenerate button is created dynamically inside renderPlan

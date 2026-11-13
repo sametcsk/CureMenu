@@ -94,6 +94,7 @@
 
     async function deleteMyAccount() {
         const btn = $('privacyDeleteBtn');
+        let silindi = false;
         btn.disabled = true;
         say('privacyDeleteMsg', '');
         try {
@@ -105,11 +106,15 @@
             });
             if (res.status === 401) { say('privacyDeleteMsg', 'Şifre doğrulanamadı.'); return; }
             if (!res.ok) { say('privacyDeleteMsg', 'Hesap silinemedi; hafıza kayıtların silinmiş olabilir. Biraz sonra tekrar dene.'); return; }
-            await window.AuthManager.logout('/giris');
+            // Görev 62: başarı panelde görünür, sonra yönlendirme (önceden mesajsız çıkış "ne oldu?" bırakıyordu).
+            silindi = true;
+            $('privacyDeleteMsg').className = 'text-sm text-emerald-700';
+            say('privacyDeleteMsg', 'Hesabın ve verilerin silindi. Giriş sayfasına yönlendiriliyorsun…');
+            setTimeout(() => window.AuthManager.logout('/giris'), 2500);
         } catch (_) {
             say('privacyDeleteMsg', 'Bağlantı kurulamadı; silme tamamlanmamış olabilir. Biraz sonra tekrar dene.');
         } finally {
-            syncDeleteButton();
+            if (!silindi) syncDeleteButton();
         }
     }
 
