@@ -1,6 +1,15 @@
 # Bilinen sorunlar (klinik eşleştirme)
 
-## Görev 64 — sohbet deterministik güvenlik cevabı ve kombinasyon notu sıklığı (Görev 62 duman tekrarında bulundu, ayrı görev)
+## Görev 64 sonrası açık kalanlar (13 Kas 2026, dokunulmadı)
+- `src/routers/chat.py` `_explicit_input_safety_answer`: "önermiyorum… açık çakışmalar" listesine Kaçın OLMAYAN CONFIRMED bulgular da giriyor (ör. diyabet profilinde baklava: kural `outcome: unknown`, metin "kesin yasak değildir"). Cevap "önermiyorum" der ama madde Kaçın değildir. Seviye değişikliği yasak olduğu için Görev 64'te dokunulmadı; kurucu kararı.
+- Ham iç etiketin kullanıcıya gidebileceği, erişimi DOĞRULANMAMIŞ iki yol (aynı kök: ham `found_risks` metin olarak): `chat.py` basit cevap engeli (`GUARDRAIL_UYARI.format(sebep=uyari_mesaji)`; sabit small-talk/tahlil cevabı alerjen içermediği için erişim düşük) ve `nodes.py` `mutfak_sefi` engelli dalı (`"Tespit edilen riskler: " + reasons` → `tarif_metni`; sohbet `final_response_text` engelli durumda bu metni kullanmaz). Test ile doğrulanacak. Ayrıca `src/models.py` `DenetleyiciKarari.uyari_mesaji` (denetçi çıktı modeli) ham metni taşıyabilir; API yanıtına ham çıkıp çıkmadığı doğrulanmadı.
+- Görev 64 bağımsız inceleme DÜŞÜK bulguları (düzeltilmedi, Görev 64 öncesinden):
+  - DÜŞÜK-2: `bulgu_satirlari` aynı kimlikte (hedef, tür, kısıt, malzeme) yalnız en ağır seviyeyi yazar; hafif seviyenin FARKLI açıklaması gösterilmez (seviye korunur, ek metin düşer). Menü kutusunun eski davranışı; sohbet/araç yolları için yeni.
+  - DÜŞÜK-4: `chat.py` `_menu_recall_answer` / `_artifact_followup_decision` `[:6]` kesmesi sessiz ("ve N bulgu daha" yok). Sıra artık ağır seviye önce.
+  - Odaklı inceleme DÜŞÜK-3: iç etiket yalnız metnin BAŞINDAYSA ayıklanır (`evidence.ic_etiketi_ayir`); "Not: Alerji riski (Kesin İhlal): süt" gibi ortada geçen etiket geçer. Bugün tüm üreticiler etiketle başlar ve çağıranlar öğe başına biçimlendirir (gerileme yok).
+  - DÜŞÜK-5: `chat_guvenlik.tur_baslat` istek son tarihini ContextVar'a kurup geri almıyor; üretimde her istek kendi bağlamında koştuğu için sızmıyor, ama `copy_context` olmayan uzun ömürlü bir bağlamda çağrılırsa sızar. Testlerdeki sızıntı `tests/conftest.py` `_istek_son_tarihi_sizmaz` ile kapandı (kök neden: `tests/v2_sahte.tur`).
+
+## ~~Görev 64 — sohbet deterministik güvenlik cevabı ve kombinasyon notu sıklığı~~ — KAPANDI (Görev 64, 13 Kas 2026: `bulgu_satirlari` tek işlev, iç etiket deseni `evidence.py`'de, kombinasyon notu karttan; `tests/test_sohbet_cevap_64.py`)
 - `response_path=deterministic_safety` cevabı ("Bu seçeneği mevcut haliyle önermiyorum…") iç etiketi ("Alerji riski (Kesin İhlal): fıstık") ve aynı bulguyu birden çok kez yazıyor. Kaynak: `src/routers/chat.py:752`, CONFIRMED bulguları tekilleştirmeden `render_finding` ile yazıyor. Aynı metnin ikinci üreticisi `src/chat_response.py:82`. Görev 62 K5'in menü kutusunda giderdiği kökün (tipsiz kanal + iç etiket) sohbet belirtisi. Kanıt: `docs/operasyon/smoke_62.md`.
 - Kombinasyon notu ("Diyabet ile hipertansiyon birlikteyken…") Görev 62 ORTA-1 düzeltmesinden (`d4a9024`) sonra her sohbet karar cevabının sonunda yazılıyor (metin tek kanal). Konumu ve sıklığı ürün kararı.
 
