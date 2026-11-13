@@ -181,6 +181,8 @@ ONBOARDING_ORNEK_SORULAR = [
 ]
 
 # Kapalı beta: davet listesinde olmayan e-posta (Görev 28-2). Listenin içeriği sızdırılmaz.
+# Görev 62: giriş e-posta ya da telefonla (28-3b); bilinmeyen hesap ve yanlış şifrede AYNI metin (numaralandırma yok).
+GIRIS_HATALI = "E-posta/telefon veya şifre hatalı."
 KAYIT_DAVET_GEREKLI = (
     "Beta şu an davetle; davet aldığın e-postayı kullan."
 )
