@@ -12,7 +12,7 @@ goruntusune, issue kaydina veya rotasyon loguna yazilmaz.
 | --- | --- | --- | --- |
 | Google / Gemini | `GOOGLE_API_KEY` | Metin ve gorsel model cagrilarinin temel kimlik bilgisi | Eski ZIP paylasildiysa mutlaka dondur |
 | Tavily | `TAVILY_API_KEY` | Config'de tanimli; mevcut kaynak kodda aktif Tavily istemci cagrisi bulunmadi | Tanimliysa dondur; kullanilmiyorsa eski anahtari iptal edip yeniden eklememe karari verilebilir |
-| LangSmith | `LANGCHAIN_API_KEY` | Istege bagli izleme/tracing katmani | Tanimli ve kullaniliyorsa dondur |
+| LangSmith | `LANGCHAIN_API_KEY`, `LANGSMITH_API_KEY` | Gorev 59'da KALDIRILDI; tanimliysa uygulama baslamaz | Anahtar iptal edildi (13 Kas 2026); yeniden eklenmez |
 | BioPortal | `BIOPORTAL_API_KEY` | Tibbi terim/ilac normalizasyon istemcisinde kullaniliyor | Eski ZIP paylasildiysa mutlaka dondur |
 | CureMenu JWT | `JWT_SECRET_KEY` | Access ve refresh token imzalama/dogrulama | En son dondur; mevcut oturumlari gecersiz kilacagini planla |
 
@@ -33,8 +33,8 @@ kaydedilmemelidir:
 - Veri: `CUREMENU_DB_PATH`, `CUREMENU_DB_TIMEOUT`, `CHROMA_PERSIST_DIR`
 - RAG: `RAG_FOLDER`, `CLINICAL_RAG_COLLECTION`, `HF_HUB_OFFLINE`,
   `TRANSFORMERS_OFFLINE`
-- LangSmith metadata: `LANGCHAIN_TRACING_V2`, `LANGCHAIN_ENDPOINT`,
-  `LANGCHAIN_PROJECT`
+- LangSmith (Gorev 59'da kaldirildi): `LANGCHAIN_ENDPOINT`, `LANGCHAIN_PROJECT`
+  tanimlanmaz; izleme bayraklari yalniz `false` olabilir, acik gelirse baslatma reddedilir
 - E2E: `CUREMENU_E2E_TMP`, `PLAYWRIGHT_BROWSER_CHANNEL`
 
 ## 2. Her Servis Icin Standart Rotasyon Akisi
@@ -101,22 +101,14 @@ Manuel islem ve minimum smoke:
 
 ### 3. LangSmith
 
-Manuel islem:
+Gorev 59 (13 Kas 2026): LangSmith KALDIRILDI. Anahtar panelden iptal edildi,
+proje silindi. Rotasyon yok; yeniden eklenmez.
 
-- Tracing kullaniliyorsa `LANGCHAIN_API_KEY` dondurulur.
-- `LANGCHAIN_ENDPOINT`, `LANGCHAIN_PROJECT` ve `LANGCHAIN_TRACING_V2` secret
-  degildir; yalnizca dogru ortam/proje secimi kontrol edilir.
+- `LANGCHAIN_API_KEY` / `LANGSMITH_API_KEY` dolu ya da bir izleme bayragi acik
+  gelirse uygulama hicbir ortamda baslamaz (`src/config.py::langsmith_kapali_dogrula`).
+- Deployment secret store'unda bu adlar varsa silinir.
 
-Minimum smoke:
-
-1. `/live` ve `/ready` PASS olmali.
-2. Saglik verisi icermeyen tek bir kisa CureBot istegi yapilmali.
-3. LangSmith panelinde yeni bir trace olustugu kontrol edilmeli.
-4. Trace payload'inda token, authorization header veya kisisel saglik verisi
-   bulunmadigi teyit edilmeli.
-
-Tracing kapaliysa sonuc `NOT_ENABLED` olarak kaydedilir ve eski credential
-iptal edilir.
+Sonuc `REMOVED` olarak kaydedilir.
 
 ### 4. BioPortal
 

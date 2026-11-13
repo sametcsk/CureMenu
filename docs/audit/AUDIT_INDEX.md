@@ -1,3 +1,4 @@
+Not: LangSmith Görev 59'da kaldırıldı
 # CureMenu — Denetim İndeksi (Audit Index)
 
 **Dosya:** `docs/audit/AUDIT_INDEX.md`

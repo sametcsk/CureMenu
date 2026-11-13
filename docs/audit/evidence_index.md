@@ -1,3 +1,4 @@
+Not: LangSmith Görev 59'da kaldırıldı
 # CureMenu — Evidence Index (Kanıt İndeksi ve Doğrulama Kaydı)
 
 **Dosya:** `docs/audit/evidence_index.md`

@@ -29,8 +29,50 @@ _LANGSMITH_HIDE_ENV_KEYS = (
 )
 
 
+# RUNS_ENDPOINTS: replika yazımı, JSON içinde kendi API anahtarını taşır.
+_LANGSMITH_KEY_ENV_KEYS = ("LANGCHAIN_API_KEY", "LANGSMITH_API_KEY", "LANGSMITH_RUNS_ENDPOINTS")
+# `load_dotenv` çağıran dosyadan yukarı arar; kontrol cwd'ye değil proje köküne bakar.
+_PROJE_ENV = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
+
+
 def _is_truthy(value: object) -> bool:
     return str(value or "").strip().lower() in _TRUTHY_VALUES
+
+
+def langsmith_kapali_dogrula(env_file: str = _PROJE_ENV) -> None:
+    """LangSmith Görev 59'da kaldırıldı: tracing PHI'yi yurt dışı sunucuya kopyalar.
+
+    `langsmith` langchain-core'un zorunlu alt bağımlılığıdır (kaldırılamaz); bu yüzden izleme
+    bayrağı ya da API anahtarı gelirse başlatma REDDEDİLİR, hangi ortam olursa olsun.
+    Öncelik pydantic-settings ile aynı: ortamda tanımlı değer (boş da olsa) `.env`'den önce gelir;
+    `api.py` `.env`'i `load_dotenv` ile ortama yüklediği için dosyadaki değer de sayılır.
+    Mesajda yalnız değişken ADI geçer, değer asla.
+    """
+    from dotenv import dotenv_values
+
+    dosya = dotenv_values(env_file) if os.path.isfile(env_file) else {}
+
+    def _deger(ad: str) -> str:
+        return os.environ[ad] if ad in os.environ else (dosya.get(ad) or "")
+
+    yasakli = [ad for ad in _LANGSMITH_ENABLE_ENV_KEYS if _is_truthy(_deger(ad))]
+    yasakli += [ad for ad in _LANGSMITH_KEY_ENV_KEYS if _deger(ad).strip()]
+    if yasakli:
+        raise RuntimeError(
+            "LangSmith Görev 59'da kaldırıldı (tracing sağlık verisini yurt dışı sunucuya kopyalar); "
+            f"başlatma reddedildi. Ortamdan ve .env'den silin: {', '.join(yasakli)}"
+        )
+    # Paket yüklü kaldığı için ek önlem: sağlayıcı bayrakları kapalı, gövdeler gizli.
+    for ad in _LANGSMITH_ENABLE_ENV_KEYS:
+        os.environ[ad] = "false"
+    for ad in _LANGSMITH_HIDE_ENV_KEYS:
+        os.environ[ad] = "true"
+    # langsmith ortam okumasını lru_cache'ler; daha önce yüklendiyse eski 'true' önbellekte kalmasın.
+    import sys
+
+    ls_utils = sys.modules.get("langsmith.utils")
+    if ls_utils is not None:
+        ls_utils.get_env_var.cache_clear()
 
 class Settings(BaseSettings):
     """
@@ -85,17 +127,7 @@ class Settings(BaseSettings):
     # çağrıyı durdurmaz. Ölçüm (20 mesaj): p50 1,3 sn, p95 3,1 sn; soğuk başlangıç ~6 sn.
     SOHBET_AYRISTIRMA_SURE_SN: float = 10.0
     TAVILY_API_KEY: Optional[str] = None
-    
-    # LangSmith Observability
-    # CureMenu opt-in flag. Provider-specific flags below are normalized by
-    # configure_langsmith_tracing and cannot enable tracing on their own.
-    LANGCHAIN_TRACING: bool = False
-    LANGCHAIN_TRACING_V2: Optional[str] = "false"
-    LANGSMITH_TRACING: Optional[str] = "false"
-    LANGSMITH_TRACING_V2: Optional[str] = "false"
-    LANGCHAIN_ENDPOINT: Optional[str] = "https://api.smith.langchain.com"
-    LANGCHAIN_API_KEY: Optional[str] = None
-    LANGCHAIN_PROJECT: Optional[str] = "default"
+    # LangSmith alanları yok (Görev 59): bkz. `langsmith_kapali_dogrula`.
 
     # CORS Ayarları
     CORS_ORIGINS: str = "*"
@@ -185,40 +217,6 @@ class Settings(BaseSettings):
     def is_real_user_environment(self) -> bool:
         return self.APP_ENV.strip().lower() in _REAL_USER_ENVIRONMENTS
 
-    def configure_langsmith_tracing(self) -> bool:
-        """Apply CureMenu's opt-in and privacy policy before LangChain imports."""
-        provider_flag_requested = any(
-            _is_truthy(value)
-            for value in (
-                self.LANGCHAIN_TRACING_V2,
-                self.LANGSMITH_TRACING,
-                self.LANGSMITH_TRACING_V2,
-            )
-        )
-        explicitly_enabled = bool(self.LANGCHAIN_TRACING)
-
-        if self.is_real_user_environment and (explicitly_enabled or provider_flag_requested):
-            for key in _LANGSMITH_ENABLE_ENV_KEYS:
-                os.environ[key] = "false"
-            raise ValueError(
-                "LangSmith tracing must be disabled in production, staging, and closed beta environments."
-            )
-
-        enabled = explicitly_enabled and not self.is_real_user_environment
-        enabled_value = "true" if enabled else "false"
-        for key in _LANGSMITH_ENABLE_ENV_KEYS:
-            os.environ[key] = enabled_value
-
-        # Suppression is intentionally stronger than partial redaction: no
-        # prompt, response, health context, identifier, or metadata is sent.
-        for key in _LANGSMITH_HIDE_ENV_KEYS:
-            os.environ[key] = "true"
-
-        self.LANGCHAIN_TRACING_V2 = enabled_value
-        self.LANGSMITH_TRACING = enabled_value
-        self.LANGSMITH_TRACING_V2 = enabled_value
-        return enabled
-
     LEGAL_TEXT_FIELDS: ClassVar[tuple[str, ...]] = (
         "LEGAL_CONTROLLER_NAME",
         "LEGAL_CONTROLLER_ADDRESS",
@@ -253,7 +251,7 @@ class Settings(BaseSettings):
 
     def validate_startup_security(self) -> None:
         """Fail fast for unsafe production configuration."""
-        self.configure_langsmith_tracing()
+        langsmith_kapali_dogrula()
         if not self.GOOGLE_API_KEY:
             raise ValueError("GOOGLE_API_KEY must be set.")
         if self.CUREMENU_INSTANCE_COUNT < 1:
@@ -342,4 +340,4 @@ class Settings(BaseSettings):
 
 # Uygulama ayağa kalkarken konfigürasyon bir kez oluşturulur (Singleton).
 settings = Settings()
-settings.configure_langsmith_tracing()
+langsmith_kapali_dogrula()

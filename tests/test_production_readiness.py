@@ -1,32 +1,9 @@
-import os
-
 import pytest
 
 from src.config import settings
 
 
-_TRACING_ENV_KEYS = (
-    "LANGCHAIN_TRACING",
-    "LANGCHAIN_TRACING_V2",
-    "LANGSMITH_TRACING",
-    "LANGSMITH_TRACING_V2",
-    "LANGCHAIN_HIDE_INPUTS",
-    "LANGCHAIN_HIDE_OUTPUTS",
-    "LANGCHAIN_HIDE_METADATA",
-    "LANGSMITH_HIDE_INPUTS",
-    "LANGSMITH_HIDE_OUTPUTS",
-    "LANGSMITH_HIDE_METADATA",
-)
-
-
-def _set_tracing_config(monkeypatch, *, app_env="development", enabled=False):
-    monkeypatch.setattr(settings, "APP_ENV", app_env)
-    monkeypatch.setattr(settings, "LANGCHAIN_TRACING", enabled)
-    monkeypatch.setattr(settings, "LANGCHAIN_TRACING_V2", "false")
-    monkeypatch.setattr(settings, "LANGSMITH_TRACING", "false")
-    monkeypatch.setattr(settings, "LANGSMITH_TRACING_V2", "false")
-    for key in _TRACING_ENV_KEYS:
-        monkeypatch.setenv(key, "false")
+# LangSmith sözleşmesi (Görev 59: kaldırıldı, açılırsa başlatma reddi): tests/test_langsmith_kaldirildi_59.py
 
 
 def test_security_headers_are_present(client):
@@ -178,52 +155,6 @@ def test_invalid_retention_period_is_rejected(monkeypatch):
         settings.validate_startup_security()
 
 
-def test_development_tracing_is_disabled_by_default(monkeypatch):
-    _set_tracing_config(monkeypatch)
-
-    assert settings.configure_langsmith_tracing() is False
-    assert os.environ["LANGCHAIN_TRACING"] == "false"
-    assert os.environ["LANGCHAIN_TRACING_V2"] == "false"
-    assert os.environ["LANGSMITH_TRACING"] == "false"
-
-
-def test_legacy_provider_flag_does_not_opt_in_development_tracing(monkeypatch):
-    _set_tracing_config(monkeypatch)
-    monkeypatch.setattr(settings, "LANGCHAIN_TRACING_V2", "true")
-
-    assert settings.configure_langsmith_tracing() is False
-    assert os.environ["LANGCHAIN_TRACING_V2"] == "false"
-    assert os.environ["LANGSMITH_TRACING_V2"] == "false"
-
-
-def test_development_tracing_requires_opt_in_and_hides_payloads(monkeypatch):
-    from langsmith import utils as langsmith_utils
-
-    _set_tracing_config(monkeypatch, enabled=True)
-
-    assert settings.configure_langsmith_tracing() is True
-    assert os.environ["LANGCHAIN_TRACING_V2"] == "true"
-    assert langsmith_utils.get_env_var("HIDE_INPUTS") == "true"
-    assert langsmith_utils.get_env_var("HIDE_OUTPUTS") == "true"
-    assert langsmith_utils.get_env_var("HIDE_METADATA") == "true"
-
-
-@pytest.mark.parametrize("app_env", ["production", "staging", "closed_beta"])
-def test_real_user_environments_reject_langsmith_tracing(monkeypatch, app_env):
-    _set_tracing_config(monkeypatch, app_env=app_env, enabled=True)
-
-    with pytest.raises(ValueError, match="LangSmith tracing must be disabled"):
-        settings.configure_langsmith_tracing()
-
-
-def test_legacy_provider_flag_cannot_enable_closed_beta_tracing(monkeypatch):
-    _set_tracing_config(monkeypatch, app_env="closed-beta")
-    monkeypatch.setattr(settings, "LANGCHAIN_TRACING_V2", "true")
-
-    with pytest.raises(ValueError, match="LangSmith tracing must be disabled"):
-        settings.configure_langsmith_tracing()
-
-
 def test_development_ortaminda_docs_acik(client):
     assert client.get("/docs").status_code == 200
     assert client.get("/openapi.json").status_code == 200
@@ -239,7 +170,6 @@ def test_production_ortaminda_docs_kapali(test_db_path):
     try:
         _set_safe_production_config(mp)
         mp.setattr(settings, "CUREMENU_DB_PATH", test_db_path)
-        mp.setattr(settings, "LANGCHAIN_TRACING", False)
         prod_app = importlib.reload(api_module).app
 
         # yalitim-istisnasi: `client` fixture'ı süreçteki tek `app` nesnesine bağlıdır;
