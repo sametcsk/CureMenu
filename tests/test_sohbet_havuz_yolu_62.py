@@ -203,9 +203,15 @@ def test_model_hatasi_bos_taslak_riza_hatasi_yutulmaz(monkeypatch, caplog):
 
     havuz = _havuz(alerjiler=["fıstık"])
     monkeypatch.setattr(sohbet_oneri, "secim_uret", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("503")))
-    with caplog.at_level(logging.WARNING, logger="src.sohbet_oneri"):
+    with caplog.at_level(logging.ERROR, logger="src.sohbet_oneri"):
         assert sohbet_oneri.havuz_cevabi(havuz, MESAJ, None) == ""
-    assert "event=sohbet_havuz_uretim sonuc=hata error_type=RuntimeError" in caplog.text
+    assert "event=sohbet_havuz_uretim component=chat status=failed error_type=RuntimeError" in caplog.text
+    # İnceleme O3: kurulum (kod) hatası yutulmaz.
+    orijinal_sema = sohbet_oneri.secim_semasi
+    monkeypatch.setattr(sohbet_oneri, "secim_semasi", lambda *a: (_ for _ in ()).throw(TypeError("kod hatası")))
+    with pytest.raises(TypeError):
+        sohbet_oneri.havuz_cevabi(havuz, MESAJ, None)
+    monkeypatch.setattr(sohbet_oneri, "secim_semasi", orijinal_sema)
     monkeypatch.setattr(sohbet_oneri, "secim_uret", lambda *a, **k: (_ for _ in ()).throw(RizaGerekli(["yurtdisi"])))
     with pytest.raises(RizaGerekli):
         sohbet_oneri.havuz_cevabi(havuz, MESAJ, None)

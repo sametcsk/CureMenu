@@ -24,7 +24,7 @@ from starlette.concurrency import run_in_threadpool
 
 from src.chat_guvenlik import _OGUN_NIYETLERI, TurGuvenligi
 from src.llm import invoke_with_model_fallback
-from src.logger import get_logger
+from src.logger import get_logger, log_failure
 from src.messages import HAVUZ_DIKKAT_NOTU
 from src.privacy.consent import RizaGerekli
 from src.quality.besin_karari import DIKKAT, KISIT_YOK, uretim_karari
@@ -151,11 +151,13 @@ def havuz_cevabi(havuz: list[Aday], mesaj: str, geri_bildirim, niyet: str = "", 
     aktif = [a for a in havuz if a.kimlik not in cikarilan]
     if len(aktif) < HAVUZ_ESIGI:  # dar havuz: LLM çağrılmaz; taslak yok → denetimli deterministik merdiven
         return ""
+    # İstem ve şema try DIŞINDA: kurulum (kod) hatası yutulmaz, istisna olarak yükselir (chat.py nötr cevap + log).
+    istem, sema = _istem(aktif, mesaj, havuz_disi, niyet, onceki_ogun, son_oneriler), secim_semasi([a.kimlik for a in aktif])
     try:
-        cevap = secim_uret(_istem(aktif, mesaj, havuz_disi, niyet, onceki_ogun, son_oneriler), secim_semasi([a.kimlik for a in aktif]))
+        cevap = secim_uret(istem, sema)
     except RizaGerekli:
         raise
-    except Exception as e:  # noqa: BLE001 — sağlayıcı/şema hatası = taslak yok (serbest üreticinin sözleşmesi)
-        logger.warning("event=sohbet_havuz_uretim sonuc=hata error_type=%s", type(e).__name__)
+    except Exception as e:  # noqa: BLE001 — yalnız LLM çağrısı: sağlayıcı/şema hatası = taslak yok → denetimli merdiven
+        log_failure(logger, "sohbet_havuz_uretim", e, component="chat")
         return ""
     return _yaz(cevap, aktif)

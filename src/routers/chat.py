@@ -8,7 +8,7 @@ from fastapi.concurrency import run_in_threadpool
 import sqlite3
 from dataclasses import dataclass
 
-from src.privacy.consent import yurtdisi_rizasi_sart
+from src.privacy.consent import RizaGerekli, yurtdisi_rizasi_sart
 from src.models import ChatRequest
 from src.database import (
     get_db,
@@ -1392,6 +1392,8 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
                     max_repairs=2,
                 )
                 natural_state = safety.get("state") or _simple_chat_state(initial_state, natural_answer)
+            except RizaGerekli:
+                raise  # rıza akışı yutulmaz: 403 consent_required (chat_guvenlik.cikisi_denetle ile aynı desen)
             except Exception as e:  # 50b ORTA-1: loglanır; kısıtlı profilde nötr metin (denetimsiz şablona düşmez)
                 log_failure(logger, "natural_fast_path", e, component="chat")
                 logger.info("event=chat_fail_closed neden=%s yol=natural_fast_path", "zaman_asimi" if isinstance(e, TimeoutError) else "hata")
@@ -1404,7 +1406,7 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
             if natural_answer:
                 if natural_state and natural_state.get("guvenli_mi") is False:
                     logger.info("event=chat_fail_closed neden=denetim yol=natural_fast_path")  # yedek: nötr/şablon (50b O3)
-                    natural_answer =notr_cevap(tg) if tg.kisitli else natural_fallback_answer(intent_plan, snapshot, conversation_context, resolved_turn)
+                    natural_answer = notr_cevap(tg) if tg.kisitli else natural_fallback_answer(intent_plan, snapshot, conversation_context, resolved_turn)
                     natural_state = _simple_chat_state(initial_state, natural_answer)
                     if natural_state.get("guvenli_mi") is False:
                         natural_answer = (

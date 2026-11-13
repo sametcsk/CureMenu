@@ -53,3 +53,18 @@ def test_son_tarih_asilirsa_fail_closed_notr(client, llm_yok, monkeypatch):  # n
     assert r.status_code == 200 and CEVAP not in metin and metin.startswith(NOTR_HATA_CEVABI), metin
     assert time.monotonic() - bas < 3.0  # son tarihte beklemeyi bırakır, üretimin bitmesini beklemez
     llm._ISTEK_SON_TARIHI.set(None)
+
+
+def test_dogal_yolda_riza_hatasi_yutulmaz(client, llm_yok, monkeypatch):  # noqa: F811
+    """İnceleme O4: üretim sırasında rıza düşerse nötr cevap değil 403 consent_required (cikisi_denetle ile aynı)."""
+    from src.privacy.consent import YURTDISI, RizaGerekli
+    from tests.test_api import login_with_profile
+
+    def uret(*_a, **_k):
+        raise RizaGerekli([YURTDISI])
+
+    monkeypatch.setattr("src.routers.chat.generate_curebot_natural_answer", uret)
+    login_with_profile(client, "5555062003", "Riza Test", hastaliklar=["tip 2 diyabet"])
+    r = client.post("/api/chat", json={"mesaj": MESAJ, "kimin_icin": "kendim"})
+    assert r.status_code == 403 and r.json().get("code") == "consent_required", r.text
+    llm._ISTEK_SON_TARIHI.set(None)
