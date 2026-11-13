@@ -114,10 +114,14 @@ def menu_guvenlik_kutusu(analysis: str, safety: dict) -> str:
     for k in kartlar:
         gerekce = " ".join(format_rule_risks_for_user(list(dict.fromkeys(k.get("gerekce") or []))))
         satirlar.setdefault(("kart", normalize_catalog_text(k["yemek"])), f"{k['yemek']}: {k['karar']}" + (f" — {gerekce}" if gerekce else ""))
-    bulgular = [coerce_finding(f) for f in (safety.get("evidence_findings") or []) if isinstance(f, dict)]
+    sira = {"CONFIRMED": 0, "INFERRED-LIKELY": 1, "UNKNOWN": 2, "CLEAR": 3}  # aynı kimlikte ağır seviye önce yazılır
+    bulgular = sorted((coerce_finding(f) for f in (safety.get("evidence_findings") or []) if isinstance(f, dict)),
+                      key=lambda f: sira.get(f.evidence_level, 2))
     for f in bulgular:
         malzeme = normalize_catalog_text(f.matched_ingredient)
-        if f.evidence_level == "CLEAR" or (malzeme and any(re.search(rf"(^|\s){re.escape(malzeme)}", ad) for ad in kart_adlari)):
+        # Kart bulguyu kapsar yalnız malzeme kart adında TAM sözcükse ya da "-lı/-li" sıfatıysa ("fıstık" ⊂ "fıstıklı
+        # baklava"); önek değil ("süt" ⊄ "sütlaç").
+        if f.evidence_level == "CLEAR" or (malzeme and any(re.search(rf"(^|\s){re.escape(malzeme)}(li|lu)?(\s|$)", ad) for ad in kart_adlari)):
             continue
         aciklama = " ".join(format_rule_risks_for_user([f.explanation])) if f.explanation.strip() else ""
         satirlar.setdefault(("bulgu", *f.identity), render_finding(f.model_copy(update={"explanation": aciklama})))

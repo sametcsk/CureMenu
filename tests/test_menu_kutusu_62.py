@@ -60,6 +60,27 @@ def test_rehber_paragraflari_ayri_satir(kutu):
     assert "\n\n- " not in metin.split("(analiz)")[0].rstrip()  # kutu içi boş satırla bölünmez (tek liste)
 
 
+def _bulgu(seviye, aciklama="Alerji riski (Kesin İhlal): süt"):
+    return {"restriction_type": "allergy", "restriction_identifier": "süt", "matched_ingredient": "süt",
+            "evidence_level": seviye, "evidence_source": "deterministic_rule", "explanation": aciklama}
+
+
+def test_onek_eslesmesi_bulguyu_baska_karta_yutturmaz():
+    """İnceleme O1: "süt" bulgusu "sütlaç" kartının adında ÖNEK olarak geçiyor diye düşmemeli."""
+    safety = {"reasons": ["Alerji riski (Kesin İhlal): süt"], "warning": "",
+              "kartlar": [{"yemek": "sütlaç", "karar": "Dikkat", "gerekce": ["Şekerli tatlı."]}],
+              "evidence_findings": [_bulgu("CONFIRMED")]}
+    kutu = tools._prepend_menu_safety_alerts("(analiz)", safety)
+    assert "süt içeriği ile kayıtlı süt kısıtı" in kutu and "Kesin İhlal" not in kutu
+
+
+def test_ayni_kimlikte_agir_seviye_kazanir():
+    """İnceleme O2: aynı kimlik önce UNKNOWN sonra CONFIRMED gelirse kutu CONFIRMED (eşleşme bulundu) yazar."""
+    safety = {"reasons": ["x"], "warning": "", "kartlar": [],
+              "evidence_findings": [_bulgu("UNKNOWN", ""), _bulgu("CONFIRMED")]}
+    assert "arasında eşleşme bulundu" in tools._prepend_menu_safety_alerts("(analiz)", safety)
+
+
 def test_on_yuz_uyari_satirlarini_birlestirmez():
     js = Path("frontend/modules/menu-scanner.js").read_text(encoding="utf-8")
     assert "warningParts.join(' ')" not in js
