@@ -273,6 +273,17 @@ def sahte_sohbet_ayristirici(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _istek_son_tarihi_sizmaz():
+    """Görev 64 (kök neden): `tur_baslat` istek son tarihini ContextVar'a kurar ve geri almaz (üretimde her istek kendi
+    bağlamında koşar). Test ana iş parçacığında doğrudan çağıran yardımcı (`tests/v2_sahte.tur`) son tarihi sonraki
+    testlere sızdırıyordu: `test_kart_tek_kanal_62` → `test_curebot_guvenlik_25c` sırasında 4 kırmızı (main dd49c01'de de)."""
+    import src.llm as llm
+
+    yield
+    llm._ISTEK_SON_TARIHI.set(None)
+
+
+@pytest.fixture(autouse=True)
 def disable_external_curebot_generation(monkeypatch):
     """Keep API tests deterministic without requiring a model provider."""
     from src.curebot_intent import classify_intent_plan
