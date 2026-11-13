@@ -88,3 +88,8 @@
 - **DÜŞÜK:** `src/routers/auth.py` `change_password` içinde yutulan `VeritabaniMesgul` (eski yenileme jetonu iptali) ve `api.py` 503 handler'ı log/sayaç üretmiyor; kilit çatışma oranı görünmez. Yalnız sayı (zero-PHI) loglanmalı. `routers/auth.py`'de logger yok.
 - **DÜŞÜK:** `src/routers/tools.py` `lab_scan` yolunda `VeritabaniMesgul`'un yukarı bırakılması (`except (KotaAsildi, VeritabaniMesgul)`) için test yok; düzeltme yalnız hedefli testler ve hızlı kapıyla doğrulandı.
 - **Yayın notu (D-014):** `type`'sız eski erişim jetonları dağıtım anında 401 alır (kasıtlı, köprü yok). Etki ≤15 dk ömürlü jetonlarla sınırlı; istemci 401'de `/api/refresh` ile sessiz yeniler, yenileme jetonu geçersizse kullanıcı yeniden giriş yapar.
+
+## Borç — Görev 60: silinen diyetisyenin kimliği danışan satırında kalıyor (Görev 42-3a KVKK envanteri)
+- **Bulgu:** diyetisyen hesabı silinince `src/db/privacy.py::delete_account_relational_db` `dietitians` ve `dietitian_clients` satırlarını siler, ama danışana ait `budget_overrides.dietitian_id` ve `user_goals.onaylayan_dietitian_id` silinmiş diyetisyenin kimliğini taşımaya devam eder. Kaynak: `tests/test_kvkk_silme_envanteri_42_3a.py` (`ANAHTAR_OLMAYAN_BENZER_SUTUNLAR`).
+- **Karar (Samet, 13 Kas 2026):** hesap silinince iki alan NULL olur; satırlar danışana ait olduğu için silinmez, onay durumu ve tarihi korunur, arayüzde "silinmiş hesap" gösterilir.
+- **Uygulama:** Görev 60 (`src/db/privacy.py` kapılı; Görev 42-3a dalında yapılmadı). Görev 60'ta envanter testindeki işaret kaldırılır, NULL'lamayı kanıtlayan test eklenir.

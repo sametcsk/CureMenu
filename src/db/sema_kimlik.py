@@ -243,10 +243,42 @@ def _faz0007_kimlik_daraltma(cursor: sqlite3.Cursor) -> None:
     # davranış bu yeniden yazımı hiç yapmaz -- SQLite'ın kendi tablo değiştirme
     # reçetesi. Çocuklar önce, `profiles` en son inşa edilir; eski çocuk şemaları
     # `profiles(telefon)`'a FK tutuyor.
-    cursor.execute("PRAGMA legacy_alter_table=ON")
+    #
+    # Görev 42-3a: bağlantılar FK=ON açılır; DROP/RENAME FK açıkken çocukları kırar.
+    # SQLite resmi ALTER prosedürü: FK yalnız bu blokta kapalı, sonda foreign_key_check.
+    # `PRAGMA foreign_keys` açık transaction içinde SESSİZCE etkisizdir -> önce commit,
+    # sonra değer geri okunur. Göç yetim satır bırakırsa tamamı geri alınır (veri silinmez).
+    conn = cursor.connection
+    conn.commit()
+    cursor.execute("PRAGMA foreign_keys=OFF")
+    if cursor.execute("PRAGMA foreign_keys").fetchone()[0] != 0:
+        raise RuntimeError("0007 durduruldu: foreign_keys kapatılamadı, yeniden inşa başlatılmadı.")
     try:
-        sirali = sorted(daraltilacak, key=lambda kayit: kayit[0] == "profiles")
-        for ad, ddl, indeksler in sirali:
-            _tablo_yeniden_insa(cursor, ad, ddl, indeksler)
+        cursor.execute("BEGIN")
+        cursor.execute("PRAGMA legacy_alter_table=ON")
+        try:
+            sirali = sorted(daraltilacak, key=lambda kayit: kayit[0] == "profiles")
+            for ad, ddl, indeksler in sirali:
+                _tablo_yeniden_insa(cursor, ad, ddl, indeksler)
+        finally:
+            cursor.execute("PRAGMA legacy_alter_table=OFF")
+        # Yalnız yeniden inşa edilen tablolar: göçle ilgisiz eski bir yetim bu adımı kilitlemesin.
+        ihlaller = [
+            satir
+            for ad, _ddl, _indeksler in sirali
+            for satir in cursor.execute(f"PRAGMA foreign_key_check({ad})").fetchall()
+        ]
+        if ihlaller:
+            conn.rollback()
+            tablolar = sorted({satir[0] for satir in ihlaller})
+            raise RuntimeError(
+                f"0007 durduruldu: foreign_key_check {len(ihlaller)} ihlal ({', '.join(tablolar)}). "
+                "Göç geri alındı, veri silinmedi; yetim satırları çözün."
+            )
+        conn.commit()
     finally:
-        cursor.execute("PRAGMA legacy_alter_table=OFF")
+        if conn.in_transaction:
+            conn.rollback()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        if cursor.execute("PRAGMA foreign_keys").fetchone()[0] != 1:
+            raise RuntimeError("0007 sonrası foreign_keys yeniden açılamadı.")

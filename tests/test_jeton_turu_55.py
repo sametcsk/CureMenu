@@ -27,8 +27,11 @@ def _jeton(sub: str, **ek) -> str:
 def test_erisim_jetonunda_type_access_var():
     erisim, yenileme = create_tokens("5550000001")
     kos = dict(algorithms=[settings.ALGORITHM], audience="curemenu_api", issuer="curemenu")
-    assert jwt.decode(erisim, settings.jwt_secret_key, **kos)["type"] == "access"
-    assert jwt.decode(yenileme, settings.jwt_secret_key, **kos)["type"] == "refresh"
+    # Anahtar `assert` ifadesinin dışında: kırmızıda pytest ifadedeki değerleri (anahtar dahil) basar.
+    erisim_turu = jwt.decode(erisim, settings.jwt_secret_key, **kos)["type"]
+    yenileme_turu = jwt.decode(yenileme, settings.jwt_secret_key, **kos)["type"]
+    assert erisim_turu == "access"
+    assert yenileme_turu == "refresh"
 
 
 def test_yenileme_jetonu_bearer_olarak_reddedilir(client):
