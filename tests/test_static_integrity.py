@@ -119,7 +119,9 @@ def test_dietitian_prompt_avoids_unverified_clinical_certainty():
 def test_fridge_recipe_prompt_keeps_detailed_chef_explanation_without_inventing_profile_facts():
     source = (ROOT / "src" / "nodes.py").read_text(encoding="utf-8")
 
-    assert "Şefin Yorumu ve Tıbbi Uyarı" in source
+    # Görev 62: istem modele "Tıbbi Uyarı" başlığı yazdırıyordu (karar destek konumlandırmasıyla gerilimli, smoke_61 #9).
+    assert "Tıbbi Uyarı" not in source
+    assert "Şefin Yorumu ve Profil Notu" in source
     assert "do not claim clinical certainty or invent profile facts" in source
 
 
