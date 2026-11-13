@@ -47,7 +47,7 @@ from src.profile_context import ResolvedProfileSnapshot, resolve_profile_snapsho
 from src.medical_knowledge.medication_rules import kural_metni
 from src.medical_knowledge.safety_checker import check_medication_food_safety, medication_safety_events
 from src.quality.rule_engine import RuleEngine
-from src.quality.besin_karari import olumlu_besin_adlari, uretim_karari
+from src.quality.besin_karari import KISIT_YOK, olumlu_besin_adlari, uretim_karari
 from src.verified_recipes import guvenli_dogrulanmis_tarif
 from src.quality.food_constraints import generate_with_safety_repair, otomatik_uretim_engeli, resolve_food_constraints_from_snapshot
 from src.quality.llm_constraints import llm_kisit_metni, llm_kisit_ozeti
@@ -56,7 +56,7 @@ from src.quality.recommendation_contract import extract_recommendation_safety_in
 from src.quality.scope_policy import profile_scope_review_reasons
 from src.rate_limit import authenticated_user_or_ip, limiter
 from src.logger import get_logger, log_failure
-from src.presentation import format_rule_risks_for_user, user_facing_safety_guidance
+from src.presentation import format_rule_risks_for_user, menu_guvenlik_kutusu, user_facing_safety_guidance
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
@@ -380,6 +380,8 @@ def _check_tool_output_safety(snapshot: ResolvedProfileSnapshot, output) -> dict
         "evidence_findings": evidence_findings,
         "catalog_version": rule_result.get("catalog_version"),
         "events": events,
+        # Görev 62 K5: menü kutusu kart başına tek satır yazar; kart metinleri `reasons`'ta ikinci kez yazılmaz.
+        "kartlar": [k.sozluk() for k in uretim.kartlar if k.karar != KISIT_YOK], "kart_metinleri": [*uretim.engel, *uretim.uyari],
     }
 
 
@@ -436,32 +438,7 @@ def _safety_block_detail(
     )
 
 
-def _prepend_menu_safety_alerts(analysis: str, safety: dict) -> str:
-    if not safety.get("reasons") and not safety.get("warning"):
-        return analysis
-    typed_findings = [
-        coerce_finding(item)
-        for item in (safety.get("evidence_findings") or [])
-        if isinstance(item, dict)
-    ]
-    alerts = [
-        render_finding(item)
-        for item in typed_findings
-        if item.evidence_level != "CLEAR"
-    ]
-    # Non-finding policy/medication notes can still be shown, but they are kept
-    # separate from evidence wording and never parsed into a new finding.
-    finding_explanations = {item.explanation for item in typed_findings if item.explanation}
-    alerts.extend(
-        str(reason).strip()
-        for reason in safety.get("reasons", [])
-        if str(reason).strip() and str(reason).strip() not in finding_explanations
-    )
-    if safety.get("warning"):
-        alerts.append(safety["warning"])
-    alerts = list(dict.fromkeys(item for item in alerts if item))
-    alert_lines = "\n".join(f"- {reason}" for reason in alerts)
-    return f"### Profil İçin Zorunlu Güvenlik Uyarıları\n{alert_lines}\n\n{analysis}"
+_prepend_menu_safety_alerts = menu_guvenlik_kutusu  # Görev 62 K5: tipli satır anahtarı (src/presentation.py)
 
 def _weekly_plan_history_metadata(snapshot, plan: dict, compatibility: dict, safety: dict) -> dict:
     metadata = dict(snapshot.history_metadata())

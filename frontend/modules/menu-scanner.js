@@ -212,14 +212,14 @@ function _parseMenuSections(text) {
         .map(([key, definition]) => ({ ...definition, items: sectionItems.get(key) }));
 
     return {
-        warningText: warningParts.join(' ').trim(),
+        warnings: warningParts.filter(Boolean), // Görev 62 K5: satırlar korunur (tek paragrafa birleştirilmez)
         sections,
         note: noteParts.join(' ').trim(),
         raw: String(text || ''),
     };
 }
 
-function _renderMenuSections({ warningText, sections, note, raw }) {
+function _renderMenuSections({ warnings, sections, note, raw }) {
     if (!sections.length) {
         return `<div class="prose prose-sm md:prose-base max-w-none text-on-surface">${formatMarkdownSafe(raw)}</div>`;
     }
@@ -232,10 +232,10 @@ function _renderMenuSections({ warningText, sections, note, raw }) {
         '🔴': { bg: 'bg-red-50 dark:bg-red-950/30', border: 'border-red-200', dot: 'bg-red-400', text: 'text-red-800', label: 'text-red-700' },
     };
 
-    const warningHtml = warningText ? `
+    const warningHtml = warnings.length ? `
         <div class="mb-5 flex gap-3 rounded-xl border border-warning/30 bg-warning-container/50 p-4">
             <span class="material-symbols-outlined text-warning mt-0.5 shrink-0" style="font-size:20px">info</span>
-            <p class="text-sm text-on-surface-variant leading-relaxed">${escapeHtml(warningText)}</p>
+            <ul class="text-sm text-on-surface-variant leading-relaxed list-disc pl-4 space-y-1">${warnings.map(w => `<li>${escapeHtml(w)}</li>`).join('')}</ul>
         </div>` : '';
 
     const sectionsHtml = sections.map(({ icon, title, items }) => {

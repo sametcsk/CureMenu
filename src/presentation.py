@@ -98,6 +98,39 @@ def format_rule_risks_for_user(risks: list[str]) -> list[str]:
     return [item for item in formatted if item]
 
 
+def menu_guvenlik_kutusu(analysis: str, safety: dict) -> str:
+    """Menü "Profil İçin Zorunlu Güvenlik Uyarıları" kutusu (Görev 62 K5). Satır anahtarı TİPLİ, metin değil:
+    kart (yemek) başına bir satır — kart tek karar kaynağı (Görev 53), bütün gerekçeleri aynı satırda; kartın adında
+    geçmeyen malzemenin bulgusu, kimliği (`SafetyFinding.identity`) başına bir satır; kart metni olan `reasons`
+    dizgisi tekrar yazılmaz; rehber metni paragraf başına bir satır. İç etiket ("Kesin İhlal") kullanıcıya gitmez."""
+    from src.quality.evidence import coerce_finding, render_finding
+    from src.quality.ingredient_catalog import normalize_catalog_text
+
+    if not safety.get("reasons") and not safety.get("warning"):
+        return analysis
+    kartlar = list(safety.get("kartlar") or [])
+    kart_adlari = [normalize_catalog_text(k["yemek"]) for k in kartlar]
+    satirlar: dict[tuple, str] = {}
+    for k in kartlar:
+        gerekce = " ".join(format_rule_risks_for_user(list(dict.fromkeys(k.get("gerekce") or []))))
+        satirlar.setdefault(("kart", normalize_catalog_text(k["yemek"])), f"{k['yemek']}: {k['karar']}" + (f" — {gerekce}" if gerekce else ""))
+    bulgular = [coerce_finding(f) for f in (safety.get("evidence_findings") or []) if isinstance(f, dict)]
+    for f in bulgular:
+        malzeme = normalize_catalog_text(f.matched_ingredient)
+        if f.evidence_level == "CLEAR" or (malzeme and any(re.search(rf"(^|\s){re.escape(malzeme)}", ad) for ad in kart_adlari)):
+            continue
+        aciklama = " ".join(format_rule_risks_for_user([f.explanation])) if f.explanation.strip() else ""
+        satirlar.setdefault(("bulgu", *f.identity), render_finding(f.model_copy(update={"explanation": aciklama})))
+    atla = {f.explanation for f in bulgular if f.explanation} | set(safety.get("kart_metinleri") or ())
+    for neden in format_rule_risks_for_user([r for r in safety.get("reasons") or [] if str(r).strip() not in atla]):
+        satirlar.setdefault(("neden", neden), neden)
+    for paragraf in str(safety.get("warning") or "").split("\n"):
+        if paragraf.strip():
+            satirlar.setdefault(("rehber", paragraf.strip()), paragraf.strip())
+    alert_lines = "\n".join(f"- {s}" for s in dict.fromkeys(satirlar.values()))
+    return f"### Profil İçin Zorunlu Güvenlik Uyarıları\n{alert_lines}\n\n{analysis}"
+
+
 def friendly_source_title(title: str) -> str:
     """Return a readable title without exposing file or chunk identifiers."""
     raw = str(title or "").strip()
