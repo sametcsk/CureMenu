@@ -1370,8 +1370,8 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
                     resolved_turn,
                     food_constraints,
                     feedback,
-                ),
-                timeout=6,
+                ),  # Görev 62 K2: tek süre kaynağı isteğin son tarihi (sabit 6 sn değil); dolunca fail-closed
+                timeout=max(0.0, kalan if (kalan := kalan_sure()) is not None else settings.CHAT_TOPLAM_SURE_SN),
             )
 
         if normalized_message(req.mesaj).strip() in {"öner", "oner", "alternatif", "başka", "baska", "detay", "tarif"} and not sohbet_gecmisi:
