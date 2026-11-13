@@ -16,7 +16,7 @@ ekran görüntüsüne yazmayın.
 - [ ] Google/Gemini API anahtarı sağlayıcı panelinden yenilendi.
 - [ ] Eski Google/Gemini anahtarı iptal edildi ve kullanım logları kontrol edildi.
 - [ ] Tavily kullanılıyorsa anahtar yenilendi, eskisi iptal edildi.
-- [ ] LangSmith kullanılıyorsa API anahtarı yenilendi, eskisi iptal edildi.
+- [x] LangSmith kaldırıldı (Görev 59, 13 Kas 2026): anahtar iptal edildi, proje silindi; yeniden eklenmez.
 - [ ] BioPortal kullanılıyorsa API anahtarı yenilendi, eskisi iptal edildi.
 - [ ] SMTP kullanılıyorsa kullanıcı/parola veya uygulama parolası yenilendi.
 - [ ] Harici DB kullanılıyorsa DB kullanıcı parolası ve bağlantı secret'ı yenilendi.

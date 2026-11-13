@@ -1,3 +1,4 @@
+Not: LangSmith Görev 59'da kaldırıldı
 # CureMenu — Executive Summary & Maturity Assessment
 
 **Proje Adı:** CureMenu (HealMenu)  

@@ -12,6 +12,7 @@ olduğu sürece bir dilektir.
 """
 
 import ast
+import os
 import re
 from pathlib import Path
 
@@ -274,13 +275,15 @@ def test_zarf_gercek_saglayici_sirlarini_sizdirmaz():
     """Sır değeri `assert` ifadesine girmez: pytest yeniden yazımı kırmızıda ifadedeki değerleri basar."""
     from src.config import settings
 
+    # LangSmith anahtarları ayar alanı değil (Görev 59); süreç ortamında boş olmalı.
     for ad, test_onekli_olmali in (
         ("jwt_secret_key", True),
         ("GOOGLE_API_KEY", True),
         ("TAVILY_API_KEY", True),
         ("LANGCHAIN_API_KEY", False),
+        ("LANGSMITH_API_KEY", False),
     ):
-        deger = getattr(settings, ad) or ""
+        deger = (getattr(settings, ad) if hasattr(settings, ad) else os.environ.get(ad)) or ""
         if test_onekli_olmali:
             gecerli = deger.startswith("test-only-")
         else:

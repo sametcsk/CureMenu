@@ -42,7 +42,7 @@ operasyon riskidir; eski ZIP'ler daha önce paylaşılmışsa rotasyon tamamlanm
 | RAG, evidence ve klinik iddia sınırı | Şartlı hazır | Sağlık iddialarında registry kapsamındaki resmi/onaylı kaynaklar önceliklidir. Approved evidence yoksa kesin öneri yerine belirsizlik ve uzman yönlendirmesi kullanılır. Pending review durumu klinik doğrulama gibi gösterilmez. | Registry kaynaklarının uzman değerlendirmesi halen `pending`. Klinik doğruluk iddiası ancak uzman pilotu ve tanımlı validasyon sürecinden sonra kullanılabilir. |
 | Runtime log privacy | Hazır | Model yanıtı, prompt, sağlık profili, ilaç/alerji/tahlil içeriği ve kişisel tanımlayıcıların ham loglanması engellendi. Başarı ve hata yolları sentetik marker'larla test edildi. | Hosted log erişimi, retention ve silme prosedürü tanımlanmalıdır. |
 | Production readiness | Şartlı hazır | Security header'ları, trusted hosts, production fail-fast ayarları, `/live` ve `/ready` kontrolleri var. Constraints tabanlı kurulum, tek/çoklu instance rate-limit kontrolü ve deployment/data lifecycle/backup/secret runbook'ları eklendi. Gerçek yerel DB `20260715_0002 (head)` revision'ına taşındı. | HTTPS/proxy ve runbook'lar gerçek hosted ortamda doğrulanmalıdır. SQLite yalnız sınırlı tek-instance beta içindir. Harici CDN bağımlılıkları çevrimdışı kullanım riski taşır. |
-| Observability ve tracing privacy | Hazır | LangSmith development ortamında yalnızca açık opt-in ile çalışır; input, output ve metadata trace payload'ları zorunlu olarak gizlenir. Production, staging ve kapalı beta ortamlarında tracing isteği fail-fast ile reddedilir. | Gerçek kullanıcı verisiyle LangSmith tracing açılmamalıdır. Tanısal inceleme yalnızca sentetik veriyle development ortamında yapılmalıdır. |
+| Observability ve tracing privacy | Hazır | LangSmith Görev 59'da kaldırıldı. İzleme bayrağı açık ya da `LANGCHAIN_API_KEY`/`LANGSMITH_API_KEY` doluysa uygulama hiçbir ortamda başlamaz (`src/config.py::langsmith_kapali_dogrula`, `tests/test_langsmith_kaldirildi_59.py`). `langsmith` paketi langchain-core alt bağımlılığı olarak yüklü kalır, kod onu açmaz. | Harici tracing servisi eklenmez; tracing sağlık verisini yurt dışına kopyalar. |
 | Playwright E2E ve mobil | Hazır | Gerçek Edge tarayıcısında auth, profil, weekly plan/actions, Smart Grocery, CureBot SSE/governance, PDF, menü, buzdolabı, Geçmiş ve hata durumları test ediliyor. `360x800`, `390x844`, `412x915` ve `768x1024` görsel/overflow doğrulaması geçti; sonuç `MOBILE DEMO READY`. | Fiziksel QR/kamera izni ve gerçek telefon dosya seçici/klavye kontrolü HTTPS staging smoke kapsamında kalır. |
 | Otomatik test paketi | Hazır | `310 passed, 1 warning`; Playwright paketi `22 passed`; `app.js` ve tüm frontend modülleri parse kontrolünden geçti; package/source scanner sonucu `SOURCE_SAFE`. Temiz dependency provası ve audit sonucu [`docs/DEPENDENCY_SECURITY.md`](docs/DEPENDENCY_SECURITY.md) içinde belgelenmiştir. | Starlette/httpx deprecation uyarısı ve fixed version yayımlanmamış ChromaDB advisory takibi planlı bakımda ele alınmalıdır. |
 
@@ -62,13 +62,12 @@ operasyon riskidir; eski ZIP'ler daha önce paylaşılmışsa rotasyon tamamlanm
 
 - [ ] `APP_ENV=production` veya staging için açık ortam değeri kullanılıyor.
 - [ ] `GOOGLE_API_KEY` secret store üzerinden sağlanıyor.
-- [ ] Kullanılıyorsa `TAVILY_API_KEY`, `LANGCHAIN_API_KEY` ve
-      `BIOPORTAL_API_KEY` secret store üzerinden sağlanıyor.
+- [ ] Kullanılıyorsa `TAVILY_API_KEY` ve `BIOPORTAL_API_KEY` secret store üzerinden sağlanıyor.
+- [ ] Secret store'da `LANGCHAIN_API_KEY` / `LANGSMITH_API_KEY` YOK (Görev 59: varsa uygulama başlamaz).
 - [x] Uzun ve rastgele `JWT_SECRET_KEY` yerel yapılandırmada tanımlı; auth smoke geçti.
 - [ ] `CORS_ORIGINS`, `ALLOWED_HOSTS` ve `CUREMENU_DB_PATH` açıkça tanımlı.
 - [ ] `DEBUG=false`, `CUREMENU_COOKIE_SECURE=true`.
-- [x] `LANGCHAIN_TRACING=false`; staging, production ve kapalı beta ortamında LangSmith tracing fail-fast ile kapalı.
-- [ ] Tanısal tracing gerekiyorsa yalnızca sentetik veriyle development ortamında açık opt-in kullanılıyor.
+- [x] LangSmith kaldırıldı (Görev 59); izleme bayrağı ya da anahtar gelirse her ortamda başlatma reddedilir.
 - [x] `.env` image, artifact, ZIP, log veya kaynak kontrolüne dahil değil.
 
 ### Database ve Readiness
@@ -163,7 +162,7 @@ ve package scanner tarafından `SAFE` bulundu. Paket `*.zip` kuralıyla Git dı�
 
 1. Kullanıcı eski ZIP'lerin silinmesini veya karantinaya alınmasını açıkça onaylar.
 2. ZIP'ler daha önce paylaşılmışsa içeriklerindeki tüm değerler açığa çıkmış kabul edilir.
-3. Google/Gemini, Tavily, LangSmith ve BioPortal anahtarları kullanılıyorsa
+3. Google/Gemini, Tavily ve BioPortal anahtarları kullanılıyorsa (LangSmith anahtarı Görev 59'da iptal edildi)
    sağlayıcı panellerinden döndürülür; eski anahtarlar iptal edilir.
 4. `JWT_SECRET_KEY` değiştirilir. Bu işlem mevcut oturumları geçersiz kılabilir;
    planlı bakım olarak uygulanır.

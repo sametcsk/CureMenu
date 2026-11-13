@@ -1,3 +1,4 @@
+Not: LangSmith Görev 59'da kaldırıldı
 # CureMenu — Security & Privacy Audit
 
 **Dosya:** `docs/audit/security_privacy_audit.md`  
