@@ -85,7 +85,7 @@ def test_kacin_duzeyi_profil_havuz_yolundan_denetlenmis_cevap_alir(client, llm_y
     _ayristirici(monkeypatch)
     denetim = []
     gercek = chat_modulu.cikis_celiskisi
-    monkeypatch.setattr(chat_modulu, "cikis_celiskisi", lambda tg, t: denetim.append(t) or gercek(tg, t))
+    monkeypatch.setattr(chat_modulu, "cikis_celiskisi", lambda tg, t, **k: denetim.append(t) or gercek(tg, t, **k))
     login_with_profile(client, telefon, "Havuz Test", **profil)
     r = client.post("/api/chat", json={"mesaj": MESAJ, "kimin_icin": "kendim"})
     metin = _metin(r)

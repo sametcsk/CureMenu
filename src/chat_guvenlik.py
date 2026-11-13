@@ -76,6 +76,7 @@ class TurGuvenligi:
     sablon: str | None = None  # uygunluk niyeti / ayrıştırılamadı: LLM serbest metni yerine geçen deterministik cevap
     taslak_ayristirma: dict = field(default_factory=dict)  # taslak metni → Ayristirma | None (None = ayrıştırılamadı)
     yazilan_kartlar: dict = field(default_factory=dict)  # Görev 62 K4: kart metni → metne yazılan kart adları (normalize)
+    denetim_sayisi: dict = field(default_factory=dict)  # Görev 62: yol → son çıkış denetimi deneme sırası (günlük)
 
     def kartlar_ile(self, ekler) -> list[KararKarti]:
         """Giriş kartları + ek kartlar (aynı ad bir kez; giriş kartı önce)."""
@@ -210,6 +211,7 @@ async def uygunluk_cevabi(tg: TurGuvenligi, mesaj: str, *, mevcut_yol: bool = Fa
         if tavan_hatasinda_iade_et():
             tg.sablon = LLM_GUNLUK_TAVAN_ASILDI
         else:
+            logger.info("event=chat_fail_closed neden=ayristirma yol=giris")
             tg.sablon = SOHBET_AYRISTIRILAMADI
         return None if mevcut_yol else tg.sablon
     kartlar = _uygunluk_kartlari(tg, mesaj, ayristirma)
@@ -305,22 +307,24 @@ def _taslak_kartlari(tg: TurGuvenligi, cevap: str):
         yield oge, _oge_karti(tg, oge)
 
 
-def _ayristirma_celiskisi(tg: TurGuvenligi, cevap: str) -> list[str]:
+def _ayristirma_celiskisi(tg: TurGuvenligi, cevap: str) -> list[tuple[str, str]]:
     """İkinci hat (D3=O2): ayrıştırılmış taslakta uyarılmadan anılan engelleyici kartlı öğeler. Kalıp listesi yok.
     Y1 + ORTA-2 (kurucu kararı): Kaçın/block düzeyi profilde sunum etiketi fail-closed okunur ("notr" = "oneriliyor";
     yalnız açıkça "uyariliyor" engellemez) ve "ad tanınmadı" öğesi engeller; yalnız Dikkat düzeyinde kısıtı olan
-    profilde kart olarak kalır."""
+    profilde kart olarak kalır. Dönüş: (ad, ret sınıfı) — sınıf yalnız günlük sayımı içindir (Görev 62)."""
     if not tg.kisitli or not cevap:
         return []
     if tg.taslak_ayristirma.get(cevap) is None:  # ayrıştırılamadı ya da hiç ayrıştırılmadı: fail-closed
-        return [_AYRISTIRILAMADI_GEREKCESI]
+        return [(_AYRISTIRILAMADI_GEREKCESI, "ayristirilamadi")]
     bulunan = []
     for oge, kart in _taslak_kartlari(tg, cevap):
         if oge.sunum == "uyariliyor":
             continue
         ad_taninmadi = tg.kacin_profili and AD_TANINMADI_KURAL_KIMLIGI in kart.kural_kimlikleri
         if _cikista_engeller(kart) or ad_taninmadi:
-            bulunan.append(kart.yemek)
+            bilinmeyen = ad_taninmadi or ALERJI_ICERIK_KURAL_KIMLIGI in kart.kural_kimlikleri
+            bulunan.append((kart.yemek, "bilinmeyen_besin" if bilinmeyen else "kural_kacin" if kart.karar == KACIN
+                            else "kural_belirsiz"))
     return bulunan
 
 
@@ -366,11 +370,23 @@ def cikis_kartlari(tg: TurGuvenligi, cevap: str) -> list[KararKarti]:
     return kartlar
 
 
-def cikis_celiskisi(tg: TurGuvenligi, cevap: str) -> list[str]:
+_RET_SINIFLARI = ("bilinmeyen_besin", "kural_kacin", "kural_belirsiz", "yapisal_sunum", "motor_riski", "ayristirilamadi",
+                  "bos_taslak")
+
+
+def cikis_celiskisi(tg: TurGuvenligi, cevap: str, *, yol: str = "", motor_riski: bool = False) -> list[str]:
+    """Çıkış denetimi: çelişen öğe adları (boşsa geçer). `yol` verilirse karar günlüğe yazılır (Görev 62): yalnız
+    sınıf sayıları — besin adı, metin, profil yok (zero-PHI); `motor_riski` çağıranın motor kararı (yalnız sayım)."""
     if tg.sablon is not None and cevap == tg.sablon:
         return []  # deterministik şablon: model metni değil
     yapisal = celiskili_sunumlar(cevap or "", tg.kartlar_ile(_sozluk_cikis_kartlari(tg, cevap or "")))
-    return list(dict.fromkeys([*yapisal, *_ayristirma_celiskisi(tg, cevap or "")]))
+    nedenler = [*((a, "yapisal_sunum") for a in yapisal), *_ayristirma_celiskisi(tg, cevap or "")]
+    if yol:
+        siniflar = [s for _, s in nedenler] + ["motor_riski"] * motor_riski + ["bos_taslak"] * (not (cevap or "").strip())
+        deneme = tg.denetim_sayisi[yol] = tg.denetim_sayisi.get(yol, -1) + 1
+        logger.info("event=chat_cikis_red yol=%s deneme=%d sonuc=%s " + " ".join(f"{s}=%d" for s in _RET_SINIFLARI),
+                    yol, deneme, "red" if siniflar else "gecti", *(siniflar.count(s) for s in _RET_SINIFLARI))
+    return list(dict.fromkeys(a for a, _ in nedenler))
 
 
 def _yeniden_yaz(cevap: str, ogeler: list[tuple[str, str]]) -> str:
@@ -393,7 +409,7 @@ async def cikisi_denetle(tg: TurGuvenligi, cevap: str, max_onarim: int = 2) -> t
     from starlette.concurrency import run_in_threadpool
 
     def denetle(taslak):
-        celiski = cikis_celiskisi(tg, taslak)
+        celiski = cikis_celiskisi(tg, taslak, yol="cikis_denetimi")
         return {"blocked": bool(celiski) or not (taslak or "").strip(), "reasons": celiski}
 
     if tg.sablon is not None:  # Görev 50b: uygunluk niyeti / ayrıştırılamadı → model metni istemciye gitmez
@@ -420,6 +436,7 @@ async def cikisi_denetle(tg: TurGuvenligi, cevap: str, max_onarim: int = 2) -> t
         logger.info("event=chat_output_repair_failed error_type=%s", type(e).__name__)
         son, guvenlik, onarim = ilk, denetle(ilk), 0
     if guvenlik.get("blocked"):
+        logger.info("event=chat_fail_closed neden=denetim yol=cikis_denetimi")
         son = CIKIS_GUVENLI_DEGIL
     return son, tg.kartlar_ile(cikis_kartlari(tg, son if son != CIKIS_GUVENLI_DEGIL else ilk)), onarim
 

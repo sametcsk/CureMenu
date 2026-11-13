@@ -1373,10 +1373,10 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
             natural_state = _simple_chat_state(initial_state, natural_answer)
         else:
             def _check_natural(draft):
-                if not draft:
-                    return {"blocked": True, "reasons": ["bos_taslak"], "state": None}
+                if not draft:  # Görev 62: boş taslak da ret günlüğüne (yalnız sayı)
+                    return {"blocked": True, "reasons": ["bos_taslak", *cikis_celiskisi(tg, "", yol="natural_fast_path")], "state": None}
                 st = _simple_chat_state(initial_state, draft)
-                celiski = cikis_celiskisi(tg, draft)  # Görev 25c: Kaçın öğesi olumlu sunulmuş mu
+                celiski = cikis_celiskisi(tg, draft, yol="natural_fast_path", motor_riski=st.get("guvenli_mi") is False)  # 25c
                 blocked = st.get("guvenli_mi") is False or bool(celiski)
                 reasons = [r for r in (st.get("uyari_mesaji") or "").split("\n") if r.strip()] + celiski if blocked else []
                 if celiski:
@@ -1394,6 +1394,7 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
                 natural_state = safety.get("state") or _simple_chat_state(initial_state, natural_answer)
             except Exception as e:  # 50b ORTA-1: loglanır; kısıtlı profilde nötr metin (denetimsiz şablona düşmez)
                 log_failure(logger, "natural_fast_path", e, component="chat")
+                logger.info("event=chat_fail_closed neden=%s yol=natural_fast_path", "zaman_asimi" if isinstance(e, TimeoutError) else "hata")
                 natural_answer = notr_cevap(tg) if tg.kisitli else None
                 natural_state = _simple_chat_state(initial_state, natural_answer) if natural_answer else None
 
@@ -1402,8 +1403,8 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
             # streaming a generic template over a question it never addressed.
             if natural_answer:
                 if natural_state and natural_state.get("guvenli_mi") is False:
-                    # Never leave the user with a bare refusal: deterministic safe template (kısıtlı profilde nötr, 50b O3).
-                    natural_answer = notr_cevap(tg) if tg.kisitli else natural_fallback_answer(intent_plan, snapshot, conversation_context, resolved_turn)
+                    logger.info("event=chat_fail_closed neden=denetim yol=natural_fast_path")  # yedek: nötr/şablon (50b O3)
+                    natural_answer =notr_cevap(tg) if tg.kisitli else natural_fallback_answer(intent_plan, snapshot, conversation_context, resolved_turn)
                     natural_state = _simple_chat_state(initial_state, natural_answer)
                     if natural_state.get("guvenli_mi") is False:
                         natural_answer = (
