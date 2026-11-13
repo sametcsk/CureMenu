@@ -18,7 +18,7 @@ from typing import Any
 
 from starlette.concurrency import run_in_threadpool
 
-from src.chat_guvenlik import TurGuvenligi, cikisi_denetle
+from src.chat_guvenlik import TurGuvenligi, cikisi_denetle, olay_kartlari
 from src.curebot_v2.modlar import ARAC_ZORUNLU_MODLAR, Politika
 from src.llm import invoke_with_model_fallback, parse_llm_response
 from src.logger import get_logger
@@ -270,12 +270,13 @@ async def cikisi_denetle_v2(tg: TurGuvenligi, cevap: str, kanit: Kanit, politika
     return DenetimSonucu(metin, kartlar, onarim + onarim_b)
 
 
-def kartlari_birlestir(tg: TurGuvenligi, kanit: Kanit, cikis_kartlari=()) -> list[dict]:
-    """Giriş (kural motoru) kartları + araç kartları + çıkış (kural motoru) kartları; aynı yemek bir kez. Model metni kart üretmez."""
+def kartlari_birlestir(tg: TurGuvenligi, kanit: Kanit, cikis_kartlari=(), *, metin: str = "") -> list[dict]:
+    """Giriş (kural motoru) kartları + araç kartları + çıkış (kural motoru) kartları; aynı yemek bir kez. Model metni kart üretmez.
+    `metin` kartları zaten yazdıysa (`kart_metni`) o karar kartları tekrar gönderilmez (Görev 62 K4, tek kanal metin)."""
     gorulen: set[str] = set()
     sonuc: list[dict] = []
-    for k in [*({"tur": "karar", **c.sozluk()} for c in tg.kartlar), *kanit.kartlar,
-              *({"tur": "karar", **c.sozluk()} for c in cikis_kartlari)]:
+    for k in [*({"tur": "karar", **c.sozluk()} for c in olay_kartlari(tg, tg.kartlar, metin)), *kanit.kartlar,
+              *({"tur": "karar", **c.sozluk()} for c in olay_kartlari(tg, cikis_kartlari, metin))]:
         ad = normalize_catalog_text(k.get("yemek") or (k.get("eslesme") or {}).get("ad") or "")
         if ad and f'{k["tur"]}:{ad}' in gorulen:
             continue

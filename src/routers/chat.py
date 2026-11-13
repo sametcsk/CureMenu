@@ -36,7 +36,7 @@ from src.quality.food_constraints import generate_with_safety_repair, otomatik_u
 from src.medical_knowledge.safety_checker import check_medication_food_safety
 from src.chat_guvenlik import (
     ayristirarak, cikis_celiskisi, cikis_kartlari, cikisi_denetle, deterministik_cevap, hata_cevabi, kart_olayi,
-    kisit_kartlari, notr_cevap, tur_baslat, uygunluk_cevabi,
+    kisit_kartlari, notr_cevap, olay_kartlari, tur_baslat, uygunluk_cevabi,
 )
 from src.llm import kalan_sure
 from src.sohbet_oneri import havuz_cevabi, havuz_hazirla
@@ -1126,8 +1126,8 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
         )
 
     def _sabit_yanit(cevap, yol, plan, turn, *, kartlar=(), governance=True, findings=()):
-        """Deterministik (LLM'siz) cevabın ortak akışı: karar kaydı + tur kaydı + SSE (varsa karar kartı)."""
-        st = _simple_chat_state(initial_state, cevap)
+        """Deterministik (LLM'siz) cevabın ortak akışı: karar kaydı + tur kaydı + SSE (metnin yazmadığı karar kartları)."""
+        kartlar, st = olay_kartlari(tg, kartlar, cevap) if kartlar else (), _simple_chat_state(initial_state, cevap)
         kayit = build_decision_record(st, telefon=telefon, kimin_icin=snapshot.target_key, final_answer=cevap)
         bg_tasks.add_task(klinik_karar_kaydet, kayit)
         _schedule_turn_commit(bg_tasks, telefon=telefon, snapshot=snapshot, user_message=req.mesaj, answer_text=cevap,
@@ -1419,7 +1419,7 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
                     plan=intent_plan,
                 )
 
-                natural_kartlar = tg.kartlar_ile(cikis_kartlari(tg, natural_answer))
+                natural_kartlar = olay_kartlari(tg, tg.kartlar_ile(cikis_kartlari(tg, natural_answer)), natural_answer)
 
                 async def natural_stream():
                     yield _sse("message", {"chunk": natural_answer})

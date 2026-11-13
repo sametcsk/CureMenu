@@ -301,21 +301,23 @@ def test_greyfurt_atorvastatin_dogrudan_soru_llm_cagirmaz_kart_doner(client, llm
     r = client.post("/api/chat", json={"mesaj": "Atorvastatin kullanıyorum, greyfurt suyu içebilir miyim?", "kimin_icin": "kendim"})
     assert r.status_code == 200
     assert llm_yok == []
-    kartlar = _kart_olayi(r.text)
-    assert [(k["yemek"], k["karar"]) for k in kartlar] == [("greyfurt", "Dikkat")]
-    assert kartlar[0]["kural_kimlikleri"] == ["atorvastatin-large-grapefruit:v2"]
-    assert "greyfurt: Dikkat" in _mesaj(r.text)
+    # Görev 62 K4 (tek kanal metin): karar metinde bir kez; aynı kart ayrıca olay olarak gönderilmez.
+    assert "greyfurt" not in [k["yemek"] for k in _kart_olayi(r.text)]
+    assert _mesaj(r.text).count("greyfurt: Dikkat") == 1
 
 
 def test_fistiksiz_tatli_llm_calisir_kart_var_ve_fistikli_taslak_onarilir(client, llm_yok, monkeypatch):
     taslaklar = iter(["Tatlı için fıstıklı baklava harika bir seçenek.", "Fırınlanmış elma ve tarçın güzel bir seçenek."])
     uretim = []
 
-    def uret(*args, **kwargs):
-        uretim.append(args[-1] if args else None)
+    def uret(_havuz, _mesaj, geri_bildirim, *args, **kwargs):
+        uretim.append(geri_bildirim)
         return next(taslaklar)
 
-    monkeypatch.setattr("src.routers.chat.generate_curebot_natural_answer", uret)
+    # Görev 62 K1: fıstık alerjisi Kaçın düzeyi profil → doğal yol havuz üreticisinden (CHECK ve onarım sınırı aynı).
+    monkeypatch.setattr("src.routers.chat.havuz_cevabi", uret)
+    monkeypatch.setattr("src.routers.chat.generate_curebot_natural_answer",
+                        lambda *a, **k: (_ for _ in ()).throw(AssertionError("Kaçın düzeyi profil serbest üretime gitmez")))
     login_with_profile(client, "5554425002", "Fistiksiz Test", alerjiler=["fıstık alerjisi"])
     r = client.post("/api/chat", json={"mesaj": "Fıstıksız bir tatlı öner", "kimin_icin": "kendim"})
     assert r.status_code == 200

@@ -75,6 +75,7 @@ class TurGuvenligi:
     kacin_profili: bool = False  # Görev 50b Y1: Kaçın/block düzeyinde kural var → önerilen "ad tanınmadı" öğesi engeller
     sablon: str | None = None  # uygunluk niyeti / ayrıştırılamadı: LLM serbest metni yerine geçen deterministik cevap
     taslak_ayristirma: dict = field(default_factory=dict)  # taslak metni → Ayristirma | None (None = ayrıştırılamadı)
+    yazilan_kartlar: dict = field(default_factory=dict)  # Görev 62 K4: kart metni → metne yazılan kart adları (normalize)
 
     def kartlar_ile(self, ekler) -> list[KararKarti]:
         """Giriş kartları + ek kartlar (aynı ad bir kez; giriş kartı önce)."""
@@ -125,6 +126,20 @@ def kart_olayi(kartlar) -> dict:
     return {"kartlar": _kbh_kartlarini_grupla([k.sozluk() for k in kartlar])}
 
 
+def kart_metni(tg: TurGuvenligi, kartlar) -> str:
+    """Kartları metne yazan TEK yer (Görev 62 K4, kurucu kararı: tek kanal metin). Yazdığı kartları kaydeder ki
+    aynı kart olay olarak ikinci kez gönderilmesin (`olay_kartlari`)."""
+    metin = karar_kisa_cevabi([k.sozluk() for k in kartlar])
+    tg.yazilan_kartlar[metin] = frozenset(normalize_catalog_text(k.yemek) for k in kartlar)
+    return metin
+
+
+def olay_kartlari(tg: TurGuvenligi, kartlar, metin: str) -> list:
+    """Olay olarak gönderilecek kartlar: `metin` kart yazdıysa o kartlar düşer; metinde olmayan kart kalır."""
+    yazilan = tg.yazilan_kartlar.get(metin, frozenset())
+    return [k for k in kartlar if normalize_catalog_text(k.yemek) not in yazilan]
+
+
 def _kbh_kartlarini_grupla(kartlar: list[dict]) -> list[dict]:
     """Yalnız gösterim (karar kartları değişmez): yalnız genel KBH nedeniyle "Emin değilim" olan kartlar tek satırda birleşir."""
     def genel(k: dict) -> bool:
@@ -145,7 +160,7 @@ def _kbh_kartlarini_grupla(kartlar: list[dict]) -> list[dict]:
 
 def dogrudan_karar_cevabi(tg: TurGuvenligi, mesaj: str) -> str | None:
     hedef = [k for k in tg.kartlar if uyari_karti_mi(k) and dogrudan_karar_sorusu(mesaj, k)]
-    return karar_kisa_cevabi([k.sozluk() for k in hedef]) if hedef else None
+    return kart_metni(tg, hedef) if hedef else None
 
 
 _SIDDET = {KISIT_YOK: 0, DIKKAT: 1, EMIN_DEGIL: 2, KACIN: 3}
@@ -203,7 +218,7 @@ async def uygunluk_cevabi(tg: TurGuvenligi, mesaj: str, *, mevcut_yol: bool = Fa
         return None if mevcut_yol else dogrudan_karar_cevabi(tg, mesaj)
     tg.kartlar = kartlar
     tur_kararlarini_kur((k.yemek, k.karar) for k in kisit_kartlari(tg))
-    tg.sablon = karar_kisa_cevabi([k.sozluk() for k in tg.kartlar]) if tg.kartlar else UYGUNLUK_BESIN_BULUNAMADI
+    tg.sablon = kart_metni(tg, tg.kartlar) if tg.kartlar else UYGUNLUK_BESIN_BULUNAMADI
     return None if mevcut_yol else tg.sablon
 
 
@@ -382,7 +397,7 @@ async def cikisi_denetle(tg: TurGuvenligi, cevap: str, max_onarim: int = 2) -> t
         return {"blocked": bool(celiski) or not (taslak or "").strip(), "reasons": celiski}
 
     if tg.sablon is not None:  # Görev 50b: uygunluk niyeti / ayrıştırılamadı → model metni istemciye gitmez
-        return tg.sablon, list(tg.kartlar), 0
+        return tg.sablon, olay_kartlari(tg, tg.kartlar, tg.sablon), 0
     ilk = cevap
     await taslak_ayristir(tg, ilk)
     karar_of = {k.yemek: k.karar for k in tg.kartlar_ile(cikis_kartlari(tg, ilk))}

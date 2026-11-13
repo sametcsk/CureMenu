@@ -107,8 +107,9 @@ def test_atorvastatin_greyfurt_dikkat_karti_llm_siz_yol(client, sahte_llm):
     tb = _tb(client, "5558880009", "Ajan Dokuz", ilaclar=["atorvastatin"])
     s = calistir(tb, "atorvastatin kullanıyorum, greyfurt yiyebilir miyim?")
     assert sahte_llm.build_sayisi == 0 and s.yol == "deterministik" and s.mod == "karar"  # LLM istemcisi kurulmadı
-    kart = next(k for k in s.kartlar if "greyfurt" in k["yemek"].lower())
-    assert kart["karar"] == "Dikkat" and kart["tur"] == "karar" and kart["kural_kimlikleri"]
+    # Görev 62 K4 (tek kanal metin): karar metinde bir kez, kartlarda tekrar yok.
+    assert s.reply.lower().count("greyfurt: dikkat") == 1
+    assert not [k for k in s.kartlar if "greyfurt" in k["yemek"].lower()]
 
 
 def _onizleme_turu(client, sahte_llm, tel, ad, yemek, mesaj):

@@ -464,7 +464,7 @@ def test_v1_http_uygunluk_sorusu_llm_ve_graf_calismaz(client, llm_yok, monkeypat
     kartlar = [k for e, d in olaylar if e == "karar_karti" for k in d["kartlar"]]
     tam = " ".join([*nit, ad])
     assert f"{tam}: Emin değilim" in metin and not any(s in metin.casefold() for s in ONAY_SOZCUKLERI)
-    assert (tam, EMIN_DEGIL) in [(k["yemek"], k["karar"]) for k in kartlar]
+    assert tam not in [k["yemek"] for k in kartlar]  # Görev 62 K4: karar metinde (tek kanal), olayda tekrar yok
     assert llm_yok == [] and sahte.sayi() == 1
 
 
@@ -508,7 +508,7 @@ def test_v1_http_o2_niyet_hizli_cevabi_varken_uygunluk_sablonu_ve_kartlar_doner(
     olaylar = _olaylar(r.text)
     metin = "".join(d.get("chunk", "") for e, d in olaylar if e == "message")
     kartlar = [(k["yemek"], k["karar"]) for e, d in olaylar if e == "karar_karti" for k in d["kartlar"]]
-    assert "nutella: Emin değilim" in metin and ("nutella", EMIN_DEGIL) in kartlar
+    assert metin.count("nutella: Emin değilim") == 1 and "nutella" not in [ad for ad, _ in kartlar]  # Görev 62 K4
     assert not any(s in metin.casefold() for s in ONAY_SOZCUKLERI)
 
 
@@ -591,7 +591,7 @@ def test_v2_uygunluk_sorusu_llm_ve_arac_yok(client, monkeypatch):
     tb = _tb(client, "5555050104", "Vik Test", alerjiler=["fındık"])
     s = calistir(tb, mesaj)
     assert "nutella: Emin değilim" in s.reply and s.kullanilan_araclar == [] and llm_cagri == []
-    assert ("nutella", EMIN_DEGIL) in [(k.get("yemek"), k.get("karar")) for k in s.kartlar]
+    assert "nutella" not in [k.get("yemek") for k in s.kartlar]  # Görev 62 K4: karar metinde, kartta tekrar yok
 
 
 def test_v2_ayristirici_dustu_kisitli_profil_emin_degilim(client, monkeypatch):
