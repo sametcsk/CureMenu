@@ -4,6 +4,29 @@
 - `response_path=deterministic_safety` cevabı ("Bu seçeneği mevcut haliyle önermiyorum…") iç etiketi ("Alerji riski (Kesin İhlal): fıstık") ve aynı bulguyu birden çok kez yazıyor. Kaynak: `src/routers/chat.py:752`, CONFIRMED bulguları tekilleştirmeden `render_finding` ile yazıyor. Aynı metnin ikinci üreticisi `src/chat_response.py:82`. Görev 62 K5'in menü kutusunda giderdiği kökün (tipsiz kanal + iç etiket) sohbet belirtisi. Kanıt: `docs/operasyon/smoke_62.md`.
 - Kombinasyon notu ("Diyabet ile hipertansiyon birlikteyken…") Görev 62 ORTA-1 düzeltmesinden (`d4a9024`) sonra her sohbet karar cevabının sonunda yazılıyor (metin tek kanal). Konumu ve sıklığı ürün kararı.
 
+## ~~Görev 62 — E2E kırmızısı `test_family_target_selectors_and_chat_payload`~~ — KAPANDI (kök neden: makine bekleme moduna girdi, 13 Kas 2026)
+- E2E 1. koşu (`.tmp/reports/g62_e2e.txt`): `1 failed, 59 passed in 3901.56s`, `Page.goto: Timeout 30000ms exceeded`.
+- Kanıt, Windows Sistem günlüğü (Kernel-Power):
+  - 506 bekleme girişi 17:37:23;
+  - 507/506 kısa uyanma ve yeniden giriş 17:48:26;
+  - 507 çıkış 18:35:15 (yerel).
+- Test izi (`.tmp/reports/e2e_failures/test_family_target_selectors_and_chat_payload/trace.zip`):
+  - bağlam 17:48:30'da açıldı;
+  - sunucu `/dashboard` ve betikleri 24–190 ms'de 200 döndürdü;
+  - 47 dk hiç ağ olayı yok;
+  - 18:35:15'te devam etti.
+- 65 dakikanın 58'i bekleme. Kaynak/port çakışması yok: aralıkta başka koşu yok, E2E her koşuda boş port seçer (`tests/e2e/conftest.py:82`).
+- Tekrar: tek test 5/5 `1 passed` (`g62_e2e_family_1..5.txt`), tam e2e `60 passed in 428.03s`.
+
+## Görev 62 — hızlı kapı kırmızısı: kök neden BİLİNMİYOR (kurucu istisnasıyla merge edildi, 13 Kas 2026)
+- Hızlı kapı bir koşuda `1 failed, 16 passed, 88 deselected` verdi (17:07:45 yerel). Çıktı kaydedilmedi: ekrana yalnız son satır basılmıştı. Hangi test olduğu bilinmiyor.
+- Aynı aralıkta arka plan işi ve güç olayı yok.
+- 18/18 tekrar yeşil:
+  - 8 tekrar aynı gün (`g62_hizli_kirmizi.txt`, `g62_hizli_tekrar1..4.txt`, `g62_hizli_sira1..2.txt` ve dosyasız bir tekrar);
+  - 10 tekrar `g62_hizli_kanit_1..10.txt`.
+- Kurucu istisnasıyla merge edildi (13 Kas 2026). Bu tek seferlik bir istisnadır; "kırmızının kök nedeni bulunmadan merge yok" kuralı değişmedi.
+- Tekrar görülürse çıktı artık kayıtlı olacak (CLAUDE.md, Görev 62 çıktı kuralı); o zaman kök neden aranır.
+
 ## Görev 62 — kabul edilen anlam değişikliği ve düşük bulgular (13 Kas 2026)
 - **D3, kabul (kurucu):** menü yemeğinin `kaynak` alanı artık "son seviyeyi kim belirledi" anlamında (`src/models.py` `MenuSonucYemegi.kaynak`). Seviye deterministik adayla aynıysa (model aynı ya da daha az temkinli olsa da) `deterministik`; LLM seviyeyi yükselttiyse `mufettis`/`model`. Eski anlam "modelin sınıfı değişti mi" idi. Bu alanı okuyan analiz/rapor buna göre yorumlanmalı.
 - **DÜŞÜK-1 (tasarım gereği):** motorun kendi kurduğu karar metni (`tg.sablon`, v2 `_bitir`) `cikis_celiskisi`'nden ve v2 `_sayi_denetle`'den geçmiyor (`chat_guvenlik.py:380-381`, `ajan.py:185-188`). Görev 62 Y1 düzeltmesinden sonra ikinci ve sonraki ilaç kuralı açıklamaları da bu yoldan gidiyor. Metinler kural tabanından geliyor. "Metinde kanıtsız sayı yok" kuralı bu yolda uygulanmıyor.
