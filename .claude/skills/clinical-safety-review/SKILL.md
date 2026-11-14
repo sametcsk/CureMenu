@@ -41,16 +41,16 @@ Prioritize these areas:
 Run or recommend the narrowest relevant subset first:
 
 ```bash
-python -m pytest -q tests/test_guardrail.py tests/test_claim_safety.py tests/test_allergy_guardrail.py tests/test_drug_food_scenarios.py
-python -m pytest -q tests/test_privacy_redaction.py tests/test_memory_privacy.py tests/test_runtime_log_privacy.py
-python -m pytest -q tests/test_frontend_xss.py tests/test_scanner.py tests/test_medical_knowledge.py tests/test_medical_rule_provenance.py
-python -m pytest -q tests/test_llm_telemetry.py tests/test_governance_event_schema.py
+python -m pytest -q tests/test_guardrail.py tests/test_claim_safety.py tests/test_allergy_guardrail.py tests/test_drug_food_scenarios.py -rf --tb=short > .tmp/reports/csr_guardrail.txt 2>&1
+python -m pytest -q tests/test_privacy_redaction.py tests/test_memory_privacy.py tests/test_runtime_log_privacy.py -rf --tb=short > .tmp/reports/csr_privacy.txt 2>&1
+python -m pytest -q tests/test_frontend_xss.py tests/test_scanner.py tests/test_medical_knowledge.py tests/test_medical_rule_provenance.py -rf --tb=short > .tmp/reports/csr_upload_knowledge.txt 2>&1
+python -m pytest -q tests/test_llm_telemetry.py tests/test_governance_event_schema.py -rf --tb=short > .tmp/reports/csr_telemetry.txt 2>&1
 ```
 
 For broader release confidence:
 
 ```bash
-python -m pytest -q tests --ignore=tests/e2e --basetemp=.tmp/pytest-clinical-safety -p no:cacheprovider
+python -m pytest -q tests --ignore=tests/e2e --basetemp=.tmp/pytest-clinical-safety -p no:cacheprovider -rf --tb=short > .tmp/reports/csr_tam_paket.txt 2>&1
 ```
 
 ## Review checklist

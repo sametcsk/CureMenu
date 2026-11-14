@@ -15,7 +15,7 @@ An endpoint does three things: **validate → delegate → respond**. Business l
 - If you are about to paste more than ~30 lines of logic into a route, that logic wants a module.
 - Routers own HTTP concerns only: status codes, `response_model`, auth dependencies, `HTTPException` translation.
 
-**Do not re-report the existing oversized routers.** `src/routers/chat.py` (1519) and `src/routers/tools.py` (1374) are declared debt in `CLAUDE.md` and governed by the file-size ratchet in `google-cr-standards`. This skill's job is *placement* — keeping new code out of them — not flagging them again. If your change makes one of them longer, that is the ratchet's call.
+**Do not re-report the existing oversized routers.** `src/routers/chat.py` and `src/routers/tools.py` are declared debt in `CLAUDE.md` and governed by the file-size ratchet in `google-cr-standards`; their net line count must not grow. This skill's job is *placement* — keeping new code out of them — not flagging them again. If your change makes one of them longer, that is the ratchet's call.
 
 ## 2. Blocking work never runs in `async def` — this is a house rule
 
@@ -40,7 +40,7 @@ async def sohbet(req: SohbetRequest):
     ...
 ```
 
-The repo already does this correctly — `run_in_threadpool` is used in `src/routers/chat.py` (lines 1011, 1012, 1216, 1316) and `src/routers/tools.py` (lines 68, 614, 636, 762). Follow those call sites; do not invent a new pattern.
+The repo already does this correctly — find the existing `run_in_threadpool` call sites in `src/routers/chat.py` and `src/routers/tools.py` with Grep and follow them; do not invent a new pattern.
 
 Prefer plain `def` unless the endpoint genuinely awaits something (an async client, `asyncio.gather` over several calls). `async def` with no `await` is a liability, not a speedup.
 
@@ -57,7 +57,7 @@ FastAPI caches a dependency's result **per request**, so listing `Depends(curren
 
 Dependencies are also the right home for "does this row exist and belong to this caller" — the endpoint then receives a validated object and never re-checks.
 
-Note the current imbalance: `src/routers/tools.py` uses `Depends()` 15 times, `src/routers/chat.py` only once. When touching `chat.py`, prefer extracting a dependency over adding another inline validation block.
+Note the imbalance: `src/routers/tools.py` uses `Depends()` widely, `src/routers/chat.py` barely. When touching `chat.py`, prefer extracting a dependency over adding another inline validation block.
 
 ## 4. Errors
 
@@ -99,6 +99,6 @@ Adding a **new router**, a **new `src/` module**, a **new table**, or a **new de
 6. If a table changed: is there a matching Alembic revision?
 
 ```bash
-python -m pytest -q tests/test_api.py tests/test_auth_security.py
-python -m pytest -q tests/test_llm_telemetry.py tests/test_privacy_redaction.py
+python -m pytest -q tests/test_api.py tests/test_auth_security.py -rf --tb=short > .tmp/reports/fbp_api.txt 2>&1
+python -m pytest -q tests/test_llm_telemetry.py tests/test_privacy_redaction.py -rf --tb=short > .tmp/reports/fbp_privacy.txt 2>&1
 ```

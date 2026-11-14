@@ -13,9 +13,9 @@ This skill governs **sequence**, not content. `clinical-safety-review` still out
 
 Four categories. All four were approved by the Founder.
 
-1. **New DB table or schema change** — `src/database.py` (`_ensure_db()`), any new file under `alembic/versions/`.
+1. **New DB table or schema change** — `src/db/` (`_ensure_db()` in `src/db/core.py`), any new file under `alembic/versions/`.
 2. **New architectural unit** — a new router, a new package under `src/`, a new LangGraph node or edge (`src/graph.py`), a new external dependency in `requirements.txt`, or the Faz 2 (Next.js / Expo) skeleton.
-3. **Complex logic** — a root change touching **more than three files** inside `src/quality/**` or `src/medical_knowledge/**`, or any change to a clinical decision path.
+3. **Complex logic** — a root change touching **three or more files (3+)** inside `src/quality/**` or `src/medical_knowledge/**`, or any change to a clinical decision path.
 4. **Infrastructure decisions** — the Postgres migration, B2B multi-tenant architecture, and anything else with a macro plan under `docs/plan/`.
 
 ## When this does NOT engage
@@ -119,7 +119,7 @@ python .claude/hooks/architecture_gate.py --approve --paths src/database.py --re
 
 It asks for a confirmation word typed by hand, then writes `.claude/architecture_gate.json` with a **90-minute** expiry. The gate closes by itself; it also refuses to run without a real terminal, and the hook blocks Write/Edit to the gate file itself so it cannot be opened with file tools.
 
-Honest limit: the hook matches `Write|Edit|NotebookEdit` only. It stops drift and forgetting — it is not a defense against a deliberate bypass. And it cannot count files across a session, so trigger #3 ("more than three files") stays a judgment call that lives in this skill, not in the hook.
+Honest limit: the hook matches `Write|Edit|NotebookEdit` only. It stops drift and forgetting — it is not a defense against a deliberate bypass. And it cannot count files across a session, so trigger #3 ("three or more files (3+)") stays a judgment call that lives in this skill, not in the hook.
 
 ## Self-check
 

@@ -56,7 +56,7 @@ These are settled decisions, not preferences. Do not relitigate them inside an u
 
 **No ORM.** The `src/db/` package (behind the `src/database.py` façade) uses raw `sqlite3` with `PRAGMA journal_mode=WAL`. `SQLAlchemy` appears in `requirements.txt` only because Alembic depends on it — it is never imported under `src/`. Keep it that way: no declarative models, no query builder, no session layer. Alembic stays for schema versioning only. Always use parameterized `?` placeholders; never build SQL by string concatenation. The data layer is deliberately isolated so a future PostgreSQL move stays cheap.
 
-**Legacy web surface — frozen (Faz 1).** `frontend/` is 7 HTML pages plus 16 ES6 modules under `frontend/modules/`, loaded directly by the browser. It has no `package.json`, no bundler and no build step, and it never will — do not add one, and do not port it to a framework in place. This surface is in maintenance mode: bug fixes and security patches yes, **new screens and new features no**. Those go to the Faz 2 apps below.
+**Legacy web surface — frozen (Faz 1).** `frontend/` is plain HTML pages plus ES6 modules under `frontend/modules/`, loaded directly by the browser. It has no `package.json`, no bundler and no build step, and it never will — do not add one, and do not port it to a framework in place. This surface is in maintenance mode: bug fixes and security patches yes, **new screens and new features no**. Those go to the Faz 2 apps below.
 
 **Faz 2 frontend.** New web work is React (Next.js) + Tailwind CSS + Shadcn UI, following v0.dev / 21st.dev conventions. New mobile work is React Native (Expo) + NativeWind. These live as separate applications; never mix them into `frontend/`. Switching to React is not permission for framework bloat — no heavyweight component or animation libraries, no state-management layer nobody asked for. Tailwind and Shadcn cover it.
 
@@ -88,6 +88,6 @@ If a simplification touches `src/quality/**`, `src/medical_knowledge/**`, or `sr
 6. Do the tests I wrote actually fail when the code is broken?
 
 ```bash
-python -m pytest -q tests/test_food_constraints.py tests/test_generative_repair.py tests/test_guardrail.py
-python -m pytest -q tests/test_frontend_dependencies.py tests/test_static_integrity.py tests/test_messages.py
+python -m pytest -q tests/test_food_constraints.py tests/test_generative_repair.py tests/test_guardrail.py -rf --tb=short > .tmp/reports/km_invariant.txt 2>&1
+python -m pytest -q tests/test_frontend_dependencies.py tests/test_static_integrity.py tests/test_messages.py -rf --tb=short > .tmp/reports/km_frontend.txt 2>&1
 ```
