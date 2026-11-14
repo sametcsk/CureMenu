@@ -24,8 +24,11 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
+from src.messages import (
+    HEDEF_EN_SIKI_NOTU, HEDEF_KIMIN_ICIN_SORUSU, HEDEF_SECENEK_KENDIM, HEDEF_SECENEK_TUM_AILE, HEDEF_SELF_SECILI_NOTU,
+)
 from src.models import KullaniciProfili
 
 
@@ -103,6 +106,8 @@ CONJUNCTION_TOKENS = {"ve", "ile", "hem", "ayrica"}
 
 SELF_CANONICAL = "kendim"
 MULTI_PREFIX = "multi:"
+# Görev 67: bu tur ayrıştırıcı hiç çağrılmadı (üyesiz hesap) — None'dan (çağrıldı, ayrıştırılamadı) ayrıdır.
+AYRISTIRILMADI = object()
 
 
 @dataclass(frozen=True)
@@ -116,6 +121,8 @@ class TargetResolution:
     reason: str = ""
     scope: str = ""             # self | single | multi | family | unresolved
     member_ids: tuple[str, ...] = ()  # canonical ids ("kendim" for the owner)
+    not_turu: str = ""          # Görev 67: "" | "self_secili" (açık ben, seçili başka) | "en_siki" (örtük ben + seçili)
+    secili_etiket: str = ""     # not için seçili kişinin etiketi (yalnız kullanıcıya; log/telemetriye yazılmaz)
 
 
 def multi_key(ids: list[str]) -> str:
@@ -639,8 +646,63 @@ def resolve_target_from_message(
     message: str,
     client_hint: str = "kendim",
     previous_target: str | None = None,
+    *,
+    ayristirma=AYRISTIRILMADI,
 ) -> TargetResolution:
-    """Resolve the target profile(s) for one chat turn. Fail-closed on ambiguity."""
+    """Resolve the target profile(s) for one chat turn. Fail-closed on ambiguity.
+
+    Görev 67: `ayristirma` (sohbet_ayristirici.Ayristirma) verilirse kişi göndermeleri ve konuşanın dahil olup olmadığı
+    oradan gelir, eşleme burada deterministik doğrulanır. `AYRISTIRILMADI` (varsayılan: ayrıştırıcı devrede değil, ör.
+    araç içi `kisi` çözümü) → yalnız deterministik motor. None (ayrıştırıcı çağrıldı, düştü) + üyeli hesap → yedek yol
+    hedefi KESİNLEŞTİREMEZ (kurucu kararı 1): sunulan seçeneğin birebir cevabı dışında "Kimin için?" sorulur."""
+    ayr = None if ayristirma is AYRISTIRILMADI else ayristirma
+    konusan = getattr(ayr, "konusan", "belirsiz") if ayr is not None else "belirsiz"
+    sonuc = _deterministik(profile, message, client_hint, previous_target, konusan)
+    if ayristirma is AYRISTIRILMADI or not profile.aile_uyeleri:
+        return sonuc
+    if ayr is None:
+        return _secenek_cevabi(profile, message) or _kimin_icin_sor(profile, sonuc)
+    return _ayristirmayla_birlestir(profile, _norm(message), sonuc, ayr, (previous_target, client_hint))
+
+
+def _secenekler(profile: KullaniciProfili) -> list[tuple[str, str]]:
+    """Ayrıştırıcı düştüğünde sunulan hızlı seçenekler: Kendim / her üye / Tüm aile (kimlik, etiket)."""
+    kendim = [(SELF_CANONICAL, HEDEF_SECENEK_KENDIM)] if profile.ana_kullanici is not None else []
+    return [*kendim, *((m.id, m.ad) for m in profile.aile_uyeleri or []), ("aile", HEDEF_SECENEK_TUM_AILE)]
+
+
+def _kimin_icin_sor(profile: KullaniciProfili, yedek: TargetResolution) -> TargetResolution:
+    """Yedek yolun bulduğu kişiler yalnız SIRALAMAYI belirler (başa alınır); hedef olarak kullanılmaz."""
+    bulunan = ["aile"] if yedek.scope == "family" else [*yedek.member_ids, *(cid for cid, _ in yedek.candidates)]
+    secenekler = _secenekler(profile)
+    sira = {cid: i for i, cid in enumerate(dict.fromkeys(bulunan))}
+    secenekler.sort(key=lambda s: sira.get(s[0], len(sira)))  # kararlı sıralama: kalanlar varsayılan düzende
+    return _clarify("parser_unavailable", secenekler, "parser_unavailable")
+
+
+def _secenek_cevabi(profile: KullaniciProfili, message: str) -> TargetResolution | None:
+    """Mesaj sunulan seçeneklerden BİRİNE birebir eşitse (büyük/küçük harf, Türkçe karakter, noktalama hariç) o hedef;
+    sezgi değil, seçeneğin cevabıdır. Aynı etiketli iki seçenek (aynı adlı üyeler) ya da sahibin adıyla aynı üye adı
+    (bağımsız inceleme DÜŞÜK-1: "Ahmet" sahip mi oğul mu belli değil) → None (yine sorulur)."""
+    def _n(deger: str) -> str:
+        return " ".join(_tokens(_norm(deger)))
+
+    metin = _n(message)
+    eslesen = [cid for cid, etiket in _secenekler(profile) if metin and _n(etiket) == metin]
+    sahip_adi = _n(profile.ana_kullanici.ad) if profile.ana_kullanici is not None else ""
+    if len(eslesen) != 1 or (sahip_adi and metin == sahip_adi):
+        return None
+    return _hint_resolution(profile, eslesen[0], "parser_unavailable_choice")
+
+
+def _deterministik(
+    profile: KullaniciProfili,
+    message: str,
+    client_hint: str,
+    previous_target: str | None,
+    konusan: str,
+) -> TargetResolution:
+    """`konusan`: "dahil"/"haric" ayrıştırıcıdan gelir ve fiil-çekimi sezgilerinin YERİNE geçer; "belirsiz" → sezgiler."""
     members = list(profile.aile_uyeleri or [])
     main = profile.ana_kullanici
     text = _norm(message)
@@ -722,17 +784,21 @@ def resolve_target_from_message(
         members, tokens, text, detected, child_singular, child_plural
     )
     if hedeflenmemis or hedefli_digerleri:
-        tekil = _kendinden_bahsediyor(tokens, text, tum_kisiler)
         adlar_ve_yakinlik = {_norm(k.ad).strip() for k in tum_kisiler}
         dislanan = {t for t in tokens if any(ad and t.startswith(ad) for ad in adlar_ve_yakinlik)}
         dislanan |= {t for t in tokens if any(t.startswith(x) for st in MESSAGE_RELATION_STEMS.values() for x in st)}
-        cogul = _birinci_cogul(tokens, dislanan)
+        # Görev 67 (bağımsız inceleme Y1): ayrıştırıcı konuşanı yalnız EKLEYEBİLİR ("dahil"); "haric" deterministik
+        # öz-gönderme sinyalini bastıramaz (LLM kişi çıkaramaz). Bedel: "fıstık" 1. çoğul yanlış pozitifi konuşanı ekler.
+        tekil = _kendinden_bahsediyor(tokens, text, tum_kisiler)
+        cogul = _birinci_cogul(tokens, dislanan) or konusan == "dahil"
         olumsuz = any(t in _OLUMSUZLAMA for t in tokens)
         adaylar = list(dict.fromkeys([*hedeflenmemis, *hedefli_digerleri]))
         aday_self = [(SELF_CANONICAL, main.ad)] if main is not None else []
         if tekil and hedeflenmemis:
             return _clarify("self_and_other", dict.fromkeys([*adaylar, *aday_self]), "name_self_ambiguous")
-        if _has_self_reference(tokens) and hedefli_digerleri:  # hedefli kişi + AÇIK öz-gönderme (fiil çekimi tek başına yetmez: "oğlum için hazırlamak istiyorum")
+        # Hedefli kişi + AÇIK öz-gönderme ya da ayrıştırıcının "konuşan dahil"i (fiil çekimi sezgisi tek başına yetmez:
+        # "oğlum için hazırlamak istiyorum").
+        if (_has_self_reference(tokens) or konusan == "dahil") and hedefli_digerleri:
             if olumsuz or belirsiz_yakinlik or main is None:
                 return _clarify("self_and_other_negated", dict.fromkeys([*adaylar, *aday_self]), "name_self_ambiguous")
             return _multi(profile, [SELF_CANONICAL, *[i for i, _ in hedefli_digerleri]], "message_self_and_target")
@@ -788,8 +854,11 @@ def resolve_target_from_message(
             "relationship_without_metadata" if members else "relationship_without_family",
         )
 
-    # 6) Explicit self reference switches back to the owner.
+    # 6) Explicit self reference switches back to the owner. Görev 67 (kurucu kararı 3): seçili başka kişiyse not düşer.
     if _has_self_reference(tokens):
+        secili = _secili_hedef(profile, previous_target, client_hint)
+        if secili is not None and secili.scope != "self":
+            return replace(_self(profile, "message_self"), not_turu="self_secili", secili_etiket=secili.target_label)
         return _self(profile, "message_self")
 
     # 7) A third-person pronoun inherits only a valid, previously resolved
@@ -801,10 +870,19 @@ def resolve_target_from_message(
                 return pronoun
         return _clarify("pronoun_ambiguous", ((m.id, m.ad) for m in members), "pronoun_without_antecedent")
 
-    # 8) Turkish often omits the subject pronoun; a first-person verb ("acıktım")
-    #    is an explicit switch to the speaker.
-    if _has_implicit_self_reference(tokens):
-        return _self(profile, "message_self_implicit")
+    # 8) Turkish often omits the subject pronoun; a first-person verb ("acıktım") brings in the speaker. Görev 67 (G1):
+    #    örtük öz-gönderme seçili/önceki kişiyi DÜŞÜRMEZ — seçili başka kişiyse ikisinin en sıkısı (sezgi yalnız ekler).
+    ortuk = _has_implicit_self_reference(tokens) or konusan == "dahil"  # ayrıştırıcı yalnız ekler (Y1)
+    if ortuk:
+        secili = _secili_hedef(profile, previous_target, client_hint)
+        if secili is None or secili.scope == "self":
+            return _self(profile, "message_self_implicit")
+        if secili.scope == "family" or SELF_CANONICAL in secili.member_ids:
+            return replace(secili, source="message_self_implicit")  # seçili küme konuşanı zaten kapsıyor
+        return replace(
+            _multi(profile, [SELF_CANONICAL, *secili.member_ids], "message_self_implicit"),
+            not_turu="en_siki", secili_etiket=secili.target_label,
+        )
 
     # 9) Bare plural group ("bize", "ikimize") with no explicit set: honor an
     #    explicit group already in context — a prior group target OR an explicit
@@ -828,8 +906,122 @@ def resolve_target_from_message(
     return _hint_resolution(profile, client_hint, "client_hint")
 
 
+def _secili_hedef(profile: KullaniciProfili, *adaylar: str | None) -> TargetResolution | None:
+    """Seçili hedef: sırayla önceki hedef, istemci ipucu — ilk çözülebilen. Bayat önceki hedef geçerli ipucunu
+    düşürmez (bağımsız inceleme D4). Hiçbiri çözülemezse None."""
+    for aday in adaylar:
+        if aday:
+            secili = _hint_resolution(profile, aday, "current")
+            if not secili.needs_clarification:
+                return secili
+    return None
+
+
+def hedef_notu(resolution: TargetResolution) -> str | None:
+    """Görev 67: cevabın başına eklenen tek satır hedef notu (messages.py metinleri); yoksa None."""
+    if resolution.not_turu == "self_secili":
+        return HEDEF_SELF_SECILI_NOTU.format(secili=resolution.secili_etiket)
+    if resolution.not_turu == "en_siki":
+        return HEDEF_EN_SIKI_NOTU.format(secili=resolution.secili_etiket)
+    return None
+
+
+# ---- Görev 67: ayrıştırıcı kişi göndermeleri — LLM yalnız işaretler, eşleme burada deterministik ---------------
+_AYRISTIRICI_YAKINLIK = {"anne": "mother", "baba": "father", "es": "spouse", "kardes": "sibling", "ogul": "son",
+                         "kiz": "daughter"}
+# Mesaj kimseyi anmadığında oluşan sonuçlar: ayrıştırıcı bir kişi bulduysa bunlar hedef kümesine taşınmaz.
+_MESAJ_DISI_KAYNAKLAR = frozenset({"client_hint", "continuity", "stale_previous_target"})
+
+
+def _gonderme_eslesmesi(profile: KullaniciProfili, kisi, text: str) -> tuple[str, list] | None:
+    """Bir göndermeyi kayıtlı kişilere eşler: ("kesin", [id]) | ("sor", [(id, ad)...]) | None (mesajda yok → uydurma).
+
+    Ad varsa kayıtlı adlar `ifade` üzerinde D-011 kurallarıyla aranır (ek zinciri/iyelik belirsiz → sor). Yakınlık
+    kayıt sözlüğünde (anne/baba/eş/kardeş/oğul/kız) tek üyeye düşerse kesin; "çocuk" yaşa göre; büyükanne/dede/torun/
+    diğer kayıtlı yakınlık listesinde YOK → tahmin edilmez, sorulur."""
+    ifade = _norm(kisi.ifade).strip()
+    if not ifade or not _word_present(ifade, text):
+        return None
+    members = list(profile.aile_uyeleri or [])
+    main = profile.ana_kullanici
+    hepsi = [(m.id, m.ad) for m in members]
+    if str(kisi.ad or "").strip():
+        sinif = {}
+        for kisi_kaydi in [*members, *([main] if main is not None else [])]:
+            eslesme = _ad_eslesmesi(kisi_kaydi.ad, _tokens(ifade), ifade)
+            if eslesme is not None:
+                sinif[SELF_CANONICAL if kisi_kaydi is main else kisi_kaydi.id] = eslesme.sinif
+        kesin = [cid for cid, s in sinif.items() if s in {"tam", "kesme"}]
+        if len(kesin) == 1 and len(sinif) == 1:
+            return "kesin", kesin
+        return "sor", [(cid, _label_for_id(profile, cid)) for cid in sinif] or hepsi
+    if kisi.yakinlik == "cocuk":
+        adaylar = _child_candidates(members)
+    elif kisi.yakinlik in _AYRISTIRICI_YAKINLIK:
+        adaylar = [m for m in members if relation_category(m.yakinlik) == _AYRISTIRICI_YAKINLIK[kisi.yakinlik]]
+    else:
+        adaylar = [m for m in members if relation_category(m.yakinlik) is None]
+        return "sor", [(m.id, m.ad) for m in adaylar] or hepsi
+    if len(adaylar) == 1:
+        return "kesin", [adaylar[0].id]
+    return "sor", [(m.id, m.ad) for m in adaylar] or hepsi
+
+
+def _ayristirmayla_birlestir(profile, text: str, sonuc: TargetResolution, ayristirma, secili_adaylari) -> TargetResolution:
+    """Deterministik sonuç + ayrıştırıcı göndermeleri. Yalnız EKLER ya da SORAR; tanınan bir kişiyi düşürmez."""
+    if sonuc.needs_clarification:
+        return sonuc
+    if ayristirma.grup == "aile":
+        return sonuc if sonuc.scope == "family" else _family("message_family_parsed")
+    kesin: list[str] = []
+    sorulacak: list[tuple[str, str]] = []
+    for kisi in ayristirma.kisiler:
+        eslesme = _gonderme_eslesmesi(profile, kisi, text)
+        if eslesme is None:
+            continue
+        (kesin if eslesme[0] == "kesin" else sorulacak).extend(eslesme[1])
+    if sorulacak:
+        bilinen = [(cid, _label_for_id(profile, cid)) for cid in kesin]
+        return _clarify("message_parsed", dict.fromkeys([*bilinen, *sorulacak]), "parsed_person_unresolved")
+    if sonuc.scope == "family":
+        return sonuc
+    if not kesin:
+        # Kimlerin olduğu söylenmeyen "biz" (kişi anılmadı): tek kişiye/konuşana sessizce inmez.
+        if ayristirma.grup == "biz" and (sonuc.source in _MESAJ_DISI_KAYNAKLAR or sonuc.source == "message_self_implicit"):
+            secili = _secili_hedef(profile, *secili_adaylari)
+            if secili is not None and secili.scope == "family":
+                return secili
+            if secili is not None and secili.scope == "multi":
+                # Seçili küme ∪ deterministik sonuç: örtük konuşan (2. tur YÜKSEK-1) burada da düşmez.
+                birlesik = list(dict.fromkeys([*secili.member_ids, *sonuc.member_ids]))
+                if len(birlesik) == len(secili.member_ids):
+                    return secili
+                return sonuc if set(birlesik) == set(sonuc.member_ids) else _multi(profile, birlesik, "message_parsed")
+            return _clarify("ambiguous_group", ((m.id, m.ad) for m in (profile.aile_uyeleri or [])), "ambiguous_group")
+        return sonuc
+    if sonuc.source in _MESAJ_DISI_KAYNAKLAR:
+        taban: list[str] = []
+    elif sonuc.not_turu == "en_siki":
+        taban = [SELF_CANONICAL]  # seçili kişi örtük konuşan için eklenmişti; mesaj artık başka kişiyi anıyor
+    else:
+        taban = list(sonuc.member_ids)
+    if ayristirma.konusan == "dahil":
+        taban.append(SELF_CANONICAL)
+    hedef = list(dict.fromkeys([*taban, *kesin]))
+    if set(hedef) == set(sonuc.member_ids):
+        return sonuc
+    if len(hedef) >= 2:
+        return _multi(profile, hedef, "message_parsed")
+    if hedef[0] == SELF_CANONICAL:
+        return _self(profile, "message_parsed")
+    uye = next(m for m in profile.aile_uyeleri if m.id == hedef[0])
+    return _single(uye, "message_parsed")
+
+
 def clarification_prompt(resolution: TargetResolution) -> str:
     """User-facing, Turkish clarification when the target is ambiguous."""
+    if resolution.reason == "parser_unavailable":
+        return HEDEF_KIMIN_ICIN_SORUSU.format(secenekler=" / ".join(ad for _id, ad in resolution.candidates))
     if resolution.reason in {"ambiguous_group", "multi_ambiguous_member"}:
         names = [name for _id, name in resolution.candidates if str(name or "").strip()]
         if resolution.reason == "ambiguous_group":

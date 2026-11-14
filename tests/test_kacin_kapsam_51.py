@@ -134,11 +134,11 @@ def test_menu_gut_bilesik_yemek_teyit():
     assert _menu(_snap(hastaliklar=["gut"]), "Pizza", ["pizza"], "Menü\nPizza (pizza)\n") != "uygun"
 
 
-def test_menu_alerji_icerik_bilinmiyor_tavan_koymaz_50d_k2_acik():
-    """Bilinçli sınır: alerji içerik-bilinmiyor kimliği menüde tavan değildir (zeytinyağı, limon → her alerjili menü teyit
-    olurdu, 50d yanlış pozitif sınıfı). K2/O-4 (fındık + krep + nutella) açık kalır: docs/klinik/bilinen_sorunlar.md."""
+def test_menu_alerji_icerik_bilinmiyor_tavan_koyar_50d_kalkti():
+    """Görev 67 (G6, kurucu kararı): 50d istisnası KALKTI — alerji içerik-bilinmiyor kartı da menü sınıfının tabanıdır
+    (zeytinyağı, limon → "teyit"; fail-closed yanlış pozitif kabul edildi). Kart tek kaynak; menü kartı gevşetemez."""
     snap = _snap(alerjiler=["çölyak"])
-    assert _menu(snap, "Izgara Somon", ["somon", "zeytinyağı", "limon"], "Menü\nIzgara Somon (somon, zeytinyağı, limon)\n") == "uygun"
+    assert _menu(snap, "Izgara Somon", ["somon", "zeytinyağı", "limon"], "Menü\nIzgara Somon (somon, zeytinyağı, limon)\n") == "teyit"
 
 
 def test_menu_ad_karti_standart_tarifi_varsayip_kacin_vermez():

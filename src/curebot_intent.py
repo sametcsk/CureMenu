@@ -10,6 +10,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.llm import invoke_with_model_fallback, parse_llm_response
+from src.messages import HEDEF_COKLU_ETIKETI
 from src.medical_knowledge.normalizer import canonical_medication_name, extract_medication_mentions
 from src.privacy.redaction import redact_text
 from src.quality.ingredient_catalog import IngredientCatalog
@@ -28,13 +29,10 @@ def _subject_label(snapshot) -> str:
     """Privacy-safe way to refer to the resolved person: a relationship label
     from structured data, never the actual name."""
     scope = getattr(snapshot, "target_scope", "self")
-    if scope == "self":
-        return "siz"
-    if scope == "family":
-        return "aileniz"
+    if scope in {"self", "family", "multi"}:  # Görev 67: çoklu kapsam "seçili aile üyeniz" değildir
+        return {"self": "siz", "family": "aileniz", "multi": HEDEF_COKLU_ETIKETI}[scope]
     category = relation_category(getattr(snapshot, "relationship", "") or "")
     return _RELATIONSHIP_LABELS.get(category, "seçili aile üyeniz")
-
 
 
 class CureBotIntentPlan(BaseModel):
@@ -47,7 +45,7 @@ class CureBotIntentPlan(BaseModel):
         "medical_diagnosis_or_prescription",
     ] = "unknown_nutrition_related"
     safety_action: str = ""
-    target: Literal["self", "family", "member"] = "self"
+    target: Literal["self", "family", "member", "multi"] = "self"
     target_hint: str = ""
     meal_context: Literal["breakfast", "lunch", "dinner", "snack", "dessert", "coffee_pairing", "unknown"] = "unknown"
     risk_subject: str = ""
@@ -73,7 +71,7 @@ class CureBotConversationContext(BaseModel):
         "weekly_plan", "menu_analysis", "lab_analysis", "fridge_analysis", "none",
     ] = "none"
     last_answer_type: str = ""
-    last_target_scope: Literal["self", "member", "family", "unknown"] = "unknown"
+    last_target_scope: Literal["self", "member", "family", "multi", "unknown"] = "unknown"
     has_previous_turn: bool = False
     recent_suggestion_topics: tuple[str, ...] = ()
     structured_findings: tuple[dict[str, Any], ...] = ()
@@ -89,7 +87,7 @@ class ResolvedTurn(BaseModel):
     turn_id: str = ""
     conversation_id: str = ""
     target_profile_id: str
-    target_scope: Literal["self", "member", "family", "unknown"]
+    target_scope: Literal["self", "member", "family", "multi", "unknown"]  # Görev 67 (B1): multi 500 veriyordu
     target_resolution_source: str
     intent_resolution_source: str = "intent_plan"
     object_resolution_source: Literal["current_message", "previous_turn", "derived_meal_context", "none"] = "none"
@@ -242,13 +240,13 @@ def _coerce_conversation_context(value: Any) -> CureBotConversationContext:
     return CureBotConversationContext()
 
 
-def _resolved_target_scope(target: str) -> Literal["self", "member", "family"]:
+def _resolved_target_scope(target: str) -> Literal["self", "member", "family", "multi"]:
     normalized = _normalized(target)
     if normalized in {"aile", "family"}:
         return "family"
     if normalized in {"kendim", "self"}:
         return "self"
-    return "member"
+    return "multi" if normalized.startswith("multi") else "member"
 
 
 def extract_suggestion_topics(answer: str, max_items: int = 6) -> tuple[str, ...]:

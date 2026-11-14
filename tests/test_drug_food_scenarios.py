@@ -82,8 +82,8 @@ def _pilot_karar(hastaliklar, alerjiler, ilaclar, yemek, malzemeler):
     ilac = check_medication_food_safety(list(ilaclar), metin)
     if avoided_ingredients_in_text(metin, fc.hard_avoid_ingredients, fc.etiket_onekleri) or ilac["severity"] == "avoid":
         return "Kaçın"
-    cozumsuz_alerji = set(fc.unresolved_profile_items) - set(hastaliklar)
-    if cozumsuz_alerji or ilac["severity"] == "unknown" or avoided_ingredients_in_text(metin, fc.belirsiz_ingredients):
+    cozumsuz = set(fc.unresolved_profile_items)  # Görev 67 (G5): hastalık alanındaki çözümsüz metin de "Emin değilim"
+    if cozumsuz or ilac["severity"] == "unknown" or avoided_ingredients_in_text(metin, fc.belirsiz_ingredients):
         return "Emin değilim"
     if any(e.get("rule_id") == "disease-kidney-review:v1" for e in fc.evidence):
         return "Emin değilim"  # Görev 33: böbrek profilinde uygunluk evreye bağlı (besin_karari ile aynı sıra)
@@ -106,7 +106,8 @@ _PILOT = [
     pytest.param("004", ["çölyak"], ["gluten alerjisi"], [], "ezogelin",
                  ["kırmızı mercimek", "bulgur", "pirinç", "soğan", "salça", "nane"], "Kaçın", id="004"),
     pytest.param("005", ["atriyal fibrilasyon"], [], ["varfarin"], "ıspanaklı börek",
-                 ["yufka", "ıspanak", "beyaz peynir", "yumurta", "süt"], "Dikkat", id="005"),
+                 # Görev 67 (G5, kurucu kararı): "atriyal fibrilasyon" kural tabanında çözümsüz → Dikkat'ten sıkılaştı
+                 ["yufka", "ıspanak", "beyaz peynir", "yumurta", "süt"], "Emin değilim", id="005"),
     pytest.param("006", ["hiperkolesterolemi"], [], ["simvastatin"], "greyfurt suyu", ["greyfurt"], "Kaçın", id="006"),
     pytest.param("007", ["hipotiroidi"], [], ["levotiroksin"], "kahvaltı",
                  ["beyaz peynir", "zeytin", "simit", "kahve"], "Dikkat", id="007"),
@@ -119,7 +120,8 @@ _PILOT = [
                  ["sucuk", "yumurta", "turşu"], "Dikkat", id="010"),  # uzman cevabı, form madde 3, 2026-10-30 (önceki beklenti: Kaçın)
     pytest.param("011", [], ["süt alerjisi", "fındık alerjisi"], [], "Şefin Özel Tabağı", [], "Kaçın", id="011"),
     pytest.param("012", ["idrar yolu enfeksiyonu"], [], ["siprofloksasin"], "ayran",
-                 ["yoğurt", "su", "tuz"], "Dikkat", id="012"),
+                 # Görev 67 (G5): "idrar yolu enfeksiyonu" çözümsüz hastalık metni → Dikkat'ten sıkılaştı
+                 ["yoğurt", "su", "tuz"], "Emin değilim", id="012"),
     pytest.param("013", ["gut"], [], [], "ciğer tava", ["dana ciğeri", "un", "ayçiçek yağı"], "Kaçın", id="013"),  # uzman cevabı, form madde 4, 2026-10-30
     pytest.param("014", [], ["yumurta alerjisi"], [], "fırında makarna",
                  ["makarna", "süt", "yumurta", "kaşar peyniri", "tereyağı"], "Kaçın", id="014"),

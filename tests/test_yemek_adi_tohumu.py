@@ -107,12 +107,16 @@ def test_menude_barbunya_balik_profilinde_kacin_degil_teyit():
     assert sonuc.sinif == "teyit"
 
 
-def test_olasi_ve_dikkat_birlikte_dikkatli_kalir(monkeypatch):
+def test_olasi_ve_dikkat_birlikte_teyit_olur_dikkat_gerekcesi_kalir(monkeypatch):
+    """Görev 67: sınıf sırası kart sırasıyla aynı (teyit/Emin değilim > dikkatli/Dikkat). Olası alerjen + Dikkat
+    nedeni birlikteyse en kötüsü "teyit"; Dikkat gerekçesi kaybolmaz (bağımsız inceleme O1)."""
     import src.menu_agent as menu_agent
 
     monkeypatch.setattr(menu_agent, "_yemek_denetimi", lambda parcalar, snapshot, fc=None: ([], True))
     yemek = MenuYemegi(ad="Tavuk Şiş", malzemeler=["tavuk"], malzeme_kaynagi="menude_yazan", sinif="uygun")
-    assert _menu(SUT, yemek, "Tavuk Şiş - tavuk, biber").sinif == "dikkatli"
+    sonuc = _menu(SUT, yemek, "Tavuk Şiş - tavuk, biber")
+    assert sonuc.sinif == "teyit"
+    assert menu_agent.MENU_GEREKCE_DIKKAT in sonuc.gerekce
 
 
 def test_hat_teyit_aliasini_bicim_koruyarak_yazar_ve_provenans_kaydeder(tmp_path):

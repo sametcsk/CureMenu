@@ -30,6 +30,9 @@ logger = get_logger(__name__)
 
 Niyet = Literal["uygunluk_sorusu", "tarif", "oneri", "sohbet", "bilgi", "diger"]
 Sunum = Literal["oneriliyor", "uyariliyor", "notr"]
+# Görev 67: kişi göndermesinin yakınlık etiketi. Üye listesi modele GİTMEZ; eşleme `target_resolution`'da deterministik.
+YakinlikEtiketi = Literal["anne", "baba", "es", "cocuk", "ogul", "kiz", "kardes", "buyukanne", "buyukbaba", "torun",
+                          "diger", "yok"]
 
 
 class Oge(BaseModel):
@@ -38,9 +41,19 @@ class Oge(BaseModel):
     sunum: Sunum = "notr"
 
 
+class KisiGondermesi(BaseModel):
+    ifade: str = Field(min_length=1, max_length=60)  # mesajdaki yazımıyla; mesajda geçmeyen gönderme elenir
+    yakinlik: YakinlikEtiketi = "yok"
+    ad: str = Field(default="", max_length=40)
+
+
 class Ayristirma(BaseModel):
     niyet: Niyet
     besinler: list[Oge] = Field(default_factory=list, max_length=30)
+    # Görev 67: hedef çıkarımı bir ayrıştırma işidir; karar `target_resolution`'da (LLM kişi SEÇMEZ).
+    kisiler: list[KisiGondermesi] = Field(default_factory=list, max_length=8)
+    konusan: Literal["dahil", "haric", "belirsiz"] = "belirsiz"
+    grup: Literal["yok", "aile", "biz"] = "yok"
 
 
 _ISTEM = (
@@ -54,6 +67,13 @@ _ISTEM = (
     "adı niteleyen besin ya da hazırlama sözcükleridir, metindeki yazımıyla ('nutellalı krep' → ad 'krep', niteleyiciler "
     "['nutellalı']). 'sunum': metin bu besini yemeyi/içmeyi öneriyor ya da olumlu/uygun sunuyorsa 'oneriliyor'; "
     "kaçınmayı, sınırlamayı, dikkat etmeyi ya da danışmayı söylüyorsa 'uyariliyor'; yalnız anıyorsa 'notr'.\n"
+    "kisiler: metinde anılan, konuşan DIŞINDAKİ her kişi (ad, yakınlık ya da 'çocuğa', 'büyükanneme' gibi). 'ifade' "
+    "kişinin metindeki yazımıdır, AYNEN kopyala; 'yakinlik' listeden seç, yoksa 'yok'; 'ad' metinde özel ad varsa onu "
+    "yaz, yoksa boş bırak. Metinde olmayan kişi ekleme.\n"
+    "konusan: konuşan kişi bu yiyeceği kendisi de yiyecek/içecekse ya da soru kendisi içinse 'dahil'; yalnız başkası "
+    "içinse 'haric'; anlaşılmıyorsa 'belirsiz'.\n"
+    "grup: 'ailece', 'hepimiz', 'tüm aile' gibi bütün aileyi kastediyorsa 'aile'; kimler olduğu söylenmeden 'biz' "
+    "kastediliyorsa ('yiyebilir miyiz') 'biz'; değilse 'yok'.\n"
     "Kaynak: {kaynak}\n<<<METIN\n{metin}\nMETIN>>>"
 )
 _KAYNAKLAR = {"mesaj": "kullanıcı mesajı", "taslak": "asistanın taslak cevabı"}
@@ -98,12 +118,14 @@ async def ayristir(metin: str, kaynak: str = "mesaj") -> Ayristirma | None:
         durum = "sema"
     except Exception as e:  # noqa: BLE001 — sağlayıcı hatası: ayrıştırılamadı (çağıran fail-closed)
         durum = f"hata:{type(e).__name__}"
-    # O5: başarısızlık warning + sayaç (zero-PHI: yalnız kaynak ve sonuç sınıfı; metin/besin adı yok).
+    # O5: başarısızlık warning + sayaç (zero-PHI: yalnız kaynak, sonuç sınıfı ve sayılar; metin/besin adı/kişi
+    # ifadesi ya da adı YOK — Görev 67, tests/test_ayristirici_gunluk_67.py).
     if sonuc is None:
         _HATA_SAYACI[(kaynak, durum)] += 1
     (logger.info if sonuc is not None else logger.warning)(
-        "event=sohbet_ayristirma kaynak=%s sonuc=%s niyet=%s oge_sayisi=%d sure_ms=%d", kaynak, durum,
-        sonuc.niyet if sonuc else "-", len(sonuc.besinler) if sonuc else 0, int((time.monotonic() - bas) * 1000))
+        "event=sohbet_ayristirma kaynak=%s sonuc=%s niyet=%s oge_sayisi=%d kisi_sayisi=%d sure_ms=%d", kaynak, durum,
+        sonuc.niyet if sonuc else "-", len(sonuc.besinler) if sonuc else 0, len(sonuc.kisiler) if sonuc else 0,
+        int((time.monotonic() - bas) * 1000))
     return sonuc
 
 

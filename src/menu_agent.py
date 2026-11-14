@@ -15,9 +15,7 @@ from src.messages import (
 )
 from src.models import MenuAnalizi, MenuSonucu, MenuSonucYemegi, MufettisKarari
 from src.presentation import klinik_sayilari_temizle
-from src.quality.besin_karari import (
-    EMIN_DEGIL, KACIN, KAPSAM_KURAL_KIMLIGI, TUR_BELIRSIZ_KURAL_KIMLIGI, besin_karari,
-)
+from src.quality.besin_karari import DIKKAT, EMIN_DEGIL, KACIN, besin_karari
 from src.quality.food_constraints import alerji_icerik_belirsiz, resolve_food_constraints
 from src.quality.ingredient_catalog import normalize_catalog_text
 from src.quality.llm_constraints import llm_kisit_ozeti
@@ -27,8 +25,9 @@ from src.medical_knowledge.safety_checker import check_medication_food_safety
 
 logger = get_logger(__name__)
 
-# Kötüden iyiye değil, iyiden kötüye: son sınıf, adayların en kötüsüdür (yalnız aşağı iner).
-SINIF_SIRASI = ("uygun", "teyit", "dikkatli", "dogrulanamadi", "kacin")
+# Kötüden iyiye değil, iyiden kötüye: son sınıf, adayların en kötüsüdür (yalnız aşağı iner). Görev 67 (G6): sıra kart
+# sırasıyla aynı — Kaçın > Emin değilim ("teyit") > Dikkat ("dikkatli") > kısıt yok ("uygun").
+SINIF_SIRASI = ("uygun", "dikkatli", "teyit", "dogrulanamadi", "kacin")
 # Şema hatasında onarım turu sınırı (GENERATE → REPAIR ≤2 → fail closed).
 ONARIM_SINIRI = 2
 
@@ -46,14 +45,11 @@ def _profil_kisitlari(snapshot):
     })
 
 
-_TAVAN_KIMLIKLERI = frozenset({KAPSAM_KURAL_KIMLIGI, TUR_BELIRSIZ_KURAL_KIMLIGI})
-
-
 def _kart_tavani(snapshot, fc, ad: str, malzemeler: list[str]) -> str:
-    """Görev 51: her malzeme (yoksa yemek adı) tek karar kaynağından (`besin_karari`) geçer; menü sınıfı YALNIZ yükselir.
-    Kaçın düzeyi kural + bileşik/bilinmeyen/türü belirsiz besin → "teyit". "kacin" yalnız MALZEME kartından gelir: ad
-    kartı standart tarifi varsayar (restoran tarifi değil; mercimek çorbası → tereyağı). Alerji içerik-bilinmiyor
-    kimliği tavan koymaz (50d yanlış pozitif sınıfı: zeytinyağı, limon)."""
+    """Görev 51/67: her malzeme (yoksa yemek adı) tek karar kaynağından (`besin_karari`) geçer; kart menü sınıfının
+    TABANIDIR, LLM yalnız yükseltir. Emin değilim (her neden; 50d istisnası kurucu kararıyla kalktı) → "teyit",
+    Dikkat → "dikkatli". "kacin" yalnız MALZEME kartından gelir: ad kartı standart tarifi varsayar (restoran tarifi
+    değil; mercimek çorbası → tereyağı), ad kartındaki Kaçın en az "teyit" olur."""
     sinif = "uygun"
     # İlaç kaynağı: snapshot ∪ çözülmüş kısıtlar (sıkı yön; aile/çok hedefli profilde ikisi ayrışsa da hiçbir ilaç düşmez).
     ilaclar = list(dict.fromkeys([*snapshot.medications, *fc.medication_food_constraints]))
@@ -66,8 +62,8 @@ def _kart_tavani(snapshot, fc, ad: str, malzemeler: list[str]) -> str:
         kart = besin_karari(fc, ilaclar, list(snapshot.diseases), parca.strip())
         if kart.karar == KACIN and malzeme_mi:
             return "kacin"
-        if kart.karar == EMIN_DEGIL and _TAVAN_KIMLIKLERI & set(kart.kural_kimlikleri):
-            sinif = "teyit"
+        taban = {KACIN: "teyit", EMIN_DEGIL: "teyit", DIKKAT: "dikkatli"}.get(kart.karar, "uygun")
+        sinif = _en_kotu(sinif, taban)
     return sinif
 
 
@@ -248,8 +244,10 @@ def menu_yapisal_analiz(ham_metin: str, snapshot) -> MenuSonucu:
         olasi = any(contains_positive_food_mention("\n".join(parcalar), t) for t in fc.teyit_ingredients)
         aday_mufettis = indirmeler.get(sira, "uygun")
         belirsiz = alerji_icerik_belirsiz(snapshot.allergies, malzemeler)
-        aday_det = "kacin" if ihlaller or belirsiz else "dogrulanamadi" if not malzemeler or ad == MENU_AD_OKUNAMADI else (
-            "dikkatli" if dikkat else "teyit" if kaynak_beyan == "tahmin" or olasi or ilac_belirsiz or yokluk_belirsiz or fc.liste_disi_belirsiz else "uygun")
+        # Görev 67 (bağımsız inceleme O1): sıra değişti (teyit > dikkatli); dikkat ve teyit nedeni birlikteyse en kötüsü.
+        aday_det = "kacin" if ihlaller or belirsiz else "dogrulanamadi" if not malzemeler or ad == MENU_AD_OKUNAMADI else _en_kotu(
+            "dikkatli" if dikkat else "uygun",
+            "teyit" if kaynak_beyan == "tahmin" or olasi or ilac_belirsiz or yokluk_belirsiz or fc.liste_disi_belirsiz else "uygun")
         tavan = _kart_tavani(snapshot, fc, y.ad, malzemeler)  # Görev 51: kart tek karar kaynağı, yalnız yükseltir
         tavan_yukseltti = SINIF_SIRASI.index(tavan) > SINIF_SIRASI.index(aday_det)
         aday_det = _en_kotu(aday_det, tavan)
@@ -271,6 +269,8 @@ def menu_yapisal_analiz(ham_metin: str, snapshot) -> MenuSonucu:
         elif aday_det == "teyit":
             gerekce = (MENU_GEREKCE_OLASI if olasi or tavan_yukseltti else MENU_GEREKCE_TAHMIN if kaynak_beyan == "tahmin"
                        else MENU_GEREKCE_YOKLUK if yokluk_belirsiz else "")
+            if dikkat:  # 2. tur O1: teyit seviyesine çıkan Dikkat nedeni gerekçeden düşmez
+                gerekce = f"{gerekce} {MENU_GEREKCE_DIKKAT}".strip()
         elif llm_yukseltti:
             gerekce = ""
         if llm_yukseltti:

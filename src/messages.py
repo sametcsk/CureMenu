@@ -83,7 +83,7 @@ MENU_FOTO_OKUNAMADI = "Fotoğraftan menü okunamadı. Lütfen daha net bir menü
 # G4 menü bölümleri: legacy ön yüz (frontend/modules/menu-scanner.js) bu başlıkları tanır.
 MENU_BOLUM_BASLIKLARI = {
     "uygun": "### 🟢 Daha Uygun Seçenekler",
-    "teyit": "### 🟠 Muhtemelen Uygun — Garsona Teyit Ettirin",
+    "teyit": "### 🟠 Emin değilim — Garsona Teyit Ettirin",  # Görev 67 (G6): kart "Emin değilim" ile aynı dil
     "dikkatli": "### 🟡 Dikkatli Tercih Edilebilecekler",
     "dogrulanamadi": "### ⚪ İçeriği Doğrulanamayanlar",
     "kacin": "### 🔴 Bu Profil İçin Kaçınılması Daha Doğru Olanlar",
@@ -332,6 +332,28 @@ def unresolved_profil_hatasi(items: list[str] | tuple[str, ...]) -> str:
     """Unresolved (tanınamayan) profil öğeleri için zorunlu Türkçe güvenlik hata mesajı."""
     items_str = ", ".join(str(x) for x in items if str(x).strip())
     return f"Kayıtlarımıza göre [{items_str}] durumunu tanıyamadık, güvenlik gereği profilinizi güncelleyin."
+
+
+# Görev 67 (G1, kurucu kararı 3): hedef notları — cevabın başında tek satır.
+HEDEF_SELF_SECILI_NOTU = "Bu cevap senin için; seçili kişi {secili}.\n\n"
+HEDEF_EN_SIKI_NOTU = (
+    "Seçili kişi {secili}; mesajın seni de kapsıyor olabilir, ikiniz için en temkinli kararı gösteriyorum. "
+    "Yalnız biri içinse adını yaz.\n\n"
+)
+HEDEF_COKLU_ETIKETI = "seçtiğiniz kişiler"
+# Görev 67 (kurucu kararı 1): mesaj ayrıştırıcısı düştüğünde (üyeli hesap) hedef kesinleştirilmez; seçenekli soru.
+HEDEF_KIMIN_ICIN_SORUSU = (
+    "Bu soru kimin için? {secenekler}\n"
+    "Seçeneklerden birini aynen yazman yeterli. Doğru kişiyi seçmem, sağlık bilgilerini karıştırmamam için önemli."
+)
+HEDEF_SECENEK_KENDIM = "Kendim"
+HEDEF_SECENEK_TUM_AILE = "Tüm aile"
+
+# Görev 67 (G5): hastalık alanındaki tanınmayan metin kartta "Emin değilim" verir; kullanıcı alanı düzeltsin.
+HASTALIK_ALANI_DUZELT = (
+    "Bu bir alerjiyse profilde Alerjiler alanına yaz; hastalıksa listeden seçerek güncelle. "
+    "Düzeltene kadar besin kararlarım \"Emin değilim\" seviyesinde kalır."
+)
 
 
 def kullanici_hatasi(hata: Exception | str) -> str:

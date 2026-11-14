@@ -27,11 +27,11 @@ from src.llm_telemetry import set_llm_context
 from src.messages import PROFIL_GEREKLI
 from src.models import ChatRequest
 from src.privacy.consent import yurtdisi_rizasi_sart
-from src.profile_context import resolve_target_snapshot
+from src.profile_context import resolve_target_snapshot_ayristirarak
 from src.quota_gate import kota_tuket_veya_reddet
 from src.rate_limit import authenticated_user_or_ip, chat_siniri, limiter
 from src.routers.chat import _merge_medications, _prompt_injection_warning
-from src.target_resolution import clarification_prompt
+from src.target_resolution import clarification_prompt, hedef_notu
 
 
 def _bayrak_acik() -> None:
@@ -48,21 +48,24 @@ async def chat_v2(request: Request, req: ChatRequest, telefon: str = Depends(get
                   account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
     set_llm_context(feature="curebot_v2", conversation_id=req.conversation_id or "", account_id=telefon)
     onceki_hedef, loglar = konusma_oku(telefon, req.conversation_id, db)  # v1 ile aynı kaynak; hedef sürekliliği
-    snapshot, hedef = resolve_target_snapshot(telefon, req.mesaj, req.kimin_icin, previous_target=onceki_hedef, db=db)
-    if hedef.needs_clarification:  # belirsiz kişi: hiçbir profile düşülmez, LLM çağrılmaz, kota yakılmaz
+    snapshot, hedef, ayristirma = await resolve_target_snapshot_ayristirarak(
+        telefon, req.mesaj, req.kimin_icin, previous_target=onceki_hedef, db=db)  # Görev 67: üyeli hesapta tek ayrıştırma
+    if hedef.needs_clarification:  # belirsiz kişi: hiçbir profile düşülmez, cevap LLM'siz, kota yakılmaz
         return {"reply": clarification_prompt(hedef), "kartlar": [], "mod": "netlestirme", "kullanilan_araclar": [], "mesaj_id": uuid.uuid4().hex}
     if snapshot.memory_namespace is None:
         raise HTTPException(status_code=400, detail=PROFIL_GEREKLI)
     ilaclar, _ = _merge_medications(list(snapshot.medications), req.mesaj)
-    tg = tur_baslat(snapshot, req.mesaj, ilaclar)  # 30 sn son tarih + girişte deterministik karar kartları
+    tg = tur_baslat(snapshot, req.mesaj, ilaclar, ayristirma)  # 30 sn son tarih + girişte deterministik karar kartları
     kota_tuket_veya_reddet(account_id, "chat", db)  # v1 ile aynı kota; klinik kapılar bunun önünde
     uyari = _prompt_injection_warning(req.mesaj)
     if uyari:
         return {"reply": uyari, "kartlar": [], "mod": "guardrail", "kullanilan_araclar": [], "mesaj_id": uuid.uuid4().hex}
     tb = TurBaglami(kimlik=telefon, account_id=account_id, snapshot=snapshot, db=db, ilaclar=tg.ilaclar,
                     konusma_id=req.conversation_id or "", gecmis=gecmis_mesajlari(loglar, snapshot))
-    sonuc = await ajan.calistir(tb, tg, req.mesaj)
-    return {**sonuc.sozluk(), "mesaj_id": uuid.uuid4().hex}
+    sonuc = (await ajan.calistir(tb, tg, req.mesaj)).sozluk()
+    if (notu := hedef_notu(hedef)) is not None:  # Görev 67: seçili kişi notu (en sıkı / açık "ben")
+        sonuc["reply"] = notu + str(sonuc.get("reply") or "")
+    return {**sonuc, "mesaj_id": uuid.uuid4().hex}
 
 
 _ARAC_AD = re.compile(r"^[a-z_]{1,32}$")
