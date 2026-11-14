@@ -54,6 +54,7 @@ In this order — the first that applies runs first; they stack, they do not rep
   - İstisna (Görev 28-3b, 2026-10-17, Samet onaylı): yalnız `kayit.html` (e-posta zorunlu, telefon isteğe bağlı), `giris.html` (tek alan "E-posta veya telefon") ve `auth-manager.js` (iki API yolu); başka değişiklik yok.
   - İstisna (Görev 29-3, 2026-10-17, Samet onaylı): yalnız KALDIRMA ve "yedim" düğmeleri — `budget-ui.js` (atıştırmalık formu + alışkanlık paneli çıkar, kart yalnız gösterim), `dashboard.html` (alışkanlık paneli, onboarding alışkanlık adımı, atıştırmalık düğmesi), `weekly-plan-manager.js` ("📸 Fotoğrafla işaretle" / "Fotoğrafsız işaretle", yedim sonrası bütçe kartı yenileme), `profile-family-manager.js` (onboarding alışkanlık çağrısı). Yeni ekran/kütüphane yok; koruma: `tests/test_elle_giris_yok_29.py`.
   - İstisna (Görev 62, 2026-11-13, Samet onaylı — hata düzeltme): yalnız `menu-scanner.js` (uyarı satırları liste olarak korunur), `profile-privacy.js` (silme başarısında panelde mesaj, sonra yönlendirme; `giris.html`'e dokunulmaz), `dashboard.html` + `weekly-plan-manager.js` ("Plan oluştur" düğmesi `disabled` doğar, `init` açar). Yeni ekran/kütüphane yok.
+  - İstisna (Görev 67, 2026-11-14, Samet onaylı — hata düzeltme G6): yalnız `menu-scanner.js` "teyit" bölüm başlığı "Muhtemelen Uygun" → "Emin değilim — Garsona Teyit Ettirin" (satır 98) ve aynı başlığı tanıyan ayrıştırıcı kalıbı (satır 117; başlık değişince zorunlu — satır 117 ayrıca kurucu onaylı, 14 Kas 2026). Ek hata düzeltmesi (14 Kas 2026, kurucunun "kök bulunursa önce kırmızı test, sonra düzeltme" talimatıyla): `menu-scanner.js` `menuScanSurumu` — hedef değişimi geçmişi (`loadMenuHistory()` gecikme 0) kendisinden sonra başlayan taramanın sonucunu silmez; kilit: `tests/e2e/test_menu_gecmis_yarisi_67.py`. Yeni ekran/kütüphane yok.
   - İstisna (Görev 42-5, 2026-10-30, Samet onaylı): yalnız sağlık rıza ekranına AYRI, varsayılanı BOŞ "model geliştirme" onay kutusu (`riza-saglik-v2`); hizmet kutuya bağlı değil. Başka değişiklik yok.
   - **Faz 2 — B2B (Diyetisyen Web Paneli):** React (Next.js) + Tailwind CSS + Shadcn UI (v0.dev / 21st.dev standartları).
   - **Faz 2 — B2C (Mobil Uygulama):** React Native (Expo) + NativeWind (Tailwind CSS).
@@ -90,6 +91,7 @@ Python/JSON dosyası yazarken bash heredoc kullanma; Write/Edit aracını kullan
 
 7. Her görev ayrı dalda başlar (`gorevNN-ad`); `main`'e yalnız onaylı `--no-ff` merge ile girilir.
 8. `git commit -a` / `-am` yok; dosyalar tek tek `git add <dosya>` ile eklenir.
+8b. (Görev 67, 14 Kas 2026, ikinci ihlal sonrası) main ile karşılaştırma ya da kırmızı göstermek için `git stash` YASAK; yalnız geçici klon/worktree ya da Edit ile geçici geri alma.
 
 9. Bilinen bir gevşeme (onaylı ya da taslak, herhangi bir seviye: Kaçın, Dikkat, teyit, intolerans) varken merge YAPILMAZ; rapor edilir ve DURulur. "Gevşeme yok" kanıtı `tests/test_eslestirici_gevseme_yok.py` (dondurulmuş eski referansa karşı) ve güvenlik kapısıdır.
 10. YÜKSEK bulgunun düzeltmesi, tur sınırından bağımsız olarak en az bir odaklı bağımsız incelemeden geçer (yalnız o değişikliğe bakan, tek tur).

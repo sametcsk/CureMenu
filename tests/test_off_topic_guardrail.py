@@ -37,10 +37,12 @@ def mock_auth(riza_ver_hesaba):
 
 @pytest.fixture
 def mock_profile():
-    # CureBot resolves the target through the canonical resolve_target_snapshot,
-    # which returns (snapshot, TargetResolution). Mock that seam.
-    from src.target_resolution import TargetResolution
-    with patch("src.routers.chat.resolve_target_snapshot") as mock:
+    # CureBot resolves the target through resolve_target_snapshot_ayristirarak (Görev 67), which returns
+    # (snapshot, TargetResolution, ayristirma). Mock that seam.
+    from unittest.mock import AsyncMock
+
+    from src.target_resolution import AYRISTIRILMADI, TargetResolution
+    with patch("src.routers.chat.resolve_target_snapshot_ayristirarak", new_callable=AsyncMock) as mock:
         snapshot = MagicMock()
         snapshot.target_key = "kendim"
         snapshot.target_name = "Test User"
@@ -54,6 +56,7 @@ def mock_profile():
         mock.return_value = (
             snapshot,
             TargetResolution(target="kendim", target_label="Test User", source="client_hint"),
+            AYRISTIRILMADI,
         )
         yield mock
 

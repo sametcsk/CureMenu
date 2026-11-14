@@ -21,9 +21,23 @@ def test_ayni_metin_hastalik_alaninda_da_yazilsa_alerji_dusmez():
     assert _karar({"alerjiler": ["zeytinmsi"], "hastaliklar": ["zeytinmsi"]}) == EMIN_DEGIL
 
 
-def test_yalniz_hastalik_cozumsuzse_kisit_degildir():
-    """Değişmez 1: çözümsüz hastalık metni yasaklı besin ya da "Emin değilim" kaynağı olmaz (davranış değişmedi)."""
-    assert _karar({"hastaliklar": ["xyz hastalığı"]}) == KISIT_YOK
+def test_yalniz_hastalik_cozumsuzse_emin_degilim_ve_alan_yonlendirmesi():
+    """Görev 67 (G5, kurucu kararı — Görev 38 kilidi değişti): çözümsüz hastalık metni "Kayıtlı kısıt bulunmadı"
+    vermez, "Emin değilim" verir; plan/dolap/menü yoluyla aynı tek kaynak (`unresolved_profile_items`). Değişmez 1
+    korunur: metin yasaklı besine (Kaçın) dönüşmez. Gerekçe `unresolved_profil_hatasi` + alanı düzeltme yönlendirmesi."""
+    from src.messages import HASTALIK_ALANI_DUZELT, unresolved_profil_hatasi
+
+    fc = resolve_food_constraints({"hastaliklar": ["xyz hastalığı"]})
+    kart = karar_kartlari(fc, [], ["xyz hastalığı"], ["elma"])[0]
+    assert kart.karar == EMIN_DEGIL
+    assert unresolved_profil_hatasi(["xyz hastalığı"]) in kart.gerekce
+    assert HASTALIK_ALANI_DUZELT in kart.gerekce
+    assert not fc.hard_avoid_ingredients  # değişmez 1: hastalık metni yasaklı malzeme olmaz
+
+
+def test_d003_hastalik_alanina_yazilan_alerji_kisit_yok_vermez():
+    """Keşif 66 #74 (D-003): hastalık = "fıstık alerjisi" → sohbet kartı "kısıt yok" değil; plan yolu zaten engelliyor."""
+    assert _karar({"hastaliklar": ["fıstık alerjisi"]}, "fıstık ezmesi") == EMIN_DEGIL
 
 
 def test_cozunen_alerji_etkilenmez():

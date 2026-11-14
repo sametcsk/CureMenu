@@ -49,8 +49,8 @@ from src.quality.evidence import (
 )
 from src.logger import get_logger, log_failure
 from src.config import settings
-from src.profile_context import ResolvedProfileSnapshot, history_matches_snapshot, resolve_profile_snapshot, resolve_target_snapshot
-from src.target_resolution import TargetResolution, clarification_prompt
+from src.profile_context import ResolvedProfileSnapshot, history_matches_snapshot, resolve_profile_snapshot, resolve_target_snapshot_ayristirarak
+from src.target_resolution import TargetResolution, clarification_prompt, hedef_notu
 from src.chat_intents import intent_fast_answer, intent_fast_answer_besin_onerir, merge_medications, normalized_message
 from src.chat_response import final_response_text, mesaj_kimligi_ekle, safety_outcome
 from src.curebot_intent import (
@@ -981,7 +981,7 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
     recent_logs = loglari_getir_db(telefon, limit=50, conn=db)
     conversation_logs = _conversation_curebot_logs(recent_logs, req.conversation_id)
     previous_target = _previous_curebot_target(conversation_logs)
-    snapshot, target_resolution = resolve_target_snapshot(
+    snapshot, target_resolution, mesaj_ayristirma = await resolve_target_snapshot_ayristirarak(
         telefon, req.mesaj, req.kimin_icin, previous_target=previous_target, db=db
     )
     logger.info(
@@ -1030,7 +1030,7 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
         list(snapshot.medications),
         req.mesaj,
     )
-    tg = tur_baslat(snapshot, req.mesaj, ilaclar)  # 30 sn son tarih + girişte deterministik karar kartları
+    tg = tur_baslat(snapshot, req.mesaj, ilaclar, mesaj_ayristirma)  # 30 sn son tarih + girişte deterministik kartlar
     if kullanici_id is None:
         raise HTTPException(status_code=400, detail=PROFIL_GEREKLI)
 
@@ -1051,11 +1051,11 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
         if history_matches_snapshot(item, snapshot)
     ][:10]
     conversation_context = _local_conversation_context(conversation_logs[:10], snapshot)
-    # Görev 38: çözümlenemeyen alerji öğesi varsa konuşmanın ilk turunda bir kez görünür uyarı (kararlar zaten "Emin değilim").
-    _PROFIL_UYARISI.set(
+    # Görev 67 hedef notu (her tur) + Görev 38: çözümlenemeyen alerji uyarısı (yalnız ilk tur; kararlar "Emin değilim").
+    _PROFIL_UYARISI.set((hedef_notu(target_resolution) or "") + (
         cozumsuz_alerji_uyarisi(tg.fc.unresolved_allergy_items)
-        if tg.fc.unresolved_allergy_items and not conversation_context.has_previous_turn else None
-    )
+        if tg.fc.unresolved_allergy_items and not conversation_context.has_previous_turn else ""
+    ) or None)
     local_intent_plan = fallback_intent_plan(req.mesaj, snapshot.target_scope, conversation_context)
     resolved_turn = resolve_semantic_turn(
         local_intent_plan,

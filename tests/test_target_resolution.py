@@ -143,7 +143,9 @@ def test_explicit_self_switches_away_from_previous_target():
     assert res.source == "message_self"
 
 
-def test_implicit_turkish_first_person_switches_away_from_previous_target():
+def test_implicit_turkish_first_person_adds_speaker_keeps_previous_target():
+    """Görev 67 (G1): örtük 1. tekil ("acıktım") önceki/seçili kişiyi artık DÜŞÜRMEZ; konuşan eklenir, ikisinin en
+    sıkısı uygulanır ve cevaba not düşer (eski davranış: sessizce self — keşif 66 #63/#7/#116)."""
     prof = _profile([_mert()])
 
     for message in (
@@ -159,8 +161,8 @@ def test_implicit_turkish_first_person_switches_away_from_previous_target():
             client_hint="kendim",
             previous_target="mert-1",
         )
-        assert res.target == "kendim"
-        assert res.source == "message_self_implicit"
+        assert set(res.member_ids) == {"kendim", "mert-1"} and res.scope == "multi"
+        assert res.source == "message_self_implicit" and res.not_turu == "en_siki"
 
 
 def test_relationship_and_pronoun_win_over_implicit_first_person():

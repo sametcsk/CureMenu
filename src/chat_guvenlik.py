@@ -42,6 +42,7 @@ from src.quality.food_constraints import generate_with_safety_repair, resolve_fo
 from src.quality.ingredient_catalog import normalize_catalog_text
 from src.quality.turkce_eslestirici import govde_deseni
 from src.quality.llm_constraints import tur_kararlarini_kur
+from src.target_resolution import AYRISTIRILMADI
 
 logger = get_logger(__name__)
 
@@ -77,6 +78,7 @@ class TurGuvenligi:
     taslak_ayristirma: dict = field(default_factory=dict)  # taslak metni → Ayristirma | None (None = ayrıştırılamadı)
     yazilan_kartlar: dict = field(default_factory=dict)  # Görev 62 K4: kart metni → metne yazılan kart adları (normalize)
     denetim_sayisi: dict = field(default_factory=dict)  # Görev 62: yol → son çıkış denetimi deneme sırası (günlük)
+    mesaj_ayristirma: object = AYRISTIRILMADI  # Görev 67: hedef çözümünde yapılan ayrıştırma (None = ayrıştırılamadı)
 
     def kartlar_ile(self, ekler) -> list[KararKarti]:
         """Giriş kartları + ek kartlar (aynı ad bir kez; giriş kartı önce)."""
@@ -104,10 +106,10 @@ def kacin_duzeyi_profil(fc, ilaclar) -> bool:
     return False
 
 
-def tur_baslat(snapshot, mesaj: str, ilaclar: list[str]) -> TurGuvenligi:
+def tur_baslat(snapshot, mesaj: str, ilaclar: list[str], mesaj_ayristirma=AYRISTIRILMADI) -> TurGuvenligi:
     istek_suresi_baslat(settings.CHAT_TOPLAM_SURE_SN)
     fc = resolve_food_constraints_from_snapshot(snapshot)
-    tg = TurGuvenligi(snapshot=snapshot, ilaclar=list(ilaclar), fc=fc,
+    tg = TurGuvenligi(snapshot=snapshot, ilaclar=list(ilaclar), fc=fc, mesaj_ayristirma=mesaj_ayristirma,
                       kisitli=kisitli_profil(fc, list(ilaclar), list(snapshot.diseases)),
                       kacin_profili=kacin_duzeyi_profil(fc, list(ilaclar)))
     kartlar = karar_kartlari(fc, tg.ilaclar, list(snapshot.diseases), besin_adlarini_cikar(mesaj, haric_dahil=True))
@@ -206,7 +208,9 @@ async def uygunluk_cevabi(tg: TurGuvenligi, mesaj: str, *, mevcut_yol: bool = Fa
     (RuleEngine kapısı / niyet cevabı) önceliklidir; o yol sonradan LLM'e düşerse `tg.sablon` model metninin yerine geçer."""
     if not tg.kisitli:
         return None if mevcut_yol else dogrudan_karar_cevabi(tg, mesaj)
-    ayristirma = await sohbet_ayristirici.ayristir(mesaj, "mesaj")
+    # Görev 67: hedef çözümünde ayrıştırıldıysa aynı sonuç kullanılır (ikinci LLM çağrısı yok; None da aynen fail-closed).
+    ayristirma = (tg.mesaj_ayristirma if tg.mesaj_ayristirma is not AYRISTIRILMADI
+                  else await sohbet_ayristirici.ayristir(mesaj, "mesaj"))
     if ayristirma is None:
         if tavan_hatasinda_iade_et():
             tg.sablon = LLM_GUNLUK_TAVAN_ASILDI

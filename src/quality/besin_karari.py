@@ -25,6 +25,7 @@ from pathlib import Path
 
 from src.messages import (
     AD_TANINMADI, ALERJI_ICERIK_BILINMIYOR,FISTIK_TURU_BELIRTILMEMIS, ECZACI_INCELEMESI_NOTU, INTOLERANS_LISTE_DISI, INTOLERANS_TUR_SOR, KAPSAM_BILINMIYOR, KAPSAM_TUR_BELIRSIZ, KBH_BESIN_DEGERLENDIR, TASLAK_KURAL_NOTU,
+    HASTALIK_ALANI_DUZELT, unresolved_profil_hatasi,
 )
 from src.medical_knowledge.medication_rules import eczaci_onayi_bekliyor_mu, kural_taslak_mi, rules_for_medication
 from src.medical_knowledge.safety_checker import check_medication_food_safety
@@ -41,6 +42,7 @@ ALERJI_ICERIK_KURAL_KIMLIGI = "allergy:icerik_bilinmiyor"  # Görev 50 (D-001)
 AD_TANINMADI_KURAL_KIMLIGI = "food:ad_taninmadi"  # Görev 50b (K1b)
 KAPSAM_KURAL_KIMLIGI = "food:kapsam_bilinmiyor"  # Görev 51: Kaçın düzeyi kural + bileşik/bilinmeyen besin
 TUR_BELIRSIZ_KURAL_KIMLIGI = "food:tur_belirsiz"  # Görev 51: Kaçın teriminin üst adı (peynir ↔ eski peynir)
+COZUMSUZ_PROFIL_KIMLIGI = "profile:unresolved"  # Görev 67 (G5): kaynak `unresolved_profile_items`; market de bağlı
 _VERI = Path(__file__).resolve().parents[2] / "data"
 # Bir adı aday yapmayan genel kelimeler (sözlüklerde tek başına geçebilir).
 _GENEL = frozenset({"su", "tuz", "yag", "seker", "et", "sut urunleri", "yemek", "ogun", "tatli", "icecek", "meyve", "sebze"})
@@ -352,9 +354,11 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
             gerekce.append(TASLAK_KURAL_NOTU)
         elif eczaci_onayi_bekliyor_mu(kural["rule_id"]) and ECZACI_INCELEMESI_NOTU not in gerekce:
             gerekce.append(ECZACI_INCELEMESI_NOTU)
-    # Hastalık alanındaki çözümsüz metin kısıt değildir (değişmez 1); ama ALERJİ kökenli çözümsüz öğe aynı metin hastalık
-    # alanında da yazılsa düşmez (Görev 38: kayıtlı alerji kontrol edilemiyor -> en az "Emin değilim").
-    cozumsuz = set(fc.unresolved_allergy_items) | (set(fc.unresolved_profile_items) - set(hastaliklar))
+    # Görev 67 (G5, kurucu kararı): çözümsüz profil öğesi — alerji ya da hastalık alanı — en az "Emin değilim" verir; plan/
+    # dolap/menü yollarıyla aynı tek kaynak (`unresolved_profile_items`). Değişmez 1 korunur: Kaçın'a (yasaklı) dönüşmez.
+    cozumsuz_alerji = set(fc.unresolved_allergy_items)
+    cozumsuz_hastalik = [x for x in fc.unresolved_profile_items if x not in cozumsuz_alerji]
+    cozumsuz = cozumsuz_alerji | set(cozumsuz_hastalik)
     teyit = avoided_ingredients_in_text(metin, fc.teyit_ingredients)
     belirsiz = avoided_ingredients_in_text(metin, fc.belirsiz_ingredients)  # Görev 41 (M6): kural "unknown"
     if fc.tur_sorulacak and (kesin or fc.liste_disi_belirsiz):
@@ -378,9 +382,12 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
         if ilac.get("taslak_kapsam_disi"):
             gerekce.append("Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı.")
             kimlik.append("medication:taslak_kapsam_disi")
-        if cozumsuz:
+        if cozumsuz_alerji:
             gerekce.append("Profildeki bazı alerji kayıtları çözümlenemedi.")
-            kimlik.append("profile:unresolved")
+        if cozumsuz_hastalik:
+            gerekce.extend((unresolved_profil_hatasi(cozumsuz_hastalik), HASTALIK_ALANI_DUZELT))
+        if cozumsuz:
+            kimlik.append(COZUMSUZ_PROFIL_KIMLIGI)
     elif any(e.get("rule_id") == KBH_KURAL_KIMLIGI for e in fc.evidence):
         # Görev 33: böbrek profilinde uygunluk evreye/tahlile bağlı; kuralın yokluğu onay gibi okunamaz.
         # Dikkat veren besin de "Emin değilim" olur (sıra tutarlılığı); özel gerekçe korunur, genel metin eklenir.

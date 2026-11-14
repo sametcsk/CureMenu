@@ -17,7 +17,7 @@ from src.messages import PROFIL_BULUNAMADI, PROFIL_GEREKLI
 from src.models import AileUyesi, KullaniciProfili
 from src.privacy.llm_context import llm_icin_maskele, uye_etiketi, uye_etiketleri
 from src.profil_utils import aile_profil_ozeti_olustur, profil_ozeti_olustur
-from src.target_resolution import TargetResolution, parse_multi_key, resolve_target_from_message
+from src.target_resolution import AYRISTIRILMADI, TargetResolution, parse_multi_key, resolve_target_from_message
 
 
 def _dedupe(values: list[str]) -> tuple[str, ...]:
@@ -319,6 +319,30 @@ def resolve_target_snapshot(
         return None, resolution
     snapshot = resolve_profile_snapshot_from_profile(kimlik, profile, resolution.target)
     return snapshot, resolution
+
+
+async def resolve_target_snapshot_ayristirarak(
+    kimlik: str,
+    message: str,
+    client_hint: str,
+    *,
+    previous_target: str | None = None,
+    db: sqlite3.Connection,
+) -> tuple[ResolvedProfileSnapshot | None, TargetResolution, Any]:
+    """Görev 67: `resolve_target_snapshot` + hedef çıkarımı için ayrıştırma. Üyeli hesapta mesaj hedeften ÖNCE bir kez
+    ayrıştırılır (LLM yalnız kişi göndermelerini işaretler, eşleme deterministik); dönen ayrıştırma turun kalanında
+    yeniden kullanılır (ikinci çağrı yok). Üyesiz hesapta hedef her zaman kendisidir, çağrı yapılmaz → `AYRISTIRILMADI`.
+    Ayrıştırma düşerse (None) üyeli hesapta hedef kesinleşmez: "Kimin için?" sorulur (kurucu kararı 1; LLM yok)."""
+    from src import sohbet_ayristirici  # geç içe aktarma: llm katmanı bu modülün içe aktarma zincirine girmez
+
+    profile = profil_getir_db(kimlik, conn=db)
+    if profile is None:
+        raise HTTPException(status_code=404, detail=PROFIL_BULUNAMADI)
+    ayristirma = await sohbet_ayristirici.ayristir(message, "mesaj") if profile.aile_uyeleri else AYRISTIRILMADI
+    resolution = resolve_target_from_message(profile, message, client_hint, previous_target, ayristirma=ayristirma)
+    if resolution.needs_clarification:
+        return None, resolution, ayristirma
+    return resolve_profile_snapshot_from_profile(kimlik, profile, resolution.target), resolution, ayristirma
 
 
 def history_matches_snapshot(record: dict[str, Any], snapshot: ResolvedProfileSnapshot) -> bool:

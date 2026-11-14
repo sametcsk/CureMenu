@@ -6,7 +6,9 @@ from src.medical_knowledge.bioportal_client import BioPortalClient
 from src.medical_knowledge.medication_rules import kural_metni
 from src.medical_knowledge.normalizer import MedicationNormalizer
 from src.medical_knowledge.safety_checker import check_medication_food_safety
-from src.quality.besin_karari import DIKKAT, EMIN_DEGIL, KACIN, KAPSAM_KURAL_KIMLIGI, TUR_BELIRSIZ_KURAL_KIMLIGI, besin_karari
+from src.quality.besin_karari import (
+    COZUMSUZ_PROFIL_KIMLIGI, DIKKAT, EMIN_DEGIL, KACIN, KAPSAM_KURAL_KIMLIGI, TUR_BELIRSIZ_KURAL_KIMLIGI, besin_karari,
+)
 from src.quality.food_constraints import resolve_food_constraints
 from src.quality.rule_engine import RuleEngine
 from src.rules.registry import resolve_intolerances
@@ -55,7 +57,10 @@ def assess_item_health(
     # Alerjili profilde kart her zaman (Görev 50); alerjisiz profilde yalnız Kaçın düzeyi kuralın kapsam kararı
     # (Görev 51, K-1/K-3). Diğer kart nedenleri (ad tanınmadı, KBH) alerjisiz profilde market sonucunu değiştirmez (50d).
     # Görev 54: Kaçın kurallı profilde kart "Kaçın" diyorsa market kendi sonucuyla kartın SIKI olanını alır (Görev 50 ilkesi).
-    if not allergies and kart.status != "avoid" and not {KAPSAM_KURAL_KIMLIGI, TUR_BELIRSIZ_KURAL_KIMLIGI} & set(kimlikler):
+    # Görev 67 (kurucu kararı 3): çözümsüz profil öğesi (hastalık dahil; tek kaynak `unresolved_profile_items`) de muaf
+    # değil — market sohbetten gevşek kalamaz ("Emin değilim").
+    muaf_olmayan = {KAPSAM_KURAL_KIMLIGI, TUR_BELIRSIZ_KURAL_KIMLIGI, COZUMSUZ_PROFIL_KIMLIGI}
+    if not allergies and kart.status != "avoid" and not muaf_olmayan & set(kimlikler):
         return sonuc
     return kart if _SIRA.index(kart.status) > _SIRA.index(sonuc.status) else sonuc
 

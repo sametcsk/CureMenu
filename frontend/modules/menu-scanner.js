@@ -16,9 +16,13 @@ function isAllowedImageFile(file) {
     return true;
 }
 
+// Görev 67 (e2e kök neden): hedef değişimi geçmişi, kendisinden sonra başlayan taramanın sonucunu silmez.
+let menuScanSurumu = 0;
+
 function withMenuScanLock(fn) {
     if (menuScanInFlight) return Promise.resolve(false);
     menuScanInFlight = true;
+    menuScanSurumu += 1;
     return Promise.resolve(fn()).finally(() => {
         menuScanInFlight = false;
     });
@@ -95,7 +99,7 @@ function createImagePreview(dataUrl) {
 
 const MENU_SECTION_DEFINITIONS = {
     suitable: { icon: '🟢', title: 'Daha Uygun Seçenekler' },
-    confirm: { icon: '🟠', title: 'Muhtemelen Uygun — Garsona Teyit Ettirin' },
+    confirm: { icon: '🟠', title: 'Emin değilim — Garsona Teyit Ettirin' },
     caution: { icon: '🟡', title: 'Dikkatli Tercih Edilebilecekler' },
     unverified: { icon: '⚪', title: 'İçeriği Doğrulanamayanlar' },
     avoid: { icon: '🔴', title: 'Bu Profil İçin Kaçınılması Daha Doğru Olanlar' },
@@ -114,7 +118,7 @@ function _cleanMenuLine(value) {
 function _menuSectionKey(value) {
     const line = _cleanMenuLine(value).replace(/:$/, '').toLocaleLowerCase('tr-TR');
     if (/^(?:sizin için )?(?:daha )?uygun seçenekler$/.test(line) || /^(?:sizin için )?güvenli(?: seçenekler)?$/.test(line)) return 'suitable';
-    if (/^muhtemelen uygun/.test(line)) return 'confirm';
+    if (/^emin değilim — garsona/.test(line)) return 'confirm';
     if (/^dikkatli tercih edilebilecekler$/.test(line) || /^porsiyon kontrolüyle tüketin$/.test(line)) return 'caution';
     if (/^içeriği doğrulanamayanlar$/.test(line)) return 'unverified';
     if (/^(?:bu profil için )?kaçınılması daha doğru olanlar$/.test(line) || /^(?:profilinizle )?uyuşmayan(?: seçenekler)?$/.test(line)) return 'avoid';
@@ -290,6 +294,7 @@ function _menuPreviewText(raw) {
 async function loadMenuHistory(delayMs = 0) {
     const list = document.getElementById('menuHistoryList');
     if (!list) return;
+    const taramaSurumu = menuScanSurumu;
     if (delayMs > 0) await new Promise(resolve => setTimeout(resolve, delayMs));
     try {
         const { res, data } = await safeFetchJson(`${API}/api/history?page=1&limit=30`);
@@ -309,7 +314,7 @@ async function loadMenuHistory(delayMs = 0) {
         }));
         if (delayMs === 0) { // target switch
             const resultDiv = document.getElementById('menuScanResult');
-            if (resultDiv) {
+            if (resultDiv && taramaSurumu === menuScanSurumu) { // arada tarama başladıysa onun sonucu kalır
                 if (rows.length > 0) {
                     const meta0 = parseHistoryMetadata(rows[0].metadata);
                     renderMenuAnalysis({ analysis_title: meta0.restaurant_name, target_name: meta0.target_label, analiz: rows[0].asistan_ciktisi || '', media_uid: meta0.media_uid, media_type: meta0.media_type || 'menu' });

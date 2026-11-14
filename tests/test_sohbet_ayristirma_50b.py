@@ -111,8 +111,11 @@ def test_sema_siniri_disi_reddedilir(veri):
 
 def test_gemini_semasina_cevrilebilir():
     sema = gemini_semasi(sa.Ayristirma)
-    assert set(sema["properties"]) == {"niyet", "besinler"}
+    # Görev 67: hedef çıkarımı alanları (kisiler/konusan/grup) — üye listesi enum'u YOK (profil modele gitmez).
+    assert set(sema["properties"]) == {"niyet", "besinler", "kisiler", "konusan", "grup"}
     assert "uygunluk_sorusu" in sema["properties"]["niyet"]["enum"]
+    assert set(sema["properties"]["konusan"]["enum"]) == {"dahil", "haric", "belirsiz"}
+    assert "buyukanne" in sema["properties"]["kisiler"]["items"]["properties"]["yakinlik"]["enum"]
 
 
 def test_log_zero_phi_metin_ve_besin_adi_yazilmaz(monkeypatch, caplog):

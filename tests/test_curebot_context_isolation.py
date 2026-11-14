@@ -19,6 +19,7 @@ from unittest.mock import patch
 from test_api import ucretli_abonelik_ver
 
 from src.database import etkilesim_logla
+from src.target_resolution import multi_key
 
 
 def _setup(client, phone, *, owner_name="Ayşe", member_name="Mert"):
@@ -515,8 +516,10 @@ def test_real_household_conversation_preserves_semantics_artifacts_and_profile_i
         ("Peki pizza?", child_id, "member"),
         ("Benim için peki?", "kendim", "self"),
         ("Oğlumunki?", child_id, "member"),
-        ("Warfarin kullandığım için brokoli ve ıspanağı tamamen bırakmalı mıyım?", "kendim", "self"),
-        ("Bu haftaki planımda özellikle nelere dikkat ettin?", "kendim", "self"),
+        # Görev 67 (G1): önceki hedef çocukken örtük 1. tekil ("kullandığım", "planımda") çocuğu DÜŞÜRMEZ; konuşan
+        # eklenir (en sıkı + görünür not). Eski beklenti sessizce "kendim" idi.
+        ("Warfarin kullandığım için brokoli ve ıspanağı tamamen bırakmalı mıyım?", multi_key([child_id, "kendim"]), "multi"),
+        ("Bu haftaki planımda özellikle nelere dikkat ettin?", multi_key([child_id, "kendim"]), "multi"),
         ("Oğlumun geçen menü analizindeki en önemli risk neydi?", child_id, "member"),
         ("Peki onun için daha güvenli ne seçebiliriz?", child_id, "member"),
     ]
@@ -540,7 +543,10 @@ def test_real_household_conversation_preserves_semantics_artifacts_and_profile_i
         assert "diyabet" not in responses[index]
 
     assert "tamamen bırakmak yerine" in responses[5]
-    assert "k vitamini" in responses[6]
+    assert "seçili kişi" in responses[5]  # Görev 67: en sıkı hedef görünür notla bildirilir
+    # Görev 67: "planımda" çoklu (çocuk + sen) hedefte; o kümenin planı yok → fail-closed "erişemiyorum" (kişinin planı
+    # başka hedefe sessizce taşınmaz). Eski beklenti: konuşanın planından "k vitamini".
+    assert "erişemiyorum" in responses[6]
     assert "gluten" in responses[7] or "çölyak" in responses[7]
 
     assert "risk olabilir" in responses[8]

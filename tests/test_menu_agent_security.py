@@ -40,9 +40,11 @@ def _sinif(sonuc, ad):
     return next(y for y in sonuc.yemekler if y.ad == ad).sinif
 
 
-def test_temiz_yemek_iki_cagrida_uygun_kalir():
+def test_temiz_yemek_iki_cagrida_kart_tabaninda_kalir():
+    """Görev 67 (G6, kurucu kararı): 50d istisnası kalktı; alerjili profilde zeytinyağı/limon kartı "Emin değilim"
+    (içerik bilinmiyor) → menü sınıfı "teyit" (fail-closed yanlış pozitif, kabul edildi). İki LLM çağrısı aynen."""
     sonuc, llm = _analiz(COLYAK, _yemek("Izgara Somon", ["somon", "zeytinyağı", "limon"]))
-    assert _sinif(sonuc, "Izgara Somon") == "uygun"
+    assert _sinif(sonuc, "Izgara Somon") == "teyit"
     assert llm.call_count == 2
     assert all(c.kwargs["response_schema"] in (MenuAnalizi, MufettisKarari) for c in llm.call_args_list)
 
