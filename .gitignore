@@ -79,3 +79,6 @@ curemenu-project-video/
 
 # Claude çıktı klasörü (yerel, commit edilmez)
 Claude outputs/
+
+# Lisans gereği repoya girmeyen dış kaynak veri setleri (DDID, FAM-Bench)
+data/dis_kaynak/

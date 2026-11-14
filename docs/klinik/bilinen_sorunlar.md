@@ -152,3 +152,6 @@
 - **Bulgu:** diyetisyen hesabı silinince `src/db/privacy.py::delete_account_relational_db` `dietitians` ve `dietitian_clients` satırlarını siler, ama danışana ait `budget_overrides.dietitian_id` ve `user_goals.onaylayan_dietitian_id` silinmiş diyetisyenin kimliğini taşımaya devam eder. Kaynak: `tests/test_kvkk_silme_envanteri_42_3a.py` (`ANAHTAR_OLMAYAN_BENZER_SUTUNLAR`).
 - **Karar (Samet, 13 Kas 2026):** hesap silinince iki alan NULL olur; satırlar danışana ait olduğu için silinmez, onay durumu ve tarihi korunur, arayüzde "silinmiş hesap" gösterilir.
 - **Uygulama:** Görev 60 (`src/db/privacy.py` kapılı; Görev 42-3a dalında yapılmadı). Görev 60'ta envanter testindeki işaret kaldırılır, NULL'lamayı kanıtlayan test eklenir.
+
+## Borç — Görev 71b: eski ajan worktree'leri
+- 3 eski ajan worktree'sinde (`.claude/worktrees/agent-*`) main'de olmayan commit var; içerik main'e girmiş mi kontrol edilecek, kontrol edilmeden silinmez.
