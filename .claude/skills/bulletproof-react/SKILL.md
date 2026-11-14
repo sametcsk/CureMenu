@@ -11,7 +11,7 @@ Adapted from `alan2207/bulletproof-react`. This is an **architecture** skill: wh
 
 **Applies to:** the Faz 2 applications only — B2B web (Next.js + Tailwind + Shadcn) and B2C mobile (Expo + NativeWind).
 
-**Never applies to:** `frontend/`. That is the frozen Faz 1 legacy surface — 7 HTML pages and 16 ES6 modules loaded straight by the browser, no `package.json`, no bundler, no build step. It receives bug fixes and security patches only. Do not restructure it, do not introduce this layout into it, do not add a build step to it.
+**Never applies to:** `frontend/`. That is the frozen Faz 1 legacy surface — plain HTML pages and ES6 modules loaded straight by the browser, no `package.json`, no bundler, no build step. It receives bug fixes and security patches only. Do not restructure it, do not introduce this layout into it, do not add a build step to it.
 
 **Not yet live:** at the time of writing there is no React code and no `package.json` in this repo. The first Faz 2 file is a skeleton decision — run `mentor-architect` before creating it.
 

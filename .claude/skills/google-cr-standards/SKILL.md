@@ -49,7 +49,7 @@ Four checks that no general review guide will catch. Each is CRITICAL when viola
 
 ## File-size ratchet
 
-Several files already exceed the 800-line maintainability ceiling; the current list with measured line counts lives in `CLAUDE.md` → "Known debt".
+Several files already exceed the 800-line maintainability ceiling; the current list lives in `CLAUDE.md` → "Known debt".
 
 This is **known, accepted debt**. Do not re-open it on every review — that is noise, and it trains the author to ignore the reviewer. Instead apply a ratchet: flag as HIGH any change that adds *new logic* to one of these files, and ask whether it could land in a new module instead.
 
@@ -72,16 +72,16 @@ It is the author's job to fix the change, not the reviewer's. Naming the problem
 Run the narrowest relevant subset first:
 
 ```bash
-python -m pytest -q tests/test_food_constraints.py tests/test_food_constraint_resolution.py tests/test_profile_snapshot_invariants.py
-python -m pytest -q tests/test_generative_repair.py tests/test_family_plan_repair.py tests/test_guardrail.py
-python -m pytest -q tests/test_llm_telemetry.py tests/test_privacy_redaction.py tests/test_runtime_log_privacy.py
-python -m pytest -q tests/test_database.py tests/test_persistence.py tests/test_api.py
+python -m pytest -q tests/test_food_constraints.py tests/test_food_constraint_resolution.py tests/test_profile_snapshot_invariants.py -rf --tb=short > .tmp/reports/cr_invariant.txt 2>&1
+python -m pytest -q tests/test_generative_repair.py tests/test_family_plan_repair.py tests/test_guardrail.py -rf --tb=short > .tmp/reports/cr_repair.txt 2>&1
+python -m pytest -q tests/test_llm_telemetry.py tests/test_privacy_redaction.py tests/test_runtime_log_privacy.py -rf --tb=short > .tmp/reports/cr_privacy.txt 2>&1
+python -m pytest -q tests/test_database.py tests/test_persistence.py tests/test_api.py -rf --tb=short > .tmp/reports/cr_db.txt 2>&1
 ```
 
 Before merging anything that touches the safety or persistence layers:
 
 ```bash
-python -m pytest -q tests --ignore=tests/e2e --basetemp=.tmp/pytest-review -p no:cacheprovider
+python -m pytest -q tests --ignore=tests/e2e --basetemp=.tmp/pytest-review -p no:cacheprovider -rf --tb=short > .tmp/reports/cr_tam_paket.txt 2>&1
 ```
 
 ## Output format
