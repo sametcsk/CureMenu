@@ -2836,7 +2836,9 @@ def test_smart_grocery_alerji_urunu_avoid_yapar(client):
     assert body["estimated_min_total"] == 0
     assert body["estimated_max_total"] == 0
     assert body["excluded_items"][0]["health_status"] == "avoid"
-    assert "Alerji" in body["excluded_items"][0]["reason"]
+    neden = body["excluded_items"][0]["reason"]  # Görev 64: kullanıcı metni, iç etiket yok
+    assert "Kesin İhlal" not in neden
+    assert "alerjen" in neden.casefold() and "yumurta" in neden.casefold()
 
 
 def test_smart_grocery_governance_eventleri_kaydeder(client):
@@ -2915,7 +2917,9 @@ def test_smart_grocery_aile_profili_sut_alerjisini_yakalar(client):
     assert res.status_code == 200
     assert body["avoid_items"] == 1
     assert body["excluded_items"][0]["health_status"] == "avoid"
-    assert "Alerji" in body["excluded_items"][0]["reason"]
+    neden = body["excluded_items"][0]["reason"]  # Görev 64: kullanıcı metni, iç etiket yok
+    assert "Kesin İhlal" not in neden
+    assert "alerjen" in neden.casefold() and "süt" in neden.casefold()
 
 
 def test_smart_grocery_malformed_shopping_items_422(client):

@@ -43,7 +43,9 @@ def test_grocery_health_allergy_block():
         diseases=[],
     )
     assert result.status == "avoid"
-    assert "Alerji riski (Kesin İhlal)" in result.reason or "inek sütü" in result.reason.lower()
+    # Görev 64: neden kullanıcı metni (iç etiket yok); "alerjen" + malzeme adı.
+    assert "Kesin İhlal" not in result.reason
+    assert "alerjen" in result.reason.casefold() and "inek sütü" in result.reason.casefold()
 
 
 def test_grocery_health_celiac_gluten_block():

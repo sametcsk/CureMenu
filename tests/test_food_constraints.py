@@ -302,7 +302,17 @@ def test_allergy_block_takes_priority_over_medication_caution():
     )
 
     assert result.status == "avoid"
-    assert "Alerji" in result.reason
+    # Görev 64: neden kullanıcı metni (iç etiket yok); metin şablonu messages.py'de değil → "alerjen" + malzeme adı.
+    neden = result.reason.casefold()
+    assert "Kesin İhlal" not in result.reason
+    assert "alerjen" in neden and "İnek sütü proteini".casefold() in neden
+    # Testin vaadi: ilaç uyarısı aynı üründe VAR ama neden olarak seçilmez (alerji önce gelir).
+    from src.medical_knowledge.safety_checker import check_medication_food_safety
+
+    ilac = check_medication_food_safety(["Levotiroksin"], "Yoğurt")
+    assert ilac["matched_rules"], "ilaç uyarısı tetiklenmeli; yoksa test önceliği sınamaz"
+    assert all(k["explanation"].casefold() not in neden for k in ilac["matched_rules"])
+    assert "levotiroksin" not in neden and "ilaç" not in neden
 
 
 # ── HARD-AVOID METİN EŞLEŞTİRME (kelime sınırı + olumsuzluk eki) ──
