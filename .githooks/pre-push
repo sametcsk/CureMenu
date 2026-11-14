@@ -17,8 +17,13 @@ while read -r yerel_ref yerel_sha uzak_ref uzak_sha; do
     case "$yerel_sha" in
         0000000000000000000000000000000000000000|"") continue ;;
     esac
-    if [ "$yerel_sha" != "$head_sha" ]; then
-        echo "pre-push: gönderilen commit ($yerel_ref $yerel_sha) HEAD değil; kapı yalnız HEAD'i test eder. Önce o commit'i checkout et." >&2
+    # Görev 65: açıklamalı etiket nesnesi önce gösterdiği commit'e soyulur; çözülemeyen nesne fail-closed.
+    if ! commit_sha="$(git rev-parse --verify -q "$yerel_sha^{commit}")" || [ -z "$commit_sha" ]; then
+        echo "pre-push: gönderilen nesne ($yerel_ref $yerel_sha) commit'e çözülemedi; push reddedildi (fail-closed)." >&2
+        exit 1
+    fi
+    if [ "$commit_sha" != "$head_sha" ]; then
+        echo "pre-push: gönderilen commit ($yerel_ref $commit_sha) HEAD değil; kapı yalnız HEAD'i test eder. Önce o commit'i checkout et." >&2
         exit 1
     fi
 done <<EOF_REFS
