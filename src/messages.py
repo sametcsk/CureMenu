@@ -19,6 +19,8 @@ PROFIL_GEREKLI = (
 )
 ONERI_OLUSTURULAMADI = "Üzgünüm, şu an bir öneri oluşturamadım. Lütfen tekrar deneyin."
 GUARDRAIL_UYARI = "Güvenli öneri oluşturulamadı: {sebep}"
+# Görev 64: Kaçın kararında kural metni boş/okunamaz kalırsa gerekçesiz "kaçın" gösterilmez.
+KISIT_CAKISMASI_GENEL = "Bu ürün kayıtlı alerji veya sağlık kısıtlarınızla çakışıyor."
 INTOLERANS_MESAJI = (
     "İntoleransınız olan {malzeme} içeriyor; porsiyona ve toleransınıza göre dikkatli olun."
 )
@@ -475,6 +477,16 @@ def karar_kisa_cevabi(kartlar: list[dict]) -> str:
             + "".join(f"\n\n{n}" for n in notlar)
             + "\n\nMiktar ve kişisel durumun için hekimine ya da diyetisyenine danış. "
               "İstersen bunun yerine profiline uygun bir alternatif önerebilirim.")
+
+
+def guvenlik_ret_cevabi(satirlar: list[str]) -> str:
+    """Deterministik güvenlik reddi (Görev 64): iki üretici (`chat.py` açık girdi, `chat_response.py` engelli kural) tek
+    şablon. Satırlar `bulgu_satirlari` / `format_rule_risks_for_user` çıktısıdır (iç etiket yok, bulgu başına bir satır)."""
+    maddeler = "\n".join(f"- {s}" for s in dict.fromkeys(satirlar))
+    return ("Bu seçeneği mevcut haliyle önermiyorum. Profilinizle şu açık çakışmalar bulundu:\n"
+            f"{maddeler}\n\n"
+            "Riskli malzemeyi kullanmadan hazırlanmış bir alternatif seçmek daha doğru olur. "
+            "İsterseniz profilinize uygun bir alternatif önerebilirim.")
 
 
 def butce_gun_cevabi(durum: dict) -> str:

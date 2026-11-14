@@ -18,7 +18,7 @@ from src.db.meal_status import plan_ref
 from src.messages import PROFIL_BULUNAMADI
 from src.models import RecipeRecommendation
 from src.profile_context import resolve_profile_snapshot
-from src.quality.evidence import render_finding
+from src.quality.evidence import bulgu_satirlari
 from src.routers.profile import _kalori_sinirlari, plan_ogun_degisimini_uygula
 from src.routers.tools import _check_tool_output_safety
 from src.verified_recipes import guvenli_tarif_cozucu, suz_tarifleri
@@ -36,7 +36,7 @@ def denetim_sonucu(snapshot, model: RecipeRecommendation) -> dict[str, Any]:
     return {"blocked": bool(s["blocked"]), "takildi": bool(s["blocked"] or kural_idleri), "kural_idleri": kural_idleri,
             "nedenler": nedenler, "uyari": s.get("warning") or "",
             # Kural motorunun kullanıcıya okunur açıklaması (ör. ilaç–besin etkileşimi); kimlik yalnız teknik ayrıntıdır.
-            "aciklamalar": list(dict.fromkeys(a for a in (render_finding(f) for f in (s.get("evidence_findings") or [])) if a.strip()))}
+            "aciklamalar": [a for a in bulgu_satirlari(s.get("evidence_findings") or []) if a.strip()]}
 
 
 def siki(karar: dict[str, Any]) -> dict[str, Any]:

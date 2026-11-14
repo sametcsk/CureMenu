@@ -1,5 +1,6 @@
 from src.presentation import format_rule_risks_for_user, klinik_sayilari_temizle, soften_generated_guidance, user_facing_safety_guidance
 from src.chat_intents import normalized_message
+from src.messages import guvenlik_ret_cevabi
 from src.governance.events import karar_olaylari as _karar_olaylari
 
 _GENERIC_REVIEW_GUIDANCE = (
@@ -75,14 +76,7 @@ def _food_specific_block_answer(result: dict) -> str:
         if isinstance(event_risks, (list, tuple)):
             risks.extend(str(item).strip() for item in event_risks if str(item).strip())
     formatted = format_rule_risks_for_user(list(dict.fromkeys(risks)))
-    if not formatted:
-        return ""
-    bullets = "\n".join(f"- {item}" for item in formatted)
-    return (
-        "Bu seçeneği mevcut haliyle önermiyorum. Profilinizle şu açık çakışmalar bulundu:\n"
-        f"{bullets}\n\n"
-        "Riskli malzeme çıkarılmış bir alternatif seçmek daha doğru olur."
-    )
+    return guvenlik_ret_cevabi(formatted) if formatted else ""
 
 
 def final_response_text(result: dict, streamed_text: str = "") -> str:

@@ -1223,6 +1223,29 @@ def test_chat_explicit_allergy_conflict_returns_without_model(client, monkeypatc
     assert '"input_safety": true' in response.text
 
 
+def test_chat_explicit_allergy_conflict_real_producer_no_internal_label(client, monkeypatch):
+    """Görev 64: üstteki test üreticiyi (`_explicit_input_safety_answer`) mock'lar; "Kesin İhlal yok" assert'i elle yazılmış
+    metni sınar, gerçek metni hiç görmez. Bu test gerçek üreticiyi koşar: iç etiket yok, kısıt başına tek madde."""
+    login_with_profile(client, "5554445589", "Input Safety Real", hastaliklar=["hipertansiyon", "tip 2 diyabet"],
+                       alerjiler=["fıstık"])
+
+    async def should_not_run(_state):
+        raise AssertionError("Explicit allergy conflict should not invoke the model graph")
+        yield _state
+
+    monkeypatch.setattr("src.routers.chat.plan_requires_safety_gate", lambda _plan: True)
+    monkeypatch.setattr("src.routers.chat.langgraph_app.astream", should_not_run)
+    response = client.post("/api/chat", json={"mesaj": "Fıstık ezmesi yiyebilir miyim?", "kimin_icin": "kendim"})
+
+    assert response.status_code == 200
+    assert '"input_safety": true' in response.text
+    metin = response.text.split("event: karar_karti")[0]
+    assert "önermiyorum" in metin
+    assert "Kesin İhlal" not in metin
+    assert metin.count("kayıtlı fıstık kısıtı") == 1
+    assert "yer fıstığı ezmesi" in metin
+
+
 def test_chat_profile_allergy_declaration_is_context_not_food_conflict(client, monkeypatch):
     login_with_profile(
         client,
@@ -2813,7 +2836,9 @@ def test_smart_grocery_alerji_urunu_avoid_yapar(client):
     assert body["estimated_min_total"] == 0
     assert body["estimated_max_total"] == 0
     assert body["excluded_items"][0]["health_status"] == "avoid"
-    assert "Alerji" in body["excluded_items"][0]["reason"]
+    neden = body["excluded_items"][0]["reason"]  # Görev 64: kullanıcı metni, iç etiket yok
+    assert "Kesin İhlal" not in neden
+    assert "alerjen" in neden.casefold() and "yumurta" in neden.casefold()
 
 
 def test_smart_grocery_governance_eventleri_kaydeder(client):
@@ -2892,7 +2917,9 @@ def test_smart_grocery_aile_profili_sut_alerjisini_yakalar(client):
     assert res.status_code == 200
     assert body["avoid_items"] == 1
     assert body["excluded_items"][0]["health_status"] == "avoid"
-    assert "Alerji" in body["excluded_items"][0]["reason"]
+    neden = body["excluded_items"][0]["reason"]  # Görev 64: kullanıcı metni, iç etiket yok
+    assert "Kesin İhlal" not in neden
+    assert "alerjen" in neden.casefold() and "süt" in neden.casefold()
 
 
 def test_smart_grocery_malformed_shopping_items_422(client):

@@ -51,7 +51,7 @@ from src.quality.besin_karari import KISIT_YOK, olumlu_besin_adlari, uretim_kara
 from src.verified_recipes import guvenli_dogrulanmis_tarif
 from src.quality.food_constraints import generate_with_safety_repair, otomatik_uretim_engeli, resolve_food_constraints_from_snapshot
 from src.quality.llm_constraints import llm_kisit_metni, llm_kisit_ozeti
-from src.quality.evidence import SafetyFinding, coerce_finding, render_finding
+from src.quality.evidence import SafetyFinding, bulgu_satirlari, coerce_finding
 from src.quality.recommendation_contract import extract_recommendation_safety_input
 from src.quality.scope_policy import profile_scope_review_reasons
 from src.rate_limit import authenticated_user_or_ip, limiter
@@ -414,15 +414,11 @@ def _safety_block_detail(
     evidence_findings: list[dict] | None = None,
 ) -> str:
     typed_findings = [coerce_finding(item) for item in (evidence_findings or [])]
-    confirmed_details = [
-        render_finding(finding)
-        for finding in typed_findings
-        if finding.evidence_level == "CONFIRMED"
-    ]
+    confirmed_details = bulgu_satirlari(f for f in typed_findings if f.evidence_level == "CONFIRMED")
     if confirmed_details:
         return (
             "Bu içerik mevcut haliyle uygun görünmüyor. "
-            + " ".join(dict.fromkeys(confirmed_details))
+            + " ".join(confirmed_details)
             + " Riskli malzemeyi çıkararak tekrar deneyebilirsiniz."
         )
     specific = format_rule_risks_for_user(list(reasons or []))

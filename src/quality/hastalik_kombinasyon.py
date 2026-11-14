@@ -51,11 +51,48 @@ def _tablo() -> tuple[dict, ...]:
     return tuple(kayitlar)
 
 
-def kombinasyon_notlari(hastaliklar) -> tuple[str, ...]:
-    """Profil hastalıklarına uyan kombinasyon notları (yönlendirme önce). Tek hastalıkta boş döner."""
+@lru_cache(maxsize=1)
+def _kural_kodlari() -> dict[str, frozenset[str] | None]:
+    """Kural kimliği → bağlı hastalık kodları (Görev 64). Besin kuralında kodlar `hastaliklar` alanı alias'larından
+    (doğrudan ya da çapraz alan) `hastalik_kodlari` ile türetilir — ayrı liste yok. Hastalık alias'ı olup koda
+    çözülemeyen kural None (çözülemedi); alerji kuralı boş küme (çözüldü, hastalığa bağlı değil). İlaç kuralları ve
+    sentetik kimlikler eşlemede YOK → çözülemez (kurucu kararı ORTA-2 (a), 13 Kas 2026: ilaç kartında not gösterilir)."""
+    from src.rules.registry import load_food_constraint_registry
+
+    eslem: dict[str, frozenset[str] | None] = {}
+    for kural in load_food_constraint_registry()["profile_rules"]:
+        aliaslar = [*(kural["profile_aliases"] if kural["profile_field"] == "hastaliklar" else ()),
+                    *kural["cross_field_aliases"].get("hastaliklar", ())]
+        kodlar = frozenset(hastalik_kodlari(aliaslar)) if aliaslar else frozenset()
+        eslem[kural["rule_id"]] = None if aliaslar and not kodlar else kodlar
+    return eslem
+
+
+def _karta_bagli(kombinasyon: frozenset[str], kural_kimlikleri) -> bool:
+    """Fail-closed (kurucu şartı, 13 Kas 2026): kimliklerden biri hastalık koduna çözülemiyorsa (bilinmeyen/sentetik
+    kimlik, boş eşleme) bağlı sayılır; not yalnız TÜM kimlikler çözülmüş ve hiçbiri kombinasyona bağlı değilse düşer."""
+    if not kural_kimlikleri:
+        return True  # "Kısıt yok" olmayan kimliksiz kart: çözüldüğü kanıtlanamaz (odaklı inceleme DÜŞÜK-1)
+    eslem = _kural_kodlari()
+    for kimlik in kural_kimlikleri:
+        kodlar = eslem.get(kimlik)
+        if kodlar is None or kodlar & kombinasyon:
+            return True
+    return False
+
+
+def kombinasyon_notlari(hastaliklar, *, kural_kimlikleri=None, kisit_yok: bool = False) -> tuple[str, ...]:
+    """Profil hastalıklarına uyan kombinasyon notları (yönlendirme önce). Tek hastalıkta boş döner.
+
+    `kural_kimlikleri` verilirse (karar kartı, Görev 64) not karttan türetilir: `yonlendir` notu HER ZAMAN;
+    `motor_notu` yalnız kart "Kısıt yok" değilse ve kart kombinasyonun bir hastalığına bağlıysa (`_karta_bagli`).
+    Verilmezse profil düzeyi (bütün eşleşen notlar). Karar seviyesini değiştirmez."""
     kodlar = set(hastalik_kodlari(list(hastaliklar or [])))
     if len(kodlar) < 2:
         return ()
     eslesen = [k for k in _tablo() if k["kodlar"] <= kodlar]
+    if kural_kimlikleri is not None:
+        eslesen = [k for k in eslesen if k["tur"] == "yonlendir"
+                   or (not kisit_yok and _karta_bagli(k["kodlar"], tuple(kural_kimlikleri)))]
     eslesen.sort(key=lambda k: k["tur"] != "yonlendir")  # kararlı sıralama: tablo sırası korunur
     return tuple(dict.fromkeys(k["metin"] for k in eslesen))
