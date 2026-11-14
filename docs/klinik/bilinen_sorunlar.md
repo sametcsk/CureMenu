@@ -155,3 +155,9 @@
 
 ## Borç — Görev 71b: eski ajan worktree'leri
 - 3 eski ajan worktree'sinde (`.claude/worktrees/agent-*`) main'de olmayan commit var; içerik main'e girmiş mi kontrol edilecek, kontrol edilmeden silinmez.
+
+## Borç — toplama hataları (Görev 71c, 14 Kas 2026)
+- **Bulgu:** argümansız `python -m pytest --collect-only -q` (e2e dahil) `5466 tests collected, 14 errors` verir. Resmi paket `tests --ignore=tests/e2e` ile koşar ve bu hataları görmez (Görev 71b: `5656 passed`). Düzeltme YAPILMADI; kayıt: `.tmp/reports/g71c_collect.txt`.
+- **14 dosyanın hepsinde aynı ilk hata satırı:** `E   ImportError: cannot import name 'SABIT_GUN' from 'conftest' (...\tests\e2e\conftest.py)`
+- **Dosyalar:** `tests/sozlesme/test_oneri_guvenlik.py`, `tests/test_budget_api.py`, `tests/test_budget_mineraller.py`, `tests/test_budget_tarih_aciklama.py`, `tests/test_curebot_v2_25d5.py`, `tests/test_curebot_v2_ajan.py`, `tests/test_curebot_v2_araclar.py`, `tests/test_curebot_v2_degismezler.py`, `tests/test_haftalik_sodyum_dilim.py`, `tests/test_llm_gunluk_tavan.py`, `tests/test_macro_cift_sayim.py`, `tests/test_ogun_tarih_kopya.py`, `tests/test_sinir_kaynagi.py`, `tests/test_sodyum_alt_sinir.py`.
+- **Not (gözlem, kök neden değil):** `conftest` adı `tests/e2e/conftest.py`'ye çözülüyor; kök neden araştırılmadı.
