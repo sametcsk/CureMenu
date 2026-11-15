@@ -49,7 +49,7 @@ def test_bilinmeyen_ve_yaklasik_dogru_gosterilir(browser) -> None:
     metin = ozet.text_content()
     assert "~500 kcal" in metin and "en az" in metin  # yaklaşık "~", bilinmeyen kalemli toplam alt sınır
     assert "2 kalemin sodyumu bilinmiyor" in metin
-    assert metin.count("Veri henüz yok") == 3  # potasyum + fosfor + eklenmiş şeker: gizlenmez, 0 yazılmaz
+    assert metin.count("Veri henüz yok") == 0  # Görev 74 (b): sınırsız + verisiz gösterge gizlenir; 0 da yazılmaz
     assert "aria-label" in sayfa.locator("#budgetSummary svg").evaluate("e => e.outerHTML")
     assert "kalan" in sayfa.locator("#budgetSummary svg").get_attribute("aria-label")
 
@@ -80,6 +80,26 @@ def test_kalori_eylemi_yalniz_apiden_gelirse_dugme_74(browser) -> None:
         if beklenen:
             dugme.click()
             assert sayfa.evaluate("window.__sekme") == "profile"
+
+
+def test_sinirsiz_ve_verisiz_gostergeler_gizlenir_74(browser) -> None:
+    # Görev 74 (b): sınırı tanımsız VE tüketim verisi olmayan gösterge çizilmez ("Veri henüz yok" satırı yok).
+    sayfa, ozet = _ciz(browser, {"today": _gun(_hedef(), alt_sinir=False), "week": {"veri_gunu": 0}})
+    metin = ozet.text_content()
+    assert "Veri henüz yok" not in metin
+    assert sayfa.locator("[data-gosterge]").count() == 0
+
+
+def test_sinir_ya_da_veri_varsa_gosterge_gorunur_74(browser) -> None:
+    hedef = _hedef()
+    hedef["eklenmis_seker_g_ust"] = {"deger": 25.0, "taslak": False}
+    hedef["potasyum_mesaj"] = "Potasyum sınırı belirlenmedi"
+    gun = _gun(hedef, alt_sinir=False)
+    gun["fosfor"] = {"durum": "bilinen", "tuketilen_mg": 300.0, "yaklasik": False}
+    sayfa, _ozet = _ciz(browser, {"today": gun, "week": {"veri_gunu": 0}})
+    gorunen = sayfa.locator("[data-gosterge]").evaluate_all("ns => ns.map(n => n.getAttribute('data-gosterge'))")
+    assert gorunen == ["potasyum", "fosfor", "seker"]
+    assert "25 g" in sayfa.locator("[data-gosterge='seker']").text_content()
 
 
 def test_taslak_degilse_not_gorunmez(browser) -> None:
@@ -138,7 +158,7 @@ def test_potasyum_fosfor_tuketimi_gosterilir_alt_sinir_ve_yaklasik(browser) -> N
     sayfa, ozet = _ciz(browser, {"today": gun, "week": {"veri_gunu": 0}})
     metin = ozet.text_content()
     assert "Potasyumen az ~800 mg (1 kalemin değeri bilinmiyor)" in metin
-    assert "Fosfor300 mg" in metin and metin.count("Veri henüz yok") == 1  # yalnız eklenmiş şeker
+    assert "Fosfor300 mg" in metin and metin.count("Veri henüz yok") == 0  # şeker sınırı yok → gizli (Görev 74 b)
 
 
 def test_kbh_potasyum_tuketimi_varken_sinir_belirlenmedi_yazar(browser) -> None:
