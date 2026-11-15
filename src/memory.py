@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import os
 import re
+import threading
 import time
 from typing import TYPE_CHECKING, Any
 
@@ -22,6 +23,7 @@ _vector_db = None
 _klinik_db = None
 _official_klinik_db = None
 _embeddings = None
+_yukleme_kilidi = threading.RLock()  # açılış ısıtması ile ilk istek aynı anda yüklemesin (Görev 72 K6)
 
 MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 CHROMA_DIR = settings.CHROMA_PERSIST_DIR
@@ -66,13 +68,15 @@ def _is_memory_namespace(value: str) -> bool:
 def _get_embeddings() -> "HuggingFaceEmbeddings":
     global _embeddings
     if _embeddings is None:
-        # Ağır (torch+transformers ~5 sn): yalnız ilk gömme isteğinde yüklenir, uygulama açılışında değil (Görev 38-3).
-        from langchain_huggingface import HuggingFaceEmbeddings
+        with _yukleme_kilidi:
+            if _embeddings is None:
+                # Ağır (torch+transformers): içe aktarmada değil; açılışta arka planda `isit` yükler (Görev 72 K6).
+                from langchain_huggingface import HuggingFaceEmbeddings
 
-        _embeddings = HuggingFaceEmbeddings(
-            model_name=MODEL_NAME,
-            model_kwargs={"local_files_only": settings.EMBEDDINGS_LOCAL_ONLY},
-        )
+                _embeddings = HuggingFaceEmbeddings(
+                    model_name=MODEL_NAME,
+                    model_kwargs={"local_files_only": settings.EMBEDDINGS_LOCAL_ONLY},
+                )
     return _embeddings
 
 
@@ -80,14 +84,30 @@ def _get_vector_db() -> "Chroma":
     global _vector_db
     if _vector_db is not None:
         return _vector_db
-    from langchain_chroma import Chroma
+    with _yukleme_kilidi:
+        if _vector_db is None:
+            from langchain_chroma import Chroma
 
-    _vector_db = Chroma(
-        collection_name="kullanici_hafizasi",
-        embedding_function=_get_embeddings(),
-        persist_directory=CHROMA_DIR,
-    )
+            _vector_db = Chroma(
+                collection_name="kullanici_hafizasi",
+                embedding_function=_get_embeddings(),
+                persist_directory=CHROMA_DIR,
+            )
     return _vector_db
+
+
+def isit() -> None:
+    """Açılış ısıtması (Görev 72 K6, `api.py` lifespan, arka plan iş parçacığı): vektör DB + gömme modeli + ilk gömme.
+
+    Model zaten yüklüyse (ör. testlerin sahte gömmesi) hiçbir şey yapmaz. En iyi çaba: hata uygulamayı düşürmez,
+    ilk istek yine tembel yüklemeye düşer."""
+    if _embeddings is not None:
+        return
+    try:
+        _get_vector_db()
+        _get_embeddings().embed_query("isitma")
+    except Exception as e:  # noqa: BLE001 — ısıtma ürünü kırmaz
+        log_failure(logger, "memory_warmup", e, component="memory")
 
 def geri_bildirim_ekle(
     kullanici_id: str,

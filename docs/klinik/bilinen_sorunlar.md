@@ -1,5 +1,18 @@
 # Bilinen sorunlar (klinik eşleştirme)
 
+## Görev 72 — açık kalanlar (15 Kas 2026)
+- **Plan üretiminde akış (streaming) yok (K6, bu görevin kapsamı dışında, kurucu kararı 6):** haftalık plan tek LLM çağrısında ~2000 çıktı token'ı üretiyor; kullanıcı sonucun tamamını bekliyor (kurucu oturumunda 10,6–87,9 sn). Plan süresinin %93'ü bu tek çağrı. Gömme modeli artık açılışta ısınıyor: ilk istek 7,84 sn → 0,13 sn (`.tmp/reports/g72_k6_once.txt`, `g72_k6_sonra.txt`). LLM gecikmesi aynen duruyor. Ayrı görev: plan akışı (gün gün SSE) ve/veya yedek sağlayıcı. Kaynak: `docs/operasyon/elle_test_72_teshis.md` K6.
+- **TÜBİTAK sonrası iş paketi — besin değeri/hazır tarif envanteri (madde 7; çözüm önerisi yok, yalnız mevcut durum):**
+  - Plan hücresinde kalori/makro: yok, bilinçli (LLM tahmini siliniyor, `nodes.py:687-700`). Eski kayıtlarda LLM tahmini kalmış olabilir. K5 kayıtlı planı kurallarla yeniden denetliyor ama metni temizlemiyor.
+  - Öğün detayında kalori/protein/karbonhidrat/yağ: yalnız doğrulanmış tarif **tam adla** eşleşirse var (`verified_recipes.py:203-207`).
+  - Plan ↔ hazır tarif eşleşmesi: kurucunun planında **0/28**; son 3 planın üçünde 0. Plan istemi tarif havuzuna bakmıyor; LLM serbest ad üretiyor (`routers/tools.py` plan yolu, `nodes.py:702+`).
+  - Hazır tarifler: 146 aktif (tatlı 56, ana yemek 29, kahvaltı 27, ara öğün 24, içecek 6, salata 3, çorba 1). Besin detayı dolu olan: **25**.
+  - Mikro besin: bütçe kartında sodyum var; tarif tablosunda `potasyum_mg`/`fosfor_mg` kolonları var.
+  - Atıştırmalıkta kalori: plan hücresinde yok; atıştırmalık girişi kaldırıldı (Görev 29).
+  - Yemek fotoğrafından içerik tanıma: yok (ürün değişmezi: fotoğraf yalnız "yedim" kanıtı).
+  - Besin değeri tabanı: `core_foods` 7793 satır (USDA eşli) ve `ingredient_nutrition_map.json`.
+  - Kaynak: `docs/operasyon/elle_test_72_teshis.md` → "Madde 7 — Envanter".
+
 ## Görev 67 — kurucu kararları ve açık kalanlar (14 Kas 2026)
 - **Ayrıştırıcı düşünce hedef (karar 1, uygulandı):** üyeli hesapta `sohbet_ayristirici.ayristir` None dönerse (hata/kota/zaman aşımı) yedek çözümleyici hedefi kesinleştirmez. "Kimin için?" sorusu sorulur (`HEDEF_KIMIN_ICIN_SORUSU`; seçenekler Kendim / her üye / Tüm aile, yedek yolun bulduğu adaylar başta). LLM çağrılmaz, kota yakılmaz. Seçeneklerden biri birebir yazılırsa hedef o olur (`parser_unavailable_choice`); bu olmadan kesintide soru döngüye girer. Üyesiz hesapta değişiklik yok. FAMILY_TERMS ve önek tabloları büyütülmedi (karar 1b reddedildi). Bilinen bedel: kesinti boyunca üyeli hesapta her tur bir soru alır. Seçenek cevabı soru içermediği için asıl soru cevap turundan sonra yeniden yazılmalı. Bağımsız inceleme DÜŞÜK-2 (açık): günlük LLM harcama tavanı yüzünden ayrıştırıcı None dönerse kullanıcı önce "Kimin için?" sorusunu, tavan mesajını ise ancak cevap verdikten sonra görür. Fail-closed, yalnız kullanılabilirlik sorunu. Öneri: tavan aşıldıysa doğrudan tavan mesajı dönsün. DÜŞÜK-3c (açık): kesintiden sonra "Kendim" cevabıyla gelen turun HTTP üzerinden uçtan uca kilidi yok. Eski arayüzde hızlı seçenek düğmesi yok (frontend dondurulmuş), seçenekler metin olarak gösteriliyor. Testler: `tests/test_ayristirici_dustu_67.py`, `tests/test_hedef_ozellik_67.py` P4.
 - **Borç — dosya boyutu:** `src/target_resolution.py` 865 → 1052 satır (800 tavanı üstünde). Bölme yeni `src/` dosyası demek, bu yüzden `mentor-architect` + kapı gerekir. Aday bölme: ayrıştırıcı birleştirme (`_gonderme_eslesmesi`, `_ayristirmayla_birlestir`, seçenek sorusu) ayrı modüle.
