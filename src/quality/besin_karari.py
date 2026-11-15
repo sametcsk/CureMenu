@@ -504,6 +504,35 @@ def uretim_karari(fc: ResolvedFoodConstraints, ilaclar, hastaliklar, adlar) -> U
     return UretimKarari(tuple(dict.fromkeys(engel)), tuple(dict.fromkeys(uyari)), tuple(kartlar))
 
 
+_PLAN_OGUNLERI = ("breakfast", "lunch", "dinner")
+
+
+def kayitli_plan_denetimi(fc: ResolvedFoodConstraints, ilaclar, hastaliklar, kayit: dict) -> dict:
+    """Görev 72 K5: kayıtlı planın öğünleri BUGÜNKÜ kurallarla yeniden kararlanır (LLM yok, kayıt değişmez).
+
+    Üretimdeki ortak kapı (`uretim_karari`, metinden `olumlu_besin_adlari`) aynen kullanılır. "Değişti" ölçütü kayıttaki
+    uyumluluk durumundan: kayıt "ok" iken engel ya da uyarı alan hücre; kayıt "ok" değilse (üretimde zaten uyarılıydı)
+    yalnız engel (Kaçın / kapsam belirsiz) alan hücre. Okunamayan gün listesi denetlenemez → yeniden oluşturma önerilir."""
+    plan = kayit.get("plan") if isinstance(kayit, dict) else None
+    gunler = plan.get("days") if isinstance(plan, dict) else None
+    if not isinstance(gunler, list):
+        return {"hucre_uyarilari": [], "yeniden_olustur": True}
+    uyum = kayit.get("compatibility") or plan.get("compatibility")
+    temiz_kayit = isinstance(uyum, dict) and uyum.get("status") == "ok"
+    uyarilar = []
+    for i, gun in enumerate(gunler):
+        for ogun in _PLAN_OGUNLERI:
+            metin = gun.get(ogun) if isinstance(gun, dict) else None
+            if not isinstance(metin, str) or not metin.strip():
+                continue
+            karar = uretim_karari(fc, ilaclar, hastaliklar, olumlu_besin_adlari(metin) or [metin[:120]])
+            if karar.engel or (temiz_kayit and karar.uyari):
+                en_siki = next((k for k in karar.kartlar if k.karar == KACIN), None) or next(
+                    k for k in karar.kartlar if k.karar == EMIN_DEGIL)
+                uyarilar.append({"gun": i, "ogun": ogun, "karar": en_siki.karar, "gerekce": list(karar.engel or karar.uyari)})
+    return {"hucre_uyarilari": uyarilar, "yeniden_olustur": bool(uyarilar)}
+
+
 # --- girişte: doğrudan evet/hayır sorusu mu? -------------------------------------------------------
 _DOGRUDAN_SORU = re.compile(
     r"(yiyebilir|icebilir|tuketebilir|kullanabilir)\s*mi(yim|y[iı]z|sin|siniz)?\b|\byesem\b|\bicsem\b|\btuketsem\b"
