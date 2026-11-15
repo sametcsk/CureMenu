@@ -48,3 +48,81 @@ def test_uzman_gerektiren_engel_biyometriden_once_gelir() -> None:
 def test_hesaplanan_hedefte_mesaj_ve_eylem_yok() -> None:
     h = gunluk_hedef(_uye(), SINIRLAR)
     assert h["kcal"] and h["kcal_mesaj"] is None and h["kcal_eylem"] is None
+
+
+# ── (c) profil notu bir kez ──
+# Yapısal kural: ≥2 kartın HEPSİNDE birebir aynı gerekçe = besine özgü değil → bir kez "ortak not". Seviye/kimlik aynen.
+
+def _ilacli_kartlar(adlar=("elma", "muz", "yoğurt")):
+    from src.quality.besin_karari import karar_kartlari
+    from src.quality.food_constraints import resolve_food_constraints
+
+    profil = {"hastaliklar": ["Hipertansiyon"], "ilaclar": ["Amlodipin"]}  # tanınmayan ilaç: her kart aynı gerekçe
+    return karar_kartlari(resolve_food_constraints(profil), profil["ilaclar"], profil["hastaliklar"], list(adlar))
+
+
+def _ortak_gerekce(kartlar) -> str:
+    ortak = set(kartlar[0].gerekce)
+    for k in kartlar[1:]:
+        ortak &= set(k.gerekce)
+    assert len(ortak) == 1, ortak  # fikstür varsayımı: tek ortak (ilaç) gerekçesi
+    return next(iter(ortak))
+
+
+def test_kisa_cevapta_ortak_gerekce_bir_kez() -> None:
+    from src.messages import karar_kisa_cevabi
+
+    kartlar = _ilacli_kartlar()
+    ortak = _ortak_gerekce(kartlar)
+    metin = karar_kisa_cevabi([k.sozluk() for k in kartlar])
+    assert metin.count(ortak) == 1
+    for k in kartlar:
+        assert f"**{k.yemek}: {k.karar}**" in metin  # her kartın kararı yerinde
+
+
+def test_kart_olayinda_ortak_not_ayri_kart_karari_degismez() -> None:
+    from src.chat_guvenlik import kart_olayi
+
+    kartlar = _ilacli_kartlar()
+    ortak = _ortak_gerekce(kartlar)
+    olay = kart_olayi(kartlar)
+    assert len(olay["ortak_notlar"]) == 1 and ortak in olay["ortak_notlar"][0]
+    assert all(ortak not in k["gerekce"] for k in olay["kartlar"])
+    assert [(k["yemek"], k["karar"], k["kural_kimlikleri"]) for k in olay["kartlar"]] == \
+        [(k.yemek, k.karar, list(k.kural_kimlikleri)) for k in kartlar]
+
+
+def test_karisik_listede_tekrarlanan_gerekce_adlariyla_bir_kez() -> None:
+    # Kurucunun menüsü: Kaçın kartları farklı gerekçeli, Emin değilim kartları aynı gerekçeli → yine bir kez, adlarıyla.
+    from src.messages import karar_kisa_cevabi
+    from src.quality.besin_karari import karar_kartlari
+    from src.quality.food_constraints import resolve_food_constraints
+
+    profil = {"alerjiler": ["Laktoz intoleransı"]}
+    kartlar = karar_kartlari(resolve_food_constraints(profil), [], [], ["zeytin", "limon", "çay", "ayran"])
+    tekrar = [g for g in kartlar[0].gerekce if sum(g in k.gerekce for k in kartlar) >= 2]
+    assert tekrar, "fikstür: zeytin/limon/çay aynı gerekçeyi taşımalı"
+    metin = karar_kisa_cevabi([k.sozluk() for k in kartlar])
+    assert metin.count(tekrar[0]) == 1
+    assert "zeytin, limon, çay" in metin
+    assert [k.karar for k in kartlar] == [k.karar for k in karar_kartlari(resolve_food_constraints(profil), [], [],
+                                                                           ["zeytin", "limon", "çay", "ayran"])]
+
+
+def test_tek_kartta_ayirma_yok() -> None:
+    from src.chat_guvenlik import kart_olayi
+
+    kartlar = _ilacli_kartlar(("elma",))
+    olay = kart_olayi(kartlar)
+    assert olay.get("ortak_notlar", []) == [] and olay["kartlar"][0]["gerekce"] == list(kartlar[0].gerekce)
+
+
+def test_menu_kutusunda_ortak_gerekce_bir_kez() -> None:
+    from src.presentation import menu_guvenlik_kutusu
+
+    kartlar = _ilacli_kartlar()
+    ortak = _ortak_gerekce(kartlar)
+    kutu = menu_guvenlik_kutusu("analiz", {"reasons": ["x"], "kartlar": [k.sozluk() for k in kartlar]})
+    assert kutu.count(ortak) == 1
+    for k in kartlar:
+        assert f"{k.yemek}: {k.karar}" in kutu

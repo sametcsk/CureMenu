@@ -544,9 +544,36 @@ TAHLIL_YORUMLANMAZ = (
 )
 
 
+KARTLAR_ORTAK_NOT = "Bu kararların hepsi için geçerli: {notlar}"
+KARTLAR_KISMI_NOT = "{yemekler} için: {notlar}"
+
+
+def ortak_gerekceleri_ayir(kartlar: list[dict]) -> tuple[list[str], list[dict]]:
+    """Görev 74 (c), yalnız gösterim: ≥2 kartta birebir geçen gerekçe (tanınmayan ilaç, çözümsüz profil, aynı içerik
+    notu…) her kartta tekrar etmez → hangi besinler için geçerli olduğuyla bir kez not olur, kartlardan düşer.
+    Yapısal kural (metin listesi yok). Kartın kararı, kimlikleri ve diğer alanları DEĞİŞMEZ; tek kartta ayırma yok."""
+    if len(kartlar) < 2:
+        return [], kartlar
+    sahipler: dict[str, list[str]] = {}
+    for k in kartlar:
+        for g in dict.fromkeys(k.get("gerekce") or ()):
+            if g:
+                sahipler.setdefault(g, []).append(str(k.get("yemek") or ""))
+    tekrar = {g: adlar for g, adlar in sahipler.items() if len(adlar) >= 2}
+    if not tekrar:
+        return [], kartlar
+    gruplar: dict[tuple[str, ...], list[str]] = {}  # aynı besin kümesine ait notlar tek satırda
+    for g, adlar in tekrar.items():
+        gruplar.setdefault(tuple(adlar), []).append(g)
+    notlar = [KARTLAR_ORTAK_NOT.format(notlar=" ".join(gs)) if len(adlar) == len(kartlar)
+              else KARTLAR_KISMI_NOT.format(yemekler=", ".join(adlar), notlar=" ".join(gs)) for adlar, gs in gruplar.items()]
+    return notlar, [{**k, "gerekce": [g for g in k.get("gerekce") or () if g not in tekrar]} for k in kartlar]
+
+
 def karar_kisa_cevabi(kartlar: list[dict]) -> str:
     """Doğrudan evet/hayır sorusuna LLM'siz cevap: kararlar ve kural metni (gerekçe) kartın kendisinden."""
-    satirlar = []
+    notlar, kartlar = ortak_gerekceleri_ayir(kartlar)
+    satirlar = list(notlar)
     for k in kartlar:
         # Görev 62 K4: metin tek kanal (kart olayı tekrar gönderilmez) → kartın TÜM gerekçeleri (taslak/eczacı notu dahil).
         gerekce = " ".join(dict.fromkeys(g for g in k["gerekce"] if g))
