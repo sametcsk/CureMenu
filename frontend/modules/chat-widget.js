@@ -322,6 +322,13 @@ window.ChatWidget = {
                 this.sendMessage(item.prompt);
                 return;
             }
+            const secenek = e.target.closest("[data-cm-secenek]");
+            if (secenek) {
+                if (this.requestInFlight) return;
+                secenek.closest("[data-cm-choices]")?.remove();
+                this.sendMessage(secenek.dataset.cmSecenek);
+                return;
+            }
             const feature = e.target.closest("[data-cm-feature]");
             if (feature) {
                 if (typeof window.switchTab === 'function') {
@@ -545,6 +552,26 @@ window.ChatWidget = {
         body.scrollTop = body.scrollHeight;
     },
 
+    // Görev 72 K1: netleştirme sorusunun hızlı yanıt düğmeleri (etiketler sunucudan; yalnız textContent).
+    // Düğme etiketi mesaj olarak gönderilir; sunucu onu bekleyen sorunun seçenekleriyle eşler.
+    showChoiceButtons(data) {
+        const secenekler = Array.isArray(data && data.secenekler) ? data.secenekler : [];
+        if (!secenekler.length || !this.root) return;
+        const body = this.root.querySelector("[data-cm-assistant-body]");
+        const kutu = document.createElement("div");
+        kutu.className = "cm-assistant-quick";
+        kutu.setAttribute("data-cm-choices", "");
+        secenekler.forEach(s => {
+            const dugme = document.createElement("button");
+            dugme.type = "button";
+            dugme.textContent = String(s.etiket || "");
+            dugme.setAttribute("data-cm-secenek", String(s.etiket || ""));
+            kutu.appendChild(dugme);
+        });
+        body.appendChild(kutu);
+        body.scrollTop = body.scrollHeight;
+    },
+
     resetState() {
         this.hideTyping();
         this.clearProgressTimers();
@@ -688,6 +715,8 @@ window.ChatWidget = {
                         this.showGovernance(payload);
                     } else if (eventName === "karar_karti") {
                         this.showDecisionCards(payload);
+                    } else if (eventName === "secenekler") {
+                        this.showChoiceButtons(payload);
                     } else if (eventName === "mesaj_id") {
                         this.sonMesajId = /^[a-f0-9]{32}$/.test(payload.mesaj_id || "") ? payload.mesaj_id : null;
                     } else if (eventName === "tool") {

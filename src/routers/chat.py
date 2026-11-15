@@ -50,6 +50,8 @@ from src.quality.evidence import (
 from src.logger import get_logger, log_failure
 from src.config import settings
 from src.profile_context import ResolvedProfileSnapshot, history_matches_snapshot, resolve_profile_snapshot, resolve_target_snapshot_ayristirarak
+from src.profile_context import BEKLEYEN_SECIM_KAYNAGI, NETLESTIRME_SECENEKLERI, bekleyen_soru, log_metadata as _log_metadata
+from src.profile_context import konusma_curebot_loglari as _conversation_curebot_logs, onceki_curebot_hedefi as _previous_curebot_target
 from src.target_resolution import TargetResolution, clarification_prompt, hedef_notu
 from src.chat_intents import intent_fast_answer, intent_fast_answer_besin_onerir, merge_medications, normalized_message
 from src.chat_response import final_response_text, mesaj_kimligi_ekle, safety_outcome
@@ -125,53 +127,6 @@ def _infer_chat_target(requested_target: str) -> tuple[str, str]:
         logger.warning("Chat target is missing from request, defaulting to 'kendim'.")
         return "kendim", "Varsayılan (hedef belirtilmemiş)"
     return requested_target, "Seçili hedef kişi"
-
-
-def _log_metadata(item: dict) -> dict:
-    try:
-        value = item.get("metadata") or "{}"
-        return json.loads(value) if isinstance(value, str) else dict(value)
-    except (TypeError, ValueError, json.JSONDecodeError):
-        return {}
-
-
-def _conversation_curebot_logs(logs: list[dict], conversation_id: str | None) -> list[dict]:
-    """Return CureBot turns belonging to one household conversation.
-
-    Legacy API clients do not send a conversation id; for those clients the
-    historical account-wide behavior is retained. Once a conversation id is
-    supplied, turns from another browser conversation can never influence target
-    continuity or local intent labels.
-    """
-    curebot_logs = [item for item in logs if item.get("sayfa") == "CureBot"]
-    if not conversation_id:
-        return curebot_logs
-    return [
-        item for item in curebot_logs
-        if str(_log_metadata(item).get("conversation_id") or "") == conversation_id
-    ]
-
-
-def _previous_curebot_target(logs: list[dict]) -> str | None:
-    """Most recent CureBot turn's resolved target, for follow-up continuity.
-
-    Read from the persisted interaction log (backend conversation state), not a
-    frontend variable. Clarification/legacy turns carry no target and are skipped.
-    """
-    for item in logs:  # loglari_getir_db returns newest-first
-        if item.get("sayfa") != "CureBot":
-            continue
-        metadata = _log_metadata(item)
-        scope = str(metadata.get("target_scope") or "").strip()
-        target_id = str(metadata.get("target_id") or "").strip()
-        if not scope or not target_id:
-            continue
-        if scope == "self":
-            return "kendim"
-        if scope == "family":
-            return "aile"
-        return target_id
-    return None
 
 
 def _chat_history_metadata(
@@ -261,11 +216,13 @@ def _schedule_turn_commit(
     response_path: str,
     plan: CureBotIntentPlan | None = None,
     findings: tuple[SafetyFinding, ...] = (),
+    secenekler: tuple[tuple[str, str], ...] = (),
 ) -> str:
     """The single semantic-state commit point for every resolved response path."""
     if snapshot is None:
         unresolved_metadata = turn.metadata(response_path=response_path)
         unresolved_metadata["last_answer_type"] = "clarification"
+        unresolved_metadata[NETLESTIRME_SECENEKLERI] = [cid for cid, _ in secenekler]  # Görev 72 K1: bekleyen soru
         metadata = json.dumps(unresolved_metadata, ensure_ascii=False)
     else:
         metadata = _chat_history_metadata(
@@ -980,10 +937,11 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
     set_llm_context(feature="curebot", conversation_id=req.conversation_id or "", account_id=telefon)
     recent_logs = loglari_getir_db(telefon, limit=50, conn=db)
     conversation_logs = _conversation_curebot_logs(recent_logs, req.conversation_id)
-    previous_target = _previous_curebot_target(conversation_logs)
+    previous_target, bekleyen = _previous_curebot_target(conversation_logs), bekleyen_soru(conversation_logs)
     snapshot, target_resolution, mesaj_ayristirma = await resolve_target_snapshot_ayristirarak(
-        telefon, req.mesaj, req.kimin_icin, previous_target=previous_target, db=db
-    )
+        telefon, req.mesaj, req.kimin_icin, previous_target=previous_target, db=db, bekleyen=bekleyen)
+    if target_resolution.source == BEKLEYEN_SECIM_KAYNAGI:  # Görev 72 K1: seçenek cevabı → asıl soru işlenir
+        req.mesaj = bekleyen[0]
     logger.info(
         "event=curebot_target_resolved conversation_id=%s target_id=%s source=%s needs_clarification=%s referenced_other=%s",
         req.conversation_id or "legacy",
@@ -1011,9 +969,11 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
             answer_text=clarify_answer,
             turn=clarification_turn,
             response_path="clarification",
+            secenekler=target_resolution.secenekler,
         )
 
         async def clarify_stream():
+            yield _sse("secenekler", {"secenekler": [{"id": i, "etiket": e} for i, e in target_resolution.secenekler]})
             yield _sse("message", {"chunk": clarify_answer})
             yield _sse("done")
 

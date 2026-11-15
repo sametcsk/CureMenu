@@ -123,6 +123,7 @@ class TargetResolution:
     member_ids: tuple[str, ...] = ()  # canonical ids ("kendim" for the owner)
     not_turu: str = ""          # Görev 67: "" | "self_secili" (açık ben, seçili başka) | "en_siki" (örtük ben + seçili)
     secili_etiket: str = ""     # not için seçili kişinin etiketi (yalnız kullanıcıya; log/telemetriye yazılmaz)
+    secenekler: tuple[tuple[str, str], ...] = ()  # Görev 72 K1: netleştirmenin hızlı yanıt seçenekleri (kimlik, etiket)
 
 
 def multi_key(ids: list[str]) -> str:
@@ -661,12 +662,12 @@ def resolve_target_from_message(
     if ayristirma is AYRISTIRILMADI or not profile.aile_uyeleri:
         return sonuc
     if ayr is None:
-        return _secenek_cevabi(profile, message) or _kimin_icin_sor(profile, sonuc)
+        return secenek_cevabi(profile, message) or _kimin_icin_sor(profile, sonuc)
     return _ayristirmayla_birlestir(profile, _norm(message), sonuc, ayr, (previous_target, client_hint))
 
 
-def _secenekler(profile: KullaniciProfili) -> list[tuple[str, str]]:
-    """Ayrıştırıcı düştüğünde sunulan hızlı seçenekler: Kendim / her üye / Tüm aile (kimlik, etiket)."""
+def secenek_listesi(profile: KullaniciProfili) -> list[tuple[str, str]]:
+    """Hızlı seçenekler: Kendim / her üye / Tüm aile (kimlik, etiket). Etiketler hesabın üye adları + sabit etiketler."""
     kendim = [(SELF_CANONICAL, HEDEF_SECENEK_KENDIM)] if profile.ana_kullanici is not None else []
     return [*kendim, *((m.id, m.ad) for m in profile.aile_uyeleri or []), ("aile", HEDEF_SECENEK_TUM_AILE)]
 
@@ -674,25 +675,22 @@ def _secenekler(profile: KullaniciProfili) -> list[tuple[str, str]]:
 def _kimin_icin_sor(profile: KullaniciProfili, yedek: TargetResolution) -> TargetResolution:
     """Yedek yolun bulduğu kişiler yalnız SIRALAMAYI belirler (başa alınır); hedef olarak kullanılmaz."""
     bulunan = ["aile"] if yedek.scope == "family" else [*yedek.member_ids, *(cid for cid, _ in yedek.candidates)]
-    secenekler = _secenekler(profile)
+    secenekler = secenek_listesi(profile)
     sira = {cid: i for i, cid in enumerate(dict.fromkeys(bulunan))}
     secenekler.sort(key=lambda s: sira.get(s[0], len(sira)))  # kararlı sıralama: kalanlar varsayılan düzende
     return _clarify("parser_unavailable", secenekler, "parser_unavailable")
 
 
-def _secenek_cevabi(profile: KullaniciProfili, message: str) -> TargetResolution | None:
-    """Mesaj sunulan seçeneklerden BİRİNE birebir eşitse (büyük/küçük harf, Türkçe karakter, noktalama hariç) o hedef;
-    sezgi değil, seçeneğin cevabıdır. Aynı etiketli iki seçenek (aynı adlı üyeler) ya da sahibin adıyla aynı üye adı
-    (bağımsız inceleme DÜŞÜK-1: "Ahmet" sahip mi oğul mu belli değil) → None (yine sorulur)."""
-    def _n(deger: str) -> str:
-        return " ".join(_tokens(_norm(deger)))
-
+def secenek_cevabi(profile: KullaniciProfili, message: str, izinli=None, source: str = "parser_unavailable_choice"):
+    """Mesaj sunulan (`izinli`: Görev 72 K1 bekleyen sorunun) seçeneklerden BİRİNE birebir eşitse (harf/aksan/noktalama
+    hariç) o hedef — sezgi değil, seçeneğin cevabı. Aynı etiketli iki seçenek ya da sahibin adıyla aynı üye adı → None."""
+    _n = lambda deger: " ".join(_tokens(_norm(deger)))  # noqa: E731
     metin = _n(message)
-    eslesen = [cid for cid, etiket in _secenekler(profile) if metin and _n(etiket) == metin]
+    eslesen = [c for c, e in secenek_listesi(profile) if (izinli is None or c in izinli) and metin and _n(e) == metin]
     sahip_adi = _n(profile.ana_kullanici.ad) if profile.ana_kullanici is not None else ""
     if len(eslesen) != 1 or (sahip_adi and metin == sahip_adi):
         return None
-    return _hint_resolution(profile, eslesen[0], "parser_unavailable_choice")
+    return _hint_resolution(profile, eslesen[0], source)
 
 
 def _deterministik(
