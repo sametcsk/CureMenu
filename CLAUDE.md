@@ -106,6 +106,7 @@ gördüyse koşu geçersizdir, tekrarlanır.
 - (Görev 31) Tam pakette herhangi bir kırmızı varken merge yapılmaz; "tek başına geçiyor" merge gerekçesi değildir (kararsız test = çözülmemiş hata; kök neden bulunur).
 - (Görev 38d) Küçük/yalnız-veri değişiklikleri dahil her push öncesi paralel tam paket koşulur.
 - (Görev 30-0c) pytest `-p no:logging` ile KOŞMA — caplog fixture'larını kırar (13 sahte ERROR).
+- (Görev 73) Korumalı yol içeren görevlerde sıra: testler → kapı AÇIKKEN commit (Görev 43 pre-commit kapalıyken reddeder) → kapıyı kapat (`--close`, `--status` göster) → kapı KAPALIYKEN kapı testleri + tam paket (kapı açıkken tam paket ~45 ek skip verir, kanıt sayılmaz) → merge → 38d → push.
 
 Görev 47 iş akışı kuralları:
 
