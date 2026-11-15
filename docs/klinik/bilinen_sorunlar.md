@@ -1,5 +1,17 @@
 # Bilinen sorunlar (klinik eşleştirme)
 
+## YAYIN ÖNCESİ ZORUNLU (Görev 74, kurucu kararı 15 Kas 2026)
+Gerçek kullanıcıya açılmadan önce hepsi kapanmalı. Kaynak: `docs/operasyon/hibrit_74_tasarim.md` → "Kurucu kararları".
+- **(a) Diyetisyen onayı:** hibrit karar katmanı çerçevesine (P1–P7, temkinli varsayılanlar dosyası, `HIBRIT_KATMAN`) tek seferlik **yazılı** onay.
+- **(b) Avukat görüşü:**
+  - L1: yurt dışı rıza metninin besin kartı / menü genel bilgisini kapsaması.
+  - L3: Gemini ücretsiz katmanı.
+  - L4: "genel bilgi" sorumluluğu ve tıbbi cihaz sınıfı.
+- **(c) Gemini ücretli katman — GERÇEK KULLANICI VERİSİ ÜCRETSİZ KATMANDA İŞLENEMEZ.**
+  - Gemini fiyat sayfası (aistudio.google.com/docs/pricing, 15 Kas 2026) ücretsiz katman için "Used to improve our products: Yes", ücretli için "No" diyor.
+  - Bugün üretim `gemini-3.1-flash-lite` ücretsiz katmanda (Görev 67 kotası: `free_tier_requests, limit: 500`).
+  - Sağlık bağlamı taşıyan her çağrı ücretli katmana geçmeden gerçek kullanıcıya açılamaz.
+
 ## Görev 72 — açık kalanlar (15 Kas 2026)
 - **Plan üretiminde akış (streaming) yok (K6, bu görevin kapsamı dışında, kurucu kararı 6):** haftalık plan tek LLM çağrısında ~2000 çıktı token'ı üretiyor; kullanıcı sonucun tamamını bekliyor (kurucu oturumunda 10,6–87,9 sn). Plan süresinin %93'ü bu tek çağrı. Gömme modeli artık açılışta ısınıyor: ilk istek 7,84 sn → 0,13 sn (`.tmp/reports/g72_k6_once.txt`, `g72_k6_sonra.txt`). LLM gecikmesi aynen duruyor. Ayrı görev: plan akışı (gün gün SSE) ve/veya yedek sağlayıcı. Kaynak: `docs/operasyon/elle_test_72_teshis.md` K6.
 - **TÜBİTAK sonrası iş paketi — besin değeri/hazır tarif envanteri (madde 7; çözüm önerisi yok, yalnız mevcut durum):**
