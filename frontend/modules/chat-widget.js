@@ -553,6 +553,13 @@ window.ChatWidget = {
                 gerekce.textContent = String(metin);
                 satir.appendChild(gerekce);
             });
+            // Görev 74 (d): kartın dayanağı, sunucudan hazır metin (veriden türetilir).
+            if (kart.kaynak_etiketi) {
+                const etiket = document.createElement("small");
+                etiket.setAttribute("data-cm-kaynak-etiketi", "");
+                etiket.textContent = String(kart.kaynak_etiketi);
+                satir.appendChild(etiket);
+            }
             kutu.appendChild(satir);
         });
         body.appendChild(kutu);

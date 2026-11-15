@@ -27,7 +27,9 @@ from pathlib import Path
 from src.messages import (
     AD_TANINMADI, ALERJI_ICERIK_BILINMIYOR,FISTIK_TURU_BELIRTILMEMIS, ECZACI_INCELEMESI_NOTU, INTOLERANS_LISTE_DISI, INTOLERANS_TUR_SOR, KAPSAM_BILINMIYOR, KAPSAM_TUR_BELIRSIZ, KBH_BESIN_DEGERLENDIR, TASLAK_KURAL_NOTU,
     HASTALIK_ALANI_DUZELT, ILAC_TANINMADI_GEREKCE, ILAC_TANINMADI_GEREKCE_ADSIZ, cozumsuz_profil_mesaji,
+    KAYNAK_ECZACI_BEKLIYOR, KAYNAK_KAYIT_ETIKETLERI, KAYNAK_KURAL_YOK, KAYNAK_ONAYLI_KURAL, KAYNAK_STANDART_TARIF, KAYNAK_TASLAK_KURAL,
 )
+from src.medical_knowledge.provenance import get_rule_provenance
 from src.medical_knowledge.medication_rules import eczaci_onayi_bekliyor_mu, kural_taslak_mi, rules_for_medication
 from src.medical_knowledge.safety_checker import check_medication_food_safety
 from src.quality.food_constraints import ResolvedFoodConstraints, avoided_ingredients_in_text, tr_lower
@@ -68,7 +70,59 @@ class KararKarti:
             gerekce = [ILAC_TANINMADI_GEREKCE_ADSIZ if g == adli else g for g in gerekce]
         return {"yemek": self.yemek, "karar": self.karar, "gerekce": gerekce,
                 "kural_kimlikleri": list(self.kural_kimlikleri), "ilac_dipnotlari": list(self.ilac_dipnotlari),
-                "kombinasyon_notlari": list(self.kombinasyon_notlari), "tur_sorulmali": self.tur_sorulmali}
+                "kombinasyon_notlari": list(self.kombinasyon_notlari), "tur_sorulmali": self.tur_sorulmali,
+                "kaynak_etiketi": kaynak_etiketi(self.yemek, self.kural_kimlikleri, self.karar)}
+
+
+@lru_cache(maxsize=1)
+def _besin_kurallari() -> dict[str, dict]:
+    """Ham kural kayıtları: doğrulanmış kayıt (`load_food_constraint_registry`) onay alanlarını (`durum`, `onaylayan`)
+    taşımaz; onay kuralın kendi dosyasından okunur."""
+    from src.rules.registry import FOOD_CONSTRAINT_RULE_PATH
+
+    return {r["rule_id"]: r for r in json.loads(FOOD_CONSTRAINT_RULE_PATH.read_text(encoding="utf-8"))["profile_rules"]}
+
+
+def _kimlik_kaynagi(kimlik: str) -> tuple[int, str]:
+    """(sıra, etiket); küçük sıra = zayıf dayanak. Kural kaydı değilse (motorun boşluk kimliği) en zayıfı."""
+    besin = _besin_kurallari().get(kimlik)
+    if besin is not None:
+        if besin.get("durum") == "diyetisyen_onayli" and besin.get("onaylayan"):
+            return 3, KAYNAK_ONAYLI_KURAL
+        kayit = KAYNAK_KAYIT_ETIKETLERI.get(str(besin.get("kisit_turu")))
+        return (2, kayit) if kayit else (1, KAYNAK_TASLAK_KURAL)
+    kayit = get_rule_provenance(kimlik)
+    if kayit is not None:  # ilaç–besin kuralı
+        # Etiket onayı yalnız DOLU `onaylayan` ile söyler; anahtarsız "eski onaylı" kayıt (karar kapsamı için onaylı,
+        # `kural_taslak_mi`) etikette taslaktır (bağımsız inceleme YÜKSEK-1). Karar davranışı değişmez.
+        if kural_taslak_mi(kimlik) or not str(kayit.get("onaylayan") or "").strip():
+            return 1, KAYNAK_TASLAK_KURAL
+        return (2, KAYNAK_ECZACI_BEKLIYOR) if eczaci_onayi_bekliyor_mu(kimlik) else (3, KAYNAK_ONAYLI_KURAL)
+    return 0, KAYNAK_KURAL_YOK
+
+
+def _standart_tarif(ad: str) -> dict | None:
+    """`_malzemeler` ile aynı arama: ad ya da yoksun sıfatlı adın yalın hâli."""
+    from src.standart_yemek import bul
+
+    ilk, _, kalan = normalize_catalog_text(ad).partition(" ")
+    return bul(ad) or (bul(kalan) if kalan and _YOKSUN_SIFAT.search(ilk + " ") else None)
+
+
+def kaynak_etiketi(yemek: str, kimlikler, karar: str) -> str:
+    """Görev 74 (d): kartın dayanağı, YALNIZ veriden. En zayıf halka kazanır (onay asla fazla söylenmez).
+    Standart tariften gelen içerik, tarif onaylı değilse ve karar içeriğe bağlıysa eklenir (içerikten bağımsız kural,
+    ör. KBH genel kuralı `ingredient_group: null`, eki almaz). Seviye ve kimlik değişmez."""
+    kaynaklar = [_kimlik_kaynagi(k) for k in kimlikler] or [(0, KAYNAK_KURAL_YOK)]
+    en_zayif = min(s for s, _ in kaynaklar)
+    etiket = ", ".join(dict.fromkeys(e for s, e in kaynaklar if s == en_zayif))
+    tarif = _standart_tarif(yemek)
+    icerige_bagli = karar == KISIT_YOK or any(
+        bool(_besin_kurallari()[k].get("ingredient_group")) if k in _besin_kurallari() else get_rule_provenance(k) is not None
+        for k in kimlikler)
+    if tarif and tarif.get("durum") != "onayli" and icerige_bagli:
+        etiket = f"{etiket} · {KAYNAK_STANDART_TARIF.format(durum=tarif['durum'])}"
+    return etiket
 
 
 @dataclass(frozen=True)

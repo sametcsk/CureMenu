@@ -550,6 +550,15 @@ TAHLIL_YORUMLANMAZ = (
 )
 
 
+# Görev 74 Aşama 0 (d): kartın dayanağı (`KararKarti.sozluk()["kaynak_etiketi"]`); veriden türetilir, onayı fazla söylemez.
+KAYNAK_ONAYLI_KURAL = "Diyetisyen onaylı kural"
+KAYNAK_TASLAK_KURAL = "Taslak kural (uzman onayı bekliyor)"
+KAYNAK_ECZACI_BEKLIYOR = "Diyetisyen onaylı kural (eczacı incelemesi sürüyor)"
+KAYNAK_KURAL_YOK = "Kayıtlı kural yok"
+KAYNAK_STANDART_TARIF = "Standart tarif ({durum})"  # tarifin `durum` alanı (data/standart_yemekler.json)
+# Kurucu kararı (15 Kas 2026): uzman onayı olmayan alerji/intolerans kuralında etiket kullanıcının kaydına dayanır;
+# anahtar kuralın `kisit_turu` alanıdır (src/rules/food_constraints.json). Onay iddiası yok, "taslak" da gösterilmez.
+KAYNAK_KAYIT_ETIKETLERI = {"alerji": "Alerji kaydına göre", "intolerans": "İntolerans kaydına göre"}
 KARTLAR_ORTAK_NOT = "Bu kararların hepsi için geçerli: {notlar}"
 KARTLAR_KISMI_NOT = "{yemekler} için: {notlar}"
 

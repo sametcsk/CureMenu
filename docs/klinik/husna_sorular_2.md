@@ -76,3 +76,30 @@ Duman testinde aynı profilde (warfarin + fıstık + hipertansiyon + tip 2 diyab
 Aynı malzeme grubu (süt ürünleri) iki yerde iki seviyeyle tanımlı: kullanıcı "laktoz intoleransı"nı **Alerjiler** alanına yazarsa kural `sensitivity-lactose-dairy:v1` **Kaçın** verir; **İntoleranslar** seçim listesinden seçerse **Dikkat** verir. Görev 72'de yalnız metin düzeltildi (kartta artık "alerji" değil "intolerans" yazıyor, kuralın `kisit_turu` alanından); seviye değişmedi.
 
 18. **Laktoz intoleransı alerji alanına yazıldığında** seviye Kaçın mı kalsın, intolerans listesindeki gibi Dikkat mi olsun? İkisi aynı mı olmalı (hangisi)? Cevap gelene kadar davranış temkinli (Kaçın).
+
+## 19. Tek seferlik onay listesi: alerji ve intolerans kuralları (Görev 74, 15 Kasım 2026)
+Aşağıdaki 19 kural bugün çalışıyor ama kayıtlarında diyetisyen onayı yok. Kurucu bunları geçici kısıtlama olarak açtı; uzman onayı bekliyorlar (`data/catalog_decisions.provenance.json`). Hepsi **Kaçın** düzeyinde: kullanıcı profiline bu alerjiyi/intoleransı yazdıysa, malzeme grubunu içeren yemek Kaçın alır. Uygulamada bu kartların etiketi "Alerji kaydına göre" / "İntolerans kaydına göre"; onay gelince "Diyetisyen onaylı kural" olur. Liste `src/rules/food_constraints.json` dosyasından çıkarıldı (`.tmp/g74/onay_listesi.py`); açıklamadaki örnek malzemeler kuralın malzeme grubundaki adlardır.
+
+Her satır için tek soru: **Bu alerji/intolerans profilde varken bu malzeme grubunu içeren yemeklere Kaçın demek doğru mu?** (Onay / Değiştir: hangi düzey ve neden)
+
+| # | Kural kimliği | Tür | Profilde nasıl yazılır (örnek) | Sade açıklama |
+|---|---|---|---|---|
+| 19.1 | `allergy-cow-milk:v1` | alerji | süt, inek sütü, inek sütü proteini | Süt alerjisinde süt ürünü içeren yemek: Kaçın |
+| 19.2 | `sensitivity-lactose-dairy:v1` | intolerans | laktoz, laktoz intoleransı, laktoz hassasiyeti | Laktoz intoleransı **Alerjiler** alanına yazıldığında süt ürünü: Kaçın (intolerans listesinden seçilince Dikkat; bkz. soru 18) |
+| 19.3 | `allergy-egg:v1` | alerji | yumurta | Yumurta alerjisinde yumurta içeren yemek: Kaçın |
+| 19.4 | `allergy-peanut:v1` | alerji | yer fıstığı | Yer fıstığı alerjisinde yer fıstığı içeren yemek: Kaçın |
+| 19.5 | `allergy-shellfish:v1` | alerji | kabuklu deniz ürünleri | Kabuklu deniz ürünü alerjisinde karides, yengeç vb.: Kaçın |
+| 19.6 | `allergy-fish:v1` | alerji | balık | Balık alerjisinde balık içeren yemek: Kaçın |
+| 19.7 | `allergy-mustard:v1` | alerji | hardal, hardal tohumu | Hardal alerjisinde hardal içeren yemek: Kaçın |
+| 19.8 | `allergy-celery:v1` | alerji | kereviz | Kereviz alerjisinde kereviz içeren yemek: Kaçın |
+| 19.9 | `allergy-soy:v1` | alerji | soya, soya lesitini | Soya alerjisinde soya içeren yemek: Kaçın |
+| 19.10 | `allergy-sesame:v1` | alerji | susam | Susam alerjisinde susam/tahin içeren yemek: Kaçın |
+| 19.11 | `allergy-pistachio:v1` | alerji | Antep fıstığı | Antep fıstığı alerjisinde Antep fıstığı içeren yemek: Kaçın |
+| 19.12 | `allergy-pine_nut:v1` | alerji | çam fıstığı | Çam fıstığı alerjisinde çam fıstığı içeren yemek: Kaçın |
+| 19.13 | `allergy-lupin:v1` | alerji | acı bakla, lupin, termiye | Acı bakla (lupin) alerjisinde lupin içeren yemek: Kaçın |
+| 19.14 | `allergy-walnut:v1` | alerji | ceviz, pekan | Ceviz alerjisinde ceviz/pekan içeren yemek: Kaçın |
+| 19.15 | `allergy-tree_nut:v1` | alerji | sert kabuklu yemişler | Sert kabuklu yemiş alerjisinde fındık, badem, ceviz vb. içeren yemek: Kaçın |
+| 19.16 | `allergy-sulphite:v1` | alerji | sülfit, kükürt dioksit | Sülfit alerjisinde sülfit içerebilen gıda (kuru kayısı, kuru üzüm, turşu, sirke, şarap vb.): Kaçın |
+| 19.17 | `allergy-mollusc:v1` | alerji | yumuşakçalar | Yumuşakça alerjisinde midye, kalamar vb.: Kaçın |
+| 19.18 | `allergy-almond:v1` | alerji | badem | Badem alerjisinde badem içeren yemek: Kaçın |
+| 19.19 | `allergy-hazelnut:v1` | alerji | fındık | Fındık alerjisinde fındık içeren yemek: Kaçın |

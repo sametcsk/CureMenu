@@ -128,6 +128,152 @@ def test_menu_kutusunda_ortak_gerekce_bir_kez() -> None:
         assert f"{k.yemek}: {k.karar}" in kutu
 
 
+# ── (d) kaynak_etiketi: kartın dayanağı veriden (kural kaydının onayı + standart tarifin durumu). Seviye değişmez. ──
+
+def _kart(profil: dict, ad: str):
+    from src.quality.besin_karari import karar_kartlari
+    from src.quality.food_constraints import resolve_food_constraints
+
+    return karar_kartlari(resolve_food_constraints(profil), profil.get("ilaclar", []), profil.get("hastaliklar", []), [ad])[0]
+
+
+def _besin_kurali(rule_id: str) -> dict:
+    import json
+
+    from src.rules.registry import FOOD_CONSTRAINT_RULE_PATH
+
+    kurallar = json.loads(FOOD_CONSTRAINT_RULE_PATH.read_text(encoding="utf-8"))["profile_rules"]
+    return next(r for r in kurallar if r["rule_id"] == rule_id)
+
+
+def test_onayli_besin_kurali_diyetisyen_onayli_etiketi() -> None:
+    from src.messages import KAYNAK_ONAYLI_KURAL
+
+    kural = _besin_kurali("disease-gout-offal:v1")
+    assert kural["durum"] == "diyetisyen_onayli" and kural["onaylayan"]  # fikstür verisi
+    k = _kart({"hastaliklar": ["gut"]}, "ciğer")
+    assert k.kural_kimlikleri == ("disease-gout-offal:v1",)
+    assert k.sozluk()["kaynak_etiketi"] == KAYNAK_ONAYLI_KURAL
+
+
+def test_onaysiz_intolerans_kurali_kayit_etiketi_seviye_aynen() -> None:
+    # Kurucu kararı (15 Kas): onaysız alerji/intolerans kuralında "Taslak kural" da "Diyetisyen onaylı" da yazılmaz;
+    # etiket kuralın `kisit_turu` alanından. İç durum (provenance: uzman onayı bekliyor) değişmez.
+    from src.messages import KAYNAK_KAYIT_ETIKETLERI
+    from src.quality.besin_karari import KACIN
+
+    kural = _besin_kurali("sensitivity-lactose-dairy:v1")
+    assert not kural.get("onaylayan") and kural["kisit_turu"] == "intolerans"  # fikstür verisi
+    k = _kart({"alerjiler": ["Laktoz intoleransı"]}, "ayran")
+    assert k.karar == KACIN and k.kural_kimlikleri == ("sensitivity-lactose-dairy:v1",)
+    etiket = k.sozluk()["kaynak_etiketi"]
+    assert etiket.split(" · ")[0] == KAYNAK_KAYIT_ETIKETLERI["intolerans"]  # ayran standart yemek: tarif eki olabilir
+    assert "Taslak kural" not in etiket and "onaylı" not in etiket
+
+
+def test_onaysiz_alerji_kurali_kayit_etiketi() -> None:
+    from src.messages import KAYNAK_KAYIT_ETIKETLERI
+    from src.quality.besin_karari import KACIN
+
+    kural = _besin_kurali("allergy-hazelnut:v1")
+    assert not kural.get("onaylayan") and kural["kisit_turu"] == "alerji"  # fikstür verisi
+    k = _kart({"alerjiler": ["fındık"]}, "fındık")
+    assert k.karar == KACIN and "allergy-hazelnut:v1" in k.kural_kimlikleri
+    etiket = k.sozluk()["kaynak_etiketi"]
+    assert KAYNAK_KAYIT_ETIKETLERI["alerji"] in etiket
+    assert "Taslak kural" not in etiket and "onaylı" not in etiket
+
+
+def test_kayit_etiketi_taslak_ilac_kuraliyla_birlikte_taslak_kalir() -> None:
+    # En zayıf halka: kayıt etiketi onaylı kuralı ezer ama taslak ilaç kuralını gizlemez.
+    from src.messages import KAYNAK_KAYIT_ETIKETLERI, KAYNAK_KURAL_YOK, KAYNAK_TASLAK_KURAL
+    from src.quality.besin_karari import KACIN, kaynak_etiketi
+
+    sut, ilac, gut = "sensitivity-lactose-dairy:v1", "simvastatin-grapefruit-juice:v1", "disease-gout-offal:v1"
+    assert kaynak_etiketi("x", (sut, ilac), KACIN) == KAYNAK_TASLAK_KURAL
+    assert kaynak_etiketi("x", (sut, gut), KACIN) == KAYNAK_KAYIT_ETIKETLERI["intolerans"]
+    assert kaynak_etiketi("x", (sut, "medication:unknown"), KACIN) == KAYNAK_KURAL_YOK
+
+
+def test_taslak_ilac_kurali_taslak_etiketi() -> None:
+    from src.medical_knowledge.medication_rules import kural_taslak_mi
+    from src.messages import KAYNAK_TASLAK_KURAL
+
+    k = _kart({"ilaclar": ["simvastatin"]}, "greyfurt")
+    ilac_kurallari = [r for r in k.kural_kimlikleri if ":" in r and r.split(":")[0].startswith("simvastatin")]
+    assert ilac_kurallari and all(kural_taslak_mi(r) for r in ilac_kurallari)  # fikstür: simvastatin kuralı taslak
+    assert k.sozluk()["kaynak_etiketi"] == KAYNAK_TASLAK_KURAL
+
+
+def test_onaylayani_olmayan_ilac_kurali_onayli_etiketi_almaz() -> None:
+    # Bağımsız inceleme YÜKSEK-1: `kural_taslak_mi` anahtarsız kaydı karar kapsamı için "eski onaylı" sayar; etiket bunu
+    # "Diyetisyen onaylı" diye söyleyemez. Değişmez: onaylı etiketli her ilaç kuralının kaydında `onaylayan` dolu.
+    from src.medical_knowledge.provenance import get_rule_provenance, load_rule_provenance
+    from src.messages import KAYNAK_ECZACI_BEKLIYOR, KAYNAK_ONAYLI_KURAL, KAYNAK_TASLAK_KURAL
+    from src.quality.besin_karari import DIKKAT, kaynak_etiketi
+
+    assert "onaylayan" not in get_rule_provenance("warfarin-vitamin-k-consistency:v2")  # fikstür verisi
+    assert kaynak_etiketi("x", ("warfarin-vitamin-k-consistency:v2",), DIKKAT) == KAYNAK_TASLAK_KURAL
+    for kimlik, kayit in load_rule_provenance()["rules"].items():
+        if kaynak_etiketi("x", (kimlik,), DIKKAT) in (KAYNAK_ONAYLI_KURAL, KAYNAK_ECZACI_BEKLIYOR):
+            assert str(kayit.get("onaylayan") or "").strip(), kimlik
+
+
+def test_eczaci_onayi_bekleyen_kural_tam_onayli_gibi_gosterilmez() -> None:
+    # Bağımsız inceleme ORTA-1: diyetisyen onaylı ama eczacı incelemesi süren kural ayrı etiket alır ve tam onaylıdan zayıftır.
+    from src.medical_knowledge.medication_rules import eczaci_onayi_bekliyor_mu
+    from src.medical_knowledge.provenance import load_rule_provenance
+    from src.messages import KAYNAK_ECZACI_BEKLIYOR, KAYNAK_ONAYLI_KURAL, KAYNAK_TASLAK_KURAL
+    from src.quality.besin_karari import DIKKAT, kaynak_etiketi
+
+    bekleyen = [k for k in load_rule_provenance()["rules"] if eczaci_onayi_bekliyor_mu(k)]
+    assert bekleyen  # fikstür verisi
+    for k in bekleyen:
+        assert kaynak_etiketi("x", (k,), DIKKAT) == KAYNAK_ECZACI_BEKLIYOR
+    assert kaynak_etiketi("x", (bekleyen[0], "disease-gout-offal:v1"), DIKKAT) == KAYNAK_ECZACI_BEKLIYOR
+    assert kaynak_etiketi("x", ("warfarin-vitamin-k-consistency:v2", bekleyen[0]), DIKKAT) == KAYNAK_TASLAK_KURAL
+    assert KAYNAK_ECZACI_BEKLIYOR != KAYNAK_ONAYLI_KURAL
+
+
+def test_kural_kaydi_olmayan_karar_kural_yok_etiketi() -> None:
+    from src.messages import KAYNAK_KURAL_YOK
+
+    k = _kart({"hastaliklar": ["Hipertansiyon"], "ilaclar": ["Amlodipin"]}, "elma")
+    assert "medication:unknown" in k.kural_kimlikleri
+    assert k.sozluk()["kaynak_etiketi"] == KAYNAK_KURAL_YOK
+    assert k.sozluk(llm=True)["kaynak_etiketi"] == KAYNAK_KURAL_YOK
+
+
+def test_standart_tarif_icerigi_taslak_tarif_etiketi_alir() -> None:
+    from src.messages import KAYNAK_KURAL_YOK, KAYNAK_STANDART_TARIF
+    from src.standart_yemek import yemekler
+
+    yemek = next(y for y in yemekler() if y["durum"] == "taslak" and y["malzemeler"])
+    k = _kart({}, yemek["ad"])
+    assert k.sozluk()["kaynak_etiketi"] == f"{KAYNAK_KURAL_YOK} · {KAYNAK_STANDART_TARIF.format(durum=yemek['durum'])}"
+
+
+def test_icerikten_bagimsiz_kbh_kartina_tarif_eki_eklenmez() -> None:
+    # KBH genel kuralı her besinde tetiklenir (içerikten bağımsız): tarif içeriği kararı belirlemez → ek yok.
+    from src.messages import KAYNAK_ONAYLI_KURAL
+    from src.quality.besin_karari import KBH_KURAL_KIMLIGI
+    from src.standart_yemek import yemekler
+
+    assert _besin_kurali(KBH_KURAL_KIMLIGI)["ingredient_group"] is None  # fikstür: içerikten bağımsız kural
+    profil = {"hastaliklar": ["kronik böbrek hastalığı"]}
+    adlar = [y["ad"] for y in yemekler() if y["durum"] == "taslak" and y["malzemeler"]]
+    kbh_yalniz = [k for k in (_kart(profil, a) for a in adlar) if k.kural_kimlikleri == (KBH_KURAL_KIMLIGI,)]
+    assert kbh_yalniz, "fikstür: en az bir standart yemek yalnız KBH genel kuralını almalı"
+    assert all(k.sozluk()["kaynak_etiketi"] == KAYNAK_ONAYLI_KURAL for k in kbh_yalniz)
+
+
+def test_her_kart_sozlugunde_kaynak_etiketi_var() -> None:
+    from src.chat_guvenlik import kart_olayi
+
+    olay = kart_olayi(_ilacli_kartlar())
+    assert all(k.get("kaynak_etiketi") for k in olay["kartlar"])
+
+
 # ── (f) LLM hatası → teknik hata mesajı (P4: erişilemezlik ≠ bilgi eksikliği). Fail-closed aynen: karar/öneri yok. ──
 
 def test_sohbet_ayristirma_hatasi_teknik_hata_der_bilgi_eksikligi_demez() -> None:
