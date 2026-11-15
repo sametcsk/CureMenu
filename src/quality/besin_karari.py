@@ -315,13 +315,15 @@ def _gerekce(fc: ResolvedFoodConstraints, eslesen: tuple[str, ...]) -> tuple[lis
     mesajlar, kimlikler = [], []
     hedef = {t.casefold() for t in eslesen}
     kural_mesaji = _kural_mesajlari()
+    # Görev 72 K4: metin kuralın `kisit_turu` veri alanından (hangi profil alanına yazıldığından değil); seviye değişmez.
+    kisit_turu = {r["rule_id"]: r.get("kisit_turu") for r in load_food_constraint_registry()["profile_rules"]}
     for kanit in fc.evidence:
         terimler = {str(t).replace(" (yalın)", "").casefold() for t in (kanit.get("terms") or [kanit.get("term")]) if t}
         if not terimler & hedef:
             continue
         kimlik = kanit.get("rule_id") or f"{kanit.get('source_type')}:{kanit.get('term')}"
         ortak = ", ".join(sorted(terimler & hedef))
-        if kanit.get("intolerance"):
+        if kanit.get("intolerance") or kisit_turu.get(kanit.get("rule_id")) == "intolerans":
             metin = f"Kayıtlı intolerans ile eşleşen besin: {ortak}"
             if kanit.get("uyari"):
                 metin = f"{metin}. {kanit['uyari']}"
