@@ -47,7 +47,7 @@ from src.profile_context import ResolvedProfileSnapshot, resolve_profile_snapsho
 from src.medical_knowledge.medication_rules import kural_metni
 from src.medical_knowledge.safety_checker import check_medication_food_safety, medication_safety_events
 from src.quality.rule_engine import RuleEngine
-from src.quality.besin_karari import KISIT_YOK, kayitli_plan_denetimi, olumlu_besin_adlari, uretim_karari
+from src.quality.besin_karari import KISIT_YOK, kayitli_plan_denetimi_profil, olumlu_besin_adlari, uretim_karari
 from src.verified_recipes import guvenli_dogrulanmis_tarif
 from src.quality.food_constraints import generate_with_safety_repair, otomatik_uretim_engeli, resolve_food_constraints_from_snapshot
 from src.quality.llm_constraints import llm_kisit_metni, llm_kisit_ozeti
@@ -761,8 +761,7 @@ async def weekly_plan_saved(
         payload = json.loads(saved["data_json"])
     except (TypeError, ValueError):
         return {"ok": True, "saved": None}
-    fc = resolve_food_constraints_from_snapshot(snapshot)
-    denetim = await run_in_threadpool(kayitli_plan_denetimi, fc, [*snapshot.medications, *fc.medication_food_constraints], list(snapshot.diseases), payload)
+    denetim = await run_in_threadpool(kayitli_plan_denetimi_profil, snapshot, payload)
     return {"ok": True, "saved": payload, "updated_at": saved["updated_at"], **denetim,
             "profile_changed": bool(saved.get("ref_id") and saved["ref_id"] != snapshot.profile_fingerprint)}
 

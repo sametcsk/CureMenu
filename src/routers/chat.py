@@ -23,7 +23,7 @@ from src.auth import get_current_account_id, get_current_user
 from src.quota_gate import kota_tuket_veya_reddet
 from src.llm_telemetry import set_llm_context, update_llm_context
 from src.messages import (CIKIS_GUVENLI_DEGIL, GUARDRAIL_UYARI, PROFIL_GEREKLI, TIBBI_TESHIS_REDDI, cozumsuz_alerji_uyarisi,
-                          guvenlik_ret_cevabi)
+                          guvenlik_ret_cevabi, ilac_adlarini_gizle)
 from src.governance.decision import build_decision_record, calculate_confidence
 from src.agent_state import create_initial_state
 from src.memory import hafizadakini_getir
@@ -118,7 +118,7 @@ class ArtifactRecallResult:
 
 
 def _history_response_text(value: str) -> str:
-    return str(value or "")[:CHAT_HISTORY_RESPONSE_LIMIT]
+    return ilac_adlarini_gizle(str(value or ""))[:CHAT_HISTORY_RESPONSE_LIMIT]  # Görev 72: maske kısaltmadan önce
 
 
 def _infer_chat_target(requested_target: str) -> tuple[str, str]:

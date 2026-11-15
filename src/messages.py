@@ -341,7 +341,9 @@ def unresolved_profil_hatasi(items: list[str] | tuple[str, ...]) -> str:
     return f"Kayıtlarımıza göre [{items_str}] durumunu tanıyamadık, güvenlik gereği profilinizi güncelleyin."
 
 
-# Görev 72 K3 (kurucu metni): tanınmayan ilaç kaydı. Ad kullanıcının kendi verisidir; yalnız arayüze gider, loga yazılmaz.
+# Görev 72 K3 (kurucu metni): tanınmayan ilaç kaydı. Ad kullanıcının kendi verisidir; yalnız o anki arayüz cevabına
+# gider. Kalıcı kayıtlarda (interaction_logs, karar kaydı) ve LLM'e dönen geçmişte `ilac_adlarini_gizle` ile gizlenir.
+# Sözleşme: maske düz metin ya da ensure_ascii=False JSON üzerinde çalışır (\\u kaçışlı JSON eşleşmez).
 ILAC_TANINMADI_MESAJI = "Profilindeki '{ad}' kaydını tanıyamadık; ilacın kutusundaki adı yazarsan planını oluşturabilirim."
 ILAC_TANINMADI_GEREKCE = ("Profilindeki '{ad}' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. "
                           "İlacın kutusundaki adı profiline yazarsan kontrol edebilirim.")
@@ -378,7 +380,7 @@ def ilac_adlarini_gizle(metin: str) -> str:
     for sablon in (ILAC_TANINMADI_MESAJI, ILAC_TANINMADI_GEREKCE, ILAC_TANINMADI_MENU):
         on, son = (re.escape(p) for p in sablon.split("{ad}", 1))
         # Ad parçası şablonun önünü içeremez: ortak önlü başka bir şablon örneğine taşıp araya giren metni yutmaz.
-        metin = re.sub(f"({on})(?:(?!{on}).)*?({son})", r"\1…\2", metin)
+        metin = re.sub(f"({on})(?:(?!{on})[\\s\\S])*?({son})", r"\1…\2", metin)  # [\s\S]: adda satır sonu olabilir
     return metin
 
 

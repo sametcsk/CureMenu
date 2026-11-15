@@ -532,19 +532,35 @@ def kayitli_plan_denetimi(fc: ResolvedFoodConstraints, ilaclar, hastaliklar, kay
     uyum = kayit.get("compatibility") or plan.get("compatibility")
     uyari_degisir = (isinstance(uyum, dict) and uyum.get("status") == "ok") or bool(fc.unresolved_profile_items)
     uyarilar = []
+    if not all(isinstance(gun, dict) for gun in gunler):
+        return {"hucre_uyarilari": [], "yeniden_olustur": True, "denetlenemedi": True}
     try:
         for i, gun in enumerate(gunler):
-            for ogun, metin, malzemeler in _plan_hucreleri(gun if isinstance(gun, dict) else {}):
+            for ogun, metin, malzemeler in _plan_hucreleri(gun):
                 adlar = list(dict.fromkeys([*malzemeler, *olumlu_besin_adlari(metin)])) or [metin[:120]]
                 karar = uretim_karari(fc, ilaclar, hastaliklar, adlar)
                 if karar.engel or (uyari_degisir and karar.uyari):
-                    en_siki = next((k for k in karar.kartlar if k.karar == KACIN), None) or next(
-                        k for k in karar.kartlar if k.karar == EMIN_DEGIL)
-                    uyarilar.append({"gun": i, "ogun": ogun, "karar": en_siki.karar, "gerekce": list(karar.engel or karar.uyari)})
-    except Exception as e:  # noqa: BLE001 — beklenmeyen kayıt biçimi: güvenli tarafa; yalnız hata türü loglanır (sıfır-PHI)
-        logging.getLogger(__name__).warning("event=kayitli_plan_denetimi_hatasi error_type=%s", type(e).__name__)
+                    kacin = any(k.karar == KACIN for k in karar.kartlar)
+                    uyarilar.append({"gun": i, "ogun": ogun, "karar": KACIN if kacin else EMIN_DEGIL,
+                                     "gerekce": list(karar.engel or karar.uyari)})
+    except Exception as e:  # noqa: BLE001 — güvenli tarafa; yalnız hata türü + satır loglanır (sıfır-PHI, mesaj yok)
+        logging.getLogger(__name__).error("event=kayitli_plan_denetimi_hatasi error_type=%s satir=%s", type(e).__name__,
+                                          getattr(e.__traceback__, "tb_lineno", None))
         return {"hucre_uyarilari": uyarilar, "yeniden_olustur": True, "denetlenemedi": True}
     return {"hucre_uyarilari": uyarilar, "yeniden_olustur": bool(uyarilar), "denetlenemedi": False}
+
+
+def kayitli_plan_denetimi_profil(snapshot, kayit: dict) -> dict:
+    """Uç için (2. tur inceleme ORTA-B): kısıt çözümü de denetimin içinde; hata → `denetlenemedi` (500 + uyarısız önbellek değil).
+    İlaç kaynağı üretimle aynı: kayıtlı ilaçlar ∪ çözülmüş ilaç kısıtları."""
+    from src.quality.food_constraints import resolve_food_constraints_from_snapshot
+
+    try:
+        fc = resolve_food_constraints_from_snapshot(snapshot)
+    except Exception as e:  # noqa: BLE001 — sıfır-PHI: yalnız hata türü
+        logging.getLogger(__name__).error("event=kayitli_plan_denetimi_hatasi asama=kisit error_type=%s", type(e).__name__)
+        return {"hucre_uyarilari": [], "yeniden_olustur": True, "denetlenemedi": True}
+    return kayitli_plan_denetimi(fc, [*snapshot.medications, *fc.medication_food_constraints], list(snapshot.diseases), kayit)
 
 
 # --- girişte: doğrudan evet/hayır sorusu mu? -------------------------------------------------------

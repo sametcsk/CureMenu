@@ -7,6 +7,7 @@ import sqlite3
 from src.db.core import _ensure_db, kimlik_cozumle, get_connection
 from src.governance.events import kalici_metadata
 from src.governance.kpi import calculate_clinical_kpis
+from src.messages import ilac_adlarini_gizle
 from src.privacy.redaction import dumps_redacted_json, redact_text
 
 logger = logging.getLogger("healmenu.db.clinical")
@@ -21,7 +22,7 @@ def klinik_karar_kaydet(record: dict, conn: sqlite3.Connection = None) -> None:
     safe_record = {
         **record,
         "request": redact_text(record.get("request", "")),
-        "final_answer": redact_text(record.get("final_answer", "")),
+        "final_answer": redact_text(ilac_adlarini_gizle(record.get("final_answer") or "")),  # Görev 72: ilaç adı kayda girmez
         "confidence": record.get("confidence", {}),
         "component_versions": record.get("component_versions", {}),
         "citations": record.get("citations", []),

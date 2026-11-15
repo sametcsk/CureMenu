@@ -84,6 +84,34 @@ def test_denetim_hatasi_sessizce_uyari_yok_olmaz(monkeypatch, caplog):
     assert "kayitli_plan_denetimi_hatasi" in caplog.text
 
 
+def test_kisit_cozumu_hatasi_denetlenemedi_doner(monkeypatch):
+    """2. tur inceleme ORTA-B: kısıt çözümü patlarsa uç 500 değil `denetlenemedi` döner (ön yüz bant gösterir)."""
+    from types import SimpleNamespace
+
+    from src.quality.besin_karari import kayitli_plan_denetimi_profil
+
+    def _patla(_snap):
+        raise RuntimeError("kayıt defteri okunamadı")
+
+    monkeypatch.setattr("src.quality.food_constraints.resolve_food_constraints_from_snapshot", _patla)
+    sonuc = kayitli_plan_denetimi_profil(SimpleNamespace(medications=(), diseases=()), _kayit())
+    assert sonuc == {"hucre_uyarilari": [], "yeniden_olustur": True, "denetlenemedi": True}
+
+
+def test_gun_kaydi_sozluk_degilse_denetlenemedi():
+    sonuc = kayitli_plan_denetimi(resolve_food_constraints({}), [], [], {"plan": {"days": ["bozuk gün"]}})
+    assert sonuc["denetlenemedi"] is True and sonuc["yeniden_olustur"] is True
+
+
+def test_onbellek_ve_gecmisten_cizilen_plan_denetlenmedi_bandi_alir():
+    from pathlib import Path
+
+    kaynak = Path("frontend/modules/weekly-plan-manager.js").read_text(encoding="utf-8")
+    yukle = kaynak.split("async loadExistingPlan() {", 1)[1].split("\n    },", 1)[0]
+    assert yukle.count("this.renderPlan(plan, [], true)") == 2  # localStorage + geçmiş yolları
+    assert "this.renderPlan(plan)" not in yukle
+
+
 def test_kayitli_plan_ucu_denetler_kaydi_degistirmez_llm_cagirmaz(client):
     from src.database import get_connection
     from src.db.artifacts import artifact_getir, artifact_kaydet

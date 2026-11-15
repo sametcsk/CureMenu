@@ -154,6 +154,22 @@ def test_sohbet_gecmisi_kaydinda_ilac_adi_gizlenir(client):
     assert AD in kayit["istek"]  # kullanıcının kendi yazdığı istek şablon değil: dokunulmaz (yalnız üretilen metin)
 
 
+def test_kisaltma_siniri_sablonu_bolse_de_ad_gizlenir(client):
+    """2. tur inceleme ORTA-A: maske kısaltmadan ÖNCE uygulanır (geçmiş 3000, redact 4000 karakterde keser)."""
+    from src.database import etkilesim_logla, get_connection, loglari_getir_db
+    from src.messages import ILAC_TANINMADI_GEREKCE, ilac_adlarini_gizle
+    from src.routers.chat import CHAT_HISTORY_RESPONSE_LIMIT, _history_response_text
+
+    gerekce = ILAC_TANINMADI_GEREKCE.format(ad=AD)
+    kesik = "x" * (CHAT_HISTORY_RESPONSE_LIMIT - 40) + gerekce
+    assert AD not in _history_response_text(kesik)
+    _profil(client, "5557272305", [])
+    with get_connection() as conn:
+        etkilesim_logla("5557272305", "", "CureBot", "soru", "y" * 3960 + gerekce, None, conn=conn)
+        assert AD not in loglari_getir_db("5557272305", limit=1, conn=conn)[0]["cevap"]
+    assert "kan\naryamab" not in ilac_adlarini_gizle(ILAC_TANINMADI_GEREKCE.format(ad="kan\naryamab"))  # DÜŞÜK-1
+
+
 def test_arayuz_ilac_onerileri_katalogdan_hardcode_yok():
     """Girişte öneri listesi yalnız katalogdan (/api/public/metinler yaygin_ilaclar); ön yüzde sabit ilaç listesi yok."""
     from pathlib import Path

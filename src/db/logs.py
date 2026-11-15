@@ -23,7 +23,7 @@ def etkilesim_logla(
     _ensure_db()
     safe_kullanici_adi = redact_text(kullanici_adi or "")
     safe_istek = redact_text(istek or "")
-    safe_cevap = ilac_adlarini_gizle(redact_text(cevap or ""))  # Görev 72: geçmiş LLM'e döner → ilaç adı yok
+    safe_cevap = redact_text(ilac_adlarini_gizle(cevap or ""))  # Görev 72: geçmiş LLM'e döner; maske kesmeden önce
     safe_metadata = redact_json_string(metadata)
     with get_connection(conn) as _conn:
         cursor = _conn.cursor()

@@ -161,7 +161,7 @@ window.WeeklyPlanManager = {
         if (savedPlanStr) {
             try {
                 const plan = JSON.parse(savedPlanStr);
-                this.renderPlan(plan);
+                this.renderPlan(plan, [], true);  // Görev 72: önbellek planı bugünkü kurallarla denetlenmedi → bant
                 return;
             } catch (e) {
                 localStorage.removeItem(cacheKey);
@@ -175,7 +175,7 @@ window.WeeklyPlanManager = {
             const plan = await this.loadPlanFromHistory(context, loadVersion);
             if (!plan || loadVersion !== this.planLoadVersion) return;
             localStorage.setItem(cacheKey, JSON.stringify(plan));
-            this.renderPlan(plan);
+            this.renderPlan(plan, [], true);  // geçmiş kaydı da denetlenmedi
         } catch (_error) {
             // The empty state is already visible; history errors must not break plan creation.
         }
