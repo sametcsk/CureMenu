@@ -187,7 +187,8 @@ def test_onaysiz_alerji_kurali_kayit_etiketi() -> None:
 def test_kayit_etiketi_taslak_ilac_kuraliyla_birlikte_taslak_kalir() -> None:
     # En zayıf halka: kayıt etiketi onaylı kuralı ezer ama taslak ilaç kuralını gizlemez.
     from src.messages import KAYNAK_KAYIT_ETIKETLERI, KAYNAK_KURAL_YOK, KAYNAK_TASLAK_KURAL
-    from src.quality.besin_karari import KACIN, kaynak_etiketi
+    from src.quality.besin_karari import KACIN
+    from src.quality.kaynak_etiketi import kaynak_etiketi
 
     sut, ilac, gut = "sensitivity-lactose-dairy:v1", "simvastatin-grapefruit-juice:v1", "disease-gout-offal:v1"
     assert kaynak_etiketi("x", (sut, ilac), KACIN) == KAYNAK_TASLAK_KURAL
@@ -210,7 +211,8 @@ def test_onaylayani_olmayan_ilac_kurali_onayli_etiketi_almaz() -> None:
     # "Diyetisyen onaylı" diye söyleyemez. Değişmez: onaylı etiketli her ilaç kuralının kaydında `onaylayan` dolu.
     from src.medical_knowledge.provenance import get_rule_provenance, load_rule_provenance
     from src.messages import KAYNAK_ECZACI_BEKLIYOR, KAYNAK_ONAYLI_KURAL, KAYNAK_TASLAK_KURAL
-    from src.quality.besin_karari import DIKKAT, kaynak_etiketi
+    from src.quality.besin_karari import DIKKAT
+    from src.quality.kaynak_etiketi import kaynak_etiketi
 
     assert "onaylayan" not in get_rule_provenance("warfarin-vitamin-k-consistency:v2")  # fikstür verisi
     assert kaynak_etiketi("x", ("warfarin-vitamin-k-consistency:v2",), DIKKAT) == KAYNAK_TASLAK_KURAL
@@ -224,7 +226,8 @@ def test_eczaci_onayi_bekleyen_kural_tam_onayli_gibi_gosterilmez() -> None:
     from src.medical_knowledge.medication_rules import eczaci_onayi_bekliyor_mu
     from src.medical_knowledge.provenance import load_rule_provenance
     from src.messages import KAYNAK_ECZACI_BEKLIYOR, KAYNAK_ONAYLI_KURAL, KAYNAK_TASLAK_KURAL
-    from src.quality.besin_karari import DIKKAT, kaynak_etiketi
+    from src.quality.besin_karari import DIKKAT
+    from src.quality.kaynak_etiketi import kaynak_etiketi
 
     bekleyen = [k for k in load_rule_provenance()["rules"] if eczaci_onayi_bekliyor_mu(k)]
     assert bekleyen  # fikstür verisi
