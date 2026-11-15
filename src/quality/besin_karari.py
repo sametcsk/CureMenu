@@ -24,7 +24,9 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
+from src import hibrit
 from src.messages import (
+    KURALSIZ_ILAC_NOTU, TASLAK_ILAC_GENEL_NOTU,
     AD_TANINMADI, ALERJI_ICERIK_BILINMIYOR,FISTIK_TURU_BELIRTILMEMIS, ECZACI_INCELEMESI_NOTU, INTOLERANS_LISTE_DISI, INTOLERANS_TUR_SOR, KAPSAM_BILINMIYOR, KAPSAM_TUR_BELIRSIZ, KBH_BESIN_DEGERLENDIR, TASLAK_KURAL_NOTU,
     HASTALIK_ALANI_DUZELT, ILAC_TANINMADI_GEREKCE, ILAC_TANINMADI_GEREKCE_ADSIZ, cozumsuz_profil_mesaji,
 )
@@ -360,7 +362,9 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
     metin = ", ".join([ad, *(_malzemeler(ad) or (_malzemeler(yalin) if ad != yalin else ()))])
     kesin = avoided_ingredients_in_text(metin, fc.hard_avoid_ingredients, fc.etiket_onekleri)
     temkin = avoided_ingredients_in_text(metin, fc.caution_ingredients)
-    ilac = check_medication_food_safety(list(ilaclar), metin, normalizer=normalizer)
+    # Görev 74: kimliği belli kuralsız ilaç ilaç denetimine verilmez (tanınmayan sayılmaz); kendi notunu aşağıda alır.
+    kuralsiz = {m.casefold() for m in getattr(fc, "kuralsiz_ilaclar", ())}
+    ilac = check_medication_food_safety([m for m in ilaclar if m.casefold() not in kuralsiz], metin, normalizer=normalizer)
     gerekce, kimlik = _gerekce(fc, kesin if kesin else temkin)
     # Tanınmayan ilaç, eşleşen başka bir ilacın `caution` kuralıyla maskelenmez ("Dikkat" değil "Emin değilim"; avoid yine "Kaçın").
     # Görev 72 K3: profil çözümü (`unresolved_medication_items`) de aynı sinyal — plan 422 iken kart gevşek kalamaz.
@@ -385,10 +389,14 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
     belirsiz = avoided_ingredients_in_text(metin, fc.belirsiz_ingredients)  # Görev 41 (M6): kural "unknown"
     if fc.tur_sorulacak and (kesin or fc.liste_disi_belirsiz):
         gerekce.append(INTOLERANS_TUR_SOR)  # Görev 44: genel "fruktoz" → tür sorulana kadar en sıkı seviye
+    # Görev 74: hibrit açıkken yalnız taslak kurallı ilaç (eşleşme yok, tanınmayan yok) çıkmaz üretmez; genel not aşağıda.
+    # Eşleşen bir kuralın kendisi "unknown" ise (başka ilaç) o belirsizlik bastırılmaz (bağımsız inceleme ORTA-1 kenar durumu).
+    taslak_genel = (hibrit.acik() and bool(ilac.get("taslak_kapsam_disi")) and not tanimayan_ilac
+                    and not any(r.get("severity") == "unknown" for r in ilac.get("matched_rules") or ()))
     if kesin or ilac["severity"] == "avoid":
         karar = KACIN
-    elif (cozumsuz or teyit or belirsiz or fc.liste_disi_belirsiz or ilac["severity"] == "unknown"
-          or ilac.get("taslak_kapsam_disi") or tanimayan_ilac):
+    elif (cozumsuz or teyit or belirsiz or fc.liste_disi_belirsiz or (ilac["severity"] == "unknown" and not taslak_genel)
+          or (ilac.get("taslak_kapsam_disi") and not taslak_genel) or tanimayan_ilac):
         karar = EMIN_DEGIL
         # Görev 44 (G3): listesi tam olmayan intolerans — listede olmayan besin "kısıt yok" olamaz.
         for etiket in fc.liste_disi_belirsiz:
@@ -438,6 +446,14 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
         kimlik.append(AD_TANINMADI_KURAL_KIMLIGI)
     else:
         karar, gerekce, kimlik = KISIT_YOK, [KISIT_YOK_NOTU], ["rules:no_match"]
+    # Görev 74 (kurucu kararı 16 Kas 2026): ilaç kaydı olan ama bu besin için kuralı olmayan kart "Kayıtlı kısıt bulunmadı"
+    # okunamaz: seviye en az Dikkat, ilaç adı taşımayan not. Kaçın'a dokunulmaz; Emin değilim'i gevşetmez.
+    genel_not = KURALSIZ_ILAC_NOTU if kuralsiz else TASLAK_ILAC_GENEL_NOTU if taslak_genel else None
+    if genel_not and karar != KACIN:
+        if karar == KISIT_YOK:
+            karar, gerekce, kimlik = DIKKAT, [], []
+        gerekce.append(genel_not)
+        kimlik.append("medication:kuralsiz" if kuralsiz else "medication:taslak_genel")
     kimlikler = {e.get("rule_id") for e in fc.evidence}
     yalin_fistik = {"allergy-peanut:v1", "allergy-pistachio:v1", "allergy-pine_nut:v1"} <= kimlikler  # üç tür birlikte = tür belirtilmemiş
     # Görev 64 inceleme ORTA-1: kombinasyon notu kartın kimliklerine değil besinin eşleştiği BÜTÜN kurallara bakar; kesin

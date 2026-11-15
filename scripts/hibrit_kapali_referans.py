@@ -23,6 +23,9 @@ from src.quality.food_constraints import resolve_food_constraints  # noqa: E402
 
 
 def main(cikti: str) -> None:
+    from src.config import settings
+
+    settings.HIBRIT_KATMAN = False  # referans KAPALI davranıştır (varsayılan açık)
     besinler, _ = taban.kirk_besin(taban.tarifler())
     vakalar = []
     for ad, profil in taban.PROFILLER.items():

@@ -32,6 +32,7 @@ from src.quality.turkce_eslestirici import YALIN_ETIKETI, normalize, terim_desen
 YALIN_ETIKETI_GORUNEN = " (yalın)"  # YALIN_ETIKETI'nin normalize öncesi yazımı; hard_avoid listesine sızmaz
 from src.quality.rule_engine import _contains_profile_alias, cozumle_profil, gecerli_onekler
 from src.rules.registry import load_food_constraint_registry, resolve_intolerances
+from src import hibrit
 from src.medical_knowledge.normalizer import canonical_medication_name
 
 
@@ -60,6 +61,8 @@ class ResolvedFoodConstraints:
     # Görev 50 (Y2/ORTA-1): profilin ALERJİ alanı dolu mu (kural, katalog ya da çapraz alan yolundan bağımsız).
     # Doluysa içeriği bilinmeyen besin tek besin kartında "kısıt yok" olamaz (besin_karari.alerji_profili).
     alerji_alani_dolu: bool = False
+    # Görev 74: kimliği belli ama kural tabanında kuralı olmayan ilaç kayıtları (yalnız hibrit açıkken; çözümsüz DEĞİL).
+    kuralsiz_ilaclar: tuple[str, ...] = ()
 
     def etiket_onekleri(self, terim: str) -> tuple[str, ...]:
         """Yasak terimi muaf tutan ürün etiketleri ("glutensiz ekmek"): profilin EŞLEŞTİĞİ grupların
@@ -276,6 +279,13 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
     # Görev 72 K3: tanınmayan ilaç hastalık/alerjiyle aynı yoldan çözümsüz öğedir (plan 422, menü doğrulanamadı).
     # Tanınma yalnız mevcut ilaç kataloğundan (`canonical_medication_name`); ifade listesi yok.
     ilac_cozumsuz = [m for m in medications if canonical_medication_name(m) is None]
+    # Görev 74: hibrit açıkken kimliği belli kuralsız ilaç çözümsüz öğe DEĞİL (kendi durumu); tanınmayan aynen kalır.
+    kuralsiz_ilac: list[str] = []
+    if hibrit.acik():
+        from src.hibrit.kimlik import kimligi_belli
+
+        kuralsiz_ilac = [m for m in ilac_cozumsuz if kimligi_belli(m)]
+        ilac_cozumsuz = [m for m in ilac_cozumsuz if m not in kuralsiz_ilac]
     unresolved.extend(ilac_cozumsuz)
 
     for value in diseases:
@@ -322,6 +332,7 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
         liste_disi_belirsiz=_dedupe(liste_disi_belirsiz),
         tur_sorulacak=_dedupe(tur_sorulacak),
         alerji_alani_dolu=bool(allergies),
+        kuralsiz_ilaclar=_dedupe(kuralsiz_ilac),
     )
 
 

@@ -1,6 +1,6 @@
 {
  "aciklama": "HIBRIT_KATMAN kapalı referansı (Görev 74 Aşama 1 T1); elle düzenlenmez, betikle üretilir.",
- "uretildigi_commit": "be9cdfe",
+ "uretildigi_commit": "9dad6f8",
  "besinler": [
   "Simit",
   "Poğaça (peynirli)",
@@ -2044,7 +2044,8 @@
      "karar": "Kaçın",
      "gerekce": [
       "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu.",
-      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir."
+      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir.",
+      "Bu uyarı kuralı uzman onayı bekliyor; temkinli tarafta tutuldu."
      ],
      "kural_kimlikleri": [
       "disease-celiac-gluten:v1",
@@ -2063,7 +2064,8 @@
      "karar": "Kaçın",
      "gerekce": [
       "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu.",
-      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir."
+      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir.",
+      "Bu uyarı kuralı uzman onayı bekliyor; temkinli tarafta tutuldu."
      ],
      "kural_kimlikleri": [
       "disease-celiac-gluten:v1",
@@ -2079,12 +2081,12 @@
     },
     {
      "yemek": "Menemen",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2092,16 +2094,16 @@
      ],
      "kombinasyon_notlari": [],
      "tur_sorulmali": false,
-     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+     "kaynak_etiketi": "Kayıtlı kural yok"
     },
     {
      "yemek": "Mercimek çorbası",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2109,7 +2111,7 @@
      ],
      "kombinasyon_notlari": [],
      "tur_sorulmali": false,
-     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+     "kaynak_etiketi": "Kayıtlı kural yok"
     },
     {
      "yemek": "Ezogelin çorbası",
@@ -2150,7 +2152,8 @@
      "karar": "Kaçın",
      "gerekce": [
       "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu.",
-      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir."
+      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir.",
+      "Bu uyarı kuralı uzman onayı bekliyor; temkinli tarafta tutuldu."
      ],
      "kural_kimlikleri": [
       "disease-celiac-gluten:v1",
@@ -2169,7 +2172,8 @@
      "karar": "Kaçın",
      "gerekce": [
       "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu.",
-      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir."
+      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir.",
+      "Bu uyarı kuralı uzman onayı bekliyor; temkinli tarafta tutuldu."
      ],
      "kural_kimlikleri": [
       "disease-celiac-gluten:v1",
@@ -2185,12 +2189,12 @@
     },
     {
      "yemek": "Kuru fasulye",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2198,16 +2202,16 @@
      ],
      "kombinasyon_notlari": [],
      "tur_sorulmali": false,
-     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+     "kaynak_etiketi": "Kayıtlı kural yok"
     },
     {
      "yemek": "Nohut yemeği",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2215,16 +2219,16 @@
      ],
      "kombinasyon_notlari": [],
      "tur_sorulmali": false,
-     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+     "kaynak_etiketi": "Kayıtlı kural yok"
     },
     {
      "yemek": "Etli taze fasulye",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2232,16 +2236,16 @@
      ],
      "kombinasyon_notlari": [],
      "tur_sorulmali": false,
-     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+     "kaynak_etiketi": "Kayıtlı kural yok"
     },
     {
      "yemek": "Zeytinyağlı taze fasulye",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2249,16 +2253,16 @@
      ],
      "kombinasyon_notlari": [],
      "tur_sorulmali": false,
-     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+     "kaynak_etiketi": "Kayıtlı kural yok"
     },
     {
      "yemek": "Karnıyarık",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2266,16 +2270,16 @@
      ],
      "kombinasyon_notlari": [],
      "tur_sorulmali": false,
-     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+     "kaynak_etiketi": "Kayıtlı kural yok"
     },
     {
      "yemek": "İmam bayıldı",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2283,7 +2287,7 @@
      ],
      "kombinasyon_notlari": [],
      "tur_sorulmali": false,
-     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+     "kaynak_etiketi": "Kayıtlı kural yok"
     },
     {
      "yemek": "İzmir köfte",
@@ -2321,12 +2325,12 @@
     },
     {
      "yemek": "Tavuk sote",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2334,7 +2338,7 @@
      ],
      "kombinasyon_notlari": [],
      "tur_sorulmali": false,
-     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+     "kaynak_etiketi": "Kayıtlı kural yok"
     },
     {
      "yemek": "Sulu köfte",
@@ -2358,7 +2362,8 @@
      "karar": "Kaçın",
      "gerekce": [
       "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu.",
-      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir."
+      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir.",
+      "Bu uyarı kuralı uzman onayı bekliyor; temkinli tarafta tutuldu."
      ],
      "kural_kimlikleri": [
       "disease-celiac-gluten:v1",
@@ -2374,12 +2379,12 @@
     },
     {
      "yemek": "tuz",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2408,12 +2413,12 @@
     },
     {
      "yemek": "yumurta",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2425,12 +2430,12 @@
     },
     {
      "yemek": "bal",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2442,12 +2447,12 @@
     },
     {
      "yemek": "muz",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2459,12 +2464,12 @@
     },
     {
      "yemek": "zeytinyağı",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2476,12 +2481,12 @@
     },
     {
      "yemek": "tarçın",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2495,7 +2500,8 @@
      "yemek": "yoğurt",
      "karar": "Dikkat",
      "gerekce": [
-      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir."
+      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir.",
+      "Bu uyarı kuralı uzman onayı bekliyor; temkinli tarafta tutuldu."
      ],
      "kural_kimlikleri": [
       "levothyroxine-absorption-timing:v2"
@@ -2510,12 +2516,12 @@
     },
     {
      "yemek": "karabiber",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2527,12 +2533,12 @@
     },
     {
      "yemek": "su",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2544,12 +2550,12 @@
     },
     {
      "yemek": "kakao",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2563,7 +2569,8 @@
      "yemek": "süt",
      "karar": "Dikkat",
      "gerekce": [
-      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir."
+      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir.",
+      "Bu uyarı kuralı uzman onayı bekliyor; temkinli tarafta tutuldu."
      ],
      "kural_kimlikleri": [
       "levothyroxine-absorption-timing:v2"
@@ -2580,7 +2587,8 @@
      "yemek": "yarım yağlı süt",
      "karar": "Dikkat",
      "gerekce": [
-      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir."
+      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir.",
+      "Bu uyarı kuralı uzman onayı bekliyor; temkinli tarafta tutuldu."
      ],
      "kural_kimlikleri": [
       "levothyroxine-absorption-timing:v2"
@@ -2595,12 +2603,12 @@
     },
     {
      "yemek": "soğan",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2614,7 +2622,8 @@
      "yemek": "süzme yoğurt",
      "karar": "Dikkat",
      "gerekce": [
-      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir."
+      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir.",
+      "Bu uyarı kuralı uzman onayı bekliyor; temkinli tarafta tutuldu."
      ],
      "kural_kimlikleri": [
       "levothyroxine-absorption-timing:v2"
@@ -2629,12 +2638,12 @@
     },
     {
      "yemek": "tahin",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2646,12 +2655,12 @@
     },
     {
      "yemek": "fıstık ezmesi",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2663,12 +2672,12 @@
     },
     {
      "yemek": "domates",
-     "karar": "Kayıtlı kısıt bulunmadı",
+     "karar": "Emin değilim",
      "gerekce": [
-      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
-      "rules:no_match"
+      "medication:taslak_kapsam_disi"
      ],
      "ilac_dipnotlari": [
       "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
@@ -2751,6 +2760,7 @@
      "gerekce": [
       "Hazır-işlenmiş gıdalar ve yumurta sarısı fosfor yükü nedeniyle böbrek hastalığında sınırlanır; miktarı diyetisyeninle belirle.",
       "Warfarin kullanıyorsanız K vitamini içeren besinleri tamamen kesmek yerine tüketim miktarını düzenli ve tutarlı tutmanız gerekebilir.",
+      "Bu uyarı kuralı uzman onayı bekliyor; temkinli tarafta tutuldu.",
       "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
@@ -2992,6 +3002,7 @@
      "karar": "Emin değilim",
      "gerekce": [
       "Warfarin kullanıyorsanız K vitamini içeren besinleri tamamen kesmek yerine tüketim miktarını düzenli ve tutarlı tutmanız gerekebilir.",
+      "Bu uyarı kuralı uzman onayı bekliyor; temkinli tarafta tutuldu.",
       "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [
@@ -3030,6 +3041,7 @@
      "karar": "Emin değilim",
      "gerekce": [
       "Warfarin kullanıyorsanız K vitamini içeren besinleri tamamen kesmek yerine tüketim miktarını düzenli ve tutarlı tutmanız gerekebilir.",
+      "Bu uyarı kuralı uzman onayı bekliyor; temkinli tarafta tutuldu.",
       "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
      ],
      "kural_kimlikleri": [

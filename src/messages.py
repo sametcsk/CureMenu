@@ -559,6 +559,20 @@ KAYNAK_STANDART_TARIF = "Standart tarif ({durum})"  # tarifin `durum` alanı (da
 # Kurucu kararı (15 Kas 2026): uzman onayı olmayan alerji/intolerans kuralında etiket kullanıcının kaydına dayanır;
 # anahtar kuralın `kisit_turu` alanıdır (src/rules/food_constraints.json). Onay iddiası yok, "taslak" da gösterilmez.
 KAYNAK_KAYIT_ETIKETLERI = {"alerji": "Alerji kaydına göre", "intolerans": "İntolerans kaydına göre"}
+# Görev 74 Aşama 1 adım 3 (hibrit açıkken): ilacın kuralı yok ya da kuralları onay bekliyor ve bu besinle eşleşmedi.
+# Notlar ADSIZ (ilaç adı taşımaz: kart LLM'e de gider); seviye söylemez, doz/ilaç değişikliği önermez.
+KAYNAK_GENEL_BILGI = "Genel bilgi"
+#   Kurucu kararı (16 Kas 2026): kartta "Kayıtlı kısıt bulunmadı" okunmaz; seviye "Dikkat", ilk cümle başlık işlevi görür.
+KURALSIZ_ILAC_NOTU = (
+    "İlaç kaydın var, bu yemek için kayıtlı kural yok. Bu bir onay değildir: kullandığın ilaçlardan biri için kural "
+    "tabanımızda besin etkileşimi kuralı bulunmuyor. İlacın besinlerle etkileşimini eczacına ya da hekimine sor."
+)
+TASLAK_ILAC_GENEL_NOTU = (
+    "İlaç kaydın var, bu yemek için onaylı kural yok. Bu bir onay değildir: kullandığın ilaçlardan birinin besin "
+    "etkileşimi kuralları henüz uzman onayından geçmedi ve bu yemek o kurallarla eşleşmedi. Eczacına ya da hekimine sor."
+)
+ILAC_TEYIT_GECERSIZ = "Bu eşleme kaydedilemedi: yalnız önerdiğimiz etken maddeyi, profilindeki kayıt için onaylayabilirsin."
+ILAC_TEYIT_KAPALI = "İlaç adı eşleme şu anda kullanılamıyor."
 KARTLAR_ORTAK_NOT = "Bu kararların hepsi için geçerli: {notlar}"
 KARTLAR_KISMI_NOT = "{yemekler} için: {notlar}"
 

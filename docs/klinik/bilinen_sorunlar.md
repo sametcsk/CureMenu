@@ -15,6 +15,10 @@ Gerçek kullanıcıya açılmadan önce hepsi kapanmalı. Kaynak: `docs/operasyo
   - 18 alerji + 1 intolerans kuralında (`src/rules/food_constraints.json`) `durum`/`onaylayan` yok; kayıt "kurucu geçici kısıtlama, uzman onayı bekliyor" (`data/catalog_decisions.provenance.json`).
   - Bu kartlarda kullanıcı etiketi "Alerji kaydına göre" / "İntolerans kaydına göre" (`kisit_turu` alanından); "Taslak kural" gösterilmez, "Diyetisyen onaylı" yazılmaz. İç durum değişmedi.
   - Tek seferlik onay listesi: `docs/klinik/husna_sorular_2.md` → "19. Tek seferlik onay listesi".
+- **(e) Kuralsız / onaysız ilaçta yanlış güvence (Görev 74 Aşama 1 adım 3, kurucu kararı 16 Kas 2026):**
+  - Hibrit açıkken kimliği belli kuralsız ilaç (ör. amlodipin) ve yalnız taslak kurallı ilaç + eşleşmeyen besin (ör. amlodipin + greyfurt) artık "Kayıtlı kısıt bulunmadı" değil **"Dikkat"** + "İlaç kaydın var, bu yemek için kayıtlı kural yok…" notu (ilaç adı taşımaz; etiket "Genel bilgi"). Ama kural tabanında bu etkileşimler HÂLÂ yok: gerçek etkileşim bilgisi eksik.
+  - Kapanış koşulu: 5. adımdaki genel bilgi metni bu örnekleri (amlodipin + greyfurt dahil) kapsamalı ve kapattığı örneklerle test yazılmalı; kapanmayan örnek varsa bu madde açık kalır.
+  - Ayrıca: `kural_taslak_mi` anahtarsız kuralı taslak sayar (warfarin/levotiroksin/siprofloksasin zamanlama kuralları); ayar KAPALIYKEN bu üç ilaçta eşleşmeyen besin "Emin değilim" (sıkılaşma). Onay kaydı uydurulmadı; onay Hüsna'dan gelince `onaylayan` yazılır.
 
 ## Görev 74 Aşama 0 (d) — kurucu kararı bekleyen: anahtarsız ilaç kuralları kapsam açıyor (15 Kas 2026)
 - Önceden var olan davranış; bu dal değiştirmedi. Bağımsız inceleme (2. tur, ORTA) buldu.

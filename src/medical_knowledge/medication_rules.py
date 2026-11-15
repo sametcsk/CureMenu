@@ -73,12 +73,12 @@ def rules_for_medication(normalized_name: str | None) -> list[MedicationFoodRule
 
 
 def kural_taslak_mi(rule_id: str) -> bool:
-    """Kural bazında: kanıt kaydı yok (fail-closed) ya da `onaylayan` anahtarı var ve boş → taslak.
-    Anahtar yoksa (eski onaylı kural) ya da dolu ise onaylı."""
+    """Kural bazında: onay YALNIZ dolu `onaylayan` ile. Kanıt kaydı yok, anahtar yok ya da boş → taslak (fail-closed).
+    Görev 74 Aşama 1 adım 3 (kurucu kararı, seçenek 2): anahtarsız "eski onaylı" sayılmaz; onay kaydı uydurulmaz."""
     kayit = get_rule_provenance(rule_id)
     if not isinstance(kayit, dict):
         return True
-    return "onaylayan" in kayit and not kayit["onaylayan"]
+    return not str(kayit.get("onaylayan") or "").strip()
 
 
 def kural_metni(kural: dict[str, Any]) -> str:

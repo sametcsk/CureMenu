@@ -6,6 +6,15 @@ aynı besine birden çok kural → en sıkı seviye. Levotiroksin: FDA etiketi �
 """
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def _hibrit_kapali(monkeypatch):
+    """Görev 74: bu dosya KAPALI (bugünkü) davranışı kilitler; hibrit açık davranışı tests/test_hibrit_74.py'dedir."""
+    from src.config import settings
+
+    monkeypatch.setattr(settings, "HIBRIT_KATMAN", False)
+
+
 from src.medical_knowledge import medication_rules
 from src.medical_knowledge.medication_rules import (
     MedicationFoodRule, highest_severity, kapsam_onayli_mi, kural_taslak_mi, match_rules, taslak_ilac_mi,
@@ -45,9 +54,10 @@ def _kural(rid: str, seviye: str, terim: str = "elma") -> MedicationFoodRule:
 
 # --- Satır 1: eşleşen ONAYLI kural → seviyesi (taslak notu yok) -------------------------------------
 def test_eslesen_onayli_kural_seviyesini_verir():
-    assert not kural_taslak_mi(ONAYLI_KURAL)
-    kart = _karar("levotiroksin", "süt")
-    assert kart.karar == DIKKAT and ONAYLI_KURAL in kart.kural_kimlikleri
+    # Görev 74 (kurucu kararı): anahtarsız zamanlama kuralı artık TASLAK sayılır; onaylı eşleşme örneği Hüsna onaylı soya kuralı.
+    assert kural_taslak_mi(ONAYLI_KURAL) and not kural_taslak_mi(SOYA_KURALI)
+    kart = _karar("levotiroksin", "soya unu")
+    assert kart.karar == DIKKAT and SOYA_KURALI in kart.kural_kimlikleri
     assert TASLAK_KURAL_NOTU not in kart.gerekce
 
 
@@ -95,10 +105,11 @@ def test_taslak_onayli_kurali_yumusatmaz_gercek_veri():
 # --- Satır 4: eşleşme yok + en az bir onaylı kural → mevcut onaylı davranış ---------------------------
 @pytest.mark.parametrize("besin", ["pirinç", "kahve", "elma", "tavuk"])
 def test_karisik_ilacta_eslesmeyen_besin_onayli_davranis(besin):
-    assert not taslak_ilac_mi("levotiroksin")
+    # Görev 74: zamanlama kuralı anahtarsızdı (kapsam açıyordu); taslak sayılınca levotiroksin kapalı modda "Emin değilim".
+    assert taslak_ilac_mi("levotiroksin")
     sonuc = check_medication_food_safety(["levotiroksin"], besin)
-    assert sonuc["severity"] == "safe" and not sonuc["taslak_kapsam_disi"]
-    assert _karar("levotiroksin", besin).karar == KISIT_YOK
+    assert sonuc["severity"] == "unknown" and sonuc["taslak_kapsam_disi"]
+    assert _karar("levotiroksin", besin).karar == EMIN_DEGIL
 
 
 # --- Satır 5: eşleşme yok + tüm kurallar taslak → "Emin değilim" (26-2b aynen) -----------------------
@@ -136,8 +147,8 @@ def test_kismen_onayli_ilac_kural_bazinda_tutarli():
         assert taslak_ilac_mi(ilac["id"]) == (bool(kapsamsiz) and all(kapsamsiz)), ilac["id"]
         if len(set(durumlar)) > 1:
             kismen.append(ilac["id"])
-    # Görev 44: levotiroksin kuralları Hüsna onayıyla tamamlandı; kısmen onaylı ilaç kalmadı.
-    assert kismen == []  # yeni kısmen onaylı ilaç bilinçli (Hüsna formuna) eklenmeli
+    # Görev 74: anahtarsız kurallar taslak sayıldı; kısmen onaylı ilaçlar bunlar (onay kaydı uydurulmadı).
+    assert set(kismen) == {"warfarin", "levothyroxine"}  # yeni kısmen onaylı ilaç bilinçli (Hüsna formuna) eklenmeli
 
 
 # --- Levotiroksin kuralları: kaynak ve kapsam -----------------------------------------------------------
@@ -160,7 +171,7 @@ def test_levotiroksin_taslak_terimleri_eslesir(besin):
 def test_levotiroksin_kahve_ve_alakasiz_kuralsiz(besin):
     """Kahve etikette YOK: kural yazılmaz (kanıtsız kural eklenmez)."""
     sonuc = check_medication_food_safety(["levotiroksin"], besin)
-    assert sonuc["matched_rules"] == [] and sonuc["severity"] == "safe"
+    assert sonuc["matched_rules"] == [] and sonuc["severity"] == "unknown"  # Görev 74: ilaç taslak → eşleşmeyen besin bilinmiyor
 
 
 def test_levotiroksin_avoid_degil():
@@ -169,13 +180,11 @@ def test_levotiroksin_avoid_degil():
 
 
 def test_karisik_ilacta_eslesmeyen_besin_kartinda_onay_degildir_notu_kalir():
-    """Onaylı kural eşleşmeyen besinde 'kısıt yok' çıkar, ama kart bunun onay olmadığını söylemeye devam eder."""
-    from src.quality.besin_karari import KISIT_YOK_NOTU
-
+    """Görev 74: levotiroksin artık tam onaylı kapsam açmıyor; eşleşmeyen besinde kapalı modda "Emin değilim" + uzman onayı notu."""
     sonuc = check_medication_food_safety(["levotiroksin"], "kahve")
-    assert sonuc["severity"] == "safe" and not sonuc["needs_professional_review"]
+    assert sonuc["severity"] == "unknown" and sonuc["needs_professional_review"]
     kart = _karar("levotiroksin", "kahve")
-    assert kart.karar == KISIT_YOK and KISIT_YOK_NOTU in kart.gerekce and "onay değildir" in KISIT_YOK_NOTU
+    assert kart.karar == EMIN_DEGIL and "medication:taslak_kapsam_disi" in kart.kural_kimlikleri
 
 
 def test_soya_kurali_husna_onayli_madde_7_gevsemedi_41():

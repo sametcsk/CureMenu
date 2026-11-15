@@ -13,8 +13,9 @@ from functools import lru_cache
 
 from src.medical_knowledge.medication_rules import eczaci_onayi_bekliyor_mu, kural_taslak_mi
 from src.medical_knowledge.provenance import get_rule_provenance
-from src.messages import (
-    KAYNAK_ECZACI_BEKLIYOR, KAYNAK_KAYIT_ETIKETLERI, KAYNAK_KURAL_YOK, KAYNAK_ONAYLI_KURAL, KAYNAK_STANDART_TARIF,
+_GENEL_BILGI_KIMLIKLERI = frozenset({"medication:kuralsiz", "medication:taslak_genel"})
+from src.messages import (  # noqa: E402
+    KAYNAK_GENEL_BILGI, KAYNAK_ECZACI_BEKLIYOR, KAYNAK_KAYIT_ETIKETLERI, KAYNAK_KURAL_YOK, KAYNAK_ONAYLI_KURAL, KAYNAK_STANDART_TARIF,
     KAYNAK_TASLAK_KURAL,
 )
 from src.quality.besin_karari import _YOKSUN_SIFAT, KISIT_YOK
@@ -32,6 +33,8 @@ def _besin_kurallari() -> dict[str, dict]:
 
 def _kimlik_kaynagi(kimlik: str) -> tuple[int, str]:
     """(sıra, etiket); küçük sıra = zayıf dayanak. Kural kaydı değilse (motorun boşluk kimliği) en zayıfı."""
+    if kimlik in _GENEL_BILGI_KIMLIKLERI:  # Görev 74: ilaç kaydı var, kural yok/onaysız → dayanak "Genel bilgi"
+        return 0, KAYNAK_GENEL_BILGI
     besin = _besin_kurallari().get(kimlik)
     if besin is not None:
         if besin.get("durum") == "diyetisyen_onayli" and besin.get("onaylayan"):

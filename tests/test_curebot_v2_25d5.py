@@ -221,7 +221,7 @@ def test_karar_08_bilinmeyen_ilac_kbh_ek_metin(client, sahte_llm, monkeypatch):
 
 def test_emin_degilim_eki_profilde_olmayan_uyariyi_eklemez(client, sahte_llm, monkeypatch):
     _bilgi_niyeti(monkeypatch)
-    tb = _tb(client, "5558800021", "Emin Iki", ilaclar=["Lisinopril"])
+    tb = _tb(client, "5558800021", "Emin Iki", ilaclar=["Tansiyon ilacı"])  # Görev 74: Lisinopril artık kimliği belli kuralsız
     sahte_llm.kuyruk = [ARAC("besin_karar", adlar=["muz"]), "Muz tüketimi konusunda emin değilim."]
     s = calistir(tb, "Muz yenir mi?")  # 50b Y2: bkz. üstteki test
     assert CUREBOT_V2_EMIN_DEGIL_EKI in s.reply and MEDICATION_GUIDANCE in s.reply and KIDNEY_GUIDANCE not in s.reply

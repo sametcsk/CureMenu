@@ -6,6 +6,15 @@ from pathlib import Path
 
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def _hibrit_kapali(monkeypatch):
+    """Görev 74: bu dosya KAPALI (bugünkü) davranışı kilitler; hibrit açık davranışı tests/test_hibrit_74.py'dedir."""
+    from src.config import settings
+
+    monkeypatch.setattr(settings, "HIBRIT_KATMAN", False)
+
+
 from src.medical_knowledge.medication_rules import (
     eczaci_onayi_bekliyor_mu, kapsam_onayli_mi, kural_taslak_mi, match_rules, taslak_ilac_mi,
 )
@@ -380,4 +389,6 @@ def test_hindistancevizi_bitisik_levotiroksinde_kisit_yok(besin):
     """Levotiroksin kuralı cevizle ilgili; bitişik yazımda kısıt yok (doğru). Boşluklu "hindistan cevizi"nin ceviz
     kuralını tetiklemesi kabul edilmiş fail-closed FP'dir (Görev 37-4), eşleştirici/ilaç kuralı değişmedi.
     "sütü" biçiminde Dikkat, ayrı süt kuralından gelir ve bu testin dışındadır."""
-    assert _karar({"ilaclar": ["levotiroksin"]}, besin).karar not in {KACIN, DIKKAT, EMIN_DEGIL}
+    # Görev 74: levotiroksin taslak sayılınca eşleşmeyen besin "Emin değilim" olur; kilit artık ceviz KURALININ tetiklenmemesidir.
+    kart = _karar({"ilaclar": ["levotiroksin"]}, besin)
+    assert kart.karar not in {KACIN, DIKKAT} and "levothyroxine-walnut-absorption:v1" not in kart.kural_kimlikleri
