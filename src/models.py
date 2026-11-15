@@ -558,6 +558,7 @@ class MenuSonucu(BaseModel):
     yemekler: list[MenuSonucYemegi] = Field(default_factory=list)
     tanimlanamayan_profil: list[str] = Field(default_factory=list)
     tanimlanamayan_ilac: list[str] = Field(default_factory=list)  # Görev 72 K3: tanimlanamayan_profil'in ilaç alt kümesi
+    teknik_hata: bool = False  # Görev 74 (f): "dogrulanamadi" LLM şema hatasından mı (enjeksiyon/okunamadı beyanı değil)
 
 
 class WeeklyPlanDay(BaseModel):

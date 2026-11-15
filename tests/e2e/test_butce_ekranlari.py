@@ -177,7 +177,11 @@ def test_e_kbh_kalori_halkasi_yok_sodyum_var(butce_sayfasi, e2e_base_url: str) -
 
     _goruntu(page, "kbh_karti.png")
     assert page.locator("#budgetSummary svg").count() == 0
-    assert "hekim/diyetisyen" in page.locator("[data-kalori-yok]").text_content()
+    # Görev 74 Aşama 0 (a): KBH engeli uzman metnini alır (biyometri yönlendirmesi ve düğme yok).
+    from src.messages import HEDEF_UZMANLA_BELIRLE
+
+    assert HEDEF_UZMANLA_BELIRLE in page.locator("[data-kalori-yok]").text_content()
+    assert page.locator("[data-kalori-eylem]").count() == 0
     assert page.locator("#budgetSummary [role=progressbar]").count() == 1
     assert "Sınır belirlenmedi — hekiminize danışın" in page.locator("#budgetSummary").text_content()
     assert "Sınırlar diyetisyen onayı bekliyor." in page.locator("[data-taslak-notu]").text_content()

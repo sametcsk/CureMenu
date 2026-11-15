@@ -31,6 +31,7 @@
         curebotAc: 'CureBot ile konuş',
         yurtdisiAciklama: 'CureBot, verilerin yurt dışındaki yapay zekâ hizmetiyle işlenmesi için açık rıza ister. Rıza vermeden de bütçeni kullanmaya devam edebilirsin.',
         rizaAc: 'Rıza ayarlarını aç',
+        profilGuncelle: 'Profilimi güncelle',
     });
     // Sabit, nötr cümleler (Görev 23c): yalnız hangi dilimde yoğunlaştığını söyler; telafi/yargı yok.
     const DILIM_NOTU = Object.freeze({
@@ -176,25 +177,39 @@
             const m = h('div', 'min-w-0 flex-1 rounded-lg bg-surface-container-low p-4', null, { 'data-kalori-yok': '' });
             m.appendChild(h('p', 'text-sm font-bold', 'Kalori'));
             m.appendChild(h('p', 'text-sm', hedef.kcal_mesaj || ''));
+            // Görev 74 (a): yalnız kullanıcının giderebileceği engelde (API `kcal_eylem`) profil düğmesi.
+            if (hedef.kcal_eylem === 'profil_guncelle' && typeof window.switchTab === 'function') {
+                const dugme = h('button', 'btn-secondary mt-2 px-4 py-2 text-sm font-bold', METIN.profilGuncelle,
+                    { type: 'button', 'data-kalori-eylem': 'profil_guncelle' });
+                dugme.addEventListener('click', () => window.switchTab('profile'));
+                m.appendChild(dugme);
+            }
             satir.appendChild(m);
         }
         satir.appendChild(sodyumCubugu(t, hedef, d.sodyum_asimi));
         kok.appendChild(satir);
         if (t.alt_sinir) kok.appendChild(h('p', 'mt-3 text-xs text-on-surface-variant', METIN.altSinir));
 
+        // Görev 74 (b): gösterge yalnız sınırı tanımlıysa, API sınır notu verdiyse ya da tüketim verisi varsa çizilir;
+        // sınırsız + verisiz kutu ("Veri henüz yok") anlam taşımaz, gizlenir. Değer yine 0 yazılmaz.
         const ek = h('dl', 'mt-4 grid gap-2 text-sm sm:grid-cols-2');
-        const kalem = (ad, metin) => {
-            const k = h('div', 'quiet-card p-3');
+        const kalem = (anahtar, ad, metin) => {
+            const k = h('div', 'quiet-card p-3', null, { 'data-gosterge': anahtar });
             k.appendChild(h('dt', 'font-bold', ad));
             k.appendChild(h('dd', 'text-on-surface-variant', metin));
             ek.appendChild(k);
         };
+        const veriVar = (blok) => !!blok && blok.durum !== 'bilinmiyor' && blok.tuketilen_mg != null;
         const pot = hedef.potasyum_mg_ust || {};
-        const potMetni = mineralMetni(d.potasyum, pot.deger);
-        kalem('Potasyum', pot.deger == null && hedef.potasyum_mesaj ? `${potMetni}. ${METIN.potasyumKBH}` : potMetni);
-        kalem('Fosfor', mineralMetni(d.fosfor, null));
-        kalem('Eklenmiş şeker', METIN.veriYok);  // toplam şekerle doldurulmaz: veri yok
-        kok.appendChild(ek);
+        if (pot.deger != null || hedef.potasyum_mesaj || veriVar(d.potasyum)) {
+            const potMetni = mineralMetni(d.potasyum, pot.deger);
+            kalem('potasyum', 'Potasyum', pot.deger == null && hedef.potasyum_mesaj ? `${potMetni}. ${METIN.potasyumKBH}` : potMetni);
+        }
+        if (veriVar(d.fosfor)) kalem('fosfor', 'Fosfor', mineralMetni(d.fosfor, null));
+        const seker = hedef.eklenmis_seker_g_ust || {};
+        // Tüketim tarafı toplam şekerle doldurulmaz (veri yok); yalnız sınır tanımlıysa gösterilir.
+        if (seker.deger != null) kalem('seker', 'Eklenmiş şeker', `${METIN.veriYok} · sınır ${sayi(seker.deger)} g`);
+        if (ek.children.length) kok.appendChild(ek);
 
         const taslak = [hedef.sodyum_mg_ust, hedef.potasyum_mg_ust, hedef.eklenmis_seker_g_ust].some((x) => x && x.taslak)
             || String(hedef.tablo_durumu || '').startsWith('taslak');

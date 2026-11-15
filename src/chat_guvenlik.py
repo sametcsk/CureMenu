@@ -27,7 +27,7 @@ from src.quota_gate import tavan_hatasinda_iade_et
 from src.logger import get_logger
 from src.messages import (
     CIKIS_GUVENLI_DEGIL, KAYIT_SOHBETTEN_YAPILMAZ, KISI_BESIN_BELIRSIZ, LLM_GUNLUK_TAVAN_ASILDI, NOTR_HATA_CEVABI, NOTR_HATA_KART_NOTU, SOHBET_AYRISTIRILAMADI,
-    TAHLIL_YORUMLANMAZ, UYGUNLUK_BESIN_BULUNAMADI, butce_gun_cevabi, karar_kisa_cevabi,
+    TAHLIL_YORUMLANMAZ, UYGUNLUK_BESIN_BULUNAMADI, butce_gun_cevabi, karar_kisa_cevabi, ortak_gerekceleri_ayir,
 )
 from src.quality.besin_karari import (
     AD_TANINMADI_KURAL_KIMLIGI, ALERJI_ICERIK_KURAL_KIMLIGI, DIKKAT, EMIN_DEGIL, KACIN, KBH_KURAL_KIMLIGI, KISIT_YOK,
@@ -191,7 +191,9 @@ def kisit_kartlari(tg: TurGuvenligi) -> list[KararKarti]:
 
 
 def kart_olayi(kartlar) -> dict:
-    return {"kartlar": _kbh_kartlarini_grupla([k.sozluk() for k in kartlar])}
+    # Görev 74 (c): her kartta aynı olan (profil düzeyi) gerekçe bir kez `ortak_notlar`'da; karar/kimlik aynen.
+    notlar, sade = ortak_gerekceleri_ayir(_kbh_kartlarini_grupla([k.sozluk() for k in kartlar]))
+    return {"kartlar": sade, "ortak_notlar": notlar}
 
 
 def kart_metni(tg: TurGuvenligi, kartlar) -> str:

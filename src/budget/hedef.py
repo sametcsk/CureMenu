@@ -4,10 +4,10 @@ from __future__ import annotations
 from typing import Any
 
 from src.messages import (
-    BUTCE_KALORI_HEDEFI_BELIRLENMEDI, BUTCE_POTASYUM_SINIR_BELIRLENMEDI, BUTCE_SINIR_DIYETISYEN, BUTCE_SINIR_DURUM_ADLARI,
-    BUTCE_SINIR_GENEL, BUTCE_SINIR_HASTALIK, BUTCE_SINIR_HASTALIK_ADLARI,
+    BUTCE_POTASYUM_SINIR_BELIRLENMEDI, BUTCE_SINIR_DIYETISYEN, BUTCE_SINIR_DURUM_ADLARI,
+    BUTCE_SINIR_GENEL, BUTCE_SINIR_HASTALIK, BUTCE_SINIR_HASTALIK_ADLARI, HEDEF_ENGEL_METINLERI, hedef_engel_metni,
 )
-from src.quality.metabolic import KaloriSinirlari, hesapla_metabolik_hedef
+from src.quality.metabolic import ENGEL_BIYOMETRI_ONAYSIZ, KaloriSinirlari, hesapla_metabolik_hedef
 from src.rules.daily_limits import KAYNAK_DIYETISYEN, gunluk_sinirlari_coz, hastalik_kodlari, katla, yukle_gunluk_sinirlar
 
 # Hipoglisemi riski taşıyan ilaç terimleri (insülin, sülfonilüre, glinid; marka adları dahil). Diyabet + bunlardan biri
@@ -60,13 +60,17 @@ def gunluk_hedef(
     """
     metabolik = hesapla_metabolik_hedef(uye, sinirlar)
     kcal = metabolik.hedef_kcal if metabolik.hesaplanabilir else None
+    # Görev 74 (a): mesaj engel kodundan (profil hedef kartıyla aynı metin); eylem yalnız kullanıcının giderebileceği engelde.
+    kcal_mesaj = None if kcal is not None else hedef_engel_metni(metabolik.engel_nedenleri)
+    kcal_eylem = "profil_guncelle" if kcal is None and kcal_mesaj == HEDEF_ENGEL_METINLERI[ENGEL_BIYOMETRI_ONAYSIZ] else None
     limitler = gunluk_sinirlari_coz(uye.get("hastaliklar") or [], kcal, override)
     for alan in ("sodyum_mg_ust", "eklenmis_seker_g_ust", "potasyum_mg_ust"):
         limitler[alan]["kaynak_etiketi"] = sinir_kaynak_etiketi(alan, limitler[alan], limitler["eslesen_hastaliklar"])
     return {
         "kcal": kcal,
         "kcal_belirlendi": kcal is not None,
-        "kcal_mesaj": None if kcal is not None else BUTCE_KALORI_HEDEFI_BELIRLENMEDI,
+        "kcal_mesaj": kcal_mesaj,
+        "kcal_eylem": kcal_eylem,
         "engel_nedenleri": list(metabolik.engel_nedenleri),
         "sodyum_mg_ust": limitler["sodyum_mg_ust"],
         "eklenmis_seker_g_ust": limitler["eklenmis_seker_g_ust"],

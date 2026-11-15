@@ -110,9 +110,14 @@ def menu_guvenlik_kutusu(analysis: str, safety: dict) -> str:
 
     if not safety.get("reasons") and not safety.get("warning"):
         return analysis
-    kartlar = list(safety.get("kartlar") or [])
+    from src.messages import ortak_gerekceleri_ayir
+
+    # Görev 74 (c): birden çok kartta aynı gerekçe bir kez (hangi besinler için), kartlardan önce; karar/kimlik aynen.
+    ham = [{**k, "gerekce": format_rule_risks_for_user(list(dict.fromkeys(k.get("gerekce") or [])))}
+           for k in safety.get("kartlar") or []]
+    notlar, kartlar = ortak_gerekceleri_ayir(ham)
     kart_adlari = [normalize_catalog_text(k["yemek"]) for k in kartlar]
-    satirlar: dict[tuple, str] = {}
+    satirlar: dict[tuple, str] = {("ortak", n): n for n in notlar}
     for k in kartlar:
         gerekce = " ".join(format_rule_risks_for_user(list(dict.fromkeys(k.get("gerekce") or []))))
         satirlar.setdefault(("kart", normalize_catalog_text(k["yemek"])), f"{k['yemek']}: {k['karar']}" + (f" — {gerekce}" if gerekce else ""))

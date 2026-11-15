@@ -11,6 +11,18 @@ Gerçek kullanıcıya açılmadan önce hepsi kapanmalı. Kaynak: `docs/operasyo
   - Gemini fiyat sayfası (aistudio.google.com/docs/pricing, 15 Kas 2026) ücretsiz katman için "Used to improve our products: Yes", ücretli için "No" diyor.
   - Bugün üretim `gemini-3.1-flash-lite` ücretsiz katmanda (Görev 67 kotası: `free_tier_requests, limit: 500`).
   - Sağlık bağlamı taşıyan her çağrı ücretli katmana geçmeden gerçek kullanıcıya açılamaz.
+- **(d) Alerji/intolerans kurallarının uzman onayı (Görev 74 Aşama 0 (d), kurucu kararı 15 Kas 2026):**
+  - 18 alerji + 1 intolerans kuralında (`src/rules/food_constraints.json`) `durum`/`onaylayan` yok; kayıt "kurucu geçici kısıtlama, uzman onayı bekliyor" (`data/catalog_decisions.provenance.json`).
+  - Bu kartlarda kullanıcı etiketi "Alerji kaydına göre" / "İntolerans kaydına göre" (`kisit_turu` alanından); "Taslak kural" gösterilmez, "Diyetisyen onaylı" yazılmaz. İç durum değişmedi.
+  - Tek seferlik onay listesi: `docs/klinik/husna_sorular_2.md` → "19. Tek seferlik onay listesi".
+
+## Görev 74 Aşama 0 (d) — kurucu kararı bekleyen: anahtarsız ilaç kuralları kapsam açıyor (15 Kas 2026)
+- Önceden var olan davranış; bu dal değiştirmedi. Bağımsız inceleme (2. tur, ORTA) buldu.
+- `kural_taslak_mi` (`src/medical_knowledge/medication_rules.py:75-81`) `onaylayan` ANAHTARI olmayan kaydı "eski onaylı" sayar → `kapsam_onayli_mi` True → `taslak_ilac_mi` False.
+- Anahtarsız kurallar: `warfarin-vitamin-k-consistency:v2`, `levothyroxine-absorption-timing:v2`, `ciprofloxacin-dairy-alone-timing:v2` (`clinical_review_status: pending`).
+- Sonuç: siprofloksasinin tek karar kuralı anahtarsız → siprofloksasin + elma "Kayıtlı kısıt bulunmadı" (Emin değilim değil). Levotiroksinde kapsamı yalnız anahtarsız zamanlama kuralı açıyor (diğer 4 kural eczacı bekliyor).
+- Kart etiketi artık bu kuralları "Taslak kural" gösteriyor (onay yalnız dolu `onaylayan` ile söylenir); karar ise onaylı davranışta → etiket ile kapsam kararı tutarsız.
+- Seçenekler: (1) bu üç kurala onay kaydı (`onaylayan`) yazmak (kimin onayıyla?); (2) `kural_taslak_mi` anahtarsızı taslak saysın (sıkılaştırma: eşleşmeyen besin "Emin değilim"; `tests/test_kural_bazli_taslak_36.py` etkilenir).
 
 ## Görev 72 — açık kalanlar (15 Kas 2026)
 - **Plan üretiminde akış (streaming) yok (K6, bu görevin kapsamı dışında, kurucu kararı 6):** haftalık plan tek LLM çağrısında ~2000 çıktı token'ı üretiyor; kullanıcı sonucun tamamını bekliyor (kurucu oturumunda 10,6–87,9 sn). Plan süresinin %93'ü bu tek çağrı. Gömme modeli artık açılışta ısınıyor: ilk istek 7,84 sn → 0,13 sn (`.tmp/reports/g72_k6_once.txt`, `g72_k6_sonra.txt`). LLM gecikmesi aynen duruyor. Ayrı görev: plan akışı (gün gün SSE) ve/veya yedek sağlayıcı. Kaynak: `docs/operasyon/elle_test_72_teshis.md` K6.

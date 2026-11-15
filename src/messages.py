@@ -93,6 +93,11 @@ MENU_ANALIZ_DOGRULANAMADI = (
     "Menü analizi şu anda doğrulanamadı; hiçbir yemek uygun olarak sınıflandırılmadı. "
     "Lütfen tekrar deneyin ya da sipariş öncesi garsona kısıtlarınızı bildirin."
 )
+# Görev 74 (f, P4): menü yorumlayıcısı (LLM) şemalı çıktı veremedi → teknik hata; sınıflandırma yine yok (fail-closed).
+MENU_TEKNIK_HATA = (
+    "Menü şu anda teknik bir sorun nedeniyle analiz edilemedi; bu, menüdeki yemeklerle ilgili bir değerlendirme değil. "
+    "Hiçbir yemek sınıflandırılmadı. Birazdan tekrar deneyin ya da sipariş öncesi garsona kısıtlarınızı bildirin."
+)
 MENU_NOTU = (
     "Not: Bu analiz genel beslenme rehberi niteliğindedir, tıbbi tavsiye yerine geçmez. "
     "Sipariş vermeden önce kısıtlarınızı garsona veya restoran yetkilisine bildirin."
@@ -123,9 +128,10 @@ KAPSAM_BILINMIYOR = ("Bu besin çok bileşenli ya da içeriği kural tabanında 
 KAPSAM_TUR_BELIRSIZ = ("Bu besinin türü ya da olgunluğu belirtilmemiş; kayıtlı kısıtının Kaçın düzeyindeki türünü "
                        "kapsayabilir. Türünü teyit et ve diyetisyenine danış.")
 # Görev 50b: kısıtlı profilde sohbet mesajı ayrıştırılamadı (hata / zaman aşımı / şema) → fail-closed.
-SOHBET_AYRISTIRILAMADI = ("Emin değilim: mesajını şu anda güvenle değerlendiremedim, bu yüzden bir öneri ya da "
-                          "uygunluk kararı veremiyorum. Lütfen biraz sonra tekrar dene; bu arada ürün etiketini kontrol et "
-                          "ve emin değilsen diyetisyenine danış.")
+# Görev 74 (f, P4): bu bir teknik hatadır, bilgi eksikliği ya da "Emin değilim" kararı değil.
+SOHBET_AYRISTIRILAMADI = ("Şu anda teknik bir sorun nedeniyle mesajını işleyemedim; bu bir bilgi eksikliği değil. "
+                          "Bu yüzden bu mesaj için öneri ya da uygunluk kararı vermiyorum. Birazdan tekrar dener misin? "
+                          "Ani ya da şiddetli bir belirtin varsa beklemeden 112'yi ara.")
 # Görev 72 K2: kayıtlı bir kişinin adında geçen sözcük aynı zamanda besin adı ve hangisi kastedildiği ayrılamadı.
 KISI_BESIN_BELIRSIZ = ("Emin değilim: mesajındaki “{ad}” hem kayıtlı bir kişinin adında geçiyor hem de bir besin adı; "
                        "hangisini kastettiğini ayırt edemedim. Besini ayrı bir cümleyle yazarsan kayıtlı kısıtlarına göre "
@@ -283,10 +289,12 @@ ONAYLANACAK_HEDEF_YOK = (
 def hedef_engel_metni(engel_nedenleri: list[str] | tuple[str, ...]) -> str:
     """Engel kodlarını kullanıcıya gösterilecek tek Türkçe metne çevirir.
 
-    İlk engel belirleyicidir: birden fazla engel varsa da kullanıcıya tek ve net bir
-    yönlendirme gösterilir, engel listesi sıralanmaz. Tanınmayan kod genel metne
-    düşer -- eksik bir çeviri asla sayı gösterilmesine yol açmaz.
+    Uzman gerektiren engel önce gelir (Görev 74: çocukta "boy/kiloyu güncelle" yanlış yönlendirir); sonra ilk
+    engel belirleyicidir. Kullanıcıya tek ve net bir yönlendirme gösterilir, engel listesi sıralanmaz. Tanınmayan
+    kod genel metne düşer -- eksik bir çeviri asla sayı gösterilmesine yol açmaz.
     """
+    if any(HEDEF_ENGEL_METINLERI.get(str(n)) == HEDEF_UZMANLA_BELIRLE for n in engel_nedenleri or ()):
+        return HEDEF_UZMANLA_BELIRLE
     for neden in engel_nedenleri or ():
         metin = HEDEF_ENGEL_METINLERI.get(str(neden))
         if metin:
@@ -471,7 +479,6 @@ def makro_eksik_notu(hesaplanamayan_alanlar: dict[str, int]) -> str:
 
 
 # ── Günlük beslenme bütçesi (Görev 23a) ──
-BUTCE_KALORI_HEDEFI_BELIRLENMEDI = "Kalori hedefi belirlenmedi — hekim/diyetisyen belirlemeli."
 BUTCE_POTASYUM_SINIR_BELIRLENMEDI = "Potasyum sınırı belirlenmedi; bu sınırsız anlamına gelmez, diyetisyen/hekime danışın."
 # Sınır kaynağı etiketi (Görev 23c): hangi hastalığın sınırı + durumu. Tanı/yorum değil, yalnız kaynağın adı.
 BUTCE_SINIR_HASTALIK_ADLARI = {
@@ -543,9 +550,45 @@ TAHLIL_YORUMLANMAZ = (
 )
 
 
+# Görev 74 Aşama 0 (d): kartın dayanağı (`KararKarti.sozluk()["kaynak_etiketi"]`); veriden türetilir, onayı fazla söylemez.
+KAYNAK_ONAYLI_KURAL = "Diyetisyen onaylı kural"
+KAYNAK_TASLAK_KURAL = "Taslak kural (uzman onayı bekliyor)"
+KAYNAK_ECZACI_BEKLIYOR = "Diyetisyen onaylı kural (eczacı incelemesi sürüyor)"
+KAYNAK_KURAL_YOK = "Kayıtlı kural yok"
+KAYNAK_STANDART_TARIF = "Standart tarif ({durum})"  # tarifin `durum` alanı (data/standart_yemekler.json)
+# Kurucu kararı (15 Kas 2026): uzman onayı olmayan alerji/intolerans kuralında etiket kullanıcının kaydına dayanır;
+# anahtar kuralın `kisit_turu` alanıdır (src/rules/food_constraints.json). Onay iddiası yok, "taslak" da gösterilmez.
+KAYNAK_KAYIT_ETIKETLERI = {"alerji": "Alerji kaydına göre", "intolerans": "İntolerans kaydına göre"}
+KARTLAR_ORTAK_NOT = "Bu kararların hepsi için geçerli: {notlar}"
+KARTLAR_KISMI_NOT = "{yemekler} için: {notlar}"
+
+
+def ortak_gerekceleri_ayir(kartlar: list[dict]) -> tuple[list[str], list[dict]]:
+    """Görev 74 (c), yalnız gösterim: ≥2 kartta birebir geçen gerekçe (tanınmayan ilaç, çözümsüz profil, aynı içerik
+    notu…) her kartta tekrar etmez → hangi besinler için geçerli olduğuyla bir kez not olur, kartlardan düşer.
+    Yapısal kural (metin listesi yok). Kartın kararı, kimlikleri ve diğer alanları DEĞİŞMEZ; tek kartta ayırma yok."""
+    if len(kartlar) < 2:
+        return [], kartlar
+    sahipler: dict[str, list[str]] = {}
+    for k in kartlar:
+        for g in dict.fromkeys(k.get("gerekce") or ()):
+            if g:
+                sahipler.setdefault(g, []).append(str(k.get("yemek") or ""))
+    tekrar = {g: adlar for g, adlar in sahipler.items() if len(adlar) >= 2}
+    if not tekrar:
+        return [], kartlar
+    gruplar: dict[tuple[str, ...], list[str]] = {}  # aynı besin kümesine ait notlar tek satırda
+    for g, adlar in tekrar.items():
+        gruplar.setdefault(tuple(adlar), []).append(g)
+    notlar = [KARTLAR_ORTAK_NOT.format(notlar=" ".join(gs)) if len(adlar) == len(kartlar)
+              else KARTLAR_KISMI_NOT.format(yemekler=", ".join(adlar), notlar=" ".join(gs)) for adlar, gs in gruplar.items()]
+    return notlar, [{**k, "gerekce": [g for g in k.get("gerekce") or () if g not in tekrar]} for k in kartlar]
+
+
 def karar_kisa_cevabi(kartlar: list[dict]) -> str:
     """Doğrudan evet/hayır sorusuna LLM'siz cevap: kararlar ve kural metni (gerekçe) kartın kendisinden."""
-    satirlar = []
+    notlar, kartlar = ortak_gerekceleri_ayir(kartlar)
+    satirlar = list(notlar)
     for k in kartlar:
         # Görev 62 K4: metin tek kanal (kart olayı tekrar gönderilmez) → kartın TÜM gerekçeleri (taslak/eczacı notu dahil).
         gerekce = " ".join(dict.fromkeys(g for g in k["gerekce"] if g))

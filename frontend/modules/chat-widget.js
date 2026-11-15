@@ -534,6 +534,13 @@ window.ChatWidget = {
         const kutu = document.createElement("div");
         kutu.className = "cm-karar-kartlari";
         kutu.setAttribute("data-cm-decision-cards", "");
+        // Görev 74 (c): birden çok kartta aynı olan gerekçe sunucudan bir kez, hazır metin olarak gelir.
+        (Array.isArray(data && data.ortak_notlar) ? data.ortak_notlar : []).forEach(metin => {
+            const not = document.createElement("small");
+            not.setAttribute("data-cm-ortak-not", "");
+            not.textContent = String(metin);
+            kutu.appendChild(not);
+        });
         kartlar.forEach(kart => {
             const satir = document.createElement("div");
             satir.className = "cm-karar-karti";
@@ -546,6 +553,13 @@ window.ChatWidget = {
                 gerekce.textContent = String(metin);
                 satir.appendChild(gerekce);
             });
+            // Görev 74 (d): kartın dayanağı, sunucudan hazır metin (veriden türetilir).
+            if (kart.kaynak_etiketi) {
+                const etiket = document.createElement("small");
+                etiket.setAttribute("data-cm-kaynak-etiketi", "");
+                etiket.textContent = String(kart.kaynak_etiketi);
+                satir.appendChild(etiket);
+            }
             kutu.appendChild(satir);
         });
         body.appendChild(kutu);

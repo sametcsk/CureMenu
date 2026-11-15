@@ -68,7 +68,15 @@ class KararKarti:
             gerekce = [ILAC_TANINMADI_GEREKCE_ADSIZ if g == adli else g for g in gerekce]
         return {"yemek": self.yemek, "karar": self.karar, "gerekce": gerekce,
                 "kural_kimlikleri": list(self.kural_kimlikleri), "ilac_dipnotlari": list(self.ilac_dipnotlari),
-                "kombinasyon_notlari": list(self.kombinasyon_notlari), "tur_sorulmali": self.tur_sorulmali}
+                "kombinasyon_notlari": list(self.kombinasyon_notlari), "tur_sorulmali": self.tur_sorulmali,
+                "kaynak_etiketi": _kaynak_etiketi(self.yemek, self.kural_kimlikleri, self.karar)}
+
+
+def _kaynak_etiketi(yemek: str, kimlikler, karar: str) -> str:
+    """Görev 74 (d): kartın dayanağı `src/quality/kaynak_etiketi.py`'de (o modül bunu içe aktarır: tembel içe aktarma)."""
+    from src.quality.kaynak_etiketi import kaynak_etiketi
+
+    return kaynak_etiketi(yemek, kimlikler, karar)
 
 
 @dataclass(frozen=True)
