@@ -229,14 +229,44 @@ class _AdEslesmesi:
     hedefli: bool    # "X için/göre" ya da kesmeli datif ("Can'a"): konuşan bu kişiyi AÇIKÇA hedefliyor
 
 
-def _ad_eslesmesi(name: str, tokens: list[str], text_norm: str) -> _AdEslesmesi | None:
+def _profil_adlari(profile) -> tuple[str, ...]:
+    """Hesaptaki tüm kişi adları (üyeler + ana kullanıcı): ortak ad sözcüğünü bulmak için (Görev 73)."""
+    kisiler = [*(profile.aile_uyeleri or []), *([profile.ana_kullanici] if profile.ana_kullanici is not None else [])]
+    return tuple(kisi.ad for kisi in kisiler)
+
+
+def _ozgun_ad_sozcukleri(ad_norm: str, tum_adlar: tuple[str, ...]) -> list[str]:
+    """Çok sözcüklü adın, başka hiçbir kişinin adında geçmeyen sözcükleri (veriden türetilir; liste yok).
+    Ortak sözcük (aynı soyad/ilk ad) kişi kanıtı sayılmaz."""
+    baskalari: set[str] = set()
+    kendisi_goruldu = False
+    for diger in tum_adlar:
+        diger_norm = _norm(diger).strip()
+        if diger_norm == ad_norm and not kendisi_goruldu:
+            kendisi_goruldu = True  # aynı kaydın kendisi; ikinci özdeş ad "başkası" sayılır
+            continue
+        baskalari.update(diger_norm.split())
+    return [s for s in ad_norm.split() if len(s) >= 2 and s not in baskalari]
+
+
+def _ad_eslesmesi(
+    name: str, tokens: list[str], text_norm: str, tum_adlar: tuple[str, ...] = ()
+) -> _AdEslesmesi | None:
     ad = _norm(name).strip()
     if len(ad) < 2:
         return None
     sol = rf"(?<![a-z0-9]){re.escape(ad)}"
     hedefli = re.search(sol + rf"(?:{_KESME}[a-z]+)?\s+(?:icin|gore)\b", text_norm) is not None
     if " " in ad:  # multi-word name
-        return _AdEslesmesi("tam", hedefli) if _word_present(ad, text_norm) else None
+        if _word_present(ad, text_norm):
+            return _AdEslesmesi("tam", hedefli)
+        # Görev 73: yalnız bu kişiye özgü bir ad sözcüğü (Türkçe ek/kesme kuralları tek sözcüklü adla aynı) kişi kanıtıdır.
+        for sozcuk in _ozgun_ad_sozcukleri(ad, tum_adlar):
+            eslesme = _ad_eslesmesi(sozcuk, tokens, text_norm)
+            # Yalnız KESİN sınıflar: sözcük düzeyinde ek/iyelik belirsizliği sorulmaz ("Annem" ↔ "Sentetik Anne" adı).
+            if eslesme is not None and eslesme.sinif in {"tam", "kesme"}:
+                return eslesme
+        return None
     kesme = re.search(sol + rf"{_KESME}([a-z]+)", text_norm)
     if kesme:
         return _AdEslesmesi("kesme", hedefli or kesme.group(1) in _DATIF_KESME_EKI)
@@ -253,14 +283,14 @@ def _ad_eslesmesi(name: str, tokens: list[str], text_norm: str) -> _AdEslesmesi 
     return None
 
 
-def _name_match(name: str, tokens: list[str], text_norm: str) -> bool:
+def _name_match(name: str, tokens: list[str], text_norm: str, tum_adlar: tuple[str, ...] = ()) -> bool:
     """KESİN ad eşleşmesi (tam ad ya da kesmeli ek). Belirsiz ek zincirleri `_belirsiz_ad` ile ayrıca ele alınır."""
-    eslesme = _ad_eslesmesi(name, tokens, text_norm)
+    eslesme = _ad_eslesmesi(name, tokens, text_norm, tum_adlar)
     return eslesme is not None and eslesme.sinif in {"tam", "kesme"}
 
 
-def _belirsiz_ad(name: str, tokens: list[str], text_norm: str) -> bool:
-    eslesme = _ad_eslesmesi(name, tokens, text_norm)
+def _belirsiz_ad(name: str, tokens: list[str], text_norm: str, tum_adlar: tuple[str, ...] = ()) -> bool:
+    eslesme = _ad_eslesmesi(name, tokens, text_norm, tum_adlar)
     return eslesme is not None and eslesme.sinif in {"ek", "iyelik1"}
 
 
@@ -271,8 +301,8 @@ def _birinci_tekil_cekim(tokens: list[str], dislanan: set[str]) -> bool:
     )
 
 
-def _name_matches(members: list, tokens: list[str], text_norm: str) -> list:
-    return [member for member in members if _name_match(member.ad, tokens, text_norm)]
+def _name_matches(members: list, tokens: list[str], text_norm: str, tum_adlar: tuple[str, ...] = ()) -> list:
+    return [member for member in members if _name_match(member.ad, tokens, text_norm, tum_adlar)]
 
 
 def _self_label(profile: KullaniciProfili) -> str:
@@ -529,8 +559,9 @@ def _collect_person_ids(
             candidates.extend((kid.id, kid.ad) for kid in kids)
         else:
             ambiguous = True
+    tum_adlar = _profil_adlari(profile)
     for member in members:
-        if _name_match(member.ad, tokens, text):
+        if _name_match(member.ad, tokens, text, tum_adlar):
             add(member.id)
     return ids, ambiguous, candidates
 
@@ -612,6 +643,7 @@ def _digerleri(
     detected: set[str],
     child_singular: bool,
     child_plural: bool,
+    tum_adlar: tuple[str, ...] = (),
 ) -> tuple[list[tuple[str, str]], list[tuple[str, str]], bool]:
     """Mesajda anılan başka kişiler: (hedeflenmemiş, hedefli, belirsiz_mi) — (id, ad) listeleri.
 
@@ -623,7 +655,7 @@ def _digerleri(
     hedefli: list[tuple[str, str]] = []
     belirsiz = False
     for member in members:
-        eslesme = _ad_eslesmesi(member.ad, tokens, text)
+        eslesme = _ad_eslesmesi(member.ad, tokens, text, tum_adlar)
         if eslesme is not None and eslesme.sinif in {"tam", "kesme"}:
             (hedefli if eslesme.hedefli else hedeflenmemis).append((member.id, member.ad))
     dativ = _dative_categories(tokens)
@@ -713,8 +745,9 @@ def _deterministik(
     detected_all = _detected_relation_categories(tokens)
     child_singular_all = _mentions_child_singular(tokens)
     child_plural_all = _mentions_child_plural(tokens)
-    name_hits = _name_matches(members, tokens, text)
-    owner_named = bool(main is not None and _name_match(main.ad, tokens, text))
+    tum_adlar = _profil_adlari(profile)
+    name_hits = _name_matches(members, tokens, text, tum_adlar)
+    owner_named = bool(main is not None and _name_match(main.ad, tokens, text, tum_adlar))
     member_ref_present = bool(detected_all) or child_singular_all or child_plural_all or bool(name_hits) or owner_named
 
     current_target = previous_target or client_hint
@@ -739,7 +772,7 @@ def _deterministik(
     # 1.7) Görev 54 (D-011): kesmesiz ek zinciri ("Canın", "Canlar") ya da ad + 1. tekil iyelik ("Canım", "Ecem") üyeye
     #      sessizce bağlanmaz: ortak ad/hitap olabilir. Sorulur (fail-closed); aday olarak konuşan da listelenir.
     tum_kisiler = [*members, *([main] if main is not None else [])]
-    belirsiz_adlar = [kisi for kisi in tum_kisiler if _belirsiz_ad(kisi.ad, tokens, text)]
+    belirsiz_adlar = [kisi for kisi in tum_kisiler if _belirsiz_ad(kisi.ad, tokens, text, tum_adlar)]
     if belirsiz_adlar:
         adaylar = [(kisi.id, kisi.ad) for kisi in [*belirsiz_adlar, *name_hits] if kisi is not main]
         if main is not None:
@@ -779,7 +812,7 @@ def _deterministik(
     #      - Hedefli ("Ece için") + açık öz-gönderme (ben/bana/kendim): konuşan + kişi (çoklu); "değil/hariç" varsa sorulur.
     #      Konuşanın kısıtı hiçbir durumda atlanmaz.
     hedeflenmemis, hedefli_digerleri, belirsiz_yakinlik = _digerleri(
-        members, tokens, text, detected, child_singular, child_plural
+        members, tokens, text, detected, child_singular, child_plural, tum_adlar
     )
     if hedeflenmemis or hedefli_digerleri:
         adlar_ve_yakinlik = {_norm(k.ad).strip() for k in tum_kisiler}
@@ -808,7 +841,7 @@ def _deterministik(
     # 3) Explicit name match. All matches are collected: duplicates ask instead
     #    of silently picking the first. A name whose stored relationship disagrees
     #    with a relationship also present in the message asks (NAME != RELATIONSHIP).
-    name_matches = _name_matches(members, tokens, text)
+    name_matches = _name_matches(members, tokens, text, tum_adlar)
     if name_matches:
         if len(name_matches) > 1:
             return _clarify("message_name", ((m.id, m.ad) for m in name_matches), "duplicate_name")
@@ -816,7 +849,7 @@ def _deterministik(
         if detected and relation_category(member.yakinlik) not in detected:
             return _clarify("name_relationship_conflict", ((member.id, member.ad),), "name_relationship_conflict")
         return _single(member, "message_name")
-    if main is not None and _name_match(main.ad, tokens, text):
+    if main is not None and _name_match(main.ad, tokens, text, tum_adlar):
         if detected:
             return _clarify("name_relationship_conflict", (), "name_relationship_conflict_self")
         return TargetResolution("kendim", main.ad, "message_name", scope="self", member_ids=(SELF_CANONICAL,))
@@ -945,8 +978,9 @@ def _gonderme_eslesmesi(profile: KullaniciProfili, kisi, text: str) -> tuple[str
     hepsi = [(m.id, m.ad) for m in members]
     if str(kisi.ad or "").strip():
         sinif = {}
+        tum_adlar = _profil_adlari(profile)
         for kisi_kaydi in [*members, *([main] if main is not None else [])]:
-            eslesme = _ad_eslesmesi(kisi_kaydi.ad, _tokens(ifade), ifade)
+            eslesme = _ad_eslesmesi(kisi_kaydi.ad, _tokens(ifade), ifade, tum_adlar)
             if eslesme is not None:
                 sinif[SELF_CANONICAL if kisi_kaydi is main else kisi_kaydi.id] = eslesme.sinif
         kesin = [cid for cid, s in sinif.items() if s in {"tam", "kesme"}]
