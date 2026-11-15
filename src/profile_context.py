@@ -113,6 +113,9 @@ class ResolvedProfileSnapshot:
     supplements: tuple[str, ...] = ()
     meal_pattern: tuple[str, ...] = ()
     cooking_ability: tuple[str, ...] = ()
+    # Görev 72 K2: hesabın tüm kişi adları (veri) — besin çıkarımında kişi aralıklarını ayırmak için. LLM'e, günlüğe,
+    # state/history payload'ına girmez.
+    kisi_adlari: tuple[str, ...] = ()
 
     @property
     def memory_namespace(self) -> str:
@@ -274,6 +277,7 @@ def resolve_profile_snapshot_from_profile(
         supplements=_dedupe([value for member in members for value in (member.takviyeler or [])]),
         meal_pattern=_dedupe([member.ogun_duzeni.value for member in members if member.ogun_duzeni]),
         cooking_ability=_dedupe([member.yemek_hazirlama.value for member in members if member.yemek_hazirlama]),
+        kisi_adlari=_dedupe([uye.ad for uye in profile.tum_uyeler()]),
     )
 
 

@@ -26,7 +26,7 @@ from src.privacy.consent import RizaGerekli
 from src.quota_gate import tavan_hatasinda_iade_et
 from src.logger import get_logger
 from src.messages import (
-    CIKIS_GUVENLI_DEGIL, KAYIT_SOHBETTEN_YAPILMAZ, LLM_GUNLUK_TAVAN_ASILDI, NOTR_HATA_CEVABI, NOTR_HATA_KART_NOTU, SOHBET_AYRISTIRILAMADI,
+    CIKIS_GUVENLI_DEGIL, KAYIT_SOHBETTEN_YAPILMAZ, KISI_BESIN_BELIRSIZ, LLM_GUNLUK_TAVAN_ASILDI, NOTR_HATA_CEVABI, NOTR_HATA_KART_NOTU, SOHBET_AYRISTIRILAMADI,
     TAHLIL_YORUMLANMAZ, UYGUNLUK_BESIN_BULUNAMADI, butce_gun_cevabi, karar_kisa_cevabi,
 )
 from src.quality.besin_karari import (
@@ -79,6 +79,7 @@ class TurGuvenligi:
     yazilan_kartlar: dict = field(default_factory=dict)  # Görev 62 K4: kart metni → metne yazılan kart adları (normalize)
     denetim_sayisi: dict = field(default_factory=dict)  # Görev 62: yol → son çıkış denetimi deneme sırası (günlük)
     mesaj_ayristirma: object = AYRISTIRILMADI  # Görev 67: hedef çözümünde yapılan ayrıştırma (None = ayrıştırılamadı)
+    maskeli_mesaj: str = ""  # Görev 72 K2: kişi aralıkları düşülmüş mesaj (yalnız sözlük besin çıkarımı için)
 
     def kartlar_ile(self, ekler) -> list[KararKarti]:
         """Giriş kartları + ek kartlar (aynı ad bir kez; giriş kartı önce)."""
@@ -106,13 +107,74 @@ def kacin_duzeyi_profil(fc, ilaclar) -> bool:
     return False
 
 
+_SOZCUK = re.compile(r"\w+(?:['’]\w+)?")
+
+
+def _kisi_araliklari(mesaj: str, kisi_adlari) -> list[tuple[int, int]]:
+    """Görev 72 K2: hesabın kayıtlı kişi adlarının (veri; liste yok) mesajdaki aralıkları — adın tüm sözcükleri ardışık
+    geçmeli; kesmeli ek ("Kiraz'a") adın parçası sayılır. Bu, hedef çözümünün tam/kesme ad eşleşmesiyle aynı ölçüttür."""
+    sozcukler = [(m.start(), m.end(), normalize_catalog_text(re.split(r"['’]", m.group())[0]))
+                 for m in _SOZCUK.finditer(mesaj or "")]
+    araliklar = []
+    for ad in kisi_adlari or ():
+        parca = normalize_catalog_text(ad).split()
+        for i in range(len(sozcukler) - len(parca) + 1):
+            if parca and [s[2] for s in sozcukler[i:i + len(parca)]] == parca:
+                araliklar.append((sozcukler[i][0], sozcukler[i + len(parca) - 1][1]))
+    return araliklar
+
+
+def _gecis(metin: str, ad: str) -> int:
+    """`ad`ın metindeki geçiş sayısı — ortak çekim eşleştiricisiyle (yerel besin regex'i yok, sınırlı ek zinciri)."""
+    govde = govde_deseni(ad, False) if ad else ""
+    return len(re.findall(rf"(?<![a-z0-9'])(?:{govde})(?![a-z0-9])", normalize_catalog_text(metin or ""))) if govde else 0
+
+
+def kisi_besin_ayrimi(mesaj: str, kisi_adlari, ayristirma) -> tuple[str, list[str]]:
+    """(besin çıkarımı için kişi aralıkları düşülmüş mesaj, kişi mi besin mi ayrılamayan besin adları).
+
+    Kişi aralığı besin değilse düşülür. Besin adıysa: ayrıştırma hiç yapılmadıysa (`AYRISTIRILMADI`) düşülmez
+    (fail-closed, kart kalır); ayrıştırıcı düştüyse (None) belirsiz; ayrıştırıcı onu besin saymadıysa düşülür; hem kişi
+    hem besin işaretlediyse ve mesajda bu ikisine yetecek kadar geçiş yoksa (aynı aralık) belirsiz. Besin, kişi
+    aralığının dışında da anılıyorsa ("Kiraz kiraz yiyebilir mi") aralık düşülmez, kart kalır."""
+    dus, belirsiz = [], []
+    for bas, son in _kisi_araliklari(mesaj, kisi_adlari):
+        besinler = besin_adlarini_cikar(mesaj[bas:son], haric_dahil=True)
+        if besinler and ayristirma is AYRISTIRILMADI:
+            continue
+        if besinler and ayristirma is None:
+            belirsiz += besinler
+        elif besinler:
+            besin_say = {b: sum(f" {normalize_catalog_text(o.ad)} ".count(f" {normalize_catalog_text(b)} ")
+                                for o in ayristirma.besinler) for b in besinler}
+            kisi_say = sum(_gecis(k.ifade, normalize_catalog_text(mesaj[bas:son])) > 0 for k in ayristirma.kisiler)
+            ayni = [b for b, n in besin_say.items() if n and kisi_say and kisi_say + n > _gecis(mesaj, normalize_catalog_text(b))]
+            belirsiz += ayni
+            if any(besin_say.values()) and not ayni:
+                continue  # besin ayrı bir yerde de anılıyor: aralık düşülmez
+        dus.append((bas, son))
+    for bas, son in sorted(set(dus), reverse=True):
+        mesaj = mesaj[:bas] + " , " + mesaj[son:]
+    return mesaj, list(dict.fromkeys(belirsiz))
+
+
+def _kisi_ayrimini_uygula(tg: TurGuvenligi, mesaj: str, ayristirma) -> str:
+    """Kişi aralıkları düşülmüş mesajı döndürür; ayrılamayan ad varsa tur şablonu soru olur (LLM metni geçmez)."""
+    maskeli, belirsiz = kisi_besin_ayrimi(mesaj, getattr(tg.snapshot, "kisi_adlari", ()), ayristirma)
+    if belirsiz:
+        tg.sablon = KISI_BESIN_BELIRSIZ.format(ad=", ".join(belirsiz))
+    tg.maskeli_mesaj = maskeli
+    return maskeli
+
+
 def tur_baslat(snapshot, mesaj: str, ilaclar: list[str], mesaj_ayristirma=AYRISTIRILMADI) -> TurGuvenligi:
     istek_suresi_baslat(settings.CHAT_TOPLAM_SURE_SN)
     fc = resolve_food_constraints_from_snapshot(snapshot)
     tg = TurGuvenligi(snapshot=snapshot, ilaclar=list(ilaclar), fc=fc, mesaj_ayristirma=mesaj_ayristirma,
                       kisitli=kisitli_profil(fc, list(ilaclar), list(snapshot.diseases)),
                       kacin_profili=kacin_duzeyi_profil(fc, list(ilaclar)))
-    kartlar = karar_kartlari(fc, tg.ilaclar, list(snapshot.diseases), besin_adlarini_cikar(mesaj, haric_dahil=True))
+    maskeli = _kisi_ayrimini_uygula(tg, mesaj, mesaj_ayristirma)
+    kartlar = karar_kartlari(fc, tg.ilaclar, list(snapshot.diseases), besin_adlarini_cikar(maskeli, haric_dahil=True))
     # "Kayıtlı kısıt bulunmadı" yalnız doğrudan sorulan öğe için gösterilir; aksi hâlde gürültü ve onay gibi okunur.
     tg.kartlar = [k for k in kartlar if k.karar != KISIT_YOK or dogrudan_karar_sorusu(mesaj, k)]
     # LLM'e "kesin karar" olarak yalnız kısıt bildiren kararlar gider; "kısıt bulunmadı" onay gibi okunur.
@@ -178,7 +240,8 @@ def _uygunluk_kartlari(tg: TurGuvenligi, mesaj: str, ayristirma) -> list[KararKa
     """Ayrıştırıcı kartları + sözlük kartları. Sözlük kartı ("krep") daha uzun bir ayrıştırıcı adının ("nutellalı krep")
     parçasıysa ve ondan sıkı değilse gösterilmez (yalın ad "kısıt yok" diye yanıltmasın); daha sıkıysa kalır."""
     ogeler = [_oge_karti(tg, o) for o in ayristirma.besinler]
-    sozluk = karar_kartlari(tg.fc, tg.ilaclar, list(tg.snapshot.diseases), besin_adlarini_cikar(mesaj, haric_dahil=True))
+    sozluk = karar_kartlari(tg.fc, tg.ilaclar, list(tg.snapshot.diseases),
+                            besin_adlarini_cikar(tg.maskeli_mesaj or mesaj, haric_dahil=True))
 
     def ortulu(k: KararKarti) -> bool:
         ad = f" {normalize_catalog_text(k.yemek)} "
@@ -206,11 +269,17 @@ async def uygunluk_cevabi(tg: TurGuvenligi, mesaj: str, *, mevcut_yol: bool = Fa
     Kısıtlı profil: mesaj ayrıştırılır. Ayrıştırılamazsa "Emin değilim" (fail-closed). Niyet uygunluk sorusuysa kartlar
     (kısıt yok dahil) şablonla döner, LLM serbest metin üretmez. `mevcut_yol`: merdivenin mevcut deterministik cevabı
     (RuleEngine kapısı / niyet cevabı) önceliklidir; o yol sonradan LLM'e düşerse `tg.sablon` model metninin yerine geçer."""
+    if tg.sablon is not None:  # Görev 72 K2: kişi/besin ayrılamadı → soru (kart ya da LLM metni yerine)
+        return None if mevcut_yol else tg.sablon
     if not tg.kisitli:
         return None if mevcut_yol else dogrudan_karar_cevabi(tg, mesaj)
     # Görev 67: hedef çözümünde ayrıştırıldıysa aynı sonuç kullanılır (ikinci LLM çağrısı yok; None da aynen fail-closed).
     ayristirma = (tg.mesaj_ayristirma if tg.mesaj_ayristirma is not AYRISTIRILMADI
                   else await sohbet_ayristirici.ayristir(mesaj, "mesaj"))
+    if tg.mesaj_ayristirma is AYRISTIRILMADI and ayristirma is not None:  # K2: ayrıştırma şimdi yapıldı → ayrımı yenile
+        _kisi_ayrimini_uygula(tg, mesaj, ayristirma)
+        if tg.sablon is not None:
+            return None if mevcut_yol else tg.sablon
     if ayristirma is None:
         if tavan_hatasinda_iade_et():
             tg.sablon = LLM_GUNLUK_TAVAN_ASILDI

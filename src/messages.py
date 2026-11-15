@@ -126,6 +126,10 @@ KAPSAM_TUR_BELIRSIZ = ("Bu besinin türü ya da olgunluğu belirtilmemiş; kayı
 SOHBET_AYRISTIRILAMADI = ("Emin değilim: mesajını şu anda güvenle değerlendiremedim, bu yüzden bir öneri ya da "
                           "uygunluk kararı veremiyorum. Lütfen biraz sonra tekrar dene; bu arada ürün etiketini kontrol et "
                           "ve emin değilsen diyetisyenine danış.")
+# Görev 72 K2: kayıtlı bir kişinin adında geçen sözcük aynı zamanda besin adı ve hangisi kastedildiği ayrılamadı.
+KISI_BESIN_BELIRSIZ = ("Emin değilim: mesajındaki “{ad}” hem kayıtlı bir kişinin adında geçiyor hem de bir besin adı; "
+                       "hangisini kastettiğini ayırt edemedim. Besini ayrı bir cümleyle yazarsan kayıtlı kısıtlarına göre "
+                       "kontrol edebilirim.")
 # Görev 50b: uygunluk sorusunda sorulan besin hiç bulunamadı.
 UYGUNLUK_BESIN_BULUNAMADI = ("Emin değilim: hangi besini sorduğunu tanıyamadım, bu yüzden kayıtlı kısıtlarına göre "
                              "değerlendiremedim. Besinin adını yazarsan kural motoruyla kontrol edebilirim; o zamana kadar "
