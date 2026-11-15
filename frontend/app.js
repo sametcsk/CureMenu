@@ -25,7 +25,8 @@ function startAgentLoading(loadingId) {
 }
 
 const HASTALIK_SECENEKLERI = ['diyabet', 'hipertansiyon', 'çölyak', 'kolesterol', 'böbrek', 'gut'];
-const ILAC_SECENEKLERI_FALLBACK = ['metformin', 'insülin', 'warfarin', 'atorvastatin', 'levotiroksin', 'lisinopril', 'omeprazol', 'aspirin'];
+// Görev 72 K3: ilaç önerileri yalnız katalogdan (/api/public/metinler → yaygin_ilaclar); ön yüzde sabit kopya yok.
+const ILAC_SECENEKLERI_FALLBACK = [];
 window.publicMetinler = window.publicMetinler || null;
 const ACTIVE_TAB_STORAGE_KEY = 'cm_active_tab';
 const VALID_DASHBOARD_TABS = [

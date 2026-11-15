@@ -11,7 +11,7 @@ from src.messages import (
     MENU_ANALIZ_DOGRULANAMADI, MENU_BOLUM_BASLIKLARI, MENU_BOS, MENU_DOGRULANAMADI_ACIKLAMA,
     MENU_AD_OKUNAMADI, MENU_DOGRULANAMADI_BASLIK, MENU_GEREKCE_DIKKAT, MENU_GEREKCE_DOGRULANAMADI, MENU_GEREKCE_KISIT,
     ICERIK_BELIRSIZ_MESAJI, INTOLERANS_LISTE_DISI, MENU_GEREKCE_ILAC_BELIRSIZ, MENU_GEREKCE_MODEL, MENU_GEREKCE_OLASI, MENU_GEREKCE_TAHMIN,
-    MENU_GEREKCE_YOKLUK, MENU_NOTU, garson_sorusu, unresolved_profil_hatasi,
+    MENU_GEREKCE_YOKLUK, MENU_NOTU, ILAC_TANINMADI_MENU, cozumsuz_profil_mesaji, garson_sorusu,
 )
 from src.models import MenuAnalizi, MenuSonucu, MenuSonucYemegi, MufettisKarari
 from src.presentation import klinik_sayilari_temizle
@@ -205,7 +205,8 @@ def menu_yapisal_analiz(ham_metin: str, snapshot) -> MenuSonucu:
     if fc.unresolved_profile_items:
         logger.warning("event=menu_safety_review component=menu_guardrail status=unresolved_profile "
                        "item_count=%d", len(fc.unresolved_profile_items))
-        return MenuSonucu(durum="profil_dogrulanamadi", tanimlanamayan_profil=list(fc.unresolved_profile_items))
+        return MenuSonucu(durum="profil_dogrulanamadi", tanimlanamayan_profil=list(fc.unresolved_profile_items),
+                          tanimlanamayan_ilac=list(fc.unresolved_medication_items))
     ozet = llm_kisit_ozeti(snapshot)  # T3-F2: LLM'e ham profil değil, deterministik kısıt özeti gider.
     kisit_metni = ozet.metin()
 
@@ -298,7 +299,8 @@ def _satir(metin: str) -> str:
 def menu_markdown(sonuc: MenuSonucu) -> str:
     """MenuSonucu → legacy ön yüzün bölüm başlıklarıyla Markdown (deterministik)."""
     if sonuc.durum == "profil_dogrulanamadi":
-        return (f"{MENU_DOGRULANAMADI_BASLIK}\n{unresolved_profil_hatasi(sonuc.tanimlanamayan_profil)}\n\n"
+        neden = cozumsuz_profil_mesaji(sonuc.tanimlanamayan_profil, sonuc.tanimlanamayan_ilac, ILAC_TANINMADI_MENU)
+        return (f"{MENU_DOGRULANAMADI_BASLIK}\n{neden}\n\n"
                 f"{MENU_DOGRULANAMADI_ACIKLAMA}")
     if sonuc.durum == "okunamadi":
         return f"⚠️ {MENU_BOS}"

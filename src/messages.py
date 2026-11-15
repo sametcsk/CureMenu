@@ -341,6 +341,37 @@ def unresolved_profil_hatasi(items: list[str] | tuple[str, ...]) -> str:
     return f"Kayıtlarımıza göre [{items_str}] durumunu tanıyamadık, güvenlik gereği profilinizi güncelleyin."
 
 
+# Görev 72 K3 (kurucu metni): tanınmayan ilaç kaydı. Ad kullanıcının kendi verisidir; yalnız arayüze gider, loga yazılmaz.
+ILAC_TANINMADI_MESAJI = "Profilindeki '{ad}' kaydını tanıyamadık; ilacın kutusundaki adı yazarsan planını oluşturabilirim."
+ILAC_TANINMADI_GEREKCE = ("Profilindeki '{ad}' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. "
+                          "İlacın kutusundaki adı profiline yazarsan kontrol edebilirim.")
+ILAC_TANINMADI_MENU = ("Profilindeki '{ad}' ilaç kaydını tanıyamadık; Profil ekranında ilacın kutusundaki adı yazarsan "
+                       "menüyü kontrol edebilirim.")
+
+
+def cozumsuz_profil_mesaji(items, ilaclar=(), sablon: str = ILAC_TANINMADI_MESAJI) -> str:
+    """`unresolved_profile_items` için tek mesaj: ilaç öğeleri (`unresolved_medication_items`) adıyla ve profile
+    yönlendirerek (`sablon`), kalanlar genel metinle."""
+    ilaclar = [x for x in (ilaclar or ()) if str(x).strip()]
+    diger = [x for x in (items or ()) if x not in set(ilaclar)]
+    parcalar = [unresolved_profil_hatasi(diger)] if diger else []
+    if ilaclar:
+        parcalar.append(sablon.format(ad="', '".join(ilaclar)))
+    return " ".join(parcalar)
+
+
+# LLM'e giden metinler ilaç ADINI taşımaz (güvenlik kapısı llm_payload: 'ilac' alanı sızmaz); ad yalnız arayüz metinlerinde.
+ILAC_TANINMADI_GEREKCE_ADSIZ = "Kayıtlı ilaçlardan en az biri kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı."
+ILAC_TANINMADI_ADSIZ = ("Profildeki bir ilaç kaydı tanınmadı; güvenlik gereği kullanıcı Profil ekranında ilacın kutusundaki "
+                        "adı yazmalı.")
+
+
+def llm_cozumsuz_profil_mesaji(items, ilaclar=()) -> str:
+    """Araç sonucu olarak modele dönen çözümsüz profil metni: ilaç öğeleri adsız; hastalık/alerji metni eskisiyle aynı."""
+    diger = [x for x in (items or ()) if x not in set(ilaclar or ())]
+    return unresolved_profil_hatasi(diger) if diger else ILAC_TANINMADI_ADSIZ
+
+
 # Görev 67 (G1, kurucu kararı 3): hedef notları — cevabın başında tek satır.
 HEDEF_SELF_SECILI_NOTU = "Bu cevap senin için; seçili kişi {secili}.\n\n"
 HEDEF_EN_SIKI_NOTU = (

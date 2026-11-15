@@ -14,11 +14,21 @@ def _y(sonuc, ad):
     return next(y for y in sonuc.yemekler if ad in y.ad)
 
 
-@pytest.mark.parametrize("ilac", [TASLAK, TANINMAYAN])
-def test_menu_belirsiz_ilacta_yemek_uygun_kalmaz_emin_degilim_etiketi(ilac):
-    y = _y(_tara(_snapshot(ilaclar=[ilac]), "Mercimek çorbası"), "Mercimek")
+def test_menu_taslak_ilacta_yemek_uygun_kalmaz_emin_degilim_etiketi():
+    y = _y(_tara(_snapshot(ilaclar=[TASLAK]), "Mercimek çorbası"), "Mercimek")
     assert y.sinif in {"teyit", "dikkatli"}  # silinmedi, "uygun" da değil
     assert MENU_GEREKCE_ILAC_BELIRSIZ in y.gerekce
+
+
+def _profil_dogrulanamadi(sonuc):
+    """Görev 72 K3 (kurucu kararı): tanınmayan ilaç `unresolved_profile_items`'a girer (hastalık/alerji ile aynı yol);
+    menü bütünüyle doğrulanamaz — hiçbir yemek "uygun" gösterilmez, ilacın adı profile yönlendiren metinde."""
+    assert sonuc.durum == "profil_dogrulanamadi" and sonuc.tanimlanamayan_ilac == [TANINMAYAN]
+    assert not any(y.sinif == "uygun" for y in sonuc.yemekler)
+
+
+def test_menu_taninmayan_ilacta_profil_dogrulanamadi():
+    _profil_dogrulanamadi(_tara(_snapshot(ilaclar=[TANINMAYAN]), "Mercimek çorbası"))
 
 
 def test_menu_onayli_ilacta_eslesme_yoksa_etiket_yok_ve_uygun():
@@ -32,8 +42,7 @@ def test_menu_ilacsiz_profil_degismez():
 
 
 def test_menu_onayli_ilac_yaninda_taninmayan_ilac_belirsiz_kalir():
-    y = _y(_tara(_snapshot(ilaclar=[ONAYLI, TANINMAYAN]), "Mercimek çorbası"), "Mercimek")
-    assert y.sinif != "uygun" and MENU_GEREKCE_ILAC_BELIRSIZ in y.gerekce
+    _profil_dogrulanamadi(_tara(_snapshot(ilaclar=[ONAYLI, TANINMAYAN]), "Mercimek çorbası"))
 
 
 def test_menu_eslesen_avoid_kural_kacin_kalir_etiket_eklenmez():
@@ -42,8 +51,7 @@ def test_menu_eslesen_avoid_kural_kacin_kalir_etiket_eklenmez():
 
 
 def test_menu_avoid_eslesmesi_yaninda_taninmayan_ilac_kacini_ezmez():
-    y = _y(_tara(_snapshot(ilaclar=["linezolid", TANINMAYAN]), "Eski peynirli tost"), "Eski peynirli")
-    assert y.sinif == "kacin"
+    _profil_dogrulanamadi(_tara(_snapshot(ilaclar=["linezolid", TANINMAYAN]), "Eski peynirli tost"))
 
 
 @pytest.mark.parametrize("ilac", [TASLAK, TANINMAYAN])

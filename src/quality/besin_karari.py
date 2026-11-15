@@ -25,7 +25,7 @@ from pathlib import Path
 
 from src.messages import (
     AD_TANINMADI, ALERJI_ICERIK_BILINMIYOR,FISTIK_TURU_BELIRTILMEMIS, ECZACI_INCELEMESI_NOTU, INTOLERANS_LISTE_DISI, INTOLERANS_TUR_SOR, KAPSAM_BILINMIYOR, KAPSAM_TUR_BELIRSIZ, KBH_BESIN_DEGERLENDIR, TASLAK_KURAL_NOTU,
-    HASTALIK_ALANI_DUZELT, unresolved_profil_hatasi,
+    HASTALIK_ALANI_DUZELT, ILAC_TANINMADI_GEREKCE, ILAC_TANINMADI_GEREKCE_ADSIZ, unresolved_profil_hatasi,
 )
 from src.medical_knowledge.medication_rules import eczaci_onayi_bekliyor_mu, kural_taslak_mi, rules_for_medication
 from src.medical_knowledge.safety_checker import check_medication_food_safety
@@ -57,9 +57,15 @@ class KararKarti:
     ilac_dipnotlari: tuple[str, ...] = ()  # Görev 41 (M10): Hüsna'nın ilaç kullanım notları, metin AYNEN; karar değişmez
     kombinasyon_notlari: tuple[str, ...] = ()  # Görev 44: hastalık kombinasyonu (sayısız genel metin); karar değişmez
     tur_sorulmali: bool = False  # Görev 44: tür belirtilmemiş fıstık / genel fruktoz → istemci türü sorabilir
+    taninmayan_ilaclar: tuple[str, ...] = ()  # Görev 72 K3: gerekçedeki ad; sözlüğe girmez, yalnız LLM sürümünde silmek için
 
-    def sozluk(self) -> dict:
-        return {"yemek": self.yemek, "karar": self.karar, "gerekce": list(self.gerekce),
+    def sozluk(self, llm: bool = False) -> dict:
+        """`llm=True`: modele giden sürüm — tanınmayan ilacın ADI gerekçeden çıkar (adsız metin), karar aynı."""
+        gerekce = list(self.gerekce)
+        if llm and self.taninmayan_ilaclar:
+            adli = ILAC_TANINMADI_GEREKCE.format(ad="', '".join(self.taninmayan_ilaclar))
+            gerekce = [ILAC_TANINMADI_GEREKCE_ADSIZ if g == adli else g for g in gerekce]
+        return {"yemek": self.yemek, "karar": self.karar, "gerekce": gerekce,
                 "kural_kimlikleri": list(self.kural_kimlikleri), "ilac_dipnotlari": list(self.ilac_dipnotlari),
                 "kombinasyon_notlari": list(self.kombinasyon_notlari), "tur_sorulmali": self.tur_sorulmali}
 
@@ -346,7 +352,11 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
     ilac = check_medication_food_safety(list(ilaclar), metin, normalizer=normalizer)
     gerekce, kimlik = _gerekce(fc, kesin if kesin else temkin)
     # Tanınmayan ilaç, eşleşen başka bir ilacın `caution` kuralıyla maskelenmez ("Dikkat" değil "Emin değilim"; avoid yine "Kaçın").
-    tanimayan_ilac = any(not n.get("normalized_name") for n in ilac.get("normalized_medications", []))
+    # Görev 72 K3: profil çözümü (`unresolved_medication_items`) de aynı sinyal — plan 422 iken kart gevşek kalamaz.
+    fc_ilac = list(getattr(fc, "unresolved_medication_items", ()))
+    adlar = [str(n.get("original") or "") for n in ilac.get("normalized_medications", []) if not n.get("normalized_name")]
+    adlar = tuple(dict.fromkeys(a for a in [*adlar, *fc_ilac] if a))  # gerekçede gösterilir; LLM sürümünde silinir
+    tanimayan_ilac = bool(adlar) or any(not n.get("normalized_name") for n in ilac.get("normalized_medications", []))
     for kural in ilac.get("matched_rules") or ():
         gerekce.append(kural["explanation"])
         kimlik.append(kural["rule_id"])
@@ -357,7 +367,8 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
     # Görev 67 (G5, kurucu kararı): çözümsüz profil öğesi — alerji ya da hastalık alanı — en az "Emin değilim" verir; plan/
     # dolap/menü yollarıyla aynı tek kaynak (`unresolved_profile_items`). Değişmez 1 korunur: Kaçın'a (yasaklı) dönüşmez.
     cozumsuz_alerji = set(fc.unresolved_allergy_items)
-    cozumsuz_hastalik = [x for x in fc.unresolved_profile_items if x not in cozumsuz_alerji]
+    # Görev 72 K3: tanınmayan ilaç da çözümsüz öğedir ama kendi kimliği/gerekçesiyle (`medication:unknown`) aşağıda.
+    cozumsuz_hastalik = [x for x in fc.unresolved_profile_items if x not in cozumsuz_alerji | set(fc_ilac)]
     cozumsuz = cozumsuz_alerji | set(cozumsuz_hastalik)
     teyit = avoided_ingredients_in_text(metin, fc.teyit_ingredients)
     belirsiz = avoided_ingredients_in_text(metin, fc.belirsiz_ingredients)  # Görev 41 (M6): kural "unknown"
@@ -377,7 +388,8 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
             kimlik.append("food_constraints:teyit")
         # "Tanınmıyor" yalnız gerçekten tanınmayan ilaç için; taslak (tanınan) ilaç aşağıdaki doğru metni alır (Görev 26-3b).
         if tanimayan_ilac:
-            gerekce.append("Kayıtlı ilaçlardan en az biri kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı.")
+            # Görev 72 K3: gerekçe ilacın adını gösterir (kullanıcının kendi verisi; yalnız arayüze, loga/LLM'e gitmez).
+            gerekce.append(ILAC_TANINMADI_GEREKCE.format(ad="', '".join(adlar)) if adlar else ILAC_TANINMADI_GEREKCE_ADSIZ)
             kimlik.append("medication:unknown")
         if ilac.get("taslak_kapsam_disi"):
             gerekce.append("Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı.")
@@ -426,7 +438,7 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
     return KararKarti(
         ad, karar, tuple(dict.fromkeys(gerekce)), tuple(dict.fromkeys(kimlik)), ilac_dipnotlari(ilaclar),
         kombinasyon_notlari(hastaliklar, kural_kimlikleri=not_kimlikleri, kisit_yok=karar == KISIT_YOK),
-        bool(fc.tur_sorulacak) or yalin_fistik,
+        bool(fc.tur_sorulacak) or yalin_fistik, adlar,
     )
 
 

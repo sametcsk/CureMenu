@@ -27,7 +27,7 @@ from src.messages import (
     PROFIL_GEREKLI,
     PROFIL_BULUNAMADI,
     KALORI_HESAPLANAMADI,
-    unresolved_profil_hatasi,
+    cozumsuz_profil_mesaji, unresolved_profil_hatasi,
 )
 from src.presentation import klinik_sayilari_temizle, klinik_sayilari_temizle_derin
 from src.nodes import haftalik_plan_olustur, makro_ifadelerini_temizle, mutfak_asistani
@@ -619,7 +619,8 @@ async def weekly_plan(request: Request, req: HaftalikPlanRequest, bg_tasks: Back
                 "ok": False,
                 "error": {
                     "code": "UNRESOLVED_PROFILE_HEALTH",
-                    "message": unresolved_profil_hatasi(food_constraints.unresolved_profile_items),
+                    "message": cozumsuz_profil_mesaji(  # Görev 72 K3: ilaç için kurucu metni
+                        food_constraints.unresolved_profile_items, food_constraints.unresolved_medication_items),
                 },
             },
         )

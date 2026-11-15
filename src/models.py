@@ -557,6 +557,7 @@ class MenuSonucu(BaseModel):
     durum: Literal["tamam", "profil_dogrulanamadi", "okunamadi", "dogrulanamadi"] = "tamam"
     yemekler: list[MenuSonucYemegi] = Field(default_factory=list)
     tanimlanamayan_profil: list[str] = Field(default_factory=list)
+    tanimlanamayan_ilac: list[str] = Field(default_factory=list)  # Görev 72 K3: tanimlanamayan_profil'in ilaç alt kümesi
 
 
 class WeeklyPlanDay(BaseModel):

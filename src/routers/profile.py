@@ -59,6 +59,7 @@ from src.profile_context import profile_fingerprint_map
 from src.quality.metabolic import AKTIVITE_CARPANLARI, KaloriSinirlari, MetabolikHedef, hesapla_metabolik_hedef
 from src.config import settings
 from src.rules.registry import load_intolerance_options
+from src.quality.food_constraints import resolve_food_constraints
 from src.db.dietitians import danisan_rizalari
 
 router = APIRouter()
@@ -136,7 +137,14 @@ async def get_profile(telefon: str = Depends(get_current_user), db: sqlite3.Conn
         "success": True,
         "profil": data,
         "profile_fingerprints": profile_fingerprint_map(profil),
+        # Görev 72 K3: profil ekranındaki kalıcı "ilaç tanınmadı" uyarısının verisi (kişi kimliği → ilaç kayıtları).
+        "taninmayan_ilaclar": {u.id: _taninmayan_ilaclar(u) for u in profil.tum_uyeler() if _taninmayan_ilaclar(u)},
     }
+
+
+def _taninmayan_ilaclar(uye) -> list[str]:
+    """Katalogda tanınmayan ilaç kayıtları — tek kaynak `resolve_food_constraints` (kayıt reddedilmez)."""
+    return list(resolve_food_constraints({"ilaclar": list(uye.ilaclar or [])}).unresolved_medication_items)
 
 @router.get("/api/profile/intolerance-options")
 async def get_intolerance_options(_: str = Depends(get_current_user)):
@@ -176,7 +184,7 @@ async def save_profile(req: ProfilKaydetRequest, telefon: str = Depends(get_curr
     profil.ana_kullanici = ana_kullanici
     profil_kaydet_db(telefon, req.kullanici_adi, profil, conn=db)
     
-    return {"success": True, "message": "Profil kaydedildi"}
+    return {"success": True, "message": "Profil kaydedildi", "taninmayan_ilaclar": _taninmayan_ilaclar(ana_kullanici)}
 
 def _hedef_ozeti(uye: AileUyesi) -> tuple[dict, MetabolikHedef]:
     """Bir üyenin metabolik hedefini hesaplar ve istemciye dönecek sözlüğü üretir.
@@ -298,7 +306,8 @@ async def add_family_member(req: AileUyesiEkleRequest, telefon: str = Depends(ge
     profil_kaydet_db(telefon, "", profil, conn=db)
     riza_ekle_db(account_id, "aile_beyan", req.aile_beyan_surumu, True, "profil", uye.id, conn=db)
 
-    return {"success": True, "message": f"{req.ad} aileye eklendi", "uye_id": uye.id}
+    return {"success": True, "message": f"{req.ad} aileye eklendi", "uye_id": uye.id,
+            "taninmayan_ilaclar": _taninmayan_ilaclar(uye)}
 
 @router.put("/api/family/{uye_id}", dependencies=[Depends(saglik_rizasi_sart)])
 async def update_family_member(uye_id: str, req: AileUyesiEkleRequest, telefon: str = Depends(get_current_user), db: sqlite3.Connection = Depends(get_db)):
@@ -329,7 +338,8 @@ async def update_family_member(uye_id: str, req: AileUyesiEkleRequest, telefon: 
     profil.aile_uyeleri = [guncel if u.id == uye_id else u for u in profil.aile_uyeleri]
     profil_kaydet_db(telefon, "", profil, conn=db)
 
-    return {"success": True, "message": f"{req.ad} güncellendi", "uye_id": mevcut.id}
+    return {"success": True, "message": f"{req.ad} güncellendi", "uye_id": mevcut.id,
+            "taninmayan_ilaclar": _taninmayan_ilaclar(guncel)}
 
 
 @router.delete("/api/family/{uye_id}", dependencies=[Depends(saglik_rizasi_sart)])
