@@ -27,7 +27,7 @@ from src.messages import (
     PROFIL_GEREKLI,
     PROFIL_BULUNAMADI,
     KALORI_HESAPLANAMADI,
-    cozumsuz_profil_mesaji, unresolved_profil_hatasi,
+    cozumsuz_profil_mesaji, unresolved_profil_hatasi, ILAC_TANINMADI_MENU,
 )
 from src.presentation import klinik_sayilari_temizle, klinik_sayilari_temizle_derin
 from src.nodes import haftalik_plan_olustur, makro_ifadelerini_temizle, mutfak_asistani
@@ -837,7 +837,9 @@ async def scan_menu(request: Request, req: ScanMenuRequest, bg_tasks: Background
             status_code=422,
             content={
                 "success": False,
-                "detail": unresolved_profil_hatasi(food_constraints.unresolved_profile_items),
+                "detail": cozumsuz_profil_mesaji(  # Görev 73: menu_agent ile aynı tek kaynak (K3)
+                    food_constraints.unresolved_profile_items, food_constraints.unresolved_medication_items,
+                    ILAC_TANINMADI_MENU),
             },
         )
     # Klinik 422 geçildi, LLM henüz çağrılmadı. Kapı `try`'ın dışında durur; içeride
