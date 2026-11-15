@@ -186,6 +186,10 @@ class KullaniciProfili(BaseModel):
         uyeler.extend(self.aile_uyeleri)
         return uyeler
 
+    def aile_uyesi(self, uye_id: str) -> Optional[AileUyesi]:
+        """Bu profile ait üyeyi döndürür; yoksa None (sahiplik = profilin kendi listesi)."""
+        return next((u for u in self.aile_uyeleri if str(u.id) == str(uye_id)), None)
+
 
 class HedefOzeti(BaseModel):
     """Metabolik hedefin istemciye dönen hâli.

@@ -1,6 +1,7 @@
 """Kullanıcıya gösterilen Türkçe hata ve bilgi mesajları."""
 
 PROFIL_BULUNAMADI = "Profil bulunamadı."
+AILE_UYESI_BULUNAMADI = "Aile üyesi bulunamadı."
 ONCE_PROFIL_OLUSTUR = "Önce profil oluşturun."
 GECERSIZ_TARIH = "Tarih YYYY-AA-GG biçiminde olmalı (örnek: 2026-09-18)."
 OGUN_KAYDEDILDI = "Öğün günlüğünüze eklendi."
@@ -261,6 +262,8 @@ DIPLOMA_YENIDEN_YUKLEME_UYARISI = (
     "onaylanana kadar danışan verilerine erişemezsiniz."
 )
 DIYETISYEN_DEGIL = "Bu işlem yalnızca diyetisyen hesapları içindir."
+# Silme: başka diyetisyenin danışanı ile hiç olmayan danışan aynı cevabı alır (numaralandırma yok).
+DANISAN_BULUNAMADI = "Danışan listenizde bulunamadı."
 # Tek ve sabit 403 metni: "rıza yok" ile "böyle bir danışan yok" birbirinden
 # ayırt edilememelidir, yoksa cevabın kendisi bir kimlik numaralandırma kanalı olur.
 DANISAN_BILGI_PAYLASMADI = "Danışan bu bilgiyi paylaşmadı."

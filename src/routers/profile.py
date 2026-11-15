@@ -40,6 +40,7 @@ from src.db.profiles import profil_getir_by_account_db
 from src.auth import get_current_account_id, get_current_user
 from src.messages import (
     AILE_BEYANI_GEREKLI,
+    AILE_UYESI_BULUNAMADI,
     RIZA_SURUMU_ESKI,
     ALTERNATIF_GECERSIZ,
     ALTERNATIF_PLANA_UYMUYOR,
@@ -308,9 +309,7 @@ async def update_family_member(uye_id: str, req: AileUyesiEkleRequest, telefon: 
     profil = profil_getir_db(telefon, conn=db)
     if profil is None:
         raise HTTPException(status_code=404, detail=PROFIL_BULUNAMADI)
-    mevcut = next((u for u in profil.aile_uyeleri if u.id == uye_id), None)
-    if mevcut is None:
-        raise HTTPException(status_code=404, detail="Aile üyesi bulunamadı.")
+    mevcut = _sahip_olunan_uye(profil, uye_id)
 
     guncel_veri = dict(
         id=mevcut.id,
@@ -335,19 +334,29 @@ async def update_family_member(uye_id: str, req: AileUyesiEkleRequest, telefon: 
 
 @router.delete("/api/family/{uye_id}", dependencies=[Depends(saglik_rizasi_sart)])
 async def delete_family_member(uye_id: str, telefon: str = Depends(get_current_user), account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
-    """Aile üyesini sil; üyenin aile beyanı geri alınmış (granted=0) olarak kaydedilir."""
+    """Aile üyesini sil; üyenin aile beyanı geri alınmış (granted=0) olarak kaydedilir.
+
+    Bu profilde olmayan üye (başkasının ya da hiç olmayan) 404 alır ve profil yazılmaz.
+    """
     profil = profil_getir_db(telefon, conn=db)
     if profil is None:
         raise HTTPException(status_code=404, detail=PROFIL_BULUNAMADI)
+    uye = _sahip_olunan_uye(profil, uye_id)
 
-    uye_vardi = any(u.id == uye_id for u in profil.aile_uyeleri)
-    profil.aile_uyeleri = [u for u in profil.aile_uyeleri if u.id != uye_id]
+    profil.aile_uyeleri = [u for u in profil.aile_uyeleri if u is not uye]
     profil_kaydet_db(telefon, "", profil, conn=db)
-    if uye_vardi:
-        butce_uye_verisini_sil_db(account_id, uye_id, conn=db)
-        riza_ekle_db(account_id, "aile_beyan", guncel_surum("aile-beyan"), False, "profil", uye_id, conn=db)
+    butce_uye_verisini_sil_db(account_id, uye_id, conn=db)
+    riza_ekle_db(account_id, "aile_beyan", guncel_surum("aile-beyan"), False, "profil", uye_id, conn=db)
 
     return {"success": True, "message": "Üye silindi"}
+
+
+def _sahip_olunan_uye(profil, uye_id: str):
+    """Üye bu profile ait değilse 404 (PUT ve DELETE aynı kontrolü kullanır)."""
+    uye = profil.aile_uyesi(uye_id)
+    if uye is None:
+        raise HTTPException(status_code=404, detail=AILE_UYESI_BULUNAMADI)
+    return uye
 
 
 def _hedef_anahtari_dogrula(profil, target_key: str) -> None:
