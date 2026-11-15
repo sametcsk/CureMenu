@@ -27,7 +27,7 @@ from src.messages import (
     PROFIL_GEREKLI,
     PROFIL_BULUNAMADI,
     KALORI_HESAPLANAMADI,
-    cozumsuz_profil_mesaji, unresolved_profil_hatasi,
+    cozumsuz_profil_mesaji, ILAC_TANINMADI_MENU, ILAC_TANINMADI_TARIF,
 )
 from src.presentation import klinik_sayilari_temizle, klinik_sayilari_temizle_derin
 from src.nodes import haftalik_plan_olustur, makro_ifadelerini_temizle, mutfak_asistani
@@ -837,7 +837,9 @@ async def scan_menu(request: Request, req: ScanMenuRequest, bg_tasks: Background
             status_code=422,
             content={
                 "success": False,
-                "detail": unresolved_profil_hatasi(food_constraints.unresolved_profile_items),
+                "detail": cozumsuz_profil_mesaji(  # Görev 73: menu_agent ile aynı tek kaynak (K3)
+                    food_constraints.unresolved_profile_items, food_constraints.unresolved_medication_items,
+                    ILAC_TANINMADI_MENU),
             },
         )
     # Klinik 422 geçildi, LLM henüz çağrılmadı. Kapı `try`'ın dışında durur; içeride
@@ -899,7 +901,9 @@ async def scan_menu_image(request: Request, req: ScanMenuImageRequest, bg_tasks:
             status_code=422,
             content={
                 "success": False,
-                "detail": unresolved_profil_hatasi(food_constraints.unresolved_profile_items),
+                "detail": cozumsuz_profil_mesaji(  # Görev 73: tek kaynak (K3)
+                    food_constraints.unresolved_profile_items, food_constraints.unresolved_medication_items,
+                    ILAC_TANINMADI_MENU),
             },
         )
     # Klinik 422'nin ardından, Vision çağrısından önce. Kapı `try`'ın dışında.
@@ -993,7 +997,9 @@ async def fridge_scan(request: Request, req: FridgeScanRequest, bg_tasks: Backgr
             status_code=422,
             content={
                 "success": False,
-                "detail": unresolved_profil_hatasi(food_constraints.unresolved_profile_items),
+                "detail": cozumsuz_profil_mesaji(  # Görev 73: tek kaynak (K3)
+                    food_constraints.unresolved_profile_items, food_constraints.unresolved_medication_items,
+                    ILAC_TANINMADI_TARIF),
             },
         )
     if engel := otomatik_uretim_engeli(food_constraints):  # Görev 44: kalıtsal/genel fruktoz → otomatik üretim yok
@@ -1243,7 +1249,9 @@ async def plan_action(request: Request, req: PlanActionRequest, bg_tasks: Backgr
             status_code=422,
             content={
                 "success": False,
-                "detail": unresolved_profil_hatasi(food_constraints.unresolved_profile_items),
+                "detail": cozumsuz_profil_mesaji(  # Görev 73: tek kaynak (K3)
+                    food_constraints.unresolved_profile_items, food_constraints.unresolved_medication_items,
+                    ILAC_TANINMADI_TARIF),
             },
         )
     if engel := otomatik_uretim_engeli(food_constraints):  # Görev 44: kalıtsal/genel fruktoz → otomatik üretim yok
