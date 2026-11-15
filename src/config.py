@@ -180,6 +180,9 @@ class Settings(BaseSettings):
     # CureBot v2 (Görev 25d): varsayılan KAPALI; kapalıyken /api/chat/v2 404 döner. v1 merdiveni bayraktan etkilenmez.
     CUREBOT_V2: bool = False
     CUREBOT_V2_MAX_ARAC_ADIMI: int = 4
+    # Görev 74 Aşama 1 (kurucu kararı 15 Kas 2026): hibrit karar katmanı, varsayılan AÇIK. Kapalıyken `src/hibrit` hiç
+    # çağrılmaz ve davranış Aşama 0 ile birebir aynı (tests/test_hibrit_74.py T1). Tek anahtar, kısmi aç/kapa yok.
+    HIBRIT_KATMAN: bool = True
 
     # Kalori hesabı güvenlik sınırları. GEÇİCİ varsayılanlar — diyetisyen onayına kadar.
     KALORI_ALT_SINIR_KADIN_KCAL: float = 1200.0

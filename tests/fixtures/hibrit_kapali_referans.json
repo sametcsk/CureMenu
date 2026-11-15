@@ -1,0 +1,3465 @@
+{
+ "aciklama": "HIBRIT_KATMAN kapalı referansı (Görev 74 Aşama 1 T1); elle düzenlenmez, betikle üretilir.",
+ "uretildigi_commit": "be9cdfe",
+ "besinler": [
+  "Simit",
+  "Poğaça (peynirli)",
+  "Açma",
+  "Menemen",
+  "Mercimek çorbası",
+  "Ezogelin çorbası",
+  "Tarhana çorbası",
+  "Yayla çorbası",
+  "Domates çorbası",
+  "Kuru fasulye",
+  "Nohut yemeği",
+  "Etli taze fasulye",
+  "Zeytinyağlı taze fasulye",
+  "Karnıyarık",
+  "İmam bayıldı",
+  "İzmir köfte",
+  "Izgara köfte",
+  "Tavuk sote",
+  "Sulu köfte",
+  "Mantı",
+  "tuz",
+  "yulaf",
+  "yumurta",
+  "bal",
+  "muz",
+  "zeytinyağı",
+  "tarçın",
+  "yoğurt",
+  "karabiber",
+  "su",
+  "kakao",
+  "süt",
+  "yarım yağlı süt",
+  "soğan",
+  "süzme yoğurt",
+  "tahin",
+  "fıstık ezmesi",
+  "domates",
+  "tam buğday lavaş",
+  "yulaf unu"
+ ],
+ "vakalar": [
+  {
+   "profil_adi": "P1_ayse",
+   "profil": {
+    "hastaliklar": [
+     "Tip 2 diyabet",
+     "Hipertansiyon",
+     "Yüksek kolesterol"
+    ],
+    "alerjiler": [
+     "Fındık alerjisi"
+    ],
+    "ilaclar": [
+     "Metformin",
+     "Amlodipin"
+    ]
+   },
+   "kartlar": [
+    {
+     "yemek": "Simit",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Poğaça (peynirli)",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Açma",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Menemen",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Mercimek çorbası",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Ezogelin çorbası",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Tarhana çorbası",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Yayla çorbası",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Domates çorbası",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Kuru fasulye",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Nohut yemeği",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Etli taze fasulye",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Zeytinyağlı taze fasulye",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Karnıyarık",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "İmam bayıldı",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "İzmir köfte",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Izgara köfte",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Tavuk sote",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Sulu köfte",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Mantı",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "tuz",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yulaf",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yumurta",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "bal",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "muz",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "zeytinyağı",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "tarçın",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yoğurt",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "karabiber",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "su",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "kakao",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "süt",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yarım yağlı süt",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "soğan",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "süzme yoğurt",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "tahin",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "fıstık ezmesi",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Fıstık türü belirtilmemiş; yer fıstığı olabilir. Hangi fıstığa (yer, Antep, çam) alerjiniz olduğunu profilinizde belirtin; o zamana kadar üç tür de Kaçın sayılır.",
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "allergy-nut-cross-contact:v1",
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "domates",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "tam buğday lavaş",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yulaf unu",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Genellikle yemekle birlikte veya yemekten hemen sonra alınması önerilir."
+     ],
+     "kombinasyon_notlari": [
+      "Diyabet ile hipertansiyon birlikteyken karbonhidratların kalitesi ve porsiyonu kan şekeri hedeflerine göre düzenlenir. Şekerli içecekleri ve ilave şeker içeren ürünleri sınırla, sodyum alımını da sınırlı tut. İlaç ya da insülin kullanıyorsan kişiselleştirmek için diyetisyenine danışabilirsin."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    }
+   ]
+  },
+  {
+   "profil_adi": "P2_mehmet",
+   "profil": {
+    "hastaliklar": [
+     "Hipertansiyon",
+     "Yüksek kolesterol"
+    ],
+    "ilaclar": [
+     "Amlodipin",
+     "Atorvastatin"
+    ]
+   },
+   "kartlar": [
+    {
+     "yemek": "Simit",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Poğaça (peynirli)",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Açma",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Menemen",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Mercimek çorbası",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Ezogelin çorbası",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Tarhana çorbası",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Yayla çorbası",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Domates çorbası",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Kuru fasulye",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Nohut yemeği",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Etli taze fasulye",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Zeytinyağlı taze fasulye",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Karnıyarık",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "İmam bayıldı",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "İzmir köfte",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Izgara köfte",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Tavuk sote",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Sulu köfte",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Mantı",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "tuz",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yulaf",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yumurta",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "bal",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "muz",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "zeytinyağı",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "tarçın",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yoğurt",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "karabiber",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "su",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "kakao",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "süt",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yarım yağlı süt",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "soğan",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "süzme yoğurt",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "tahin",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "fıstık ezmesi",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "domates",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "tam buğday lavaş",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yulaf unu",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Profilindeki 'Amlodipin' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. İlacın kutusundaki adı profiline yazarsan kontrol edebilirim."
+     ],
+     "kural_kimlikleri": [
+      "medication:unknown"
+     ],
+     "ilac_dipnotlari": [
+      "Greyfurt etkileşimi statinin türüne göre değerlendirilmelidir; özellikle simvastatinle birlikte greyfurttan kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    }
+   ]
+  },
+  {
+   "profil_adi": "P3_ece",
+   "profil": {
+    "alerjiler": [
+     "Laktoz intoleransı"
+    ]
+   },
+   "kartlar": [
+    {
+     "yemek": "Simit",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Poğaça (peynirli)",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Kayıtlı intolerans ile eşleşen besin: peynir, yoğurt"
+     ],
+     "kural_kimlikleri": [
+      "sensitivity-lactose-dairy:v1"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "İntolerans kaydına göre · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Açma",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Kayıtlı intolerans ile eşleşen besin: süt, tereyağı"
+     ],
+     "kural_kimlikleri": [
+      "sensitivity-lactose-dairy:v1"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "İntolerans kaydına göre · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Menemen",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Kayıtlı intolerans ile eşleşen besin: tereyağı"
+     ],
+     "kural_kimlikleri": [
+      "sensitivity-lactose-dairy:v1"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "İntolerans kaydına göre · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Mercimek çorbası",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Kayıtlı intolerans ile eşleşen besin: tereyağı"
+     ],
+     "kural_kimlikleri": [
+      "sensitivity-lactose-dairy:v1"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "İntolerans kaydına göre · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Ezogelin çorbası",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Kayıtlı intolerans ile eşleşen besin: tereyağı"
+     ],
+     "kural_kimlikleri": [
+      "sensitivity-lactose-dairy:v1"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "İntolerans kaydına göre · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Tarhana çorbası",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Kayıtlı intolerans ile eşleşen besin: tereyağı"
+     ],
+     "kural_kimlikleri": [
+      "sensitivity-lactose-dairy:v1"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "İntolerans kaydına göre · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Yayla çorbası",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Kayıtlı intolerans ile eşleşen besin: tereyağı, yoğurt"
+     ],
+     "kural_kimlikleri": [
+      "sensitivity-lactose-dairy:v1"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "İntolerans kaydına göre · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Domates çorbası",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Kayıtlı intolerans ile eşleşen besin: süt, tereyağı"
+     ],
+     "kural_kimlikleri": [
+      "sensitivity-lactose-dairy:v1"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "İntolerans kaydına göre · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Kuru fasulye",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Kayıtlı intolerans ile eşleşen besin: tereyağı"
+     ],
+     "kural_kimlikleri": [
+      "sensitivity-lactose-dairy:v1"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "İntolerans kaydına göre · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Nohut yemeği",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Kayıtlı intolerans ile eşleşen besin: tereyağı"
+     ],
+     "kural_kimlikleri": [
+      "sensitivity-lactose-dairy:v1"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "İntolerans kaydına göre · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Etli taze fasulye",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Zeytinyağlı taze fasulye",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Karnıyarık",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "İmam bayıldı",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "İzmir köfte",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Izgara köfte",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Tavuk sote",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Sulu köfte",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Mantı",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Kayıtlı intolerans ile eşleşen besin: tereyağı, yoğurt"
+     ],
+     "kural_kimlikleri": [
+      "sensitivity-lactose-dairy:v1"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "İntolerans kaydına göre · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "tuz",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu besinin içeriği kural tabanında bilinmiyor; kayıtlı alerjin açısından güvenli kabul edilemez. Ürün etiketini kontrol et, emin değilsen tüketme."
+     ],
+     "kural_kimlikleri": [
+      "allergy:icerik_bilinmiyor"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yulaf",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yumurta",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "bal",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu besinin içeriği kural tabanında bilinmiyor; kayıtlı alerjin açısından güvenli kabul edilemez. Ürün etiketini kontrol et, emin değilsen tüketme."
+     ],
+     "kural_kimlikleri": [
+      "allergy:icerik_bilinmiyor"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "muz",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "zeytinyağı",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu besinin içeriği kural tabanında bilinmiyor; kayıtlı alerjin açısından güvenli kabul edilemez. Ürün etiketini kontrol et, emin değilsen tüketme."
+     ],
+     "kural_kimlikleri": [
+      "allergy:icerik_bilinmiyor"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "tarçın",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu besinin içeriği kural tabanında bilinmiyor; kayıtlı alerjin açısından güvenli kabul edilemez. Ürün etiketini kontrol et, emin değilsen tüketme."
+     ],
+     "kural_kimlikleri": [
+      "allergy:icerik_bilinmiyor"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yoğurt",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Kayıtlı intolerans ile eşleşen besin: yoğurt"
+     ],
+     "kural_kimlikleri": [
+      "sensitivity-lactose-dairy:v1"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "İntolerans kaydına göre"
+    },
+    {
+     "yemek": "karabiber",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu besinin içeriği kural tabanında bilinmiyor; kayıtlı alerjin açısından güvenli kabul edilemez. Ürün etiketini kontrol et, emin değilsen tüketme."
+     ],
+     "kural_kimlikleri": [
+      "allergy:icerik_bilinmiyor"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "su",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu besinin içeriği kural tabanında bilinmiyor; kayıtlı alerjin açısından güvenli kabul edilemez. Ürün etiketini kontrol et, emin değilsen tüketme."
+     ],
+     "kural_kimlikleri": [
+      "allergy:icerik_bilinmiyor"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "kakao",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu besinin içeriği kural tabanında bilinmiyor; kayıtlı alerjin açısından güvenli kabul edilemez. Ürün etiketini kontrol et, emin değilsen tüketme."
+     ],
+     "kural_kimlikleri": [
+      "allergy:icerik_bilinmiyor"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "süt",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Kayıtlı intolerans ile eşleşen besin: süt"
+     ],
+     "kural_kimlikleri": [
+      "sensitivity-lactose-dairy:v1"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "İntolerans kaydına göre"
+    },
+    {
+     "yemek": "yarım yağlı süt",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Kayıtlı intolerans ile eşleşen besin: süt"
+     ],
+     "kural_kimlikleri": [
+      "sensitivity-lactose-dairy:v1"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "İntolerans kaydına göre"
+    },
+    {
+     "yemek": "soğan",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu besinin içeriği kural tabanında bilinmiyor; kayıtlı alerjin açısından güvenli kabul edilemez. Ürün etiketini kontrol et, emin değilsen tüketme."
+     ],
+     "kural_kimlikleri": [
+      "allergy:icerik_bilinmiyor"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "süzme yoğurt",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Kayıtlı intolerans ile eşleşen besin: yoğurt"
+     ],
+     "kural_kimlikleri": [
+      "sensitivity-lactose-dairy:v1"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "İntolerans kaydına göre"
+    },
+    {
+     "yemek": "tahin",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu besinin içeriği kural tabanında bilinmiyor; kayıtlı alerjin açısından güvenli kabul edilemez. Ürün etiketini kontrol et, emin değilsen tüketme."
+     ],
+     "kural_kimlikleri": [
+      "allergy:icerik_bilinmiyor"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "fıstık ezmesi",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "domates",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "tam buğday lavaş",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu besinin içeriği kural tabanında bilinmiyor; kayıtlı alerjin açısından güvenli kabul edilemez. Ürün etiketini kontrol et, emin değilsen tüketme."
+     ],
+     "kural_kimlikleri": [
+      "allergy:icerik_bilinmiyor"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yulaf unu",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu besinin içeriği kural tabanında bilinmiyor; kayıtlı alerjin açısından güvenli kabul edilemez. Ürün etiketini kontrol et, emin değilsen tüketme."
+     ],
+     "kural_kimlikleri": [
+      "allergy:icerik_bilinmiyor"
+     ],
+     "ilac_dipnotlari": [],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    }
+   ]
+  },
+  {
+   "profil_adi": "P4_tiroid_colyak",
+   "profil": {
+    "hastaliklar": [
+     "Hipotiroidi",
+     "Çölyak"
+    ],
+    "ilaclar": [
+     "Levotiroksin"
+    ]
+   },
+   "kartlar": [
+    {
+     "yemek": "Simit",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu."
+     ],
+     "kural_kimlikleri": [
+      "disease-celiac-gluten:v1"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Taslak kural (uzman onayı bekliyor) · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Poğaça (peynirli)",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu.",
+      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir."
+     ],
+     "kural_kimlikleri": [
+      "disease-celiac-gluten:v1",
+      "levothyroxine-absorption-timing:v2"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Taslak kural (uzman onayı bekliyor) · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Açma",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu.",
+      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir."
+     ],
+     "kural_kimlikleri": [
+      "disease-celiac-gluten:v1",
+      "levothyroxine-absorption-timing:v2"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Taslak kural (uzman onayı bekliyor) · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Menemen",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Mercimek çorbası",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Ezogelin çorbası",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu."
+     ],
+     "kural_kimlikleri": [
+      "disease-celiac-gluten:v1"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Taslak kural (uzman onayı bekliyor) · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Tarhana çorbası",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu."
+     ],
+     "kural_kimlikleri": [
+      "disease-celiac-gluten:v1"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Taslak kural (uzman onayı bekliyor) · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Yayla çorbası",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu.",
+      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir."
+     ],
+     "kural_kimlikleri": [
+      "disease-celiac-gluten:v1",
+      "levothyroxine-absorption-timing:v2"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Taslak kural (uzman onayı bekliyor) · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Domates çorbası",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu.",
+      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir."
+     ],
+     "kural_kimlikleri": [
+      "disease-celiac-gluten:v1",
+      "levothyroxine-absorption-timing:v2"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Taslak kural (uzman onayı bekliyor) · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Kuru fasulye",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Nohut yemeği",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Etli taze fasulye",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Zeytinyağlı taze fasulye",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Karnıyarık",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "İmam bayıldı",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "İzmir köfte",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu."
+     ],
+     "kural_kimlikleri": [
+      "disease-celiac-gluten:v1"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Taslak kural (uzman onayı bekliyor) · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Izgara köfte",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu."
+     ],
+     "kural_kimlikleri": [
+      "disease-celiac-gluten:v1"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Taslak kural (uzman onayı bekliyor) · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Tavuk sote",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Sulu köfte",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu."
+     ],
+     "kural_kimlikleri": [
+      "disease-celiac-gluten:v1"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Taslak kural (uzman onayı bekliyor) · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Mantı",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu.",
+      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir."
+     ],
+     "kural_kimlikleri": [
+      "disease-celiac-gluten:v1",
+      "levothyroxine-absorption-timing:v2"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Taslak kural (uzman onayı bekliyor) · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "tuz",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yulaf",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu."
+     ],
+     "kural_kimlikleri": [
+      "disease-celiac-gluten:v1"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Taslak kural (uzman onayı bekliyor)"
+    },
+    {
+     "yemek": "yumurta",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "bal",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "muz",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "zeytinyağı",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "tarçın",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yoğurt",
+     "karar": "Dikkat",
+     "gerekce": [
+      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir."
+     ],
+     "kural_kimlikleri": [
+      "levothyroxine-absorption-timing:v2"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Taslak kural (uzman onayı bekliyor)"
+    },
+    {
+     "yemek": "karabiber",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "su",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "kakao",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "süt",
+     "karar": "Dikkat",
+     "gerekce": [
+      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir."
+     ],
+     "kural_kimlikleri": [
+      "levothyroxine-absorption-timing:v2"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Taslak kural (uzman onayı bekliyor)"
+    },
+    {
+     "yemek": "yarım yağlı süt",
+     "karar": "Dikkat",
+     "gerekce": [
+      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir."
+     ],
+     "kural_kimlikleri": [
+      "levothyroxine-absorption-timing:v2"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Taslak kural (uzman onayı bekliyor)"
+    },
+    {
+     "yemek": "soğan",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "süzme yoğurt",
+     "karar": "Dikkat",
+     "gerekce": [
+      "Levothyroxine emilimi kalsiyum, demir ve bazı süt ürünleriyle azalabilir; zamanlama önemlidir."
+     ],
+     "kural_kimlikleri": [
+      "levothyroxine-absorption-timing:v2"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Taslak kural (uzman onayı bekliyor)"
+    },
+    {
+     "yemek": "tahin",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "fıstık ezmesi",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "domates",
+     "karar": "Kayıtlı kısıt bulunmadı",
+     "gerekce": [
+      "Kural tabanında bu besin için kayıtlı bir kısıt yok; bu bir onay değildir."
+     ],
+     "kural_kimlikleri": [
+      "rules:no_match"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "tam buğday lavaş",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu."
+     ],
+     "kural_kimlikleri": [
+      "disease-celiac-gluten:v1"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Taslak kural (uzman onayı bekliyor)"
+    },
+    {
+     "yemek": "yulaf unu",
+     "karar": "Kaçın",
+     "gerekce": [
+      "Çölyak veya gluten hassasiyeti kaydıyla çakışan bir içerik bulundu."
+     ],
+     "kural_kimlikleri": [
+      "disease-celiac-gluten:v1"
+     ],
+     "ilac_dipnotlari": [
+      "Sabah aç karnına, kahvaltı ve kahve tüketiminden 30–60 dakika önce alınmalıdır. Demir ve kalsiyum takviyeleriyle en az 4 saat ara bırakılmalıdır.",
+      "İlaç aç karnına ve kahvaltıdan 30–60 dakika önce alınmalıdır. Soya ve yüksek lif tüketimindeki değişiklikler düzenli olmalıdır. ETA kılavuzunda bu besinlerin ilaçtan 4 saat sonra alınabileceği önerilmiştir."
+     ],
+     "kombinasyon_notlari": [],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Taslak kural (uzman onayı bekliyor)"
+    }
+   ]
+  },
+  {
+   "profil_adi": "P5_bobrek_gut",
+   "profil": {
+    "hastaliklar": [
+     "Kronik böbrek hastalığı",
+     "Gut"
+    ],
+    "ilaclar": [
+     "Ramipril",
+     "Warfarin"
+    ]
+   },
+   "kartlar": [
+    {
+     "yemek": "Simit",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Poğaça (peynirli)",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Hazır-işlenmiş gıdalar ve yumurta sarısı fosfor yükü nedeniyle böbrek hastalığında sınırlanır; miktarı diyetisyeninle belirle.",
+      "Warfarin kullanıyorsanız K vitamini içeren besinleri tamamen kesmek yerine tüketim miktarını düzenli ve tutarlı tutmanız gerekebilir.",
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "disease-kidney-phosphate-additive:v1",
+      "warfarin-vitamin-k-consistency:v2",
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Açma",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Hazır-işlenmiş gıdalar ve yumurta sarısı fosfor yükü nedeniyle böbrek hastalığında sınırlanır; miktarı diyetisyeninle belirle.",
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "disease-kidney-phosphate-additive:v1",
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Menemen",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Mercimek çorbası",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Ezogelin çorbası",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Tarhana çorbası",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Yayla çorbası",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Hazır-işlenmiş gıdalar ve yumurta sarısı fosfor yükü nedeniyle böbrek hastalığında sınırlanır; miktarı diyetisyeninle belirle.",
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "disease-kidney-phosphate-additive:v1",
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Domates çorbası",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Kuru fasulye",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Nohut yemeği",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Etli taze fasulye",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Zeytinyağlı taze fasulye",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Karnıyarık",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "İmam bayıldı",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Warfarin kullanıyorsanız K vitamini içeren besinleri tamamen kesmek yerine tüketim miktarını düzenli ve tutarlı tutmanız gerekebilir.",
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "warfarin-vitamin-k-consistency:v2",
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "İzmir köfte",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Izgara köfte",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Warfarin kullanıyorsanız K vitamini içeren besinleri tamamen kesmek yerine tüketim miktarını düzenli ve tutarlı tutmanız gerekebilir.",
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "warfarin-vitamin-k-consistency:v2",
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok · Standart tarif (taslak)"
+    },
+    {
+     "yemek": "Tavuk sote",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Sulu köfte",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "Mantı",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "tuz",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yulaf",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yumurta",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "bal",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "muz",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "zeytinyağı",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "tarçın",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yoğurt",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "karabiber",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "su",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "kakao",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "süt",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yarım yağlı süt",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "soğan",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "süzme yoğurt",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "tahin",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "fıstık ezmesi",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "domates",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "tam buğday lavaş",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    },
+    {
+     "yemek": "yulaf unu",
+     "karar": "Emin değilim",
+     "gerekce": [
+      "Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı."
+     ],
+     "kural_kimlikleri": [
+      "medication:taslak_kapsam_disi"
+     ],
+     "ilac_dipnotlari": [
+      "K vitamini içeren besinlerin tüketimi mümkün olduğunca tutarlı olmalı, beslenmede ani değişikliklerden kaçınılmalıdır."
+     ],
+     "kombinasyon_notlari": [
+      "Gut ile böbrek hastalığı birlikteyken genel olarak pürinden zengin sakatat ve bazı et/deniz ürünleri sınırlanır. Ancak protein miktarı gut'a göre değil, böbrek hastalığının evresine ve diyaliz durumuna göre belirlenir; potasyum ve fosfor kısıtlamaları da tahlillere bağlıdır. Bu değerlendirmeyi hekim ya da diyetisyen yapmalıdır; diyetisyenine ya da hekimine danış."
+     ],
+     "tur_sorulmali": false,
+     "kaynak_etiketi": "Kayıtlı kural yok"
+    }
+   ]
+  }
+ ]
+}
