@@ -18,7 +18,7 @@ from src.rate_limit import authenticated_user_or_ip, limiter
 router = APIRouter()
 
 from src.config import settings
-from src.messages import CIKIS_TAMAMLANAMADI, GIRIS_HATALI, KAYIT_DAVET_GEREKLI, SIFIRLAMA_GECERSIZ, SIFRE_DOGRULANAMADI
+from src.messages import CIKIS_TAMAMLANAMADI, GIRIS_HATALI, KAYIT_DAVET_GEREKLI, SIFIRLAMA_GECERSIZ
 from src.db.dialect import VeritabaniMesgul
 
 PASSWORD_HASH_SCHEME = "pbkdf2_sha256"
@@ -62,11 +62,15 @@ def verify_password(password: str, hashed: str) -> bool:
     return hmac.compare_digest(key, new_key)
 
 
+class SifreHatali(Exception):
+    """Oturum geçerli, şifre yanlış. `api.py` 403 + `{"code": "sifre_hatali"}` gövdesine çevirir (Görev 72 K7a)."""
+
+
 def sifreyi_dogrula(sifre: str, telefon: str, db) -> None:
     """Oturumlu uçlarda şifre onayı (Görev 72 K7a): yanlış şifre 403 + `code: sifre_hatali`. 401 yalnız oturum/jeton
     anlamındadır; istemci 401'de yenileyip tekrarlar, 403'te tekrarlamaz (hız sınırı hakkı yanmaz)."""
     if not verify_password(sifre, sifre_hash_getir(telefon, conn=db) or ""):
-        raise HTTPException(status_code=403, detail={"code": "sifre_hatali", "detail": SIFRE_DOGRULANAMADI})
+        raise SifreHatali()
 
 
 def password_needs_rehash(hashed: str | None) -> bool:

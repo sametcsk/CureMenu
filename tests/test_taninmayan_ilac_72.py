@@ -139,6 +139,21 @@ def test_v2_besin_karar_araci_ilac_adini_llme_vermez():
     assert AD not in str(sonuc) and sonuc["veri"]["kartlar"][0]["karar"] == EMIN_DEGIL
 
 
+def test_sohbet_gecmisi_kaydinda_ilac_adi_gizlenir(client):
+    """Bağımsız inceleme YÜKSEK-2: kart metni (adlı) `interaction_logs.cevap`a yazılıp sonraki turda LLM geçmişi olarak
+    gidiyordu. Tek yazıcı `etkilesim_logla` adı şablondan türetilen kalıpla gizler; kalan metin anlamını korur."""
+    from src.database import etkilesim_logla, get_connection, loglari_getir_db
+    from src.messages import ILAC_TANINMADI_GEREKCE, ILAC_TANINMADI_MENU
+
+    _profil(client, "5557272304", [])
+    cevap = f"Elma: Emin değilim. {ILAC_TANINMADI_GEREKCE.format(ad=AD)} {ILAC_TANINMADI_MENU.format(ad=AD)}"
+    with get_connection() as conn:
+        etkilesim_logla("5557272304", "", "CureBot", f"{AD} kullanıyorum", cevap, None, conn=conn)
+        kayit = loglari_getir_db("5557272304", limit=1, conn=conn)[0]
+    assert AD not in kayit["cevap"] and "kural tabanında tanınmıyor" in kayit["cevap"]
+    assert AD in kayit["istek"]  # kullanıcının kendi yazdığı istek şablon değil: dokunulmaz (yalnız üretilen metin)
+
+
 def test_arayuz_ilac_onerileri_katalogdan_hardcode_yok():
     """Girişte öneri listesi yalnız katalogdan (/api/public/metinler yaygin_ilaclar); ön yüzde sabit ilaç listesi yok."""
     from pathlib import Path

@@ -36,6 +36,14 @@ def test_on_kosul_sozluk_bu_adlari_besin_sayiyor():
     assert "kiraz" in besin_adlarini_cikar("Kiraz", haric_dahil=True)
 
 
+def test_ayristirici_araligi_kisi_saymadiysa_besin_karti_dusmez():
+    """Bağımsız inceleme ORTA-4 (gevşeme adayı): ayrıştırıcı "Kiraz"ı ne kişi ne besin işaretledi (atladı) → aralık
+    düşülmez; sözlük katmanı kirazı yakalar (Görev 50b), kart kalır. Aralık yalnız ayrıştırıcı onu kişi saydıysa düşer."""
+    ayr = Ayristirma(niyet="diger", besinler=[Oge(ad="elma")])
+    tg = tur_baslat(_snap(), "Kiraz ve elma yiyebilir miyim?", ILAC, ayr)
+    assert {"kiraz", "elma"} <= _adlar(tg)
+
+
 def test_soyadi_demir_kart_uretmez():
     ayr = Ayristirma(niyet="diger", kisiler=[KisiGondermesi(ifade="Ece Demir", ad="Ece")])
     tg = tur_baslat(_snap(), "Ece Demir", ILAC, ayr)

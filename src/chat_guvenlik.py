@@ -134,7 +134,8 @@ def kisi_besin_ayrimi(mesaj: str, kisi_adlari, ayristirma) -> tuple[str, list[st
     """(besin çıkarımı için kişi aralıkları düşülmüş mesaj, kişi mi besin mi ayrılamayan besin adları).
 
     Kişi aralığı besin değilse düşülür. Besin adıysa: ayrıştırma hiç yapılmadıysa (`AYRISTIRILMADI`) düşülmez
-    (fail-closed, kart kalır); ayrıştırıcı düştüyse (None) belirsiz; ayrıştırıcı onu besin saymadıysa düşülür; hem kişi
+    (fail-closed, kart kalır); ayrıştırıcı düştüyse (None) belirsiz; ayrıştırıcı onu KİŞİ sayıp besin saymadıysa düşülür
+    (kişi de saymadıysa düşülmez, kart kalır); hem kişi
     hem besin işaretlediyse ve mesajda bu ikisine yetecek kadar geçiş yoksa (aynı aralık) belirsiz. Besin, kişi
     aralığının dışında da anılıyorsa ("Kiraz kiraz yiyebilir mi") aralık düşülmez, kart kalır."""
     dus, belirsiz = [], []
@@ -148,6 +149,8 @@ def kisi_besin_ayrimi(mesaj: str, kisi_adlari, ayristirma) -> tuple[str, list[st
             besin_say = {b: sum(f" {normalize_catalog_text(o.ad)} ".count(f" {normalize_catalog_text(b)} ")
                                 for o in ayristirma.besinler) for b in besinler}
             kisi_say = sum(_gecis(k.ifade, normalize_catalog_text(mesaj[bas:son])) > 0 for k in ayristirma.kisiler)
+            if not kisi_say:
+                continue  # ayrıştırıcı aralığı kişi saymadı: düşülmez, sözlük kartı kalır (inceleme ORTA-4, fail-closed)
             ayni = [b for b, n in besin_say.items() if n and kisi_say and kisi_say + n > _gecis(mesaj, normalize_catalog_text(b))]
             belirsiz += ayni
             if any(besin_say.values()) and not ayni:

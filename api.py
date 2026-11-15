@@ -192,9 +192,12 @@ async def riza_gerekli_handler(request: Request, exc: RizaGerekli):
 
 @app.exception_handler(StarletteHTTPException)
 async def http_exception_handler(request: Request, exc: StarletteHTTPException):
-    # Makine okunur kodlu hata (ör. 403 sifre_hatali, Görev 72 K7a) consent_required ile aynı düz gövdeyle döner.
-    kodlu = isinstance(exc.detail, dict) and "code" in exc.detail
-    return JSONResponse(status_code=exc.status_code, content=exc.detail if kodlu else {"detail": exc.detail})
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+
+@app.exception_handler(auth.SifreHatali)
+async def sifre_hatali_handler(request: Request, exc: auth.SifreHatali):
+    """Görev 72 K7a: yanlış şifre 403 + code (consent_required ile aynı düz gövde); 401 yalnız oturum anlamında."""
+    return JSONResponse(status_code=403, content={"code": "sifre_hatali", "detail": messages.SIFRE_DOGRULANAMADI})
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):

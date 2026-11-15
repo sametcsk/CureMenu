@@ -370,6 +370,18 @@ ILAC_TANINMADI_ADSIZ = ("Profildeki bir ilaç kaydı tanınmadı; güvenlik gere
                         "adı yazmalı.")
 
 
+def ilac_adlarini_gizle(metin: str) -> str:
+    """Kayıt/geçmiş için (inceleme YÜKSEK-2): adlı ilaç şablonlarında adı '…' yapar. Kalıp şablonların kendisinden
+    türetilir (kelime/ilaç listesi yok); geçmiş sonraki turda LLM'e gider, ad yalnız o anki arayüz cevabında kalır."""
+    import re
+
+    for sablon in (ILAC_TANINMADI_MESAJI, ILAC_TANINMADI_GEREKCE, ILAC_TANINMADI_MENU):
+        on, son = (re.escape(p) for p in sablon.split("{ad}", 1))
+        # Ad parçası şablonun önünü içeremez: ortak önlü başka bir şablon örneğine taşıp araya giren metni yutmaz.
+        metin = re.sub(f"({on})(?:(?!{on}).)*?({son})", r"\1…\2", metin)
+    return metin
+
+
 def llm_cozumsuz_profil_mesaji(items, ilaclar=()) -> str:
     """Araç sonucu olarak modele dönen çözümsüz profil metni: ilaç öğeleri adsız; hastalık/alerji metni eskisiyle aynı."""
     diger = [x for x in (items or ()) if x not in set(ilaclar or ())]

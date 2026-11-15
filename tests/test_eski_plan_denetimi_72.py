@@ -35,24 +35,53 @@ def test_uygunlugu_degisen_hucre_isaretlenir_digerleri_isaretlenmez():
 
 def test_kisitsiz_profilde_uyari_yok():
     sonuc = kayitli_plan_denetimi(resolve_food_constraints({}), [], [], _kayit())
-    assert sonuc == {"hucre_uyarilari": [], "yeniden_olustur": False}
+    assert sonuc == {"hucre_uyarilari": [], "yeniden_olustur": False, "denetlenemedi": False}
 
 
 def test_kayit_zaten_dikkatliyse_yalniz_engel_hucre_degismis_sayilir():
-    # Tanınmayan ilaç: her hücre "Emin değilim" (uyarı) — kayıt "caution" ise değişmiş sayılmaz.
+    # Böbrek profili: kuralı olmayan her besin "Emin değilim" (uyarı). Kayıt "caution" ise üretimde de uyarıydı.
+    fc = resolve_food_constraints({"hastaliklar": ["kronik böbrek hastalığı"]})
+    hast = ["kronik böbrek hastalığı"]
+    assert kayitli_plan_denetimi(fc, [], hast, _kayit("caution"))["hucre_uyarilari"] == []
+    assert kayitli_plan_denetimi(fc, [], hast, _kayit("ok"))["yeniden_olustur"] is True
+
+
+def test_profil_simdi_cozumsuzse_kayit_dikkatli_olsa_da_isaretlenir():
+    """İnceleme ORTA-2: tanınmayan ilaç eklendi → plan artık 422; "caution" kayıtta da her hücre değişmiş sayılır."""
     fc = resolve_food_constraints({"ilaclar": ["zzzilacxyz"]})
     sonuc = kayitli_plan_denetimi(fc, ["zzzilacxyz"], [], _kayit("caution"))
-    assert sonuc["hucre_uyarilari"] == [] and sonuc["yeniden_olustur"] is False
-    # Aynı profil, kayıt "ok" iken üretilmişse: Emin değilim hücreleri değişmiş sayılır.
-    sonuc = kayitli_plan_denetimi(fc, ["zzzilacxyz"], [], _kayit("ok"))
     assert sonuc["yeniden_olustur"] is True and len(sonuc["hucre_uyarilari"]) == 3
+
+
+def test_malzemeler_ve_atistirmaliklar_da_denetlenir():
+    """İnceleme ORTA-1: üretimle aynı ölçüt — yapılandırılmış malzeme (meal_details) ve atıştırmalık hücreleri."""
+    fc = resolve_food_constraints({"alerjiler": ["süt alerjisi"]})
+    gun = {"day": "Salı", "breakfast": "Elma", "lunch": "Izgara tavuk ve salata", "dinner": "Fırın sebze",
+           "meal_details": {"dinner": {"name": "Fırın sebze", "ingredients": ["patlıcan", "yoğurt"]}},
+           "snacks": ["Elma", "Yoğurt"]}
+    sonuc = kayitli_plan_denetimi(fc, [], [], {"plan": {"days": [gun]}, "compatibility": {"status": "ok"}})
+    assert {(h["gun"], h["ogun"]) for h in sonuc["hucre_uyarilari"]} == {(0, "dinner"), (0, "snack_1")}
 
 
 def test_bozuk_kayit_sessizce_kisit_yok_sayilmaz():
     """Gün listesi okunamayan kayıt: hücre denetlenemez → yeniden oluşturma önerilir (fail-closed), istisna atılmaz."""
     fc = resolve_food_constraints({"alerjiler": ["süt alerjisi"]})
     sonuc = kayitli_plan_denetimi(fc, [], [], {"plan": {"days": "bozuk"}})
-    assert sonuc["yeniden_olustur"] is True
+    assert sonuc["yeniden_olustur"] is True and sonuc["denetlenemedi"] is True
+
+
+def test_denetim_hatasi_sessizce_uyari_yok_olmaz(monkeypatch, caplog):
+    """İnceleme ORTA-3: denetim sırasında hata → `denetlenemedi` + yeniden oluşturma önerisi; hata türü loglanır."""
+    import logging
+
+    def _patla(*_a, **_k):
+        raise RuntimeError("kural tabanı okunamadı")
+
+    monkeypatch.setattr("src.quality.besin_karari.uretim_karari", _patla)
+    with caplog.at_level(logging.WARNING):
+        sonuc = kayitli_plan_denetimi(resolve_food_constraints({}), [], [], _kayit())
+    assert sonuc["yeniden_olustur"] is True and sonuc["denetlenemedi"] is True
+    assert "kayitli_plan_denetimi_hatasi" in caplog.text
 
 
 def test_kayitli_plan_ucu_denetler_kaydi_degistirmez_llm_cagirmaz(client):

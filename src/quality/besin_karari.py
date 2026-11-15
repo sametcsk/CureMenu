@@ -18,6 +18,7 @@ bilinmeyen besin (`icerik_bilinir` False) "kısıt yok" değil "Emin değilim" a
 from __future__ import annotations
 
 import json
+import logging
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -507,30 +508,43 @@ def uretim_karari(fc: ResolvedFoodConstraints, ilaclar, hastaliklar, adlar) -> U
 _PLAN_OGUNLERI = ("breakfast", "lunch", "dinner")
 
 
-def kayitli_plan_denetimi(fc: ResolvedFoodConstraints, ilaclar, hastaliklar, kayit: dict) -> dict:
-    """Görev 72 K5: kayıtlı planın öğünleri BUGÜNKÜ kurallarla yeniden kararlanır (LLM yok, kayıt değişmez).
+def _plan_hucreleri(gun: dict):
+    """(ogun anahtarı, görünen metin, yapılandırılmış malzemeler): 3 öğün + atıştırmalıklar (`snack_{j}`, ön yüzle aynı)."""
+    detay = gun.get("meal_details") if isinstance(gun.get("meal_details"), dict) else {}
+    ara = gun.get("snack_details") if isinstance(gun.get("snack_details"), list) else []
+    hucreler = [(o, gun.get(o), (detay.get(o) or {})) for o in _PLAN_OGUNLERI]
+    hucreler += [(f"snack_{j}", s, ara[j] if j < len(ara) else {}) for j, s in enumerate(gun.get("snacks") or [])]
+    for ogun, metin, d in hucreler:
+        if isinstance(metin, str) and metin.strip():
+            yield ogun, metin, [str(m) for m in ((d.get("ingredients") if isinstance(d, dict) else None) or []) if m]
 
-    Üretimdeki ortak kapı (`uretim_karari`, metinden `olumlu_besin_adlari`) aynen kullanılır. "Değişti" ölçütü kayıttaki
-    uyumluluk durumundan: kayıt "ok" iken engel ya da uyarı alan hücre; kayıt "ok" değilse (üretimde zaten uyarılıydı)
-    yalnız engel (Kaçın / kapsam belirsiz) alan hücre. Okunamayan gün listesi denetlenemez → yeniden oluşturma önerilir."""
+
+def kayitli_plan_denetimi(fc: ResolvedFoodConstraints, ilaclar, hastaliklar, kayit: dict) -> dict:
+    """Görev 72 K5: kayıtlı planın öğün ve atıştırmalıkları BUGÜNKÜ kurallarla yeniden kararlanır (LLM yok, kayıt değişmez).
+
+    Üretimdeki ortak kapı (`uretim_karari`) kullanılır; adlar yapılandırılmış malzemeler ∪ metindeki besin adları (sıkı yön).
+    "Değişti": engel alan hücre her zaman; uyarı alan hücre kayıt "ok" iken ya da profil şimdi çözümsüzken (plan artık 422).
+    Okunamayan kayıt ya da denetim hatası → `denetlenemedi` + yeniden oluşturma önerisi (fail-closed, sessizce "uyarı yok" değil)."""
     plan = kayit.get("plan") if isinstance(kayit, dict) else None
     gunler = plan.get("days") if isinstance(plan, dict) else None
     if not isinstance(gunler, list):
-        return {"hucre_uyarilari": [], "yeniden_olustur": True}
+        return {"hucre_uyarilari": [], "yeniden_olustur": True, "denetlenemedi": True}
     uyum = kayit.get("compatibility") or plan.get("compatibility")
-    temiz_kayit = isinstance(uyum, dict) and uyum.get("status") == "ok"
+    uyari_degisir = (isinstance(uyum, dict) and uyum.get("status") == "ok") or bool(fc.unresolved_profile_items)
     uyarilar = []
-    for i, gun in enumerate(gunler):
-        for ogun in _PLAN_OGUNLERI:
-            metin = gun.get(ogun) if isinstance(gun, dict) else None
-            if not isinstance(metin, str) or not metin.strip():
-                continue
-            karar = uretim_karari(fc, ilaclar, hastaliklar, olumlu_besin_adlari(metin) or [metin[:120]])
-            if karar.engel or (temiz_kayit and karar.uyari):
-                en_siki = next((k for k in karar.kartlar if k.karar == KACIN), None) or next(
-                    k for k in karar.kartlar if k.karar == EMIN_DEGIL)
-                uyarilar.append({"gun": i, "ogun": ogun, "karar": en_siki.karar, "gerekce": list(karar.engel or karar.uyari)})
-    return {"hucre_uyarilari": uyarilar, "yeniden_olustur": bool(uyarilar)}
+    try:
+        for i, gun in enumerate(gunler):
+            for ogun, metin, malzemeler in _plan_hucreleri(gun if isinstance(gun, dict) else {}):
+                adlar = list(dict.fromkeys([*malzemeler, *olumlu_besin_adlari(metin)])) or [metin[:120]]
+                karar = uretim_karari(fc, ilaclar, hastaliklar, adlar)
+                if karar.engel or (uyari_degisir and karar.uyari):
+                    en_siki = next((k for k in karar.kartlar if k.karar == KACIN), None) or next(
+                        k for k in karar.kartlar if k.karar == EMIN_DEGIL)
+                    uyarilar.append({"gun": i, "ogun": ogun, "karar": en_siki.karar, "gerekce": list(karar.engel or karar.uyari)})
+    except Exception as e:  # noqa: BLE001 — beklenmeyen kayıt biçimi: güvenli tarafa; yalnız hata türü loglanır (sıfır-PHI)
+        logging.getLogger(__name__).warning("event=kayitli_plan_denetimi_hatasi error_type=%s", type(e).__name__)
+        return {"hucre_uyarilari": uyarilar, "yeniden_olustur": True, "denetlenemedi": True}
+    return {"hucre_uyarilari": uyarilar, "yeniden_olustur": bool(uyarilar), "denetlenemedi": False}
 
 
 # --- girişte: doğrudan evet/hayır sorusu mu? -------------------------------------------------------

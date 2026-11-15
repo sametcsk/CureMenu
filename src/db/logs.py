@@ -4,6 +4,7 @@ import logging
 import sqlite3
 
 from src.db.core import _ensure_db, kimlik_cozumle, get_connection
+from src.messages import ilac_adlarini_gizle
 from src.privacy.redaction import redact_json_string, redact_text
 
 logger = logging.getLogger("healmenu.db.logs")
@@ -22,7 +23,7 @@ def etkilesim_logla(
     _ensure_db()
     safe_kullanici_adi = redact_text(kullanici_adi or "")
     safe_istek = redact_text(istek or "")
-    safe_cevap = redact_text(cevap or "")
+    safe_cevap = ilac_adlarini_gizle(redact_text(cevap or ""))  # Görev 72: geçmiş LLM'e döner → ilaç adı yok
     safe_metadata = redact_json_string(metadata)
     with get_connection(conn) as _conn:
         cursor = _conn.cursor()

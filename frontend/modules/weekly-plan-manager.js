@@ -148,7 +148,7 @@ window.WeeklyPlanManager = {
                 const cacheKey0 = this.getPlanCacheKey(user, target);
                 localStorage.setItem(cacheKey0, JSON.stringify(savedData.saved.plan));
                 // Görev 72 K5: sunucu kayıtlı planı bugünkü kurallarla yeniden denetler; rozetler önbelleğe yazılmaz.
-                this.renderPlan(savedData.saved.plan, savedData.hucre_uyarilari);
+                this.renderPlan(savedData.saved.plan, savedData.hucre_uyarilari, savedData.denetlenemedi === true);
                 return;
             }
         } catch (e) { /* fall through to cache/history */ }
@@ -188,7 +188,7 @@ window.WeeklyPlanManager = {
         return `<p class="text-[11px] text-error font-medium mt-1" title="${neden}">⚠️ ${escapeHtml(h.karar || '')}: güncel profiline göre değişti</p>`;
     },
 
-    renderPlan(plan, hucreUyarilari = []) {
+    renderPlan(plan, hucreUyarilari = [], denetlenemedi = false) {
         const resultContainer = document.getElementById('planResult');
         if (!resultContainer || !plan.days) return;
         this.hucreUyarilari = Array.isArray(hucreUyarilari) ? hucreUyarilari : [];
@@ -202,9 +202,9 @@ window.WeeklyPlanManager = {
         `;
 
         html += this.renderCompatibility(plan.compatibility);
-        if (this.hucreUyarilari.length > 0) {
+        if (this.hucreUyarilari.length > 0 || denetlenemedi) {
             html += `<div class="bg-error-container text-on-error-container p-3 rounded-lg mb-4 text-xs font-medium">
-                <p>⚠️ Kayıtlı planındaki ${this.hucreUyarilari.length} öğün güncel profiline göre artık uygun olmayabilir. Plan kendiliğinden değiştirilmedi.</p>
+                <p>⚠️ ${denetlenemedi ? 'Kayıtlı planın güncel profiline göre denetlenemedi.' : `Kayıtlı planındaki ${this.hucreUyarilari.length} öğün güncel profiline göre artık uygun olmayabilir.`} Plan kendiliğinden değiştirilmedi.</p>
                 <button type="button" data-plan-yeniden class="mt-2 underline font-bold">Planı yeniden oluştur</button>
             </div>`;
         }
@@ -251,7 +251,7 @@ window.WeeklyPlanManager = {
             });
             const snacks = Array.isArray(dayData.snacks) ? dayData.snacks : [];
             html += `<td class="p-3 text-on-surface-variant min-w-[160px] align-top"><div class="flex flex-col gap-2">
-                ${snacks.map((snack, i) => this.mealSlotButton(rowIndex, `snack_${i}`, escapeHtml(snack || ''))).join('')}
+                ${snacks.map((snack, i) => this.mealSlotButton(rowIndex, `snack_${i}`, escapeHtml(snack || '')) + this.planHucreRozeti(rowIndex, `snack_${i}`)).join('')}
             </div></td>`;
             html += `</tr>`;
         });
