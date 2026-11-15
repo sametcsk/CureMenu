@@ -31,6 +31,7 @@
         curebotAc: 'CureBot ile konuş',
         yurtdisiAciklama: 'CureBot, verilerin yurt dışındaki yapay zekâ hizmetiyle işlenmesi için açık rıza ister. Rıza vermeden de bütçeni kullanmaya devam edebilirsin.',
         rizaAc: 'Rıza ayarlarını aç',
+        profilGuncelle: 'Profilimi güncelle',
     });
     // Sabit, nötr cümleler (Görev 23c): yalnız hangi dilimde yoğunlaştığını söyler; telafi/yargı yok.
     const DILIM_NOTU = Object.freeze({
@@ -176,6 +177,13 @@
             const m = h('div', 'min-w-0 flex-1 rounded-lg bg-surface-container-low p-4', null, { 'data-kalori-yok': '' });
             m.appendChild(h('p', 'text-sm font-bold', 'Kalori'));
             m.appendChild(h('p', 'text-sm', hedef.kcal_mesaj || ''));
+            // Görev 74 (a): yalnız kullanıcının giderebileceği engelde (API `kcal_eylem`) profil düğmesi.
+            if (hedef.kcal_eylem === 'profil_guncelle' && typeof window.switchTab === 'function') {
+                const dugme = h('button', 'btn-secondary mt-2 px-4 py-2 text-sm font-bold', METIN.profilGuncelle,
+                    { type: 'button', 'data-kalori-eylem': 'profil_guncelle' });
+                dugme.addEventListener('click', () => window.switchTab('profile'));
+                m.appendChild(dugme);
+            }
             satir.appendChild(m);
         }
         satir.appendChild(sodyumCubugu(t, hedef, d.sodyum_asimi));

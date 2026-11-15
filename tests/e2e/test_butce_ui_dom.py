@@ -66,6 +66,22 @@ def test_kbh_halka_yok_sodyum_var_taslak_notu_apiden(browser) -> None:
     assert "Taslak sınır" in ozet.text_content()
 
 
+def test_kalori_eylemi_yalniz_apiden_gelirse_dugme_74(browser) -> None:
+    # Görev 74 (a): biyometri eksikse profil düğmesi; uzman gerektiren engelde düğme yok.
+    for eylem, beklenen in (("profil_guncelle", 1), (None, 0)):
+        hedef = _hedef()
+        hedef.update({"kcal": None, "kcal_belirlendi": False, "kcal_mesaj": "mesaj", "kcal_eylem": eylem})
+        sayfa, _ozet = _ciz(browser, {"today": _gun(hedef, alt_sinir=False), "week": {"veri_gunu": 0}})
+        sayfa.evaluate("window.__sekme = null; window.switchTab = (s) => { window.__sekme = s; }")
+        sayfa.evaluate("window.BudgetUI.init()")
+        sayfa.wait_for_function("document.querySelector('[data-kalori-yok]') !== null")
+        dugme = sayfa.locator("[data-kalori-eylem='profil_guncelle']")
+        assert dugme.count() == beklenen
+        if beklenen:
+            dugme.click()
+            assert sayfa.evaluate("window.__sekme") == "profile"
+
+
 def test_taslak_degilse_not_gorunmez(browser) -> None:
     sayfa, _ozet = _ciz(browser, {"today": _gun(_hedef(), alt_sinir=False), "week": {"veri_gunu": 0}})
     assert sayfa.locator("[data-taslak-notu]").count() == 0

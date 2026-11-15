@@ -283,10 +283,12 @@ ONAYLANACAK_HEDEF_YOK = (
 def hedef_engel_metni(engel_nedenleri: list[str] | tuple[str, ...]) -> str:
     """Engel kodlarını kullanıcıya gösterilecek tek Türkçe metne çevirir.
 
-    İlk engel belirleyicidir: birden fazla engel varsa da kullanıcıya tek ve net bir
-    yönlendirme gösterilir, engel listesi sıralanmaz. Tanınmayan kod genel metne
-    düşer -- eksik bir çeviri asla sayı gösterilmesine yol açmaz.
+    Uzman gerektiren engel önce gelir (Görev 74: çocukta "boy/kiloyu güncelle" yanlış yönlendirir); sonra ilk
+    engel belirleyicidir. Kullanıcıya tek ve net bir yönlendirme gösterilir, engel listesi sıralanmaz. Tanınmayan
+    kod genel metne düşer -- eksik bir çeviri asla sayı gösterilmesine yol açmaz.
     """
+    if any(HEDEF_ENGEL_METINLERI.get(str(n)) == HEDEF_UZMANLA_BELIRLE for n in engel_nedenleri or ()):
+        return HEDEF_UZMANLA_BELIRLE
     for neden in engel_nedenleri or ():
         metin = HEDEF_ENGEL_METINLERI.get(str(neden))
         if metin:
@@ -471,7 +473,6 @@ def makro_eksik_notu(hesaplanamayan_alanlar: dict[str, int]) -> str:
 
 
 # ── Günlük beslenme bütçesi (Görev 23a) ──
-BUTCE_KALORI_HEDEFI_BELIRLENMEDI = "Kalori hedefi belirlenmedi — hekim/diyetisyen belirlemeli."
 BUTCE_POTASYUM_SINIR_BELIRLENMEDI = "Potasyum sınırı belirlenmedi; bu sınırsız anlamına gelmez, diyetisyen/hekime danışın."
 # Sınır kaynağı etiketi (Görev 23c): hangi hastalığın sınırı + durumu. Tanı/yorum değil, yalnız kaynağın adı.
 BUTCE_SINIR_HASTALIK_ADLARI = {

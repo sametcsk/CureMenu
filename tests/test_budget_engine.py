@@ -46,7 +46,7 @@ def test_ht_ve_diyabet_sodyum_1500_seker_yuzde_5() -> None:
 def test_kbh_kalori_belirlenmedi_sodyum_siniri_var_potasyum_sinir_belirlenmedi() -> None:
     h = gunluk_hedef(_uye(hastaliklar=["kronik böbrek hastalığı"]), SINIRLAR)
     assert h["kcal"] is None and h["kcal_belirlendi"] is False
-    assert "hekim/diyetisyen" in h["kcal_mesaj"]
+    assert "diyetisyen ya da hekimle" in h["kcal_mesaj"]  # Görev 74 (a): engel koduna göre (böbrek → uzman)
     assert h["sodyum_mg_ust"]["deger"] == 2000
     assert h["potasyum_mg_ust"]["deger"] is None and "belirlenmedi" in h["potasyum_mesaj"]
 
