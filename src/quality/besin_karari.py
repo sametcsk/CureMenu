@@ -26,7 +26,7 @@ from pathlib import Path
 
 from src.messages import (
     AD_TANINMADI, ALERJI_ICERIK_BILINMIYOR,FISTIK_TURU_BELIRTILMEMIS, ECZACI_INCELEMESI_NOTU, INTOLERANS_LISTE_DISI, INTOLERANS_TUR_SOR, KAPSAM_BILINMIYOR, KAPSAM_TUR_BELIRSIZ, KBH_BESIN_DEGERLENDIR, TASLAK_KURAL_NOTU,
-    HASTALIK_ALANI_DUZELT, ILAC_TANINMADI_GEREKCE, ILAC_TANINMADI_GEREKCE_ADSIZ, unresolved_profil_hatasi,
+    HASTALIK_ALANI_DUZELT, ILAC_TANINMADI_GEREKCE, ILAC_TANINMADI_GEREKCE_ADSIZ, cozumsuz_profil_mesaji,
 )
 from src.medical_knowledge.medication_rules import eczaci_onayi_bekliyor_mu, kural_taslak_mi, rules_for_medication
 from src.medical_knowledge.safety_checker import check_medication_food_safety
@@ -400,7 +400,7 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
         if cozumsuz_alerji:
             gerekce.append("Profildeki bazı alerji kayıtları çözümlenemedi.")
         if cozumsuz_hastalik:
-            gerekce.extend((unresolved_profil_hatasi(cozumsuz_hastalik), HASTALIK_ALANI_DUZELT))
+            gerekce.extend((cozumsuz_profil_mesaji(cozumsuz_hastalik), HASTALIK_ALANI_DUZELT))
         if cozumsuz:
             kimlik.append(COZUMSUZ_PROFIL_KIMLIGI)
     elif any(e.get("rule_id") == KBH_KURAL_KIMLIGI for e in fc.evidence):
