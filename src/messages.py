@@ -1,6 +1,7 @@
 """Kullanıcıya gösterilen Türkçe hata ve bilgi mesajları."""
 
 PROFIL_BULUNAMADI = "Profil bulunamadı."
+AILE_UYESI_BULUNAMADI = "Aile üyesi bulunamadı."
 ONCE_PROFIL_OLUSTUR = "Önce profil oluşturun."
 GECERSIZ_TARIH = "Tarih YYYY-AA-GG biçiminde olmalı (örnek: 2026-09-18)."
 OGUN_KAYDEDILDI = "Öğün günlüğünüze eklendi."
@@ -125,6 +126,10 @@ KAPSAM_TUR_BELIRSIZ = ("Bu besinin türü ya da olgunluğu belirtilmemiş; kayı
 SOHBET_AYRISTIRILAMADI = ("Emin değilim: mesajını şu anda güvenle değerlendiremedim, bu yüzden bir öneri ya da "
                           "uygunluk kararı veremiyorum. Lütfen biraz sonra tekrar dene; bu arada ürün etiketini kontrol et "
                           "ve emin değilsen diyetisyenine danış.")
+# Görev 72 K2: kayıtlı bir kişinin adında geçen sözcük aynı zamanda besin adı ve hangisi kastedildiği ayrılamadı.
+KISI_BESIN_BELIRSIZ = ("Emin değilim: mesajındaki “{ad}” hem kayıtlı bir kişinin adında geçiyor hem de bir besin adı; "
+                       "hangisini kastettiğini ayırt edemedim. Besini ayrı bir cümleyle yazarsan kayıtlı kısıtlarına göre "
+                       "kontrol edebilirim.")
 # Görev 50b: uygunluk sorusunda sorulan besin hiç bulunamadı.
 UYGUNLUK_BESIN_BULUNAMADI = ("Emin değilim: hangi besini sorduğunu tanıyamadım, bu yüzden kayıtlı kısıtlarına göre "
                              "değerlendiremedim. Besinin adını yazarsan kural motoruyla kontrol edebilirim; o zamana kadar "
@@ -261,6 +266,8 @@ DIPLOMA_YENIDEN_YUKLEME_UYARISI = (
     "onaylanana kadar danışan verilerine erişemezsiniz."
 )
 DIYETISYEN_DEGIL = "Bu işlem yalnızca diyetisyen hesapları içindir."
+# Silme: başka diyetisyenin danışanı ile hiç olmayan danışan aynı cevabı alır (numaralandırma yok).
+DANISAN_BULUNAMADI = "Danışan listenizde bulunamadı."
 # Tek ve sabit 403 metni: "rıza yok" ile "böyle bir danışan yok" birbirinden
 # ayırt edilememelidir, yoksa cevabın kendisi bir kimlik numaralandırma kanalı olur.
 DANISAN_BILGI_PAYLASMADI = "Danışan bu bilgiyi paylaşmadı."
@@ -332,6 +339,55 @@ def unresolved_profil_hatasi(items: list[str] | tuple[str, ...]) -> str:
     """Unresolved (tanınamayan) profil öğeleri için zorunlu Türkçe güvenlik hata mesajı."""
     items_str = ", ".join(str(x) for x in items if str(x).strip())
     return f"Kayıtlarımıza göre [{items_str}] durumunu tanıyamadık, güvenlik gereği profilinizi güncelleyin."
+
+
+# Görev 72 K3 (kurucu metni): tanınmayan ilaç kaydı. Ad kullanıcının kendi verisidir; yalnız o anki arayüz cevabına
+# gider. Kalıcı kayıtlarda (interaction_logs, karar kaydı) ve LLM'e dönen geçmişte `ilac_adlarini_gizle` ile gizlenir.
+# Sözleşme: maske düz metin ya da ensure_ascii=False JSON üzerinde çalışır (\\u kaçışlı JSON eşleşmez).
+ILAC_TANINMADI_MESAJI = "Profilindeki '{ad}' kaydını tanıyamadık; ilacın kutusundaki adı yazarsan planını oluşturabilirim."
+ILAC_TANINMADI_GEREKCE = ("Profilindeki '{ad}' ilaç kaydı kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı. "
+                          "İlacın kutusundaki adı profiline yazarsan kontrol edebilirim.")
+ILAC_TANINMADI_MENU = ("Profilindeki '{ad}' ilaç kaydını tanıyamadık; Profil ekranında ilacın kutusundaki adı yazarsan "
+                       "menüyü kontrol edebilirim.")
+
+
+def cozumsuz_profil_mesaji(items, ilaclar=(), sablon: str = ILAC_TANINMADI_MESAJI) -> str:
+    """`unresolved_profile_items` için tek mesaj: ilaç öğeleri (`unresolved_medication_items`) adıyla ve profile
+    yönlendirerek (`sablon`), kalanlar genel metinle."""
+    ilaclar = [x for x in (ilaclar or ()) if str(x).strip()]
+    diger = [x for x in (items or ()) if x not in set(ilaclar)]
+    parcalar = [unresolved_profil_hatasi(diger)] if diger else []
+    if ilaclar:
+        parcalar.append(sablon.format(ad="', '".join(ilaclar)))
+    return " ".join(parcalar)
+
+
+# Görev 72 K7a: yanlış şifre 403 + code `sifre_hatali` (401 yalnız oturum/jeton anlamında).
+SIFRE_DOGRULANAMADI = "Şifre doğrulanamadı."
+
+
+# LLM'e giden metinler ilaç ADINI taşımaz (güvenlik kapısı llm_payload: 'ilac' alanı sızmaz); ad yalnız arayüz metinlerinde.
+ILAC_TANINMADI_GEREKCE_ADSIZ = "Kayıtlı ilaçlardan en az biri kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı."
+ILAC_TANINMADI_ADSIZ = ("Profildeki bir ilaç kaydı tanınmadı; güvenlik gereği kullanıcı Profil ekranında ilacın kutusundaki "
+                        "adı yazmalı.")
+
+
+def ilac_adlarini_gizle(metin: str) -> str:
+    """Kayıt/geçmiş için (inceleme YÜKSEK-2): adlı ilaç şablonlarında adı '…' yapar. Kalıp şablonların kendisinden
+    türetilir (kelime/ilaç listesi yok); geçmiş sonraki turda LLM'e gider, ad yalnız o anki arayüz cevabında kalır."""
+    import re
+
+    for sablon in (ILAC_TANINMADI_MESAJI, ILAC_TANINMADI_GEREKCE, ILAC_TANINMADI_MENU):
+        on, son = (re.escape(p) for p in sablon.split("{ad}", 1))
+        # Ad parçası şablonun önünü içeremez: ortak önlü başka bir şablon örneğine taşıp araya giren metni yutmaz.
+        metin = re.sub(f"({on})(?:(?!{on})[\\s\\S])*?({son})", r"\1…\2", metin)  # [\s\S]: adda satır sonu olabilir
+    return metin
+
+
+def llm_cozumsuz_profil_mesaji(items, ilaclar=()) -> str:
+    """Araç sonucu olarak modele dönen çözümsüz profil metni: ilaç öğeleri adsız; hastalık/alerji metni eskisiyle aynı."""
+    diger = [x for x in (items or ()) if x not in set(ilaclar or ())]
+    return unresolved_profil_hatasi(diger) if diger else ILAC_TANINMADI_ADSIZ
 
 
 # Görev 67 (G1, kurucu kararı 3): hedef notları — cevabın başında tek satır.

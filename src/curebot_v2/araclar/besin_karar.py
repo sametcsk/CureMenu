@@ -24,7 +24,7 @@ def calistir(tb: TurBaglami, g: Girdi) -> dict:
     kartlar = karar_kartlari(fc, list(tb.ilaclar if tb.ilaclar is not None else tb.snapshot.medications), list(tb.snapshot.diseases), adlar)
     return tamam(
         {
-            "kartlar": [k.sozluk() for k in kartlar],
+            "kartlar": [k.sozluk(llm=True) for k in kartlar],  # araç sonucu modele gider: tanınmayan ilaç adı yok
             "onay_degil": [k.yemek for k in kartlar if k.karar == KISIT_YOK],  # "kısıt yok" ≠ "güvenli"
             "profil_cozumsuz": bool(fc.unresolved_profile_items),  # çözümlenemeyen alerji metni varsa kararlar eksik olabilir
         },

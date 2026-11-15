@@ -62,6 +62,17 @@ def verify_password(password: str, hashed: str) -> bool:
     return hmac.compare_digest(key, new_key)
 
 
+class SifreHatali(Exception):
+    """Oturum geçerli, şifre yanlış. `api.py` 403 + `{"code": "sifre_hatali"}` gövdesine çevirir (Görev 72 K7a)."""
+
+
+def sifreyi_dogrula(sifre: str, telefon: str, db) -> None:
+    """Oturumlu uçlarda şifre onayı (Görev 72 K7a): yanlış şifre 403 + `code: sifre_hatali`. 401 yalnız oturum/jeton
+    anlamındadır; istemci 401'de yenileyip tekrarlar, 403'te tekrarlamaz (hız sınırı hakkı yanmaz)."""
+    if not verify_password(sifre, sifre_hash_getir(telefon, conn=db) or ""):
+        raise SifreHatali()
+
+
 def password_needs_rehash(hashed: str | None) -> bool:
     if not hashed:
         return True
@@ -283,8 +294,7 @@ async def change_password(
 ):
     """Oturumlu şifre değiştirme (Görev 28-3). Eski şifre doğrulanır; başarıda bu cihazın oturumu yenilenir,
     diğer tüm oturumların yenileme jetonları `pv` uyuşmazlığıyla iptal olur. Şifreler loglanmaz."""
-    if not verify_password(req.eski_sifre, sifre_hash_getir(telefon, conn=db) or ""):
-        raise HTTPException(status_code=401, detail="Şifre doğrulanamadı.")
+    sifreyi_dogrula(req.eski_sifre, telefon, db)
     yeni_hash = hash_password(req.yeni_sifre)
     sifre_hash_kaydet(telefon, yeni_hash, conn=db)
     eski_refresh = request.cookies.get("refresh_token")

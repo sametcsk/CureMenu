@@ -27,7 +27,7 @@ from src.messages import (
     PROFIL_GEREKLI,
     PROFIL_BULUNAMADI,
     KALORI_HESAPLANAMADI,
-    unresolved_profil_hatasi,
+    cozumsuz_profil_mesaji, unresolved_profil_hatasi,
 )
 from src.presentation import klinik_sayilari_temizle, klinik_sayilari_temizle_derin
 from src.nodes import haftalik_plan_olustur, makro_ifadelerini_temizle, mutfak_asistani
@@ -47,7 +47,7 @@ from src.profile_context import ResolvedProfileSnapshot, resolve_profile_snapsho
 from src.medical_knowledge.medication_rules import kural_metni
 from src.medical_knowledge.safety_checker import check_medication_food_safety, medication_safety_events
 from src.quality.rule_engine import RuleEngine
-from src.quality.besin_karari import KISIT_YOK, olumlu_besin_adlari, uretim_karari
+from src.quality.besin_karari import KISIT_YOK, kayitli_plan_denetimi_profil, olumlu_besin_adlari, uretim_karari
 from src.verified_recipes import guvenli_dogrulanmis_tarif
 from src.quality.food_constraints import generate_with_safety_repair, otomatik_uretim_engeli, resolve_food_constraints_from_snapshot
 from src.quality.llm_constraints import llm_kisit_metni, llm_kisit_ozeti
@@ -619,7 +619,8 @@ async def weekly_plan(request: Request, req: HaftalikPlanRequest, bg_tasks: Back
                 "ok": False,
                 "error": {
                     "code": "UNRESOLVED_PROFILE_HEALTH",
-                    "message": unresolved_profil_hatasi(food_constraints.unresolved_profile_items),
+                    "message": cozumsuz_profil_mesaji(  # Görev 72 K3: ilaç için kurucu metni
+                        food_constraints.unresolved_profile_items, food_constraints.unresolved_medication_items),
                 },
             },
         )
@@ -747,11 +748,8 @@ async def weekly_plan_saved(
     telefon: str = Depends(get_current_user),
     db: sqlite3.Connection = Depends(get_db),
 ):
-    """Restore the persisted weekly plan for the resolved target (source-of-truth).
-
-    A profile change after the plan was made does not delete it: the plan is
-    returned with `profile_changed=true` so the client can show the existing
-    caution instead of losing the data."""
+    """Restore the persisted weekly plan (source-of-truth); a later profile change flags it (`profile_changed`), never deletes it.
+    Görev 72 K5: meals are re-decided with today's rules (`kayitli_plan_denetimi`; no LLM, record never rewritten)."""
     try:
         snapshot = resolve_profile_snapshot(telefon, kimin_icin, db=db)
     except HTTPException:
@@ -763,8 +761,9 @@ async def weekly_plan_saved(
         payload = json.loads(saved["data_json"])
     except (TypeError, ValueError):
         return {"ok": True, "saved": None}
-    profile_changed = bool(saved.get("ref_id") and saved["ref_id"] != snapshot.profile_fingerprint)
-    return {"ok": True, "saved": payload, "updated_at": saved["updated_at"], "profile_changed": profile_changed}
+    denetim = await run_in_threadpool(kayitli_plan_denetimi_profil, snapshot, payload)
+    return {"ok": True, "saved": payload, "updated_at": saved["updated_at"], **denetim,
+            "profile_changed": bool(saved.get("ref_id") and saved["ref_id"] != snapshot.profile_fingerprint)}
 
 
 @router.post("/api/shopping-list", dependencies=[Depends(yurtdisi_rizasi_sart)])

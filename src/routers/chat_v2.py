@@ -21,13 +21,13 @@ from src.llm_telemetry import anonymize_account
 from src.chat_guvenlik import tur_baslat
 from src.config import settings
 from src.curebot_v2 import ajan
-from src.curebot_v2.baglam import TurBaglami, gecmis_mesajlari, konusma_oku
+from src.curebot_v2.baglam import TurBaglami, gecmis_mesajlari, konusma_oku, netlestirme_kaydet
 from src.database import get_db
 from src.llm_telemetry import set_llm_context
 from src.messages import PROFIL_GEREKLI
 from src.models import ChatRequest
 from src.privacy.consent import yurtdisi_rizasi_sart
-from src.profile_context import resolve_target_snapshot_ayristirarak
+from src.profile_context import BEKLEYEN_SECIM_KAYNAGI, bekleyen_soru, resolve_target_snapshot_ayristirarak
 from src.quota_gate import kota_tuket_veya_reddet
 from src.rate_limit import authenticated_user_or_ip, chat_siniri, limiter
 from src.routers.chat import _merge_medications, _prompt_injection_warning
@@ -48,10 +48,16 @@ async def chat_v2(request: Request, req: ChatRequest, telefon: str = Depends(get
                   account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
     set_llm_context(feature="curebot_v2", conversation_id=req.conversation_id or "", account_id=telefon)
     onceki_hedef, loglar = konusma_oku(telefon, req.conversation_id, db)  # v1 ile aynı kaynak; hedef sürekliliği
+    bekleyen = bekleyen_soru(loglar)  # Görev 72 K1: son tur cevaplanmamış netleştirmeyse (asıl mesaj, seçenekler)
     snapshot, hedef, ayristirma = await resolve_target_snapshot_ayristirarak(
-        telefon, req.mesaj, req.kimin_icin, previous_target=onceki_hedef, db=db)  # Görev 67: üyeli hesapta tek ayrıştırma
+        telefon, req.mesaj, req.kimin_icin, previous_target=onceki_hedef, db=db, bekleyen=bekleyen)  # Görev 67: tek ayrıştırma
+    if hedef.source == BEKLEYEN_SECIM_KAYNAGI:  # seçenek cevabı → asıl soru seçilen kişiyle işlenir
+        req.mesaj = bekleyen[0]
     if hedef.needs_clarification:  # belirsiz kişi: hiçbir profile düşülmez, cevap LLM'siz, kota yakılmaz
-        return {"reply": clarification_prompt(hedef), "kartlar": [], "mod": "netlestirme", "kullanilan_araclar": [], "mesaj_id": uuid.uuid4().hex}
+        soru = clarification_prompt(hedef)
+        netlestirme_kaydet(telefon, req.conversation_id or "", req.mesaj, soru, hedef.secenekler, db)
+        return {"reply": soru, "kartlar": [], "mod": "netlestirme", "kullanilan_araclar": [], "mesaj_id": uuid.uuid4().hex,
+                "secenekler": [{"id": i, "etiket": e} for i, e in hedef.secenekler]}
     if snapshot.memory_namespace is None:
         raise HTTPException(status_code=400, detail=PROFIL_GEREKLI)
     ilaclar, _ = _merge_medications(list(snapshot.medications), req.mesaj)

@@ -147,7 +147,8 @@ window.WeeklyPlanManager = {
             if (savedRes.ok && savedData?.saved?.plan && loadVersion === this.planLoadVersion) {
                 const cacheKey0 = this.getPlanCacheKey(user, target);
                 localStorage.setItem(cacheKey0, JSON.stringify(savedData.saved.plan));
-                this.renderPlan(savedData.saved.plan);
+                // Görev 72 K5: sunucu kayıtlı planı bugünkü kurallarla yeniden denetler; rozetler önbelleğe yazılmaz.
+                this.renderPlan(savedData.saved.plan, savedData.hucre_uyarilari, savedData.denetlenemedi === true);
                 return;
             }
         } catch (e) { /* fall through to cache/history */ }
@@ -160,7 +161,7 @@ window.WeeklyPlanManager = {
         if (savedPlanStr) {
             try {
                 const plan = JSON.parse(savedPlanStr);
-                this.renderPlan(plan);
+                this.renderPlan(plan, [], true);  // Görev 72: önbellek planı bugünkü kurallarla denetlenmedi → bant
                 return;
             } catch (e) {
                 localStorage.removeItem(cacheKey);
@@ -174,15 +175,23 @@ window.WeeklyPlanManager = {
             const plan = await this.loadPlanFromHistory(context, loadVersion);
             if (!plan || loadVersion !== this.planLoadVersion) return;
             localStorage.setItem(cacheKey, JSON.stringify(plan));
-            this.renderPlan(plan);
+            this.renderPlan(plan, [], true);  // geçmiş kaydı da denetlenmedi
         } catch (_error) {
             // The empty state is already visible; history errors must not break plan creation.
         }
     },
 
-    renderPlan(plan) {
+    planHucreRozeti(rowIndex, mealType) {
+        const h = (this.hucreUyarilari || []).find(x => x.gun === rowIndex && x.ogun === mealType);
+        if (!h) return '';
+        const neden = escapeHtml((h.gerekce || []).join(' '));
+        return `<p class="text-[11px] text-error font-medium mt-1" title="${neden}">⚠️ ${escapeHtml(h.karar || '')}: güncel profiline göre değişti</p>`;
+    },
+
+    renderPlan(plan, hucreUyarilari = [], denetlenemedi = false) {
         const resultContainer = document.getElementById('planResult');
         if (!resultContainer || !plan.days) return;
+        this.hucreUyarilari = Array.isArray(hucreUyarilari) ? hucreUyarilari : [];
         // Çizilen plan, çizimden önce başlamış tüm yüklemelerden yenidir: onları geçersiz kıl.
         this.planLoadVersion = (this.planLoadVersion || 0) + 1;
 
@@ -193,6 +202,12 @@ window.WeeklyPlanManager = {
         `;
 
         html += this.renderCompatibility(plan.compatibility);
+        if (this.hucreUyarilari.length > 0 || denetlenemedi) {
+            html += `<div class="bg-error-container text-on-error-container p-3 rounded-lg mb-4 text-xs font-medium">
+                <p>⚠️ ${denetlenemedi ? 'Kayıtlı planın güncel profiline göre denetlenemedi.' : `Kayıtlı planındaki ${this.hucreUyarilari.length} öğün güncel profiline göre artık uygun olmayabilir.`} Plan kendiliğinden değiştirilmedi.</p>
+                <button type="button" data-plan-yeniden class="mt-2 underline font-bold">Planı yeniden oluştur</button>
+            </div>`;
+        }
 
         if (plan.warnings && plan.warnings.length > 0) {
             html += `<div class="bg-error-container text-on-error-container p-3 rounded-lg mb-4 text-xs font-medium">`;
@@ -223,6 +238,7 @@ window.WeeklyPlanManager = {
                 const mealText = escapeHtml(dayData[mealType] || '');
                 html += `<td class="p-3 text-on-surface-variant min-w-[200px] align-top">
                     ${mealText ? this.mealSlotButton(rowIndex, mealType, mealText) : ''}
+                    ${this.planHucreRozeti(rowIndex, mealType)}
                     ${mealText ? `<div class="flex items-center gap-3 mt-2">
                         <button type="button" class="text-primary text-[11px] underline flex items-center gap-1 hover:text-primary-container" data-weekly-action="recipe" data-meal="${mealText}">
                             <span class="material-symbols-outlined text-[12px]">restaurant</span> Tarifi Al
@@ -235,7 +251,7 @@ window.WeeklyPlanManager = {
             });
             const snacks = Array.isArray(dayData.snacks) ? dayData.snacks : [];
             html += `<td class="p-3 text-on-surface-variant min-w-[160px] align-top"><div class="flex flex-col gap-2">
-                ${snacks.map((snack, i) => this.mealSlotButton(rowIndex, `snack_${i}`, escapeHtml(snack || ''))).join('')}
+                ${snacks.map((snack, i) => this.mealSlotButton(rowIndex, `snack_${i}`, escapeHtml(snack || '')) + this.planHucreRozeti(rowIndex, `snack_${i}`)).join('')}
             </div></td>`;
             html += `</tr>`;
         });
@@ -273,6 +289,7 @@ window.WeeklyPlanManager = {
         if (regenBtn) {
             regenBtn.addEventListener('click', () => this.generatePlan(true));
         }
+        resultContainer.querySelector('[data-plan-yeniden]')?.addEventListener('click', () => this.generatePlan(true));
 
         resultContainer.querySelectorAll('[data-meal-slot]').forEach((btn) => {
             btn.addEventListener('click', () => this.openMealDetail(Number(btn.dataset.gun), btn.dataset.ogun));

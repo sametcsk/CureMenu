@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import hashlib
 import json
 import sqlite3
@@ -17,7 +17,13 @@ from src.messages import PROFIL_BULUNAMADI, PROFIL_GEREKLI
 from src.models import AileUyesi, KullaniciProfili
 from src.privacy.llm_context import llm_icin_maskele, uye_etiketi, uye_etiketleri
 from src.profil_utils import aile_profil_ozeti_olustur, profil_ozeti_olustur
-from src.target_resolution import AYRISTIRILMADI, TargetResolution, parse_multi_key, resolve_target_from_message
+from src.target_resolution import (
+    AYRISTIRILMADI, TargetResolution, parse_multi_key, resolve_target_from_message, secenek_cevabi, secenek_listesi,
+)
+
+# Görev 72 K1: netleştirme turunun metadata'sında sunulan seçeneklerin kimlikleri ("bekleyen soru" durumu).
+NETLESTIRME_SECENEKLERI = "netlestirme_secenekleri"
+BEKLEYEN_SECIM_KAYNAGI = "pending_choice"
 
 
 def _dedupe(values: list[str]) -> tuple[str, ...]:
@@ -107,6 +113,9 @@ class ResolvedProfileSnapshot:
     supplements: tuple[str, ...] = ()
     meal_pattern: tuple[str, ...] = ()
     cooking_ability: tuple[str, ...] = ()
+    # Görev 72 K2: hesabın tüm kişi adları (veri) — besin çıkarımında kişi aralıklarını ayırmak için. LLM'e, günlüğe,
+    # state/history payload'ına girmez.
+    kisi_adlari: tuple[str, ...] = ()
 
     @property
     def memory_namespace(self) -> str:
@@ -268,6 +277,7 @@ def resolve_profile_snapshot_from_profile(
         supplements=_dedupe([value for member in members for value in (member.takviyeler or [])]),
         meal_pattern=_dedupe([member.ogun_duzeni.value for member in members if member.ogun_duzeni]),
         cooking_ability=_dedupe([member.yemek_hazirlama.value for member in members if member.yemek_hazirlama]),
+        kisi_adlari=_dedupe([uye.ad for uye in profile.tum_uyeler()]),
     )
 
 
@@ -328,21 +338,83 @@ async def resolve_target_snapshot_ayristirarak(
     *,
     previous_target: str | None = None,
     db: sqlite3.Connection,
+    bekleyen: tuple[str, tuple[str, ...]] | None = None,
 ) -> tuple[ResolvedProfileSnapshot | None, TargetResolution, Any]:
     """Görev 67: `resolve_target_snapshot` + hedef çıkarımı için ayrıştırma. Üyeli hesapta mesaj hedeften ÖNCE bir kez
     ayrıştırılır (LLM yalnız kişi göndermelerini işaretler, eşleme deterministik); dönen ayrıştırma turun kalanında
     yeniden kullanılır (ikinci çağrı yok). Üyesiz hesapta hedef her zaman kendisidir, çağrı yapılmaz → `AYRISTIRILMADI`.
-    Ayrıştırma düşerse (None) üyeli hesapta hedef kesinleşmez: "Kimin için?" sorulur (kurucu kararı 1; LLM yok)."""
+    Ayrıştırma düşerse (None) üyeli hesapta hedef kesinleşmez: "Kimin için?" sorulur (kurucu kararı 1; LLM yok).
+
+    Görev 72 K1: `bekleyen` = (asıl mesaj, seçenek kimlikleri) — konuşmanın son turu cevaplanmamış netleştirmeyse
+    (`bekleyen_soru`). Mesaj o seçeneklerden birine birebir eşitse hedef o seçenektir (kaynak `pending_choice`) ve
+    ayrıştırma ASIL mesaj üzerinde yapılır; çağıran turu asıl mesajla işler. Eşleşmezse durum düşer, mesaj normal turdur.
+    Netleştirme sonucunda `secenekler` doldurulur (hızlı yanıt düğmeleri + bir sonraki turun bekleyen durumu)."""
     from src import sohbet_ayristirici  # geç içe aktarma: llm katmanı bu modülün içe aktarma zincirine girmez
 
     profile = profil_getir_db(kimlik, conn=db)
     if profile is None:
         raise HTTPException(status_code=404, detail=PROFIL_BULUNAMADI)
+    secim = secenek_cevabi(profile, message, set(bekleyen[1]), BEKLEYEN_SECIM_KAYNAGI) if bekleyen else None
+    if secim is not None and not secim.needs_clarification:
+        asil = bekleyen[0]
+        ayristirma = await sohbet_ayristirici.ayristir(asil, "mesaj") if profile.aile_uyeleri else AYRISTIRILMADI
+        return resolve_profile_snapshot_from_profile(kimlik, profile, secim.target), secim, ayristirma
     ayristirma = await sohbet_ayristirici.ayristir(message, "mesaj") if profile.aile_uyeleri else AYRISTIRILMADI
     resolution = resolve_target_from_message(profile, message, client_hint, previous_target, ayristirma=ayristirma)
     if resolution.needs_clarification:
-        return None, resolution, ayristirma
+        return None, replace(resolution, secenekler=tuple(netlestirme_secenekleri(profile, resolution))), ayristirma
     return resolve_profile_snapshot_from_profile(kimlik, profile, resolution.target), resolution, ayristirma
+
+
+def netlestirme_secenekleri(profile: KullaniciProfili, resolution: TargetResolution) -> list[tuple[str, str]]:
+    """Sorunun adayları (kimlik, etiket); aday yoksa Kendim / her üye / Tüm aile. Etiketler `secenek_listesi`nden
+    (hesabın üye adları + sabit etiketler) gelir ki düğme metni cevap eşlemesiyle birebir aynı olsun."""
+    hepsi = secenek_listesi(profile)
+    adaylar = {cid for cid, _ in resolution.candidates}
+    return [s for s in hepsi if s[0] in adaylar] or hepsi
+
+
+def log_metadata(item: dict) -> dict:
+    try:
+        value = item.get("metadata") or "{}"
+        return json.loads(value) if isinstance(value, str) else dict(value)
+    except (TypeError, ValueError, json.JSONDecodeError):
+        return {}
+
+
+def konusma_curebot_loglari(logs: list[dict], conversation_id: str | None) -> list[dict]:
+    """Bir konuşmanın CureBot turları (yeniden→eskiye). Konuşma kimliği yoksa eski istemciler için hesap geneli;
+    kimlik verilince başka bir tarayıcı konuşmasının turu hedef sürekliliğini ya da bekleyen soruyu etkileyemez."""
+    curebot_logs = [item for item in logs if item.get("sayfa") == "CureBot"]
+    if not conversation_id:
+        return curebot_logs
+    return [item for item in curebot_logs if str(log_metadata(item).get("conversation_id") or "") == conversation_id]
+
+
+def onceki_curebot_hedefi(logs: list[dict]) -> str | None:
+    """En son CureBot turunun çözülmüş hedefi (süreklilik); günlükten okunur. Netleştirme turları hedefsizdir, atlanır."""
+    for item in logs:  # loglari_getir_db yeniden→eskiye döner
+        if item.get("sayfa") != "CureBot":
+            continue
+        metadata = log_metadata(item)
+        scope = str(metadata.get("target_scope") or "").strip()
+        target_id = str(metadata.get("target_id") or "").strip()
+        if not scope or not target_id:
+            continue
+        return {"self": "kendim", "family": "aile"}.get(scope, target_id)
+    return None
+
+
+def bekleyen_soru(logs: list[dict]) -> tuple[str, tuple[str, ...]] | None:
+    """Görev 72 K1: konuşmanın SON turu cevaplanmamış netleştirmeyse (asıl mesaj, seçenek kimlikleri). Asıl mesaj o turun
+    `istek` alanıdır (zaten saklanıyor; yeni veri yüzeyi yok). Son tur netleştirme değilse durum yoktur."""
+    if not logs:
+        return None
+    secenekler = log_metadata(logs[0]).get(NETLESTIRME_SECENEKLERI)
+    asil = str(logs[0].get("istek") or "").strip()
+    if not isinstance(secenekler, list) or not secenekler or not asil:
+        return None
+    return asil, tuple(str(s) for s in secenekler)
 
 
 def history_matches_snapshot(record: dict[str, Any], snapshot: ResolvedProfileSnapshot) -> bool:

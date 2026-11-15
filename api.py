@@ -45,7 +45,11 @@ if settings.QUOTA_BYPASS:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Günlük saklama işi (KVKK): yalnız CUREMENU_RETENTION_SCHEDULER=true iken, tek örnekli diskte."""
+    """Günlük saklama işi (KVKK): yalnız CUREMENU_RETENTION_SCHEDULER=true iken, tek örnekli diskte.
+    Görev 72 K6: gömme modeli + vektör DB açılışta arka planda ısınır (açılışı bekletmez; ilk istek ~8 sn ödemez)."""
+    from src import memory
+
+    isitma = asyncio.create_task(asyncio.to_thread(memory.isit))
     gorev = None
     if settings.CUREMENU_RETENTION_SCHEDULER:
         from src.retention import gunluk_dongu
@@ -59,7 +63,7 @@ async def lifespan(_app: FastAPI):
     try:
         yield
     finally:
-        for is_ in (gorev, yedek_gorevi):
+        for is_ in (gorev, yedek_gorevi, isitma):
             if is_ is not None:
                 is_.cancel()
 
@@ -189,6 +193,11 @@ async def riza_gerekli_handler(request: Request, exc: RizaGerekli):
 @app.exception_handler(StarletteHTTPException)
 async def http_exception_handler(request: Request, exc: StarletteHTTPException):
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+
+@app.exception_handler(auth.SifreHatali)
+async def sifre_hatali_handler(request: Request, exc: auth.SifreHatali):
+    """Görev 72 K7a: yanlış şifre 403 + code (consent_required ile aynı düz gövde); 401 yalnız oturum anlamında."""
+    return JSONResponse(status_code=403, content={"code": "sifre_hatali", "detail": messages.SIFRE_DOGRULANAMADI})
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):

@@ -521,10 +521,12 @@ async def danisan_sil(
     if not diyetisyen or not diyetisyen["aktif"]:
         raise HTTPException(status_code=403, detail=messages.DIYETISYEN_DEGIL)
 
-    diyetisyen_danisan_sil(
+    silindi = diyetisyen_danisan_sil(
         dietitian_id=diyetisyen["dietitian_id"],
         client_account_id=client_account_id,
         target_key=target_key,
         conn=db,
     )
+    if not silindi:
+        raise HTTPException(status_code=404, detail=messages.DANISAN_BULUNAMADI)
     return {"success": True}

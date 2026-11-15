@@ -410,6 +410,7 @@
     {
       "rule_id": "allergy-cow-milk:v1",
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["süt", "inek sütü", "inek sütü proteini", "süt alerjisi", "süt ürünleri", "dairy"],
       "ingredient_group": "cow_milk",
       "catalog_conditions": [{"field": "allergens", "operator": "contains", "value": "cow_milk"}],
@@ -419,6 +420,7 @@
     {
       "rule_id": "sensitivity-lactose-dairy:v1",
       "profile_field": "alerjiler",
+      "kisit_turu": "intolerans",
       "profile_aliases": ["laktoz", "laktoz intoleransı", "laktoz hassasiyeti", "lactose"],
       "ingredient_group": "lactose_dairy",
       "catalog_conditions": [],
@@ -428,6 +430,7 @@
     {
       "rule_id": "allergy-egg:v1",
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["yumurta", "egg"],
       "ingredient_group": "egg",
       "catalog_conditions": [{"field": "allergens", "operator": "contains", "value": "egg"}],
@@ -437,6 +440,7 @@
     {
       "rule_id": "allergy-peanut:v1",
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["yer fıstığı", "yer fıstıkları", "peanut", "fıstık"],
       "ingredient_group": "peanut",
       "catalog_conditions": [{"field": "allergens", "operator": "contains", "value": "peanut"}],
@@ -446,6 +450,7 @@
     {
       "rule_id": "allergy-shellfish:v1",
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["kabuklu deniz ürünleri", "kabuklu deniz ürünü", "shellfish", "deniz ürünleri", "deniz ürünü", "ıstakoz", "karides", "kerevit", "shrimp", "yengeç"],
       "ingredient_group": "shellfish",
       "catalog_conditions": [{"field": "allergens", "operator": "contains", "value": "shellfish"}],
@@ -455,6 +460,7 @@
     {
       "rule_id": "allergy-fish:v1",
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["balık", "fish"],
       "ingredient_group": "fish",
       "catalog_conditions": [{"field": "allergens", "operator": "contains", "value": "fish"}],
@@ -464,6 +470,7 @@
     {
       "rule_id": "disease-celiac-gluten:v1",
       "profile_field": "hastaliklar",
+      "kisit_turu": "hastalik",
       "profile_aliases": ["çölyak", "celiac", "gluten hassasiyeti"],
       "ingredient_group": "gluten",
       "catalog_conditions": [{"field": "gluten_status", "operator": "equals", "value": "contains"}],
@@ -482,6 +489,7 @@
       "onay_cevabi": "emin değilim",
       "onay_notu": "kesinlikle yasak değildir.kişiye ve porsiyona göre değerlendirme yapılmalıdır.",
       "profile_field": "hastaliklar",
+      "kisit_turu": "hastalik",
       "profile_aliases": ["diyabet", "diabetes", "şeker hastalığı", "tip 1 diyabet", "tip 2 diyabet"],
       "ingredient_group": "diabetes_sugary_dessert",
       "catalog_conditions": [],
@@ -496,6 +504,7 @@
       "onay_cevabi": "Dikkat",
       "onay_notu": "İşlenmiş et ürünleri ve turşu sodyum içeriği yüksektir, sınırlandırılması gerekir.",
       "profile_field": "hastaliklar",
+      "kisit_turu": "hastalik",
       "profile_aliases": ["hipertansiyon", "hypertension", "yüksek tansiyon", "tansiyon"],
       "ingredient_group": "hypertension_processed_pickle",
       "catalog_conditions": [],
@@ -510,6 +519,7 @@
       "onay_cevabi": "dikkat",
       "onay_notu": "Diğer kuruyemişlere alerjisi olmasa bile çapraz bulaş riskine dikkat edilmelidir.",
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["fındık", "hazelnut", "ceviz", "pekan", "walnut", "pecan", "badem", "almond", "antep fıstığı", "antep fıstıkları", "pistachio", "cashew", "kaju", "çam fıstığı", "çam fıstıkları", "pine nut", "sert kabuklu", "sert kabuklu yemiş", "sert kabuklu yemişler", "sert kabuklu meyve", "ağaç yemişi", "ağaç yemişleri", "kabuklu yemiş", "kabuklu yemişler", "kuruyemiş", "tree nut", "tree nuts"],
       "ingredient_group": "tree_nut",
       "catalog_conditions": [],
@@ -526,6 +536,7 @@
       "onay_kapsami": "Yalnız ağaç yemişi alerjisi (kurucu kararı, Görev 44 G2). Ceviz alerjisinde hindistan cevizi Kaçın kalır (allergy-walnut:v1); hindistan öneki yalnız tree_nut grubunda muaftır.",
       "kullanici_mesaji": true,
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["sert kabuklu", "sert kabuklu yemiş", "sert kabuklu yemişler", "sert kabuklu meyve", "ağaç yemişi", "ağaç yemişleri", "kabuklu yemiş", "kabuklu yemişler", "kuruyemiş", "tree nut", "tree nuts"],
       "ingredient_group": "coconut",
       "catalog_conditions": [],
@@ -542,6 +553,7 @@
       "onay_kapsami": "Yalnız uyarı metni eklenir; kaju antep fıstığı alerjisinde Kaçın KALIR (pistachio grubu). Seviye düşürülmedi (Görev 44 G4).",
       "kullanici_mesaji": true,
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["antep fıstığı", "antep fıstıkları", "pistachio"],
       "ingredient_group": "cashew",
       "catalog_conditions": [],
@@ -557,6 +569,7 @@
       "onay_notu": "Gut hastalarına pürinden kısıtlı diyet verilir ve sakatat pürinden zengindir. Tüketilmemesi gerekir.",
       "onceki_seviye": "caution",
       "profile_field": "hastaliklar",
+      "kisit_turu": "hastalik",
       "profile_aliases": ["gut", "gout"],
       "ingredient_group": "offal",
       "catalog_conditions": [
@@ -574,6 +587,7 @@
       "onay_cevabi": "Onay",
       "onay_notu": "genel yaklaşım uygun.evreye ve böbrek fonksiyonlarına göre diyaliz durumuna göre diyetisyene yönlendirilmelidir.",
       "profile_field": "hastaliklar",
+      "kisit_turu": "hastalik",
       "profile_aliases": ["kronik böbrek hastalığı", "böbrek hastalığı", "chronic kidney disease", "ckd", "kbh", "kronik böbrek yetmezliği", "böbrek yetmezliği", "böbrek yetersizliği", "kby", "renal yetmezlik", "böbrek nakli", "böbrek nakil", "böbrek transplantı", "renal transplant", "kidney transplant", "diyaliz", "diyalizi", "hemodiyaliz", "periton diyalizi", "dialysis", "diyalize", "diyalizden", "diyalizde", "böbrek yetmezliğim", "böbrek nakilli", "nefropati", "kbhli", "kbh'li"],
       "ingredient_group": null,
       "catalog_conditions": [],
@@ -590,6 +604,7 @@
       "onay_notu": "Potasyum içeren tuz ikameleri, kronik böbrek hastalarında hiperkalemi riskini artırabilir. Ürünlerin kullanımı öncesinde serum potasyum düzeyi, böbrek fonksiyonları ve kullanılan ilaçlar değerlendirilmelidir. hekim veya renal diyetisyen önerisi olmadan kullanılmamalıdır. Hiperkalemi veya hekim tarafından belirlenmiş potasyum kısıtlaması bulunan bireylerde kaçınılmalıdır.",
       "onay_kapsami": "Seviye Dikkat kalır (satır 2 sorusu: Dikkat/Kaçın; cevap: Onay). KBH profilinde karar zaten Emin değilim (disease-kidney-review).",
       "profile_field": "hastaliklar",
+      "kisit_turu": "hastalik",
       "profile_aliases": ["kronik böbrek hastalığı", "böbrek hastalığı", "chronic kidney disease", "ckd", "kbh", "kronik böbrek yetmezliği", "böbrek yetmezliği", "böbrek yetersizliği", "kby", "renal yetmezlik", "böbrek nakli", "böbrek nakil", "böbrek transplantı", "renal transplant", "kidney transplant", "diyaliz", "diyalizi", "hemodiyaliz", "periton diyalizi", "dialysis", "diyalize", "diyalizden", "diyalizde", "böbrek yetmezliğim", "böbrek nakilli", "nefropati", "kbhli", "kbh'li"],
       "ingredient_group": "potassium_salt_substitute",
       "catalog_conditions": [],
@@ -604,6 +619,7 @@
       "onay_cevabi": "Onay",
       "onay_notu": "Satır 3 (fosfat katkılı işlenmiş gıdalar): Fosfat katkı maddeleri içeren işlenmiş gıdalar, yüksek biyoyararlanıma sahip fosfor içermeleri nedeniyle kronik böbrek hastalarında dikkatle değerlendirilmelidir. Tüm işlenmiş gıdalar otomatik olarak yasaklanmamalıdır. Satır 4 (yumurta sarısı): Yumurta sarısı doğal fosfor içeren bir besindir ancak kronik böbrek hastalarında otomatik olarak yasaklanmamalıdır. Satır 5 (sucuk, sosis, salam): işlenmiş et ürünlerinde fosfat katkısı vardır dolayısıyla kurala dahil edilsin.",
       "profile_field": "hastaliklar",
+      "kisit_turu": "hastalik",
       "profile_aliases": ["kronik böbrek hastalığı", "böbrek hastalığı", "chronic kidney disease", "ckd", "kbh", "kronik böbrek yetmezliği", "böbrek yetmezliği", "böbrek yetersizliği", "kby", "renal yetmezlik", "böbrek nakli", "böbrek nakil", "böbrek transplantı", "renal transplant", "kidney transplant", "diyaliz", "diyalizi", "hemodiyaliz", "periton diyalizi", "dialysis", "diyalize", "diyalizden", "diyalizde", "böbrek yetmezliğim", "böbrek nakilli", "nefropati", "kbhli", "kbh'li"],
       "ingredient_group": "phosphate_additive_processed",
       "catalog_conditions": [],
@@ -613,6 +629,7 @@
     {
       "rule_id": "allergy-mustard:v1",
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["hardal", "mustard", "hardal tohumu"],
       "ingredient_group": "mustard",
       "catalog_conditions": [],
@@ -622,6 +639,7 @@
     {
       "rule_id": "allergy-celery:v1",
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["kereviz", "celery"],
       "ingredient_group": "celery",
       "catalog_conditions": [],
@@ -631,6 +649,7 @@
     {
       "rule_id": "allergy-soy:v1",
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["soya", "soy", "soya lesitini"],
       "ingredient_group": "soy",
       "catalog_conditions": [{"field": "allergens", "operator": "contains", "value": "soy"}],
@@ -640,6 +659,7 @@
     {
       "rule_id": "allergy-sesame:v1",
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["susam", "sesame"],
       "ingredient_group": "sesame",
       "catalog_conditions": [],
@@ -649,6 +669,7 @@
     {
       "rule_id": "allergy-pistachio:v1",
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["antep fıstığı", "antep fıstıkları", "pistachio", "fıstık", "cashew", "kaju"],
       "ingredient_group": "pistachio",
       "catalog_conditions": [],
@@ -658,6 +679,7 @@
     {
       "rule_id": "allergy-pine_nut:v1",
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["çam fıstığı", "çam fıstıkları", "pine nut", "fıstık"],
       "ingredient_group": "pine_nut",
       "catalog_conditions": [],
@@ -667,6 +689,7 @@
     {
       "rule_id": "allergy-lupin:v1",
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["acı bakla", "lupin", "termiye", "lupen"],
       "ingredient_group": "lupin",
       "catalog_conditions": [],
@@ -676,6 +699,7 @@
     {
       "rule_id": "allergy-walnut:v1",
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["ceviz", "pekan", "walnut", "pecan"],
       "ingredient_group": "walnut",
       "catalog_conditions": [],
@@ -685,6 +709,7 @@
     {
       "rule_id": "allergy-tree_nut:v1",
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["sert kabuklu", "sert kabuklu yemiş", "sert kabuklu yemişler", "sert kabuklu meyve", "ağaç yemişi", "ağaç yemişleri", "kabuklu yemiş", "kabuklu yemişler", "kuruyemiş", "tree nut", "tree nuts"],
       "ingredient_group": "tree_nut",
       "catalog_conditions": [{"field": "allergens", "operator": "contains", "value": "tree_nut"}],
@@ -694,6 +719,7 @@
     {
       "rule_id": "allergy-sulphite:v1",
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["sülfit", "sulfit", "kükürt dioksit", "sülfür dioksit", "sulphite", "sulfite", "e220"],
       "ingredient_group": "sulphite",
       "catalog_conditions": [],
@@ -703,6 +729,7 @@
     {
       "rule_id": "allergy-mollusc:v1",
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["yumuşakça", "yumuşakçalar", "mollusc", "molluscs", "midye", "kalamar", "ahtapot", "istiridye", "salyangoz", "mürekkep balığı", "sübye", "deniz ürünleri", "deniz ürünü", "kabuklu deniz ürünleri", "kabuklu deniz ürünü"],
       "ingredient_group": "mollusc",
       "catalog_conditions": [],
@@ -712,6 +739,7 @@
     {
       "rule_id": "allergy-almond:v1",
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["badem", "almond"],
       "ingredient_group": "almond",
       "catalog_conditions": [],
@@ -721,6 +749,7 @@
     {
       "rule_id": "allergy-hazelnut:v1",
       "profile_field": "alerjiler",
+      "kisit_turu": "alerji",
       "profile_aliases": ["fındık", "hazelnut"],
       "ingredient_group": "hazelnut",
       "catalog_conditions": [],

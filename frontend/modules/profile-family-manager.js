@@ -51,6 +51,15 @@ function renderGuvenlikBadge(guvenlik, feragatKisa) {
     return badge + aciklama + feragat;
 }
 
+let taninmayanIlaclar = {};
+
+function ilacTaninmadiUyarisi(memberId) {
+    const liste = taninmayanIlaclar[memberId] || [];
+    return liste.length
+        ? `<p class="mt-2 rounded-lg border border-outline-variant bg-surface-container-lowest p-3 text-sm text-on-surface" data-ilac-taninmadi>⚠️ Tanınmayan ilaç kaydı: ${liste.map(v => escapeHtml(v)).join(', ')}. İlacın kutusundaki adı yazarsan planını oluşturabilir ve besin–ilaç kontrolünü yapabilirim; o zamana kadar besin kararları "Emin değilim" kalır.</p>`
+        : '';
+}
+
 async function loadProfile() {
     const user = window.AuthManager.getUser();
     try {
@@ -58,6 +67,7 @@ async function loadProfile() {
         if (!res.ok || !data) { renderEmptyFamily(); return null; }
         window.currentProfile = data.profil;
         window.currentProfileFingerprints = data.profile_fingerprints || {};
+        taninmayanIlaclar = data.taninmayan_ilaclar || {};  // Görev 72 K3: kişi kimliği → katalogda tanınmayan ilaçlar
         renderFamily(data.profil);
         updatePlanDropdown(data.profil);
         renderHealthProfile(data.profil);
@@ -654,7 +664,7 @@ function renderFamily(profil) {
                 <div class="mt-4 grid gap-4">
                     <div><p class="metric-label font-bold">Hastalıklar</p><div class="mt-2 flex flex-wrap gap-2">${diseases.length ? diseases.map(v => `<span class="status-pill status-warn">${escapeHtml(v)}</span>`).join('') : '<span class="text-sm text-on-surface-variant">Kayıt yok</span>'}</div></div>
                     <div><p class="metric-label font-bold">Alerjiler</p><div class="mt-2 flex flex-wrap gap-2">${allergies.length ? allergies.map(v => `<span class="status-pill status-risk">${escapeHtml(v)}</span>`).join('') : '<span class="text-sm text-on-surface-variant">Kayıt yok</span>'}</div></div>
-                    <div><p class="metric-label font-bold">İlaçlar</p><div class="mt-2 flex flex-wrap gap-2">${meds.length ? meds.map(v => `<span class="status-pill status-info">${escapeHtml(v)}</span>`).join('') : '<span class="text-sm text-on-surface-variant">Kayıt yok</span>'}</div></div>
+                    <div><p class="metric-label font-bold">İlaçlar</p><div class="mt-2 flex flex-wrap gap-2">${meds.length ? meds.map(v => `<span class="status-pill status-info">${escapeHtml(v)}</span>`).join('') : '<span class="text-sm text-on-surface-variant">Kayıt yok</span>'}</div>${ilacTaninmadiUyarisi(member.id)}</div>
                     ${member.notlar ? `<div><p class="metric-label font-bold">Ek not</p><p class="mt-2 rounded-lg bg-surface-container-lowest p-3 text-sm leading-6 text-on-surface-variant">${escapeHtml(member.notlar)}</p></div>` : ''}
                 </div>
             </article>`;

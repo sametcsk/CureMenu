@@ -9,7 +9,7 @@ from src.budget import baglam as butce_baglam
 from src.budget.servis import Baglam
 from src.database import etkilesim_logla, loglari_getir_db
 from src.logger import get_logger
-from src.profile_context import history_matches_snapshot
+from src.profile_context import NETLESTIRME_SECENEKLERI, history_matches_snapshot, konusma_curebot_loglari, onceki_curebot_hedefi
 
 logger = get_logger(__name__)
 
@@ -39,10 +39,21 @@ def konusma_oku(kimlik: str, konusma_id: str | None, db: sqlite3.Connection) -> 
     `_previous_curebot_target`); fark: konuşma kimliği yoksa hesap geneli geçmiş OKUNMAZ."""
     if not konusma_id:
         return None, []
-    from src.routers.chat import _conversation_curebot_logs, _previous_curebot_target  # v1 ile ortak süzgeç (borç: router'dan servis)
+    loglar = konusma_curebot_loglari(loglari_getir_db(kimlik, limit=50, conn=db), konusma_id)
+    return onceki_curebot_hedefi(loglar), loglar
 
-    loglar = _conversation_curebot_logs(loglari_getir_db(kimlik, limit=50, conn=db), konusma_id)
-    return _previous_curebot_target(loglar), loglar
+
+def netlestirme_kaydet(kimlik: str, konusma_id: str, mesaj: str, cevap: str, secenekler, db) -> None:
+    """Görev 72 K1: v2 netleştirme turu da "bekleyen soru" olarak yazılır (v1 ile aynı metadata alanı). Hedefsiz tur;
+    konuşma kimliği yoksa yazılmaz. Best-effort: günlük hatası ürün isteğini bozmaz."""
+    if not konusma_id:
+        return
+    meta = {"conversation_id": konusma_id, "ambiguity_status": "clarification_required", "response_path": "v2:netlestirme",
+            NETLESTIRME_SECENEKLERI: [cid for cid, _ in secenekler]}
+    try:
+        etkilesim_logla(kimlik, "", "CureBot", mesaj, cevap, json.dumps(meta, ensure_ascii=False), conn=db)
+    except Exception as e:  # noqa: BLE001 — günlük best-effort
+        logger.info("event=curebot_v2_tur_kayit_hatasi error_type=%s", type(e).__name__)
 
 
 def gecmis_mesajlari(loglar: list[dict], snapshot, n: int = GECMIS_TUR_SAYISI) -> list[dict]:

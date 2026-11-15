@@ -242,6 +242,10 @@ def load_food_constraint_registry() -> dict[str, Any]:
         cross_field_message = str(raw_rule.get("cross_field_message", "")).strip()
         if cross_field_aliases and not cross_field_message:
             raise RuleRegistryError(f"Food constraint rule {rule_id} needs cross_field_message")
+        # Görev 72 K4: kısıtın türü açık veri alanı (kart metni buradan; seviye değişmez). Yoksa eski metin.
+        kisit_turu = raw_rule.get("kisit_turu")
+        if kisit_turu is not None and kisit_turu not in {"alerji", "intolerans", "hastalik"}:
+            raise RuleRegistryError(f"Food constraint rule {rule_id} has invalid kisit_turu")
 
         validated_rules.append(
             {
@@ -258,6 +262,7 @@ def load_food_constraint_registry() -> dict[str, Any]:
                 "kullanici_mesaji": bool(raw_rule.get("kullanici_mesaji", False)),
                 "cross_field_aliases": cross_field_aliases,
                 "cross_field_message": cross_field_message,
+                "kisit_turu": kisit_turu,
             }
         )
 

@@ -27,7 +27,7 @@ class RizaIstegi(BaseModel):
 
 
 def _uye_var_mi(profil, member_id: str) -> bool:
-    return profil is not None and any(str(uye.id) == member_id for uye in profil.aile_uyeleri)
+    return profil is not None and profil.aile_uyesi(member_id) is not None
 
 
 @router.get("/api/consent")
@@ -81,7 +81,7 @@ async def riza_kaydet(
         if not req.member_id:
             raise HTTPException(status_code=422, detail="aile_beyan için member_id gerekli")
         if not _uye_var_mi(profil_getir_by_account_db(account_id, conn=db), req.member_id):
-            raise HTTPException(status_code=404, detail="Aile üyesi bulunamadı")
+            raise HTTPException(status_code=404, detail=messages.AILE_UYESI_BULUNAMADI)
     elif req.member_id is not None:
         raise HTTPException(status_code=422, detail="member_id yalnız aile_beyan için kullanılır")
     kayit = riza_ekle_db(

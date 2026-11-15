@@ -26,7 +26,7 @@ from src.profile_context import resolve_profile_snapshot_from_profile
 from src.rate_limit import authenticated_user_or_ip, limiter
 from src.auth import create_tokens
 from src.db.profiles import EpostaCakismasi, iletisim_guncelle_db, login_kimligi_by_account_id
-from src.routers.auth import _set_auth_cookies, verify_password
+from src.routers.auth import _set_auth_cookies, sifreyi_dogrula
 
 
 router = APIRouter()
@@ -102,8 +102,7 @@ async def update_account_contact(
     db: sqlite3.Connection = Depends(get_db),
 ):
     """E-posta ve/veya hesap adını günceller (şifre doğrulamalı). Şifre değiştirme burada YOK."""
-    if not verify_password(req.sifre, sifre_hash_getir(telefon, conn=db) or ""):
-        raise HTTPException(status_code=401, detail="Şifre doğrulanamadı.")
+    sifreyi_dogrula(req.sifre, telefon, db)  # Görev 72 K7a: yanlış şifre 403 sifre_hatali (401 yalnız oturum)
     # Eski `sub` anahtarlı hafıza alanları, e-posta değişmeden ÖNCE çözülür (değişince profil eski kimlikle bulunamaz).
     eski_alanlar: set[str] = set()
     alan_cozulemedi = False
@@ -168,9 +167,7 @@ async def delete_account(
     telefon: str = Depends(get_current_user),
     db: sqlite3.Connection = Depends(get_db),
 ):
-    password_hash = sifre_hash_getir(telefon, conn=db)
-    if not verify_password(req.sifre, password_hash or ""):
-        raise HTTPException(status_code=401, detail="Şifre doğrulanamadı.")
+    sifreyi_dogrula(req.sifre, telefon, db)
 
     profile = profil_getir_db(telefon, conn=db)
     namespaces = _current_memory_namespaces(telefon, profile)

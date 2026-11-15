@@ -71,3 +71,8 @@ Duman testinde aynı profilde (warfarin + fıstık + hipertansiyon + tip 2 diyab
 
 16. **Yapay zekânın kurala dayanmayan yükseltmesi.** Kural tabanı bir yemeğe "uygun"/"Dikkat" derken yapay zekâ "Kaçın" diyorsa ekranda yapay zekânın seviyesi mi kalsın (bugün), yoksa kural tabanının seviyesi + "yorumlayıcı temkinli" notu mu gösterilsin? (İkincisi seviye düşürmedir; cevapsız yapılmaz.)
 17. **Warfarin + greyfurt.** Warfarin için greyfurt (ve greyfurt suyu) kuralı yazılsın mı; yazılırsa düzeyi ne (Kaçın / Dikkat / kural yok) ve kaynağı ne olmalı?
+
+## 18. Laktoz intoleransı: hangi alana yazıldığı seviyeyi değiştiriyor (Görev 72, 15 Kasım 2026)
+Aynı malzeme grubu (süt ürünleri) iki yerde iki seviyeyle tanımlı: kullanıcı "laktoz intoleransı"nı **Alerjiler** alanına yazarsa kural `sensitivity-lactose-dairy:v1` **Kaçın** verir; **İntoleranslar** seçim listesinden seçerse **Dikkat** verir. Görev 72'de yalnız metin düzeltildi (kartta artık "alerji" değil "intolerans" yazıyor, kuralın `kisit_turu` alanından); seviye değişmedi.
+
+18. **Laktoz intoleransı alerji alanına yazıldığında** seviye Kaçın mı kalsın, intolerans listesindeki gibi Dikkat mi olsun? İkisi aynı mı olmalı (hangisi)? Cevap gelene kadar davranış temkinli (Kaçın).

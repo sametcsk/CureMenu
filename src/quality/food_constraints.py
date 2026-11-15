@@ -32,6 +32,7 @@ from src.quality.turkce_eslestirici import YALIN_ETIKETI, normalize, terim_desen
 YALIN_ETIKETI_GORUNEN = " (yalın)"  # YALIN_ETIKETI'nin normalize öncesi yazımı; hard_avoid listesine sızmaz
 from src.quality.rule_engine import _contains_profile_alias, cozumle_profil, gecerli_onekler
 from src.rules.registry import load_food_constraint_registry, resolve_intolerances
+from src.medical_knowledge.normalizer import canonical_medication_name
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,8 @@ class ResolvedFoodConstraints:
     health_considerations: tuple[str, ...] = ()       # condition labels that matched a rule (context)
     unresolved_profile_items: tuple[str, ...] = ()    # free-text that resolved to no food
     unresolved_allergy_items: tuple[str, ...] = ()    # unresolved_profile_items'in ALERJİ kökenli alt kümesi (Görev 38)
+    # Görev 72 K3: unresolved_profile_items'in İLAÇ kökenli alt kümesi (katalogda tanınmayan ilaç kaydı).
+    unresolved_medication_items: tuple[str, ...] = ()
     evidence: tuple[dict[str, Any], ...] = ()
     # Belirsiz yemek adları (block kuralının grubundan, G4a-ek): yasak değil; menüde en iyi "teyit".
     teyit_ingredients: tuple[str, ...] = ()
@@ -270,6 +273,11 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
     for aliases in condition_aliases.values():
         all_known_conditions.extend(aliases)
 
+    # Görev 72 K3: tanınmayan ilaç hastalık/alerjiyle aynı yoldan çözümsüz öğedir (plan 422, menü doğrulanamadı).
+    # Tanınma yalnız mevcut ilaç kataloğundan (`canonical_medication_name`); ifade listesi yok.
+    ilac_cozumsuz = [m for m in medications if canonical_medication_name(m) is None]
+    unresolved.extend(ilac_cozumsuz)
+
     for value in diseases:
         if value in cozum.eslesen_degerler:
             continue
@@ -307,6 +315,7 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
         health_considerations=_dedupe(considerations),
         unresolved_profile_items=_dedupe(unresolved),
         unresolved_allergy_items=_dedupe(alerji_cozumsuz),
+        unresolved_medication_items=_dedupe(ilac_cozumsuz),
         evidence=tuple(evidence),
         teyit_ingredients=_dedupe(teyit),
         belirsiz_ingredients=_dedupe(belirsiz),

@@ -34,7 +34,7 @@ from src.messages import (
     MENU_FOTO_OKUNAMADI,
     OGUN_KISIT_CAKISMASI,
     MAKRO_SOHBETTEN_KAYDEDILMEDI,
-    unresolved_profil_hatasi,
+    llm_cozumsuz_profil_mesaji,
 )
 from src.models import RecipeRecommendation, StructuredMealRecommendation
 from src.profile_context import resolve_profile_snapshot
@@ -138,7 +138,8 @@ def _unresolved_engeli(snapshot) -> tuple:
     """
     constraints = resolve_food_constraints_from_snapshot(snapshot)
     if constraints.unresolved_profile_items:
-        return constraints, unresolved_profil_hatasi(constraints.unresolved_profile_items)
+        return constraints, llm_cozumsuz_profil_mesaji(  # Görev 72 K3: metin modele döner → ilaç adı yok
+            constraints.unresolved_profile_items, constraints.unresolved_medication_items)
     if engel := otomatik_uretim_engeli(constraints):  # Görev 44: kalıtsal/genel fruktoz → otomatik üretim yok
         return constraints, engel
     return constraints, ""

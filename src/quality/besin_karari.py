@@ -18,6 +18,7 @@ bilinmeyen besin (`icerik_bilinir` False) "kısıt yok" değil "Emin değilim" a
 from __future__ import annotations
 
 import json
+import logging
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -25,7 +26,7 @@ from pathlib import Path
 
 from src.messages import (
     AD_TANINMADI, ALERJI_ICERIK_BILINMIYOR,FISTIK_TURU_BELIRTILMEMIS, ECZACI_INCELEMESI_NOTU, INTOLERANS_LISTE_DISI, INTOLERANS_TUR_SOR, KAPSAM_BILINMIYOR, KAPSAM_TUR_BELIRSIZ, KBH_BESIN_DEGERLENDIR, TASLAK_KURAL_NOTU,
-    HASTALIK_ALANI_DUZELT, unresolved_profil_hatasi,
+    HASTALIK_ALANI_DUZELT, ILAC_TANINMADI_GEREKCE, ILAC_TANINMADI_GEREKCE_ADSIZ, unresolved_profil_hatasi,
 )
 from src.medical_knowledge.medication_rules import eczaci_onayi_bekliyor_mu, kural_taslak_mi, rules_for_medication
 from src.medical_knowledge.safety_checker import check_medication_food_safety
@@ -57,9 +58,15 @@ class KararKarti:
     ilac_dipnotlari: tuple[str, ...] = ()  # Görev 41 (M10): Hüsna'nın ilaç kullanım notları, metin AYNEN; karar değişmez
     kombinasyon_notlari: tuple[str, ...] = ()  # Görev 44: hastalık kombinasyonu (sayısız genel metin); karar değişmez
     tur_sorulmali: bool = False  # Görev 44: tür belirtilmemiş fıstık / genel fruktoz → istemci türü sorabilir
+    taninmayan_ilaclar: tuple[str, ...] = ()  # Görev 72 K3: gerekçedeki ad; sözlüğe girmez, yalnız LLM sürümünde silmek için
 
-    def sozluk(self) -> dict:
-        return {"yemek": self.yemek, "karar": self.karar, "gerekce": list(self.gerekce),
+    def sozluk(self, llm: bool = False) -> dict:
+        """`llm=True`: modele giden sürüm — tanınmayan ilacın ADI gerekçeden çıkar (adsız metin), karar aynı."""
+        gerekce = list(self.gerekce)
+        if llm and self.taninmayan_ilaclar:
+            adli = ILAC_TANINMADI_GEREKCE.format(ad="', '".join(self.taninmayan_ilaclar))
+            gerekce = [ILAC_TANINMADI_GEREKCE_ADSIZ if g == adli else g for g in gerekce]
+        return {"yemek": self.yemek, "karar": self.karar, "gerekce": gerekce,
                 "kural_kimlikleri": list(self.kural_kimlikleri), "ilac_dipnotlari": list(self.ilac_dipnotlari),
                 "kombinasyon_notlari": list(self.kombinasyon_notlari), "tur_sorulmali": self.tur_sorulmali}
 
@@ -309,13 +316,15 @@ def _gerekce(fc: ResolvedFoodConstraints, eslesen: tuple[str, ...]) -> tuple[lis
     mesajlar, kimlikler = [], []
     hedef = {t.casefold() for t in eslesen}
     kural_mesaji = _kural_mesajlari()
+    # Görev 72 K4: metin kuralın `kisit_turu` veri alanından (hangi profil alanına yazıldığından değil); seviye değişmez.
+    kisit_turu = {r["rule_id"]: r.get("kisit_turu") for r in load_food_constraint_registry()["profile_rules"]}
     for kanit in fc.evidence:
         terimler = {str(t).replace(" (yalın)", "").casefold() for t in (kanit.get("terms") or [kanit.get("term")]) if t}
         if not terimler & hedef:
             continue
         kimlik = kanit.get("rule_id") or f"{kanit.get('source_type')}:{kanit.get('term')}"
         ortak = ", ".join(sorted(terimler & hedef))
-        if kanit.get("intolerance"):
+        if kanit.get("intolerance") or kisit_turu.get(kanit.get("rule_id")) == "intolerans":
             metin = f"Kayıtlı intolerans ile eşleşen besin: {ortak}"
             if kanit.get("uyari"):
                 metin = f"{metin}. {kanit['uyari']}"
@@ -346,7 +355,11 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
     ilac = check_medication_food_safety(list(ilaclar), metin, normalizer=normalizer)
     gerekce, kimlik = _gerekce(fc, kesin if kesin else temkin)
     # Tanınmayan ilaç, eşleşen başka bir ilacın `caution` kuralıyla maskelenmez ("Dikkat" değil "Emin değilim"; avoid yine "Kaçın").
-    tanimayan_ilac = any(not n.get("normalized_name") for n in ilac.get("normalized_medications", []))
+    # Görev 72 K3: profil çözümü (`unresolved_medication_items`) de aynı sinyal — plan 422 iken kart gevşek kalamaz.
+    fc_ilac = list(getattr(fc, "unresolved_medication_items", ()))
+    adlar = [str(n.get("original") or "") for n in ilac.get("normalized_medications", []) if not n.get("normalized_name")]
+    adlar = tuple(dict.fromkeys(a for a in [*adlar, *fc_ilac] if a))  # gerekçede gösterilir; LLM sürümünde silinir
+    tanimayan_ilac = bool(adlar) or any(not n.get("normalized_name") for n in ilac.get("normalized_medications", []))
     for kural in ilac.get("matched_rules") or ():
         gerekce.append(kural["explanation"])
         kimlik.append(kural["rule_id"])
@@ -357,7 +370,8 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
     # Görev 67 (G5, kurucu kararı): çözümsüz profil öğesi — alerji ya da hastalık alanı — en az "Emin değilim" verir; plan/
     # dolap/menü yollarıyla aynı tek kaynak (`unresolved_profile_items`). Değişmez 1 korunur: Kaçın'a (yasaklı) dönüşmez.
     cozumsuz_alerji = set(fc.unresolved_allergy_items)
-    cozumsuz_hastalik = [x for x in fc.unresolved_profile_items if x not in cozumsuz_alerji]
+    # Görev 72 K3: tanınmayan ilaç da çözümsüz öğedir ama kendi kimliği/gerekçesiyle (`medication:unknown`) aşağıda.
+    cozumsuz_hastalik = [x for x in fc.unresolved_profile_items if x not in cozumsuz_alerji | set(fc_ilac)]
     cozumsuz = cozumsuz_alerji | set(cozumsuz_hastalik)
     teyit = avoided_ingredients_in_text(metin, fc.teyit_ingredients)
     belirsiz = avoided_ingredients_in_text(metin, fc.belirsiz_ingredients)  # Görev 41 (M6): kural "unknown"
@@ -377,7 +391,8 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
             kimlik.append("food_constraints:teyit")
         # "Tanınmıyor" yalnız gerçekten tanınmayan ilaç için; taslak (tanınan) ilaç aşağıdaki doğru metni alır (Görev 26-3b).
         if tanimayan_ilac:
-            gerekce.append("Kayıtlı ilaçlardan en az biri kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı.")
+            # Görev 72 K3: gerekçe ilacın adını gösterir (kullanıcının kendi verisi; yalnız arayüze, loga/LLM'e gitmez).
+            gerekce.append(ILAC_TANINMADI_GEREKCE.format(ad="', '".join(adlar)) if adlar else ILAC_TANINMADI_GEREKCE_ADSIZ)
             kimlik.append("medication:unknown")
         if ilac.get("taslak_kapsam_disi"):
             gerekce.append("Bu ilaç için besin etkileşimi bilgisi henüz uzman onayından geçmedi; bu besin için etkileşim doğrulanamadı.")
@@ -426,7 +441,7 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
     return KararKarti(
         ad, karar, tuple(dict.fromkeys(gerekce)), tuple(dict.fromkeys(kimlik)), ilac_dipnotlari(ilaclar),
         kombinasyon_notlari(hastaliklar, kural_kimlikleri=not_kimlikleri, kisit_yok=karar == KISIT_YOK),
-        bool(fc.tur_sorulacak) or yalin_fistik,
+        bool(fc.tur_sorulacak) or yalin_fistik, adlar,
     )
 
 
@@ -488,6 +503,64 @@ def uretim_karari(fc: ResolvedFoodConstraints, ilaclar, hastaliklar, adlar) -> U
         elif kart.karar == EMIN_DEGIL:
             uyari.extend(f"{ad}: {g}" for g in kart.gerekce)
     return UretimKarari(tuple(dict.fromkeys(engel)), tuple(dict.fromkeys(uyari)), tuple(kartlar))
+
+
+_PLAN_OGUNLERI = ("breakfast", "lunch", "dinner")
+
+
+def _plan_hucreleri(gun: dict):
+    """(ogun anahtarı, görünen metin, yapılandırılmış malzemeler): 3 öğün + atıştırmalıklar (`snack_{j}`, ön yüzle aynı)."""
+    detay = gun.get("meal_details") if isinstance(gun.get("meal_details"), dict) else {}
+    ara = gun.get("snack_details") if isinstance(gun.get("snack_details"), list) else []
+    hucreler = [(o, gun.get(o), (detay.get(o) or {})) for o in _PLAN_OGUNLERI]
+    hucreler += [(f"snack_{j}", s, ara[j] if j < len(ara) else {}) for j, s in enumerate(gun.get("snacks") or [])]
+    for ogun, metin, d in hucreler:
+        if isinstance(metin, str) and metin.strip():
+            yield ogun, metin, [str(m) for m in ((d.get("ingredients") if isinstance(d, dict) else None) or []) if m]
+
+
+def kayitli_plan_denetimi(fc: ResolvedFoodConstraints, ilaclar, hastaliklar, kayit: dict) -> dict:
+    """Görev 72 K5: kayıtlı planın öğün ve atıştırmalıkları BUGÜNKÜ kurallarla yeniden kararlanır (LLM yok, kayıt değişmez).
+
+    Üretimdeki ortak kapı (`uretim_karari`) kullanılır; adlar yapılandırılmış malzemeler ∪ metindeki besin adları (sıkı yön).
+    "Değişti": engel alan hücre her zaman; uyarı alan hücre kayıt "ok" iken ya da profil şimdi çözümsüzken (plan artık 422).
+    Okunamayan kayıt ya da denetim hatası → `denetlenemedi` + yeniden oluşturma önerisi (fail-closed, sessizce "uyarı yok" değil)."""
+    plan = kayit.get("plan") if isinstance(kayit, dict) else None
+    gunler = plan.get("days") if isinstance(plan, dict) else None
+    if not isinstance(gunler, list):
+        return {"hucre_uyarilari": [], "yeniden_olustur": True, "denetlenemedi": True}
+    uyum = kayit.get("compatibility") or plan.get("compatibility")
+    uyari_degisir = (isinstance(uyum, dict) and uyum.get("status") == "ok") or bool(fc.unresolved_profile_items)
+    uyarilar = []
+    if not all(isinstance(gun, dict) for gun in gunler):
+        return {"hucre_uyarilari": [], "yeniden_olustur": True, "denetlenemedi": True}
+    try:
+        for i, gun in enumerate(gunler):
+            for ogun, metin, malzemeler in _plan_hucreleri(gun):
+                adlar = list(dict.fromkeys([*malzemeler, *olumlu_besin_adlari(metin)])) or [metin[:120]]
+                karar = uretim_karari(fc, ilaclar, hastaliklar, adlar)
+                if karar.engel or (uyari_degisir and karar.uyari):
+                    kacin = any(k.karar == KACIN for k in karar.kartlar)
+                    uyarilar.append({"gun": i, "ogun": ogun, "karar": KACIN if kacin else EMIN_DEGIL,
+                                     "gerekce": list(karar.engel or karar.uyari)})
+    except Exception as e:  # noqa: BLE001 — güvenli tarafa; yalnız hata türü + satır loglanır (sıfır-PHI, mesaj yok)
+        logging.getLogger(__name__).error("event=kayitli_plan_denetimi_hatasi error_type=%s satir=%s", type(e).__name__,
+                                          getattr(e.__traceback__, "tb_lineno", None))
+        return {"hucre_uyarilari": uyarilar, "yeniden_olustur": True, "denetlenemedi": True}
+    return {"hucre_uyarilari": uyarilar, "yeniden_olustur": bool(uyarilar), "denetlenemedi": False}
+
+
+def kayitli_plan_denetimi_profil(snapshot, kayit: dict) -> dict:
+    """Uç için (2. tur inceleme ORTA-B): kısıt çözümü de denetimin içinde; hata → `denetlenemedi` (500 + uyarısız önbellek değil).
+    İlaç kaynağı üretimle aynı: kayıtlı ilaçlar ∪ çözülmüş ilaç kısıtları."""
+    from src.quality.food_constraints import resolve_food_constraints_from_snapshot
+
+    try:
+        fc = resolve_food_constraints_from_snapshot(snapshot)
+    except Exception as e:  # noqa: BLE001 — sıfır-PHI: yalnız hata türü
+        logging.getLogger(__name__).error("event=kayitli_plan_denetimi_hatasi asama=kisit error_type=%s", type(e).__name__)
+        return {"hucre_uyarilari": [], "yeniden_olustur": True, "denetlenemedi": True}
+    return kayitli_plan_denetimi(fc, [*snapshot.medications, *fc.medication_food_constraints], list(snapshot.diseases), kayit)
 
 
 # --- girişte: doğrudan evet/hayır sorusu mu? -------------------------------------------------------

@@ -40,6 +40,7 @@ from src.db.profiles import profil_getir_by_account_db
 from src.auth import get_current_account_id, get_current_user
 from src.messages import (
     AILE_BEYANI_GEREKLI,
+    AILE_UYESI_BULUNAMADI,
     RIZA_SURUMU_ESKI,
     ALTERNATIF_GECERSIZ,
     ALTERNATIF_PLANA_UYMUYOR,
@@ -58,6 +59,7 @@ from src.profile_context import profile_fingerprint_map
 from src.quality.metabolic import AKTIVITE_CARPANLARI, KaloriSinirlari, MetabolikHedef, hesapla_metabolik_hedef
 from src.config import settings
 from src.rules.registry import load_intolerance_options
+from src.quality.food_constraints import resolve_food_constraints
 from src.db.dietitians import danisan_rizalari
 
 router = APIRouter()
@@ -135,7 +137,14 @@ async def get_profile(telefon: str = Depends(get_current_user), db: sqlite3.Conn
         "success": True,
         "profil": data,
         "profile_fingerprints": profile_fingerprint_map(profil),
+        # Görev 72 K3: profil ekranındaki kalıcı "ilaç tanınmadı" uyarısının verisi (kişi kimliği → ilaç kayıtları).
+        "taninmayan_ilaclar": {u.id: _taninmayan_ilaclar(u) for u in profil.tum_uyeler() if _taninmayan_ilaclar(u)},
     }
+
+
+def _taninmayan_ilaclar(uye) -> list[str]:
+    """Katalogda tanınmayan ilaç kayıtları — tek kaynak `resolve_food_constraints` (kayıt reddedilmez)."""
+    return list(resolve_food_constraints({"ilaclar": list(uye.ilaclar or [])}).unresolved_medication_items)
 
 @router.get("/api/profile/intolerance-options")
 async def get_intolerance_options(_: str = Depends(get_current_user)):
@@ -175,7 +184,7 @@ async def save_profile(req: ProfilKaydetRequest, telefon: str = Depends(get_curr
     profil.ana_kullanici = ana_kullanici
     profil_kaydet_db(telefon, req.kullanici_adi, profil, conn=db)
     
-    return {"success": True, "message": "Profil kaydedildi"}
+    return {"success": True, "message": "Profil kaydedildi", "taninmayan_ilaclar": _taninmayan_ilaclar(ana_kullanici)}
 
 def _hedef_ozeti(uye: AileUyesi) -> tuple[dict, MetabolikHedef]:
     """Bir üyenin metabolik hedefini hesaplar ve istemciye dönecek sözlüğü üretir.
@@ -297,7 +306,8 @@ async def add_family_member(req: AileUyesiEkleRequest, telefon: str = Depends(ge
     profil_kaydet_db(telefon, "", profil, conn=db)
     riza_ekle_db(account_id, "aile_beyan", req.aile_beyan_surumu, True, "profil", uye.id, conn=db)
 
-    return {"success": True, "message": f"{req.ad} aileye eklendi", "uye_id": uye.id}
+    return {"success": True, "message": f"{req.ad} aileye eklendi", "uye_id": uye.id,
+            "taninmayan_ilaclar": _taninmayan_ilaclar(uye)}
 
 @router.put("/api/family/{uye_id}", dependencies=[Depends(saglik_rizasi_sart)])
 async def update_family_member(uye_id: str, req: AileUyesiEkleRequest, telefon: str = Depends(get_current_user), db: sqlite3.Connection = Depends(get_db)):
@@ -308,9 +318,7 @@ async def update_family_member(uye_id: str, req: AileUyesiEkleRequest, telefon: 
     profil = profil_getir_db(telefon, conn=db)
     if profil is None:
         raise HTTPException(status_code=404, detail=PROFIL_BULUNAMADI)
-    mevcut = next((u for u in profil.aile_uyeleri if u.id == uye_id), None)
-    if mevcut is None:
-        raise HTTPException(status_code=404, detail="Aile üyesi bulunamadı.")
+    mevcut = _sahip_olunan_uye(profil, uye_id)
 
     guncel_veri = dict(
         id=mevcut.id,
@@ -330,24 +338,35 @@ async def update_family_member(uye_id: str, req: AileUyesiEkleRequest, telefon: 
     profil.aile_uyeleri = [guncel if u.id == uye_id else u for u in profil.aile_uyeleri]
     profil_kaydet_db(telefon, "", profil, conn=db)
 
-    return {"success": True, "message": f"{req.ad} güncellendi", "uye_id": mevcut.id}
+    return {"success": True, "message": f"{req.ad} güncellendi", "uye_id": mevcut.id,
+            "taninmayan_ilaclar": _taninmayan_ilaclar(guncel)}
 
 
 @router.delete("/api/family/{uye_id}", dependencies=[Depends(saglik_rizasi_sart)])
 async def delete_family_member(uye_id: str, telefon: str = Depends(get_current_user), account_id: str = Depends(get_current_account_id), db: sqlite3.Connection = Depends(get_db)):
-    """Aile üyesini sil; üyenin aile beyanı geri alınmış (granted=0) olarak kaydedilir."""
+    """Aile üyesini sil; üyenin aile beyanı geri alınmış (granted=0) olarak kaydedilir.
+
+    Bu profilde olmayan üye (başkasının ya da hiç olmayan) 404 alır ve profil yazılmaz.
+    """
     profil = profil_getir_db(telefon, conn=db)
     if profil is None:
         raise HTTPException(status_code=404, detail=PROFIL_BULUNAMADI)
+    uye = _sahip_olunan_uye(profil, uye_id)
 
-    uye_vardi = any(u.id == uye_id for u in profil.aile_uyeleri)
-    profil.aile_uyeleri = [u for u in profil.aile_uyeleri if u.id != uye_id]
+    profil.aile_uyeleri = [u for u in profil.aile_uyeleri if u is not uye]
     profil_kaydet_db(telefon, "", profil, conn=db)
-    if uye_vardi:
-        butce_uye_verisini_sil_db(account_id, uye_id, conn=db)
-        riza_ekle_db(account_id, "aile_beyan", guncel_surum("aile-beyan"), False, "profil", uye_id, conn=db)
+    butce_uye_verisini_sil_db(account_id, uye_id, conn=db)
+    riza_ekle_db(account_id, "aile_beyan", guncel_surum("aile-beyan"), False, "profil", uye_id, conn=db)
 
     return {"success": True, "message": "Üye silindi"}
+
+
+def _sahip_olunan_uye(profil, uye_id: str):
+    """Üye bu profile ait değilse 404 (PUT ve DELETE aynı kontrolü kullanır)."""
+    uye = profil.aile_uyesi(uye_id)
+    if uye is None:
+        raise HTTPException(status_code=404, detail=AILE_UYESI_BULUNAMADI)
+    return uye
 
 
 def _hedef_anahtari_dogrula(profil, target_key: str) -> None:

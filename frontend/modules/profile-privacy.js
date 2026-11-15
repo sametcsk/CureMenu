@@ -6,13 +6,32 @@
 
     const $ = (id) => document.getElementById(id);
     const say = (id, text) => { const el = $(id); if (el) el.textContent = text; };
+    const COK_DENEME = 'Çok fazla deneme yaptın; bir süre sonra tekrar dene.';
+
+    // Görev 72 K7a: 401 yalnız oturum (erişim jetonu bitti, ör. sayfa 15+ dk açık) → bir kez yenile ve aynı isteği
+    // tekrarla. Yanlış şifre 403 + code `sifre_hatali` döner ve TEKRARLANMAZ (saatlik hak yanmaz).
+    async function oturumluIstek(yol, secenekler = {}) {
+        const istek = () => fetch((window.API || '') + yol, { credentials: 'include', ...secenekler });
+        let res = await istek();
+        if (res.status === 401 && typeof refreshAccessToken === 'function' && await refreshAccessToken()) {
+            res = await istek();
+        }
+        return res;
+    }
+
+    async function sifreHatasiMi(res) {
+        if (res.status !== 403) return false;
+        try { return (await res.clone().json()).code === 'sifre_hatali'; } catch (_) { return false; }
+    }
+
+    const OTURUM_BITTI = 'Oturumun sona erdi; lütfen yeniden giriş yap.';
 
     async function downloadMyData() {
         const btn = $('privacyExportBtn');
         btn.disabled = true;
         say('privacyExportMsg', 'Hazırlanıyor...');
         try {
-            const res = await fetch((window.API || '') + '/api/account/export', { credentials: 'include' });
+            const res = await oturumluIstek('/api/account/export');
             if (res.status === 429) { say('privacyExportMsg', 'Saatte en fazla 3 kez indirebilirsin. Biraz sonra tekrar dene.'); return; }
             if (!res.ok) { say('privacyExportMsg', 'Veriler indirilemedi. Biraz sonra tekrar dene.'); return; }
             const blob = new Blob([JSON.stringify(await res.json(), null, 2)], { type: 'application/json' });
@@ -43,11 +62,12 @@
             const body = { sifre: $('contactPassword').value };
             if (email) body.email = email;
             if (kullanici_adi) body.kullanici_adi = kullanici_adi;
-            const res = await fetch((window.API || '') + '/api/account/contact', {
-                method: 'PUT', credentials: 'include',
-                headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+            const res = await oturumluIstek('/api/account/contact', {
+                method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
             });
-            if (res.status === 401) { say('contactMsg', 'Şifre doğrulanamadı.'); return; }
+            if (await sifreHatasiMi(res)) { say('contactMsg', 'Şifre doğrulanamadı.'); return; }  // sifre_hatali
+            if (res.status === 401) { say('contactMsg', OTURUM_BITTI); return; }
+            if (res.status === 429) { say('contactMsg', COK_DENEME); return; }
             if (res.status === 409) { say('contactMsg', 'Bu e-posta adresi başka bir hesapta kayıtlı.'); return; }
             if (res.status === 422) { say('contactMsg', 'Girdiğin bilgiyi kontrol et.'); return; }
             if (!res.ok) { say('contactMsg', 'Güncellenemedi. Biraz sonra tekrar dene.'); return; }
@@ -70,13 +90,13 @@
         btn.disabled = true;
         say('pwMsg', '');
         try {
-            const res = await fetch((window.API || '') + '/api/account/password', {
-                method: 'POST', credentials: 'include',
-                headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ eski_sifre: eski, yeni_sifre: yeni }),
+            const res = await oturumluIstek('/api/account/password', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ eski_sifre: eski, yeni_sifre: yeni }),
             });
-            if (res.status === 401) { say('pwMsg', 'Mevcut şifre doğrulanamadı.'); return; }
+            if (await sifreHatasiMi(res)) { say('pwMsg', 'Mevcut şifre doğrulanamadı.'); return; }  // sifre_hatali
+            if (res.status === 401) { say('pwMsg', OTURUM_BITTI); return; }
             if (res.status === 422) { say('pwMsg', 'Yeni şifre en az 6 karakter olmalı ve eskisinden farklı olmalı.'); return; }
-            if (res.status === 429) { say('pwMsg', 'Çok fazla deneme yaptın; biraz sonra tekrar dene.'); return; }
+            if (res.status === 429) { say('pwMsg', COK_DENEME); return; }
             if (!res.ok) { say('pwMsg', 'Şifre değiştirilemedi. Biraz sonra tekrar dene.'); return; }
             ['pwOld', 'pwNew', 'pwNew2'].forEach(id => { $(id).value = ''; });
             say('pwMsg', 'Şifren değiştirildi. Diğer cihazlardaki oturumların kapandı.');
@@ -98,13 +118,14 @@
         btn.disabled = true;
         say('privacyDeleteMsg', '');
         try {
-            const res = await fetch((window.API || '') + '/api/account', {
+            const res = await oturumluIstek('/api/account', {
                 method: 'DELETE',
-                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ sifre: $('privacyDeletePassword').value, confirmation: API_CONFIRMATION }),
             });
-            if (res.status === 401) { say('privacyDeleteMsg', 'Şifre doğrulanamadı.'); return; }
+            if (await sifreHatasiMi(res)) { say('privacyDeleteMsg', 'Şifre doğrulanamadı.'); return; }  // sifre_hatali
+            if (res.status === 401) { say('privacyDeleteMsg', OTURUM_BITTI); return; }
+            if (res.status === 429) { say('privacyDeleteMsg', 'Silme denemesi sınırına ulaştın (saatte 3). Hesabın silinmedi; bir saat sonra tekrar dene.'); return; }
             if (!res.ok) { say('privacyDeleteMsg', 'Hesap silinemedi; hafıza kayıtların silinmiş olabilir. Biraz sonra tekrar dene.'); return; }
             // Görev 62: başarı panelde görünür, sonra yönlendirme (önceden mesajsız çıkış "ne oldu?" bırakıyordu).
             silindi = true;
