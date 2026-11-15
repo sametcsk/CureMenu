@@ -4,6 +4,7 @@ from collections import deque
 import itertools
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -198,6 +199,22 @@ def e2e_base_url() -> str:
                 process.wait(timeout=5)
         output_thread.join(timeout=2)
         process.stdout.close()
+        _chroma_tutamagi_birakilinca_sil(runtime_dir)
+
+
+def _chroma_tutamagi_birakilinca_sil(runtime_dir: Path, sure: float = 10.0) -> None:
+    """Görev 72 K6 kök nedeni: Windows'ta `.venv` python.exe başlatıcıdır, asıl sunucu alt süreçtir; `wait()` başlatıcı
+    ölünce döner, alt süreç Chroma tutamağını ~50 ms sonra bırakır (açılış ısıtması Chroma'yı her sunucuda açar). Klasör
+    sınırlı süre yeniden denenerek silinir; süre dolarsa hata gizlenmez (PermissionError yükselir)."""
+    chroma = runtime_dir / "chroma"
+    bitis = time.monotonic() + sure
+    while chroma.exists():
+        try:
+            shutil.rmtree(chroma)
+        except PermissionError:
+            if time.monotonic() > bitis:
+                raise
+            time.sleep(0.05)
 
 
 @pytest.fixture(scope="session")
@@ -413,3 +430,4 @@ def davetli_sunucu():
                 process.wait(timeout=5)
         thread.join(timeout=2)
         process.stdout.close()
+        _chroma_tutamagi_birakilinca_sil(runtime_dir)
