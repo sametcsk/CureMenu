@@ -360,6 +360,10 @@ def cozumsuz_profil_mesaji(items, ilaclar=(), sablon: str = ILAC_TANINMADI_MESAJ
     return " ".join(parcalar)
 
 
+# Görev 72 K7a: yanlış şifre 403 + code `sifre_hatali` (401 yalnız oturum/jeton anlamında).
+SIFRE_DOGRULANAMADI = "Şifre doğrulanamadı."
+
+
 # LLM'e giden metinler ilaç ADINI taşımaz (güvenlik kapısı llm_payload: 'ilac' alanı sızmaz); ad yalnız arayüz metinlerinde.
 ILAC_TANINMADI_GEREKCE_ADSIZ = "Kayıtlı ilaçlardan en az biri kural tabanında tanınmıyor; ilaç–besin etkileşimi doğrulanamadı."
 ILAC_TANINMADI_ADSIZ = ("Profildeki bir ilaç kaydı tanınmadı; güvenlik gereği kullanıcı Profil ekranında ilacın kutusundaki "

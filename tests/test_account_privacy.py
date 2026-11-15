@@ -66,7 +66,7 @@ def test_account_delete_requires_password_and_preserves_account_on_memory_failur
         "/api/account",
         json={"sifre": "wrong-password", "confirmation": "DELETE"},
     )
-    assert wrong_password.status_code == 401
+    assert wrong_password.status_code == 403 and wrong_password.json()["code"] == "sifre_hatali"  # Görev 72 K7a
 
     def fail_memory_delete(*_args, **_kwargs):
         raise RuntimeError("synthetic chroma failure")

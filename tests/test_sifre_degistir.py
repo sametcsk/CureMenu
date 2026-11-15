@@ -29,10 +29,11 @@ def test_degisim_eski_sifreyi_kapatir_yenisini_acar(client):
     assert _giris(client, tel, YENI).status_code == 200
 
 
-def test_yanlis_eski_sifre_401_ve_sifre_degismez(client):
+def test_yanlis_eski_sifre_403_ve_sifre_degismez(client):
     tel = "5559992002"
     login_with_profile(client, tel, "Sifre Iki")
-    assert client.post(UC, json={"eski_sifre": "yanlisSifre", "yeni_sifre": YENI}).status_code == 401
+    yanlis = client.post(UC, json={"eski_sifre": "yanlisSifre", "yeni_sifre": YENI})
+    assert yanlis.status_code == 403 and yanlis.json()["code"] == "sifre_hatali"  # Görev 72 K7a: 401 yalnız oturum
     client.cookies.clear()
     assert _giris(client, tel, ESKI).status_code == 200
 

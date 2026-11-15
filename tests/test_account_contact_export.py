@@ -30,7 +30,8 @@ def test_eposta_ve_ad_guncelle(client):
     client.post("/api/register", json={"telefon": "5558555004", "email": "b@example.test", "kullanici_adi": "Diger Ad", "sifre": "123456"})
     client.post("/api/login", json={"telefon": "5558555003", "sifre": "123456"})
 
-    assert client.put("/api/account/contact", json={"sifre": "yanlis123", "email": "yeni@example.test"}).status_code == 401
+    yanlis = client.put("/api/account/contact", json={"sifre": "yanlis123", "email": "yeni@example.test"})
+    assert yanlis.status_code == 403 and yanlis.json()["code"] == "sifre_hatali"  # Görev 72 K7a: 401 yalnız oturum
     assert client.put("/api/account/contact", json={"sifre": "123456", "email": "B@example.test"}).status_code == 409
     assert client.put("/api/account/contact", json={"sifre": "123456"}).status_code == 422
     ok = client.put("/api/account/contact", json={"sifre": "123456", "email": "Yeni@Example.Test", "kullanici_adi": "Yeni Ad"})

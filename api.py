@@ -188,7 +188,9 @@ async def riza_gerekli_handler(request: Request, exc: RizaGerekli):
 
 @app.exception_handler(StarletteHTTPException)
 async def http_exception_handler(request: Request, exc: StarletteHTTPException):
-    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+    # Makine okunur kodlu hata (ör. 403 sifre_hatali, Görev 72 K7a) consent_required ile aynı düz gövdeyle döner.
+    kodlu = isinstance(exc.detail, dict) and "code" in exc.detail
+    return JSONResponse(status_code=exc.status_code, content=exc.detail if kodlu else {"detail": exc.detail})
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
