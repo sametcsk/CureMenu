@@ -349,6 +349,8 @@ ILAC_TANINMADI_GEREKCE = ("Profilindeki '{ad}' ilaç kaydı kural tabanında tan
                           "İlacın kutusundaki adı profiline yazarsan kontrol edebilirim.")
 ILAC_TANINMADI_MENU = ("Profilindeki '{ad}' ilaç kaydını tanıyamadık; Profil ekranında ilacın kutusundaki adı yazarsan "
                        "menüyü kontrol edebilirim.")
+ILAC_TANINMADI_TARIF = ("Profilindeki '{ad}' ilaç kaydını tanıyamadık; Profil ekranında ilacın kutusundaki adı yazarsan "
+                        "tarifi hazırlayabilirim.")  # Görev 73: buzdolabı/tarif/alternatif/atıştırmalık yolları
 
 
 def cozumsuz_profil_mesaji(items, ilaclar=(), sablon: str = ILAC_TANINMADI_MESAJI) -> str:
@@ -377,7 +379,7 @@ def ilac_adlarini_gizle(metin: str) -> str:
     türetilir (kelime/ilaç listesi yok); geçmiş sonraki turda LLM'e gider, ad yalnız o anki arayüz cevabında kalır."""
     import re
 
-    for sablon in (ILAC_TANINMADI_MESAJI, ILAC_TANINMADI_GEREKCE, ILAC_TANINMADI_MENU):
+    for sablon in (ILAC_TANINMADI_MESAJI, ILAC_TANINMADI_GEREKCE, ILAC_TANINMADI_MENU, ILAC_TANINMADI_TARIF):
         on, son = (re.escape(p) for p in sablon.split("{ad}", 1))
         # Ad parçası şablonun önünü içeremez: ortak önlü başka bir şablon örneğine taşıp araya giren metni yutmaz.
         metin = re.sub(f"({on})(?:(?!{on})[\\s\\S])*?({son})", r"\1…\2", metin)  # [\s\S]: adda satır sonu olabilir

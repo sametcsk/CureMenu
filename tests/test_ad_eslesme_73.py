@@ -53,3 +53,18 @@ def test_menu_url_yolu_uyari_tek_kaynaktan():
     govde = kaynak.split("async def scan_menu", 1)[1].split("\n@router", 1)[0]
     assert "unresolved_profil_hatasi" not in govde
     assert re.search(r"cozumsuz_profil_mesaji\([\s\S]{0,300}?ILAC_TANINMADI_MENU", govde)
+
+
+def test_tools_py_tum_cozumsuz_profil_uyarilari_tek_kaynaktan():
+    """Görev 73-2b: scan_menu_image / fridge_scan / tarif-alternatif-atıştırmalık yolları da `cozumsuz_profil_mesaji` kullanır."""
+    kaynak = Path("src/routers/tools.py").read_text(encoding="utf-8")
+    assert "unresolved_profil_hatasi" not in kaynak
+    assert kaynak.count("unresolved_medication_items") >= 5
+
+
+def test_src_altinda_unresolved_profil_hatasi_dogrudan_kullanici_metni_degil():
+    """Tanım + messages.py içi birleştirici dışında doğrudan kullanım yok (besin_karari yalnız hastalık gerekçesi, cozumsuz_profil_mesaji üzerinden)."""
+    kullananlar = sorted(
+        str(p).replace("\\", "/") for p in Path("src").rglob("*.py") if "unresolved_profil_hatasi" in p.read_text(encoding="utf-8")
+    )
+    assert kullananlar == ["src/messages.py"], kullananlar
