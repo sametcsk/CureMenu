@@ -93,6 +93,11 @@ MENU_ANALIZ_DOGRULANAMADI = (
     "Menü analizi şu anda doğrulanamadı; hiçbir yemek uygun olarak sınıflandırılmadı. "
     "Lütfen tekrar deneyin ya da sipariş öncesi garsona kısıtlarınızı bildirin."
 )
+# Görev 74 (f, P4): menü yorumlayıcısı (LLM) şemalı çıktı veremedi → teknik hata; sınıflandırma yine yok (fail-closed).
+MENU_TEKNIK_HATA = (
+    "Menü şu anda teknik bir sorun nedeniyle analiz edilemedi; bu, menüdeki yemeklerle ilgili bir değerlendirme değil. "
+    "Hiçbir yemek sınıflandırılmadı. Birazdan tekrar deneyin ya da sipariş öncesi garsona kısıtlarınızı bildirin."
+)
 MENU_NOTU = (
     "Not: Bu analiz genel beslenme rehberi niteliğindedir, tıbbi tavsiye yerine geçmez. "
     "Sipariş vermeden önce kısıtlarınızı garsona veya restoran yetkilisine bildirin."
@@ -123,9 +128,10 @@ KAPSAM_BILINMIYOR = ("Bu besin çok bileşenli ya da içeriği kural tabanında 
 KAPSAM_TUR_BELIRSIZ = ("Bu besinin türü ya da olgunluğu belirtilmemiş; kayıtlı kısıtının Kaçın düzeyindeki türünü "
                        "kapsayabilir. Türünü teyit et ve diyetisyenine danış.")
 # Görev 50b: kısıtlı profilde sohbet mesajı ayrıştırılamadı (hata / zaman aşımı / şema) → fail-closed.
-SOHBET_AYRISTIRILAMADI = ("Emin değilim: mesajını şu anda güvenle değerlendiremedim, bu yüzden bir öneri ya da "
-                          "uygunluk kararı veremiyorum. Lütfen biraz sonra tekrar dene; bu arada ürün etiketini kontrol et "
-                          "ve emin değilsen diyetisyenine danış.")
+# Görev 74 (f, P4): bu bir teknik hatadır, bilgi eksikliği ya da "Emin değilim" kararı değil.
+SOHBET_AYRISTIRILAMADI = ("Şu anda teknik bir sorun nedeniyle mesajını işleyemedim; bu bir bilgi eksikliği değil. "
+                          "Bu yüzden bu mesaj için öneri ya da uygunluk kararı vermiyorum. Birazdan tekrar dener misin? "
+                          "Ani ya da şiddetli bir belirtin varsa beklemeden 112'yi ara.")
 # Görev 72 K2: kayıtlı bir kişinin adında geçen sözcük aynı zamanda besin adı ve hangisi kastedildiği ayrılamadı.
 KISI_BESIN_BELIRSIZ = ("Emin değilim: mesajındaki “{ad}” hem kayıtlı bir kişinin adında geçiyor hem de bir besin adı; "
                        "hangisini kastettiğini ayırt edemedim. Besini ayrı bir cümleyle yazarsan kayıtlı kısıtlarına göre "

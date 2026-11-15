@@ -8,7 +8,7 @@ import json
 from src.llm import StructuredOutputError, invoke_with_model_fallback
 from src.logger import get_logger
 from src.messages import (
-    MENU_ANALIZ_DOGRULANAMADI, MENU_BOLUM_BASLIKLARI, MENU_BOS, MENU_DOGRULANAMADI_ACIKLAMA,
+    MENU_ANALIZ_DOGRULANAMADI, MENU_TEKNIK_HATA, MENU_BOLUM_BASLIKLARI, MENU_BOS, MENU_DOGRULANAMADI_ACIKLAMA,
     MENU_AD_OKUNAMADI, MENU_DOGRULANAMADI_BASLIK, MENU_GEREKCE_DIKKAT, MENU_GEREKCE_DOGRULANAMADI, MENU_GEREKCE_KISIT,
     ICERIK_BELIRSIZ_MESAJI, INTOLERANS_LISTE_DISI, MENU_GEREKCE_ILAC_BELIRSIZ, MENU_GEREKCE_MODEL, MENU_GEREKCE_OLASI, MENU_GEREKCE_TAHMIN,
     MENU_GEREKCE_YOKLUK, MENU_NOTU, ILAC_TANINMADI_MENU, cozumsuz_profil_mesaji, garson_sorusu,
@@ -213,7 +213,7 @@ def menu_yapisal_analiz(ham_metin: str, snapshot) -> MenuSonucu:
     analiz = _yapisal_cagri(_siniflandirici_prompt(kisit_metni, ham_metin), MenuAnalizi)
     if analiz is None:
         logger.warning("event=menu_safety_review component=menu_guardrail status=schema_fail_closed")
-        return MenuSonucu(durum="dogrulanamadi")
+        return MenuSonucu(durum="dogrulanamadi", teknik_hata=True)
     if analiz.menu_okunamadi or not analiz.yemekler:
         # Dolu bir menüde "okunamadı" enjeksiyonla da gelebilir: o zaman sonuç doğrulanamadı'dır.
         return MenuSonucu(durum="okunamadi" if len((ham_metin or "").strip()) < 10 else "dogrulanamadi")
@@ -305,7 +305,7 @@ def menu_markdown(sonuc: MenuSonucu) -> str:
     if sonuc.durum == "okunamadi":
         return f"⚠️ {MENU_BOS}"
     if sonuc.durum == "dogrulanamadi":
-        return f"{MENU_DOGRULANAMADI_BASLIK}\n{MENU_ANALIZ_DOGRULANAMADI}"
+        return f"{MENU_DOGRULANAMADI_BASLIK}\n{MENU_TEKNIK_HATA if sonuc.teknik_hata else MENU_ANALIZ_DOGRULANAMADI}"
     bolumler = []
     for sinif in SINIF_SIRASI:
         satirlar = []

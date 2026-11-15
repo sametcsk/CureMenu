@@ -126,3 +126,37 @@ def test_menu_kutusunda_ortak_gerekce_bir_kez() -> None:
     assert kutu.count(ortak) == 1
     for k in kartlar:
         assert f"{k.yemek}: {k.karar}" in kutu
+
+
+# ── (f) LLM hatası → teknik hata mesajı (P4: erişilemezlik ≠ bilgi eksikliği). Fail-closed aynen: karar/öneri yok. ──
+
+def test_sohbet_ayristirma_hatasi_teknik_hata_der_bilgi_eksikligi_demez() -> None:
+    # Ayrıştırıcı None yalnız zaman aşımı / şema / sağlayıcı hatasında döner (sohbet_ayristirici.ayristir);
+    # akışın bu sabiti döndürdüğü tests/test_sohbet_uygunluk_50b.py:131 ve :604'te kilitli.
+    from src.messages import SOHBET_AYRISTIRILAMADI
+
+    assert not SOHBET_AYRISTIRILAMADI.startswith("Emin değilim")  # "Emin değilim" bir karar seviyesidir, hata değil
+    assert "teknik" in SOHBET_AYRISTIRILAMADI.casefold()
+    assert "öneri ya da uygunluk kararı" in SOHBET_AYRISTIRILAMADI  # fail-closed: karar verilmediği açık
+
+
+def test_menu_sema_hatasi_teknik_hata_okunamadi_beyani_aynen() -> None:
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    from src.llm import StructuredOutputError
+    from src.menu_agent import menu_markdown, menu_yapisal_analiz
+    from src.messages import MENU_ANALIZ_DOGRULANAMADI, MENU_TEKNIK_HATA
+    from src.models import MenuAnalizi
+
+    snap = SimpleNamespace(diseases=("Çölyak",), allergies=("Gluten",), medications=())
+    with patch("src.menu_agent.invoke_with_model_fallback", side_effect=StructuredOutputError("x")):
+        sonuc = menu_yapisal_analiz("Mercimek çorbası, Sütlaç", snap)
+    md = menu_markdown(sonuc)
+    assert sonuc.durum == "dogrulanamadi" and not sonuc.yemekler  # fail-closed aynen
+    assert MENU_TEKNIK_HATA in md and MENU_ANALIZ_DOGRULANAMADI not in md and "🟢" not in md
+    # Dolu menüde "okunamadı" beyanı enjeksiyon olabilir: teknik hata DEĞİL, eski metin.
+    with patch("src.menu_agent.invoke_with_model_fallback", return_value=MenuAnalizi(menu_okunamadi=True)):
+        sonuc = menu_yapisal_analiz("Mercimek çorbası, Sütlaç, Izgara köfte", snap)
+    md = menu_markdown(sonuc)
+    assert MENU_ANALIZ_DOGRULANAMADI in md and MENU_TEKNIK_HATA not in md
