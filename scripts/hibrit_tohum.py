@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -53,6 +54,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="gemma-4-31b-it")
     ap.add_argument("--tur", type=int, default=2, help="503/hata için yeniden deneme turu")
+    ap.add_argument("--dakika", type=float, default=25, help="tur başına zaman bütçesi; dolunca kalan sorular 'cevapsız' sayılır")
     arg = ap.parse_args()
     liste = adlar()
     ham = json.loads(HAM.read_text(encoding="utf-8")) if HAM.exists() else {}
@@ -72,11 +74,15 @@ def main() -> None:
         bekleyen = [(ad, a, f) for ad in liste for a, f in eksik(ad)]
         if not bekleyen:
             break
-        with ThreadPoolExecutor(3) as ex:
-            for (ad, a, _), sonuc in zip(bekleyen, ex.map(lambda x: x[2](arg.model, x[0]), bekleyen)):
-                ham.setdefault(ad, {})[a] = sonuc
         HAM.parent.mkdir(parents=True, exist_ok=True)
-        HAM.write_text(json.dumps(ham, ensure_ascii=False, indent=1), encoding="utf-8")
+        bitis = time.time() + arg.dakika * 60
+        with ThreadPoolExecutor(3) as ex:
+            gelecek = [(ad, a, ex.submit(lambda f, n: f(arg.model, n) if time.time() < bitis else {"hata": "sure_doldu"}, f, ad))
+                       for ad, a, f in bekleyen]
+            for i, (ad, a, g) in enumerate(gelecek, 1):  # ilerleme kalıcı: kesilse de biten cevaplar kaybolmaz
+                ham.setdefault(ad, {})[a] = g.result()
+                if i % 10 == 0 or i == len(gelecek):
+                    HAM.write_text(json.dumps(ham, ensure_ascii=False, indent=1), encoding="utf-8")
 
     kayitlar, tam, kismi, hic = {}, [], [], []
     for ad in liste:
