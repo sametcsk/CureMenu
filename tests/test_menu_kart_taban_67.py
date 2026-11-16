@@ -49,8 +49,11 @@ def test_g6_anne_greyfurt_muhtemelen_uygun_olamaz():
     assert _kart_tavani(snap, fc, "Greyfurt suyu", ["greyfurt"]) != "uygun"
 
 
-def test_50d_istisnasi_kalkti_zeytinyagi_alerjili_profilde_uygun_degil():
-    """Kurucu kararı (Görev 67): alerji içerik-bilinmiyor kartı da tabandır (zeytinyağı/limon yanlış pozitifi kabul)."""
+def test_50d_istisnasi_kalkti_zeytinyagi_alerjili_profilde_uygun_degil(monkeypatch):
+    """Kurucu kararı (Görev 67): alerji içerik-bilinmiyor kartı da tabandır (zeytinyağı/limon yanlış pozitifi kabul).
+    Görev 74 A1: Aşama 0 (hibrit KAPALI) beklentisi; H12 açıkken limon onaylı tek bileşendir (test_tipik_h12_motor_74)."""
+    from src.config import settings
+    monkeypatch.setattr(settings, "HIBRIT_KATMAN", False)
     snap = PROFILLER["alerji_sut"]
     fc = _profil_kisitlari(snap)
     for besin in ("zeytinyağı", "limon"):

@@ -92,8 +92,11 @@ def test_kart_olayinda_ortak_not_ayri_kart_karari_degismez() -> None:
         [(k.yemek, k.karar, list(k.kural_kimlikleri)) for k in kartlar]
 
 
-def test_karisik_listede_tekrarlanan_gerekce_adlariyla_bir_kez() -> None:
+def test_karisik_listede_tekrarlanan_gerekce_adlariyla_bir_kez(monkeypatch) -> None:
     # Kurucunun menüsü: Kaçın kartları farklı gerekçeli, Emin değilim kartları aynı gerekçeli → yine bir kez, adlarıyla.
+    # Görev 74 A1: Aşama 0 (hibrit KAPALI): H12 açıkken limon "kısıt yok" olur ve bu fikstürün parçası değildir.
+    from src.config import settings
+    monkeypatch.setattr(settings, "HIBRIT_KATMAN", False)
     from src.messages import karar_kisa_cevabi
     from src.quality.besin_karari import karar_kartlari
     from src.quality.food_constraints import resolve_food_constraints

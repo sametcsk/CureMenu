@@ -114,10 +114,11 @@ def test_katalogdaki_alerji_h12_adinin_kendisiyse_kacin(alerji, ad) -> None:
 
 @pytest.mark.parametrize("hibrit", [False, True])
 @pytest.mark.parametrize("alerji,ad", [("Limon alerjisi", "limon"), ("Soğan alerjisi", "soğan")])
-def test_katalogda_olmayan_alerji_h12_adinin_kendisiyse_emin_degilim_her_iki_modda(monkeypatch, hibrit, alerji, ad) -> None:
-    """Çözümsüz alerji (değişmez 5: unresolved_profile_items) Kaçın değil "Emin değilim" verir; H12 bunu GEVŞETMEZ (kapalı = açık)."""
+def test_katalogda_olmayan_alerji_besin_adiysa_kapali_emin_degilim_acik_kacin(monkeypatch, hibrit, alerji, ad) -> None:
+    """Kapalı: çözümsüz alerji (değişmez 5) "Emin değilim", H12 gevşetmez. Açık (Görev 74 A1 madde 3, kurucu kararı): alerji metni
+    besin haritasında bir besin adıysa o besinin kimliği kullanılır → Kaçın (gevşeme değil, sıkılaşma)."""
     monkeypatch.setattr(settings, "HIBRIT_KATMAN", hibrit)
-    assert _kart({"alerjiler": [alerji]}, ad).karar == bk.EMIN_DEGIL
+    assert _kart({"alerjiler": [alerji]}, ad).karar == (bk.KACIN if hibrit else bk.EMIN_DEGIL)
 
 
 def test_market_ve_kart_ayni_cevap_tohumla_da(monkeypatch) -> None:

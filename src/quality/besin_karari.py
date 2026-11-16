@@ -27,6 +27,7 @@ from pathlib import Path
 from src import hibrit
 from src.hibrit import tipik_icerik
 from src.messages import (
+    ILAC_BESIN_KAYIT_YOK_NOTU, ILAC_BESIN_TASLAK_DIKKAT, ILAC_BESIN_TASLAK_ETIKETI, ILAC_BESIN_TASLAK_KACIN,
     TIPIK_ALERJEN_TEYIT, TIPIK_ETIKETI,
     KURALSIZ_ILAC_NOTU, TASLAK_ILAC_GENEL_NOTU,
     AD_TANINMADI, ALERJI_ICERIK_BILINMIYOR,FISTIK_TURU_BELIRTILMEMIS, ECZACI_INCELEMESI_NOTU, INTOLERANS_LISTE_DISI, INTOLERANS_TUR_SOR, KAPSAM_BILINMIYOR, KAPSAM_TUR_BELIRSIZ, KBH_BESIN_DEGERLENDIR, TASLAK_KURAL_NOTU,
@@ -353,6 +354,22 @@ def _gerekce(fc: ResolvedFoodConstraints, eslesen: tuple[str, ...]) -> tuple[lis
     return mesajlar, kimlikler
 
 
+def _ilac_besin_taslagi(kuralsiz, metin: str) -> str | None:
+    """Kuralsız ilaçların taslak listesi (Görev 74 A1 madde 2): "kacin" | "dikkat" | "liste_disi"; herhangi bir ilacın listesi
+    yoksa (model/önbellek yok) None → eski davranış (Dikkat). Hibrit kapalıyken `kuralsiz` boştur."""
+    from src.hibrit import ilac_besin
+
+    seviye = "liste_disi"
+    for ilac in sorted(kuralsiz):
+        kayitlar = ilac_besin.liste(ilac)
+        if kayitlar is None:
+            return None
+        for besin, sev in kayitlar:
+            if avoided_ingredients_in_text(metin, [besin]):
+                seviye = "kacin" if sev == "kacin" or seviye == "kacin" else "dikkat"
+    return seviye
+
+
 def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: list[str], ad: str,
                  *, normalizer=None, niteleyiciler=()) -> KararKarti:
     """Tek ad için karar. Standart yemekse malzemeleri de değerlendirilir ("mantı" → yoğurt).
@@ -475,7 +492,23 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
     # Görev 74 (kurucu kararı 16 Kas 2026): ilaç kaydı olan ama bu besin için kuralı olmayan kart "Kayıtlı kısıt bulunmadı"
     # okunamaz: seviye en az Dikkat, ilaç adı taşımayan not. Kaçın'a dokunulmaz; Emin değilim'i gevşetmez.
     genel_not = KURALSIZ_ILAC_NOTU if kuralsiz else TASLAK_ILAC_GENEL_NOTU if taslak_genel else None
-    if genel_not and karar != KACIN:
+    ilac_taslak = _ilac_besin_taslagi(kuralsiz, metin) if kuralsiz else None
+    if ilac_taslak is not None:
+        # Görev 74 A1 madde 2: model yalnız etken madde adıyla bilinen besin etkileşimlerini üretti (taslak, onaylı kural değil).
+        # Listedeki besin Dikkat/Kaçın (yalnız sıkılaştırır); listede olmayan besin diğer kısıtlardan karar alır + tek satır not.
+        if ilac_taslak == "kacin" and karar != KACIN:
+            karar = KACIN
+        elif ilac_taslak == "dikkat" and karar == KISIT_YOK:
+            karar, gerekce, kimlik = DIKKAT, [], []
+        if ilac_taslak in ("kacin", "dikkat"):
+            gerekce += [ILAC_BESIN_TASLAK_KACIN if ilac_taslak == "kacin" else ILAC_BESIN_TASLAK_DIKKAT, ILAC_BESIN_TASLAK_ETIKETI]
+            kimlik.append("medication:taslak_besin")
+        else:
+            if karar == KISIT_YOK:
+                gerekce = []  # "kısıt yok / onay değildir" metni yerine ilaç notu
+            gerekce.insert(0, ILAC_BESIN_KAYIT_YOK_NOTU)  # ön yüzde başlığın hemen altında (ilk gerekçe satırı, katlanmaz)
+            kimlik.append("medication:kuralsiz_liste_disi")
+    elif genel_not and karar != KACIN:
         if karar == KISIT_YOK:
             karar, gerekce, kimlik = DIKKAT, [], []
         gerekce.append(genel_not)

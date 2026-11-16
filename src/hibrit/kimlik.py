@@ -51,10 +51,39 @@ def kimligi_belli(ad: str) -> bool:
     return _kurali_olan_desen().search(anahtar) is None
 
 
+_TR_ASCII = str.maketrans("ıöüşçğâîû", "iouscgaiu")
+
+
+def harf_anahtari(ad: str) -> str:
+    """Yapısal harf çevirisi anahtarı (kelime/ilaç listesi yok): Türkçe INN yazımı ile katalog yazımı aynı anahtara düşer
+    (w→v, th→t, ph→f, x→ks, y→i, ce/ci/cy→s, c→k, çift harf, sondaki ünsüz sonrası e). Görev 74 A1 madde 1."""
+    s = re.sub(r"[^a-z]", "", ad.lower().translate(_TR_ASCII))
+    s = re.sub(r"c(?=[eiy])", "s", s)
+    for a, b in (("ph", "f"), ("th", "t"), ("ch", "k"), ("x", "ks"), ("w", "v"), ("q", "k"), ("c", "k"), ("y", "i")):
+        s = s.replace(a, b)
+    return re.sub(r"(?<=[^aeiou])e$", "", re.sub(r"(.)\1+", r"\1", s))
+
+
+@lru_cache(maxsize=1)
+def _harf_dizini() -> dict[str, tuple[str, ...]]:
+    """Anahtar → katalog adları (yalnız tek etkenli, harf-dışı karakter içermeyen adlar)."""
+    dizin: dict[str, set[str]] = {}
+    for k in _tek_etkenli_adlar():
+        if k.replace(" ", "").isalpha() and len(k) >= 5:
+            dizin.setdefault(harf_anahtari(k), set()).add(_katalog()[k][1])
+    return {a: tuple(sorted(v)) for a, v in dizin.items()}
+
+
 def oneriler(ad: str) -> list[str]:
-    """Tanınmayan yazım için yakın etken madde ADAYLARI (kendiliğinden eşlenmez). Zaten tanınan/kimliği belli ad → boş."""
+    """Tanınmayan yazım için etken madde ADAYLARI (kendiliğinden eşlenmez; kullanıcı teyidi şart). Zaten tanınan/kimliği belli
+    ad → boş. Önce yapısal harf çevirisiyle TEK ve kesin eşleşme ("Amlodipin" → amlodipine); sonra yakın yazım."""
     anahtar = normalize_text(ad)
     if not anahtar or canonical_medication_name(ad) is not None or anahtar in _katalog():
         return []
+    sonuc: list[str] = []
+    kesin = _harf_dizini().get(harf_anahtari(ad), ())
+    if len(kesin) == 1 and _kurali_olan_desen().search(normalize_text(kesin[0])) is None:
+        return [kesin[0]]  # tek ve kesin; kurallı ilacın tuzu/türevi önerilmez (tuzak kilidi)
     yakin = difflib.get_close_matches(anahtar, _tek_etkenli_adlar(), n=ONERI_SAYISI, cutoff=ONERI_ESIGI)
-    return [_katalog()[k][1] for k in yakin]
+    sonuc += [o for o in (_katalog()[k][1] for k in yakin) if o not in sonuc]
+    return sonuc[:ONERI_SAYISI]

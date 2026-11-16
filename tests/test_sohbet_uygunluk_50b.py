@@ -252,6 +252,10 @@ def test_tanimayan_niteleyicili_ad_alerjide_engellenir_kesin_sonuc(monkeypatch, 
 
 @pytest.mark.parametrize("ad", ["tarçın", "soğan", "sebze"])
 def test_tek_bilesenli_temel_gida_engellenmez_kart_gosterilir(monkeypatch, yeniden_yazim_yok, ad):
+    # Görev 74 A1: bu test Aşama 0 (hibrit KAPALI) beklentisini kilitler; H12 (soğan/limon onaylı tek bileşen) açıkken kart
+    # "kısıt yok" olur ve `tests/test_tipik_h12_motor_74.py` ile kilitlidir.
+    from src.config import settings
+    monkeypatch.setattr(settings, "HIBRIT_KATMAN", False)
     taslak = f"Yemeğe biraz {ad} ekleyebilirsin."
     son, kartlar, _ = _cikis(monkeypatch, taslak, _taslak(oge(ad, (), "oneriliyor")), alerjiler=["fındık"])
     assert son == taslak and kartlar[ad] == EMIN_DEGIL

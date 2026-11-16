@@ -280,6 +280,19 @@ def tohum_dosyasi_bos(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def ilac_besin_model_kapali(monkeypatch):
+    """Görev 74 A1 madde 2: testte gerçek model çağrılmaz, süreç içi başarısızlık önbelleği sızmaz; model erişilemezken eski
+    davranış (kuralsız ilaç → Dikkat). Taslak listesi isteyen test `ilac_besin._uret`'i kendisi verir."""
+    from src.hibrit import ilac_besin
+
+    def _yok(_etken):
+        raise RuntimeError("test: model kapalı")
+
+    monkeypatch.setattr(ilac_besin, "_uret", _yok)
+    monkeypatch.setattr(ilac_besin, "_basarisiz", {})
+
+
+@pytest.fixture(autouse=True)
 def _istek_son_tarihi_sizmaz():
     """Görev 64 (kök neden): `tur_baslat` istek son tarihini ContextVar'a kurar ve geri almaz (üretimde her istek kendi
     bağlamında koşar). Test ana iş parçacığında doğrudan çağıran yardımcı (`tests/v2_sahte.tur`) son tarihi sonraki

@@ -2,7 +2,7 @@ from datetime import date, datetime
 import json
 import re
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from fastapi.responses import JSONResponse
 import sqlite3
 
@@ -161,7 +161,7 @@ def _ilac_onerileri(uye) -> dict[str, list[str]]:
 
 
 @router.post("/api/profile/ilac-teyit", dependencies=[Depends(saglik_rizasi_sart)])
-async def ilac_teyit(req: IlacTeyitRequest, telefon: str = Depends(get_current_user),
+async def ilac_teyit(req: IlacTeyitRequest, arka_plan: BackgroundTasks, telefon: str = Depends(get_current_user),
                      db: sqlite3.Connection = Depends(get_db)):
     """Görev 74 (T10, İlke 7): kullanıcı "evet" derse YALNIZ o üyenin kaydı önerilen etken maddeyle değişir. Teyitsiz ya da
     önerilmemiş eşleme kaydedilmez; global sözlük yok, başka hesabı etkilemez."""
@@ -175,7 +175,17 @@ async def ilac_teyit(req: IlacTeyitRequest, telefon: str = Depends(get_current_u
         raise HTTPException(status_code=422, detail=ILAC_TEYIT_GECERSIZ)
     uye.ilaclar = [req.etken_madde if ad == req.girilen_ad else ad for ad in uye.ilaclar]
     profil_kaydet_db(telefon, "", profil, conn=db)
+    # Görev 74 A1 madde 2: kuralsız ilacın taslak besin listesi teyit anında arka planda üretilir (modele yalnız etken madde adı).
+    arka_plan.add_task(_ilac_besin_uret, req.etken_madde)
     return {"success": True, "taninmayan_ilaclar": _taninmayan_ilaclar(uye)}
+
+
+def _ilac_besin_uret(etken: str) -> None:
+    from src.hibrit.ilac_besin import uret_ve_yaz
+    from src.hibrit.kimlik import kimligi_belli
+
+    if kimligi_belli(etken):  # kurallı ilaç ya da tanınmayan: taslak üretilmez
+        uret_ve_yaz(etken)
 
 @router.get("/api/profile/intolerance-options")
 async def get_intolerance_options(_: str = Depends(get_current_user)):

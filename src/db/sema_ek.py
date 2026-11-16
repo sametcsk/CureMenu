@@ -255,7 +255,7 @@ def _faz0015_butce(cursor: sqlite3.Cursor) -> None:
 _FAZ0022_HIBRIT_DDL: tuple[str, ...] = (
     """
     CREATE TABLE IF NOT EXISTS bilgi_onbellegi (
-        tur TEXT NOT NULL CHECK (tur IN ('tipik_icerik', 'genel_bilgi')),
+        tur TEXT NOT NULL CHECK (tur IN ('tipik_icerik', 'genel_bilgi', 'ilac_besin_taslak')),
         anahtar TEXT NOT NULL,
         surum TEXT NOT NULL,
         icerik_json TEXT NOT NULL,
@@ -281,6 +281,14 @@ _FAZ0022_HIBRIT_DDL: tuple[str, ...] = (
 def _faz0022_hibrit(cursor: sqlite3.Cursor) -> None:
     for ifade in _FAZ0022_HIBRIT_DDL:
         cursor.execute(ifade)
+    # 0023 (Görev 74 A1): eski tablonun CHECK'i `ilac_besin_taslak`ı kabul etmez; SQLite CHECK'i değiştiremez → yeniden kur.
+    satir = cursor.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'bilgi_onbellegi'").fetchone()
+    if satir and "ilac_besin_taslak" not in (satir[0] or ""):
+        cursor.execute("ALTER TABLE bilgi_onbellegi RENAME TO bilgi_onbellegi_eski")
+        cursor.execute(_FAZ0022_HIBRIT_DDL[0])
+        cursor.execute("INSERT INTO bilgi_onbellegi SELECT tur, anahtar, surum, icerik_json, durum, model, olusturma "
+                       "FROM bilgi_onbellegi_eski")
+        cursor.execute("DROP TABLE bilgi_onbellegi_eski")
 
 
 def _faz0019_porsiyon_tarih(cursor: sqlite3.Cursor) -> None:

@@ -16,7 +16,7 @@ from src.quality.ingredient_catalog import normalize_catalog_text
 
 logger = logging.getLogger("healmenu.hibrit.depo")
 
-ONBELLEK_TURLERI = ("tipik_icerik", "genel_bilgi")
+ONBELLEK_TURLERI = ("tipik_icerik", "genel_bilgi", "ilac_besin_taslak")
 ONBELLEK_DURUMLARI = ("tohum", "canli_aday", "reddedildi")
 BESIN_BOSLUK_TURLERI = ("icerik", "ad")
 AD_SINIRI = 40  # sayaca yazılan besin adı üst sınırı (serbest metin taşımasın)

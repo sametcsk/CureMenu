@@ -164,6 +164,8 @@ These files already exceed the 800-line ceiling: `src/routers/chat.py`, `src/rou
 
 (Görev 23c/32) `src/db/core.py` bölündü (`baglanti.py`, `sema_tablolar.py`, `sema_kimlik.py`, `sema_ek.py`; `core.py` orkestratör + yeniden ihraç; yeni modüller `core`'u import etmez, test: `tests/test_db_core_bolme_32.py`).
 
+(Görev 74 A1, 16 Kas 2026, kurucu kararı): `src/quality/besin_karari.py` 800 satır tavanını aştı (~830; ilaç-besin taslağı + `_ilac_besin_taslagi`). Bu turda bırakıldı; bölünmesi ayrı görev (`mentor-architect`). Net satır artmaz kuralı o zamana dek yeni ekleme yapmaz.
+
 `src/database.py` is a thin façade over the `src/db/` package. Never edit it directly; change the module under `src/db/` and re-export from `src/db/__init__.py` if needed.
 
 (Görev 25d-2) `src/chat_guvenlik.py` still imports `_baglam` from `src/routers/budget.py` (a service importing from a router); it should move to `src.budget.baglam.kur`.

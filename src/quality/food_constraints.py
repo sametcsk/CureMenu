@@ -167,6 +167,22 @@ def alerji_icerik_belirsiz(alerjiler, malzemeler) -> bool:
     return bool(_clean(alerjiler)) and not bilinen
 
 
+@lru_cache(maxsize=1)
+def _besin_haritasi_adlari() -> frozenset[str]:
+    """Besin haritasının (USDA eşli) anahtarları: kataloğu olmayan besin adının kimliği (Görev 74 A1 madde 3)."""
+    import json
+    from pathlib import Path
+
+    yol = Path(__file__).resolve().parents[2] / "data" / "ingredient_nutrition_map.json"
+    harita = json.loads(yol.read_text(encoding="utf-8"))
+    return frozenset(normalize(k) for k in harita if not k.startswith("_"))
+
+
+def _besin_adi_mi(metin: str) -> bool:
+    """Tam eşleşme (alt dize değil): yalnız hibrit açıkken; kapalıyken davranış Aşama 0 ile birebir."""
+    return hibrit.acik() and normalize(metin) in _besin_haritasi_adlari()
+
+
 def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints:
     """PROFILE DATA -> STRUCTURED FOOD CONSTRAINTS (deterministic)."""
     diseases = _clean(profile.get("hastaliklar"))
@@ -222,15 +238,20 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
         # Tek bölücü (alerji_bol): tüm değer üzerinde kısmi katalog taraması YOK.
         igneler = [igne for igne in cozum.igneler if igne.kaynak == value]
         matches = [m for igne in igneler for m in igne.katalog]
-        if value not in cozum.eslesen_degerler and not matches:
+        # Görev 74 A1 madde 3: kuralsız, katalogsuz iğne besin haritasında bir besin adıysa (limon) o besinin kimliği kullanılır.
+        besinler = [igne.metin for igne in igneler if not igne.kurala_bagli and not igne.katalog and _besin_adi_mi(igne.metin)]
+        if value not in cozum.eslesen_degerler and not matches and not besinler:
             unresolved.append(value)  # free-text -> never invented into a forbidden food
             alerji_cozumsuz.append(value)
             continue
+        for besin in besinler:
+            hard_avoid.append(besin)
+            evidence.append({"term": besin, "level": "BLOCK", "source_type": "besin_haritasi"})
         # One resolved part never silently drops another: "susam, fındık" / "fındık susam" -> susam
         # unresolved (422); the recognised part is still restricted (safe superset).
-        eksik = list(taninmayan.get(value, ()))
+        eksik = [e for e in taninmayan.get(value, ()) if e not in besinler]
         eksik += [igne.metin for igne in igneler
-                  if not igne.kurala_bagli and not igne.katalog and igne.metin not in eksik]
+                  if not igne.kurala_bagli and not igne.katalog and igne.metin not in eksik and igne.metin not in besinler]
         unresolved.extend(eksik)
         alerji_cozumsuz.extend(eksik)
         for canonical, alias in dict.fromkeys((m.canonical_name, m.matched_alias) for m in matches):

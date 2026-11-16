@@ -677,3 +677,9 @@ CUREBOT_V2_EMIN_DEGIL_EKI = (
 TIPIK_ETIKETI = "Tipik tarife göre (otomatik)"
 TIPIK_ALERJEN_KACIN = "Tipik tarife göre bu yemekte {grup} bulunur; kayıtlı alerjin nedeniyle uzak dur."
 TIPIK_ALERJEN_TEYIT = "İçinde {grup} olabilir, sor; içeriği teyit etmeden tüketme."
+
+# Görev 74 A1 madde 2: kuralsız ama tanınan ilaç — model yalnız etken madde adıyla taslak besin listesi üretir (onaylı kural değil).
+ILAC_BESIN_TASLAK_ETIKETI = "Taslak kural (otomatik)"
+ILAC_BESIN_TASLAK_DIKKAT = "Kullandığın ilaçlardan biriyle bu besin için bilinen bir etkileşim var; eczacına ya da hekimine danış."
+ILAC_BESIN_TASLAK_KACIN = "Kullandığın ilaçlardan biriyle bu besin için bilinen bir etkileşim var; uzak dur, eczacına ya da hekimine danış."
+ILAC_BESIN_KAYIT_YOK_NOTU = "İlacın için kayıtlı besin kuralı yok, eczacına danış."
