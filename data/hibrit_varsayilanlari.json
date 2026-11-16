@@ -1,0 +1,30 @@
+{
+  "surum": "2026-11-16",
+  "aciklama": "Görev 74 hibrit katman varsayılanları. H12: tek bileşenli temel gıda 'içeriği bilinir' sayılır YALNIZ aşağıdaki ad bazında onaylı listeyle; kategori yalnız aday üretir, etkinleştirmez. Alerjen aliası olan adda Kaçın aynen kalır (karar adın kendisi üzerinden verilir).",
+  "tek_bilesen_h12": {
+    "durum": "onayli",
+    "onaylayan": "Samet (kurucu)",
+    "onay_tarihi": "2026-11-16",
+    "kaynak": ".tmp/reports/h12_aday_listesi.csv (scripts/h12_aday_listesi.py): 123 'güçlü' ad onaylı; 40 'ŞÜPHELİ' reddedildi; 142 'orta' onaysız",
+    "bilesik_izi_eleme": ["with", "sauce", "canned", "mix", "prepared", "mayonnaise", "margarine", "spread"],
+    "bilesik_izi_ile_elenen_sayisi": 0,
+    "onayli_adlar": [
+      "acı biber", "ahududu", "ananas", "antep fıstığı", "antep fıstığı içi", "armut", "avokado", "az yağlı dana kıyma",
+      "az yağlı kıyma", "bal kabağı", "barbunya", "bebek ıspanak", "bezelye", "brokoli", "brüksel lahanası", "böğürtlen",
+      "böğürtlen ve frambuaz", "cennet hurması", "cherry domates", "dana biftek", "dana kuşbaşı", "dana kıyma", "dereotu",
+      "domates", "enginar", "erik", "esmer pirinç", "fesleğen", "frambuaz", "fıstık", "havuç", "hindi", "incir",
+      "istiridye mantarı", "jalapeno", "kabak", "kaju", "kale", "kapya biber", "karalahana", "karnabahar", "karpuz",
+      "karışık kırmızı orman meyvesi", "kavun", "kayısı", "kereviz", "kestane mantarı", "kiraz", "kivi", "kuru soğan",
+      "kuşkonmaz", "kültür mantarı", "kırmızı biber", "kırmızı lahana", "kırmızı mercimek", "kırmızı orman meyveleri",
+      "kırmızı soğan", "kıvırcık", "kıyma", "lahana", "leblebi", "limon", "limon kabuğu", "limon kabuğu rendesi",
+      "limon suyu", "mandalina", "mango", "mantar", "marul", "maydanoz", "mercimek", "mor lahana", "mor soğan", "muz",
+      "mısır", "nar", "nektarin", "nohut", "olgun muz", "orman meyveleri", "orman meyvesi", "pancar", "patlıcan", "pazı",
+      "pirinç", "portakal", "portakal kabuğu rendesi", "portakal suyu", "roka", "sarı biber", "sarımsak", "semizotu",
+      "sivri biber", "somon", "soğan", "soğan suyu", "tavuk bonfile", "taze fasulye", "taze fesleğen", "taze kişniş",
+      "taze nane", "taze sarımsak", "taze zencefil", "vişne", "yaban mersini", "yağsız dana kıyma", "yağsız kıyma",
+      "yer fıstığı", "yeşil biber", "yeşil mercimek", "yulaf kepeği", "yumurta", "yumurta akı", "yumurta beyazı",
+      "yumurta sarısı", "zencefil", "çarliston biber", "çeri domates", "çilek", "çiğ tavuk göğsü", "üzüm", "ıspanak",
+      "şeftali"
+    ]
+  }
+}

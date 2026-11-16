@@ -25,7 +25,9 @@ from functools import lru_cache
 from pathlib import Path
 
 from src import hibrit
+from src.hibrit import tipik_icerik
 from src.messages import (
+    TIPIK_ALERJEN_TEYIT, TIPIK_ETIKETI,
     KURALSIZ_ILAC_NOTU, TASLAK_ILAC_GENEL_NOTU,
     AD_TANINMADI, ALERJI_ICERIK_BILINMIYOR,FISTIK_TURU_BELIRTILMEMIS, ECZACI_INCELEMESI_NOTU, INTOLERANS_LISTE_DISI, INTOLERANS_TUR_SOR, KAPSAM_BILINMIYOR, KAPSAM_TUR_BELIRSIZ, KBH_BESIN_DEGERLENDIR, TASLAK_KURAL_NOTU,
     HASTALIK_ALANI_DUZELT, ILAC_TANINMADI_GEREKCE, ILAC_TANINMADI_GEREKCE_ADSIZ, cozumsuz_profil_mesaji,
@@ -359,13 +361,23 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
     tam ad bilinmiyorsa yalın adın malzemeleri yine değerlendirilir (niteleyici kartı gevşetemez: "kremalı krep" → yumurta)."""
     yalin = ad
     ad = " ".join([*(str(n).strip() for n in niteleyiciler if n and str(n).strip()), yalin])
-    metin = ", ".join([ad, *(_malzemeler(ad) or (_malzemeler(yalin) if ad != yalin else ()))])
+    # Görev 74 adım 4: kural tabanında içeriği bilinmeyen ad için tohum/önbellekteki tipik içerik. Model yalnız EKLER: temel/sık
+    # öğeler ve sorguda "evet" metne girer (alerjen → Kaçın, hastalık kuralları → Dikkat); bazen/"olabilir" yalnız teyit.
+    # H12 (ad bazında onaylı tek bileşen) "içeriği bilinir" sayılır; alerjen aliası olan adda karar adın kendisinden gelir.
+    h12 = hibrit.acik() and tipik_icerik.h12_onayli(ad)
+    tipik = tipik_icerik.baglam(ad) if hibrit.acik() and not h12 and not _malzemeler(ad) and not icerik_bilinir(ad) else None
+    metin = ", ".join([ad, *(_malzemeler(ad) or (_malzemeler(yalin) if ad != yalin else ())),
+                       *((*tipik.guvenli_ogeler, tipik.kacin_metni) if tipik and tipik.kacin_metni else (tipik.guvenli_ogeler if tipik else ()))])
     kesin = avoided_ingredients_in_text(metin, fc.hard_avoid_ingredients, fc.etiket_onekleri)
     temkin = avoided_ingredients_in_text(metin, fc.caution_ingredients)
     # Görev 74: kimliği belli kuralsız ilaç ilaç denetimine verilmez (tanınmayan sayılmaz); kendi notunu aşağıda alır.
     kuralsiz = {m.casefold() for m in getattr(fc, "kuralsiz_ilaclar", ())}
     ilac = check_medication_food_safety([m for m in ilaclar if m.casefold() not in kuralsiz], metin, normalizer=normalizer)
     gerekce, kimlik = _gerekce(fc, kesin if kesin else temkin)
+    if tipik and kesin and temkin:  # alerjen ve hastalık kuralı BİRLİKTE: ikisi de kartta görünür (seviye zaten en ağır)
+        g2, k2 = _gerekce(fc, temkin)
+        gerekce += [g for g in g2 if g not in gerekce]
+        kimlik += [k for k in k2 if k not in kimlik]
     # Tanınmayan ilaç, eşleşen başka bir ilacın `caution` kuralıyla maskelenmez ("Dikkat" değil "Emin değilim"; avoid yine "Kaçın").
     # Görev 72 K3: profil çözümü (`unresolved_medication_items`) de aynı sinyal — plan 422 iken kart gevşek kalamaz.
     fc_ilac = list(getattr(fc, "unresolved_medication_items", ()))
@@ -387,6 +399,10 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
     cozumsuz = cozumsuz_alerji | set(cozumsuz_hastalik)
     teyit = avoided_ingredients_in_text(metin, fc.teyit_ingredients)
     belirsiz = avoided_ingredients_in_text(metin, fc.belirsiz_ingredients)  # Görev 41 (M6): kural "unknown"
+    tipik_teyit = []
+    if tipik and tipik.teyit_metni:
+        tipik_teyit = list(avoided_ingredients_in_text(tipik.teyit_metni, fc.hard_avoid_ingredients, fc.etiket_onekleri))
+        teyit = [*teyit, *tipik_teyit]
     if fc.tur_sorulacak and (kesin or fc.liste_disi_belirsiz):
         gerekce.append(INTOLERANS_TUR_SOR)  # Görev 44: genel "fruktoz" → tür sorulana kadar en sıkı seviye
     # Görev 74: hibrit açıkken yalnız taslak kurallı ilaç (eşleşme yok, tanınmayan yok) çıkmaz üretmez; genel not aşağıda.
@@ -405,6 +421,9 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
         if teyit:
             gerekce.append("Bu yemek kayıtlı kısıtla çakışan bir içerik barındırabilir; içeriği teyit edin.")
             kimlik.append("food_constraints:teyit")
+        if tipik_teyit:
+            gerekce.append(TIPIK_ALERJEN_TEYIT.format(grup=", ".join(dict.fromkeys(tipik_teyit))))
+            kimlik.append("tipik:teyit")
         # "Tanınmıyor" yalnız gerçekten tanınmayan ilaç için; taslak (tanınan) ilaç aşağıdaki doğru metni alır (Görev 26-3b).
         if tanimayan_ilac:
             # Görev 72 K3: gerekçe ilacın adını gösterir (kullanıcının kendi verisi; yalnız arayüze, loga/LLM'e gitmez).
@@ -434,16 +453,23 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
         gerekce.append(kapsam[1])
     elif temkin or ilac["severity"] == "caution":
         karar = DIKKAT
-    elif alerji_profili(fc) and not icerik_bilinir(ad):
+    elif alerji_profili(fc) and not icerik_bilinir(ad) and not h12:
         # Görev 50 (D-001): alerjili profilde içeriği bilinmeyen besin "kısıt yok" olamaz (fail-closed).
         karar = EMIN_DEGIL
         gerekce.append(ALERJI_ICERIK_BILINMIYOR)
         kimlik.append(ALERJI_ICERIK_KURAL_KIMLIGI)
-    elif kisitli_profil(fc, ilaclar, hastaliklar) and not ad_taninir(ad):
+        if hibrit.acik():
+            from src.hibrit import depo  # Görev 74 adım 6: kural boşluğu sayacı (yalnız besin adı + tür, best-effort)
+            depo.bosluk_besin("icerik", yalin)
+    elif kisitli_profil(fc, ilaclar, hastaliklar) and not ad_taninir(ad) and not h12:
         # Görev 50b (K1b): kısıtlı profilde tanınmayan ad hiçbir kurala karşı denetlenemez → "kısıt yok" olamaz.
         karar = EMIN_DEGIL
         gerekce.append(AD_TANINMADI)
         kimlik.append(AD_TANINMADI_KURAL_KIMLIGI)
+        if hibrit.acik():
+            from src.hibrit import depo
+
+            depo.bosluk_besin("ad", yalin)
     else:
         karar, gerekce, kimlik = KISIT_YOK, [KISIT_YOK_NOTU], ["rules:no_match"]
     # Görev 74 (kurucu kararı 16 Kas 2026): ilaç kaydı olan ama bu besin için kuralı olmayan kart "Kayıtlı kısıt bulunmadı"
@@ -454,6 +480,9 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
             karar, gerekce, kimlik = DIKKAT, [], []
         gerekce.append(genel_not)
         kimlik.append("medication:kuralsiz" if kuralsiz else "medication:taslak_genel")
+    if tipik and karar != KISIT_YOK:  # etiket: kart bu içeriğe göre verildi (model tohumu, onaylı kural değil)
+        gerekce.append(TIPIK_ETIKETI)
+        kimlik.append("tipik:icerik")
     kimlikler = {e.get("rule_id") for e in fc.evidence}
     yalin_fistik = {"allergy-peanut:v1", "allergy-pistachio:v1", "allergy-pine_nut:v1"} <= kimlikler  # üç tür birlikte = tür belirtilmemiş
     # Görev 64 inceleme ORTA-1: kombinasyon notu kartın kimliklerine değil besinin eşleştiği BÜTÜN kurallara bakar; kesin

@@ -672,3 +672,8 @@ CUREBOT_V2_ARACSIZ = (
 CUREBOT_V2_EMIN_DEGIL_EKI = (
     "Bu konuda kesin bir değerlendirme yapamıyorum; kişisel karar için lütfen doktorunuza veya diyetisyeninize danışın."
 )
+
+# Görev 74 Aşama 1 adım 4: kural tabanında olmayan yemek için tipik içerik (model yalnız ekler; seviyeyi motor verir).
+TIPIK_ETIKETI = "Tipik tarife göre (otomatik)"
+TIPIK_ALERJEN_KACIN = "Tipik tarife göre bu yemekte {grup} bulunur; kayıtlı alerjin nedeniyle uzak dur."
+TIPIK_ALERJEN_TEYIT = "İçinde {grup} olabilir, sor; içeriği teyit etmeden tüketme."
