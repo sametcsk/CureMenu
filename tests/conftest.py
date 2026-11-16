@@ -273,6 +273,13 @@ def sahte_sohbet_ayristirici(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def tohum_dosyasi_bos(monkeypatch):
+    """Görev 74: `data/hibrit_tohum.json` (üretim tohumu) birim testlerin sonucunu değiştirmez; tohum isteyen test
+    `depo.onbellek_oku` ya da `tipik_icerik._tohum_dosyasi` ile kendi içeriğini verir."""
+    monkeypatch.setattr("src.hibrit.tipik_icerik._tohum_dosyasi", lambda: {})
+
+
+@pytest.fixture(autouse=True)
 def _istek_son_tarihi_sizmaz():
     """Görev 64 (kök neden): `tur_baslat` istek son tarihini ContextVar'a kurar ve geri almaz (üretimde her istek kendi
     bağlamında koşar). Test ana iş parçacığında doğrudan çağıran yardımcı (`tests/v2_sahte.tur`) son tarihi sonraki

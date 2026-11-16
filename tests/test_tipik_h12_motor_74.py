@@ -102,3 +102,27 @@ def test_alerjen_aliasli_h12_adinda_kacin_aynen_kalir(ad) -> None:
 def test_onaysiz_ad_h12_degil_ve_alerjili_profilde_emin_degilim() -> None:
     assert not tipik_icerik.h12_onayli("mayonez") and not tipik_icerik.h12_onayli("zeytinyağı")
     assert _kart(SUT, "zeytinyağı").karar != bk.KISIT_YOK or tipik_icerik.h12_onayli("zeytinyağı")
+
+
+# ── Kanıt: kullanıcının alerjisi H12 adının kendisiyse ────────────────────────
+
+@pytest.mark.parametrize("alerji,ad", [("Havuç alerjisi", "havuç"), ("Yumurta alerjisi", "yumurta"), ("Fındık alerjisi", "fındık"),
+                                       ("Kereviz alerjisi", "kereviz"), ("Yumurta alerjisi", "yumurta akı")])
+def test_katalogdaki_alerji_h12_adinin_kendisiyse_kacin(alerji, ad) -> None:
+    assert _kart({"alerjiler": [alerji]}, ad).karar == bk.KACIN
+
+
+@pytest.mark.parametrize("hibrit", [False, True])
+@pytest.mark.parametrize("alerji,ad", [("Limon alerjisi", "limon"), ("Soğan alerjisi", "soğan")])
+def test_katalogda_olmayan_alerji_h12_adinin_kendisiyse_emin_degilim_her_iki_modda(monkeypatch, hibrit, alerji, ad) -> None:
+    """Çözümsüz alerji (değişmez 5: unresolved_profile_items) Kaçın değil "Emin değilim" verir; H12 bunu GEVŞETMEZ (kapalı = açık)."""
+    monkeypatch.setattr(settings, "HIBRIT_KATMAN", hibrit)
+    assert _kart({"alerjiler": [alerji]}, ad).karar == bk.EMIN_DEGIL
+
+
+def test_market_ve_kart_ayni_cevap_tohumla_da(monkeypatch) -> None:
+    from src.grocery.health import assess_item_health
+
+    _tohum(monkeypatch, {"temel": ["süt", "krema"], "sik": [], "bazen": []})
+    assert _kart(SUT, "dondurma").karar == bk.KACIN
+    assert assess_item_health("dondurma", allergies=SUT["alerjiler"], diseases=[]).status == "avoid"
