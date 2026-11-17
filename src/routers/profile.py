@@ -176,16 +176,23 @@ async def ilac_teyit(req: IlacTeyitRequest, arka_plan: BackgroundTasks, telefon:
     uye.ilaclar = [req.etken_madde if ad == req.girilen_ad else ad for ad in uye.ilaclar]
     profil_kaydet_db(telefon, "", profil, conn=db)
     # Görev 74 A1 madde 2: kuralsız ilacın taslak besin listesi teyit anında arka planda üretilir (modele yalnız etken madde adı).
-    arka_plan.add_task(_ilac_besin_uret, req.etken_madde)
+    arka_plan.add_task(_ilac_besin_uret, req.etken_madde, telefon)
     return {"success": True, "taninmayan_ilaclar": _taninmayan_ilaclar(uye)}
 
 
-def _ilac_besin_uret(etken: str) -> None:
+def _ilac_besin_uret(etken: str, kimlik: str) -> None:
+    """Arka plan: rıza bağlamı AÇIKÇA kurulur (ContextVar'a güvenilmez). Hesap çözülemezse ya da rıza yoksa model çağrılmaz
+    (`llm_izni_kontrol` RizaGerekli → `uret_ve_yaz` yutar, önbellek boş kalır, istek yolu Dikkat verir)."""
+    from src.db.profiles import account_id_cozumle
     from src.hibrit.ilac_besin import uret_ve_yaz
     from src.hibrit.kimlik import kimligi_belli
+    from src.privacy.consent import llm_hesabini_ayarla
 
-    if kimligi_belli(etken):  # kurallı ilaç ya da tanınmayan: taslak üretilmez
-        uret_ve_yaz(etken)
+    hesap = account_id_cozumle(kimlik)
+    if not hesap or not kimligi_belli(etken):  # kurallı ilaç ya da tanınmayan: taslak üretilmez
+        return
+    llm_hesabini_ayarla(hesap)
+    uret_ve_yaz(etken)
 
 @router.get("/api/profile/intolerance-options")
 async def get_intolerance_options(_: str = Depends(get_current_user)):

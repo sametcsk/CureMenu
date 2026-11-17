@@ -57,6 +57,8 @@ def liste_gecerli(icerik) -> list[tuple[str, str]] | None:
     for o in olay[:SINIR]:
         if not isinstance(o, dict) or not isinstance(o.get("besin"), str) or o.get("seviye") not in SEVIYELER:
             return None
+        if len(o["besin"]) > depo.AD_SINIRI:  # D3: model çıktısı uzun terim regex'i şişirmesin; bozuk şema = eski davranış
+            return None
         if o["besin"].strip():
             sonuc.append((o["besin"].strip(), o["seviye"]))
     return sonuc

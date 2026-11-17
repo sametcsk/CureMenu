@@ -112,6 +112,21 @@ def test_karisik_listede_tekrarlanan_gerekce_adlariyla_bir_kez(monkeypatch) -> N
                                                                            ["zeytin", "limon", "çay", "ayran"])]
 
 
+def test_74_a1_acik_mod_limon_h12_kisit_yok_digerleri_gruplanir(monkeypatch) -> None:
+    """Hibrit AÇIK: limon H12 (kısıt yok) kartlanmaz; zeytin/çay aynı gerekçeyle bir kez, adlarıyla."""
+    from src.config import settings
+    from src.messages import karar_kisa_cevabi
+    from src.quality.besin_karari import KISIT_YOK, karar_kartlari
+    from src.quality.food_constraints import resolve_food_constraints
+
+    monkeypatch.setattr(settings, "HIBRIT_KATMAN", True)
+    kartlar = karar_kartlari(resolve_food_constraints({"alerjiler": ["Laktoz intoleransı"]}), [], [], ["zeytin", "limon", "çay", "ayran"])
+    assert {k.yemek: k.karar for k in kartlar}["limon"] == KISIT_YOK
+    gorunen = [k for k in kartlar if k.karar != KISIT_YOK]
+    metin = karar_kisa_cevabi([k.sozluk() for k in gorunen])
+    assert "zeytin, çay" in metin and "limon" not in metin
+
+
 def test_tek_kartta_ayirma_yok() -> None:
     from src.chat_guvenlik import kart_olayi
 

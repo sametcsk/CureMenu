@@ -56,11 +56,11 @@
  },
  "hatalar": {
   "A:curebot:ajan": "RuntimeError: fail-closed: ogun_degistir çözülemeyen profil (Kayıtlarımıza göre [Zorbex sendromu] durumunu tanıyamadık, güvenlik gereğ",
-  "A:http:buzdolabi": "HTTP 422: {\"success\":false,\"detail\":\"Kayıtlarımıza göre [Zorbex sendromu] durumunu tanıyamadık, güvenlik gereği profilinizi güncelleyin.\"}",
+  "A:http:buzdolabi": "HTTP 422: {\"success\":false,\"detail\":\"Kayıtlarımıza göre [Zorbex sendromu] durumunu tanıyamadık, güvenlik gereği profilinizi güncelleyin. Profilindeki 'kanaryamab' ilaç ka",
   "A:http:haftalik_plan": "HTTP 422: {\"ok\":false,\"error\":{\"code\":\"UNRESOLVED_PROFILE_HEALTH\",\"message\":\"Kayıtlarımıza göre [Zorbex sendromu] durumunu tanıyamadık, güvenlik gereği profilinizi güncel",
-  "A:http:menu_gorsel": "HTTP 422: {\"success\":false,\"detail\":\"Kayıtlarımıza göre [Zorbex sendromu] durumunu tanıyamadık, güvenlik gereği profilinizi güncelleyin.\"}",
-  "A:http:plan_aksiyonu_alternative": "HTTP 422: {\"success\":false,\"detail\":\"Kayıtlarımıza göre [Zorbex sendromu] durumunu tanıyamadık, güvenlik gereği profilinizi güncelleyin.\"}",
-  "A:http:plan_aksiyonu_recipe": "HTTP 422: {\"success\":false,\"detail\":\"Kayıtlarımıza göre [Zorbex sendromu] durumunu tanıyamadık, güvenlik gereği profilinizi güncelleyin.\"}",
-  "A:http:plan_aksiyonu_snack": "HTTP 422: {\"success\":false,\"detail\":\"Kayıtlarımıza göre [Zorbex sendromu] durumunu tanıyamadık, güvenlik gereği profilinizi güncelleyin.\"}"
+  "A:http:menu_gorsel": "HTTP 422: {\"success\":false,\"detail\":\"Kayıtlarımıza göre [Zorbex sendromu] durumunu tanıyamadık, güvenlik gereği profilinizi güncelleyin. Profilindeki 'kanaryamab' ilaç ka",
+  "A:http:plan_aksiyonu_alternative": "HTTP 422: {\"success\":false,\"detail\":\"Kayıtlarımıza göre [Zorbex sendromu] durumunu tanıyamadık, güvenlik gereği profilinizi güncelleyin. Profilindeki 'kanaryamab' ilaç ka",
+  "A:http:plan_aksiyonu_recipe": "HTTP 422: {\"success\":false,\"detail\":\"Kayıtlarımıza göre [Zorbex sendromu] durumunu tanıyamadık, güvenlik gereği profilinizi güncelleyin. Profilindeki 'kanaryamab' ilaç ka",
+  "A:http:plan_aksiyonu_snack": "HTTP 422: {\"success\":false,\"detail\":\"Kayıtlarımıza göre [Zorbex sendromu] durumunu tanıyamadık, güvenlik gereği profilinizi güncelleyin. Profilindeki 'kanaryamab' ilaç ka"
  }
 }

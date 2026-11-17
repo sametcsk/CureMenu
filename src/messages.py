@@ -606,7 +606,7 @@ def karar_kisa_cevabi(kartlar: list[dict]) -> str:
     for k in kartlar:
         # Görev 62 K4: metin tek kanal (kart olayı tekrar gönderilmez) → kartın TÜM gerekçeleri (taslak/eczacı notu dahil).
         gerekce = " ".join(dict.fromkeys(g for g in k["gerekce"] if g))
-        satirlar.append(f"- **{k['yemek']}: {k['karar']}**" + (f" — {gerekce}" if gerekce else ""))
+        satirlar.append(f"- **{k['yemek']}: {k.get('baslik') or k['karar']}**" + (f" — {gerekce}" if gerekce else ""))
     # İlaç dipnotu (M10, AYNEN) ve kombinasyon notu profile bağlı (her kartta aynı) → bir kez. `tur_sorulmali` arayüz
     # bayrağıdır; içeriği ilgili yemeğin gerekçesinde zaten var (FISTIK_TURU_BELIRTILMEMIS / INTOLERANS_TUR_SOR).
     notlar = dict.fromkeys(n for k in kartlar for n in (*k.get("ilac_dipnotlari", ()), *k.get("kombinasyon_notlari", ())) if n)
@@ -679,6 +679,7 @@ TIPIK_ALERJEN_KACIN = "Tipik tarife göre bu yemekte {grup} bulunur; kayıtlı a
 TIPIK_ALERJEN_TEYIT = "İçinde {grup} olabilir, sor; içeriği teyit etmeden tüketme."
 
 # Görev 74 A1 madde 2: kuralsız ama tanınan ilaç — model yalnız etken madde adıyla taslak besin listesi üretir (onaylı kural değil).
+TEYIT_BASLIGI = "İçinde kayıtlı kısıtınla çakışan bir malzeme olabilir, sor"  # teyit kaynaklı kartın başlığı ("Emin değilim" değil)
 ILAC_BESIN_TASLAK_ETIKETI = "Taslak kural (otomatik)"
 ILAC_BESIN_TASLAK_DIKKAT = "Kullandığın ilaçlardan biriyle bu besin için bilinen bir etkileşim var; eczacına ya da hekimine danış."
 ILAC_BESIN_TASLAK_KACIN = "Kullandığın ilaçlardan biriyle bu besin için bilinen bir etkileşim var; uzak dur, eczacına ya da hekimine danış."

@@ -261,6 +261,17 @@ def test_tek_bilesenli_temel_gida_engellenmez_kart_gosterilir(monkeypatch, yenid
     assert son == taslak and kartlar[ad] == EMIN_DEGIL
 
 
+def test_74_a1_acik_mod_sogan_h12_karti_gosterilir(monkeypatch, yeniden_yazim_yok):
+    """Görev 74 A1 (hibrit AÇIK): fındık alerjisi + soğan (H12 onaylı tek bileşen) öneride engellenmez; kullanıcı açıkça
+    sorduğunda kart GÖSTERİLİR ("Kayıtlı kısıt bulunmadı", onay değil). Tarçın/sebze H12 değil: kapalı moddaki gibi kalır."""
+    from src.config import settings
+    monkeypatch.setattr(settings, "HIBRIT_KATMAN", True)
+    taslak = "Yemeğe biraz soğan ekleyebilirsin."
+    son, _, _ = _cikis(monkeypatch, taslak, _taslak(oge("soğan", (), "oneriliyor")), alerjiler=["fındık"])
+    assert son == taslak
+    assert {k.yemek: k.karar for k in _tg("Soğan yiyebilir miyim?", alerjiler=["fındık"]).kartlar} == {"soğan": KISIT_YOK}
+
+
 def test_uyarilan_oge_engellenmez(monkeypatch, yeniden_yazim_yok):
     taslak = "Nutellayı etiketini kontrol etmeden tüketme."
     son, kartlar, _ = _cikis(monkeypatch, taslak, _taslak(oge("nutella", (), "uyariliyor")), alerjiler=["fındık"])

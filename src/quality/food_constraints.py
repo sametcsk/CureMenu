@@ -246,7 +246,10 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
             continue
         for besin in besinler:
             hard_avoid.append(besin)
-            evidence.append({"term": besin, "level": "BLOCK", "source_type": "besin_haritasi"})
+            # Görev 74 A1 inceleme O1: deterministik kanıt kimliği (değişmez 4). Kaynak: besin haritası tam ad eşleşmesi
+            # (`data/ingredient_nutrition_map.json`); provenans dosyasına kayıt kurucu onayıyla (38b) ayrı yazılır.
+            evidence.append({"rule_id": "allergy-besin-haritasi:v1", "ingredient_group": "besin_haritasi", "term": besin,
+                             "terms": [besin], "level": "BLOCK", "source_type": "besin_haritasi"})
         # One resolved part never silently drops another: "susam, fındık" / "fındık susam" -> susam
         # unresolved (422); the recognised part is still restricted (safe superset).
         eksik = [e for e in taninmayan.get(value, ()) if e not in besinler]

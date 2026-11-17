@@ -145,6 +145,8 @@ Görev 47 iş akışı kuralları:
 8. `git commit -a` / `-am` yok; dosyalar tek tek `git add <dosya>` ile eklenir.
 8b. (Görev 67) main ile karşılaştırma ya da kırmızı göstermek için `git stash` YASAK; yalnız geçici klon/worktree ya da Edit ile geçici geri alma.
 
+8c. (Görev 74 A1) Bash ile python/sed yaması bu görevde üçüncü kez oldu. Bundan sonra kaynak/test dosyalarına yalnız Write/Edit ile yaz (heredoc, `sed -i`, `python -c` yazması yok).
+
 9. Bilinen bir gevşeme (onaylı ya da taslak, herhangi bir seviye: Kaçın, Dikkat, teyit, intolerans) varken merge YAPILMAZ; rapor edilir ve DURulur. "Gevşeme yok" kanıtı `tests/test_eslestirici_gevseme_yok.py` (dondurulmuş eski referansa karşı) ve güvenlik kapısıdır.
 10. YÜKSEK bulgunun düzeltmesi, tur sınırından bağımsız olarak en az bir odaklı bağımsız incelemeden geçer (yalnız o değişikliğe bakan, tek tur).
 

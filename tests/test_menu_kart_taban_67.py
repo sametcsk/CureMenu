@@ -60,6 +60,19 @@ def test_50d_istisnasi_kalkti_zeytinyagi_alerjili_profilde_uygun_degil(monkeypat
         assert _kart_tavani(snap, fc, besin, [besin]) == "teyit"
 
 
+def test_74_a1_acik_mod_limon_h12_ve_limon_alerjisi(monkeypatch):
+    """Görev 74 A1 (hibrit AÇIK): süt alerjisi + limon (H12 onaylı tek bileşen) = uygun (kısıt yok); zeytinyağı H12 değil
+    → teyit; limon alerjisi + limon = Kaçın (besin adı alerjisi artık çözülür, madde 3)."""
+    from src.config import settings
+    monkeypatch.setattr(settings, "HIBRIT_KATMAN", True)
+    snap = PROFILLER["alerji_sut"]
+    fc = _profil_kisitlari(snap)
+    assert _kart_tavani(snap, fc, "limon", ["limon"]) == "uygun"
+    assert _kart_tavani(snap, fc, "zeytinyağı", ["zeytinyağı"]) == "teyit"
+    limon = SimpleNamespace(diseases=(), allergies=("limon",), medications=(), intolerances=())
+    assert _kart_tavani(limon, _profil_kisitlari(limon), "limon", ["limon"]) == "kacin"
+
+
 def test_ad_karti_kacin_malzemesiz_en_az_teyit():
     """Malzeme yoksa ad kartı standart tarifi varsayar: Kaçın'ı "kacin" yapmaz ama "uygun" da bırakmaz."""
     snap = PROFILLER["alerji_sut"]

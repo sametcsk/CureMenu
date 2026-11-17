@@ -279,16 +279,23 @@ _FAZ0022_HIBRIT_DDL: tuple[str, ...] = (
 
 
 def _faz0022_hibrit(cursor: sqlite3.Cursor) -> None:
+    # 0023 kurtarma (D1): yeniden kurma DROP ile RENAME arasında yarım kaldıysa tam kopya `_yeni` olarak kalmıştır.
+    tablolar = {s[0] for s in cursor.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    if "bilgi_onbellegi_yeni" in tablolar and "bilgi_onbellegi" not in tablolar:
+        cursor.execute("ALTER TABLE bilgi_onbellegi_yeni RENAME TO bilgi_onbellegi")
     for ifade in _FAZ0022_HIBRIT_DDL:
         cursor.execute(ifade)
     # 0023 (Görev 74 A1): eski tablonun CHECK'i `ilac_besin_taslak`ı kabul etmez; SQLite CHECK'i değiştiremez → yeniden kur.
+    # Sıra eskiyi SON anda silecek biçimde: yeni kur → kopyala → eskiyi sil → adlandır. DROP'tan önce çökerse eski tablo
+    # sağlamdır, sonraki açılış baştan başlar.
     satir = cursor.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'bilgi_onbellegi'").fetchone()
     if satir and "ilac_besin_taslak" not in (satir[0] or ""):
-        cursor.execute("ALTER TABLE bilgi_onbellegi RENAME TO bilgi_onbellegi_eski")
-        cursor.execute(_FAZ0022_HIBRIT_DDL[0])
-        cursor.execute("INSERT INTO bilgi_onbellegi SELECT tur, anahtar, surum, icerik_json, durum, model, olusturma "
-                       "FROM bilgi_onbellegi_eski")
-        cursor.execute("DROP TABLE bilgi_onbellegi_eski")
+        cursor.execute("DROP TABLE IF EXISTS bilgi_onbellegi_yeni")
+        cursor.execute(_FAZ0022_HIBRIT_DDL[0].replace("EXISTS bilgi_onbellegi (", "EXISTS bilgi_onbellegi_yeni (", 1))
+        cursor.execute("INSERT INTO bilgi_onbellegi_yeni SELECT tur, anahtar, surum, icerik_json, durum, model, olusturma "
+                       "FROM bilgi_onbellegi")
+        cursor.execute("DROP TABLE bilgi_onbellegi")
+        cursor.execute("ALTER TABLE bilgi_onbellegi_yeni RENAME TO bilgi_onbellegi")
 
 
 def _faz0019_porsiyon_tarih(cursor: sqlite3.Cursor) -> None:
