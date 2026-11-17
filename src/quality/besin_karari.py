@@ -82,10 +82,13 @@ class KararKarti:
         if llm and self.taninmayan_ilaclar:
             adli = ILAC_TANINMADI_GEREKCE.format(ad="', '".join(self.taninmayan_ilaclar))
             gerekce = [ILAC_TANINMADI_GEREKCE_ADSIZ if g == adli else g for g in gerekce]
-        return {"yemek": self.yemek, "karar": self.karar, "baslik": self.baslik, "gerekce": gerekce,
-                "kural_kimlikleri": list(self.kural_kimlikleri), "ilac_dipnotlari": list(self.ilac_dipnotlari),
-                "kombinasyon_notlari": list(self.kombinasyon_notlari), "tur_sorulmali": self.tur_sorulmali,
-                "kaynak_etiketi": _kaynak_etiketi(self.yemek, self.kural_kimlikleri, self.karar)}
+        sonuc = {"yemek": self.yemek, "karar": self.karar, "gerekce": gerekce,
+                 "kural_kimlikleri": list(self.kural_kimlikleri), "ilac_dipnotlari": list(self.ilac_dipnotlari),
+                 "kombinasyon_notlari": list(self.kombinasyon_notlari), "tur_sorulmali": self.tur_sorulmali,
+                 "kaynak_etiketi": _kaynak_etiketi(self.yemek, self.kural_kimlikleri, self.karar)}
+        if self.baslik != self.karar:  # yalnız teyit kaynaklı kartta; diğer kartların sözlüğü (donmuş referans) değişmez
+            sonuc["baslik"] = self.baslik
+        return sonuc
 
 
 def _kaynak_etiketi(yemek: str, kimlikler, karar: str) -> str:

@@ -94,7 +94,7 @@ def test_uygunluk_sorusu_kisitli_profilde_deterministik_ve_onay_yok(monkeypatch,
     assert cevap is not None and cevap == tg.sablon
     kart = next(k for k in tg.kartlar if k.yemek == tam)
     assert kart.karar in (EMIN_DEGIL, KACIN), kart
-    assert f"{tam}: {kart.karar}" in cevap
+    assert f"{tam}: {kart.baslik}" in cevap  # teyit kartı başlıkta "İçinde … olabilir, sor" yazar (Görev 74 A1, kurucu kararı)
     assert not any(s in cevap.casefold() for s in ONAY_SOZCUKLERI)
     assert sahte.sayi() == 1
 
