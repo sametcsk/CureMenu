@@ -34,7 +34,7 @@ SUT = {"alerjiler": ["Süt alerjisi"]}
 
 def test_onay_kaydi_ve_kapsam() -> None:
     assert H12["durum"] == "onayli" and H12["onaylayan"] == "Samet (kurucu)" and H12["onay_tarihi"] == "2026-11-16"
-    assert len(H12["onayli_adlar"]) == 123 and len(set(H12["onayli_adlar"])) == 123
+    assert len(H12["onayli_adlar"]) == 129 and len(set(H12["onayli_adlar"])) == 129  # 123 + 6 ek onay (17 Kas 2026, test_h12_ek_74.py)
     assert H12["bilesik_izi_ile_elenen_sayisi"] == 0
 
 
@@ -100,8 +100,9 @@ def test_alerjen_aliasli_h12_adinda_kacin_aynen_kalir(ad) -> None:
 
 
 def test_onaysiz_ad_h12_degil_ve_alerjili_profilde_emin_degilim() -> None:
-    assert not tipik_icerik.h12_onayli("mayonez") and not tipik_icerik.h12_onayli("zeytinyağı")
-    assert _kart(SUT, "zeytinyağı").karar != bk.KISIT_YOK or tipik_icerik.h12_onayli("zeytinyağı")
+    # zeytinyağı 17 Kas 2026'da onaylandı (test_h12_ek_74.py); onaysız örnek: yulaf unu (Hüsna cevabı bekleniyor)
+    assert not tipik_icerik.h12_onayli("mayonez") and not tipik_icerik.h12_onayli("yulaf unu")
+    assert _kart(SUT, "yulaf unu").karar != bk.KISIT_YOK or tipik_icerik.h12_onayli("yulaf unu")
 
 
 # ── Kanıt: kullanıcının alerjisi H12 adının kendisiyse ────────────────────────

@@ -24,7 +24,14 @@
       "taze nane", "taze sarımsak", "taze zencefil", "vişne", "yaban mersini", "yağsız dana kıyma", "yağsız kıyma",
       "yer fıstığı", "yeşil biber", "yeşil mercimek", "yulaf kepeği", "yumurta", "yumurta akı", "yumurta beyazı",
       "yumurta sarısı", "zencefil", "çarliston biber", "çeri domates", "çilek", "çiğ tavuk göğsü", "üzüm", "ıspanak",
-      "şeftali"
-    ]
+      "şeftali",
+      "zeytinyağı", "tarçın", "karabiber", "kimyon", "süzme yoğurt", "bal"
+    ],
+    "ek_onay": {
+      "onaylayan": "Samet (kurucu)",
+      "onay_tarihi": "2026-11-17",
+      "adlar": ["zeytinyağı", "tarçın", "karabiber", "kimyon", "süzme yoğurt", "bal"],
+      "not": "orta gücündeki 5 ad + bal (USDA 19296 Honey, tek ad; kategori Sweets aday kategorilerinde yok, ad bazında onay). su/tuz eklenmedi: besin_adlarini_cikar tek ad olarak tanımıyor. Onaysız: yulaf unu (Hüsna çölyak+yulaf cevabı bekleniyor), kakao, tam buğday lavaş, tahin."
+    }
   }
 }
