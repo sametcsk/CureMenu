@@ -249,6 +249,55 @@ def _faz0015_butce(cursor: sqlite3.Cursor) -> None:
         cursor.execute(ifade)
 
 
+# Hibrit karar katmanı (Görev 74 Aşama 1). `alembic/versions/20261116_0022_*.py` ile AYNI şema.
+# İki tablo da KİŞİSİZ: hesap kimliği, profil, mesaj yok. `bosluk_sayaci`'nda ilaç boşluğu yalnız skaler (DUR-2,
+# kurucu kararı 15 Kas 2026): CHECK, ilaç satırına ad yazılmasını veritabanı düzeyinde de engeller.
+_FAZ0022_HIBRIT_DDL: tuple[str, ...] = (
+    """
+    CREATE TABLE IF NOT EXISTS bilgi_onbellegi (
+        tur TEXT NOT NULL CHECK (tur IN ('tipik_icerik', 'genel_bilgi', 'ilac_besin_taslak')),
+        anahtar TEXT NOT NULL,
+        surum TEXT NOT NULL,
+        icerik_json TEXT NOT NULL,
+        durum TEXT NOT NULL CHECK (durum IN ('tohum', 'canli_aday', 'reddedildi')),
+        model TEXT,
+        olusturma TEXT NOT NULL,
+        PRIMARY KEY (tur, anahtar, surum)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS bosluk_sayaci (
+        ay TEXT NOT NULL,
+        tur TEXT NOT NULL CHECK (tur IN ('icerik', 'ad', 'kuralsiz_ilac')),
+        anahtar TEXT NOT NULL,
+        sayi INTEGER NOT NULL DEFAULT 0 CHECK (sayi >= 0),
+        PRIMARY KEY (ay, tur, anahtar),
+        CHECK (tur <> 'kuralsiz_ilac' OR anahtar = '-')
+    )
+    """,
+)
+
+
+def _faz0022_hibrit(cursor: sqlite3.Cursor) -> None:
+    # 0023 kurtarma (D1): yeniden kurma DROP ile RENAME arasında yarım kaldıysa tam kopya `_yeni` olarak kalmıştır.
+    tablolar = {s[0] for s in cursor.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    if "bilgi_onbellegi_yeni" in tablolar and "bilgi_onbellegi" not in tablolar:
+        cursor.execute("ALTER TABLE bilgi_onbellegi_yeni RENAME TO bilgi_onbellegi")
+    for ifade in _FAZ0022_HIBRIT_DDL:
+        cursor.execute(ifade)
+    # 0023 (Görev 74 A1): eski tablonun CHECK'i `ilac_besin_taslak`ı kabul etmez; SQLite CHECK'i değiştiremez → yeniden kur.
+    # Sıra eskiyi SON anda silecek biçimde: yeni kur → kopyala → eskiyi sil → adlandır. DROP'tan önce çökerse eski tablo
+    # sağlamdır, sonraki açılış baştan başlar.
+    satir = cursor.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'bilgi_onbellegi'").fetchone()
+    if satir and "ilac_besin_taslak" not in (satir[0] or ""):
+        cursor.execute("DROP TABLE IF EXISTS bilgi_onbellegi_yeni")
+        cursor.execute(_FAZ0022_HIBRIT_DDL[0].replace("EXISTS bilgi_onbellegi (", "EXISTS bilgi_onbellegi_yeni (", 1))
+        cursor.execute("INSERT INTO bilgi_onbellegi_yeni SELECT tur, anahtar, surum, icerik_json, durum, model, olusturma "
+                       "FROM bilgi_onbellegi")
+        cursor.execute("DROP TABLE bilgi_onbellegi")
+        cursor.execute("ALTER TABLE bilgi_onbellegi_yeni RENAME TO bilgi_onbellegi")
+
+
 def _faz0019_porsiyon_tarih(cursor: sqlite3.Cursor) -> None:
     """`budget_portions.tarih` (Görev 23c): onaylı porsiyon yalnız o tarih için. Mevcut satır 'eski_kayit' (hesaba girmez).
 

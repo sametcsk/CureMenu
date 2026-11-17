@@ -1,0 +1,6204 @@
+{
+ "surum": "tipik:v1",
+ "model": "gemma-4-31b-it",
+ "kayitlar": {
+  "mercimek corbasi": {
+   "ad": "Mercimek çorbası",
+   "tipik": {
+    "temel": [
+     "kırmızı mercimek",
+     "su",
+     "tuz",
+     "sıvı yağ"
+    ],
+    "sik": [
+     "soğan",
+     "havuç",
+     "patates",
+     "un"
+    ],
+    "bazen": [
+     "tereyağı",
+     "sarımsak",
+     "kimyon",
+     "limon",
+     "pul biber"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "olabilir",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "ezo gelin corbasi": {
+   "ad": "ezo gelin çorbası",
+   "tipik": null,
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "olabilir",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "tarhana corbasi": {
+   "ad": "Tarhana çorbası",
+   "tipik": {
+    "temel": [
+     "tarhana",
+     "su",
+     "tereyağı",
+     "tuz"
+    ],
+    "sik": [
+     "salça",
+     "sarımsak",
+     "kuru nane",
+     "karabiber"
+    ],
+    "bazen": [
+     "süt",
+     "yumurta",
+     "soğan",
+     "sirke"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "domates corbasi": {
+   "ad": "Domates çorbası",
+   "tipik": {
+    "temel": [
+     "domates",
+     "su",
+     "tuz",
+     "yağ"
+    ],
+    "sik": [
+     "un",
+     "salça",
+     "süt",
+     "tereyağı"
+    ],
+    "bazen": [
+     "kaşar peyniri",
+     "karabiber",
+     "sarımsak",
+     "krema"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "borek": {
+   "ad": "börek",
+   "tipik": {
+    "temel": [
+     "yufka",
+     "yağ"
+    ],
+    "sik": [
+     "süt",
+     "yumurta",
+     "tuz",
+     "peynir"
+    ],
+    "bazen": [
+     "ıspanak",
+     "kıyma",
+     "patates",
+     "çörek otu",
+     "susam",
+     "yoğurt"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "evet",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "zeytinyagi": {
+   "ad": "zeytinyağı",
+   "tipik": null,
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "hayır",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "firinda somon": {
+   "ad": "fırında somon",
+   "tipik": {
+    "temel": [
+     "somon fileto",
+     "zeytinyağı",
+     "tuz",
+     "karabiber"
+    ],
+    "sik": [
+     "sarımsak",
+     "limon",
+     "kekik"
+    ],
+    "bazen": [
+     "tereyağı",
+     "defne yaprağı",
+     "patates",
+     "havuç",
+     "beyaz biber"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "peynir": {
+   "ad": "peynir",
+   "tipik": {
+    "temel": [
+     "peynir"
+    ],
+    "sik": [
+     "maydanoz",
+     "tereyağı",
+     "zeytinyağı",
+     "yumurta"
+    ],
+    "bazen": [
+     "pul biber",
+     "karabiber",
+     "dereotu",
+     "susam",
+     "çörek otu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "dolma": {
+   "ad": "dolma",
+   "tipik": {
+    "temel": [
+     "pirinç",
+     "soğan",
+     "zeytinyağı",
+     "tuz",
+     "karabiber"
+    ],
+    "sik": [
+     "kıyma",
+     "salça",
+     "maydanoz",
+     "nane",
+     "sarımsak",
+     "sebze"
+    ],
+    "bazen": [
+     "kuş üzümü",
+     "dolmalık fıstık",
+     "tarçın",
+     "yenibahar",
+     "limon",
+     "şeker",
+     "dereotu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "hayır",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "sutlac": {
+   "ad": "Sütlaç",
+   "tipik": {
+    "temel": [
+     "Süt",
+     "Pirinç",
+     "Şeker"
+    ],
+    "sik": [
+     "Su",
+     "Nişasta",
+     "Vanilya"
+    ],
+    "bazen": [
+     "Tarçın",
+     "Tereyağı",
+     "Limon suyu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "firin sutlac": {
+   "ad": "fırın sütlaç",
+   "tipik": null,
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "baklava": {
+   "ad": "baklava",
+   "tipik": {
+    "temel": [
+     "un",
+     "şeker",
+     "su",
+     "tereyağı"
+    ],
+    "sik": [
+     "Antep fıstığı",
+     "ceviz",
+     "limon",
+     "yumurta",
+     "nişasta",
+     "sirke"
+    ],
+    "bazen": [
+     "bal",
+     "süt",
+     "kaymak"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "evet",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "dondurma": {
+   "ad": "dondurma",
+   "tipik": {
+    "temel": [
+     "süt",
+     "şeker"
+    ],
+    "sik": [
+     "salep",
+     "damla sakızı"
+    ],
+    "bazen": [
+     "vanilya",
+     "kakao",
+     "meyve",
+     "kuruyemiş",
+     "krema"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "ayran": {
+   "ad": "Ayran",
+   "tipik": {
+    "temel": [
+     "yoğurt",
+     "su",
+     "tuz"
+    ],
+    "sik": [
+     "buz"
+    ],
+    "bazen": [
+     "nane",
+     "maden suyu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "salgam": {
+   "ad": "şalgam",
+   "tipik": {
+    "temel": [
+     "şalgam",
+     "soğan",
+     "sıvı yağ",
+     "tuz",
+     "su"
+    ],
+    "sik": [
+     "salça",
+     "havuç",
+     "sarımsak"
+    ],
+    "bazen": [
+     "kıyma",
+     "pul biber",
+     "karabiber"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "cay": {
+   "ad": "çay",
+   "tipik": null,
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "evet",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "turk kahvesi": {
+   "ad": "türk kahvesi",
+   "tipik": {
+    "temel": [
+     "türk kahvesi",
+     "su"
+    ],
+    "sik": [
+     "şeker"
+    ],
+    "bazen": [
+     "kakule",
+     "süt"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "olabilir",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "simit": {
+   "ad": "Simit",
+   "tipik": {
+    "temel": [
+     "un",
+     "su",
+     "maya",
+     "tuz"
+    ],
+    "sik": [
+     "pekmez",
+     "susam"
+    ],
+    "bazen": [
+     "sıvı yağ",
+     "şeker",
+     "süt"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "evet",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "pogaca (peynirli)": {
+   "ad": "Poğaça (peynirli)",
+   "tipik": {
+    "temel": [
+     "un",
+     "maya",
+     "tuz",
+     "sıvı yağ",
+     "peynir"
+    ],
+    "sik": [
+     "süt",
+     "yumurta",
+     "şeker"
+    ],
+    "bazen": [
+     "yoğurt",
+     "sirke",
+     "tereyağı",
+     "susam",
+     "çörek otu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "evet",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "acma": {
+   "ad": "Açma",
+   "tipik": {
+    "temel": [
+     "un",
+     "süt",
+     "maya",
+     "tuz",
+     "sıvı yağ"
+    ],
+    "sik": [
+     "şeker",
+     "tereyağı",
+     "yumurta"
+    ],
+    "bazen": [
+     "yoğurt",
+     "pekmez",
+     "susam",
+     "çörek otu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "evet",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "menemen": {
+   "ad": "Menemen",
+   "tipik": {
+    "temel": [
+     "yumurta",
+     "domates",
+     "yeşil biber",
+     "sıvı yağ"
+    ],
+    "sik": [
+     "tuz",
+     "karabiber",
+     "tereyağı"
+    ],
+    "bazen": [
+     "soğan",
+     "pul biber",
+     "peynir",
+     "maydanoz"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "olabilir",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "ezogelin corbasi": {
+   "ad": "Ezogelin çorbası",
+   "tipik": {
+    "temel": [
+     "kırmızı mercimek",
+     "bulgur",
+     "pirinç",
+     "soğan",
+     "salça",
+     "sıvı yağ",
+     "su",
+     "tuz"
+    ],
+    "sik": [
+     "tereyağı",
+     "kuru nane",
+     "pul biber",
+     "sarımsak"
+    ],
+    "bazen": [
+     "karabiber",
+     "limon",
+     "un",
+     "et suyu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "olabilir",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "yayla corbasi": {
+   "ad": "Yayla çorbası",
+   "tipik": {
+    "temel": [
+     "yoğurt",
+     "pirinç",
+     "su",
+     "un",
+     "yumurta sarısı",
+     "tuz"
+    ],
+    "sik": [
+     "tereyağı",
+     "kuru nane"
+    ],
+    "bazen": [
+     "sarımsak",
+     "karabiber",
+     "limon suyu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "kuru fasulye": {
+   "ad": "Kuru fasulye",
+   "tipik": {
+    "temel": [
+     "kuru fasulye",
+     "soğan",
+     "salça",
+     "sıvı yağ",
+     "tuz",
+     "su"
+    ],
+    "sik": [
+     "sarımsak",
+     "domates",
+     "toz kırmızı biber"
+    ],
+    "bazen": [
+     "et",
+     "pastırma",
+     "sucuk",
+     "şeker",
+     "karabiber",
+     "pul biber"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "nohut yemegi": {
+   "ad": "Nohut yemeği",
+   "tipik": {
+    "temel": [
+     "nohut",
+     "soğan",
+     "salça",
+     "sıvı yağ",
+     "su"
+    ],
+    "sik": [
+     "tuz",
+     "karabiber",
+     "pul biber",
+     "havuç"
+    ],
+    "bazen": [
+     "et",
+     "patates",
+     "sarımsak",
+     "domates",
+     "kimyon"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "etli taze fasulye": {
+   "ad": "Etli taze fasulye",
+   "tipik": {
+    "temel": [
+     "taze fasulye",
+     "et",
+     "soğan",
+     "salça",
+     "sıvı yağ",
+     "su",
+     "tuz"
+    ],
+    "sik": [
+     "domates",
+     "sarımsak",
+     "şeker"
+    ],
+    "bazen": [
+     "karabiber",
+     "pul biber",
+     "tereyağı"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "zeytinyagli taze fasulye": {
+   "ad": "Zeytinyağlı taze fasulye",
+   "tipik": {
+    "temel": [
+     "taze fasulye",
+     "zeytinyağı",
+     "soğan",
+     "domates",
+     "su",
+     "tuz"
+    ],
+    "sik": [
+     "sarımsak",
+     "şeker"
+    ],
+    "bazen": [
+     "havuç",
+     "maydanoz",
+     "limon suyu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "hayır",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "karniyarik": {
+   "ad": "Karnıyarık",
+   "tipik": {
+    "temel": [
+     "patlıcan",
+     "kıyma",
+     "soğan",
+     "sarımsak",
+     "domates",
+     "yeşil biber",
+     "sıvı yağ",
+     "tuz",
+     "karabiber"
+    ],
+    "sik": [
+     "salça",
+     "maydanoz",
+     "su"
+    ],
+    "bazen": [
+     "pul biber",
+     "tereyağı",
+     "şeker"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "olabilir",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "imam bayildi": {
+   "ad": "İmam bayıldı",
+   "tipik": {
+    "temel": [
+     "patlıcan",
+     "soğan",
+     "sarımsak",
+     "zeytinyağı",
+     "domates"
+    ],
+    "sik": [
+     "yeşil biber",
+     "tuz",
+     "şeker"
+    ],
+    "bazen": [
+     "maydanoz",
+     "karabiber",
+     "su"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "hayır",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "izmir kofte": {
+   "ad": "İzmir köfte",
+   "tipik": {
+    "temel": [
+     "kıyma",
+     "patates",
+     "soğan",
+     "salça",
+     "sıvı yağ",
+     "tuz",
+     "karabiber",
+     "su"
+    ],
+    "sik": [
+     "yumurta",
+     "galeta unu",
+     "sarımsak",
+     "maydanoz",
+     "domates",
+     "yeşil biber"
+    ],
+    "bazen": [
+     "kimyon",
+     "pul biber",
+     "tereyağı",
+     "havuç"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "izgara kofte": {
+   "ad": "Izgara köfte",
+   "tipik": {
+    "temel": [
+     "kıyma",
+     "soğan",
+     "ekmek içi",
+     "tuz",
+     "karabiber"
+    ],
+    "sik": [
+     "sarımsak",
+     "maydanoz",
+     "kimyon",
+     "karbonat"
+    ],
+    "bazen": [
+     "yumurta",
+     "pul biber",
+     "galeta unu",
+     "tarçın"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "hayır",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "tavuk sote": {
+   "ad": "Tavuk sote",
+   "tipik": {
+    "temel": [
+     "tavuk",
+     "sıvı yağ",
+     "tuz",
+     "karabiber"
+    ],
+    "sik": [
+     "soğan",
+     "sarımsak",
+     "biber",
+     "domates",
+     "salça"
+    ],
+    "bazen": [
+     "mantar",
+     "havuç",
+     "kekik",
+     "pul biber",
+     "tereyağı"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "sulu kofte": {
+   "ad": "Sulu köfte",
+   "tipik": {
+    "temel": [
+     "kıyma",
+     "pirinç",
+     "soğan",
+     "salça",
+     "su",
+     "tuz",
+     "karabiber",
+     "sıvı yağ"
+    ],
+    "sik": [
+     "patates",
+     "havuç",
+     "un"
+    ],
+    "bazen": [
+     "sarımsak",
+     "maydanoz",
+     "pul biber",
+     "limon"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "hayır",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "manti": {
+   "ad": "Mantı",
+   "tipik": {
+    "temel": [
+     "un",
+     "su",
+     "tuz",
+     "kıyma",
+     "soğan",
+     "yoğurt"
+    ],
+    "sik": [
+     "yumurta",
+     "sarımsak",
+     "tereyağı",
+     "karabiber",
+     "pul biber"
+    ],
+    "bazen": [
+     "kuru nane",
+     "domates salçası",
+     "maydanoz"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "yulaf": {
+   "ad": "yulaf",
+   "tipik": {
+    "temel": [
+     "yulaf ezmesi",
+     "süt"
+    ],
+    "sik": [
+     "bal",
+     "tarçın",
+     "muz",
+     "ceviz"
+    ],
+    "bazen": [
+     "chia tohumu",
+     "kakao",
+     "fıstık ezmesi",
+     "elma",
+     "yoğurt"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "evet",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "yogurt": {
+   "ad": "yoğurt",
+   "tipik": {
+    "temel": [
+     "yoğurt",
+     "tuz"
+    ],
+    "sik": [
+     "sarımsak",
+     "zeytinyağı",
+     "kuru nane"
+    ],
+    "bazen": [
+     "pul biber",
+     "tereyağı",
+     "salça",
+     "dereotu",
+     "salatalık"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "karabiber": {
+   "ad": "karabiber",
+   "tipik": {
+    "temel": [
+     "tavuk",
+     "karabiber",
+     "tuz",
+     "sıvı yağ"
+    ],
+    "sik": [
+     "soğan",
+     "sarımsak"
+    ],
+    "bazen": [
+     "tereyağı",
+     "su",
+     "kekik",
+     "krema"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "su": {
+   "ad": "su",
+   "tipik": {
+    "temel": [
+     "su",
+     "soğan",
+     "sıvı yağ",
+     "tuz"
+    ],
+    "sik": [
+     "salça",
+     "havuç",
+     "patates",
+     "sarımsak",
+     "biber"
+    ],
+    "bazen": [
+     "et",
+     "un",
+     "karabiber",
+     "pul biber",
+     "maydanoz"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "kakao": {
+   "ad": "kakao",
+   "tipik": null,
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "yarim yagli sut": {
+   "ad": "yarım yağlı süt",
+   "tipik": null,
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "suzme yogurt": {
+   "ad": "süzme yoğurt",
+   "tipik": {
+    "temel": [
+     "süzme yoğurt",
+     "tuz"
+    ],
+    "sik": [
+     "sarımsak",
+     "zeytinyağı"
+    ],
+    "bazen": [
+     "kuru nane",
+     "dereotu",
+     "pul biber"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "tahin": {
+   "ad": "tahin",
+   "tipik": null,
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "hayır",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "evet",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "fistik ezmesi": {
+   "ad": "fıstık ezmesi",
+   "tipik": {
+    "temel": [
+     "yer fıstığı"
+    ],
+    "sik": [
+     "tuz",
+     "sıvı yağ"
+    ],
+    "bazen": [
+     "bal",
+     "şeker",
+     "vanilya"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "olabilir",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "evet",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "tam bugday lavas": {
+   "ad": "tam buğday lavaş",
+   "tipik": null,
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "yulaf unu": {
+   "ad": "yulaf unu",
+   "tipik": null,
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "labne": {
+   "ad": "labne",
+   "tipik": {
+    "temel": [
+     "yoğurt",
+     "tuz"
+    ],
+    "sik": [
+     "limon suyu"
+    ],
+    "bazen": [
+     "krema"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "kasar peyniri": {
+   "ad": "kaşar peyniri",
+   "tipik": {
+    "temel": [
+     "kaşar peyniri"
+    ],
+    "sik": [
+     "tereyağı",
+     "ekmek"
+    ],
+    "bazen": [
+     "domates",
+     "biber",
+     "kekik",
+     "pul biber"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "hurma": {
+   "ad": "hurma",
+   "tipik": {
+    "temel": [
+     "hurma"
+    ],
+    "sik": [
+     "su",
+     "şeker",
+     "tereyağı"
+    ],
+    "bazen": [
+     "ceviz",
+     "tarçın",
+     "karanfil",
+     "süt"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "kabartma tozu": {
+   "ad": "kabartma tozu",
+   "tipik": {
+    "temel": [
+     "un",
+     "şeker",
+     "yumurta",
+     "kabartma tozu"
+    ],
+    "sik": [
+     "süt",
+     "sıvı yağ",
+     "vanilya"
+    ],
+    "bazen": [
+     "kakao",
+     "limon kabuğu",
+     "ceviz",
+     "portakal suyu"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "hardal": {
+   "ad": "hardal",
+   "tipik": {
+    "temel": [
+     "hardal tohumu",
+     "sirke",
+     "su"
+    ],
+    "sik": [
+     "tuz"
+    ],
+    "bazen": [
+     "bal",
+     "toz şeker",
+     "zerdeçal",
+     "limon suyu"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "salatalik": {
+   "ad": "salatalık",
+   "tipik": {
+    "temel": [
+     "salatalık",
+     "tuz"
+    ],
+    "sik": [
+     "yoğurt",
+     "sarımsak",
+     "zeytinyağı",
+     "limon",
+     "kuru nane"
+    ],
+    "bazen": [
+     "dereotu",
+     "sirke",
+     "karabiber",
+     "domates",
+     "soğan"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "elma suyu konsantresi": {
+   "ad": "elma suyu konsantresi",
+   "tipik": null,
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "hayır",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "ceviz ici": {
+   "ad": "ceviz içi",
+   "tipik": {
+    "temel": [
+     "ceviz içi",
+     "sarımsak",
+     "zeytinyağı",
+     "limon suyu"
+    ],
+    "sik": [
+     "tuz",
+     "pul biber",
+     "karabiber"
+    ],
+    "bazen": [
+     "mayonez",
+     "yoğurt",
+     "nar ekşisi",
+     "maydanoz"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "evet",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "tavuk gogsu": {
+   "ad": "tavuk göğsü",
+   "tipik": {
+    "temel": [
+     "süt",
+     "şeker",
+     "un",
+     "tereyağı",
+     "tavuk göğsü"
+    ],
+    "sik": [
+     "vanilya",
+     "su"
+    ],
+    "bazen": [
+     "nişasta",
+     "tarçın"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "kimyon": {
+   "ad": "kimyon",
+   "tipik": {
+    "temel": [
+     "kimyon",
+     "tuz",
+     "yağ"
+    ],
+    "sik": [
+     "soğan",
+     "sarımsak",
+     "karabiber",
+     "pul biber"
+    ],
+    "bazen": [
+     "salça",
+     "domates",
+     "su",
+     "et"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "tam bugday unu": {
+   "ad": "tam buğday unu",
+   "tipik": {
+    "temel": [
+     "tam buğday unu",
+     "su",
+     "maya",
+     "tuz"
+    ],
+    "sik": [
+     "zeytinyağı",
+     "pekmez"
+    ],
+    "bazen": [
+     "çörek otu",
+     "susam",
+     "keten tohumu",
+     "süt",
+     "bal"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "hindistan cevizi": {
+   "ad": "hindistan cevizi",
+   "tipik": {
+    "temel": [
+     "hindistan cevizi",
+     "şeker"
+    ],
+    "sik": [
+     "tereyağı",
+     "süt",
+     "yumurta",
+     "vanilya"
+    ],
+    "bazen": [
+     "krem şanti",
+     "çikolata",
+     "limon suyu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "yuksek proteinli quark": {
+   "ad": "yüksek proteinli quark",
+   "tipik": {
+    "temel": [
+     "quark"
+    ],
+    "sik": [
+     "bal",
+     "yulaf",
+     "kuruyemiş",
+     "meyve"
+    ],
+    "bazen": [
+     "chia tohumu",
+     "tarçın",
+     "protein tozu",
+     "kakao"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "pul biber": {
+   "ad": "pul biber",
+   "tipik": {
+    "temel": [
+     "biber",
+     "sıvı yağ",
+     "tuz",
+     "su"
+    ],
+    "sik": [
+     "soğan",
+     "salça"
+    ],
+    "bazen": [
+     "sarımsak",
+     "domates",
+     "şeker",
+     "maydanoz"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "lahmacun": {
+   "ad": "Lahmacun",
+   "tipik": {
+    "temel": [
+     "kıyma",
+     "domates",
+     "soğan",
+     "maydanoz",
+     "sarımsak",
+     "un",
+     "su",
+     "tuz"
+    ],
+    "sik": [
+     "biber salçası",
+     "domates salçası",
+     "yeşil biber",
+     "pul biber",
+     "karabiber",
+     "sıvı yağ"
+    ],
+    "bazen": [
+     "kapya biber",
+     "kuru nane",
+     "kimyon",
+     "maya",
+     "yumurta"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "hayır",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "pide (kiymali)": {
+   "ad": "Pide (kıymalı)",
+   "tipik": {
+    "temel": [
+     "un",
+     "su",
+     "maya",
+     "tuz",
+     "kıyma",
+     "soğan",
+     "domates",
+     "biber"
+    ],
+    "sik": [
+     "sıvı yağ",
+     "karabiber",
+     "pul biber",
+     "maydanoz",
+     "sarımsak"
+    ],
+    "bazen": [
+     "yumurta",
+     "salça",
+     "tereyağı",
+     "kaşar peyniri"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "pirinc pilavi": {
+   "ad": "Pirinç pilavı",
+   "tipik": {
+    "temel": [
+     "pirinç",
+     "su",
+     "tuz",
+     "yağ"
+    ],
+    "sik": [
+     "tereyağı",
+     "sıvı yağ",
+     "şehriye"
+    ],
+    "bazen": [
+     "karabiber",
+     "limon suyu",
+     "nohut",
+     "kuş üzümü",
+     "dolmalık fıstık"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "bulgur pilavi": {
+   "ad": "Bulgur pilavı",
+   "tipik": {
+    "temel": [
+     "bulgur",
+     "su",
+     "sıvı yağ",
+     "tuz"
+    ],
+    "sik": [
+     "soğan",
+     "salça",
+     "biber",
+     "domates",
+     "tereyağı"
+    ],
+    "bazen": [
+     "nohut",
+     "et",
+     "sarımsak",
+     "havuç",
+     "karabiber"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "olabilir",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "cacik": {
+   "ad": "Cacık",
+   "tipik": {
+    "temel": [
+     "yoğurt",
+     "salatalık",
+     "su",
+     "tuz"
+    ],
+    "sik": [
+     "sarımsak",
+     "kuru nane",
+     "zeytinyağı"
+    ],
+    "bazen": [
+     "taze nane",
+     "dereotu",
+     "karabiber"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "coban salata": {
+   "ad": "Çoban salata",
+   "tipik": {
+    "temel": [
+     "domates",
+     "salatalık",
+     "yeşil biber",
+     "soğan"
+    ],
+    "sik": [
+     "maydanoz",
+     "limon",
+     "zeytinyağı",
+     "tuz"
+    ],
+    "bazen": [
+     "sumak",
+     "nar ekşisi",
+     "sirke",
+     "sarımsak"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "hayır",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "piyaz": {
+   "ad": "Piyaz",
+   "tipik": {
+    "temel": [
+     "kuru fasulye",
+     "soğan",
+     "sirke",
+     "zeytinyağı",
+     "tuz"
+    ],
+    "sik": [
+     "maydanoz",
+     "limon",
+     "karabiber",
+     "şeker"
+    ],
+    "bazen": [
+     "domates",
+     "salatalık",
+     "sumak",
+     "sarımsak",
+     "kırmızı kapya biber"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "hayır",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "mucver": {
+   "ad": "Mücver",
+   "tipik": {
+    "temel": [
+     "kabak",
+     "yumurta",
+     "un",
+     "tuz"
+    ],
+    "sik": [
+     "dereotu",
+     "sarımsak",
+     "karabiber",
+     "sıvı yağ"
+    ],
+    "bazen": [
+     "beyaz peynir",
+     "kabartma tozu",
+     "taze nane",
+     "maydanoz",
+     "soğan"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "olabilir",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "10 dakikada firinda lahmacun": {
+   "ad": "10 Dakikada Fırında Lahmacun",
+   "tipik": {
+    "temel": [
+     "kıyma",
+     "domates salçası",
+     "soğan",
+     "sarımsak",
+     "lavaş",
+     "sıvı yağ",
+     "tuz",
+     "karabiber"
+    ],
+    "sik": [
+     "maydanoz",
+     "yeşil biber",
+     "toz kırmızı biber",
+     "domates"
+    ],
+    "bazen": [
+     "nar ekşisi",
+     "pul biber",
+     "kimyon",
+     "su"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "hayır",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "2 malzemeli cennet hurmali kurabiye": {
+   "ad": "2 Malzemeli Cennet Hurmalı Kurabiye",
+   "tipik": {
+    "temel": [
+     "hurma"
+    ],
+    "sik": [
+     "ceviz",
+     "tahin"
+    ],
+    "bazen": [
+     "tarçın",
+     "hindistan cevizi",
+     "badem",
+     "vanilya"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "hayır",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "evet",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "20 g proteinli san sebastian": {
+   "ad": "20 g Proteinli San Sebastian",
+   "tipik": {
+    "temel": [
+     "labne peyniri",
+     "yumurta",
+     "tatlandırıcı"
+    ],
+    "sik": [
+     "protein tozu",
+     "süzme yoğurt",
+     "krema",
+     "vanilya"
+    ],
+    "bazen": [
+     "nişasta",
+     "un",
+     "lor peyniri"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "3 malzemeli brownie": {
+   "ad": "3 Malzemeli Brownie",
+   "tipik": {
+    "temel": [
+     "yumurta",
+     "çikolata"
+    ],
+    "sik": [
+     "un",
+     "tereyağı"
+    ],
+    "bazen": [
+     "vanilya",
+     "kabartma tozu",
+     "ceviz"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "3 malzemeli cevizli kurabiye": {
+   "ad": "3 Malzemeli Cevizli Kurabiye",
+   "tipik": {
+    "temel": [
+     "ceviz",
+     "tereyağı",
+     "pudra şekeri"
+    ],
+    "sik": [],
+    "bazen": [
+     "vanilya",
+     "tuz"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "3 malzemeli pratik kurabiye": {
+   "ad": "3 Malzemeli Pratik Kurabiye",
+   "tipik": null,
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "50 g proteinli sogan burger": {
+   "ad": "50 g Proteinli Soğan Burger",
+   "tipik": {
+    "temel": [
+     "yağsız dana kıyma",
+     "soğan",
+     "burger ekmeği",
+     "tuz",
+     "karabiber"
+    ],
+    "sik": [
+     "yumurta",
+     "kaşar peyniri",
+     "marul",
+     "domates",
+     "galeta unu"
+    ],
+    "bazen": [
+     "karamelize soğan",
+     "turşu",
+     "hardal",
+     "ketçap",
+     "mayonez",
+     "yulaf ezmesi"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "evet",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "58 gram proteinli omlet": {
+   "ad": "58 Gram Proteinli Omlet",
+   "tipik": {
+    "temel": [
+     "yumurta",
+     "yumurta beyazı",
+     "tuz",
+     "karabiber"
+    ],
+    "sik": [
+     "lor peyniri",
+     "zeytinyağı",
+     "tereyağı",
+     "süt"
+    ],
+    "bazen": [
+     "hindi füme",
+     "kaşar peyniri",
+     "maydanoz",
+     "biber",
+     "mantar"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "antrenman oncesi proteinli karabugday sa": {
+   "ad": "Antrenman Öncesi Proteinli Karabuğday Sandviçi",
+   "tipik": {
+    "temel": [
+     "karabuğday ekmeği",
+     "tavuk göğsü",
+     "marul"
+    ],
+    "sik": [
+     "domates",
+     "avokado",
+     "zeytinyağı",
+     "tuz",
+     "karabiber"
+    ],
+    "bazen": [
+     "hindi füme",
+     "lor peyniri",
+     "salatalık",
+     "hardal",
+     "yumurta"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "avokadolu smoothie": {
+   "ad": "Avokadolu Smoothie",
+   "tipik": {
+    "temel": [
+     "avokado",
+     "süt",
+     "bal"
+    ],
+    "sik": [
+     "muz",
+     "limon suyu"
+    ],
+    "bazen": [
+     "yoğurt",
+     "badem",
+     "ıspanak",
+     "yulaf"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "balli avokadolu patates oturtmasi": {
+   "ad": "Ballı Avokadolu Patates Oturtması",
+   "tipik": {
+    "temel": [
+     "patates",
+     "bal",
+     "avokado"
+    ],
+    "sik": [
+     "zeytinyağı",
+     "tuz",
+     "karabiber",
+     "sarımsak"
+    ],
+    "bazen": [
+     "limon suyu",
+     "tereyağı",
+     "pul biber",
+     "taze kekik"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "balli kar toplari": {
+   "ad": "Ballı Kar Topları",
+   "tipik": {
+    "temel": [
+     "petibör bisküvi",
+     "bal",
+     "tereyağı"
+    ],
+    "sik": [
+     "hindistan cevizi",
+     "süt"
+    ],
+    "bazen": [
+     "ceviz",
+     "fındık",
+     "kakao",
+     "vanilya"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "balli portakal toplari": {
+   "ad": "Ballı Portakal Topları",
+   "tipik": {
+    "temel": [
+     "bal",
+     "portakal kabuğu rendesi"
+    ],
+    "sik": [
+     "hurma",
+     "ceviz",
+     "fındık",
+     "hindistan cevizi"
+    ],
+    "bazen": [
+     "bisküvi",
+     "portakal suyu",
+     "tarçın",
+     "vanilya"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "banana bread": {
+   "ad": "Banana Bread",
+   "tipik": {
+    "temel": [
+     "olgun muz",
+     "un",
+     "şeker",
+     "yumurta",
+     "tereyağı",
+     "kabartma tozu"
+    ],
+    "sik": [
+     "tarçın",
+     "vanilya",
+     "tuz"
+    ],
+    "bazen": [
+     "ceviz",
+     "damla çikolata",
+     "süt",
+     "yoğurt"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "banana bread balls (muzlu yulaf toplari)": {
+   "ad": "Banana Bread Balls (Muzlu Yulaf Topları)",
+   "tipik": {
+    "temel": [
+     "muz",
+     "yulaf ezmesi"
+    ],
+    "sik": [
+     "bal",
+     "fıstık ezmesi",
+     "tarçın"
+    ],
+    "bazen": [
+     "damla çikolata",
+     "ceviz",
+     "hindistan cevizi",
+     "vanilya özütü",
+     "chia tohumu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "evet",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "bitter cikolatali fistik ezmeli muzlu ka": {
+   "ad": "Bitter Çikolatalı Fıstık Ezmeli Muzlu Karabuğday Sandviçi",
+   "tipik": {
+    "temel": [
+     "karabuğday ekmeği",
+     "fıstık ezmesi",
+     "muz",
+     "bitter çikolata"
+    ],
+    "sik": [
+     "bal",
+     "kakao"
+    ],
+    "bazen": [
+     "tarçın",
+     "chia tohumu",
+     "hindistan cevizi yağı",
+     "çilek"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "brownie": {
+   "ad": "Brownie",
+   "tipik": {
+    "temel": [
+     "bitter çikolata",
+     "tereyağı",
+     "şeker",
+     "yumurta",
+     "un"
+    ],
+    "sik": [
+     "kakao",
+     "vanilya",
+     "tuz"
+    ],
+    "bazen": [
+     "ceviz",
+     "fındık",
+     "damla çikolata",
+     "kahve"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "bogurtlenli cheesecake": {
+   "ad": "Böğürtlenli Cheesecake",
+   "tipik": {
+    "temel": [
+     "labne peyniri",
+     "bisküvi",
+     "tereyağı",
+     "şeker",
+     "böğürtlen"
+    ],
+    "sik": [
+     "sıvı krema",
+     "yumurta",
+     "nişasta",
+     "vanilya",
+     "limon suyu"
+    ],
+    "bazen": [
+     "limon kabuğu rendesi",
+     "jelatin",
+     "süt",
+     "un"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "cennet hurmasi pudingi": {
+   "ad": "Cennet Hurması Pudingi",
+   "tipik": {
+    "temel": [
+     "cennet hurması",
+     "süt",
+     "şeker",
+     "nişasta"
+    ],
+    "sik": [
+     "un",
+     "vanilya",
+     "tereyağı"
+    ],
+    "bazen": [
+     "tarçın",
+     "krema",
+     "limon suyu",
+     "ceviz"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "diyete uygun tavuk shawarma durum": {
+   "ad": "Diyete Uygun Tavuk Shawarma Dürüm",
+   "tipik": {
+    "temel": [
+     "Tavuk göğsü",
+     "Tam buğday lavaş",
+     "Yoğurt",
+     "Sarımsak",
+     "Zeytinyağı",
+     "Tuz",
+     "Karabiber"
+    ],
+    "sik": [
+     "Limon suyu",
+     "Kimyon",
+     "Kırmızı toz biber",
+     "Marul",
+     "Domates",
+     "Soğan"
+    ],
+    "bazen": [
+     "Tahin",
+     "Salatalık",
+     "Maydanoz",
+     "Kornişon turşu",
+     "Sumak"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "dondurulmus muz lokmalari": {
+   "ad": "Dondurulmuş Muz Lokmaları",
+   "tipik": {
+    "temel": [
+     "muz",
+     "çikolata"
+    ],
+    "sik": [
+     "fıstık ezmesi",
+     "hindistan cevizi yağı"
+    ],
+    "bazen": [
+     "fındık",
+     "antep fıstığı",
+     "deniz tuzu",
+     "hindistan cevizi rendesi",
+     "vanilya özütü"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "evet",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "elmadan marshmallow": {
+   "ad": "Elmadan Marshmallow",
+   "tipik": {
+    "temel": [
+     "elma püresi",
+     "şeker",
+     "jelatin",
+     "su"
+    ],
+    "sik": [
+     "glikoz şurubu",
+     "limon suyu"
+    ],
+    "bazen": [
+     "tarçın",
+     "vanilya",
+     "pudra şekeri"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "elmali kek": {
+   "ad": "Elmalı Kek",
+   "tipik": {
+    "temel": [
+     "un",
+     "şeker",
+     "yumurta",
+     "elma",
+     "kabartma tozu",
+     "sıvı yağ"
+    ],
+    "sik": [
+     "tarçın",
+     "süt",
+     "vanilya"
+    ],
+    "bazen": [
+     "ceviz",
+     "limon suyu",
+     "pudra şekeri"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "elmali pancake": {
+   "ad": "Elmalı Pancake",
+   "tipik": {
+    "temel": [
+     "un",
+     "süt",
+     "yumurta",
+     "şeker",
+     "kabartma tozu",
+     "elma",
+     "tarçın"
+    ],
+    "sik": [
+     "tereyağı",
+     "tuz",
+     "vanilya",
+     "sıvı yağ"
+    ],
+    "bazen": [
+     "limon suyu",
+     "ceviz",
+     "bal",
+     "pudra şekeri"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "elmali parfe tadinda yulaf kasesi": {
+   "ad": "Elmalı parfe tadında yulaf kasesi",
+   "tipik": {
+    "temel": [
+     "yulaf ezmesi",
+     "süt",
+     "elma",
+     "tarçın"
+    ],
+    "sik": [
+     "bal",
+     "yoğurt",
+     "ceviz"
+    ],
+    "bazen": [
+     "chia tohumu",
+     "vanilya",
+     "badem",
+     "keten tohumu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "elmali turta tadinda yulaf kasesi": {
+   "ad": "Elmalı turta tadında yulaf kasesi",
+   "tipik": {
+    "temel": [
+     "yulaf",
+     "süt",
+     "elma",
+     "tarçın"
+    ],
+    "sik": [
+     "bal",
+     "ceviz",
+     "chia tohumu"
+    ],
+    "bazen": [
+     "keten tohumu",
+     "vanilya özütü",
+     "badem",
+     "fıstık ezmesi",
+     "hindistan cevizi"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "evet",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "elmali corekler": {
+   "ad": "Elmalı Çörekler",
+   "tipik": {
+    "temel": [
+     "un",
+     "elma",
+     "şeker",
+     "yağ",
+     "maya",
+     "süt",
+     "tarçın"
+    ],
+    "sik": [
+     "yumurta",
+     "tuz",
+     "tereyağı"
+    ],
+    "bazen": [
+     "limon suyu",
+     "vanilya",
+     "pudra şekeri",
+     "ceviz",
+     "kuru üzüm"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "ev yapimi doner": {
+   "ad": "Ev Yapımı Döner",
+   "tipik": {
+    "temel": [
+     "et",
+     "soğan",
+     "tuz",
+     "karabiber"
+    ],
+    "sik": [
+     "yoğurt",
+     "sıvı yağ",
+     "sarımsak",
+     "salça",
+     "pul biber"
+    ],
+    "bazen": [
+     "kimyon",
+     "süt",
+     "sirke",
+     "kekik"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "ev yapimi granola": {
+   "ad": "Ev Yapımı Granola",
+   "tipik": {
+    "temel": [
+     "yulaf ezmesi",
+     "bal",
+     "sıvı yağ"
+    ],
+    "sik": [
+     "ceviz",
+     "badem",
+     "fındık",
+     "tarçın",
+     "tuz"
+    ],
+    "bazen": [
+     "kuru üzüm",
+     "kurutulmuş yaban mersini",
+     "hindistan cevizi rendesi",
+     "kabak çekirdeği",
+     "damla çikolata",
+     "vanilya"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "olabilir",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "evet",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "ev yapimi saglikli gofret": {
+   "ad": "Ev Yapımı Sağlıklı Gofret",
+   "tipik": {
+    "temel": [
+     "Tam buğday unu",
+     "Yumurta",
+     "Süt",
+     "Kabartma tozu"
+    ],
+    "sik": [
+     "Zeytinyağı",
+     "Bal",
+     "Tuz",
+     "Vanilya"
+    ],
+    "bazen": [
+     "Tarçın",
+     "Kakao",
+     "Muz",
+     "Yoğurt",
+     "Ceviz",
+     "Chia tohumu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "ev yapimi tam bugday lavas": {
+   "ad": "Ev Yapımı Tam Buğday Lavaş",
+   "tipik": {
+    "temel": [
+     "tam buğday unu",
+     "su",
+     "tuz"
+    ],
+    "sik": [
+     "zeytinyağı"
+    ],
+    "bazen": [
+     "kuru maya",
+     "beyaz un",
+     "şeker"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "ev yapimi yulaf sutu": {
+   "ad": "Ev Yapımı Yulaf Sütü",
+   "tipik": {
+    "temel": [
+     "yulaf ezmesi",
+     "su"
+    ],
+    "sik": [
+     "tuz",
+     "hurma"
+    ],
+    "bazen": [
+     "vanilya özütü",
+     "tarçın"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "ev yapimi citir cips": {
+   "ad": "Ev Yapımı Çıtır Cips",
+   "tipik": {
+    "temel": [
+     "patates",
+     "sıvı yağ",
+     "tuz"
+    ],
+    "sik": [
+     "kırmızı toz biber",
+     "karabiber",
+     "sarımsak tozu"
+    ],
+    "bazen": [
+     "mısır nişastası",
+     "sirke",
+     "kekik",
+     "soğan tozu"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "ferahlatici ananasli limonata": {
+   "ad": "Ferahlatıcı Ananaslı Limonata",
+   "tipik": {
+    "temel": [
+     "limon",
+     "ananas",
+     "su",
+     "şeker"
+    ],
+    "sik": [
+     "taze nane",
+     "buz"
+    ],
+    "bazen": [
+     "bal",
+     "zencefil",
+     "misket limonu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "hayır",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "ferahlatici tok tutan smoothie": {
+   "ad": "Ferahlatıcı Tok Tutan Smoothie",
+   "tipik": {
+    "temel": [
+     "Süt",
+     "Yoğurt",
+     "Muz"
+    ],
+    "sik": [
+     "Yulaf",
+     "Bal",
+     "Chia tohumu"
+    ],
+    "bazen": [
+     "Ispanak",
+     "Badem",
+     "Tarçın",
+     "Avokado"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "evet",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "fit beyti kebabi": {
+   "ad": "Fit Beyti Kebabı",
+   "tipik": {
+    "temel": [
+     "kıyma",
+     "domates salçası",
+     "yoğurt",
+     "sarımsak",
+     "tuz",
+     "karabiber"
+    ],
+    "sik": [
+     "tam buğday lavaşı",
+     "zeytinyağı",
+     "soğan",
+     "maydanoz",
+     "kimyon",
+     "pul biber"
+    ],
+    "bazen": [
+     "yulaf ezmesi",
+     "kırmızı kapya biber",
+     "marul yaprağı",
+     "kuru nane"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "fit japon cheesecake": {
+   "ad": "Fit Japon Cheesecake",
+   "tipik": {
+    "temel": [
+     "labne peyniri",
+     "yumurta",
+     "tatlandırıcı",
+     "mısır nişastası"
+    ],
+    "sik": [
+     "vanilya",
+     "limon suyu",
+     "süt"
+    ],
+    "bazen": [
+     "badem unu",
+     "hindistan cevizi yağı",
+     "tuz"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "fit kayisi toplari": {
+   "ad": "Fit Kayısı Topları",
+   "tipik": {
+    "temel": [
+     "kuru kayısı",
+     "ceviz"
+    ],
+    "sik": [
+     "fındık",
+     "badem",
+     "hindistan cevizi",
+     "hurma"
+    ],
+    "bazen": [
+     "tarçın",
+     "kakao",
+     "chia tohumu",
+     "keten tohumu",
+     "portakal kabuğu"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "fit limon toplari": {
+   "ad": "Fit Limon Topları",
+   "tipik": {
+    "temel": [
+     "hurma",
+     "limon kabuğu rendesi",
+     "limon suyu",
+     "hindistan cevizi"
+    ],
+    "sik": [
+     "badem",
+     "yulaf",
+     "bal"
+    ],
+    "bazen": [
+     "vanilya",
+     "chia tohumu",
+     "kaju"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "fit limonlu cheesecake": {
+   "ad": "Fit Limonlu Cheesecake",
+   "tipik": {
+    "temel": [
+     "labne peyniri",
+     "limon suyu",
+     "limon kabuğu rendesi",
+     "yulaf",
+     "bal"
+    ],
+    "sik": [
+     "süzme yoğurt",
+     "hurma",
+     "hindistan cevizi yağı",
+     "vanilya",
+     "lor peyniri"
+    ],
+    "bazen": [
+     "badem unu",
+     "ceviz",
+     "nişasta",
+     "yumurta",
+     "yaban mersini"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "fit mochi": {
+   "ad": "Fit Mochi",
+   "tipik": {
+    "temel": [
+     "yapışkan pirinç unu",
+     "su",
+     "bal"
+    ],
+    "sik": [
+     "mısır nişastası",
+     "hindistan cevizi unu",
+     "vanilya"
+    ],
+    "bazen": [
+     "kakao",
+     "meyve",
+     "fıstık ezmesi",
+     "bitter çikolata"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "fit mozaik pasta": {
+   "ad": "Fit Mozaik Pasta",
+   "tipik": {
+    "temel": [
+     "yulaf",
+     "kakao",
+     "bal",
+     "süt"
+    ],
+    "sik": [
+     "fıstık ezmesi",
+     "muz",
+     "hindistan cevizi yağı",
+     "vanilya"
+    ],
+    "bazen": [
+     "ceviz",
+     "fındık",
+     "bitter çikolata",
+     "hindistan cevizi rendesi",
+     "chia tohumu"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "fit nugget": {
+   "ad": "Fit Nugget",
+   "tipik": {
+    "temel": [
+     "tavuk göğsü",
+     "tuz",
+     "karabiber"
+    ],
+    "sik": [
+     "yumurta",
+     "yulaf unu",
+     "galeta unu",
+     "toz kırmızı biber",
+     "sarımsak tozu"
+    ],
+    "bazen": [
+     "zeytinyağı",
+     "kekik",
+     "soğan tozu",
+     "badem unu",
+     "parmesan peyniri"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "olabilir",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "fit saray muhallebisi": {
+   "ad": "Fit Saray Muhallebisi",
+   "tipik": {
+    "temel": [
+     "süt",
+     "nişasta",
+     "bal"
+    ],
+    "sik": [
+     "vanilya",
+     "yumurta sarısı"
+    ],
+    "bazen": [
+     "hindistan cevizi yağı",
+     "tarçın",
+     "badem sütü",
+     "yulaf unu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "fit tavuk tantuni": {
+   "ad": "Fit Tavuk Tantuni",
+   "tipik": {
+    "temel": [
+     "tavuk göğsü",
+     "zeytinyağı",
+     "tuz",
+     "toz kırmızı biber",
+     "soğan",
+     "domates"
+    ],
+    "sik": [
+     "yeşil biber",
+     "karabiber",
+     "maydanoz",
+     "tam buğday lavaşı"
+    ],
+    "bazen": [
+     "sarımsak",
+     "limon",
+     "sumak",
+     "marul"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "fit tiramisu": {
+   "ad": "Fit Tiramisu",
+   "tipik": {
+    "temel": [
+     "labne peyniri",
+     "kahve",
+     "kakao",
+     "bal",
+     "yulaf"
+    ],
+    "sik": [
+     "süzme yoğurt",
+     "muz",
+     "vanilya",
+     "süt"
+    ],
+    "bazen": [
+     "hurma",
+     "badem unu",
+     "bitter çikolata",
+     "hindistan cevizi yağı"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "fit tiramisu toplari": {
+   "ad": "Fit Tiramisu Topları",
+   "tipik": {
+    "temel": [
+     "hurma",
+     "kakao",
+     "kahve",
+     "yulaf"
+    ],
+    "sik": [
+     "labne",
+     "hindistan cevizi yağı",
+     "bal",
+     "süt"
+    ],
+    "bazen": [
+     "vanilya",
+     "kaju",
+     "muz"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "fit yaglama": {
+   "ad": "Fit Yağlama",
+   "tipik": {
+    "temel": [
+     "tam buğday unu",
+     "kıyma",
+     "soğan",
+     "domates",
+     "su",
+     "tuz"
+    ],
+    "sik": [
+     "salça",
+     "sarımsak",
+     "yoğurt",
+     "zeytinyağı",
+     "karabiber",
+     "pul biber"
+    ],
+    "bazen": [
+     "yeşil biber",
+     "maydanoz",
+     "yumurta",
+     "kabartma tozu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "frambuazli hindistan cevizi toplari": {
+   "ad": "Frambuazlı Hindistan Cevizi Topları",
+   "tipik": {
+    "temel": [
+     "Hindistan cevizi",
+     "Frambuaz"
+    ],
+    "sik": [
+     "Kondanse süt",
+     "Labne peyniri",
+     "Pudra şekeri"
+    ],
+    "bazen": [
+     "Vanilya",
+     "Beyaz çikolata",
+     "Limon suyu"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "firin gerektirmeyen brownie": {
+   "ad": "Fırın Gerektirmeyen Brownie",
+   "tipik": null,
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "olabilir",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "evet",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "firinda sutlac": {
+   "ad": "Fırında Sütlaç",
+   "tipik": {
+    "temel": [
+     "Süt",
+     "Pirinç",
+     "Şeker",
+     "Su"
+    ],
+    "sik": [
+     "Nişasta",
+     "Vanilya"
+    ],
+    "bazen": [
+     "Yumurta sarısı",
+     "Tereyağı",
+     "Tarçın"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "fistik ezmeli yulaf toplari": {
+   "ad": "Fıstık Ezmeli Yulaf Topları",
+   "tipik": {
+    "temel": [
+     "yulaf",
+     "fıstık ezmesi",
+     "bal"
+    ],
+    "sik": [
+     "kakao",
+     "hindistan cevizi",
+     "chia tohumu"
+    ],
+    "bazen": [
+     "damla çikolata",
+     "hurma",
+     "ceviz",
+     "tuz",
+     "vanilya"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "evet",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "fistikli hurma toplari": {
+   "ad": "Fıstıklı Hurma Topları",
+   "tipik": {
+    "temel": [
+     "hurma",
+     "antep fıstığı"
+    ],
+    "sik": [
+     "hindistan cevizi",
+     "kakao"
+    ],
+    "bazen": [
+     "bal",
+     "tarçın",
+     "vanilya",
+     "tereyağı"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "gece atistirmaligi (havuclu salatalikli ": {
+   "ad": "Gece Atıştırmalığı (Havuçlu Salatalıklı Yoğurt)",
+   "tipik": {
+    "temel": [
+     "yoğurt",
+     "havuç",
+     "salatalık"
+    ],
+    "sik": [
+     "sarımsak",
+     "zeytinyağı",
+     "tuz"
+    ],
+    "bazen": [
+     "kuru nane",
+     "dereotu",
+     "limon suyu",
+     "karabiber"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "geceden kalma yulaf": {
+   "ad": "Geceden Kalma Yulaf",
+   "tipik": {
+    "temel": [
+     "yulaf ezmesi",
+     "süt"
+    ],
+    "sik": [
+     "yoğurt",
+     "chia tohumu",
+     "bal",
+     "meyve"
+    ],
+    "bazen": [
+     "kuruyemiş",
+     "tarçın",
+     "kakao",
+     "hindistan cevizi rendesi"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "evet",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "glutensiz baklava": {
+   "ad": "Glütensiz Baklava",
+   "tipik": {
+    "temel": [
+     "glütensiz un",
+     "tereyağı",
+     "şeker",
+     "su",
+     "Antep fıstığı",
+     "ceviz",
+     "limon suyu"
+    ],
+    "sik": [
+     "mısır nişastası",
+     "yumurta",
+     "süt",
+     "sirke"
+    ],
+    "bazen": [
+     "badem unu",
+     "pirinç unu",
+     "vanilya",
+     "bal"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "glutensiz, sekersiz cevizli tahinli bakl": {
+   "ad": "Glütensiz, Şekersiz Cevizli Tahinli Baklava",
+   "tipik": {
+    "temel": [
+     "ceviz",
+     "tahin",
+     "glütensiz un",
+     "doğal tatlandırıcı"
+    ],
+    "sik": [
+     "tereyağı",
+     "su",
+     "limon suyu",
+     "yumurta"
+    ],
+    "bazen": [
+     "vanilya",
+     "tarçın",
+     "hindistan cevizi yağı",
+     "glütensiz nişasta"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "evet",
+    "susam": "evet",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "gun kurusu veya kuru incirli sutlu karis": {
+   "ad": "Gün Kurusu veya Kuru İncirli Sütlü Karışım",
+   "tipik": {
+    "temel": [
+     "Süt",
+     "Gün kurusu kayısı",
+     "Kuru incir"
+    ],
+    "sik": [
+     "Bal",
+     "Tarçın"
+    ],
+    "bazen": [
+     "Ceviz",
+     "Fındık",
+     "Vanilya"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "havuc burger": {
+   "ad": "Havuç Burger",
+   "tipik": {
+    "temel": [
+     "havuç",
+     "galeta unu",
+     "tuz",
+     "karabiber"
+    ],
+    "sik": [
+     "soğan",
+     "sarımsak",
+     "yumurta",
+     "zeytinyağı",
+     "kimyon"
+    ],
+    "bazen": [
+     "maydanoz",
+     "dereotu",
+     "kırmızı toz biber",
+     "peynir",
+     "yulaf"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "havuc toplari": {
+   "ad": "Havuç Topları",
+   "tipik": {
+    "temel": [
+     "havuç",
+     "şeker"
+    ],
+    "sik": [
+     "tereyağı",
+     "bisküvi",
+     "ceviz"
+    ],
+    "bazen": [
+     "hindistan cevizi",
+     "tarçın",
+     "süt",
+     "vanilya"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "havuclu kek tadinda yulaf kasesi": {
+   "ad": "Havuçlu Kek Tadında Yulaf Kasesi",
+   "tipik": {
+    "temel": [
+     "yulaf",
+     "havuç",
+     "süt",
+     "tarçın"
+    ],
+    "sik": [
+     "bal",
+     "ceviz",
+     "muz",
+     "vanilya"
+    ],
+    "bazen": [
+     "chia tohumu",
+     "keten tohumu",
+     "elma",
+     "kuru üzüm"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "hindistan cevizli seftali toplari": {
+   "ad": "Hindistan Cevizli Şeftali Topları",
+   "tipik": {
+    "temel": [
+     "bisküvi",
+     "tereyağı",
+     "süt",
+     "hindistan cevizi"
+    ],
+    "sik": [
+     "pudra şekeri",
+     "vanilya",
+     "vişne"
+    ],
+    "bazen": [
+     "labne",
+     "kaymak",
+     "portakal suyu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "hurmali kurabiye": {
+   "ad": "Hurmalı Kurabiye",
+   "tipik": {
+    "temel": [
+     "un",
+     "tereyağı",
+     "pudra şekeri",
+     "hurma"
+    ],
+    "sik": [
+     "nişasta",
+     "vanilya",
+     "kabartma tozu",
+     "tarçın",
+     "yumurta"
+    ],
+    "bazen": [
+     "ceviz",
+     "süt",
+     "limon suyu",
+     "portakal kabuğu rendesi"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "hurmali mousse": {
+   "ad": "Hurmalı Mousse",
+   "tipik": {
+    "temel": [
+     "hurma",
+     "krema"
+    ],
+    "sik": [
+     "süt",
+     "kakao",
+     "vanilya"
+    ],
+    "bazen": [
+     "ceviz",
+     "tarçın",
+     "bal",
+     "bitter çikolata"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "evet",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "hurmali sutlu tatli": {
+   "ad": "Hurmalı Sütlü Tatlı",
+   "tipik": {
+    "temel": [
+     "Süt",
+     "Hurma",
+     "Şeker",
+     "Nişasta"
+    ],
+    "sik": [
+     "Un",
+     "Tereyağı",
+     "Vanilya"
+    ],
+    "bazen": [
+     "Tarçın",
+     "Ceviz",
+     "Fındık",
+     "Krema"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "hurmali yulaf kasesi": {
+   "ad": "Hurmalı Yulaf Kasesi",
+   "tipik": {
+    "temel": [
+     "yulaf ezmesi",
+     "süt",
+     "hurma"
+    ],
+    "sik": [
+     "tarçın",
+     "ceviz",
+     "bal"
+    ],
+    "bazen": [
+     "muz",
+     "chia tohumu",
+     "hindistan cevizi rendesi",
+     "badem",
+     "keten tohumu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "olabilir",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "ispanakli krep": {
+   "ad": "Ispanaklı Krep",
+   "tipik": {
+    "temel": [
+     "un",
+     "süt",
+     "yumurta",
+     "ıspanak",
+     "soğan",
+     "tuz",
+     "sıvı yağ"
+    ],
+    "sik": [
+     "beyaz peynir",
+     "lor peyniri",
+     "karabiber",
+     "tereyağı"
+    ],
+    "bazen": [
+     "sarımsak",
+     "kaşar peyniri",
+     "muskat cevizi",
+     "krema"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "ispanakli omlet": {
+   "ad": "Ispanaklı Omlet",
+   "tipik": {
+    "temel": [
+     "yumurta",
+     "ıspanak",
+     "tereyağı",
+     "tuz"
+    ],
+    "sik": [
+     "beyaz peynir",
+     "karabiber",
+     "soğan"
+    ],
+    "bazen": [
+     "süt",
+     "sarımsak",
+     "pul biber",
+     "kaşar peyniri"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "olabilir",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "ispanakli pratik firin omlet": {
+   "ad": "Ispanaklı Pratik Fırın Omlet",
+   "tipik": {
+    "temel": [
+     "yumurta",
+     "ıspanak",
+     "tuz",
+     "karabiber"
+    ],
+    "sik": [
+     "süt",
+     "beyaz peynir",
+     "tereyağı",
+     "sarımsak"
+    ],
+    "bazen": [
+     "kaşar peyniri",
+     "un",
+     "kabartma tozu",
+     "soğan",
+     "pul biber"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "kabizlik giderici lif karisimi": {
+   "ad": "Kabızlık Giderici Lif Karışımı",
+   "tipik": {
+    "temel": [
+     "Kuru kayısı",
+     "Kuru incir",
+     "Kuru erik"
+    ],
+    "sik": [
+     "Zeytinyağı",
+     "Yoğurt",
+     "Yulaf",
+     "Keten tohumu"
+    ],
+    "bazen": [
+     "Bal",
+     "Limon",
+     "Ceviz",
+     "Chia tohumu",
+     "Su"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "olabilir",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "kakaolu muz toplari": {
+   "ad": "Kakaolu Muz Topları",
+   "tipik": {
+    "temel": [
+     "muz",
+     "kakao",
+     "bisküvi"
+    ],
+    "sik": [
+     "tereyağı",
+     "süt"
+    ],
+    "bazen": [
+     "hindistan cevizi",
+     "ceviz",
+     "fındık",
+     "vanilya",
+     "damla çikolata"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "kakaolu nohut toplari": {
+   "ad": "Kakaolu Nohut Topları",
+   "tipik": {
+    "temel": [
+     "haşlanmış nohut",
+     "kakao",
+     "hurma"
+    ],
+    "sik": [
+     "fıstık ezmesi",
+     "tahin",
+     "vanilya"
+    ],
+    "bazen": [
+     "hindistan cevizi",
+     "ceviz",
+     "fındık",
+     "tarçın",
+     "bitter çikolata"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "kapali hamburger": {
+   "ad": "Kapalı Hamburger",
+   "tipik": {
+    "temel": [
+     "kıyma",
+     "hamburger ekmeği"
+    ],
+    "sik": [
+     "kaşar peyniri",
+     "marul",
+     "domates",
+     "soğan",
+     "tuz",
+     "karabiber"
+    ],
+    "bazen": [
+     "turşu",
+     "ketçap",
+     "mayonez",
+     "hardal",
+     "tereyağı"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "karamelize hurmali tarcinli yogurt": {
+   "ad": "Karamelize Hurmalı Tarçınlı Yoğurt",
+   "tipik": {
+    "temel": [
+     "yoğurt",
+     "hurma",
+     "tarçın"
+    ],
+    "sik": [
+     "tereyağı",
+     "bal",
+     "ceviz"
+    ],
+    "bazen": [
+     "badem",
+     "fındık",
+     "vanilya",
+     "süt"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "karamelize muzlu tost": {
+   "ad": "Karamelize Muzlu Tost",
+   "tipik": {
+    "temel": [
+     "ekmek",
+     "muz",
+     "tereyağı",
+     "şeker"
+    ],
+    "sik": [
+     "tarçın",
+     "çikolata kreması",
+     "bal"
+    ],
+    "bazen": [
+     "ceviz",
+     "fındık",
+     "pudra şekeri",
+     "labne"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "kasede yulafli cookie": {
+   "ad": "Kasede Yulaflı Cookie",
+   "tipik": {
+    "temel": [
+     "yulaf ezmesi",
+     "muz"
+    ],
+    "sik": [
+     "damla çikolata",
+     "tarçın",
+     "süt",
+     "kabartma tozu"
+    ],
+    "bazen": [
+     "ceviz",
+     "fıstık ezmesi",
+     "chia tohumu",
+     "keten tohumu",
+     "vanilya"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "kuru kayisili sutlu karisim": {
+   "ad": "Kuru Kayısılı Sütlü Karışım",
+   "tipik": {
+    "temel": [
+     "süt",
+     "kuru kayısı",
+     "şeker"
+    ],
+    "sik": [
+     "nişasta",
+     "vanilya"
+    ],
+    "bazen": [
+     "tarçın",
+     "krema",
+     "tereyağı",
+     "badem"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "koz biberden cips": {
+   "ad": "Köz Biberden Cips",
+   "tipik": {
+    "temel": [
+     "közlenmiş kırmızı biber",
+     "zeytinyağı",
+     "tuz"
+    ],
+    "sik": [
+     "sarımsak tozu",
+     "toz kırmızı biber",
+     "kekik"
+    ],
+    "bazen": [
+     "mısır nişastası",
+     "karabiber",
+     "parmesan peyniri"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "kiymali quesadilla": {
+   "ad": "Kıymalı Quesadilla",
+   "tipik": {
+    "temel": [
+     "tortilla",
+     "kıyma",
+     "kaşar peyniri",
+     "sıvı yağ"
+    ],
+    "sik": [
+     "soğan",
+     "yeşil biber",
+     "sarımsak",
+     "domates salçası",
+     "tuz",
+     "karabiber",
+     "pul biber"
+    ],
+    "bazen": [
+     "mısır",
+     "kapya biber",
+     "maydanoz",
+     "jalapeno"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "kis cayi": {
+   "ad": "Kış Çayı",
+   "tipik": {
+    "temel": [
+     "su",
+     "limon",
+     "bal",
+     "zencefil"
+    ],
+    "sik": [
+     "tarçın",
+     "karanfil",
+     "adaçayı",
+     "ıhlamur"
+    ],
+    "bazen": [
+     "elma",
+     "portakal",
+     "kuşburnu",
+     "zerdeçal"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "hayır",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "leblebi toplari": {
+   "ad": "Leblebi Topları",
+   "tipik": {
+    "temel": [
+     "leblebi",
+     "şeker",
+     "tereyağı"
+    ],
+    "sik": [
+     "süt",
+     "ceviz",
+     "tarçın"
+    ],
+    "bazen": [
+     "hindistan cevizi",
+     "kakao",
+     "fındık"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "limonlu cheesecake tadinda yulaf kasesi": {
+   "ad": "Limonlu Cheesecake Tadında Yulaf Kasesi",
+   "tipik": {
+    "temel": [
+     "yulaf ezmesi",
+     "süt",
+     "limon suyu",
+     "limon kabuğu rendesi",
+     "labne peyniri"
+    ],
+    "sik": [
+     "bal",
+     "süzme yoğurt",
+     "vanilya",
+     "yaban mersini"
+    ],
+    "bazen": [
+     "chia tohumu",
+     "badem",
+     "hindistan cevizi rendesi",
+     "ahududu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "mangolu yuksek proteinli yulaf kasesi": {
+   "ad": "Mangolu Yüksek Proteinli Yulaf Kasesi",
+   "tipik": {
+    "temel": [
+     "yulaf",
+     "mango",
+     "süt",
+     "protein tozu"
+    ],
+    "sik": [
+     "chia tohumu",
+     "bal",
+     "süzme yoğurt",
+     "badem"
+    ],
+    "bazen": [
+     "hindistan cevizi rendesi",
+     "fıstık ezmesi",
+     "tarçın",
+     "keten tohumu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "evet",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "mercimekli tost": {
+   "ad": "Mercimekli Tost",
+   "tipik": {
+    "temel": [
+     "kırmızı mercimek",
+     "ekmek",
+     "zeytinyağı",
+     "tuz"
+    ],
+    "sik": [
+     "soğan",
+     "sarımsak",
+     "salça",
+     "kimyon",
+     "karabiber"
+    ],
+    "bazen": [
+     "havuç",
+     "pul biber",
+     "maydanoz",
+     "kaşar peyniri"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "muzlu krep": {
+   "ad": "Muzlu Krep",
+   "tipik": {
+    "temel": [
+     "un",
+     "süt",
+     "yumurta",
+     "muz"
+    ],
+    "sik": [
+     "tereyağı",
+     "şeker",
+     "tuz",
+     "sıvı yağ"
+    ],
+    "bazen": [
+     "tarçın",
+     "vanilya",
+     "bal",
+     "çikolata",
+     "ceviz",
+     "kabartma tozu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "muzlu mousse": {
+   "ad": "Muzlu Mousse",
+   "tipik": {
+    "temel": [
+     "muz",
+     "krema",
+     "şeker"
+    ],
+    "sik": [
+     "vanilya",
+     "limon suyu",
+     "yumurta akı"
+    ],
+    "bazen": [
+     "jelatin",
+     "süt",
+     "bitter çikolata"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "muzlu yulaf kasesi": {
+   "ad": "Muzlu Yulaf Kasesi",
+   "tipik": {
+    "temel": [
+     "yulaf",
+     "süt",
+     "muz"
+    ],
+    "sik": [
+     "bal",
+     "tarçın",
+     "chia tohumu",
+     "ceviz"
+    ],
+    "bazen": [
+     "fıstık ezmesi",
+     "yaban mersini",
+     "keten tohumu",
+     "hindistan cevizi rendesi"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "evet",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "narli yogurtlu dondurulmus tatli": {
+   "ad": "Narlı Yoğurtlu Dondurulmuş Tatlı",
+   "tipik": {
+    "temel": [
+     "yoğurt",
+     "nar"
+    ],
+    "sik": [
+     "bal",
+     "vanilya"
+    ],
+    "bazen": [
+     "ceviz",
+     "fındık",
+     "hindistan cevizi",
+     "limon kabuğu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "narli cikolata": {
+   "ad": "Narlı Çikolata",
+   "tipik": {
+    "temel": [
+     "çikolata",
+     "nar"
+    ],
+    "sik": [
+     "krema",
+     "tereyağı",
+     "şeker"
+    ],
+    "bazen": [
+     "vanilya",
+     "tuz",
+     "nar ekşisi",
+     "kuruyemiş",
+     "kakao"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "orman meyveli protein cup": {
+   "ad": "Orman Meyveli Protein Cup",
+   "tipik": {
+    "temel": [
+     "Süzme yoğurt",
+     "Orman meyveleri"
+    ],
+    "sik": [
+     "Bal",
+     "Protein tozu",
+     "Chia tohumu",
+     "Granola"
+    ],
+    "bazen": [
+     "Badem",
+     "Hindistan cevizi rendesi",
+     "Vanilya özütü",
+     "Keten tohumu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "orman meyveli soguk pasta": {
+   "ad": "Orman Meyveli Soğuk Pasta",
+   "tipik": {
+    "temel": [
+     "orman meyveleri",
+     "krema",
+     "şeker",
+     "bisküvi"
+    ],
+    "sik": [
+     "labne",
+     "tereyağı",
+     "süt",
+     "nişasta",
+     "vanilya"
+    ],
+    "bazen": [
+     "jelatin",
+     "limon suyu",
+     "bitter çikolata",
+     "taze nane"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "orman meyveli yulaf kasesi": {
+   "ad": "Orman Meyveli Yulaf Kasesi",
+   "tipik": {
+    "temel": [
+     "yulaf ezmesi",
+     "süt",
+     "orman meyveleri"
+    ],
+    "sik": [
+     "bal",
+     "chia tohumu",
+     "yoğurt",
+     "tarçın"
+    ],
+    "bazen": [
+     "ceviz",
+     "badem",
+     "hindistan cevizi rendesi",
+     "keten tohumu",
+     "fıstık ezmesi"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "pesto soslu ve domatesli pratik kahvalti": {
+   "ad": "Pesto Soslu ve Domatesli Pratik Kahvaltı Ekmeği",
+   "tipik": {
+    "temel": [
+     "ekmek",
+     "pesto sos",
+     "domates",
+     "peynir"
+    ],
+    "sik": [
+     "zeytinyağı",
+     "tuz",
+     "karabiber",
+     "sarımsak"
+    ],
+    "bazen": [
+     "taze fesleğen",
+     "kekik",
+     "pul biber",
+     "parmesan"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "evet",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "pirinc yufkasindan pratik manti": {
+   "ad": "Pirinç Yufkasından Pratik Mantı",
+   "tipik": {
+    "temel": [
+     "pirinç yufkası",
+     "kıyma",
+     "soğan",
+     "tuz",
+     "karabiber",
+     "yoğurt",
+     "tereyağı",
+     "su"
+    ],
+    "sik": [
+     "sarımsak",
+     "pul biber",
+     "kuru nane",
+     "maydanoz",
+     "sıvı yağ"
+    ],
+    "bazen": [
+     "toz kırmızı biber",
+     "yumurta",
+     "sumak"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "pratik pancar mezesi": {
+   "ad": "Pratik Pancar Mezesi",
+   "tipik": {
+    "temel": [
+     "pancar",
+     "sarımsak",
+     "zeytinyağı",
+     "tuz"
+    ],
+    "sik": [
+     "yoğurt",
+     "limon suyu",
+     "sirke"
+    ],
+    "bazen": [
+     "mayonez",
+     "ceviz",
+     "dereotu",
+     "karabiber"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "pratik zeytinli meze": {
+   "ad": "Pratik Zeytinli Meze",
+   "tipik": {
+    "temel": [
+     "zeytin",
+     "zeytinyağı",
+     "limon suyu",
+     "sarımsak"
+    ],
+    "sik": [
+     "maydanoz",
+     "kekik",
+     "pul biber"
+    ],
+    "bazen": [
+     "ceviz",
+     "nar ekşisi",
+     "kapya biber",
+     "sumak"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "hayır",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "probiyotik puding": {
+   "ad": "Probiyotik Puding",
+   "tipik": {
+    "temel": [
+     "yoğurt",
+     "bal"
+    ],
+    "sik": [
+     "chia tohumu",
+     "muz",
+     "vanilya"
+    ],
+    "bazen": [
+     "kakao",
+     "tarçın",
+     "ceviz",
+     "taze meyveler",
+     "hurma"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "protein bar": {
+   "ad": "Protein Bar",
+   "tipik": {
+    "temel": [
+     "hurma",
+     "yulaf",
+     "protein tozu"
+    ],
+    "sik": [
+     "fıstık ezmesi",
+     "bal",
+     "kakao",
+     "badem"
+    ],
+    "bazen": [
+     "bitter çikolata",
+     "hindistan cevizi",
+     "chia tohumu",
+     "keten tohumu",
+     "kuru kayısı"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "evet",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "protein cup": {
+   "ad": "Protein Cup",
+   "tipik": {
+    "temel": [
+     "tavuk göğsü",
+     "tuz",
+     "karabiber"
+    ],
+    "sik": [
+     "marul",
+     "mısır",
+     "havuç",
+     "zeytinyağı"
+    ],
+    "bazen": [
+     "avokado",
+     "limon",
+     "ceviz",
+     "lor peyniri"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "protein puding": {
+   "ad": "Protein Puding",
+   "tipik": {
+    "temel": [
+     "protein tozu",
+     "süt"
+    ],
+    "sik": [
+     "kakao",
+     "muz",
+     "bal"
+    ],
+    "bazen": [
+     "fıstık ezmesi",
+     "chia tohumu",
+     "yulaf",
+     "vanilya",
+     "meyveler",
+     "kuruyemiş"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "proteinli pancake": {
+   "ad": "Proteinli Pancake",
+   "tipik": {
+    "temel": [
+     "protein tozu",
+     "yumurta",
+     "yulaf ezmesi"
+    ],
+    "sik": [
+     "süt",
+     "kabartma tozu",
+     "muz",
+     "tarçın"
+    ],
+    "bazen": [
+     "bal",
+     "kakao",
+     "fıstık ezmesi",
+     "vanilya",
+     "chia tohumu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "proteinli pirinc patlagi atistirmaligi": {
+   "ad": "Proteinli Pirinç Patlağı Atıştırmalığı",
+   "tipik": {
+    "temel": [
+     "pirinç patlağı",
+     "fıstık ezmesi"
+    ],
+    "sik": [
+     "bal",
+     "muz",
+     "lor peyniri",
+     "tahin"
+    ],
+    "bazen": [
+     "chia tohumu",
+     "bitter çikolata",
+     "çilek",
+     "badem",
+     "keten tohumu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "evet",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "sahur icin proteinli kefir kasesi": {
+   "ad": "Sahur İçin Proteinli Kefir Kasesi",
+   "tipik": {
+    "temel": [
+     "kefir"
+    ],
+    "sik": [
+     "yulaf",
+     "bal",
+     "ceviz",
+     "badem",
+     "taze meyve"
+    ],
+    "bazen": [
+     "protein tozu",
+     "chia tohumu",
+     "keten tohumu",
+     "tarçın",
+     "fıstık ezmesi",
+     "kuru meyve"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "evet",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "sahurluk yulafli muffin": {
+   "ad": "Sahurluk Yulaflı Muffin",
+   "tipik": null,
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "smash burger taco": {
+   "ad": "Smash Burger Taco",
+   "tipik": {
+    "temel": [
+     "dana kıyma",
+     "tortilla ekmeği",
+     "çedar peyniri"
+    ],
+    "sik": [
+     "marul",
+     "domates",
+     "kırmızı soğan",
+     "burger sosu",
+     "turşu"
+    ],
+    "bazen": [
+     "jalapeño biberi",
+     "avokado",
+     "karamelize soğan",
+     "dana füme"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "tahin pekmezli kurabiye": {
+   "ad": "Tahin Pekmezli Kurabiye",
+   "tipik": {
+    "temel": [
+     "tahin",
+     "pekmez",
+     "un",
+     "sıvı yağ",
+     "kabartma tozu"
+    ],
+    "sik": [
+     "tereyağı",
+     "yumurta",
+     "şeker"
+    ],
+    "bazen": [
+     "nişasta",
+     "susam",
+     "vanilya",
+     "tarçın",
+     "karbonat"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "evet",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "tahin sufle": {
+   "ad": "Tahin Sufle",
+   "tipik": null,
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "evet",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "tahinli kurabiye": {
+   "ad": "Tahinli Kurabiye",
+   "tipik": {
+    "temel": [
+     "tahin",
+     "un",
+     "şeker",
+     "yağ"
+    ],
+    "sik": [
+     "yumurta",
+     "kabartma tozu",
+     "vanilya"
+    ],
+    "bazen": [
+     "nişasta",
+     "susam",
+     "pudra şekeri",
+     "ceviz"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "evet",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "tavada pizza": {
+   "ad": "Tavada Pizza",
+   "tipik": {
+    "temel": [
+     "un",
+     "su",
+     "maya",
+     "tuz",
+     "sıvı yağ",
+     "salça",
+     "kaşar peyniri"
+    ],
+    "sik": [
+     "süt",
+     "şeker",
+     "kekik",
+     "sucuk",
+     "zeytin"
+    ],
+    "bazen": [
+     "sarımsak",
+     "mısır",
+     "biber",
+     "mantar",
+     "domates"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "tavada yulaf tostu": {
+   "ad": "Tavada Yulaf Tostu",
+   "tipik": {
+    "temel": [
+     "yulaf",
+     "yumurta",
+     "peynir"
+    ],
+    "sik": [
+     "süt",
+     "tuz",
+     "karabiber"
+    ],
+    "bazen": [
+     "kabartma tozu",
+     "tereyağı",
+     "maydanoz",
+     "pul biber"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "tavuk wrap": {
+   "ad": "Tavuk Wrap",
+   "tipik": {
+    "temel": [
+     "tavuk göğsü",
+     "lavaş",
+     "sıvı yağ",
+     "tuz",
+     "karabiber"
+    ],
+    "sik": [
+     "marul",
+     "domates",
+     "mayonez",
+     "sarımsak",
+     "kırmızı toz biber"
+    ],
+    "bazen": [
+     "kornişon turşu",
+     "kırmızı soğan",
+     "kaşar peyniri",
+     "mısır",
+     "hardal"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "tavuklu kabak spagetti": {
+   "ad": "Tavuklu Kabak Spagetti",
+   "tipik": {
+    "temel": [
+     "kabak",
+     "tavuk göğsü",
+     "zeytinyağı",
+     "tuz",
+     "karabiber"
+    ],
+    "sik": [
+     "sarımsak",
+     "tereyağı",
+     "pul biber"
+    ],
+    "bazen": [
+     "krema",
+     "kaşar peyniri",
+     "maydanoz",
+     "soğan"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "teksas tost burger": {
+   "ad": "Teksas Tost Burger",
+   "tipik": {
+    "temel": [
+     "burger köftesi",
+     "tost ekmeği",
+     "tereyağı",
+     "cheddar peyniri"
+    ],
+    "sik": [
+     "marul",
+     "domates",
+     "karamelize soğan",
+     "turşu",
+     "mayonez",
+     "ketçap"
+    ],
+    "bazen": [
+     "dana füme et",
+     "yumurta",
+     "jalapeno biberi",
+     "mantar"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "ton balikli quark salatasi": {
+   "ad": "Ton Balıklı Quark Salatası",
+   "tipik": {
+    "temel": [
+     "ton balığı",
+     "quark peyniri",
+     "tuz",
+     "karabiber"
+    ],
+    "sik": [
+     "limon suyu",
+     "zeytinyağı",
+     "mısır",
+     "kırmızı soğan",
+     "maydanoz"
+    ],
+    "bazen": [
+     "dereotu",
+     "salatalık",
+     "hardal",
+     "kornişon turşu",
+     "kaper"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "evet",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "unsuz fit pogaca": {
+   "ad": "Unsuz Fit Poğaça",
+   "tipik": {
+    "temel": [
+     "yumurta",
+     "yulaf unu",
+     "yoğurt",
+     "kabartma tozu"
+    ],
+    "sik": [
+     "zeytinyağı",
+     "beyaz peynir",
+     "tuz",
+     "susam",
+     "çörek otu"
+    ],
+    "bazen": [
+     "maydanoz",
+     "dereotu",
+     "lor peyniri",
+     "keten tohumu",
+     "chia tohumu"
+    ]
+   },
+   "sorgu": null,
+   "model": "gemma-4-31b-it"
+  },
+  "viral big mac salatasi": {
+   "ad": "Viral Big Mac Salatası",
+   "tipik": {
+    "temel": [
+     "kıyma",
+     "marul",
+     "çedar peyniri",
+     "turşu",
+     "mayonez"
+    ],
+    "sik": [
+     "kırmızı soğan",
+     "hardal",
+     "susam",
+     "toz kırmızı biber",
+     "sarımsak tozu"
+    ],
+    "bazen": [
+     "sirke",
+     "limon suyu",
+     "tuz",
+     "karabiber"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "evet",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "visneli proteinli brownie": {
+   "ad": "Vişneli Proteinli Brownie",
+   "tipik": {
+    "temel": [
+     "protein tozu",
+     "kakao",
+     "vişne",
+     "yumurta",
+     "tatlandırıcı"
+    ],
+    "sik": [
+     "hindistan cevizi yağı",
+     "kabartma tozu",
+     "vanilya",
+     "tuz"
+    ],
+    "bazen": [
+     "badem unu",
+     "bitter çikolata",
+     "yoğurt",
+     "ceviz"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "yalanci profiterol": {
+   "ad": "Yalancı Profiterol",
+   "tipik": {
+    "temel": [
+     "süt",
+     "şeker",
+     "un",
+     "kakao",
+     "tereyağı",
+     "pandispanya"
+    ],
+    "sik": [
+     "nişasta",
+     "vanilya",
+     "bitter çikolata",
+     "krema"
+    ],
+    "bazen": [
+     "yumurta sarısı",
+     "fındık",
+     "Antep fıstığı"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "yesil ayran": {
+   "ad": "Yeşil Ayran",
+   "tipik": {
+    "temel": [
+     "yoğurt",
+     "su",
+     "tuz",
+     "taze nane"
+    ],
+    "sik": [
+     "dereotu",
+     "maydanoz",
+     "salatalık"
+    ],
+    "bazen": [
+     "limon suyu",
+     "zeytinyağı"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "yulafli tok tutan kofte": {
+   "ad": "Yulaflı Tok Tutan Köfte",
+   "tipik": {
+    "temel": [
+     "kıyma",
+     "yulaf ezmesi",
+     "soğan",
+     "tuz",
+     "karabiber"
+    ],
+    "sik": [
+     "yumurta",
+     "sarımsak",
+     "maydanoz",
+     "kimyon"
+    ],
+    "bazen": [
+     "pul biber",
+     "kabartma tozu",
+     "zeytinyağı",
+     "havuç"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "olabilir",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "yuksek proteinli ayran asi corbasi": {
+   "ad": "Yüksek Proteinli Ayran Aşı Çorbası",
+   "tipik": {
+    "temel": [
+     "yoğurt",
+     "buğday",
+     "nohut",
+     "su",
+     "tuz"
+    ],
+    "sik": [
+     "süzme yoğurt",
+     "kuru nane",
+     "sarımsak"
+    ],
+    "bazen": [
+     "dereotu",
+     "zeytinyağı",
+     "taze nane"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "yuksek proteinli kiymali lavas durum": {
+   "ad": "Yüksek Proteinli Kıymalı Lavaş Dürüm",
+   "tipik": {
+    "temel": [
+     "kıyma",
+     "lavaş",
+     "soğan",
+     "tuz",
+     "karabiber",
+     "sıvı yağ"
+    ],
+    "sik": [
+     "sarımsak",
+     "salça",
+     "yeşil biber",
+     "maydanoz"
+    ],
+    "bazen": [
+     "yoğurt",
+     "domates",
+     "marul",
+     "sumak",
+     "peynir"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "olabilir",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "yuksek proteinli puding": {
+   "ad": "Yüksek Proteinli Puding",
+   "tipik": {
+    "temel": [
+     "Süt",
+     "Protein tozu",
+     "Tatlandırıcı"
+    ],
+    "sik": [
+     "Kakao",
+     "Nişasta",
+     "Vanilya"
+    ],
+    "bazen": [
+     "Muz",
+     "Chia tohumu",
+     "Kuruyemiş",
+     "Bitter çikolata",
+     "Süzme yoğurt"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "yuksek proteinli tava tostu": {
+   "ad": "Yüksek Proteinli Tava Tostu",
+   "tipik": {
+    "temel": [
+     "Tam buğday ekmeği",
+     "Yumurta",
+     "Peynir",
+     "Tereyağı"
+    ],
+    "sik": [
+     "Hindi füme",
+     "Kaşar peyniri",
+     "Domates",
+     "Biber"
+    ],
+    "bazen": [
+     "Lor peyniri",
+     "Avokado",
+     "Ispanak",
+     "Çörek otu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "yuksek proteinli tavuk quesadilla": {
+   "ad": "Yüksek Proteinli Tavuk Quesadilla",
+   "tipik": {
+    "temel": [
+     "tavuk göğsü",
+     "tortilla ekmeği",
+     "rendelenmiş peynir"
+    ],
+    "sik": [
+     "soğan",
+     "sarımsak",
+     "kırmızı biber",
+     "zeytinyağı",
+     "tuz",
+     "karabiber",
+     "toz kırmızı biber"
+    ],
+    "bazen": [
+     "mısır",
+     "avokado",
+     "süzme yoğurt",
+     "acı sos",
+     "kişniş",
+     "mantar"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "cikolatali muz toplari": {
+   "ad": "Çikolatalı Muz Topları",
+   "tipik": {
+    "temel": [
+     "muz",
+     "çikolata"
+    ],
+    "sik": [
+     "bisküvi",
+     "hindistan cevizi",
+     "tereyağı"
+    ],
+    "bazen": [
+     "fındık",
+     "ceviz",
+     "vanilya",
+     "bal",
+     "süt"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "evet"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "cilekli brezilya limonatasi": {
+   "ad": "Çilekli Brezilya Limonatası",
+   "tipik": {
+    "temel": [
+     "limon",
+     "yoğunlaştırılmış süt",
+     "çilek",
+     "su",
+     "buz"
+    ],
+    "sik": [
+     "şeker"
+    ],
+    "bazen": [
+     "nane yaprakları"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "cilekli ispanak salatasi": {
+   "ad": "Çilekli Ispanak Salatası",
+   "tipik": {
+    "temel": [
+     "bebek ıspanak",
+     "çilek"
+    ],
+    "sik": [
+     "zeytinyağı",
+     "balzamik sirke",
+     "ceviz",
+     "beyaz peynir",
+     "tuz"
+    ],
+    "bazen": [
+     "bal",
+     "kırmızı soğan",
+     "limon suyu",
+     "karabiber",
+     "badem"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "evet",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "citir elmali fit sarma": {
+   "ad": "Çıtır Elmalı Fit Sarma",
+   "tipik": {
+    "temel": [
+     "elma",
+     "tarçın"
+    ],
+    "sik": [
+     "yufka",
+     "ceviz",
+     "bal"
+    ],
+    "bazen": [
+     "hindistan cevizi yağı",
+     "yulaf",
+     "limon suyu",
+     "vanilya"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "olabilir",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "citir muzlu yulaf kasesi": {
+   "ad": "Çıtır Muzlu Yulaf Kasesi",
+   "tipik": {
+    "temel": [
+     "yulaf",
+     "muz",
+     "süt"
+    ],
+    "sik": [
+     "bal",
+     "tarçın",
+     "ceviz"
+    ],
+    "bazen": [
+     "chia tohumu",
+     "fıstık ezmesi",
+     "hindistan cevizi rendesi"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "evet",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "citir tavuk sarma": {
+   "ad": "Çıtır Tavuk Sarma",
+   "tipik": {
+    "temel": [
+     "tavuk göğsü",
+     "un",
+     "yumurta",
+     "galeta unu",
+     "sıvı yağ",
+     "tuz",
+     "karabiber"
+    ],
+    "sik": [
+     "kaşar peyniri",
+     "sarımsak",
+     "toz kırmızı biber"
+    ],
+    "bazen": [
+     "ıspanak",
+     "havuç",
+     "mısır nişastası",
+     "parmesan peyniri"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "citir tavuk toplari": {
+   "ad": "Çıtır Tavuk Topları",
+   "tipik": {
+    "temel": [
+     "tavuk göğsü",
+     "un",
+     "yumurta",
+     "galeta unu",
+     "sıvı yağ",
+     "tuz",
+     "karabiber"
+    ],
+    "sik": [
+     "sarımsak",
+     "toz kırmızı biber",
+     "mısır nişastası",
+     "soğan"
+    ],
+    "bazen": [
+     "kaşar peyniri",
+     "maydanoz",
+     "kekik",
+     "limon suyu"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "olabilir",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "citir tavuk wrap": {
+   "ad": "Çıtır Tavuk Wrap",
+   "tipik": {
+    "temel": [
+     "tavuk göğsü",
+     "un",
+     "galeta unu",
+     "lavaş",
+     "sıvı yağ"
+    ],
+    "sik": [
+     "marul",
+     "mayonez",
+     "ketçap",
+     "tuz",
+     "karabiber",
+     "sarımsak tozu"
+    ],
+    "bazen": [
+     "cheddar peyniri",
+     "mısır",
+     "turşu",
+     "kırmızı soğan",
+     "toz kırmızı biber"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "evet",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "olabilir",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "citir cikolata diskleri": {
+   "ad": "Çıtır Çikolata Diskleri",
+   "tipik": {
+    "temel": [
+     "çikolata",
+     "tereyağı"
+    ],
+    "sik": [
+     "şeker",
+     "un",
+     "yumurta akı"
+    ],
+    "bazen": [
+     "fındık",
+     "antep fıstığı",
+     "vanilya",
+     "tuz"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "olabilir"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "odem atici detoks icecegi": {
+   "ad": "Ödem Atıcı Detoks İçeceği",
+   "tipik": {
+    "temel": [
+     "su",
+     "limon"
+    ],
+    "sik": [
+     "salatalık",
+     "maydanoz",
+     "taze zencefil",
+     "nane"
+    ],
+    "bazen": [
+     "elma",
+     "tarçın",
+     "yeşil çay",
+     "ananas"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "hayır",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "irmik cup": {
+   "ad": "İrmik Cup",
+   "tipik": {
+    "temel": [
+     "Süt",
+     "İrmik",
+     "Şeker"
+    ],
+    "sik": [
+     "Tereyağı",
+     "Vanilya"
+    ],
+    "bazen": [
+     "Hindistan cevizi",
+     "Tarçın",
+     "Fındık",
+     "Antep fıstığı",
+     "Meyve",
+     "Krema"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  },
+  "seftalili cheesecake cup": {
+   "ad": "Şeftalili Cheesecake Cup",
+   "tipik": {
+    "temel": [
+     "bisküvi",
+     "tereyağı",
+     "labne peyniri",
+     "şeker",
+     "şeftali"
+    ],
+    "sik": [
+     "sıvı krema",
+     "vanilya",
+     "limon suyu",
+     "nişasta"
+    ],
+    "bazen": [
+     "tarçın",
+     "süt",
+     "jelatin",
+     "yumurta"
+    ]
+   },
+   "sorgu": {
+    "gluten": "evet",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "model": "gemma-4-31b-it"
+  }
+ }
+}

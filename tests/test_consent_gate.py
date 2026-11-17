@@ -49,6 +49,7 @@ KAPI_HARITASI = {
     # --- saglik: sağlık verisi işleyen, LLM'siz ya da LLM'i merkez kapısında olan uç noktalar ---
     ("GET", "/api/profile/me"): SAGLIK,
     ("POST", "/api/profile/save"): SAGLIK,
+    ("POST", "/api/profile/ilac-teyit"): SAGLIK,  # Görev 74
     ("GET", "/api/profile/goals"): SAGLIK,
     ("POST", "/api/family/add"): SAGLIK,
     ("PUT", "/api/family/{uye_id}"): SAGLIK,

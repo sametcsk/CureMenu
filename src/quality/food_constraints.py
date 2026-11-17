@@ -32,6 +32,7 @@ from src.quality.turkce_eslestirici import YALIN_ETIKETI, normalize, terim_desen
 YALIN_ETIKETI_GORUNEN = " (yalın)"  # YALIN_ETIKETI'nin normalize öncesi yazımı; hard_avoid listesine sızmaz
 from src.quality.rule_engine import _contains_profile_alias, cozumle_profil, gecerli_onekler
 from src.rules.registry import load_food_constraint_registry, resolve_intolerances
+from src import hibrit
 from src.medical_knowledge.normalizer import canonical_medication_name
 
 
@@ -60,6 +61,8 @@ class ResolvedFoodConstraints:
     # Görev 50 (Y2/ORTA-1): profilin ALERJİ alanı dolu mu (kural, katalog ya da çapraz alan yolundan bağımsız).
     # Doluysa içeriği bilinmeyen besin tek besin kartında "kısıt yok" olamaz (besin_karari.alerji_profili).
     alerji_alani_dolu: bool = False
+    # Görev 74: kimliği belli ama kural tabanında kuralı olmayan ilaç kayıtları (yalnız hibrit açıkken; çözümsüz DEĞİL).
+    kuralsiz_ilaclar: tuple[str, ...] = ()
 
     def etiket_onekleri(self, terim: str) -> tuple[str, ...]:
         """Yasak terimi muaf tutan ürün etiketleri ("glutensiz ekmek"): profilin EŞLEŞTİĞİ grupların
@@ -164,6 +167,22 @@ def alerji_icerik_belirsiz(alerjiler, malzemeler) -> bool:
     return bool(_clean(alerjiler)) and not bilinen
 
 
+@lru_cache(maxsize=1)
+def _besin_haritasi_adlari() -> frozenset[str]:
+    """Besin haritasının (USDA eşli) anahtarları: kataloğu olmayan besin adının kimliği (Görev 74 A1 madde 3)."""
+    import json
+    from pathlib import Path
+
+    yol = Path(__file__).resolve().parents[2] / "data" / "ingredient_nutrition_map.json"
+    harita = json.loads(yol.read_text(encoding="utf-8"))
+    return frozenset(normalize(k) for k in harita if not k.startswith("_"))
+
+
+def _besin_adi_mi(metin: str) -> bool:
+    """Tam eşleşme (alt dize değil): yalnız hibrit açıkken; kapalıyken davranış Aşama 0 ile birebir."""
+    return hibrit.acik() and normalize(metin) in _besin_haritasi_adlari()
+
+
 def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints:
     """PROFILE DATA -> STRUCTURED FOOD CONSTRAINTS (deterministic)."""
     diseases = _clean(profile.get("hastaliklar"))
@@ -219,15 +238,23 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
         # Tek bölücü (alerji_bol): tüm değer üzerinde kısmi katalog taraması YOK.
         igneler = [igne for igne in cozum.igneler if igne.kaynak == value]
         matches = [m for igne in igneler for m in igne.katalog]
-        if value not in cozum.eslesen_degerler and not matches:
+        # Görev 74 A1 madde 3: kuralsız, katalogsuz iğne besin haritasında bir besin adıysa (limon) o besinin kimliği kullanılır.
+        besinler = [igne.metin for igne in igneler if not igne.kurala_bagli and not igne.katalog and _besin_adi_mi(igne.metin)]
+        if value not in cozum.eslesen_degerler and not matches and not besinler:
             unresolved.append(value)  # free-text -> never invented into a forbidden food
             alerji_cozumsuz.append(value)
             continue
+        for besin in besinler:
+            hard_avoid.append(besin)
+            # Görev 74 A1 inceleme O1: deterministik kanıt kimliği (değişmez 4). Kaynak: besin haritası tam ad eşleşmesi
+            # (`data/ingredient_nutrition_map.json`); provenans dosyasına kayıt kurucu onayıyla (38b) ayrı yazılır.
+            evidence.append({"rule_id": "allergy-besin-haritasi:v1", "ingredient_group": "besin_haritasi", "term": besin,
+                             "terms": [besin], "level": "BLOCK", "source_type": "besin_haritasi"})
         # One resolved part never silently drops another: "susam, fındık" / "fındık susam" -> susam
         # unresolved (422); the recognised part is still restricted (safe superset).
-        eksik = list(taninmayan.get(value, ()))
+        eksik = [e for e in taninmayan.get(value, ()) if e not in besinler]
         eksik += [igne.metin for igne in igneler
-                  if not igne.kurala_bagli and not igne.katalog and igne.metin not in eksik]
+                  if not igne.kurala_bagli and not igne.katalog and igne.metin not in eksik and igne.metin not in besinler]
         unresolved.extend(eksik)
         alerji_cozumsuz.extend(eksik)
         for canonical, alias in dict.fromkeys((m.canonical_name, m.matched_alias) for m in matches):
@@ -276,6 +303,13 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
     # Görev 72 K3: tanınmayan ilaç hastalık/alerjiyle aynı yoldan çözümsüz öğedir (plan 422, menü doğrulanamadı).
     # Tanınma yalnız mevcut ilaç kataloğundan (`canonical_medication_name`); ifade listesi yok.
     ilac_cozumsuz = [m for m in medications if canonical_medication_name(m) is None]
+    # Görev 74: hibrit açıkken kimliği belli kuralsız ilaç çözümsüz öğe DEĞİL (kendi durumu); tanınmayan aynen kalır.
+    kuralsiz_ilac: list[str] = []
+    if hibrit.acik():
+        from src.hibrit.kimlik import kimligi_belli
+
+        kuralsiz_ilac = [m for m in ilac_cozumsuz if kimligi_belli(m)]
+        ilac_cozumsuz = [m for m in ilac_cozumsuz if m not in kuralsiz_ilac]
     unresolved.extend(ilac_cozumsuz)
 
     for value in diseases:
@@ -322,6 +356,7 @@ def resolve_food_constraints(profile: dict[str, Any]) -> ResolvedFoodConstraints
         liste_disi_belirsiz=_dedupe(liste_disi_belirsiz),
         tur_sorulacak=_dedupe(tur_sorulacak),
         alerji_alani_dolu=bool(allergies),
+        kuralsiz_ilaclar=_dedupe(kuralsiz_ilac),
     )
 
 

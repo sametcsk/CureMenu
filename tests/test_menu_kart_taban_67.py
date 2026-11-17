@@ -49,12 +49,28 @@ def test_g6_anne_greyfurt_muhtemelen_uygun_olamaz():
     assert _kart_tavani(snap, fc, "Greyfurt suyu", ["greyfurt"]) != "uygun"
 
 
-def test_50d_istisnasi_kalkti_zeytinyagi_alerjili_profilde_uygun_degil():
-    """Kurucu kararı (Görev 67): alerji içerik-bilinmiyor kartı da tabandır (zeytinyağı/limon yanlış pozitifi kabul)."""
+def test_50d_istisnasi_kalkti_zeytinyagi_alerjili_profilde_uygun_degil(monkeypatch):
+    """Kurucu kararı (Görev 67): alerji içerik-bilinmiyor kartı da tabandır (zeytinyağı/limon yanlış pozitifi kabul).
+    Görev 74 A1: Aşama 0 (hibrit KAPALI) beklentisi; H12 açıkken limon onaylı tek bileşendir (test_tipik_h12_motor_74)."""
+    from src.config import settings
+    monkeypatch.setattr(settings, "HIBRIT_KATMAN", False)
     snap = PROFILLER["alerji_sut"]
     fc = _profil_kisitlari(snap)
     for besin in ("zeytinyağı", "limon"):
         assert _kart_tavani(snap, fc, besin, [besin]) == "teyit"
+
+
+def test_74_a1_acik_mod_limon_h12_ve_limon_alerjisi(monkeypatch):
+    """Görev 74 A1 (hibrit AÇIK): süt alerjisi + limon (H12 onaylı tek bileşen) = uygun (kısıt yok); zeytinyağı H12 değil
+    → teyit; limon alerjisi + limon = Kaçın (besin adı alerjisi artık çözülür, madde 3)."""
+    from src.config import settings
+    monkeypatch.setattr(settings, "HIBRIT_KATMAN", True)
+    snap = PROFILLER["alerji_sut"]
+    fc = _profil_kisitlari(snap)
+    assert _kart_tavani(snap, fc, "limon", ["limon"]) == "uygun"
+    assert _kart_tavani(snap, fc, "zeytinyağı", ["zeytinyağı"]) == "teyit"
+    limon = SimpleNamespace(diseases=(), allergies=("limon",), medications=(), intolerances=())
+    assert _kart_tavani(limon, _profil_kisitlari(limon), "limon", ["limon"]) == "kacin"
 
 
 def test_ad_karti_kacin_malzemesiz_en_az_teyit():

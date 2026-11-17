@@ -5,6 +5,15 @@ from pathlib import Path
 
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def _hibrit_kapali(monkeypatch):
+    """Görev 74: bu dosya KAPALI (bugünkü) davranışı kilitler; hibrit açık davranışı tests/test_hibrit_74.py'dedir."""
+    from src.config import settings
+
+    monkeypatch.setattr(settings, "HIBRIT_KATMAN", False)
+
+
 from src.medical_knowledge import medication_rules
 from src.medical_knowledge.medication_rules import match_rules, taslak_ilac_mi
 from src.medical_knowledge.provenance import get_rule_provenance
@@ -47,7 +56,7 @@ def test_uc_ilac_taslak_sayilir():
     assert all(taslak_ilac_mi(i) for i in TASLAK)
 
 
-@pytest.mark.parametrize("ilac", ["varfarin", "atorvastatin", "metformin", "levotiroksin", "siprofloksasin", "linezolid"])
+@pytest.mark.parametrize("ilac", ["varfarin", "atorvastatin", "metformin", "linezolid"])  # Görev 74: levotiroksin/siprofloksasin anahtarsız kural → taslak
 def test_onayli_gecmis_ilaclar_etkilenmez(ilac):
     assert not taslak_ilac_mi(ilac)
     assert check_medication_food_safety([ilac], "pirinç")["severity"] == "safe"
@@ -101,7 +110,8 @@ def test_her_taslak_ilac_eslesmeyen_20_besinde_kisit_yok_cikmaz():
     # Görev 26-3 parti 2: losartan, valsartan, kolşisin, simvastatin, takrolimus, siklosporin, allopürinol eklendi.
     assert {m["id"] for m in taslaklar} == {
         "ramipril", "spironolactone", "lithium", "losartan", "valsartan", "colchicine", "simvastatin",
-        "tacrolimus", "cyclosporine", "allopurinol"}
+        "tacrolimus", "cyclosporine", "allopurinol",
+        "levothyroxine", "ciprofloxacin"}  # Görev 74: anahtarsız tek kapsam kuralı taslak sayıldı
     for med in taslaklar:
         adaylar = [b for b in besinler if not match_rules([med["id"]], b)]
         for besin in random.Random(26).sample(adaylar, 20):

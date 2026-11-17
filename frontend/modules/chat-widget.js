@@ -546,7 +546,7 @@ window.ChatWidget = {
             satir.className = "cm-karar-karti";
             satir.setAttribute("data-karar", String(kart.karar || ""));
             const baslik = document.createElement("strong");
-            baslik.textContent = `${kart.yemek || ""}: ${kart.karar || ""}`;
+            baslik.textContent = `${kart.yemek || ""}: ${kart.baslik || kart.karar || ""}`;
             satir.appendChild(baslik);
             (Array.isArray(kart.gerekce) ? kart.gerekce : []).forEach(metin => {
                 const gerekce = document.createElement("small");

@@ -112,7 +112,7 @@ def suz_tarifleri(
             continue  # conflicts with a registered allergy or restriction
         # Görev 53: kart tek karar kaynağı. Kaçın ya da kapsam/tür belirsiz malzemeli tarif havuzdan düşer;
         # diğer "Emin değilim" gerekçeleri tarifin uyarısı olur (açık uyarı, engel değil).
-        uretim = uretim_karari(fc, ilaclar, facts.diseases, malzemeler)
+        uretim = uretim_karari(fc, ilaclar, facts.diseases, malzemeler, malzeme_satiri=True)  # tohum yalnız yemek adı içindir
         if uretim.engel:
             kart_elenen += 1
             continue
@@ -181,7 +181,8 @@ def malzeme_kisit_degerlendirmesi(snapshot, terimler: list[str]) -> tuple[list[s
 
 def _kart_uretim_karari(snapshot, facts, terimler):
     fc = resolve_food_constraints_from_snapshot(snapshot)
-    return uretim_karari(fc, [*facts.medications, *fc.medication_food_constraints], facts.diseases, terimler)
+    return uretim_karari(fc, [*facts.medications, *fc.medication_food_constraints], facts.diseases, terimler,
+                         malzeme_satiri=True)  # hazır tarifin malzeme satırları: tohuma gitmez
 
 
 def malzeme_kisit_riskleri(snapshot, terimler: list[str]) -> list[str]:

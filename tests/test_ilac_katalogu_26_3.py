@@ -6,6 +6,15 @@ import re
 
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def _hibrit_kapali(monkeypatch):
+    """Görev 74: bu dosya KAPALI (bugünkü) davranışı kilitler; hibrit açık davranışı tests/test_hibrit_74.py'dedir."""
+    from src.config import settings
+
+    monkeypatch.setattr(settings, "HIBRIT_KATMAN", False)
+
+
 from src.medical_knowledge.medication_rules import match_rules, rules_for_medication, taslak_ilac_mi
 from src.medical_knowledge.normalizer import canonical_medication_name, normalize_text
 from src.medical_knowledge.provenance import get_rule_provenance, load_evidence_registry
@@ -167,7 +176,7 @@ def test_levotiroksin_onayli_kural_degismedi_taslaklar_eklendi():
         "levothyroxine-absorption-timing:v2", "levothyroxine-soy-absorption:v1",
         "levothyroxine-walnut-absorption:v1", "levothyroxine-fiber-absorption:v1",
         "levothyroxine-grapefruit-absorption:v1"]  # Görev 44: lif kuralı eklendi
-    assert not taslak_ilac_mi("levotiroksin")
+    assert taslak_ilac_mi("levotiroksin")  # Görev 74: anahtarsız zamanlama kuralı taslak sayılır
     assert not match_rules(["levothyroxine"], "kahve")  # kahve etikette yok: kural yazılmaz
     kayit = load_evidence_registry()["kural_bulunamayan_ilaclar"]["levothyroxine_soya_ceviz_greyfurt"]
     assert kayit["durum"].startswith("uygulandi") and kayit["sayfalar"] == [13]

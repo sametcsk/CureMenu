@@ -2,7 +2,7 @@ from datetime import date, datetime
 import json
 import re
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from fastapi.responses import JSONResponse
 import sqlite3
 
@@ -12,9 +12,10 @@ from src.privacy.consent import saglik_rizasi_sart
 from src.privacy.legal import guncel_surum, surum_gecerli_mi
 from src.saat import bugun as saat_bugun
 from src.models import (
-    AileUyesi, AileUyesiEkleRequest, AlternativeMealsPayload, HedefOzeti, KullaniciProfili,
+    AileUyesi, AileUyesiEkleRequest, AlternativeMealsPayload, HedefOzeti, IlacTeyitRequest, KullaniciProfili,
     OgunDegistirRequest, OgunDurumuRequest, ProfilKaydetRequest,
 )
+from src import hibrit
 from src.database import artifact_getir, artifact_kaydet, get_db, profil_getir_db, profil_kaydet_db
 from src.routers.tools import _check_tool_output_safety, _safety_block_detail
 from src.db.meal_status import (
@@ -48,6 +49,8 @@ from src.messages import (
     KAYITLI_PLAN_YOK,
     OGUN_BULUNAMADI,
     ELLE_GIRIS_KALDIRILDI,
+    ILAC_TEYIT_GECERSIZ,
+    ILAC_TEYIT_KAPALI,
     OGUN_KAYDI_BULUNAMADI,
     OGUN_ZATEN_KAYITLI,
     ONCE_PROFIL_OLUSTUR,
@@ -139,12 +142,61 @@ async def get_profile(telefon: str = Depends(get_current_user), db: sqlite3.Conn
         "profile_fingerprints": profile_fingerprint_map(profil),
         # Görev 72 K3: profil ekranındaki kalıcı "ilaç tanınmadı" uyarısının verisi (kişi kimliği → ilaç kayıtları).
         "taninmayan_ilaclar": {u.id: _taninmayan_ilaclar(u) for u in profil.tum_uyeler() if _taninmayan_ilaclar(u)},
+        # Görev 74 (T10): tanınmayan kayıt için RxNorm etken madde önerisi; kayıt yalnız kullanıcı teyidiyle değişir.
+        "ilac_onerileri": {u.id: o for u in profil.tum_uyeler() if (o := _ilac_onerileri(u))},
     }
 
 
 def _taninmayan_ilaclar(uye) -> list[str]:
     """Katalogda tanınmayan ilaç kayıtları — tek kaynak `resolve_food_constraints` (kayıt reddedilmez)."""
     return list(resolve_food_constraints({"ilaclar": list(uye.ilaclar or [])}).unresolved_medication_items)
+
+
+def _ilac_onerileri(uye) -> dict[str, list[str]]:
+    if not hibrit.acik():
+        return {}
+    from src.hibrit.kimlik import oneriler
+
+    return {ad: o for ad in _taninmayan_ilaclar(uye) if (o := oneriler(ad))}
+
+
+@router.post("/api/profile/ilac-teyit", dependencies=[Depends(saglik_rizasi_sart)])
+async def ilac_teyit(req: IlacTeyitRequest, arka_plan: BackgroundTasks, telefon: str = Depends(get_current_user),
+                     db: sqlite3.Connection = Depends(get_db)):
+    """Görev 74 (T10, İlke 7): kullanıcı "evet" derse YALNIZ o üyenin kaydı önerilen etken maddeyle değişir. Teyitsiz ya da
+    önerilmemiş eşleme kaydedilmez; global sözlük yok, başka hesabı etkilemez."""
+    if not hibrit.acik():
+        raise HTTPException(status_code=409, detail=ILAC_TEYIT_KAPALI)
+    profil = profil_getir_db(telefon, conn=db)
+    uye = next((u for u in profil.tum_uyeler() if u.id == req.uye_id), None) if profil else None
+    if uye is None:
+        raise HTTPException(status_code=404, detail=AILE_UYESI_BULUNAMADI)
+    if req.etken_madde not in _ilac_onerileri(uye).get(req.girilen_ad, []):
+        raise HTTPException(status_code=422, detail=ILAC_TEYIT_GECERSIZ)
+    uye.ilaclar = [req.etken_madde if ad == req.girilen_ad else ad for ad in uye.ilaclar]
+    profil_kaydet_db(telefon, "", profil, conn=db)
+    # Görev 74 A1 madde 2: kuralsız ilacın taslak besin listesi teyit anında arka planda üretilir (modele yalnız etken madde adı).
+    arka_plan.add_task(_ilac_besin_uret, req.etken_madde, telefon)
+    return {"success": True, "taninmayan_ilaclar": _taninmayan_ilaclar(uye)}
+
+
+def _ilac_besin_uret(etken: str, kimlik: str) -> None:
+    """Arka plan: rıza bağlamı AÇIKÇA kurulur (ContextVar'a güvenilmez). Hesap çözülemezse ya da rıza yoksa model çağrılmaz
+    (`llm_izni_kontrol` RizaGerekli → `uret_ve_yaz` yutar, önbellek boş kalır, istek yolu Dikkat verir)."""
+    from src.db.profiles import account_id_cozumle
+    from src.hibrit.ilac_besin import uret_ve_yaz
+    from src.hibrit.kimlik import kimligi_belli
+    from src.privacy.consent import llm_hesabini_ayarla
+
+    hesap = account_id_cozumle(kimlik)
+    if not hesap or not kimligi_belli(etken):  # kurallı ilaç ya da tanınmayan: taslak üretilmez
+        return
+    llm_hesabini_ayarla(hesap)
+    try:
+        uret_ve_yaz(etken)
+    finally:
+        llm_hesabini_ayarla(None)  # bağlam sızmaz (aynı iş parçacığındaki sonraki çağrı başka hesabın rızasıyla koşmasın)
+
 
 @router.get("/api/profile/intolerance-options")
 async def get_intolerance_options(_: str = Depends(get_current_user)):

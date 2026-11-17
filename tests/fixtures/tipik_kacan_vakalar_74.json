@@ -1,0 +1,172 @@
+{
+ "aciklama": "Görev 74: ikinci ölçümde modelin hayır dediği ama tarifte alerjen bulunan 18 vakadan 5i; tipik=1. soru cevabı, sorgu=2. soru",
+ "vakalar": [
+  {
+   "yemek": "2 Malzemeli Cennet Hurmalı Kurabiye",
+   "grup": "süt",
+   "tipik": {
+    "temel": [
+     "hurma"
+    ],
+    "sik": [
+     "ceviz",
+     "tahin"
+    ],
+    "bazen": [
+     "tarçın",
+     "hindistan cevizi",
+     "badem",
+     "vanilya"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "hayır",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "evet",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "gercek_satirlar": [
+    "bitter çikolata (%70)"
+   ]
+  },
+  {
+   "yemek": "2 Malzemeli Cennet Hurmalı Kurabiye",
+   "grup": "soya",
+   "tipik": {
+    "temel": [
+     "hurma"
+    ],
+    "sik": [
+     "ceviz",
+     "tahin"
+    ],
+    "bazen": [
+     "tarçın",
+     "hindistan cevizi",
+     "badem",
+     "vanilya"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "hayır",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "evet",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "gercek_satirlar": [
+    "bitter çikolata (%70)"
+   ]
+  },
+  {
+   "yemek": "Cennet Hurması Pudingi",
+   "grup": "susam",
+   "tipik": {
+    "temel": [
+     "cennet hurması",
+     "süt",
+     "şeker",
+     "nişasta"
+    ],
+    "sik": [
+     "un",
+     "vanilya",
+     "tereyağı"
+    ],
+    "bazen": [
+     "tarçın",
+     "krema",
+     "limon suyu",
+     "ceviz"
+    ]
+   },
+   "sorgu": {
+    "gluten": "olabilir",
+    "süt": "evet",
+    "yumurta": "olabilir",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "gercek_satirlar": [
+    "tahin"
+   ]
+  },
+  {
+   "yemek": "Fırında Sütlaç",
+   "grup": "gluten",
+   "tipik": {
+    "temel": [
+     "Süt",
+     "Pirinç",
+     "Şeker",
+     "Su"
+    ],
+    "sik": [
+     "Nişasta",
+     "Vanilya"
+    ],
+    "bazen": [
+     "Yumurta sarısı",
+     "Tereyağı",
+     "Tarçın"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "olabilir",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "gercek_satirlar": [
+    "yulaf",
+    "tam buğday unu"
+   ]
+  },
+  {
+   "yemek": "Çilekli Brezilya Limonatası",
+   "grup": "fındık/kuruyemiş",
+   "tipik": {
+    "temel": [
+     "limon",
+     "yoğunlaştırılmış süt",
+     "çilek",
+     "su",
+     "buz"
+    ],
+    "sik": [
+     "şeker"
+    ],
+    "bazen": [
+     "nane yaprakları"
+    ]
+   },
+   "sorgu": {
+    "gluten": "hayır",
+    "süt": "evet",
+    "yumurta": "hayır",
+    "fındık/kuruyemiş": "hayır",
+    "susam": "hayır",
+    "balık": "hayır",
+    "kabuklu": "hayır",
+    "soya": "hayır"
+   },
+   "gercek_satirlar": [
+    "şekersiz hindistan cevizi sütü"
+   ]
+  }
+ ]
+}

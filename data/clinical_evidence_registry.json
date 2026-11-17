@@ -4,6 +4,13 @@
   "last_source_check": "2026-10-18",
   "clinical_review_required": true,
   "uzman_onaylari": {
+    "kurucu_h12_2026-11-16": {
+      "onaylayan": "Samet (kurucu)",
+      "tarih": "2026-11-16",
+      "kapsam": "Görev 74 H12: tek bileşenli temel gıda ad listesi (data/hibrit_varsayilanlari.json → tek_bilesen_h12, 123 ad). Klinik/diyetisyen onayı DEĞİL; kurucu varsayılan kararı, ayar arkasında.",
+      "gorev": "Görev 74 Aşama 1 adım 4",
+      "ilke": "Yalnız ad bazında onaylı adlar etkindir; kategori yalnız aday üretir."
+    },
     "husna_2026-10-30": {
       "onaylayan": "Hüsna Gökçel (diyetisyen)",
       "tarih": "2026-10-30",

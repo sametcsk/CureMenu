@@ -26,7 +26,14 @@ def kutu():
     uye = AileUyesi(id="own", ad="Deneme", yas=40, cinsiyet=Cinsiyet.ERKEK, hastaliklar=["hipertansiyon", "tip 2 diyabet"],
                     alerjiler=["fıstık"], ilaclar=["warfarin"])
     snap = resolve_profile_snapshot_from_profile("acct62k5", KullaniciProfili(ana_kullanici=uye), "kendim")
-    safety = tools._check_tool_output_safety(snap, MENU)
+    # Görev 74: modül kapsamlı fixture, işlev kapsamlı DB yalıtımından ÖNCE çalışır; hibrit önbellek/sayaç gerçek DB'ye dokunmasın.
+    mp = pytest.MonkeyPatch()
+    mp.setattr("src.hibrit.depo.onbellek_oku", lambda *a, **k: None)
+    mp.setattr("src.hibrit.depo._artir", lambda *a, **k: None)
+    try:
+        safety = tools._check_tool_output_safety(snap, MENU)
+    finally:
+        mp.undo()
     metin = tools._prepend_menu_safety_alerts("(analiz)", safety)
     return safety, metin, [s[2:] for s in metin.split("(analiz)")[0].splitlines() if s.startswith("- ")]
 

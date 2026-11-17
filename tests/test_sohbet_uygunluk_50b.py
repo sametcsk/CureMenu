@@ -94,7 +94,7 @@ def test_uygunluk_sorusu_kisitli_profilde_deterministik_ve_onay_yok(monkeypatch,
     assert cevap is not None and cevap == tg.sablon
     kart = next(k for k in tg.kartlar if k.yemek == tam)
     assert kart.karar in (EMIN_DEGIL, KACIN), kart
-    assert f"{tam}: {kart.karar}" in cevap
+    assert f"{tam}: {kart.baslik}" in cevap  # teyit kartı başlıkta "İçinde … olabilir, sor" yazar (Görev 74 A1, kurucu kararı)
     assert not any(s in cevap.casefold() for s in ONAY_SOZCUKLERI)
     assert sahte.sayi() == 1
 
@@ -252,9 +252,24 @@ def test_tanimayan_niteleyicili_ad_alerjide_engellenir_kesin_sonuc(monkeypatch, 
 
 @pytest.mark.parametrize("ad", ["tarçın", "soğan", "sebze"])
 def test_tek_bilesenli_temel_gida_engellenmez_kart_gosterilir(monkeypatch, yeniden_yazim_yok, ad):
+    # Görev 74 A1: bu test Aşama 0 (hibrit KAPALI) beklentisini kilitler; H12 (soğan/limon onaylı tek bileşen) açıkken kart
+    # "kısıt yok" olur ve `tests/test_tipik_h12_motor_74.py` ile kilitlidir.
+    from src.config import settings
+    monkeypatch.setattr(settings, "HIBRIT_KATMAN", False)
     taslak = f"Yemeğe biraz {ad} ekleyebilirsin."
     son, kartlar, _ = _cikis(monkeypatch, taslak, _taslak(oge(ad, (), "oneriliyor")), alerjiler=["fındık"])
     assert son == taslak and kartlar[ad] == EMIN_DEGIL
+
+
+def test_74_a1_acik_mod_sogan_h12_karti_gosterilir(monkeypatch, yeniden_yazim_yok):
+    """Görev 74 A1 (hibrit AÇIK): fındık alerjisi + soğan (H12 onaylı tek bileşen) öneride engellenmez; kullanıcı açıkça
+    sorduğunda kart GÖSTERİLİR ("Kayıtlı kısıt bulunmadı", onay değil). Tarçın/sebze H12 değil: kapalı moddaki gibi kalır."""
+    from src.config import settings
+    monkeypatch.setattr(settings, "HIBRIT_KATMAN", True)
+    taslak = "Yemeğe biraz soğan ekleyebilirsin."
+    son, _, _ = _cikis(monkeypatch, taslak, _taslak(oge("soğan", (), "oneriliyor")), alerjiler=["fındık"])
+    assert son == taslak
+    assert {k.yemek: k.karar for k in _tg("Soğan yiyebilir miyim?", alerjiler=["fındık"]).kartlar} == {"soğan": KISIT_YOK}
 
 
 def test_uyarilan_oge_engellenmez(monkeypatch, yeniden_yazim_yok):

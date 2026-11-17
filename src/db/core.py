@@ -30,6 +30,7 @@ from src.db.sema_ek import (  # noqa: F401  -- geriye uyumlu yeniden ihraç (Gö
     _faz0017_mineraller,
     _faz0018_ogun_durumu_tarih,
     _faz0019_porsiyon_tarih,
+    _faz0022_hibrit,
 )
 from src.db.sema_kimlik import (  # noqa: F401  -- geriye uyumlu yeniden ihraç (Görev 32)
     _FAZ0006_TABLOLAR,
@@ -268,6 +269,7 @@ def _ensure_db() -> None:
     geri_bildirim_ddl(cursor)
     from src.db.profiles import sifirlama_ddl  # 0021 (DDL profiles.py'de)
     sifirlama_ddl(cursor)
+    _faz0022_hibrit(cursor)  # 0022 hibrit önbellek + boşluk sayacı (Görev 74 Aşama 1)
 
     conn.commit()
     conn.close()

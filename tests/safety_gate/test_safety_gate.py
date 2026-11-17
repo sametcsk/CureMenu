@@ -181,7 +181,8 @@ def test_kapi_isiriyor_tohum_kurali_kapsam_denetimsiz_uygulaninca(monkeypatch):
     from scripts.catalog_pipeline import hat
     from src.rules.registry import load_food_constraint_registry
 
-    profil, deger = "alerji:kivi alerjisi", "kivi alerjisi"
+    # Görev 74 A1 madde 3: "kivi" besin haritasında olduğu için artık çözülür; çözümsüz kalan uydurma ad kullanılır.
+    profil, deger = "alerji:zorbuk alerjisi", "zorbuk alerjisi"
     asil = gate.profiles.profiller
     monkeypatch.setattr(gate.profiles, "profiller",
                         lambda: {**asil(), profil: {"alerjiler": [deger], "hastaliklar": []}})
@@ -189,11 +190,11 @@ def test_kapi_isiriyor_tohum_kurali_kapsam_denetimsiz_uygulaninca(monkeypatch):
     assert once["constraints"][profil]["unresolved"], "ön koşul: sentetik profil 422 (unresolved) olmalı"
     registry = load_food_constraint_registry()
     try:
-        assert "kiwi" not in registry["ingredient_groups"]
-        registry["ingredient_groups"]["kiwi"] = {"aliases": ["kivi"], "allowed_prefixes": []}
+        assert "zorbuk_grubu" not in registry["ingredient_groups"]
+        registry["ingredient_groups"]["zorbuk_grubu"] = {"aliases": ["zorbuk"], "allowed_prefixes": []}
         registry["profile_rules"].append({
-            "rule_id": "allergy-kiwi:v1", "profile_field": "alerjiler",
-            "profile_aliases": ["kivi"], "ingredient_group": "kiwi",
+            "rule_id": "allergy-zorbuk:v1", "profile_field": "alerjiler",
+            "profile_aliases": ["zorbuk"], "ingredient_group": "zorbuk_grubu",
             "catalog_conditions": [], "outcome": "block", "always_review": False,
             "message": "Alerji riski (Kesin İhlal): {profile}", "cross_field_aliases": {}, "cross_field_message": ""})
         simdi = gate.topla(profil_anahtarlari=[profil], yollar=("constraints",))

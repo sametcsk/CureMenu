@@ -7,6 +7,15 @@ from pathlib import Path
 
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def _hibrit_kapali(monkeypatch):
+    """Görev 74: bu dosya KAPALI (bugünkü) davranışı kilitler; hibrit açık davranışı tests/test_hibrit_74.py'dedir."""
+    from src.config import settings
+
+    monkeypatch.setattr(settings, "HIBRIT_KATMAN", False)
+
+
 from src.quality.besin_karari import DIKKAT, KACIN, besin_karari
 from src.quality.food_constraints import resolve_food_constraints
 from src.rules.registry import load_food_constraint_registry

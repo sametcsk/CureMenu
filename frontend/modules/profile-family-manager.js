@@ -52,13 +52,36 @@ function renderGuvenlikBadge(guvenlik, feragatKisa) {
 }
 
 let taninmayanIlaclar = {};
+let ilacOnerileri = {};  // Görev 74 (T10): kişi kimliği → {girilen ad: [etken madde önerileri]}
+let teyitAdaylari = [];  // düğme → (üye, girilen, etken); özniteliğe yalnız sıra numarası yazılır
+
+function ilacTeyitDugmeleri(memberId) {
+    return Object.entries(ilacOnerileri[memberId] || {}).map(([girilen, etkenler]) => etkenler.map(etken => {
+        teyitAdaylari.push({ uye_id: memberId, girilen_ad: girilen, etken_madde: etken });
+        return `<button type="button" class="mt-2 mr-2 px-3 py-1 rounded-full border border-outline-variant text-sm" data-ilac-teyit="${teyitAdaylari.length - 1}">Evet, ${escapeHtml(girilen)} = ${escapeHtml(etken)}</button>`;
+    }).join('')).join('');
+}
 
 function ilacTaninmadiUyarisi(memberId) {
     const liste = taninmayanIlaclar[memberId] || [];
     return liste.length
-        ? `<p class="mt-2 rounded-lg border border-outline-variant bg-surface-container-lowest p-3 text-sm text-on-surface" data-ilac-taninmadi>⚠️ Tanınmayan ilaç kaydı: ${liste.map(v => escapeHtml(v)).join(', ')}. İlacın kutusundaki adı yazarsan planını oluşturabilir ve besin–ilaç kontrolünü yapabilirim; o zamana kadar besin kararları "Emin değilim" kalır.</p>`
+        ? `<div class="mt-2 rounded-lg border border-outline-variant bg-surface-container-lowest p-3 text-sm text-on-surface"><p data-ilac-taninmadi>⚠️ Tanınmayan ilaç kaydı: ${liste.map(v => escapeHtml(v)).join(', ')}. İlacın kutusundaki adı yazarsan planını oluşturabilir ve besin–ilaç kontrolünü yapabilirim; o zamana kadar besin kararları "Emin değilim" kalır.</p>${ilacTeyitDugmeleri(memberId)}</div>`
         : '';
 }
+
+document.addEventListener('click', async (e) => {
+    const btn = e.target.closest?.('[data-ilac-teyit]');
+    const aday = btn && teyitAdaylari[Number(btn.dataset.ilacTeyit)];
+    if (!aday) return;
+    btn.disabled = true;
+    try {
+        const { res, data } = await safeFetchJson(API + '/api/profile/ilac-teyit', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(aday)
+        });
+        if (res.ok && data?.success) loadProfile();
+        else { btn.disabled = false; alert(apiHataMesaji(data, 'İlaç adı kaydedilemedi.')); }
+    } catch (err) { btn.disabled = false; alert(baglantiHatasi(err)); }
+});
 
 async function loadProfile() {
     const user = window.AuthManager.getUser();
@@ -68,6 +91,8 @@ async function loadProfile() {
         window.currentProfile = data.profil;
         window.currentProfileFingerprints = data.profile_fingerprints || {};
         taninmayanIlaclar = data.taninmayan_ilaclar || {};  // Görev 72 K3: kişi kimliği → katalogda tanınmayan ilaçlar
+        ilacOnerileri = data.ilac_onerileri || {};
+        teyitAdaylari = [];
         renderFamily(data.profil);
         updatePlanDropdown(data.profil);
         renderHealthProfile(data.profil);

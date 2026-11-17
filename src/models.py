@@ -396,6 +396,15 @@ class GeriBildirimRequest(BaseModel):
     yemek_adi: str = Field(..., min_length=1, max_length=500)
     kimin_icin: str = Field(default="kendim", min_length=1, max_length=128)
 
+
+class IlacTeyitRequest(BaseModel):
+    """Görev 74 (T10): profildeki tanınmayan ilaç kaydını, önerilen etken maddeyle değiştirme teyidi (yalnız o üye)."""
+
+    uye_id: str = Field(..., min_length=1, max_length=128)
+    girilen_ad: str = Field(..., min_length=1, max_length=200)
+    etken_madde: str = Field(..., min_length=1, max_length=200)
+
+
 class OgunDurumuRequest(BaseModel):
     """Yemek adı bilerek taşınmaz: öğün plandaki yuvasıyla (gün, öğün) tanınır."""
 

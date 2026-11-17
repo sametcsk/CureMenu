@@ -104,8 +104,8 @@
   "market": "unknown"
  },
  "süt:dondurma": {
-  "karar": "Emin değilim",
-  "market": "unknown"
+  "karar": "Kaçın",
+  "market": "avoid"
  },
  "süt:mercimek çorbası": {
   "karar": "Kaçın",
@@ -140,7 +140,7 @@
   "inceleme": true
  },
  "uretim:kolsisin:meyve suyu": {
-  "blok": false,
+  "blok": true,
   "inceleme": true
  },
  "uretim:linezolid:peynir": {

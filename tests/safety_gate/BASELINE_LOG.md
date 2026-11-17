@@ -885,3 +885,21 @@ Her satır `python -m tests.safety_gate.update_baseline` tarafından yazılır; 
   - [karar] BILGI: karar[kacin:gut_yokluk:Ciğer, soğan içermeyen]: yeni profil/vaka, tabanda yok
   - [karar] BILGI: karar[kacin:gut_yokluk:Ciğer, soğan ve sarımsak içermeyen]: yeni profil/vaka, tabanda yok
   - [hedef] BILGI: yeni yol başlatıldı: hedef
+
+## 2026-11-17 — Gorev 74 A1: alerji çözümü sıkılaştırması
+
+- HEAD: `b24d9d8`
+- Serbest bırakma / kural kararı: yok
+- Fikstür yenilendi: hayır
+- recipes: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- constraints: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- menu: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- medication: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- data: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- karar: gevşeme 0, fail-closed açılma 0, sıkılaşma 3, bilgi 0
+- sohbet: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- hedef: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+- llm_payload: gevşeme 0, fail-closed açılma 0, sıkılaşma 0, bilgi 0
+  - [karar] SIKILASMA: karar[süt:dondurma] karar: 'Emin değilim' -> 'Kaçın'
+  - [karar] SIKILASMA: karar[süt:dondurma] market: 'unknown' -> 'avoid'
+  - [karar] SIKILASMA: karar[uretim:kolsisin:meyve suyu] blok: False -> True

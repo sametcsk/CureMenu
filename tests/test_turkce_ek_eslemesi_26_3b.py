@@ -4,6 +4,15 @@ Teşhis (düzeltmeden önce, onaylı kurallı ilaçlar): 51 çekimli yazımın 3
 (.tmp/reports/g26_3b_teshis_once.md). Bu dosya açığın geri gelmesini yapısal olarak engeller.
 """
 import pytest
+
+
+@pytest.fixture(autouse=True)
+def _hibrit_kapali(monkeypatch):
+    """Görev 74: bu dosya KAPALI (bugünkü) davranışı kilitler; hibrit açık davranışı tests/test_hibrit_74.py'dedir."""
+    from src.config import settings
+
+    monkeypatch.setattr(settings, "HIBRIT_KATMAN", False)
+
 from test_menu_guvenli_liste import _snapshot, _tara
 
 from src.medical_knowledge.medication_rules import load_high_risk_medication_rules, match_rules

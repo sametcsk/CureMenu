@@ -7,6 +7,7 @@ Yol A: `check_medication_food_safety` (karar seviyesi + kural kimliği = mesaj a
 Yol B: `profile_matches_medication` (profil ilaç adı eşlemesi).
 """
 
+from src.medical_knowledge.normalizer import canonical_medication_name
 import json
 from pathlib import Path
 
@@ -124,7 +125,10 @@ def test_karar_yolu_birebir_ayni():
                 eski_seviye, eski_kurallar = eski
             if [seviye, kurallar] == [eski_seviye, eski_kurallar]:
                 continue
-            assert ilac in LEVOTIROKSIN_YAZIMLARI, (ilac, yemek, "levotiroksin dışında fark yok")
+            # Görev 74: anahtarsız 3 kural taslak sayıldı → warfarin/levotiroksin/siprofloksasin yazımlarında eşleşmeyen besin
+            # "safe" → "unknown" (yalnız SIKILAŞMA; aşağıdaki gevşeme denetimi aynen). Onay kaydı uydurulmadı.
+            assert (ilac in LEVOTIROKSIN_YAZIMLARI
+                    or canonical_medication_name(ilac) in {"warfarin", "levothyroxine", "ciprofloxacin"}), (ilac, yemek, "fark yok")
             yeni_kimlikler = {k for k, _ in kurallar}
             assert {tuple(k) for k in eski_kurallar} <= {tuple(k) for k in kurallar}, (ilac, yemek, "eski kural kaybolamaz")
             assert yeni_kimlikler - {k for k, _ in eski_kurallar} <= G36_KURALLAR, (ilac, yemek)

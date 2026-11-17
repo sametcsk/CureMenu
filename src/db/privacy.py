@@ -48,6 +48,8 @@ KVKK_TABLO_SINIFI: dict[str, tuple[str, str | None, str]] = {
     "verified_recipes": (HARIC, None, "Doğrulanmış tarif kataloğu; kullanıcı verisi değil."),
     "expert_rules": (HARIC, None, "Uzman kural kataloğu; kullanıcı verisi değil."),
     "icd11_cache": (HARIC, None, "Dış sözlük önbelleği; kullanıcı verisi değil."),
+    "bilgi_onbellegi": (HARIC, None, "Görev 74: yemek adı/etken madde anahtarlı genel içerik önbelleği; hesaba bağlı değil."),
+    "bosluk_sayaci": (HARIC, None, "Görev 74: aylık kural boşluğu sayacı; yalnız besin adı ve skaler, hesaba bağlı değil."),
 }
 
 

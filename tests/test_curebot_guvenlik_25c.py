@@ -84,7 +84,7 @@ def test_kural_yoksa_onay_degil_notu_ve_teyitli_ad_emin_degilim():
 
 
 def test_bilinmeyen_ilac_emin_degilim_verir():
-    assert _karar({"hastaliklar": [], "alerjiler": [], "ilaclar": ["Lisinopril"]}, "muz") == {"muz": EMIN_DEGIL}
+    assert _karar({"hastaliklar": [], "alerjiler": [], "ilaclar": ["Tansiyon ilacı"]}, "muz") == {"muz": EMIN_DEGIL}  # Görev 74: Lisinopril RxNorm'da kimliği belli (kuralsız → Dikkat)
 
 
 def test_kart_gerekcesinde_ic_etiket_yok():

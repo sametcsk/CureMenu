@@ -1280,7 +1280,7 @@ def test_chat_glutensiz_makarna_yogurtlu_sos_sut_alerjisini_yakalar_gluteni_yanl
         "Gluten Free Pasta Dairy Test",
         hastaliklar=["çölyak", "IBS"],
         alerjiler=["inek sütü proteini"],
-        ilaclar=["metformin", "levotiroksin"],
+        ilaclar=["metformin"],  # Görev 74: levotiroksin taslak sayılınca "glutensiz makarna" kartı da çıkar; test sütü sınar
     )
 
     async def should_not_run(_state):

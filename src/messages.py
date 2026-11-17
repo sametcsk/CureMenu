@@ -559,6 +559,20 @@ KAYNAK_STANDART_TARIF = "Standart tarif ({durum})"  # tarifin `durum` alanı (da
 # Kurucu kararı (15 Kas 2026): uzman onayı olmayan alerji/intolerans kuralında etiket kullanıcının kaydına dayanır;
 # anahtar kuralın `kisit_turu` alanıdır (src/rules/food_constraints.json). Onay iddiası yok, "taslak" da gösterilmez.
 KAYNAK_KAYIT_ETIKETLERI = {"alerji": "Alerji kaydına göre", "intolerans": "İntolerans kaydına göre"}
+# Görev 74 Aşama 1 adım 3 (hibrit açıkken): ilacın kuralı yok ya da kuralları onay bekliyor ve bu besinle eşleşmedi.
+# Notlar ADSIZ (ilaç adı taşımaz: kart LLM'e de gider); seviye söylemez, doz/ilaç değişikliği önermez.
+KAYNAK_GENEL_BILGI = "Genel bilgi"
+#   Kurucu kararı (16 Kas 2026): kartta "Kayıtlı kısıt bulunmadı" okunmaz; seviye "Dikkat", ilk cümle başlık işlevi görür.
+KURALSIZ_ILAC_NOTU = (
+    "İlaç kaydın var, bu yemek için kayıtlı kural yok. Bu bir onay değildir: kullandığın ilaçlardan biri için kural "
+    "tabanımızda besin etkileşimi kuralı bulunmuyor. İlacın besinlerle etkileşimini eczacına ya da hekimine sor."
+)
+TASLAK_ILAC_GENEL_NOTU = (
+    "İlaç kaydın var, bu yemek için onaylı kural yok. Bu bir onay değildir: kullandığın ilaçlardan birinin besin "
+    "etkileşimi kuralları henüz uzman onayından geçmedi ve bu yemek o kurallarla eşleşmedi. Eczacına ya da hekimine sor."
+)
+ILAC_TEYIT_GECERSIZ = "Bu eşleme kaydedilemedi: yalnız önerdiğimiz etken maddeyi, profilindeki kayıt için onaylayabilirsin."
+ILAC_TEYIT_KAPALI = "İlaç adı eşleme şu anda kullanılamıyor."
 KARTLAR_ORTAK_NOT = "Bu kararların hepsi için geçerli: {notlar}"
 KARTLAR_KISMI_NOT = "{yemekler} için: {notlar}"
 
@@ -592,7 +606,7 @@ def karar_kisa_cevabi(kartlar: list[dict]) -> str:
     for k in kartlar:
         # Görev 62 K4: metin tek kanal (kart olayı tekrar gönderilmez) → kartın TÜM gerekçeleri (taslak/eczacı notu dahil).
         gerekce = " ".join(dict.fromkeys(g for g in k["gerekce"] if g))
-        satirlar.append(f"- **{k['yemek']}: {k['karar']}**" + (f" — {gerekce}" if gerekce else ""))
+        satirlar.append(f"- **{k['yemek']}: {k.get('baslik') or k['karar']}**" + (f" — {gerekce}" if gerekce else ""))
     # İlaç dipnotu (M10, AYNEN) ve kombinasyon notu profile bağlı (her kartta aynı) → bir kez. `tur_sorulmali` arayüz
     # bayrağıdır; içeriği ilgili yemeğin gerekçesinde zaten var (FISTIK_TURU_BELIRTILMEMIS / INTOLERANS_TUR_SOR).
     notlar = dict.fromkeys(n for k in kartlar for n in (*k.get("ilac_dipnotlari", ()), *k.get("kombinasyon_notlari", ())) if n)
@@ -658,3 +672,15 @@ CUREBOT_V2_ARACSIZ = (
 CUREBOT_V2_EMIN_DEGIL_EKI = (
     "Bu konuda kesin bir değerlendirme yapamıyorum; kişisel karar için lütfen doktorunuza veya diyetisyeninize danışın."
 )
+
+# Görev 74 Aşama 1 adım 4: kural tabanında olmayan yemek için tipik içerik (model yalnız ekler; seviyeyi motor verir).
+TIPIK_ETIKETI = "Tipik tarife göre (otomatik)"
+TIPIK_ALERJEN_KACIN = "Tipik tarife göre bu yemekte {grup} bulunur; kayıtlı alerjin nedeniyle uzak dur."
+TIPIK_ALERJEN_TEYIT = "İçinde {grup} olabilir, sor; içeriği teyit etmeden tüketme."
+
+# Görev 74 A1 madde 2: kuralsız ama tanınan ilaç — model yalnız etken madde adıyla taslak besin listesi üretir (onaylı kural değil).
+TEYIT_BASLIGI = "İçinde kayıtlı kısıtınla çakışan bir malzeme olabilir, sor"  # teyit kaynaklı kartın başlığı ("Emin değilim" değil)
+ILAC_BESIN_TASLAK_ETIKETI = "Taslak kural (otomatik)"
+ILAC_BESIN_TASLAK_DIKKAT = "Kullandığın ilaçlardan biriyle bu besin için bilinen bir etkileşim var; eczacına ya da hekimine danış."
+ILAC_BESIN_TASLAK_KACIN = "Kullandığın ilaçlardan biriyle bu besin için bilinen bir etkileşim var; uzak dur, eczacına ya da hekimine danış."
+ILAC_BESIN_KAYIT_YOK_NOTU = "İlacın için kayıtlı besin kuralı yok, eczacına danış."
