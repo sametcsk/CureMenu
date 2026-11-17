@@ -214,3 +214,7 @@ Gerçek kullanıcıya açılmadan önce hepsi kapanmalı. Kaynak: `docs/operasyo
 - **14 dosyanın hepsinde aynı ilk hata satırı:** `E   ImportError: cannot import name 'SABIT_GUN' from 'conftest' (...\tests\e2e\conftest.py)`
 - **Dosyalar:** `tests/sozlesme/test_oneri_guvenlik.py`, `tests/test_budget_api.py`, `tests/test_budget_mineraller.py`, `tests/test_budget_tarih_aciklama.py`, `tests/test_curebot_v2_25d5.py`, `tests/test_curebot_v2_ajan.py`, `tests/test_curebot_v2_araclar.py`, `tests/test_curebot_v2_degismezler.py`, `tests/test_haftalik_sodyum_dilim.py`, `tests/test_llm_gunluk_tavan.py`, `tests/test_macro_cift_sayim.py`, `tests/test_ogun_tarih_kopya.py`, `tests/test_sinir_kaynagi.py`, `tests/test_sodyum_alt_sinir.py`.
 - **Not (gözlem, kök neden değil):** `conftest` adı `tests/e2e/conftest.py`'ye çözülüyor; kök neden araştırılmadı.
+
+## Borç — Görev 74 A1: paketli ürün "eser miktarda içerebilir" uyarısı H12 adlarında yok (kurucu, 17 Kas 2026)
+- **Bulgu:** H12 onaylı tek bileşenli adlarda (zeytinyağı, bal, tarçın…) kart "kısıt yok" verir; paketli market ürününde etiketteki "eser miktarda … içerebilir" uyarısı bu yolda görünmez (içerik yalnız ad üzerinden çözülür).
+- **Çözüm yolu:** barkod/etiket okuma (ayrı görev). O zamana dek bilinen sınır.
