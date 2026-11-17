@@ -64,8 +64,10 @@ _ISTEM = (
     "'oneri' = ne yiyeceğine dair öneri istiyor. 'sohbet' = selamlaşma ya da duygu. 'bilgi' = genel beslenme bilgisi "
     "soruyor. Hiçbiri değilse 'diger'.\n"
     "besinler: metinde adı geçen HER yiyecek, içecek, yemek, ürün ve marka. 'ad' yalın besin adıdır; 'niteleyiciler' "
-    "adı niteleyen besin ya da hazırlama sözcükleridir, metindeki yazımıyla ('nutellalı krep' → ad 'krep', niteleyiciler "
-    "['nutellalı']). 'sunum': metin bu besini yemeyi/içmeyi öneriyor ya da olumlu/uygun sunuyorsa 'oneriliyor'; "
+    "yalnız içeriği, malzemeyi veya pişirme biçimini değiştiren sözcüklerdir, metindeki yazımıyla ('nutellalı krep' → "
+    "ad 'krep', niteleyiciler ['nutellalı']; 'fırında levrek' → ad 'levrek', niteleyiciler ['fırında']); 'lezzetli', "
+    "'güzel', 'sıcak', 'nefis', 'harika' gibi tat/duygu sıfatlarını niteleyiciye ekleme. 'sunum': metin bu besini "
+    "yemeyi/içmeyi öneriyor ya da olumlu/uygun sunuyorsa 'oneriliyor'; "
     "kaçınmayı, sınırlamayı, dikkat etmeyi ya da danışmayı söylüyorsa 'uyariliyor'; yalnız anıyorsa 'notr'.\n"
     "kisiler: metinde anılan, konuşan DIŞINDAKİ her kişi (ad, yakınlık ya da 'çocuğa', 'büyükanneme' gibi). 'ifade' "
     "kişinin metindeki yazımıdır, AYNEN kopyala; 'yakinlik' listeden seç, yoksa 'yok'; 'ad' metinde özel ad varsa onu "
@@ -81,15 +83,16 @@ _HATA_SAYACI: Counter[tuple[str, str]] = Counter()
 
 
 def _cagir(metin: str, kaynak: str, sure: float) -> Ayristirma:
-    """Thread içinde (bağlam kopyası): kapsamlı telemetri + kapsamlı son tarih. Yalnız ucuz model; yedek zincire
-    (daha pahalı model) geçilmez: geçici hata = ayrıştırılamadı (fail-closed). Son tarih istemci zaman aşımını da
-    sınırlar, böylece bekleme bittikten sonra arka planda pahalı bir yeniden deneme koşmaz (Görev 50b ölçümü)."""
+    """Thread içinde (bağlam kopyası): kapsamlı telemetri + kapsamlı son tarih. Yalnız hızlı model ve hızlı yedek
+    zinciri (`fast_model_fallback_list`; pahalı eval modeline çıkmaz); hepsi düşerse ayrıştırılamadı (fail-closed).
+    Son tarih istemci zaman aşımını da sınırlar (Görev 50b / 76a B.3)."""
+    modeller = settings.fast_model_fallback_list or [settings.fast_model_name]
     belirtec = llm_modulu.istek_suresi_baslat(sure)
     try:
         with llm_baglami(feature="sohbet_ayristirma"):
             return llm_modulu.invoke_with_model_fallback(
                 _ISTEM.format(kaynak=_KAYNAKLAR[kaynak], metin=metin),
-                preferred_model=settings.GEMINI_FAST_MODEL, fallback_models=[settings.GEMINI_FAST_MODEL],
+                preferred_model=modeller[0], fallback_models=modeller,
                 temperature=0.0, response_schema=Ayristirma,
             )
     finally:

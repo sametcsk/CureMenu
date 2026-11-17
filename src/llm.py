@@ -5,6 +5,7 @@ All modules import model instances and helpers from here so model changes,
 fallbacks and response parsing stay consistent across text, vision and fast chat.
 """
 
+import asyncio
 import json
 import time
 from collections.abc import Iterable
@@ -12,7 +13,10 @@ from contextvars import ContextVar
 from functools import lru_cache
 from typing import TYPE_CHECKING, Any
 
+import httpx
 from dotenv import load_dotenv
+from langchain_core.messages import AIMessage, BaseMessage
+from langchain_core.utils.function_calling import convert_to_openai_tool
 from pydantic import BaseModel, ValidationError
 
 from src.config import settings
@@ -29,14 +33,143 @@ load_dotenv()
 logger = get_logger(__name__)
 
 
-def build_llm(model_name: str, temperature: float = 0.7, timeout: float | None = None) -> "ChatGoogleGenerativeAI":
-    """Create a Gemini chat model for one role.
+def _openai_strict_schema(schema: dict) -> dict:
+    """OpenAI strict `json_schema` için her object düğümüne `additionalProperties: False` ve tam `required` ekler."""
+    out = dict(schema)
+    if out.get("type") == "object":
+        props = out.get("properties") or {}
+        out["properties"] = {k: _openai_strict_schema(v) for k, v in props.items()}
+        out["required"] = list(props.keys())
+        out["additionalProperties"] = False
+    elif "items" in out and isinstance(out["items"], dict):
+        out["items"] = _openai_strict_schema(out["items"])
+    return out
+
+
+def _evren_mesajlar(payload: Any) -> list[dict]:
+    """LangChain mesajlarını / string'ini OpenAI `/chat/completions` biçimine çevirir."""
+    if isinstance(payload, str):
+        return [{"role": "user", "content": payload}]
+    if not isinstance(payload, (list, tuple)):
+        return [{"role": "user", "content": str(payload or "")}]
+    sonuc: list[dict] = []
+    for m in payload:
+        if isinstance(m, dict):
+            sonuc.append(m)
+        elif isinstance(m, tuple) and len(m) == 2:
+            rol = {"human": "user", "ai": "assistant"}.get(m[0], m[0])
+            sonuc.append({"role": rol, "content": m[1]})
+        elif isinstance(m, BaseMessage):
+            tip = getattr(m, "type", "human")
+            rol = {"human": "user", "ai": "assistant", "system": "system", "tool": "tool"}.get(tip, "user")
+            satir: dict[str, Any] = {"role": rol, "content": m.content}
+            if tip == "tool":
+                satir["tool_call_id"] = getattr(m, "tool_call_id", "")
+            elif tip == "ai" and getattr(m, "tool_calls", None):
+                satir["content"] = m.content or None
+                satir["tool_calls"] = [
+                    {"id": tc.get("id") or f"tc_{i}", "type": "function",
+                     "function": {"name": tc["name"], "arguments": json.dumps(tc.get("args") or {}, ensure_ascii=False)}}
+                    for i, tc in enumerate(m.tool_calls)
+                ]
+            sonuc.append(satir)
+        else:
+            sonuc.append({"role": "user", "content": str(m)})
+    return sonuc
+
+
+class _EvrenStructuredWrapper:
+    def __init__(self, chat_model: "_EvrenChatModel", schema: dict):
+        self._model = _EvrenChatModel(
+            chat_model.model_name, chat_model.temperature, chat_model.timeout,
+            tools=chat_model._tools,
+            response_format={"type": "json_schema", "json_schema": {"name": "cikti", "strict": True, "schema": _openai_strict_schema(schema)}},
+        )
+
+    def invoke(self, payload):
+        raw = self._model.invoke(payload)
+        metin = parse_llm_response(raw)
+        try:
+            return {"raw": raw, "parsed": json.loads(metin), "parsing_error": None}
+        except Exception as exc:  # noqa: BLE001 — `_yapisal_sonuc` fail-closed StructuredOutputError fırlatır
+            return {"raw": raw, "parsed": None, "parsing_error": exc}
+
+
+class _EvrenChatModel:
+    """EVREN OpenAI-uyumlu HTTP istemcisi (`httpx` ile sıfır ek paket bağımlılığı; `invoke`/`ainvoke`/`bind_tools`/`with_structured_output`)."""
+
+    def __init__(self, model_name: str, temperature: float, timeout: float, *, tools=None, response_format=None):
+        self.model_name = model_name
+        self.temperature = temperature
+        self.timeout = timeout
+        self._tools = list(tools) if tools else None
+        self._response_format = response_format
+
+    def _istek_govdesi(self, payload: Any) -> dict:
+        govde: dict[str, Any] = {
+            "model": self.model_name,
+            "temperature": self.temperature,
+            "messages": _evren_mesajlar(payload),
+            "thinking": False,
+            "chat_template_kwargs": {"enable_thinking": False},
+        }
+        if self._tools:
+            govde["tools"] = [convert_to_openai_tool(t) for t in self._tools]
+        if self._response_format:
+            govde["response_format"] = self._response_format
+        return govde
+
+    def _yanittan_mesaj(self, veri: dict) -> AIMessage:
+        msg = ((veri.get("choices") or [{}])[0].get("message") or {})
+        araclar = []
+        for i, tc in enumerate(msg.get("tool_calls") or ()):
+            fn = tc.get("function") or {}
+            try:
+                argumanlar = json.loads(fn.get("arguments") or "{}")
+            except (TypeError, ValueError):
+                argumanlar = {}
+            araclar.append({"name": fn.get("name", ""), "args": argumanlar, "id": tc.get("id") or f"tc_{i}", "type": "tool_call"})
+        kullanim = veri.get("usage") or {}
+        in_tok, out_tok = int(kullanim.get("prompt_tokens") or 0), int(kullanim.get("completion_tokens") or 0)
+        return AIMessage(
+            content=msg.get("content") or "",
+            tool_calls=araclar,
+            usage_metadata={"input_tokens": in_tok, "output_tokens": out_tok, "total_tokens": int(kullanim.get("total_tokens") or in_tok + out_tok)},
+        )
+
+    def invoke(self, payload):
+        url = f"{settings.EVREN_BASE_URL.rstrip('/')}/chat/completions"
+        headers = {"Authorization": f"Bearer {settings.EVREN_API_KEY}", "Content-Type": "application/json"}
+        with httpx.Client(timeout=self.timeout) as client:
+            resp = client.post(url, headers=headers, json=self._istek_govdesi(payload))
+            resp.raise_for_status()
+            return self._yanittan_mesaj(resp.json())
+
+    async def ainvoke(self, payload):
+        return await asyncio.to_thread(self.invoke, payload)
+
+    def bind_tools(self, tools):
+        return _EvrenChatModel(self.model_name, self.temperature, self.timeout, tools=tools, response_format=self._response_format)
+
+    def with_structured_output(self, schema: dict, method: str = "json_schema", include_raw: bool = True):
+        return _EvrenStructuredWrapper(self, schema)
+
+
+def build_llm(model_name: str, temperature: float = 0.7, timeout: float | None = None) -> Any:
+    """Create a chat model for one role (Gemini or dev-only EVREN OpenAI-compatible gateway).
 
     `timeout` ve `max_retries` açıkça verilir; ikisi de kütüphane varsayılanından
     (`None` ve `6`) daraltır, yani sessizce doğru olmazlar. Gerekçe alanların
     yanında, `src/config.py` içinde duruyor. `timeout` verilirse (istek son tarihinin
     kalanı) ayardan küçük olan kullanılır.
     """
+    eff_timeout = min(settings.LLM_TIMEOUT_SECONDS, timeout) if timeout else settings.LLM_TIMEOUT_SECONDS
+    eff_retries = 0 if timeout else settings.LLM_MAX_RETRIES
+    if settings.evren_aktif and not str(model_name or "").startswith("gemini-"):
+        if settings.is_real_user_environment:
+            raise RuntimeError("Gerçek kullanıcı ortamında EVREN sağlayıcısı kullanılamaz.")
+        return _EvrenChatModel(model_name, temperature, eff_timeout)
+
     # Ağır içe aktarma (transformers+torch ~6 sn): ilk model kurulumunda yüklenir, uygulama açılışında değil (Görev 38-3).
     from langchain_google_genai import ChatGoogleGenerativeAI
 
@@ -44,9 +177,9 @@ def build_llm(model_name: str, temperature: float = 0.7, timeout: float | None =
         model=model_name,
         temperature=temperature,
         google_api_key=settings.GOOGLE_API_KEY,
-        timeout=min(settings.LLM_TIMEOUT_SECONDS, timeout) if timeout else settings.LLM_TIMEOUT_SECONDS,
+        timeout=eff_timeout,
         # Son tarih varken kütüphane içi yeniden deneme yok: süreyi aşabilir; geçici hatayı kapı yedek modelle yönetir.
-        max_retries=0 if timeout else settings.LLM_MAX_RETRIES,
+        max_retries=eff_retries,
     )
 
 
@@ -157,6 +290,8 @@ def invoke_with_model_fallback(
     """
     if tools and response_schema is not None:
         raise ValueError("tools and response_schema cannot be combined")
+    if settings.is_real_user_environment and settings.LLM_PROVIDER.strip().lower() == "evren":
+        raise RuntimeError("Gerçek kullanıcı ortamında EVREN sağlayıcısı kullanılamaz.")
     llm_izni_kontrol()  # KVKK (Görev 21c): yurt dışı rızası yoksa model ÇAĞRILMAZ, istemci bile kurulmaz
     gunluk_tavan_kontrol()  # Görev 28-2: günlük harcama tavanı aşıldıysa model ÇAĞRILMAZ (v1, v2, plan, görüntü: hepsi bu kapıdan geçer)
     payload = llm_payload_maskele(payload)  # KVKK: tek çıkış kapısı; yalnız LLM'e giden kopya maskelenir
@@ -186,8 +321,10 @@ def invoke_with_model_fallback(
                                                        include_raw=True)
             response = client.invoke(payload)
             raw = response.get("raw") if response_schema is not None else response
+            provider_name = "evren" if settings.evren_aktif and not str(model_name or "").startswith("gemini-") else "google"
             record_llm_usage(
                 model=model_name,
+                provider=provider_name,
                 latency_ms=int((time.perf_counter() - started) * 1000),
                 success=True,
                 retry_count=retry,
@@ -201,10 +338,12 @@ def invoke_with_model_fallback(
             last_error = error
             if _model_not_found(error):
                 retry += 1
-                logger.warning("Gemini model unavailable, trying fallback: %s", model_name)
+                logger.warning("LLM model unavailable, trying fallback: %s", model_name)
                 continue
+            provider_name = "evren" if settings.evren_aktif and not str(model_name or "").startswith("gemini-") else "google"
             record_llm_usage(
                 model=model_name,
+                provider=provider_name,
                 latency_ms=int((time.perf_counter() - started) * 1000),
                 success=False,
                 retry_count=retry,

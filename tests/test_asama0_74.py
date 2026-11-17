@@ -70,14 +70,15 @@ def _ortak_gerekce(kartlar) -> str:
 
 
 def test_kisa_cevapta_ortak_gerekce_bir_kez() -> None:
-    from src.messages import karar_kisa_cevabi
+    from src.messages import EMIN_DEGIL_YONLENDIRME_BASLIK, karar_kisa_cevabi
 
     kartlar = _ilacli_kartlar()
     ortak = _ortak_gerekce(kartlar)
     metin = karar_kisa_cevabi([k.sozluk() for k in kartlar])
     assert metin.count(ortak) == 1
     for k in kartlar:
-        assert f"**{k.yemek}: {k.karar}**" in metin  # her kartın kararı yerinde
+        baslik = EMIN_DEGIL_YONLENDIRME_BASLIK if k.karar == "Emin değilim" else k.karar
+        assert f"**{k.yemek}: {baslik}**" in metin  # Görev 76a B.5: "Emin değilim" yönlendirme başlığına döner
 
 
 def test_kart_olayinda_ortak_not_ayri_kart_karari_degismez() -> None:

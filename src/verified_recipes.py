@@ -96,6 +96,7 @@ def suz_tarifleri(
     fc = resolve_food_constraints_from_snapshot(snapshot)
     ilaclar = [*facts.medications, *fc.medication_food_constraints]
     kart_elenen = 0
+    malz_onbellegi: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {}
 
     uygun: list[dict] = []
     # limit=None: eleme kısıt katmanında yapılır, SQL tavanında değil. Varsayılan 100
@@ -112,8 +113,18 @@ def suz_tarifleri(
             continue  # conflicts with a registered allergy or restriction
         # Görev 53: kart tek karar kaynağı. Kaçın ya da kapsam/tür belirsiz malzemeli tarif havuzdan düşer;
         # diğer "Emin değilim" gerekçeleri tarifin uyarısı olur (açık uyarı, engel değil).
-        uretim = uretim_karari(fc, ilaclar, facts.diseases, malzemeler, malzeme_satiri=True)  # tohum yalnız yemek adı içindir
-        if uretim.engel:
+        if not ad_anahtari:  # tam katalog taramasında aynı malzeme 146 tarif boyunca yinelenir: çağrıyı tekilleştir
+            tekil = list(dict.fromkeys(str(m).strip() for m in malzemeler if m and str(m).strip()))
+            for m in tekil:
+                if m not in malz_onbellegi:
+                    tek = uretim_karari(fc, ilaclar, facts.diseases, [m], malzeme_satiri=True)
+                    malz_onbellegi[m] = (tek.engel, tek.uyari)
+            uretim_engel = tuple(dict.fromkeys(g for m in tekil for g in malz_onbellegi[m][0]))
+            uretim_uyari = tuple(dict.fromkeys(g for m in tekil for g in malz_onbellegi[m][1]))
+        else:
+            uretim = uretim_karari(fc, ilaclar, facts.diseases, malzemeler, malzeme_satiri=True)  # tohum yalnız yemek adı içindir
+            uretim_engel, uretim_uyari = uretim.engel, uretim.uyari
+        if uretim_engel:
             kart_elenen += 1
             continue
         yaklasik = _yaklasik_mi(recipe)
@@ -141,7 +152,7 @@ def suz_tarifleri(
             "icerik_kaynagi": recipe.get("icerik_kaynagi") or "",
             "yaklasik": yaklasik,
             "besin_kaynagi": recipe.get("besin_kaynagi"),
-            "uyarilar": [*uyarilar, *(result.get("found_warnings") or []), *uretim.uyari],
+            "uyarilar": [*uyarilar, *(result.get("found_warnings") or []), *uretim_uyari],
         })
         if limit is not None and len(uygun) >= limit:
             break

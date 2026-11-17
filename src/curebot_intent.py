@@ -485,8 +485,8 @@ def fallback_intent_plan(
     intent = "unknown_nutrition_related"
     if any(x in text for x in ("kahvalt", "sabah")):
         meal_context, intent = "breakfast", "meal_recommendation"
-    elif any(x in text for x in ("aksam", "ogun", "yemek", "sofra")):
-        meal_context, intent = "dinner", "meal_recommendation"
+    elif any(x in text for x in ("aksam", "ogle", "ogun", "yemek", "yemegi", "sofra")):
+        meal_context, intent = ("lunch" if "ogle" in text else "dinner"), "meal_recommendation"
     elif "tatli" in text:
         meal_context, intent = "dessert", "dessert_craving"
     elif "kahve" in text:
@@ -957,61 +957,41 @@ def generate_curebot_natural_answer(
     resolved_turn: ResolvedTurn | None = None,
     food_constraints=None,
     repair_feedback=None,
+    conversation_history: list[dict] | None = None,
 ) -> str:
     previous_context = _coerce_conversation_context(conversation_context)
     flags = {
-        "target_scope": snapshot.target_scope,
-        "subject_label": _subject_label(snapshot),
-        "allergy_present": bool(snapshot.allergies),
-        "disease_present": bool(snapshot.diseases),
+        "target_scope": snapshot.target_scope, "subject_label": _subject_label(snapshot),
+        "allergy_present": bool(snapshot.allergies), "disease_present": bool(snapshot.diseases),
         "medication_present": bool(snapshot.medications),
-        "allergy_categories": list(snapshot.allergies)[:8],
-        "disease_categories": list(snapshot.diseases)[:8],
+        "allergy_categories": list(snapshot.allergies)[:8], "disease_categories": list(snapshot.diseases)[:8],
         "medication_categories": list(snapshot.medications)[:8],
-        "preference_notes": [
-            redact_text(note, max_length=500)
-            for note in list(getattr(snapshot, "notes", ()) or ())[:3]
-        ],
+        "preference_notes": [redact_text(n, max_length=500) for n in list(getattr(snapshot, "notes", ()) or ())[:3]],
     }
     safe_message = _privacy_safe_user_message(user_message, snapshot)
     context_labels = previous_context.model_dump(exclude={"privacy_mode", "structured_findings"})
-    resolved_labels = (
-        resolved_turn.model_dump(exclude={"conversation_id", "target_profile_id"})
-        if resolved_turn is not None
-        else {}
-    )
-    # Central, deterministic food constraints (food terms only — never raw
-    # disease/allergy names). Same contract as the weekly plan / fridge / plan
-    # actions: the generator is TOLD which verified foods to avoid; it is never
-    # asked to do clinical reasoning.
+    resolved_labels = resolved_turn.model_dump(exclude={"conversation_id", "target_profile_id"}) if resolved_turn is not None else {}
+    recent_turns = [
+        f"{'Kullanıcı' if t.get('role') == 'user' else 'CureBot'}: "
+        f"{(_privacy_safe_user_message(t.get('content') or '', snapshot) if t.get('role') == 'user' else redact_text(t.get('content') or '', max_length=240)).replace(chr(10), ' ').strip()}"
+        for t in (conversation_history or ())[-16:] if str(t.get("content") or "").strip()
+    ]
+    # Central, deterministic food constraints (food terms only — never raw disease/allergy names).
     forbidden_terms = list(getattr(food_constraints, "hard_avoid_ingredients", ()) or ())
     caution_terms = list(getattr(food_constraints, "caution_ingredients", ()) or ())
     constraint_block = ""
     if forbidden_terms:
-        constraint_block += (
-            "\nABSOLUTE FORBIDDEN INGREDIENTS (deterministically verified from the profile; "
-            "never suggest these foods or anything derived from them): "
-            + ", ".join(str(t) for t in forbidden_terms)
-        )
+        constraint_block += "\nABSOLUTE FORBIDDEN INGREDIENTS (never suggest these foods or derivatives): " + ", ".join(str(t) for t in forbidden_terms)
     if caution_terms:
-        constraint_block += (
-            "\nUSE WITH CAUTION (prefer safe alternatives; only mention with an explicit caution): "
-            + ", ".join(str(t) for t in caution_terms)
-        )
-    if isinstance(repair_feedback, dict):
-        raw_reasons = repair_feedback.get("blocked_ingredients") or []
-    else:
-        raw_reasons = repair_feedback or []
+        constraint_block += "\nUSE WITH CAUTION (prefer safe alternatives; mention with explicit caution): " + ", ".join(str(t) for t in caution_terms)
+    raw_reasons = repair_feedback.get("blocked_ingredients") or [] if isinstance(repair_feedback, dict) else (repair_feedback or [])
     repair_reasons = [str(r) for r in raw_reasons if str(r or "").strip()]
     if repair_reasons:
-        constraint_block += (
-            "\nYOUR PREVIOUS DRAFT WAS BLOCKED by the deterministic safety check. "
-            "Do NOT repeat these foods; suggest a genuinely DIFFERENT and safe option instead: "
-            + "; ".join(repair_reasons)
-        )
+        constraint_block += "\nYOUR PREVIOUS DRAFT WAS BLOCKED by safety check. Do NOT repeat these foods; suggest a genuinely DIFFERENT safe option: " + "; ".join(repair_reasons)
     prompt = f"""You are CureBot, a warm Turkish nutrition decision-support assistant.
 Return only the final Turkish answer to the user.
 USER MESSAGE: {safe_message}
+RECENT CONVERSATION TURNS (masked): {chr(10).join(recent_turns) or "none"}
 INTENT PLAN: {intent_plan.model_dump_json(exclude={"reason"})}
 LOCAL CONVERSATION LABELS: {json.dumps(context_labels, ensure_ascii=False)}
 CANONICAL CURRENT TURN: {json.dumps(resolved_labels, ensure_ascii=False)}

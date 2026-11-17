@@ -10,6 +10,7 @@ from __future__ import annotations
 import pytest
 
 import src.llm as llm
+from src.messages import EMIN_DEGIL_YONLENDIRME_BASLIK
 from src.quality.besin_karari import EMIN_DEGIL
 from tests.sahte_ayristirici import oge, tablo_ayristirici
 from tests.test_sohbet_uygunluk_50b import _ayristirici, _olaylar, _uygunluk, llm_yok  # noqa: F401
@@ -31,7 +32,7 @@ def test_v1_uygunluk_sablonu_karti_bir_kez_metinde(client, llm_yok, monkeypatch)
     login_with_profile(client, "5555062401", "Tek Kanal", alerjiler=["fındık"])
     r = client.post("/api/chat", json={"mesaj": mesaj, "kimin_icin": "kendim"})
     assert r.status_code == 200
-    assert _metin(r.text).count("nutella: Emin değilim") == 1
+    assert _metin(r.text).count(f"nutella: {EMIN_DEGIL_YONLENDIRME_BASLIK}") == 1
     assert "nutella" not in [k["yemek"] for k in _kartlar(r.text)]
 
 
@@ -69,7 +70,7 @@ def test_v2_uygunluk_karti_bir_kez(client, monkeypatch):
     _ayristirici(monkeypatch, tablo_ayristirici({mesaj: _uygunluk(oge("nutella"))}))
     tb = _tb(client, "5555062403", "Vik Tek Kanal", alerjiler=["fındık"])
     s = calistir(tb, mesaj)
-    assert s.reply.count("nutella: Emin değilim") == 1
+    assert s.reply.count(f"nutella: {EMIN_DEGIL_YONLENDIRME_BASLIK}") == 1
     assert "nutella" not in [k.get("yemek") for k in s.kartlar]
 
 

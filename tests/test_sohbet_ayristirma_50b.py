@@ -40,9 +40,10 @@ def test_basarili_ayristirma_tek_kapi_ucuz_model_semali(monkeypatch):
     assert _ayristir() == beklenen
     assert len(cagrilar) == 1
     c = cagrilar[0]
-    assert c["response_schema"] is sa.Ayristirma and c["preferred_model"] == settings.GEMINI_FAST_MODEL
+    assert c["response_schema"] is sa.Ayristirma and c["preferred_model"] == settings.fast_model_name
     assert c["temperature"] == 0.0 and MESAJ in c["payload"]
-    assert c["fallback_models"] == [settings.GEMINI_FAST_MODEL]  # pahalı yedek modele geçilmez
+    # Görev 76a B.3 (Antigravity): ayrıştırıcı gerçek yedek zincirini alır, pahalı eval modeline çıkmaz.
+    assert c["fallback_models"] == settings.fast_model_fallback_list and settings.GEMINI_EVAL_MODEL not in c["fallback_models"]
 
 
 def test_cagri_kapsamli_son_tarih_tasir_ve_disari_sizmaz(monkeypatch):

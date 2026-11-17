@@ -65,11 +65,11 @@ def test_dikkat_adayi_motor_gerekcesini_tasir():
     _, havuz = _havuz(ilaclar=["warfarin"])
     dikkat = [a for a in havuz if a.karar == DIKKAT]
     assert dikkat and all(a.gerekce for a in dikkat)
-    assert normalize_catalog_text("ıspanak") in _adlar(dikkat)  # warfarin K vitamini kuralı (motor)
+    assert normalize_catalog_text("Çoban salata") in _adlar(dikkat)  # warfarin K vitamini kuralı (motor)
 
 
 def test_k_duyarlilik_motor_kisit_yok_derse_yasakli_havuza_girer(monkeypatch):
-    """Sözleşme gerçek kapıyı ölçüyor: kart her şeye "kısıt yok" derse fındık havuza girer (mutasyon)."""
+    """Sözleşme gerçek kapıyı ölçüyor: kart her şeye "kısıt yok" derse alerjenli yemek havuza girer (mutasyon)."""
     gercek = bk.besin_karari
 
     def gevsek(fc, ilaclar, hastaliklar, ad, **k):
@@ -77,8 +77,8 @@ def test_k_duyarlilik_motor_kisit_yok_derse_yasakli_havuza_girer(monkeypatch):
         return bk.KararKarti(kart.yemek, KISIT_YOK, (), ("rules:no_match",))
 
     monkeypatch.setattr(bk, "besin_karari", gevsek)
-    _, havuz = _havuz(alerjiler=["fındık"])
-    assert normalize_catalog_text("fındık") in _adlar(havuz)
+    _, havuz = _havuz(alerjiler=["süt"])
+    assert normalize_catalog_text("Poğaça (peynirli)") in _adlar(havuz)
 
 
 def test_sohbet_oneri_dosyasi_kayitli():

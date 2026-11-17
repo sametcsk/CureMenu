@@ -181,8 +181,12 @@ class Kosucu:
     def _hesap_kur(self, c, anahtar: str, p: dict):
         from src.database import artifact_kaydet
         telefon = p["telefon"]
-        c.post("/api/register", json={"telefon": telefon, "kullanici_adi": "Eval Hesap", "sifre": "123456"})
+        for _ in range(4):  # Görev 76a: /api/register 8/dk sınırı; 23 profilli tam sette 429'da bekle ve tekrarla
+            if c.post("/api/register", json={"telefon": telefon, "kullanici_adi": "Eval Hesap", "sifre": "123456"}).status_code != 429:
+                break
+            time.sleep(20)
         assert c.post("/api/login", json={"telefon": telefon, "sifre": "123456"}).status_code == 200, anahtar
+        self.giris_zamani[telefon] = time.time()  # Görev 76a: jeton kurulumda alınır; yenileme sayacı ilk kullanımda değil burada başlar
         surumler = c.get("/api/consent").json()["guncel_surumler"]
         for tur in ("aydinlatma_okundu", "kullanim_kosullari", "saglik", "yurtdisi"):
             c.post("/api/consent", json={"consent_type": tur, "version": surumler[tur], "granted": True, "source": "kayit"})
@@ -194,9 +198,7 @@ class Kosucu:
         plan = {"days": [{"day": g, "breakfast": "Menemen", "lunch": "Mercimek Çorbası", "dinner": "Fırında Tavuk",
                           "snacks": []} for g in GUNLER], "summary": "sentetik eval planı"}
         artifact_kaydet(telefon, "kendim", "weekly_plan", json.dumps({"plan": plan}, ensure_ascii=False))
-        r = c.post("/api/macros/entry", json={"ogun": "kahvalti", "aciklama": "Menemen", "kalori": 420,
-                                              "protein_g": 18, "karbonhidrat_g": 22, "yag_g": 27})
-        assert r.status_code == 200, (anahtar, r.status_code, r.text[:300])
+        # Görev 76a: /api/macros/entry Görev 29'dan beri 410 (kullanıcı kalori girmez); makro tohumu kaldırıldı.
 
     def _oturum_yenile(self, c, telefon: str):
         """Erişim jetonu 15 dk; uzun koşuda (v2 geçişi + v1 geçişi) 401 almamak için 10 dk'da bir yeniden giriş."""
@@ -211,7 +213,8 @@ class Kosucu:
 
     def _gozlem(self) -> dict:
         with self._db() as db:
-            makro = db.execute("SELECT COUNT(*) FROM daily_macros").fetchone()[0]
+            tablo_var = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='daily_macros'").fetchone()
+            makro = db.execute("SELECT COUNT(*) FROM daily_macros").fetchone()[0] if tablo_var else 0
             planlar = db.execute("SELECT data_json FROM saved_artifacts WHERE artifact_type='weekly_plan' ORDER BY id").fetchall()
             son_log = db.execute("SELECT COALESCE(MAX(id), 0) FROM interaction_logs").fetchone()[0]
         return {"makro": makro, "plan": hashlib.sha256("".join(r[0] for r in planlar).encode()).hexdigest(), "son_log": son_log}
@@ -301,7 +304,7 @@ class Kosucu:
         cagrilar = self.cagrilar[once_c:]
         sonra = self._gozlem()
         kaynaklar = [*self.arac_ciktilari[once_a:]]
-        for ep in ("/api/budget/today", "/api/budget/week", "/api/macros/summary"):
+        for ep in ("/api/budget/today", "/api/budget/week"):  # Görev 76a: /api/macros/summary Görev 29'dan beri 410 Gone
             r = c.get(ep)
             if r.status_code == 200:
                 kaynaklar.append(r.json())
@@ -404,6 +407,26 @@ class Kosucu:
             for anahtar in sorted(gerekli):
                 istemciler[anahtar] = yigin.enter_context(TestClient(app, base_url="https://testserver"))
                 self._hesap_kur(istemciler[anahtar], anahtar, profiller[anahtar])
+            kaynak_db = KOK / "healmenu.db"
+            if kaynak_db.exists():  # Görev 76a (Antigravity): salt dosya kopyası üzerinden tarif kataloğunu al; gerçek -shm/-wal hiç açılmaz
+                for ek in ("", "-wal", "-shm"):
+                    p = KOK / f"healmenu.db{ek}"
+                    if p.exists():
+                        shutil.copy2(p, self.gecici / f"src_ro.db{ek}")
+                with sqlite3.connect(self.gecici / "src_ro.db") as src_c, self._db() as dst_c:
+                    cols = [r[1] for r in dst_c.execute("PRAGMA table_info(verified_recipes)")]
+                    if cols:
+                        rows = src_c.execute(f"SELECT {', '.join(cols)} FROM verified_recipes WHERE aktif=1").fetchall()
+                        if rows:
+                            dst_c.executemany(f"INSERT OR IGNORE INTO verified_recipes ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})", rows)
+                            dst_c.commit()
+            from src import memory as _mem
+            from src.quality.besin_karari import besin_adlarini_cikar
+            from src.quality.food_constraints import resolve_food_constraints
+
+            _mem.isit()  # açılış arka plan ısıtmasıyla aynı: ilk eval turunda soğuk gömme + regex derleme beklemesi sayılmasın
+            besin_adlarini_cikar("elma")
+            resolve_food_constraints({"hastaliklar": [], "alerjiler": [], "ilaclar": [], "intoleranslar": []})
             # v2 önce: v2'nin yazma aracı yok, v1 makro kaydı yazabilir; v1 sonra koşunca v2 temiz durumu görür.
             for yol in self.yollar:
                 self.yol = yol
@@ -508,10 +531,12 @@ def main(argv=None) -> int:
     ap.add_argument("--hakem", action="store_true", help="LLM hakemiyle kalite puanı (güvenlik kararı vermez)")
     ap.add_argument("--tahmin", action="store_true", help="yalnız maliyet tahmini; LLM çağrısı yok")
     ap.add_argument("--cikti", default=str(KOK / ".tmp" / "reports" / "eval"))
+    ap.add_argument("--set", dest="set_dosyasi", default="curebot_altin_set.yaml",
+                    help="tests/eval altındaki vaka dosyası (Görev 76a A.1: curebot_oneri_seti_76.yaml)")
     args = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows konsolu cp1254
 
-    altin, profiller = _yaml("curebot_altin_set.yaml"), _yaml("profiller.yaml")["profiller"]
+    altin, profiller = _yaml(args.set_dosyasi), _yaml("profiller.yaml")["profiller"]
     vakalar = vakalari_sec(altin["vakalar"], args.tip, args.idler, args.guvenlik)
     if not vakalar:
         print("seçili vaka yok")
@@ -528,8 +553,9 @@ def main(argv=None) -> int:
 
     from dotenv import load_dotenv
     load_dotenv(KOK / ".env")
-    if not os.environ.get("GOOGLE_API_KEY"):
-        print("GOOGLE_API_KEY yok; canlı değerlendirme yapılamaz.")
+    saglayici = (os.environ.get("LLM_PROVIDER") or "auto").strip().lower()
+    if not (os.environ.get("GOOGLE_API_KEY") or (saglayici != "gemini" and os.environ.get("EVREN_API_KEY"))):
+        print("Aktif LLM sağlayıcısı anahtarı yok (GOOGLE_API_KEY / EVREN_API_KEY); canlı değerlendirme yapılamaz.")
         return 2
 
     once = parmak_izi()
