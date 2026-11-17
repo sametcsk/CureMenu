@@ -93,14 +93,12 @@ def test_grocery_health_safe_item():
 
 
 def test_grocery_health_icerigi_bilinmeyen_urun_alerjide_unknown():
-    """Görev 50 (D-001): zeytinyağı katalogda yok (yalnız besin haritasında); fıstık alerjisinde "safe" değil
-    "unknown" — bilinçli fazla temkin (kurucu kararı, 2026-11-11)."""
-    result = assess_item_health(
-        "Zeytinyağı",
-        allergies=["fıstık"],
-        diseases=["diyabet"],
-    )
+    """Görev 50 (D-001): katalogda olmayan ürün fıstık alerjisinde "safe" değil "unknown" — bilinçli fazla temkin
+    (kurucu kararı, 2026-11-11). Görev 74 A1 (kurucu kararı 17 Kas 2026): zeytinyağı H12 onaylı tek bileşen → safe;
+    "unknown" örneği onaysız bir ürünle (sumak) korunur."""
+    result = assess_item_health("Sumak", allergies=["fıstık"], diseases=["diyabet"])
     assert result.status == "unknown"
+    assert assess_item_health("Zeytinyağı", allergies=["fıstık"], diseases=["diyabet"]).status == "safe"
 
 
 def test_grocery_health_empty_profile():

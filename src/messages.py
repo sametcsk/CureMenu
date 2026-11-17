@@ -105,6 +105,7 @@ MENU_NOTU = (
 MENU_AD_OKUNAMADI = "Adı okunamayan yemek"
 MENU_GEREKCE_TAHMIN ="İçerik menüde yazmıyor, yemek adından tahmin edildi."
 MENU_GEREKCE_DOGRULANAMADI = "Malzemeleri belirlenemedi."
+MENU_GEREKCE_ALERJI_TEYIT = "Restoran yemeğinin hazırlanışı (sos, yağ, çapraz bulaşma) bilinmiyor; alerjin için garsona teyit ettirin."
 MENU_GEREKCE_KISIT = "Profilinizdeki bir kısıtla uyuşmuyor."
 MENU_GEREKCE_DIKKAT = "Profilinizdeki bir dikkat notuyla ilgili olabilir."
 MENU_GEREKCE_ILAC_BELIRSIZ = "Emin değilim: kayıtlı ilacınızın bu yemekle etkileşimi doğrulanamadı; hekim veya eczacınıza danışın."

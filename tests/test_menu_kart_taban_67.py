@@ -61,14 +61,16 @@ def test_50d_istisnasi_kalkti_zeytinyagi_alerjili_profilde_uygun_degil(monkeypat
 
 
 def test_74_a1_acik_mod_limon_h12_ve_limon_alerjisi(monkeypatch):
-    """Görev 74 A1 (hibrit AÇIK): süt alerjisi + limon (H12 onaylı tek bileşen) = uygun (kısıt yok); zeytinyağı H12 değil
-    → teyit; limon alerjisi + limon = Kaçın (besin adı alerjisi artık çözülür, madde 3)."""
+    """Görev 74 A1 (hibrit AÇIK): süt alerjisi + limon ve zeytinyağı (H12 onaylı tek bileşen; zeytinyağı 17 Kas 2026 ek onayı)
+    = uygun (kısıt yok); onaysız ürün (sumak) → teyit; limon alerjisi + limon = Kaçın (besin adı alerjisi artık çözülür, madde 3).
+    Menü yemeği tavanı ayrıdır: tests/test_menu_alerji_tavani_74.py."""
     from src.config import settings
     monkeypatch.setattr(settings, "HIBRIT_KATMAN", True)
     snap = PROFILLER["alerji_sut"]
     fc = _profil_kisitlari(snap)
     assert _kart_tavani(snap, fc, "limon", ["limon"]) == "uygun"
-    assert _kart_tavani(snap, fc, "zeytinyağı", ["zeytinyağı"]) == "teyit"
+    assert _kart_tavani(snap, fc, "zeytinyağı", ["zeytinyağı"]) == "uygun"
+    assert _kart_tavani(snap, fc, "sumak", ["sumak"]) == "teyit"
     limon = SimpleNamespace(diseases=(), allergies=("limon",), medications=(), intolerances=())
     assert _kart_tavani(limon, _profil_kisitlari(limon), "limon", ["limon"]) == "kacin"
 

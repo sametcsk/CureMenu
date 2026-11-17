@@ -10,12 +10,12 @@ from src.logger import get_logger
 from src.messages import (
     MENU_ANALIZ_DOGRULANAMADI, MENU_TEKNIK_HATA, MENU_BOLUM_BASLIKLARI, MENU_BOS, MENU_DOGRULANAMADI_ACIKLAMA,
     MENU_AD_OKUNAMADI, MENU_DOGRULANAMADI_BASLIK, MENU_GEREKCE_DIKKAT, MENU_GEREKCE_DOGRULANAMADI, MENU_GEREKCE_KISIT,
-    ICERIK_BELIRSIZ_MESAJI, INTOLERANS_LISTE_DISI, MENU_GEREKCE_ILAC_BELIRSIZ, MENU_GEREKCE_MODEL, MENU_GEREKCE_OLASI, MENU_GEREKCE_TAHMIN,
+    ICERIK_BELIRSIZ_MESAJI, INTOLERANS_LISTE_DISI, MENU_GEREKCE_ALERJI_TEYIT, MENU_GEREKCE_ILAC_BELIRSIZ, MENU_GEREKCE_MODEL, MENU_GEREKCE_OLASI, MENU_GEREKCE_TAHMIN,
     MENU_GEREKCE_YOKLUK, MENU_NOTU, ILAC_TANINMADI_MENU, cozumsuz_profil_mesaji, garson_sorusu,
 )
 from src.models import MenuAnalizi, MenuSonucu, MenuSonucYemegi, MufettisKarari
 from src.presentation import klinik_sayilari_temizle
-from src.quality.besin_karari import DIKKAT, EMIN_DEGIL, KACIN, besin_karari
+from src.quality.besin_karari import DIKKAT, EMIN_DEGIL, KACIN, alerji_profili, besin_karari
 from src.quality.food_constraints import alerji_icerik_belirsiz, resolve_food_constraints
 from src.quality.ingredient_catalog import normalize_catalog_text
 from src.quality.llm_constraints import llm_kisit_ozeti
@@ -244,11 +244,14 @@ def menu_yapisal_analiz(ham_metin: str, snapshot) -> MenuSonucu:
         # G4a-ek: belirsiz yemek adı ("kebap" marinesi) kısıtlı malzemeyi sıkça içerir -> en iyi "teyit".
         olasi = any(contains_positive_food_mention("\n".join(parcalar), t) for t in fc.teyit_ingredients)
         aday_mufettis = indirmeler.get(sira, "uygun")
+        # Görev 74 A1 (kurucu kararı 17 Kas 2026): alerji alanı doluysa restoran yemeği en iyi "teyit" (hazırlanış/çapraz bulaşma
+        # menüden bilinmez). Tavan kartın "Emin değilim"ine dolaylı bağlı değildir; H12 malzeme çözümünü etkiler, bunu kaldırmaz.
+        alerji_tavani = alerji_profili(fc)
         belirsiz = alerji_icerik_belirsiz(snapshot.allergies, malzemeler)
         # Görev 67 (bağımsız inceleme O1): sıra değişti (teyit > dikkatli); dikkat ve teyit nedeni birlikteyse en kötüsü.
         aday_det = "kacin" if ihlaller or belirsiz else "dogrulanamadi" if not malzemeler or ad == MENU_AD_OKUNAMADI else _en_kotu(
             "dikkatli" if dikkat else "uygun",
-            "teyit" if kaynak_beyan == "tahmin" or olasi or ilac_belirsiz or yokluk_belirsiz or fc.liste_disi_belirsiz else "uygun")
+            "teyit" if kaynak_beyan == "tahmin" or olasi or ilac_belirsiz or yokluk_belirsiz or fc.liste_disi_belirsiz or alerji_tavani else "uygun")
         tavan = _kart_tavani(snapshot, fc, y.ad, malzemeler)  # Görev 51: kart tek karar kaynağı, yalnız yükseltir
         tavan_yukseltti = SINIF_SIRASI.index(tavan) > SINIF_SIRASI.index(aday_det)
         aday_det = _en_kotu(aday_det, tavan)
@@ -269,7 +272,7 @@ def menu_yapisal_analiz(ham_metin: str, snapshot) -> MenuSonucu:
             gerekce = MENU_GEREKCE_DIKKAT
         elif aday_det == "teyit":
             gerekce = (MENU_GEREKCE_OLASI if olasi or tavan_yukseltti else MENU_GEREKCE_TAHMIN if kaynak_beyan == "tahmin"
-                       else MENU_GEREKCE_YOKLUK if yokluk_belirsiz else "")
+                       else MENU_GEREKCE_YOKLUK if yokluk_belirsiz else MENU_GEREKCE_ALERJI_TEYIT if alerji_tavani else "")
             if dikkat:  # 2. tur O1: teyit seviyesine çıkan Dikkat nedeni gerekçeden düşmez
                 gerekce = f"{gerekce} {MENU_GEREKCE_DIKKAT}".strip()
         elif llm_yukseltti:

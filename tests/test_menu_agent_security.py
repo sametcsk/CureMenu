@@ -88,7 +88,8 @@ def test_malzemesiz_yemek_dogrulanamadi():
 
 def test_mufettis_yalniz_asagi_indirir():
     karar = MufettisKarari(indirmeler=[MufettisIndirmesi(sira=0, sinif="dikkatli")])
-    sonuc, _ = _analiz(COLYAK, _yemek("Izgara Somon", ["somon"]), _yemek("Çorba", ["sebze"], sinif="kacin"),
+    # Görev 74 A1: alerjili profilde menü tavanı en az "teyit" (test_menu_alerji_tavani_74); müfettiş mekaniği alerjisiz profilde sınanır.
+    sonuc, _ = _analiz(BOS, _yemek("Izgara Somon", ["somon"]), _yemek("Çorba", ["sebze"], sinif="kacin"),
                        karar=karar)
     assert _sinif(sonuc, "Izgara Somon") == "dikkatli"
     assert _sinif(sonuc, "Çorba") == "kacin", "model 'kacin' dediyse hiçbir katman yukarı taşımaz"
