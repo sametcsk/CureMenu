@@ -48,7 +48,7 @@ from src.medical_knowledge.medication_rules import kural_metni
 from src.medical_knowledge.safety_checker import check_medication_food_safety, medication_safety_events
 from src.quality.rule_engine import RuleEngine
 from src.quality.besin_karari import KISIT_YOK, kayitli_plan_denetimi_profil, olumlu_besin_adlari, uretim_karari
-from src.verified_recipes import guvenli_dogrulanmis_tarif
+from src.verified_recipes import guvenli_dogrulanmis_tarif, plan_havuzu_yeterli_mi, plan_tarif_havuzu
 from src.quality.food_constraints import generate_with_safety_repair, otomatik_uretim_engeli, resolve_food_constraints_from_snapshot
 from src.quality.llm_constraints import llm_kisit_metni, llm_kisit_ozeti
 from src.quality.evidence import SafetyFinding, bulgu_satirlari, coerce_finding
@@ -633,6 +633,8 @@ async def weekly_plan(request: Request, req: HaftalikPlanRequest, bg_tasks: Back
     # kota kapısının tam yeri burası.
     kota_tuket_veya_reddet(account_id, "plan", db)
     hard_avoid = list(food_constraints.hard_avoid_ingredients)
+    aday_tarifler = await run_in_threadpool(plan_tarif_havuzu, snapshot, db)  # Görev 75: ön-doğrulanmış hazır tarif havuzu
+    plan_kw = {"aday_tarifler": aday_tarifler} if plan_havuzu_yeterli_mi(aday_tarifler) else {}
 
     async def _plan_uret(feedback):
         """feedback None ise ilk deneme; değilse yapısal onarım geri bildirimi."""
@@ -655,20 +657,15 @@ async def weekly_plan(request: Request, req: HaftalikPlanRequest, bg_tasks: Back
                 req.plan_style,
                 req.plan_preferences,
                 hard_avoid,
+                **plan_kw,
             ),
             timeout=MODEL_CALL_TIMEOUT_SECONDS,
         )
 
     try:
-        # Bounded, constraint-aware repair loop — the canonical implementation lives
-        # in src/quality/food_constraints.py. At most 2 repair attempts, each fed the
-        # concrete deterministic rejection reasons. Never shows an unsafe draft and
-        # never weakens the safety gate. Each attempt is a real model call, so it
-        # shows up in telemetry / retry cost.
+        # Bounded safety repair loop (<=2 attempts, fail-closed on unsafe drafts).
         plan, safety, _ = await generate_with_safety_repair(
-            generate=_plan_uret,
-            check=lambda taslak: _check_tool_output_safety(snapshot, taslak),
-            constraints=food_constraints,
+            generate=_plan_uret, check=lambda taslak: _check_tool_output_safety(snapshot, taslak), constraints=food_constraints,
         )
         if safety["blocked"]:
             return JSONResponse(

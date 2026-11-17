@@ -700,40 +700,46 @@ def _enerji_degerlerini_ele(plan: dict) -> dict:
     return plan
 
 def haftalik_plan_olustur(
-    kisit_metni: str,
-    hafiza_metni: str,
-    is_regeneration: bool = False,
-    plan_style: str = "balanced",
-    plan_preferences: list[str] | None = None,
-    hard_avoid_terms: list[str] | None = None,
-) -> str:
-    """
-    Tıbbi profil ve hafızadaki negatif geri bildirimleri (sevmediklerini) birleştirip,
-    kullanıcıya özel 7 günlük (3 öğün) bir haftalık diyet planı hazırlıyoruz.
-    """
+    kisit_metni: str, hafiza_metni: str, is_regeneration: bool = False,
+    plan_style: str = "balanced", plan_preferences: list[str] | None = None,
+    hard_avoid_terms: list[str] | None = None, *, aday_tarifler: list[dict] | None = None,
+) -> dict:
+    """Profil kısıtları ve ön-doğrulanmış tarif havuzuna göre 7 günlük haftalık plan üretir."""
     season_by_month = {12: "kış", 1: "kış", 2: "kış", 3: "ilkbahar", 4: "ilkbahar", 5: "ilkbahar",
                        6: "yaz", 7: "yaz", 8: "yaz", 9: "sonbahar", 10: "sonbahar", 11: "sonbahar"}
     current_season = season_by_month[saat.bugun().month]
     preference_text = ", ".join(plan_preferences or []) or "none"
     forbidden_text = ", ".join(dict.fromkeys(t for t in (hard_avoid_terms or []) if str(t or "").strip())) or "none"
-    prompt = f"""
-    You are an expert Clinical Dietitian.
 
+    if aday_tarifler:
+        from src.models import WeeklyPlan
+        from src.verified_recipes import plan_sablonla, plan_secim_semasi
+
+        satirlar = "\n".join(f"{r['kimlik']} [{r.get('kategori') or 'öğün'}] {r['ad']}" for r in aday_tarifler)
+        istek_metni = (
+            f"You are an expert Clinical Dietitian. Select a balanced, varied 7-day Turkish meal plan using ONLY candidate IDs.\n"
+            f"{kisit_metni}\nPATIENT NEGATIVE FEEDBACK (avoid): {hafiza_metni}\nFORBIDDEN: {forbidden_text}\n"
+            f"STYLE: {plan_style}; PREFERENCES: {preference_text}; SEASON: {current_season}\n"
+            + ("CRITICAL REGENERATION: pick a DIFFERENT combination than before.\n" if is_regeneration else "")
+            + f"VERIFIED RECIPE CANDIDATES (pre-checked for this profile; select ONLY by id):\n{satirlar}\n"
+            + "RULES: Fill all 7 days (Pazartesi..Pazar) with varied breakfast/lunch/dinner/snack IDs matching meal categories. "
+            + "Prefer non-consecutive repetition when categories have few items. Write summary/notes/warnings in Turkish without calorie, macro, or numeric energy values."
+        )
+        secim = invoke_with_model_fallback(istek_metni, temperature=0.8 if is_regeneration else 0.5, response_schema=plan_secim_semasi(aday_tarifler))
+        plan_data = klinik_sayilari_temizle_derin(_enerji_degerlerini_ele(plan_sablonla(secim, aday_tarifler)))
+        return WeeklyPlan(**plan_data).model_dump()
+
+    prompt = f"""You are an expert Clinical Dietitian.
     {kisit_metni}
     PATIENT'S NEGATIVE FEEDBACK (Do not suggest these): {hafiza_metni}
     ABSOLUTE FORBIDDEN — these recorded restrictions are HARD CONSTRAINTS, not notes. Do NOT use, in ANY meal/snack/dessert, these items or foods containing/derived from them: {forbidden_text}
-    USER PLAN STYLE: {plan_style}
-    USER GENERAL PREFERENCES: {preference_text}
-    
-    YOUR TASK:
-    Create a complete 7-day meal plan (Monday to Sunday) with 3 meals per day (Breakfast, Lunch, Dinner).
-    
+    USER PLAN STYLE: {plan_style} | USER GENERAL PREFERENCES: {preference_text}
+    YOUR TASK: Create a complete 7-day meal plan (Monday to Sunday) with 3 meals per day (Breakfast, Lunch, Dinner).
     STRICT MEDICAL GUARDRAILS (CRITICAL):
     1. Apply only the listed profile constraints. Do not invent blanket bans or treat caution foods as absolute contraindications.
     2. Before adding a meal, verify explicit ingredients against every listed constraint. Exclude forbidden foods completely; use conservative portions for caution foods.
     3. Another AI agent will verify your menu later. If you suggest a harmful food, the system will crash and the patient will lose trust. Be extremely conservative.
     4. Exclude any allergies or negatively reviewed items completely.
-    
     REQUIREMENTS:
     - Treat USER PLAN STYLE and USER GENERAL PREFERENCES as culinary and lifestyle preferences only. They must never override allergies, disease constraints, medication timing, or professional-review boundaries.
     - If style is "mediterranean", prefer olive oil, legumes when profile-appropriate, fish, vegetables, whole grains, and Turkish/Mediterranean meal patterns.
@@ -743,36 +749,19 @@ def haftalik_plan_olustur(
     - If style is "family", prefer shared meals that can be adjusted by portion and garnish rather than separate dishes.
     - For preferences, adapt variety toward quick prep, budget, seasonal produce, Turkish cuisine, or fewer ingredients when requested.
     - Current date is {saat.bugun().isoformat()} and the current season in Turkey is {current_season}. Prefer seasonally plausible Turkish produce automatically; seasonality is a quality signal, not a strict ban.
-    - HIGH VARIETY & PSYCHOLOGICAL SUSTAINABILITY: The most important aspect of a diet is adherence. Create a highly varied, engaging, and delicious menu so the patient never feels restricted or bored.
-    - DIETARY BALANCE & ENJOYMENT: Leave room for enjoyment. Automatically include safe, profile-compliant desserts, snacks, or comforting meals to keep the patient motivated.
-    - Let your clinical intelligence decide the best culinary variety. Do not stick to monotonous or repetitive meal patterns.
-    - Use accessible ingredients but combine them in exciting ways.
+    - HIGH VARIETY & PSYCHOLOGICAL SUSTAINABILITY: Include safe desserts/snacks and avoid repetitive patterns.
     - Output MUST BE IN STRICT JSON FORMAT matching this schema:
     {{
-      "days": [
-        {{
-          "day": "Pazartesi",
-          "breakfast": "Meal Name",
-          "lunch": "...",
-          "dinner": "...",
-          "snacks": ["..."],
-          "notes": ["..."],
-          "meal_details": {{"breakfast": {{"name": "Kahvaltı adı", "ingredients": ["kullanılan gerçek malzeme"]}}, "lunch": {{"name": "Öğle öğünü adı", "ingredients": ["kullanılan gerçek malzeme"]}}, "dinner": {{"name": "Akşam öğünü adı", "ingredients": ["kullanılan gerçek malzeme"]}}}},
-          "snack_details": [{{"name": "Atıştırmalık adı", "ingredients": ["kullanılan gerçek malzeme"]}}]
-        }}
-      ],
+      "days": [{{"day": "Pazartesi", "breakfast": "Meal Name", "lunch": "...", "dinner": "...", "snacks": ["..."], "notes": ["..."], "meal_details": {{"breakfast": {{"name": "Kahvaltı adı", "ingredients": ["kullanılan gerçek malzeme"]}}, "lunch": {{"name": "Öğle öğünü adı", "ingredients": ["kullanılan gerçek malzeme"]}}, "dinner": {{"name": "Akşam öğünü adı", "ingredients": ["kullanılan gerçek malzeme"]}}}}, "snack_details": [{{"name": "Atıştırmalık adı", "ingredients": ["kullanılan gerçek malzeme"]}}]}}],
       "summary": "A short motivational summary in Turkish",
       "warnings": ["Important medical warnings or dietary notes in Turkish"],
       "confidence": {{"medical_risk": 0.1}}
     }}
     - CRITICAL: Meal fields contain the meal name only. Do not write calories, macros or any numeric energy values anywhere in the plan, including notes, summary and warnings.
-    - Every displayed breakfast, lunch, dinner, and snack MUST have a matching structured detail with every ingredient actually used. Include sauces, oils, dairy, bread, garnishes, and optional additions.
-    - Do NOT output markdown, ONLY pure JSON. No markdown code blocks like ```json.
-    """
-    
+    - Every displayed breakfast, lunch, dinner, and snack MUST have a matching structured detail with every ingredient actually used.
+    - Do NOT output markdown, ONLY pure JSON. No markdown code blocks like ```json."""
     if is_regeneration:
-        prompt += "\n\nCRITICAL REGENERATION REQUEST: The user has REJECTED the previous plan. You MUST generate a COMPLETELY DIFFERENT meal plan. Avoid repeating the same meals or structure. Use different protein sources and vegetable combinations."
-    
+        prompt += "\n\nCRITICAL REGENERATION REQUEST: Generate a COMPLETELY DIFFERENT meal plan."
     logger.info("Sizin için özenle 7 günlük, sağlıklı ve lezzetli bir beslenme planı hazırlıyoruz...")
     cevap = invoke_with_model_fallback(prompt, temperature=0.9 if is_regeneration else 0.7)
     raw_response = parse_llm_response(cevap)
