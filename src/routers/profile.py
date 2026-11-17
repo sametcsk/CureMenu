@@ -192,7 +192,11 @@ def _ilac_besin_uret(etken: str, kimlik: str) -> None:
     if not hesap or not kimligi_belli(etken):  # kurallı ilaç ya da tanınmayan: taslak üretilmez
         return
     llm_hesabini_ayarla(hesap)
-    uret_ve_yaz(etken)
+    try:
+        uret_ve_yaz(etken)
+    finally:
+        llm_hesabini_ayarla(None)  # bağlam sızmaz (aynı iş parçacığındaki sonraki çağrı başka hesabın rızasıyla koşmasın)
+
 
 @router.get("/api/profile/intolerance-options")
 async def get_intolerance_options(_: str = Depends(get_current_user)):

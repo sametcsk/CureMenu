@@ -180,3 +180,4 @@ def test_arka_plan_rizasiz_hesapta_model_cagirmaz(monkeypatch):
     monkeypatch.setattr(consent, "eksik_rizalar", lambda hesap, turler: [consent.YURTDISI])
     profile._ilac_besin_uret("amlodipine", "5550000001")
     assert sonuc == ["riza-gerekli"]  # bağlam kuruldu (hesap None değil) ve rıza kapısı çalıştı
+    assert consent._llm_hesabi.get() is None  # bağlam geri alındı: sonraki test başka hesabın rıza durumunu devralmaz
