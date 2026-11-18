@@ -64,3 +64,23 @@
   - `POST /api/chat` (3 tur — `"Fıstıklı baklava yiyebilir miyim?"` → `"Akşam için ne önerirsin?"` → `"İkincisinin tarifi ne?"`):
     - Koşu 1 (`23,45 sn`): Tur 2 canlı EVREN ile **`200 OK`** (`Tavuk sote`, `Zeytinyağlı taze fasulye`); DB `interaction_logs` satırında `recent_suggestion_topics` kaydedildi, Tur 3'te **`baklava` sızıntısı 0** (`has_baklava=false`). Not: Tur 2 `bg_tasks` SQLite yazımını Tur 3 sıfır gecikmeyle yakaladığı 0,2 ms'lik yarışta Tur 3 `ONCEKI_ONERI_YOK_TARIF_MESAJI` döndü (`baklava` yine sızmadı).
     - Koşu 2 (`18,61 sn`): Dış EVREN `taslak` ayrıştırma çağrısı `10 sn` zaman aşımına uğrayınca Tur 2 fail-closed (`CIKIS_GUVENLI_DEGIL`) döndü, Tur 3'te **`baklava` sızıntısı yine 0** (`ONCEKI_ONERI_YOK_TARIF_MESAJI`, `has_baklava=false`).
+
+---
+
+## 4. Ek Dayanıklılık Düzeltmeleri ve Son Canlı Doğrulama (`2daf097` & `76f4064`, 18 Kas 2026)
+
+1. **`fix/mvp-p0-plan-butce` (`2daf097`):**
+   - `src/economist_agent.py`: `prompt_report` en fazla 12 temel kaleme daraltıldı; EVREN geçici `TimeoutError`/503/429 verirse `RizaGerekli` ve `KotaAsildi` kapılarını atlamadan **`_deterministik_alisveris_raporu()`** ile haftalık plan malzemelerinden sahte TL fiyatı uydurmadan (`— (market kontrolü)`) kategorili alışveriş listesi üretir.
+   - `tests/test_mvp_p0_plan_butce.py`, `test_economist_agent.py`, `test_gorev75_plan_tarif.py`, `test_consent_gate.py`: **`25 passed, 1 warning in 23.21s`**.
+   - `safety_gate`: **`87 passed, 1 skipped, 17 deselected, 1 warning in 486.08s` (`GEVŞEME = 0`)**.
+2. **`fix/mvp-p0-curebot` (`76f4064`):**
+   - `src/chat_guvenlik.py` (`uygunluk_cevabi`): `tg.mesaj_ayristirma is AYRISTIRILMADI` durumunda ayrıştırma sonucu (`tg.mesaj_ayristirma = ayristirma`) tura kaydedilir.
+   - `src/routers/chat.py` (`1620 <= 1630` satır): `plan_curebot_semantically` boş-besinli `"oneri"` mesajını (`needs_safety_gate=True`) işaretlese bile `_ogun_havuzu` doğrudan kural motoru + doğrulanmış tarif havuzu (`havuz_hazirla`) yolundan yanıt üretir.
+   - 10 CureBot test dosyası: **`532 passed, 1 warning in 187.71s`** (`.tmp/reports/mvp_p0_curebot_v2.txt`); `safety_gate`: **`87 passed, 1 skipped, 17 deselected, 1 warning in 278.74s`** (`.tmp/reports/mvp_p0_curebot_v2_safety.txt`, `GEVŞEME = 0`).
+3. **Son Canlı Entegre Doğrulama (Chromium + `healmenu.db` kopyası; test sonrası silindi):**
+   - `/giris`, `/sifre-sifirla`, `/kayit`, `/dashboard` (`0px` mobil taşma, `0` konsol/sayfa hatası): **`200 OK`**.
+   - `POST /api/weekly-plan`: **`200 OK` (`73,82 sn`, `7` gün)**.
+   - `POST /api/plan-action` (`snack`): **`200 OK` (`0,08 sn`, `kaynak="dogrulanmis"`)**.
+   - `POST /api/shopping-list`: **`200 OK` (`27,78 sn`, `1485` karakter, canlı EVREN ile tamamlandı)**.
+   - `PUT /api/weekly-plan/meal-status`: **`200 OK` (`1,14 sn`)**; `GET /api/budget/today`: **`200 OK` (`1,18 sn`)**; `GET /api/budget/week`: soğuk **`6,17 sn`** → sıcak önbellek **`0,4 sn`**; `GET /api/account/export`: **`200 OK` (`55924` bayt)**.
+   - `POST /api/chat` (3 tur): Tur 1 `baklava` reddi (`11,44 sn`); Tur 2 & Tur 3 sırasında uzak EVREN `ConnectTimeout`/`ReadTimeout` nedeniyle `sohbet_ayristirici` `10 sn` zaman aşımına düşünce güvenli fail-closed (`SOHBET_AYRISTIRILAMADI`) döndü, **`baklava` sızıntısı `0`**.
