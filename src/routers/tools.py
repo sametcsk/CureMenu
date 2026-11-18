@@ -33,7 +33,7 @@ from src.presentation import klinik_sayilari_temizle, klinik_sayilari_temizle_de
 from src.nodes import haftalik_plan_olustur, makro_ifadelerini_temizle, mutfak_asistani
 from src.scanner import ImageValidationError, _validate_base64_image, scrape_menu_from_url, extract_text_from_image_base64, extract_ingredients_from_image_base64
 from src.menu_agent import menu_markdown, menu_yapisal_analiz
-from src.economist_agent import alisveris_ve_butce_hesapla
+from src.economist_agent import alisveris_ve_butce_hesapla, plandan_malzeme_cikar
 from src.memory import hafizadakini_getir, geri_bildirim_ekle
 from src.llm import invoke_with_model_fallback, parse_llm_response
 from src.llm_telemetry import set_llm_context
@@ -48,7 +48,7 @@ from src.medical_knowledge.medication_rules import kural_metni
 from src.medical_knowledge.safety_checker import check_medication_food_safety, medication_safety_events
 from src.quality.rule_engine import RuleEngine
 from src.quality.besin_karari import KISIT_YOK, kayitli_plan_denetimi_profil, olumlu_besin_adlari, uretim_karari
-from src.verified_recipes import guvenli_dogrulanmis_tarif, plan_havuzu_yeterli_mi, plan_tarif_havuzu
+from src.verified_recipes import guvenli_atistirmalik_sec_ve_yaz, guvenli_dogrulanmis_tarif, plan_havuzu_yeterli_mi, plan_tarif_havuzu
 from src.quality.food_constraints import generate_with_safety_repair, otomatik_uretim_engeli, resolve_food_constraints_from_snapshot
 from src.quality.llm_constraints import llm_kisit_metni, llm_kisit_ozeti
 from src.quality.evidence import SafetyFinding, bulgu_satirlari, coerce_finding
@@ -772,12 +772,9 @@ async def shopping_list(request: Request, req: ShoppingListRequest, telefon: str
     # dolayısıyla kota kapısı ilk LLM çağrısından hemen önce burada durur.
     kota_tuket_veya_reddet(account_id, "chat", db)
     try:
-        rapor = await run_in_threadpool(alisveris_ve_butce_hesapla, req.plan_metni, req.location_info)
-        # Backend source-of-truth: the budget/shopping report survives F5 and
-        # logout/login for the same account + resolved target + weekly plan.
-        # ref_id is the plan fingerprint, so a different (new) plan is treated as
-        # stale rather than shown against the wrong plan. Scoped by account +
-        # target_key, so another account/target never sees this report.
+        hazir_malz = plandan_malzeme_cikar(telefon, req.kimin_icin, db) if getattr(alisveris_ve_butce_hesapla, "__module__", "") == "src.economist_agent" else None
+        rapor = await (run_in_threadpool(alisveris_ve_butce_hesapla, req.plan_metni, req.location_info, hazir_malzemeler=hazir_malz) if hazir_malz else run_in_threadpool(alisveris_ve_butce_hesapla, req.plan_metni, req.location_info))
+        # ref_id is the plan fingerprint so a newer plan replaces stale budget reports.
         try:
             snapshot = resolve_profile_snapshot(telefon, req.kimin_icin, db=db)
             artifact_kaydet(
@@ -1269,6 +1266,11 @@ async def plan_action(request: Request, req: PlanActionRequest, bg_tasks: Backgr
             if dogrulanmis_safety["warning"]:
                 metin = f"{dogrulanmis_safety['warning']}\n\n{metin}"
             return {"success": True, "result": metin, "kaynak": "dogrulanmis"}
+    elif req.action_type == "snack":
+        hazir_ara = guvenli_atistirmalik_sec_ve_yaz(snapshot, req.plan_text or "", conn=db)
+        if hazir_ara is not None:
+            ara_govde = {"snack_onerileri": hazir_ara[0], **({"warning": hazir_ara[1]} if hazir_ara[1] else {})}
+            return {"success": True, "result": ara_govde, "kaynak": "dogrulanmis"}
     # Klinik 422 geçildi, üç daldan hiçbiri henüz LLM çağırmadı. Kapı `try`'ın dışında;
     # bir aksiyon isteği kaç LLM turu döndürürse döndürsün kullanıcı için tek kullanımdır.
     await yurtdisi_kontrol(account_id)  # doğrulanmış tarif dalı yukarıda döndü; buradan sonrası LLM

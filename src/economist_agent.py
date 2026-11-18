@@ -29,7 +29,52 @@ def validate_location_info(location_info: str | None) -> str | None:
     return loc_clean
 
 
-def alisveris_ve_butce_hesapla(haftalik_plan_metni: str, location_info: str = None) -> str:
+def plandan_malzeme_ozeti(plan: dict | None, limit: int = 24) -> str | None:
+    """Haftalık plandaki hazır `meal_details`/`snack_details` malzemelerini tekilleştirip alışveriş listesine çıkarır."""
+    if not isinstance(plan, dict):
+        return None
+    gorulen: list[str] = []
+    bilinen: set[str] = set()
+    atlanacak = {"su", "içme suyu", "buz", "kaynar su"}
+
+    def _ekle(malzemeler) -> None:
+        for ham in malzemeler or ():
+            temiz = str(ham or "").strip()
+            anahtar = temiz.casefold()
+            if not temiz or anahtar in atlanacak or anahtar in bilinen:
+                continue
+            bilinen.add(anahtar)
+            gorulen.append(temiz)
+
+    for gun in plan.get("days") or ():
+        if not isinstance(gun, dict):
+            continue
+        for detay in (gun.get("meal_details") or {}).values():
+            if isinstance(detay, dict):
+                _ekle(detay.get("ingredients"))
+        for sd in gun.get("snack_details") or ():
+            if isinstance(sd, dict):
+                _ekle(sd.get("ingredients"))
+    return ", ".join(gorulen[:limit]) if len(gorulen) >= 4 else None
+
+
+def plandan_malzeme_cikar(telefon: str, kimin_icin: str, db, limit: int = 24) -> str | None:
+    """Kayıtlı haftalık plandaki hazır malzemeleri DB'den çeker (hata olursa None; akışı bozmaz)."""
+    try:
+        from src.database import artifact_getir
+        from src.profile_context import resolve_profile_snapshot
+
+        snapshot = resolve_profile_snapshot(telefon, kimin_icin, db=db)
+        kayitli = artifact_getir(telefon, snapshot.target_key, "weekly_plan", conn=db)
+        plan_sozluk = json.loads(kayitli["data_json"]).get("plan") if kayitli else None
+        return plandan_malzeme_ozeti(plan_sozluk, limit=limit)
+    except Exception:
+        return None
+
+
+def alisveris_ve_butce_hesapla(
+    haftalik_plan_metni: str, location_info: str = None, *, hazir_malzemeler: str | None = None
+) -> str:
     """
     Haftalık plan metninden malzemeleri çıkarır,
     Yapay Zekanın genel fiyat bilgisiyle (Tahmini)
@@ -37,8 +82,11 @@ def alisveris_ve_butce_hesapla(haftalik_plan_metni: str, location_info: str = No
     """
     sanitized_location = validate_location_info(location_info)
 
-    # 1. Adım: Plandan malzemeleri çıkar (Kısa liste)
-    prompt_extract = f"""
+    if hazir_malzemeler and hazir_malzemeler.strip():
+        malzemeler = hazir_malzemeler.strip()
+    else:
+        # 1. Adım: Plandan malzemeleri çıkar (Kısa liste)
+        prompt_extract = f"""
     IMPORTANT: use only ingredients that actually appear in the weekly plan. Do not invent products such as kefir,
     fruit or snacks. Combine duplicates and mark uncertain items as optional.
     Aşağıdaki haftalık beslenme planını oku ve bu menüleri yapmak için gereken temel malzemelerin
@@ -50,11 +98,11 @@ def alisveris_ve_butce_hesapla(haftalik_plan_metni: str, location_info: str = No
 
     Sadece virgülle ayrılmış malzeme listesi ver.
     """
-    malzemeler_ham = invoke_with_model_fallback(prompt_extract)
-    malzemeler = parse_llm_response(malzemeler_ham).strip()
+        malzemeler_ham = invoke_with_model_fallback(prompt_extract)
+        malzemeler = parse_llm_response(malzemeler_ham).strip()
 
-    if not malzemeler:
-        malzemeler = "Tavuk, Kıyma, Mevsim Sebzeleri, Yumurta, Süt"
+        if not malzemeler:
+            malzemeler = "Tavuk, Kıyma, Mevsim Sebzeleri, Yumurta, Süt"
 
     # 2. Adım: Ekonomist Raporu (Markdown Tablo)
     location_context = ""
@@ -75,7 +123,7 @@ def alisveris_ve_butce_hesapla(haftalik_plan_metni: str, location_info: str = No
     INGREDIENTS NEEDED: {malzemeler}{location_context}
 
     YOUR TASK:
-    Create a budget-friendly shopping list report in Turkish for these ingredients.
+    Create a concise, budget-friendly shopping list report in Turkish for at most 18 key grocery items from these ingredients.
     Estimate realistic AVERAGE market prices in Turkey (in TRY - ₺) for {current_year}.
     These are model-based estimates, not live store prices. Never present 2024 or another older year as current data.
 
