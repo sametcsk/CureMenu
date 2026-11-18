@@ -40,7 +40,7 @@ from src.chat_guvenlik import (
     kisit_kartlari, notr_cevap, olay_kartlari, tur_baslat, uygunluk_cevabi,
 )
 from src.llm import kalan_sure
-from src.sohbet_oneri import HAVUZ_ESIGI, dar_havuz_cevabi, havuz_cevabi, havuz_hazirla, havuz_yedek_cevabi, son_oneri_tarif_cevabi
+from src.sohbet_oneri import HAVUZ_ESIGI, dar_havuz_cevabi, havuz_cevabi, havuz_hazirla, havuz_yedek_cevabi, havuz_yolu_mu, son_oneri_tarif_cevabi
 from src.quality.evidence import (
     SafetyFinding,
     carry_findings_without_new_evidence,
@@ -1286,10 +1286,19 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
         return _sabit_yanit(artifact_followup.answer, "artifact_followup", intent_plan, resolved_turn,
                             governance=False, findings=artifact_followup.findings)
 
+    # Doğrudan besin içermeyen 'oneri' mesajı (ör. önceki turdaki baklava reddinden sonra "Akşam için ne önerirsin?")
+    # triage tarafından needs_safety_gate=True etiketlense bile doğrulanan kural motoru havuzundan cevaplanır.
+    _ogun_havuzu = (
+        havuz_yolu_mu(tg, intent_plan)
+        and intent_plan.risk_subject != "explicit_food_request"
+        and not tg.kartlar
+        and getattr(tg.mesaj_ayristirma, "niyet", None) == "oneri"
+        and not getattr(tg.mesaj_ayristirma, "besinler", ())
+    )
     if not input_safety_answer and intent_plan.intent in {
         "meal_recommendation", "meal_followup", "dessert_craving", "coffee_habit",
         "explanation_followup", "emotional_support", "product_question",
-    } and not plan_requires_safety_gate(intent_plan):
+    } and (_ogun_havuzu or not plan_requires_safety_gate(intent_plan)):
         food_constraints = resolve_food_constraints_from_snapshot(snapshot)
         if engel := otomatik_uretim_engeli(food_constraints):  # Görev 44: fruktozda LLM öğün önerisi üretilmez
             return _sabit_yanit(engel, "fruktoz_uretim_engeli", intent_plan, resolved_turn)

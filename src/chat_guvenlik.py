@@ -282,10 +282,12 @@ async def uygunluk_cevabi(tg: TurGuvenligi, mesaj: str, *, mevcut_yol: bool = Fa
     # Görev 67: hedef çözümünde ayrıştırıldıysa aynı sonuç kullanılır (ikinci LLM çağrısı yok; None da aynen fail-closed).
     ayristirma = (tg.mesaj_ayristirma if tg.mesaj_ayristirma is not AYRISTIRILMADI
                   else await sohbet_ayristirici.ayristir(mesaj, "mesaj"))
-    if tg.mesaj_ayristirma is AYRISTIRILMADI and ayristirma is not None:  # K2: ayrıştırma şimdi yapıldı → ayrımı yenile
-        _kisi_ayrimini_uygula(tg, mesaj, ayristirma)
-        if tg.sablon is not None:
-            return None if mevcut_yol else tg.sablon
+    if tg.mesaj_ayristirma is AYRISTIRILMADI:
+        tg.mesaj_ayristirma = ayristirma
+        if ayristirma is not None:  # K2: ayrıştırma şimdi yapıldı → ayrımı yenile
+            _kisi_ayrimini_uygula(tg, mesaj, ayristirma)
+            if tg.sablon is not None:
+                return None if mevcut_yol else tg.sablon
     if ayristirma is None:
         if tavan_hatasinda_iade_et():
             tg.sablon = LLM_GUNLUK_TAVAN_ASILDI

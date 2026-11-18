@@ -64,3 +64,43 @@ def test_p0_aday_kisalt_150_tarifi_tavan_icinde_cesitli_tutar():
     assert len(sec) == 36
     assert sum(1 for a in sec if a.kaynak == "standart") == 18
     assert "Ana 0" not in {a.ad for a in sec}
+
+
+def test_p0_triage_safety_gate_sonrasi_aksam_onerisi_yine_havuz_ve_sonraki_tarif_calisir(client, llm_yok, monkeypatch, test_db_path):  # noqa: F811
+    import time
+    from src.curebot_intent import CureBotIntentPlan
+
+    _tarifleri_ekle(test_db_path, adet=25)
+
+    def ayr(metin, kaynak):
+        if "baklava" in metin.lower():
+            return sa.Ayristirma(niyet="uygunluk_sorusu", besinler=[oge("fıstıklı baklava", [], "notr")])
+        if "önerirsin" in metin.lower() or "onerirsin" in metin.lower():
+            return sa.Ayristirma(niyet="oneri", besinler=[])
+        if kaynak == "taslak":
+            return sa.Ayristirma(niyet="diger", besinler=[])
+        return sa.Ayristirma(niyet="tarif", besinler=[])
+
+    monkeypatch.setattr("src.sohbet_ayristirici.ayristir", SahteAyristirici(ayr))
+    monkeypatch.setattr(
+        "src.routers.chat.plan_curebot_semantically",
+        lambda *a, **k: CureBotIntentPlan(intent="meal_recommendation", meal_context="dinner", needs_safety_gate=True),
+    )
+    monkeypatch.setattr("src.sohbet_oneri.secim_uret", lambda *a, **k: (_ for _ in ()).throw(TimeoutError("EVREN timeout")))
+
+    login_with_profile(client, "5555099003", "Triage Havuz Test", alerjiler=["yer fıstığı"])
+    r1 = client.post("/api/chat", json={"mesaj": "Fıstıklı baklava yiyebilir miyim?", "kimin_icin": "kendim", "conversation_id": "conv-triage-havuz"})
+    assert r1.status_code == 200
+
+    r2 = client.post("/api/chat", json={"mesaj": "Akşam için ne önerirsin?", "kimin_icin": "kendim", "conversation_id": "conv-triage-havuz"})
+    m2 = "".join(d.get("chunk", "") for e, d in _olaylar(r2.text) if e == "message")
+    assert r2.status_code == 200
+    assert m2.count("- **") == 3
+    assert "güvenle eşleştiremediğim" not in m2
+
+    time.sleep(0.1)
+    r3 = client.post("/api/chat", json={"mesaj": "İkincisinin tarifi ne?", "kimin_icin": "kendim", "conversation_id": "conv-triage-havuz"})
+    m3 = "".join(d.get("chunk", "") for e, d in _olaylar(r3.text) if e == "message")
+    assert r3.status_code == 200
+    assert "### Poğaça (peynirli)" in m3 or "### " in m3
+    assert "baklava" not in m3.lower()
