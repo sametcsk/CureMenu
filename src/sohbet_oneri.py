@@ -266,6 +266,85 @@ def _yaz(cevap: BaseModel, havuz: list[Aday]) -> str:
     return _yaz_detay(cevap, havuz)[0]
 
 
+def _istenen_kategoriler(mesaj: str = "") -> set[str]:
+    norm_m = normalize_catalog_text(mesaj or "")
+    kat: set[str] = set()
+    if any(k in norm_m for k in ("kahvalti", "sabah")):
+        kat.add("kahvaltı")
+    if any(k in norm_m for k in ("aksam", "ogle", "yemek")):
+        kat.update({"ana yemek", "salata", "çorba"})
+    if any(k in norm_m for k in ("tatli", "ara ogun", "atistirmalik")):
+        kat.update({"tatlı", "ara öğün", "içecek"})
+    return kat
+
+
+def _aday_kisalt(aktif: list[Aday], mesaj: str = "", son_oneriler=(), sinir: int = 36) -> list[Aday]:
+    """İstem/şema boyutunu küçültür: tüm standart/katalog adaylarını + çeşitli/ilgili tarifleri korur (Antigravity)."""
+    if len(aktif) <= sinir:
+        return aktif
+    son_kume = {normalize_catalog_text(str(x)) for x in (son_oneriler or ()) if str(x).strip()}
+    istenen_kat = _istenen_kategoriler(mesaj)
+
+    standartlar = [a for a in aktif if a.kaynak != "tarif"]
+    tarifler = [a for a in aktif if a.kaynak == "tarif"]
+    tarifler.sort(key=lambda a: (
+        normalize_catalog_text(a.ad) in son_kume,
+        a.karar == DIKKAT,
+        bool(istenen_kat and a.kategori not in istenen_kat),
+        a.kimlik,
+    ))
+    kalan = max(0, sinir - len(standartlar))
+    if not kalan:
+        return standartlar[:sinir]
+    secilen_tarif: list[Aday] = []
+    gorulen_kat: set[str] = set()
+    for t in tarifler:
+        if t.kategori and t.kategori not in gorulen_kat:
+            secilen_tarif.append(t)
+            gorulen_kat.add(t.kategori)
+        if len(secilen_tarif) >= kalan:
+            break
+    sec_id = {a.kimlik for a in secilen_tarif}
+    for t in tarifler:
+        if len(secilen_tarif) >= kalan:
+            break
+        if t.kimlik not in sec_id:
+            secilen_tarif.append(t)
+    return [*standartlar, *secilen_tarif]
+
+
+def havuz_yedek_cevabi(havuz: list[Aday], mesaj: str = "", son_oneriler=(), tg: TurGuvenligi | None = None) -> str:
+    """Doğrulanmış havuz hazırken model zaman aşımı/429 verirse sabit güvenli prose ile 3 seçenek sunar (Antigravity)."""
+    if len(havuz) < HAVUZ_ESIGI:
+        return ""
+    son_kume = {normalize_catalog_text(str(x)) for x in (son_oneriler or ()) if str(x).strip()}
+    istenen_kat = _istenen_kategoriler(mesaj)
+    sirali = sorted(
+        havuz,
+        key=lambda a: (
+            normalize_catalog_text(a.ad) in son_kume,
+            a.karar == DIKKAT,
+            bool(istenen_kat and a.kategori not in istenen_kat),
+            a.kaynak != "tarif",
+            a.kimlik,
+        ),
+    )
+    secimler_aday = sirali[:3]
+    sema = secim_semasi([a.kimlik for a in secimler_aday])
+    cevap = sema.model_validate({
+        "giris": "Profilinize uygun şu seçenekleri değerlendirebilirsiniz:",
+        "secimler": [{"aday_id": a.kimlik, "ek_aday_idleri": [], "aciklama": "Profil kısıtlarınızla uyumlu, pratik bir seçenektir."} for a in secimler_aday],
+        "kisa_not": "",
+    })
+    metin, prose, secilen = _yaz_detay(cevap, secimler_aday)
+    if tg is not None:
+        from src.sohbet_ayristirici import Ayristirma
+
+        tg.havuz_ciktilari[metin] = (prose, secilen)
+        tg.taslak_ayristirma[metin] = Ayristirma(niyet="oneri")
+    return metin
+
+
 def havuz_cevabi(havuz: list[Aday], mesaj: str, geri_bildirim, niyet: str = "", onceki_ogun: str = "",
                  son_oneriler=(), gecmis_turlar=(), tg: TurGuvenligi | None = None) -> str:
     """`generate(feedback)` sözleşmesi: taslak metin ya da "". `tg` verilirse şablonlu kimlik doğrulama bilgisi kaydedilir."""
@@ -273,16 +352,20 @@ def havuz_cevabi(havuz: list[Aday], mesaj: str, geri_bildirim, niyet: str = "", 
     aktif = [a for a in havuz if a.kimlik not in cikarilan]
     if len(aktif) < HAVUZ_ESIGI:  # dar havuz: LLM çağrılmaz; taslak yok → denetimli deterministik merdiven
         return ""
-    istem = _istem(aktif, mesaj, havuz_disi, niyet, onceki_ogun, son_oneriler, gecmis_turlar)
-    sema = secim_semasi([a.kimlik for a in aktif])
+    alt_havuz = _aday_kisalt(aktif, mesaj, son_oneriler)
+    istem = _istem(alt_havuz, mesaj, havuz_disi, niyet, onceki_ogun, son_oneriler, gecmis_turlar)
+    sema = secim_semasi([a.kimlik for a in alt_havuz])
     try:
         cevap = secim_uret(istem, sema)
-    except RizaGerekli:
+    except (RizaGerekli, TimeoutError):
         raise
-    except Exception as e:  # noqa: BLE001 — yalnız LLM çağrısı: sağlayıcı/şema hatası = taslak yok → denetimli merdiven
+    except Exception as e:  # noqa: BLE001 — sağlayıcı zaman aşımı dışı hata = taslak yok → denetimli merdiven
+        hata_metni = f"{type(e).__name__} {e}".lower()
+        if "timeout" in hata_metni or "timed out" in hata_metni:
+            raise TimeoutError(str(e)) from e
         log_failure(logger, "sohbet_havuz_uretim", e, component="chat")
         return ""
-    metin, prose, secilen = _yaz_detay(cevap, aktif)
+    metin, prose, secilen = _yaz_detay(cevap, alt_havuz)
     if tg is not None:
         tg.havuz_ciktilari[metin] = (prose, secilen)
     return metin
