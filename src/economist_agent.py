@@ -2,7 +2,9 @@ import json
 from datetime import datetime
 import re
 
-from src.llm import invoke_with_model_fallback, parse_llm_response
+from src.db.billing import KotaAsildi
+from src.llm import gecici_hata_mi, invoke_with_model_fallback, parse_llm_response
+from src.privacy.consent import RizaGerekli
 
 LOCATION_REGEX = re.compile(r"^[a-zA-Z0-9çğıöşüÇĞİÖŞÜ\s,\.-]+$")
 MAX_LOCATION_LEN = 100
@@ -72,6 +74,55 @@ def plandan_malzeme_cikar(telefon: str, kimin_icin: str, db, limit: int = 24) ->
         return None
 
 
+_ALISVERIS_KATEGORILERI = (
+    ("Et, Tavuk, Balık & Yumurta", ("tavuk", "hindi", "et", "kıyma", "balık", "somon", "ton", "yumurta")),
+    ("Süt & Kahvaltılık", ("süt", "yoğurt", "kefir", "peynir", "lor", "labne", "tereyağı")),
+    ("Sebze & Meyve", ("domates", "salatalık", "biber", "kabak", "patlıcan", "ıspanak", "brokoli", "havuç", "marul", "roka", "maydanoz", "soğan", "sarımsak", "patates", "avokado", "elma", "muz", "limon", "çilek", "yaban mersini", "armut", "portakal")),
+    ("Bakliyat, Tahıl & Kuru Gıda", ("mercimek", "nohut", "fasulye", "bulgur", "pirinç", "yulaf", "makarna", "ekmek", "tam buğday", "ceviz", "badem", "fındık", "chia", "keten")),
+)
+
+
+def _alisveris_kategorisi(urun: str) -> str:
+    ad = urun.casefold()
+    for kategori, ipuclari in _ALISVERIS_KATEGORILERI:
+        if any(k in ad for k in ipuclari):
+            return kategori
+    return "Yağ, Baharat & Diğer"
+
+
+def _deterministik_alisveris_raporu(malzemeler: str, location: str | None, current_year: int) -> str:
+    """EVREN/LLM geçici zaman aşımında plandan çıkan gerçek malzemelerle fiyatsız deterministik alışveriş listesi üretir."""
+    parcalar: list[str] = []
+    gorulen: set[str] = set()
+    for ham in (malzemeler or "").split(","):
+        temiz = ham.strip()
+        anahtar = temiz.casefold()
+        if temiz and anahtar not in gorulen:
+            gorulen.add(anahtar)
+            parcalar.append(temiz)
+    if not parcalar:
+        parcalar = ["Tavuk göğsü", "Mevsim sebzeleri", "Yumurta", "Yoğurt", "Zeytinyağı"]
+    satirlar = "\n".join(
+        f"| {urun} | {_alisveris_kategorisi(urun)} | — (market kontrolü) |"
+        for urun in parcalar[:18]
+    )
+    konum = location or "Belirtilmedi"
+    return (
+        f"### {current_year} Türkiye geneli tahmini bütçe\n"
+        "Bu tutarlar canlı fiyat değildir; markete, şehre, markaya ve tarihe göre değişebilir.\n\n"
+        "### 🛒 Haftalık Alışveriş Listeniz (Hızlı Plan Özeti)\n"
+        "Fiyat tahmin servisi geçici olarak yanıt vermediği için haftalık planınızdaki malzemeler doğrudan listelendi:\n\n"
+        "| Ürün | Kategori | Tahmini Birim Fiyat |\n"
+        "|---|---|---|\n"
+        f"{satirlar}\n\n"
+        "**💡 Tasarruf İpucu:** Öncelikle evde/buzdolabında bulunan ürünleri listeden eleyin; bozulabilecek taze sebzeleri haftaya bölerek alın.\n\n"
+        "### 📍 Nereden Alınır? (Genel Öneriler)\n"
+        f"**Kullanıcı Konumu/Durumu:** {konum}\n"
+        "- Fiziki Market Önerileri: Yakınınızdaki zincir marketler (Migros, CarrefourSA, A101, BİM, Şok)\n"
+        "- Hızlı Teslimat / Online: Migros Sanal Market, Getir, Trendyol Go"
+    )
+
+
 def alisveris_ve_butce_hesapla(
     haftalik_plan_metni: str, location_info: str = None, *, hazir_malzemeler: str | None = None
 ) -> str:
@@ -123,7 +174,7 @@ def alisveris_ve_butce_hesapla(
     INGREDIENTS NEEDED: {malzemeler}{location_context}
 
     YOUR TASK:
-    Create a concise, budget-friendly shopping list report in Turkish for at most 18 key grocery items from these ingredients.
+    Create a concise, budget-friendly shopping list report in Turkish for at most 12 key grocery items from these ingredients.
     Estimate realistic AVERAGE market prices in Turkey (in TRY - ₺) for {current_year}.
     These are model-based estimates, not live store prices. Never present 2024 or another older year as current data.
 
@@ -136,18 +187,25 @@ def alisveris_ve_butce_hesapla(
     |---|---|---|
     | ... | ... | ... |
 
-    **💡 Tasarruf İpucu:** [Sadece 1-2 cümlelik, menüdeki malzemelerle ilgili zekice bir mutfak tasarrufu veya saklama tavsiyesi]
+    **💡 Tasarruf İpucu:** [Sadece 1-2 cümlelik pratik tasarruf veya saklama tavsiyesi]
 
     ### 📍 Nereden Alınır? (Size Özel Öneriler)
-    Aşağıdaki konum veya bilgiye göre en mantıklı market zincirlerini (fiziksel) ve online sipariş platformlarını yaz:
     **Kullanıcı Konumu/Durumu:** {sanitized_location or 'Belirtilmedi'}
-    - Fiziki Market Önerileri: [Konuma uygun 2-3 zincir market]
-    - E-Ticaret / Hızlı Teslimat Önerileri: [Migros Sanal Market, Getir, Trendyol Go, Wefood vb. linkleriyle]
+    - Fiziki Market Önerileri: [2-3 zincir market]
+    - Online Seçenekler: [Migros Sanal Market, Getir, Trendyol Go]
 
     **Tahmini Toplam Mutfak Masrafı:** ... ₺
     """
-    
-    rapor_ham = invoke_with_model_fallback(prompt_report)
+
+    try:
+        rapor_ham = invoke_with_model_fallback(prompt_report)
+    except (RizaGerekli, KotaAsildi):
+        raise
+    except Exception as exc:
+        if gecici_hata_mi(exc) or "timeout" in f"{type(exc).__name__} {exc}".lower():
+            return _deterministik_alisveris_raporu(malzemeler, sanitized_location, current_year)
+        raise
+
     rapor = parse_llm_response(rapor_ham)
     rapor = re.sub(r"\b2024\b", str(current_year), rapor)
     rapor = (
@@ -155,5 +213,5 @@ def alisveris_ve_butce_hesapla(
         "Bu tutarlar canlı fiyat değildir; markete, şehre, markaya ve tarihe göre değişebilir.\n\n"
         f"{rapor}"
     )
-    
+
     return rapor

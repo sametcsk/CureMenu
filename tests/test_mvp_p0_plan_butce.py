@@ -89,3 +89,40 @@ def test_shopping_list_kayitli_plandan_hazir_malzemeyle_tek_llm_cagrisi_yapar(cl
     assert r.status_code == 200, r.text
     assert mock_llm.call_count == 1
     assert "yulaf" in mock_llm.call_args.args[0].lower() and "tavuk göğsü" in mock_llm.call_args.args[0].lower()
+
+
+def test_shopping_list_evren_zaman_asimi_yerse_deterministik_liste_doner(client):
+    from src.database import artifact_kaydet
+
+    login_with_profile(client, "5555088003", "Shop Timeout Test")
+    plan = {
+        "days": [{
+            "day": "Pazartesi",
+            "breakfast": "Yulaf", "lunch": "Tavuk", "dinner": "Çorba", "snacks": ["Elma"],
+            "meal_details": {
+                "breakfast": {"name": "Yulaf", "ingredients": ["yulaf", "yoğurt"]},
+                "lunch": {"name": "Tavuk", "ingredients": ["tavuk göğsü", "kabak"]},
+                "dinner": {"name": "Çorba", "ingredients": ["mercimek", "zeytinyağı"]},
+            },
+            "snack_details": [{"name": "Elma", "ingredients": ["elma", "tarçın"]}],
+        }],
+        "summary": "Test plan", "warnings": [],
+    }
+    artifact_kaydet("5555088003", "kendim", "weekly_plan", json.dumps({"plan": plan}, ensure_ascii=False), ref_id="fp2")
+
+    with patch("src.economist_agent.invoke_with_model_fallback", side_effect=TimeoutError("EVREN ReadTimeout")):
+        r = client.post("/api/shopping-list", json={"plan_metni": "Pazartesi planı", "kimin_icin": "kendim"})
+    assert r.status_code == 200, r.text
+    rapor = r.json()["rapor"]
+    assert "tavuk göğsü" in rapor.lower() and "mercimek" in rapor.lower()
+    assert "₺" not in rapor  # fiyat tahmini servisi yanıt vermediğinde sahte TL fiyatı uydurulmaz
+
+
+def test_shopping_list_riza_gerekli_hatasini_yutmaz():
+    import pytest
+    from src.economist_agent import alisveris_ve_butce_hesapla
+    from src.privacy.consent import RizaGerekli
+
+    with patch("src.economist_agent.invoke_with_model_fallback", side_effect=RizaGerekli("yurtdisi")):
+        with pytest.raises(RizaGerekli):
+            alisveris_ve_butce_hesapla("Pazartesi", hazir_malzemeler="yulaf, yoğurt, domates, tavuk")
