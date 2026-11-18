@@ -49,3 +49,25 @@ def test_b1_b2_b6_dry_run_ve_kopya_apply(tmp_path: Path) -> None:
     assert bar["porsiyon"] == "10 porsiyon"
     assert abs(bar["kalori"] - 214.0) < 0.2
     assert usda_sayisi >= 35
+
+
+def test_yeni_olcu_ve_parca_kurallari() -> None:
+    from src.quality.measurements import MeasurementConverter, tek_usda_parca_agirligi
+
+    c = MeasurementConverter()
+    assert c.convert_to_grams("su", "½ çay bardağı").is_resolved
+    assert c.convert_to_grams("kakao", "5 silme yemek kaşığı").is_resolved
+    quark = c.convert_to_grams("protein quark", "1 paket (165 g)")
+    assert quark.is_resolved and quark.gramaj == 165.0
+    assert c.convert_to_grams("kuru incir", "3 adet").is_resolved
+    assert c.convert_to_grams("kuru erik", "3 adet").is_resolved
+    wasa = c.convert_to_grams("wasa", "3 adet")
+    assert wasa.is_resolved and wasa.gramaj == 30.0
+    # Hacim birimi 'pint' asla 'adet' parça ağırlığı olarak seçilmemeli
+    frambuaz_ornek = {
+        "portions": [
+            {"amount": 1.0, "modifier": "cup", "gram_weight": 123.0},
+            {"amount": 1.0, "modifier": "pint as purchased, yields", "gram_weight": 312.0},
+        ]
+    }
+    assert tek_usda_parca_agirligi(frambuaz_ornek) is None

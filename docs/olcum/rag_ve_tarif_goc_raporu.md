@@ -104,3 +104,20 @@ Kalan `120` tarifin `0` tanesi `--include-approx` (`usda_partial_v1`, kütle kap
 - **Hedefli Testler (`tests/test_ingredient_map.py`, `test_nutrition_engine.py`, `test_verified_recipes.py`, `test_verified_recipe_safety.py`, `test_clinical_evidence_sync.py`, `test_rag_knowledge_catalog.py`):** `97 passed, 1 warning in 117.12s`.
 - **Tam Klinik Güvenlik Kapısı (`python -m pytest -q -m safety_gate tests/safety_gate`):** `87 passed, 1 skipped, 17 deselected, 1 warning in 825.90s` (**`GEVŞEME = 0`**).
 - **Mineral Backfill Kuru Kontrolü (`scripts/backfill_recipe_minerals.py`):** `usda_toplam: 26` (`usda_tam: 26`, `usda_yazilacak: 25`, `usda_aykiri: 1`), `llm_toplam: 120` (`llm_tam: 7`, `llm_yazilacak: 5`, `llm_aykiri: 2`, `llm_cozulemedi: 113`).
+
+---
+
+## Bölüm C — Kapı Onayı Sonrası Uygulanan Yükseltmeler (19 Kas 2026)
+
+1. **Ölçü & Parça Kataloğu Genişletmesi (`src/quality/measurements.py`, `scripts/build_ingredient_map.py`, `data/ingredient_nutrition_map.json`):**
+   - Unicode kesir ayrıştırması (`½`, `¼`, `¾`, `⅓`, `⅔`), `"silme "` düz kaşık ön eki ve kap+parantez içi açık ağırlık (`1 paket (165 g)` → `165.0 g`) eklendi.
+   - `_RE_PARCA_OLMAYAN_PORSIYON` içindeki `\x08` backspace hatası `\b` sözcük sınırıyla düzeltilip `pint/quart/gallon/half/wedge/slice` hariç tutuldu; böylece `frambuaz`'ın `pint` (`312 g`) yerine `raspberries` (`1.9 g/adet`) alması, `limon suyu` (`48.0 g/lemon yields`), `kuru incir` (`8.4 g/adet`), `kuru erik` (`9.5 g/adet`), `wasa` (`10.0 g/adet`, `18216`) ve `mozarella` eş anlamlısı deterministik çalışır hale getirildi.
+   - **Veritabanı (`healmenu.db`) Sonucu (`B1+B2+B6` + `B5` uygulaması):** `26 → 37 / 146` tarif `usda_sr_legacy_v1` oldu (`36` tarifte makro+mineral `usda_sr_legacy_v1` dolu; `1` `Ev Yapımı Çıtır Cips` Na > 2000; kalan `109` `llm_estimate` tariften `Frambuazlı Hindistan Cevizi Topları` `10 adet` → `86.3 kcal/adet` tam hesaplanabilir durumda, yalnız `'adet'` porsiyon onayı bekliyor).
+
+2. **Resmî Klinik RAG Genişletmesi (`clinical_official_evidence_v1`):**
+   - `5` resmî **TEMD** klinik kılavuzu (`temd_diabetes_mellitus_2026.pdf`, `temd_hipertansiyon_2022.pdf`, `temd_tiroid_2025.pdf`, `temd_obezite_2024.pdf`, `temd_beslenme_egzersiz_2023.pdf`) SHA-256 doğrulaması ve beslenme/tiroid/sodyum sayfa kapsamlarıyla `data/clinical_evidence_registry.json` dosyasına eklendi (`19 → 24` kaynak).
+   - `python -m src.ingest_rag data/rag_candidates/official --collection clinical_official_evidence_v1 --registry data/clinical_evidence_registry.json --offline --rebuild` ile resmi kanıt koleksiyonu **`100 → 395` parça** olarak yeniden kuruldu (`116` kürasyonlu sayfa).
+   - *(Önemsiz mevcut kayıt bulgusu: `scripts/sync_clinical_evidence.py` çalışırken mevcut 3 ilaç kuralı `warfarin-vitamin-k-supplement:v1`, `warfarin-fish-oil:v1`, `lithium-caffeine-intake:v1` için önceden gelen `unknown source_id` uyarısı raporlamaktadır; 24 kaynağın tamamı `src.ingest_rag` tarafından hash+sayfa doğrulamasıyla geçmektedir.)*
+- **Kapı Sonrası Doğrulama (`19 Kas 2026`):**
+  - Hedefli test paketi (`tests/test_tarif_rol_hazirlik.py`, `test_ingredient_map.py`, `test_nutrition_engine.py`, `test_medical_rule_provenance.py`, `test_clinical_evidence_sync.py`, `test_rag_ingest.py`, `test_rag_retrieval.py`): **`103 passed in 33.02s`**.
+  - Tam klinik güvenlik kapısı (`.\.venv\Scripts\python.exe -m pytest -q -m safety_gate tests/safety_gate`): **`87 passed, 1 skipped, 17 deselected, 1 warning in 635.18s`** (**`GEVŞEME = 0`**).

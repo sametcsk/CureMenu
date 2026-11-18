@@ -59,6 +59,7 @@ CORE_FOODS_CSV = "data/core_foods_usda_sr_legacy.csv"
 # Metin: USDA SR Legacy `name_en` arama deseni (regex).
 MALZEME_DESENLERI: dict[str, str | None] = {
     # --- Tahıllar, Unlar ve Bakliyatlar ---
+    "wasa": r"^crackers, crispbread, rye$",
     "yulaf": r"^cereals, oats, regular and quick, not fortified, dry$",
     "glutensiz yulaf": r"^cereals, oats, regular and quick, not fortified, dry$",
     "yulaf ezmesi": r"^cereals, oats, regular and quick, not fortified, dry$",
@@ -145,6 +146,7 @@ MALZEME_DESENLERI: dict[str, str | None] = {
     "cheddar peyniri": r"^cheese, cheddar \(includes",
     "light cheddar peyniri": r"^cheese, cheddar, reduced fat \(includes",
     "mozzarella": r"^cheese, mozzarella, whole milk$",
+    "mozarella": r"^cheese, mozzarella, whole milk$",
     "mozzarella peyniri": r"^cheese, mozzarella, whole milk$",
     "parmesan": r"^cheese, parmesan, hard$",
     "ricotta": r"^cheese, ricotta, whole milk$",
@@ -557,7 +559,7 @@ RE_CONTAINER_VOLUME = re.compile(r"\b(cup|tbsp|tablespoon|tsp|teaspoon|pint|quar
 RE_COUNT_IN_PAREN = re.compile(r"\((\d+)\s+(?:whole\s+)?(?:kernels|halves|nuts|almonds|pieces|units)\)", re.I)
 
 RE_PIECE_MODIFIERS = {
-    "piece": re.compile(r"\b(piece|unit|each|item|whole|fruit|egg|almond|hazelnut|walnut|cashew|kernel|cherry|berry|clove|date|olive)\b", re.I),
+    "piece": re.compile(r"\b(piece|unit|each|item|whole|fruit|egg|almond|hazelnut|walnut|cashew|kernel|cherry|berry|clove|date|olive|figs?|prunes?|crispbread)\b", re.I),
     "cherry": re.compile(r"\bcherry\b", re.I),
     "medium": re.compile(r"\bmedium\b", re.I),
     "large": re.compile(r"\blarge\b", re.I),
@@ -571,7 +573,7 @@ RE_PIECE_MODIFIERS = {
     "head": re.compile(r"\bhead\b", re.I),
     "date": re.compile(r"\bdate\b", re.I),
     "olive": re.compile(r"\bolive\b", re.I),
-    "berry": re.compile(r"\bberry\b", re.I),
+    "berry": re.compile(r"\b(?:berry|berries|raspberr(?:y|ies)|strawberr(?:y|ies)|blueberr(?:y|ies))\b", re.I),
     "nut": re.compile(r"\b(nut|nuts)\b", re.I),
     "kernel": re.compile(r"\bkernel\b", re.I),
 }

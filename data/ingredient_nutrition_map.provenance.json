@@ -1,13 +1,13 @@
 {
   "dataset": "ingredient_nutrition_map",
   "version": "usda_sr_legacy_v1",
-  "sha256": "c2c03160718ce98351d96ae0137248ed13bae8dfe4051c142099755a9a908677",
-  "byte_count": 328100,
-  "total_ingredients": 393,
-  "mapped_count": 351,
+  "sha256": "2e4b25148380bb2375e2d92ca1eaae69cdd98306a5df3686c6502ed542397e15",
+  "byte_count": 329419,
+  "total_ingredients": 394,
+  "mapped_count": 352,
   "unmapped_count": 0,
   "no_usda_count": 42,
   "source_archive": "sr_legacy.zip",
   "source_core_foods": "core_foods_usda_sr_legacy.csv",
-  "generated_at": "2026-10-14T07:54:53.616258+00:00"
+  "generated_at": "2026-11-18T21:18:47.140504+00:00"
 }

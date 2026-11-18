@@ -441,6 +441,150 @@
       "etiket": "Allopurinol tablet (Indoco; dağıtıcı AvKARE/AvPAK) — jenerik SPL, revize 9/2026",
       "yayin_tarihi": "2026-10-12",
       "indirme_tarihi": "2026-10-18"
+    },
+    "temd_diabetes_mellitus_2026": {
+      "filename": "temd_diabetes_mellitus_2026.pdf",
+      "url": "https://file.temd.org.tr/Uploads/publications/guides/documents/diabetesmellitus2026.pdf",
+      "sha256": "85364697A30CC4A514E26711229BBA2ED6553AD4515F2EE6DF2355F097E0651C",
+      "included_pages": [
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        193,
+        194,
+        195,
+        196
+      ],
+      "discovery_terms": [
+        "tıbbi beslenme tedavisi",
+        "karbonhidrat",
+        "hipoglisemi"
+      ],
+      "authority": "TEMD (Türkiye Endokrinoloji ve Metabolizma Derneği)",
+      "authority_tier": 1,
+      "source_role": "clinical_guideline",
+      "etiket": "TEMD Diabetes Mellitus ve Komplikasyonlarının Tanı, Tedavi ve İzlem Kılavuzu (2026)",
+      "indirme_tarihi": "2026-11-19"
+    },
+    "temd_hipertansiyon_2022": {
+      "filename": "temd_hipertansiyon_2022.pdf",
+      "url": "https://file.temd.org.tr/Uploads/publications/guides/documents/Hipertansiyon-Kilavuzu-2022.pdf",
+      "sha256": "F229BECE26C4C386F9C25E4B12F4F0143E698E29266610A1F644D849DE7D9088",
+      "included_pages": [
+        35,
+        36,
+        37,
+        107,
+        108,
+        122,
+        198
+      ],
+      "discovery_terms": [
+        "tuz",
+        "sodyum",
+        "DASH",
+        "yaşam tarzı"
+      ],
+      "authority": "TEMD (Türkiye Endokrinoloji ve Metabolizma Derneği)",
+      "authority_tier": 1,
+      "source_role": "clinical_guideline",
+      "etiket": "TEMD Hipertansiyon Tanı ve Tedavi Kılavuzu (2022)",
+      "indirme_tarihi": "2026-11-19"
+    },
+    "temd_tiroid_2025": {
+      "filename": "temd_tiroid_2025.pdf",
+      "url": "https://file.temd.org.tr/Uploads/publications/guides/documents/tiroid2025_11042025.pdf",
+      "sha256": "70F86EB54A45A66213168E496BC296B617E6EE35B8CB5B96D457DDBDC62CCE2D",
+      "included_pages": [
+        63,
+        64,
+        65,
+        66,
+        74,
+        76,
+        79,
+        80,
+        81
+      ],
+      "discovery_terms": [
+        "iyot",
+        "eser element",
+        "tiroid"
+      ],
+      "authority": "TEMD (Türkiye Endokrinoloji ve Metabolizma Derneği)",
+      "authority_tier": 1,
+      "source_role": "clinical_guideline",
+      "etiket": "TEMD Tiroid Hastalıkları Tanı ve Tedavi Kılavuzu (2025)",
+      "indirme_tarihi": "2026-11-19"
+    },
+    "temd_obezite_2024": {
+      "filename": "temd_obezite_2024.pdf",
+      "url": "https://file.temd.org.tr/Uploads/publications/guides/documents/obezitetanitedavikilavizu-2024.pdf",
+      "sha256": "DDCCECFD837E010FF7F66AD807A2876978C096D949CEE99D47E620CAAA52837B",
+      "included_pages": [
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83
+      ],
+      "discovery_terms": [
+        "tıbbi beslenme tedavisi",
+        "DASH",
+        "akdeniz"
+      ],
+      "authority": "TEMD (Türkiye Endokrinoloji ve Metabolizma Derneği)",
+      "authority_tier": 1,
+      "source_role": "clinical_guideline",
+      "etiket": "TEMD Obezite Tanı ve Tedavi Kılavuzu (2024)",
+      "indirme_tarihi": "2026-11-19"
+    },
+    "temd_beslenme_egzersiz_2023": {
+      "filename": "temd_beslenme_egzersiz_2023.pdf",
+      "url": "https://file.temd.org.tr/Uploads/publications/guides/documents/20230704-beslenmeveegzersiz.pdf",
+      "sha256": "0DBE58F8962478A06EF0E5E7DF70A92A845D20D39981041B2934FBDA31680BE1",
+      "included_pages": [
+        45,
+        46,
+        47,
+        48,
+        51,
+        52,
+        53,
+        58,
+        62,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73
+      ],
+      "discovery_terms": [
+        "makrobesin",
+        "mikrobesin",
+        "glisemik indeks"
+      ],
+      "authority": "TEMD (Türkiye Endokrinoloji ve Metabolizma Derneği)",
+      "authority_tier": 1,
+      "source_role": "clinical_guideline",
+      "etiket": "TEMD Tıbbi Beslenme ve Egzersiz Metabolizması Kılavuzu (2023)",
+      "indirme_tarihi": "2026-11-19"
     }
   },
   "rules": {
