@@ -20,7 +20,7 @@ from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from src.config import settings
+from src.config import settings, yayinci_izinli_mi
 from src.logger import get_logger
 from src.memory import HNSW_KALICI_METADATA, _get_embeddings
 
@@ -73,13 +73,18 @@ def load_source_scope(path: Path) -> tuple[str, dict[str, dict]]:
     )
 
 
-def load_evidence_registry(path: Path = DEFAULT_EVIDENCE_REGISTRY_PATH) -> tuple[str, str, dict[str, dict]]:
-    """Load the canonical evidence registry as an ingest page allowlist."""
+def load_evidence_registry(
+    path: Path = DEFAULT_EVIDENCE_REGISTRY_PATH, yayinci_izinli: str = ""
+) -> tuple[str, str, dict[str, dict]]:
+    """Load the canonical evidence registry as an ingest page allowlist.
+
+    `yayinci_izinli` (Görev 79, `KAYNAK_YAYINCI_IZINLI`): doluysa yalnız o yayıncıların kaynakları allowlist'e girer.
+    """
     payload = json.loads(path.read_text(encoding="utf-8"))
     sources: dict[str, dict] = {}
     for source_id, source in (payload.get("sources") or {}).items():
         filename = str(source.get("filename") or "").strip()
-        if not filename:
+        if not filename or not yayinci_izinli_mi(source.get("authority"), yayinci_izinli):
             continue
         sources[filename.casefold()] = {
             "source_id": source_id,
@@ -244,6 +249,7 @@ def build_collection(
     dry_run: bool = False,
     scope_path: Path | None = None,
     registry_path: Path | None = None,
+    yayinci_izinli: str = "",
 ) -> dict:
     if not folder.is_dir():
         raise ValueError(f"RAG folder not found: {folder}")
@@ -251,7 +257,7 @@ def build_collection(
     source_scope = None
     registry_collection = None
     if registry_path is not None:
-        scope_version, registry_collection, source_scope = load_evidence_registry(registry_path)
+        scope_version, registry_collection, source_scope = load_evidence_registry(registry_path, yayinci_izinli)
         if registry_collection and collection_name != registry_collection:
             logger.warning(
                 "Collection %s differs from registry collection %s",

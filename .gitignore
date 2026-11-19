@@ -49,6 +49,8 @@ pytest-of-*/
 # o yedek gercek bir SQLite dosyasi ve icinde hasta verisi var.
 *.bak-*
 healmenu.db.bak*
+# Görev 79: tarif dışa aktarım çıktısı (yalnız verified_recipes; repoya girmez)
+tarif_aktarim*.json
 
 # --- Ham toplama verisi ---
 *.jsonl

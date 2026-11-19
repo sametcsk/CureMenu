@@ -12,7 +12,20 @@ _REAL_USER_ENVIRONMENTS = {
     "beta",
     "closed-beta",
     "closed_beta",
+    "pilot",
 }
+# Görev 79: diyetisyen pilotu. Production ile AYNI doğrulama kapıları; tek fark EVREN yasağının kalkması
+# ve davet listesinin zorunlu olması (`validate_startup_security`).
+_PRODUCTION_BENZERI_ORTAMLAR = {"prod", "production", "staging", "pilot"}
+
+
+def yayinci_izinli_mi(authority: str, izinli: str) -> bool:
+    """`KAYNAK_YAYINCI_IZINLI` süzgeci: boş liste = hepsi; doluysa kaydın `authority` ilk sözcüğü listede olmalı."""
+    izinli_kumesi = {parca.strip().casefold() for parca in (izinli or "").split(",") if parca.strip()}
+    if not izinli_kumesi:
+        return True
+    sozcukler = str(authority or "").strip().casefold().split()
+    return bool(sozcukler) and sozcukler[0] in izinli_kumesi
 _LANGSMITH_ENABLE_ENV_KEYS = (
     "LANGCHAIN_TRACING",
     "LANGCHAIN_TRACING_V2",
@@ -161,6 +174,9 @@ class Settings(BaseSettings):
     CUREMENU_ANALYTICS_ADMIN_TOKEN: Optional[str] = None
     # Kapalı beta (Görev 28-2): doluysa yalnız bu e-postalar kayıt olabilir (virgüllü). Boşsa kayıt açık (dev).
     BETA_DAVETLI_EPOSTALAR: str = ""
+    # Resmî kanıt kurulumunda yalnız bu yayıncıların kaynakları indirilir/kurulur (virgüllü, `authority` ilk sözcüğü; Görev 79).
+    # Boş = hepsi (bugünkü davranış). Pilot sunucusunda "FDA"; lisans netleşince boşaltılır.
+    KAYNAK_YAYINCI_IZINLI: str = ""
     # Genel günlük LLM harcama tavanı (USD, APP_TZ günü; Görev 28-2). 0 = tavan yok (dev/test); canlıda render.yaml 2.0 verir.
     GUNLUK_LLM_TAVAN_USD: float = 0.0
     # Aboneliği olmayan hesabın kota katmanı (config/tiers.json). Boş/tanımsız = "free". Kapalı betada render.yaml "beta" verir.
@@ -222,11 +238,16 @@ class Settings(BaseSettings):
 
     @property
     def is_production(self) -> bool:
-        return self.APP_ENV.strip().lower() in {"prod", "production", "staging"}
+        return self.APP_ENV.strip().lower() in _PRODUCTION_BENZERI_ORTAMLAR
 
     @property
     def is_real_user_environment(self) -> bool:
         return self.APP_ENV.strip().lower() in _REAL_USER_ENVIRONMENTS
+
+    @property
+    def evren_yasak(self) -> bool:
+        """EVREN gerçek kullanıcı ortamında yasaktır; tek istisna `pilot` (kurgu veri, Görev 79)."""
+        return self.is_real_user_environment and self.APP_ENV.strip().lower() != "pilot"
 
     LEGAL_TEXT_FIELDS: ClassVar[tuple[str, ...]] = (
         "LEGAL_CONTROLLER_NAME",
@@ -311,8 +332,10 @@ class Settings(BaseSettings):
                     raise ValueError(
                         "Multi-instance production is not supported while CureMenu uses SQLite."
                     )
+        if self.APP_ENV.strip().lower() == "pilot" and not self.beta_davetli_epostalar:
+            raise ValueError("Pilot modunda BETA_DAVETLI_EPOSTALAR dolu olmalı; boşsa kayıt herkese açık kalır.")
         if self.is_real_user_environment:
-            if self.LLM_PROVIDER.strip().lower() == "evren":
+            if self.evren_yasak and self.LLM_PROVIDER.strip().lower() == "evren":
                 raise ValueError("Gerçek kullanıcı ortamında EVREN sağlayıcısı kullanılamaz; ücretli Gemini gereklidir.")
             eksik = self.legal_placeholder_fields()
             if eksik:
@@ -328,7 +351,7 @@ class Settings(BaseSettings):
     @property
     def evren_aktif(self) -> bool:
         """Yalnız geliştirme/sentetik test ortamında açık; gerçek kullanıcı ortamında asla EVREN çalışmaz."""
-        if self.is_real_user_environment:
+        if self.evren_yasak:
             return False
         secim = self.LLM_PROVIDER.strip().lower()
         has_key = bool((self.EVREN_API_KEY or "").strip())

@@ -43,6 +43,7 @@ def _bootstrap_official_evidence() -> None:
         report_path=EVIDENCE_REPORT,
         download=True,
         rebuild=True,
+        yayinci_izinli=settings.KAYNAK_YAYINCI_IZINLI,  # Görev 79: pilotta yalnız "FDA"; boş = hepsi
     )
     if report.get("status") != "passed":
         raise RuntimeError("Official evidence bootstrap failed closed.")

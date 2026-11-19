@@ -232,13 +232,27 @@ async def serve_giris():
 async def serve_sifre_sifirla():
     return FileResponse("frontend/sifre-sifirla.html")
 
+_PILOT_SERIT_ISARETI = "<!--PILOT_SERIT-->"
+
+
+def _pilot_seritli_sayfa(yol: str) -> HTMLResponse:
+    """Görev 79: işaret yalnız `APP_ENV=pilot`ta sabit uyarı şeridiyle değişir; diğer ortamlarda silinir."""
+    metin = Path(yol).read_text(encoding="utf-8")
+    serit = (
+        '<div role="note" style="background:#fff3cd;color:#5c4300;padding:8px 16px;text-align:center;font-size:14px">'
+        f"{html.escape(messages.PILOT_SERIT_METNI)}</div>"
+        if settings.APP_ENV.strip().lower() == "pilot"
+        else ""
+    )
+    return HTMLResponse(metin.replace(_PILOT_SERIT_ISARETI, serit))
+
 @app.get("/kayit")
 async def serve_kayit():
-    return FileResponse("frontend/kayit.html")
+    return _pilot_seritli_sayfa("frontend/kayit.html")
 
 @app.get("/dashboard")
 async def serve_dashboard():
-    return FileResponse("frontend/dashboard.html")
+    return _pilot_seritli_sayfa("frontend/dashboard.html")
 
 @app.get("/aydinlatma")
 @app.get("/gizlilik")
