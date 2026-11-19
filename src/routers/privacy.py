@@ -11,7 +11,9 @@ from src.database import (
     profil_getir_db,
     sifre_hash_getir,
 )
+from src.db.baglanti import kimlik_cozumle
 from src.db.privacy import account_media_export_db
+from src.db.silme_defteri import silme_defteri_yaz
 from src.llm_telemetry import anonymize_account
 from src.db.dietitians import (
     danisan_onami_geri_al_by_consent_id,
@@ -169,6 +171,7 @@ async def delete_account(
 ):
     sifreyi_dogrula(req.sifre, telefon, db)
 
+    silinen_hesap_id = kimlik_cozumle(db, telefon)  # Görev 80: silme defteri için, profil satırı gitmeden ÖNCE çözülür
     profile = profil_getir_db(telefon, conn=db)
     namespaces = _current_memory_namespaces(telefon, profile)
     namespaces.update(
@@ -194,6 +197,10 @@ async def delete_account(
     deleted_relational = delete_account_relational_db(
         telefon, conn=db, analytics_anon_id=anonymous_id, llm_anon_id=anonymize_account(telefon),
     )
+    try:  # Görev 80: sıfır-PHI silme defteri (özet + sabit neden + tablo/sayı); defter hatası silmeyi geri almaz
+        silme_defteri_yaz(db, silinen_hesap_id or telefon, "kullanici_istegi", "api", deleted_relational)
+    except Exception as exc:  # noqa: BLE001
+        log_failure(logger, "silme_defteri_yaz", exc, component="privacy")
     _clear_auth_cookies(response)
     return {
         "success": True,
