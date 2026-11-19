@@ -22,6 +22,7 @@ import os
 import sqlite3
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 # Proje kökünü sys.path'e ekle
@@ -47,7 +48,14 @@ def get_default_db_path() -> str:
 
 
 def create_db_backup(db_path: str, backup_dir: str | None = None) -> str:
-    """Veritabanını güvenli bir şekilde .tmp/backups/ altına yedekler."""
+    """Veritabanını güvenli bir şekilde .tmp/backups/ altına yedekler.
+
+    Görev 82 (fail-closed): test ortamında (`PYTEST_CURRENT_TEST`) dizin açıkça geçici bir yer olmadan çağrılırsa HATA verir.
+    Aksi halde bir test, repodaki `.tmp/backups`'a (gerçek verinin kopyalarını biriktiren yer) tam DB kopyası bırakır."""
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        varsayilan = Path(".tmp") / "backups"
+        if not backup_dir or Path(backup_dir).resolve() == varsayilan.resolve():
+            raise RuntimeError("Test ortamında varsayılan yedek dizini (.tmp/backups) kullanılamaz; geçici bir backup_dir verin.")
     if not backup_dir:
         backup_dir = os.path.join(".tmp", "backups")
     os.makedirs(backup_dir, exist_ok=True)

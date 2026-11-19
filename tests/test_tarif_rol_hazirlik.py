@@ -1,22 +1,49 @@
-import shutil
 import sqlite3
 from pathlib import Path
 
+import pytest
+
 from scripts.tarif_rol_ve_porsiyon_hazirla import PLANLANAN_DUZELTMELER, calistir
+
+# Görev 82: test DB'si gerçek veritabanının KOPYASI değildir; yalnız katalog/tarif tablolarını taşır (kullanıcı tablosu yok).
+KATALOG_TABLOLARI = ("verified_recipes", "core_foods")
+
+
+def _katalog_db(tmp_path: Path) -> Path:
+    kaynak = Path("healmenu.db")
+    if not kaynak.exists():
+        pytest.skip("yerel healmenu.db (katalog/tarif kaynağı) yok")
+    hedef = tmp_path / "katalog_test.db"
+    src = sqlite3.connect(f"file:{kaynak.resolve().as_posix()}?mode=ro&immutable=1", uri=True)  # immutable: -shm/-wal yan dosyası oluşmaz (kanarya)
+    dst = sqlite3.connect(hedef)
+    try:
+        for tablo in KATALOG_TABLOLARI:
+            dst.execute(src.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (tablo,)).fetchone()[0])
+            kolonlar = ", ".join(r[1] for r in src.execute(f"PRAGMA table_info({tablo})"))
+            yer = ", ".join("?" for _ in kolonlar.split(", "))
+            dst.executemany(f"INSERT INTO {tablo} ({kolonlar}) VALUES ({yer})", src.execute(f"SELECT {kolonlar} FROM {tablo}"))
+            for (ddl,) in src.execute("SELECT sql FROM sqlite_master WHERE type='index' AND tbl_name=? AND sql IS NOT NULL", (tablo,)):
+                dst.execute(ddl)
+        dst.commit()
+    finally:
+        src.close()
+        dst.close()
+    return hedef
 
 
 def test_b1_b2_b6_dry_run_ve_kopya_apply(tmp_path: Path) -> None:
-    tmp_db = tmp_path / "test_healmenu.db"
-    shutil.copy2("healmenu.db", tmp_db)
+    tmp_db = _katalog_db(tmp_path)
+    yedek_dizini = str(tmp_path / "yedek")
 
     dry = calistir(db_path=str(tmp_db), apply=False)
     assert dry["apply"] is False
     assert dry["duzeltme_sayisi"] == len(PLANLANAN_DUZELTMELER) == 9
     assert all(s["tam_hesaplandi"] and s["inceleme_nedeni"] is None for s in dry["satirlar"])
 
-    applied = calistir(db_path=str(tmp_db), apply=True)
+    applied = calistir(db_path=str(tmp_db), apply=True, yedek_dizini=yedek_dizini)
     assert applied["apply"] is True
     assert applied["backup_path"] is not None
+    assert Path(applied["backup_path"]).parent == tmp_path / "yedek"
 
     conn = sqlite3.connect(tmp_db)
     conn.row_factory = sqlite3.Row

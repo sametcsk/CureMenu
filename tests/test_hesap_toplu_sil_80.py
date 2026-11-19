@@ -242,6 +242,26 @@ def test_apply_sahipsiz_bayragi_yalniz_eski_bicimliyi_siler(sahipsiz_kayitli):
     assert satirlar[-1][:3] == ("pilot_oncesi_temizlik", "betik", '{"kullanici_hafizasi": 1}')
 
 
+def test_belirsiz_hafiza_acikca_dahil_edilirse_silinir_hesaplara_dokunmaz_deftere_yazar(sahipsiz_kayitli):
+    from scripts.hesap_toplu_sil import sahipsiz_rapor, uygula
+
+    c, ids = sahipsiz_kayitli
+    sonuc = uygula(c, [], "pilot_oncesi_temizlik", onay="SIL 0 HESAP", sahipsiz=True, belirsiz_dahil=True)
+    assert sonuc["sahipsiz_hafiza"] == {"silindi": 2}
+    assert sahipsiz_rapor(c) == {"eski_bicim": 0, "belirsiz": 0}
+    assert _hafiza_sayisi(ids[TEL_A]) == 1 and _hafiza_sayisi(ids[TEL_B]) == 1
+    satir = c.execute("SELECT ozet_hmac, neden, yontem, silinen_turler_json FROM silme_defteri").fetchall()
+    assert satir == [("sahipsiz_hafiza", "pilot_oncesi_temizlik", "betik", '{"kullanici_hafizasi": 2}')]
+
+
+def test_belirsiz_hafiza_bayraksiz_silinmez(sahipsiz_kayitli):
+    from scripts.hesap_toplu_sil import sahipsiz_rapor, uygula
+
+    c, _ = sahipsiz_kayitli
+    uygula(c, [], "pilot_oncesi_temizlik", onay="SIL 0 HESAP", sahipsiz=True)
+    assert sahipsiz_rapor(c) == {"eski_bicim": 0, "belirsiz": 1}
+
+
 def test_apply_sahipsiz_bayragi_olmadan_eski_biçimliye_dokunmaz(sahipsiz_kayitli):
     from scripts.hesap_toplu_sil import uygula
 

@@ -210,7 +210,7 @@ def _fiziksel_temizlik(conn: sqlite3.Connection) -> None:
 
 def uygula(
     conn: sqlite3.Connection, ozetler: list[str], neden: str, *, onay: str | None, vacuum: bool = False,
-    sahipsiz: bool = False,
+    sahipsiz: bool = False, belirsiz_dahil: bool = False,
 ) -> dict[str, dict]:
     """Seçilen hesapları siler. `onay` tam olarak `SIL <n> HESAP` olmalı; aksi halde HİÇBİR şey silinmez.
 
@@ -252,7 +252,9 @@ def uygula(
         sonuclar[ozet8] = {"silindi": True, "tablolar": {k: v for k, v in silinen.items() if v}}
     if sahipsiz:
         try:
-            eski, _belirsiz = _sahipsiz_idler(conn)
+            eski, belirsiz = _sahipsiz_idler(conn)
+            if belirsiz_dahil:  # Görev 82: kurucu kararı — belirsiz kayıtlar yalnız bu AÇIK bayrakla silinir
+                eski = eski + belirsiz
             if eski:
                 _hafiza_koleksiyonu().delete(ids=eski)
                 silme_defteri_yaz(conn, "", neden, "betik", {"kullanici_hafizasi": len(eski)}, ozet="sahipsiz_hafiza")
@@ -272,6 +274,7 @@ def main() -> int:
     ayri.add_argument("--listele", action="store_true", help="özet + kullanıcı adını YALNIZ ekrana basar")
     ayri.add_argument("--ozet", default="", help="virgüllü özet önekleri (en az 6 hex)")
     ayri.add_argument("--sahipsiz-hafiza", action="store_true", help="eski biçimli (sahipsiz) hafıza kayıtlarını da sil; belirsizlere dokunmaz")
+    ayri.add_argument("--belirsiz-dahil", action="store_true", help="--sahipsiz-hafiza ile birlikte: sahibi kanıtlanamayan (belirsiz) kayıtları da sil")
     ayri.add_argument("--apply", action="store_true")
     ayri.add_argument("--neden", choices=NEDENLER)
     ayri.add_argument("--onay", default=None)
@@ -292,14 +295,14 @@ def main() -> int:
                 print(f"{i:2d} | ozet={s['ozet']} | kullanici_adi={s['kullanici_adi']} | kayit={s['kayit']} | son={s['son']} | etkilesim={s['etkilesim']} | riza={s['riza']}")
             return 0
         ozetler = [o for o in args.ozet.split(",") if o.strip()]
-        if not ozetler:
+        if not ozetler and not args.sahipsiz_hafiza:  # Görev 82: yalnız sahipsiz hafıza temizliği hesap özeti istemez
             ayri.error("--ozet gerekli (ya da --listele)")
         if not args.apply:
             rapor = kuru_calisma(conn, ozetler)
             for ozet, r in rapor.items():
                 print(f"KURU {ozet}: hafiza_kaydi={r['hafiza_kaydi']} tablolar={r['tablolar']}")
             sr = sahipsiz_rapor(conn)
-            print(f"KURU sahipsiz hafiza: eski_bicim={sr['eski_bicim']} (--sahipsiz-hafiza ile silinir), belirsiz={sr['belirsiz']} (HİÇBİR zaman silinmez)")
+            print(f"KURU sahipsiz hafiza: eski_bicim={sr['eski_bicim']} (--sahipsiz-hafiza ile silinir), belirsiz={sr['belirsiz']} (yalnız --belirsiz-dahil ile silinir)")
             print(f"KURU ÇALIŞMA: {len(rapor)} hesap, hiçbir şey silinmedi. Silmek için: --apply --neden <{'|'.join(NEDENLER)}> --onay \"SIL {len(rapor)} HESAP\" [--sahipsiz-hafiza]")
             return 0
         if not args.neden:
@@ -307,7 +310,7 @@ def main() -> int:
         from src.database import _ensure_db
 
         _ensure_db()
-        sonuc = uygula(conn, ozetler, args.neden, onay=args.onay, vacuum=True, sahipsiz=args.sahipsiz_hafiza)
+        sonuc = uygula(conn, ozetler, args.neden, onay=args.onay, vacuum=True, sahipsiz=args.sahipsiz_hafiza, belirsiz_dahil=args.belirsiz_dahil)
         for ozet, r in sonuc.items():
             print(f"UYGULANDI {ozet}: {r}")
         return 0 if all(r.get("silindi") is not False and "hata" not in r for r in sonuc.values()) else 1
