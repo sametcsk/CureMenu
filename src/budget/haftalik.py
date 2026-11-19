@@ -60,7 +60,9 @@ def haftalik_ozet(gunler: list[dict[str, Any]]) -> dict[str, Any]:
                                if g["hedef"]["sodyum_mg_ust"]["deger"] is not None), None),
         # Bilinmeyen kalemli günlerin toplamı ALT SINIRDIR; ortalama da bu yüzden alt sınır olabilir.
         "alt_sinir": any(g["tuketilen"]["alt_sinir"] for g in veri),
+        "yaklasik": any(g["tuketilen"]["yaklasik"] for g in veri),
         "gunler": [{"tarih": g["tarih"], "veri_var": bool(g["tuketilen"]["kalemler"]), "kalori": g["tuketilen"]["kalori"],
+                    "yaklasik": g["tuketilen"]["yaklasik"],
                     "asim_kalori": g["asim"]["kalori"], "asim_sodyum_mg": g["asim"]["sodyum_mg"],
                     **_sodyum_gunu(g, bool(g["tuketilen"]["kalemler"]))} for g in gunler],
         "sinyal": {
