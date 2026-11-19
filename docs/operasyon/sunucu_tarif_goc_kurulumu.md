@@ -32,12 +32,13 @@ python scripts/kopya_tarif_pasifle.py --db-path <yol> --apply
 Sıra: 1. adımdan (porsiyon/rol) ÖNCE koşulabilir; bağımsızdır. Geri alma: `UPDATE verified_recipes SET aktif = 1 WHERE recipe_id = '<id>'`.
 Korunanlar: eski kimlik; Quark'ta `tiktok_7685427646313827592` (salata). Kapanacaklar: `tiktok_7686154993098968328`, `tiktok_7685799764574620946`, `tiktok_7630895198893083911`, `tiktok_7685047703444770066`, `tiktok_7684677186271317255`.
 
-## Engel: sync hâlâ kapalı başarısız olur (1 kural)
+## Kayıt doğrulaması (engel kalktı)
 
-`validate_registry_structure` her kuraldan `source_id` ister. `expert_form` kuralları artık uzman formu kaydıyla doğrulanır (uzman_onaylari kaydı + `data/klinik_onay/*.xlsx` dosyası + sha256 + `clinical_review_status == approved`).
-- `warfarin-vitamin-k-supplement:v1` (form madde 11) ve `warfarin-fish-oil:v1` (madde 12): formda adıyla var, geçiyor.
-- `lithium-caffeine-intake:v1`: **geçmiyor** (`pending`). `husna_toplu_2026-11-08.xlsx` "İlaç kuralları" satır 4'ün sorusu "tuzsuz diyet"; kafein yalnız Hüsna'nın cevap metninde geçiyor, ayrı madde olarak sorulmamış. Onay kaydı uydurulmadı; kural onaysız kalıyor.
-Sonuç: `sync_evidence` `status != passed` olur, `--rebuild` çalışmaz; sunucuda `bootstrap_staging` koleksiyon boşsa `RuntimeError("Official evidence bootstrap failed closed.")` ile servisi açmaz. Çözüm kurucu kararı: Hüsna'ya kafeini ayrı madde olarak sormak ya da kuralı kayıttan/aktif kurallardan çıkarmak.
+`validate_registry_with_warnings` her kuraldan `source_id` ister; `expert_form` kuralları uzman formu kaydıyla doğrulanır (uzman_onaylari kaydı + `data/klinik_onay/*.xlsx` dosyası + sha256).
+- `warfarin-vitamin-k-supplement:v1` (form madde 11) ve `warfarin-fish-oil:v1` (madde 12): formda adıyla var, `approved`, geçiyor.
+- `lithium-caffeine-intake:v1`: `pending`, kayıtta KALIR; sorunları hata değil UYARI olur (`sync` stderr'e `UYARI:` basar, raporda `warnings`). Kafein yalnız "tuzsuz diyet" satırının cevap metninde geçiyor, ayrı madde olarak sorulmadı; Hüsna sorusu `docs/klinik/husna_sorular_2.md` madde 20.
+- Fail-closed: `approved` (ya da durumu belirsiz) bir kuralın kaynağı/formu/hash'i geçersizse `sync_evidence` `failed` olur, yeniden kurulum başlamaz ve `bootstrap_staging` servisi açmaz.
+Gerçek kayıtta sonuç: 0 hata, 1 uyarı.
 
 ## Chroma HNSW (düzeltildi, yeniden kurulum gerekir)
 
@@ -48,8 +49,13 @@ python -m src.ingest_rag <PDF klasörü> --collection clinical_official_evidence
 ```
 
 - Yerelde yapıldı (yedek `.tmp/backups/chroma_db_20261119`).
-- Sunucuda: bootstrap koleksiyon doluyken yeniden kurmaz (`count() > 0`). Mevcut sunucu koleksiyonu için yukarıdaki komut elle koşulmalı (PDF'ler `/var/data/official_evidence` altında). `sync_clinical_evidence.py --rebuild` aynı şeyi yapar ama yukarıdaki lityum engeli kalkana dek çalışmaz.
-- `kullanici_hafizasi` (45 vektör) aynı durumda (dizin yazılmamış); `src/memory.py` koleksiyonu metadata'sız açıyor. Bu görevin dışında bırakıldı; hata üretmedi.
+- Sunucuda: bootstrap koleksiyon doluyken yeniden kurmaz (`count() > 0`). Mevcut sunucu koleksiyonu için yukarıdaki komut (ya da `sync_clinical_evidence.py --rebuild`) elle koşulmalı (PDF'ler `/var/data/official_evidence` altında).
+- `kullanici_hafizasi` (kaynağı başka yerde olmayan kullanıcı hafızası) aynı durumdaydı. Yeniden kurulum yerinde, vektörler aynen taşınarak (yeniden gömme yok) yapılır: **uygulama sunucusu kapalıyken**
+  ```
+  python scripts/chroma_hnsw_kalici_yap.py --koleksiyon kullanici_hafizasi --persist-dir /var/data/chroma_db           # kuru
+  python scripts/chroma_hnsw_kalici_yap.py --koleksiyon kullanici_hafizasi --persist-dir /var/data/chroma_db --apply
+  ```
+  Tüm Chroma dizinini yedekler (`.tmp/backups/chroma_kullanici_hafizasi_<zaman>`; hesap verisi içerir, repo dışında tut/sil), tekrar çalıştırılabilir (eşik zaten ayarlıysa no-op). `src/memory.py` artık yeni kurulumda koleksiyonu eşikle açar. Yerelde uygulandı (45 kayıt korundu).
 
 ## Sunucu davranışı (bilmen gerekenler)
 

@@ -27,6 +27,9 @@ _yukleme_kilidi = threading.RLock()  # açılış ısıtması ile ilk istek ayn�
 
 MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 CHROMA_DIR = settings.CHROMA_PERSIST_DIR
+# Chroma HNSW dizinini yalnız her `sync_threshold` yeni vektörde diske yazar (varsayılan 1000): 1000'in altındaki koleksiyon
+# diskte boş başlıkla kalıyordu ("Nothing found on disk"). En küçük geçerli değer 2 (1 reddedilir).
+HNSW_KALICI_METADATA = {"hnsw:sync_threshold": 2}
 MEMORY_NAMESPACE_VERSION = "v1"
 MEMORY_NAMESPACE_RE = re.compile(r"^memory_v1_[0-9a-f]{64}$")
 ACCOUNT_MEMORY_KEY_RE = re.compile(r"^account_v1_[0-9a-f]{64}$")
@@ -92,6 +95,7 @@ def _get_vector_db() -> "Chroma":
                 collection_name="kullanici_hafizasi",
                 embedding_function=_get_embeddings(),
                 persist_directory=CHROMA_DIR,
+                collection_metadata=HNSW_KALICI_METADATA,
             )
     return _vector_db
 
