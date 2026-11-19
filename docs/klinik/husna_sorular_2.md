@@ -103,3 +103,7 @@ Her satır için tek soru: **Bu alerji/intolerans profilde varken bu malzeme gru
 | 19.17 | `allergy-mollusc:v1` | alerji | yumuşakçalar | Yumuşakça alerjisinde midye, kalamar vb.: Kaçın |
 | 19.18 | `allergy-almond:v1` | alerji | badem | Badem alerjisinde badem içeren yemek: Kaçın |
 | 19.19 | `allergy-hazelnut:v1` | alerji | fındık | Fındık alerjisinde fındık içeren yemek: Kaçın |
+
+## 20. Lityum + kafein (19 Kasım 2026, kurucu kararı)
+`lithium-caffeine-intake:v1` kayıtta **pending/taslak** kalıyor, silinmedi. Toplu formda (`husna_toplu_2026-11-08.xlsx`, "İlaç kuralları" satır 4) soru "tuzsuz/az tuzlu diyet" idi; kafein yalnız Hüsna'nın o satıra yazdığı cevap metninde geçiyor ("…yetersiz sodyumdan ve kafeinden kaçınılmalı"), ayrı bir madde olarak sorulmadı. Bu yüzden kural onaylı sayılmadı.
+Soru: **Lityum kullanan hastada kafein (kahve, çay, kola) için ayrı bir kısıt gerekir mi?** Gerekiyorsa seviye (Uygun / Dikkat / Kaçın / Emin değilim) ve kapsam (hangi içecekler) nedir?
