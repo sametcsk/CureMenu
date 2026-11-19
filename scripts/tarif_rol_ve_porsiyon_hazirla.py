@@ -123,7 +123,7 @@ PLANLANAN_DUZELTMELER: tuple[TarifDuzeltme, ...] = (
 )
 
 
-def calistir(db_path: str, apply: bool = False) -> dict:
+def calistir(db_path: str, apply: bool = False, yedek_dizini: str | None = None) -> dict:
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
 
@@ -161,7 +161,7 @@ def calistir(db_path: str, apply: bool = False) -> dict:
     backup_path = None
     if apply:
         conn.close()
-        backup_path = create_db_backup(db_path)
+        backup_path = create_db_backup(db_path, backup_dir=yedek_dizini)
         conn = sqlite3.connect(db_path)
         with conn:
             for s in hazir_satirlar:
@@ -176,6 +176,7 @@ def calistir(db_path: str, apply: bool = False) -> dict:
             only_complete=True,
             include_approx=True,
             verbose=False,
+            backup_dir=yedek_dizini,
         )
     else:
         conn.close()

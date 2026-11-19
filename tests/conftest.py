@@ -80,6 +80,8 @@ os.environ["CHROMA_PERSIST_DIR"] = TEST_CHROMA_DIR
 # Gerçek depolar: kanarya bunları izler, zarf bunlara dokunulmasını engeller.
 GERCEK_DB = REPO_ROOT / "healmenu.db"
 GERCEK_CHROMA = REPO_ROOT / "chroma_db"
+# Görev 82: yedek aracı gerçek verinin tam kopyalarını buraya bırakır; hiçbir test yeni dosya yaratmamalı.
+GERCEK_YEDEK_DIZINI = REPO_ROOT / ".tmp" / "backups"
 # 0012 göçünün sürüm kontrollü yedeği; göçü koşan testler buraya yazmamalı.
 GERCEK_PRE0012_YEDEK = REPO_ROOT / "data" / "migration_backups" / "pre0012_verified_recipes.json"
 
@@ -168,6 +170,7 @@ def _gercek_depo_parmak_izi() -> dict[str, tuple[int, int]]:
     _yan_dosyalari_ekle(harita, GERCEK_DB)
     harita.update(_parmak_izi(GERCEK_CHROMA))
     harita.update(_parmak_izi(GERCEK_PRE0012_YEDEK))
+    harita.update(_parmak_izi(GERCEK_YEDEK_DIZINI))
     return harita
 
 
