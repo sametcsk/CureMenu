@@ -12,7 +12,7 @@ from src.llm import invoke_with_model_fallback, parse_llm_response
 from src.agent_state import AgentState
 from src.logger import get_logger, log_failure
 from src.memory import klinik_bilgi_getir
-from src.messages import DENETIM_DOGRULANAMADI, GUARDRAIL_UYARI, KALORI_HESAPLANAMADI
+from src.messages import DENETIM_DOGRULANAMADI, GUARDRAIL_UYARI, KALORI_HESAPLANAMADI, KLINIK_KANIT_ALINAMADI
 from src.presentation import klinik_sayilari_temizle, klinik_sayilari_temizle_derin
 from src.prompt_manager import PromptManager
 from src.governance.decision import calculate_confidence, extract_citations_from_rag
@@ -541,7 +541,9 @@ def denetleyici_node(state: AgentState) -> dict:
     citations = extract_citations_from_rag(klinik_kanit)
     evidence_review_required = bool(getattr(klinik_kanit, "review_required", True))
     evidence_review_status = str(getattr(klinik_kanit, "clinical_review_status", "not_established"))
-    if not klinik_kanit:
+    if getattr(klinik_kanit, "kanit_alinamadi", False):
+        evidence_warning = KLINIK_KANIT_ALINAMADI
+    elif not klinik_kanit:
         evidence_warning = (
             "Bu öneri için registry kapsamındaki resmî kaynaklarda yeterli eşleşme bulunamadı. "
             "Belirsizliği sağlık profesyoneliyle değerlendirin."

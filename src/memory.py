@@ -261,6 +261,9 @@ class ClinicalEvidence(str):
         obj.evidence_policy = "official_scoped_only"
         obj.review_required = True
         obj.clinical_review_status = "not_established"
+        # Sorgu yapılamadıysa (istisna) "eşleşme yok"tan ayrı, açık durum: çağıran bunu sessiz boşluk sanmaz.
+        obj.kanit_alinamadi = False
+        obj.hata_turu = ""
         return obj
 
 def klinik_bilgi_getir(sorgu: str, k_adet: int = 3) -> str:
@@ -332,4 +335,7 @@ def klinik_bilgi_getir(sorgu: str, k_adet: int = 3) -> str:
         return result
     except Exception as e:
         log_failure(logger, "clinical_evidence_search", e, component="memory")
-        return ClinicalEvidence("")
+        sonuc = ClinicalEvidence("")
+        sonuc.kanit_alinamadi = True
+        sonuc.hata_turu = type(e).__name__
+        return sonuc

@@ -27,6 +27,9 @@ from src.memory import _get_embeddings
 
 logger = get_logger(__name__)
 DEFAULT_COLLECTION = "klinik_kutuphane_v2"
+# Chroma HNSW dizinini yalnız her `sync_threshold` yeni vektörde diske yazar (varsayılan 1000): 1000'in altındaki klinik
+# koleksiyon diskte boş başlıkla kalıyordu ("Nothing found on disk"). En küçük geçerli değer 2 (1 reddedilir).
+HNSW_KALICI_METADATA = {"hnsw:sync_threshold": 2}
 DEFAULT_SOURCE_POLICY_PATH = Path(__file__).resolve().parents[1] / "data" / "rag_source_policy.json"
 DEFAULT_EVIDENCE_REGISTRY_PATH = Path(__file__).resolve().parents[1] / "data" / "clinical_evidence_registry.json"
 
@@ -302,6 +305,7 @@ def build_collection(
         collection_name=collection_name,
         embedding_function=_get_embeddings(),
         persist_directory=settings.CHROMA_PERSIST_DIR,
+        collection_metadata=HNSW_KALICI_METADATA,
     )
     if rebuild:
         try:
@@ -312,6 +316,7 @@ def build_collection(
             collection_name=collection_name,
             embedding_function=_get_embeddings(),
             persist_directory=settings.CHROMA_PERSIST_DIR,
+            collection_metadata=HNSW_KALICI_METADATA,
         )
 
     batch_size = 64
