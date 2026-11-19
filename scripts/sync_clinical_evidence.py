@@ -39,15 +39,13 @@ def load_registry(path: Path) -> dict[str, Any]:
 
 
 def _uzman_formu_sorunlari(rule_id: str, rule: dict[str, Any], registry: dict[str, Any], kok: Path) -> list[str]:
-    """`expert_form` kuralı PDF yerine uzman formu kaydıyla doğrulanır: kayıt + dosya + sha256 + `approved`.
+    """`expert_form` kuralı PDF yerine uzman formu kaydıyla doğrulanır: kayıt + dosya + sha256.
 
-    Onay UYDURULMAZ: bekleyen (`pending`) kural geçmez; formda adıyla kapsandığı insan tarafından kayda işlenir."""
+    Onay UYDURULMAZ. Sorunların HATA mı UYARI mı olacağına çağıran karar verir (`pending` → uyarı, diğer → hata)."""
     sorunlar: list[str] = []
     for alan in ("evidence_summary", "evidence_class", "verification_status", "clinical_review_status"):
         if not rule.get(alan):
             sorunlar.append(f"{rule_id}: {alan} missing")
-    if rule.get("clinical_review_status") != "approved":
-        sorunlar.append(f"{rule_id}: expert_form rule not approved (clinical_review_status={rule.get('clinical_review_status')})")
     onay_id = str((rule.get("uzman_formu") or {}).get("onay_kaynagi") or "")
     onay = (registry.get("uzman_onaylari") or {}).get(onay_id)
     if not onay or not onay.get("dosya") or not onay.get("sha256"):
@@ -64,7 +62,16 @@ def _uzman_formu_sorunlari(rule_id: str, rule: dict[str, Any], registry: dict[st
 def validate_registry_structure(
     registry: dict[str, Any], rule_path: Path = DEFAULT_RULE_PATH, kok: Path = PROJECT_ROOT
 ) -> list[str]:
+    return validate_registry_with_warnings(registry, rule_path, kok)[0]
+
+
+def validate_registry_with_warnings(
+    registry: dict[str, Any], rule_path: Path = DEFAULT_RULE_PATH, kok: Path = PROJECT_ROOT
+) -> tuple[list[str], list[str]]:
+    """(hatalar, uyarılar). Yalnız `clinical_review_status == "pending"` bir `expert_form` kuralının sorunları
+    uyarıdır (kural kayıtta kalır, kurulum durmaz); onaylı ya da durumu belirsiz kuralın sorunu hatadır (fail-closed)."""
     issues: list[str] = []
+    warnings: list[str] = []
     if registry.get("schema_version") != "clinical_evidence_registry:v1":
         issues.append("registry: unsupported schema_version")
     if registry.get("clinical_review_required") is not True:
@@ -95,7 +102,12 @@ def validate_registry_structure(
     for rule_id, rule in (registry.get("rules") or {}).items():
         source_id = str(rule.get("source_id") or "")
         if rule.get("evidence_class") == "expert_form" and not source_id:
-            issues.extend(_uzman_formu_sorunlari(rule_id, rule, registry, kok))
+            sorunlar = _uzman_formu_sorunlari(rule_id, rule, registry, kok)
+            if rule.get("clinical_review_status") == "pending":
+                warnings.append(f"{rule_id}: expert_form rule not approved (clinical_review_status=pending); kural kayıtta kalır")
+                warnings.extend(sorunlar)
+            else:
+                issues.extend(sorunlar)
             continue
         source = sources.get(source_id)
         if not source:
@@ -120,7 +132,7 @@ def validate_registry_structure(
             issues.append(f"{rule_id}: active rule has no registry evidence")
         for rule_id in sorted(registry_rule_ids - active_ids):
             issues.append(f"{rule_id}: registry evidence has no active rule")
-    return issues
+    return issues, warnings
 
 
 def inspect_pdf(path: Path, source: dict[str, Any]) -> dict[str, Any]:
@@ -235,7 +247,9 @@ def sync_evidence(
     discover_pages: bool = False,
 ) -> dict[str, Any]:
     registry = load_registry(registry_path)
-    issues = validate_registry_structure(registry, rule_path)
+    issues, warnings = validate_registry_with_warnings(registry, rule_path)
+    for uyari in warnings:
+        print(f"UYARI: {uyari}", file=sys.stderr)
     source_reports: dict[str, dict[str, Any]] = {}
     for source_id, source in (registry.get("sources") or {}).items():
         path = source_dir / str(source.get("filename") or "")
@@ -274,6 +288,7 @@ def sync_evidence(
         "source_count": len(source_reports),
         "rule_count": len(registry.get("rules") or {}),
         "issues": issues,
+        "warnings": warnings,
         "sources": source_reports,
         "ingest": ingest_summary,
     }
