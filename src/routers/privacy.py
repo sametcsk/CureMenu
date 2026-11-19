@@ -11,7 +11,9 @@ from src.database import (
     profil_getir_db,
     sifre_hash_getir,
 )
+from src.db.analytics import analytics_delete_account_db
 from src.db.baglanti import kimlik_cozumle
+from src.db.telemetry import llm_usage_hesap_sil_db
 from src.db.privacy import account_media_export_db
 from src.db.silme_defteri import silme_defteri_yaz
 from src.llm_telemetry import anonymize_account
@@ -173,13 +175,18 @@ async def delete_account(
 
     silinen_hesap_id = kimlik_cozumle(db, telefon)  # Görev 80: silme defteri için, profil satırı gitmeden ÖNCE çözülür
     profile = profil_getir_db(telefon, conn=db)
-    namespaces = _current_memory_namespaces(telefon, profile)
-    namespaces.update(
-        _historical_memory_namespaces(telefon, account_memory_metadata_db(telefon, conn=db))
-    )
+    # Görev 81: iz iki kimlik uzayında yazılmış olabilir (değişmez account_id ve giriş kimliği). İkisi de silinir;
+    # giriş kimliği SONA kalır (route'un eski davranışı ve sözleşme testleri son çağrıyı giriş kimliği sayar).
+    silme_kimlikleri = list(dict.fromkeys(k for k in (silinen_hesap_id, telefon) if k))
 
     try:
-        deleted_memory_records = delete_account_memory(telefon, namespaces)
+        deleted_memory_records = 0
+        for kimlik in silme_kimlikleri:
+            namespaces = _current_memory_namespaces(kimlik, profile)
+            namespaces.update(
+                _historical_memory_namespaces(kimlik, account_memory_metadata_db(kimlik, conn=db))
+            )
+            deleted_memory_records += delete_account_memory(kimlik, namespaces)
     except Exception as exc:
         log_failure(logger, "account_memory_delete", exc, component="privacy")
         raise HTTPException(
@@ -193,10 +200,30 @@ async def delete_account(
         anonymous_id = pseudonymous_account_id(telefon)
     except ValueError:
         anonymous_id = None
+    # Görev 81: ikinci kimlik uzayının takma kimlikli satırları ilişkisel silmeden ÖNCE gider: hata olursa hesap yerinde kalır
+    # (tekrar denenebilir, işlem idempotent); ilişkisel silme sonrası hata verirse hesap zaten gitmiş olurdu.
+    ek_llm = ek_analitik = 0
+    try:
+        for kimlik in silme_kimlikleri:
+            if kimlik == telefon:
+                continue  # giriş kimliğinin takma kimlikleri aşağıdaki tek işlemde silinir
+            ek_llm += llm_usage_hesap_sil_db(anonymize_account(kimlik), conn=db)
+            try:
+                ek_analitik += analytics_delete_account_db(pseudonymous_account_id(kimlik), conn=db)
+            except ValueError:
+                pass  # analitik anahtarı yok: bu kimliğe bağlı olay da yazılamamıştır
+    except Exception as exc:
+        log_failure(logger, "account_pseudonymous_delete", exc, component="privacy")
+        raise HTTPException(
+            status_code=503,
+            detail="Kullanım kayıtları temizlenemediği için hesap silme işlemi başlatılmadı.",
+        ) from exc
     # Görev 56 (D-016): ilişkisel + analitik + LLM-kullanım silmesi TEK işlem; yarım silinmiş hesap oluşmaz.
     deleted_relational = delete_account_relational_db(
         telefon, conn=db, analytics_anon_id=anonymous_id, llm_anon_id=anonymize_account(telefon),
     )
+    deleted_relational["llm_usage"] += ek_llm
+    deleted_relational["analytics_events"] += ek_analitik
     try:  # Görev 80: sıfır-PHI silme defteri (özet + sabit neden + tablo/sayı); defter hatası silmeyi geri almaz
         silme_defteri_yaz(db, silinen_hesap_id or telefon, "kullanici_istegi", "api", deleted_relational)
     except Exception as exc:  # noqa: BLE001
