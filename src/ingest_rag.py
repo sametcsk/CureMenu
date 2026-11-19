@@ -22,14 +22,11 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from src.config import settings
 from src.logger import get_logger
-from src.memory import _get_embeddings
+from src.memory import HNSW_KALICI_METADATA, _get_embeddings
 
 
 logger = get_logger(__name__)
 DEFAULT_COLLECTION = "klinik_kutuphane_v2"
-# Chroma HNSW dizinini yalnız her `sync_threshold` yeni vektörde diske yazar (varsayılan 1000): 1000'in altındaki klinik
-# koleksiyon diskte boş başlıkla kalıyordu ("Nothing found on disk"). En küçük geçerli değer 2 (1 reddedilir).
-HNSW_KALICI_METADATA = {"hnsw:sync_threshold": 2}
 DEFAULT_SOURCE_POLICY_PATH = Path(__file__).resolve().parents[1] / "data" / "rag_source_policy.json"
 DEFAULT_EVIDENCE_REGISTRY_PATH = Path(__file__).resolve().parents[1] / "data" / "clinical_evidence_registry.json"
 
