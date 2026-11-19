@@ -41,7 +41,7 @@ def _kimlik(istem: str, ad: str) -> str:
 class SahteModel:
     """`sohbet_oneri.secim_uret` sahtesi: istemdeki havuzdan ada göre kimlik seçer, şemayla doğrular."""
 
-    def __init__(self, ana="yumurta", ekler=("domates",), aciklama="Güne dengeli bir başlangıç sağlar."):
+    def __init__(self, ana="Menemen", ekler=("Zeytinyağlı taze fasulye",), aciklama="Güne dengeli bir başlangıç sağlar."):
         self.ana, self.ekler, self.aciklama = ana, ekler, aciklama
         self.cagrilar: list[tuple[str, type]] = []
 
@@ -90,7 +90,7 @@ def test_kacin_duzeyi_profil_havuz_yolundan_denetlenmis_cevap_alir(client, llm_y
     r = client.post("/api/chat", json={"mesaj": MESAJ, "kimin_icin": "kendim"})
     metin = _metin(r)
     assert r.status_code == 200 and not metin.startswith(NOTR_HATA_CEVABI), metin
-    assert "yumurta" in metin and "domates" in metin
+    assert "Menemen" in metin and "Zeytinyağlı taze fasulye" in metin
     assert len(model.cagrilar) == 1 and denetim and denetim[-1] in metin  # CHECK havuz metninde çalıştı
 
 
@@ -165,12 +165,12 @@ def test_onarim_geri_bildirimi_reddedilen_adayi_semadan_cikarir(monkeypatch):
     havuz = _havuz(alerjiler=["fıstık"])
     model = SahteModel(ana="Menemen", ekler=())
     monkeypatch.setattr(sohbet_oneri, "secim_uret", model)
-    sohbet_oneri.havuz_cevabi(havuz, MESAJ, {"blocked_ingredients": ["yumurta", "taze elma"]})
+    sohbet_oneri.havuz_cevabi(havuz, MESAJ, {"blocked_ingredients": ["Açma", "taze elma"]})
     istem, sema = model.cagrilar[-1]
-    yumurta = next(a.kimlik for a in havuz if a.ad == "yumurta")
-    assert not re.search(rf"^{yumurta}: ", istem, re.M)
+    acma = next(a.kimlik for a in havuz if a.ad == "Açma")
+    assert not re.search(rf"^{acma}: ", istem, re.M)
     with pytest.raises(ValidationError):
-        sema.model_validate({"giris": "x", "secimler": [{"aday_id": yumurta, "aciklama": "y"}]})
+        sema.model_validate({"giris": "x", "secimler": [{"aday_id": acma, "aciklama": "y"}]})
     assert "besin adı" in istem  # havuz dışı ret (açıklamadaki "taze elma") → açıklama değişkenine geri bildirim
 
 
@@ -178,9 +178,9 @@ def test_dikkat_adayi_uyari_cumlesiyle_yazilir(monkeypatch):
     from src import sohbet_oneri
 
     havuz = _havuz(ilaclar=["warfarin"])
-    monkeypatch.setattr(sohbet_oneri, "secim_uret", SahteModel(ana="ıspanak", ekler=()))
+    monkeypatch.setattr(sohbet_oneri, "secim_uret", SahteModel(ana="Çoban salata", ekler=()))
     metin = sohbet_oneri.havuz_cevabi(havuz, MESAJ, None)
-    assert "ıspanak" in metin and HAVUZ_DIKKAT_NOTU in metin
+    assert "Çoban salata" in metin and HAVUZ_DIKKAT_NOTU in metin
     assert "warfarin" not in metin.casefold()  # gerekçe kart kanalından gelir; ilaç adı taslak ayrıştırıcısına gitmez
 
 
@@ -230,4 +230,4 @@ def test_havuz_gunlugu_yalniz_sayi(client, llm_yok, monkeypatch, caplog):  # noq
         client.post("/api/chat", json={"mesaj": MESAJ, "kimin_icin": "kendim"})
     satirlar = [r.getMessage() for r in caplog.records if r.name == "src.sohbet_oneri"]
     assert any(re.fullmatch(r"event=sohbet_havuz aday_sayisi=\d+", s) for s in satirlar), satirlar
-    assert not any(t in " ".join(satirlar).casefold() for t in ("fıstık", "yumurta", "domates", "alerji"))
+    assert not any(t in " ".join(satirlar).casefold() for t in ("fıstık", "menemen", "fasulye", "alerji"))

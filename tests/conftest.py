@@ -45,6 +45,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 # sessizce devre dışı kalır, ki yalıtımın anlamı tam olarak budur.
 _SAHTE_SAGLAYICI_SIRLARI = {
     "GOOGLE_API_KEY": "test-only-not-a-real-key",
+    "LLM_PROVIDER": "gemini",
+    "EVREN_API_KEY": "",
     "JWT_SECRET_KEY": "test-only-jwt-secret-not-a-real-key",
     "TAVILY_API_KEY": "test-only-not-a-real-key",
     "CUREMENU_ANALYTICS_HASH_KEY": "test-only-not-a-real-key",

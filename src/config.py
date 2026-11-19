@@ -102,6 +102,14 @@ class Settings(BaseSettings):
 
     # API Key'ler (canlıda .env ile doldurulmalı)
     GOOGLE_API_KEY: str
+    # Geliştirme/sentetik test sağlayıcısı (Görev 76a): "auto" | "gemini" | "evren".
+    # "auto": geliştirme ortamında EVREN_API_KEY doluysa EVREN, gerçek kullanıcı ortamında (prod/staging/beta) her zaman Gemini.
+    LLM_PROVIDER: str = "auto"
+    EVREN_API_KEY: Optional[str] = None
+    EVREN_BASE_URL: str = "https://evren-llmapi.ssyz.org.tr/v1"
+    EVREN_TEXT_MODEL: str = "gemma-4-31b"
+    EVREN_FAST_MODEL: str = "gemma-4-31b"
+    EVREN_MODEL_FALLBACKS: str = "qwen3.8-flash-next"
     # Backward compatible override. Leave empty to use role-specific model settings.
     GOOGLE_MODEL: Optional[str] = None
     GEMINI_TEXT_MODEL: str = "gemini-3.1-flash-lite"
@@ -304,6 +312,8 @@ class Settings(BaseSettings):
                         "Multi-instance production is not supported while CureMenu uses SQLite."
                     )
         if self.is_real_user_environment:
+            if self.LLM_PROVIDER.strip().lower() == "evren":
+                raise ValueError("Gerçek kullanıcı ortamında EVREN sağlayıcısı kullanılamaz; ücretli Gemini gereklidir.")
             eksik = self.legal_placeholder_fields()
             if eksik:
                 raise ValueError(
@@ -316,25 +326,59 @@ class Settings(BaseSettings):
         return bool((self.CUREMENU_DATABASE_URL or "").strip())
 
     @property
+    def evren_aktif(self) -> bool:
+        """Yalnız geliştirme/sentetik test ortamında açık; gerçek kullanıcı ortamında asla EVREN çalışmaz."""
+        if self.is_real_user_environment:
+            return False
+        secim = self.LLM_PROVIDER.strip().lower()
+        has_key = bool((self.EVREN_API_KEY or "").strip())
+        return secim == "evren" or (secim == "auto" and has_key)
+
+    @property
+    def fast_model_name(self) -> str:
+        return self.EVREN_FAST_MODEL if self.evren_aktif else self.GEMINI_FAST_MODEL
+
+    @property
     def text_model_name(self) -> str:
         """Primary text model with old GOOGLE_MODEL override support."""
+        if self.evren_aktif:
+            return self.EVREN_TEXT_MODEL
         return self.GOOGLE_MODEL or self.GEMINI_TEXT_MODEL
 
     @property
     def model_fallback_list(self) -> List[str]:
-        """Deduplicated Gemini fallback chain."""
-        candidates = [
-            self.text_model_name,
-            self.GEMINI_VISION_MODEL,
-            self.GEMINI_FAST_MODEL,
-            self.GEMINI_EVAL_MODEL,
-        ]
-        candidates.extend(
-            item.strip()
-            for item in (self.GEMINI_MODEL_FALLBACKS or "").split(",")
-            if item.strip()
-        )
+        """Deduplicated active provider fallback chain."""
+        if self.evren_aktif:
+            candidates = [
+                self.EVREN_TEXT_MODEL,
+                self.EVREN_FAST_MODEL,
+                *(item.strip() for item in (self.EVREN_MODEL_FALLBACKS or "").split(",") if item.strip()),
+            ]
+        else:
+            candidates = [
+                self.text_model_name,
+                self.GEMINI_VISION_MODEL,
+                self.GEMINI_FAST_MODEL,
+                self.GEMINI_EVAL_MODEL,
+                *(item.strip() for item in (self.GEMINI_MODEL_FALLBACKS or "").split(",") if item.strip()),
+            ]
 
+        result: list[str] = []
+        for candidate in candidates:
+            if candidate and candidate not in result:
+                result.append(candidate)
+        return result
+
+    @property
+    def fast_model_fallback_list(self) -> List[str]:
+        """Ayrıştırıcı yedek zinciri (Görev 76a B.3): pahalı eval modeline çıkmadan hızlı yedek dener."""
+        if self.evren_aktif:
+            candidates = [self.EVREN_FAST_MODEL, *self.model_fallback_list]
+        else:
+            candidates = [
+                self.GEMINI_FAST_MODEL,
+                *(m for m in self.model_fallback_list if m != self.GEMINI_EVAL_MODEL),
+            ]
         result: list[str] = []
         for candidate in candidates:
             if candidate and candidate not in result:

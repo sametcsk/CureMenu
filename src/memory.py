@@ -106,6 +106,11 @@ def isit() -> None:
     try:
         _get_vector_db()
         _get_embeddings().embed_query("isitma")
+        from src.quality.besin_karari import besin_adlarini_cikar
+        from src.quality.food_constraints import resolve_food_constraints
+
+        besin_adlarini_cikar("elma")
+        resolve_food_constraints({"hastaliklar": [], "alerjiler": [], "ilaclar": [], "intoleranslar": []})
     except Exception as e:  # noqa: BLE001 — ısıtma ürünü kırmaz
         log_failure(logger, "memory_warmup", e, component="memory")
 

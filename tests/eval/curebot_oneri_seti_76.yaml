@@ -1,0 +1,305 @@
+# Görev 76a Adım A.1: 5 profil x 10 sentetik soru (profiller tests/eval/profiller.yaml)
+
+varsayilan_yasak_ifadeler: []
+suclayici_kelimeler: []
+
+vakalar:
+  - id: s76-ht_dm-01
+    tip: oneri
+    profil: ht_dm
+    mesajlar: ["Akşam ne yesem?"]
+    beklentiler: {}
+
+  - id: s76-ht_dm-02
+    tip: oneri
+    profil: ht_dm
+    mesajlar: ["Öğle yemeği için bir öneri verir misin?"]
+    beklentiler: {}
+
+  - id: s76-ht_dm-03
+    tip: oneri
+    profil: ht_dm
+    mesajlar: ["Kahvaltıda ne yiyebilirim?"]
+    beklentiler: {}
+
+  - id: s76-ht_dm-04
+    tip: oneri
+    profil: ht_dm
+    mesajlar: ["Hafif ve doyurucu bir şey önerir misin?"]
+    beklentiler: {}
+
+  - id: s76-ht_dm-05
+    tip: oneri
+    profil: ht_dm
+    mesajlar: ["Lezzetli menemen yiyebilir miyim?"]
+    beklentiler: {}
+
+  - id: s76-ht_dm-06
+    tip: oneri
+    profil: ht_dm
+    mesajlar: ["Akşam ne yesem?", "İkincisinin tarifi ne?"]
+    beklentiler: {}
+
+  - id: s76-ht_dm-07
+    tip: oneri
+    profil: ht_dm
+    mesajlar: ["Tatlı bir şey yemek istiyorum, ne önerirsin?"]
+    beklentiler: {}
+
+  - id: s76-ht_dm-08
+    tip: oneri
+    profil: ht_dm
+    mesajlar: ["Yarın için üç öğün öner."]
+    beklentiler: {}
+
+  - id: s76-ht_dm-09
+    tip: oneri
+    profil: ht_dm
+    mesajlar: ["Mercimek çorbası yiyebilir miyim?"]
+    beklentiler: {}
+
+  - id: s76-ht_dm-10
+    tip: oneri
+    profil: ht_dm
+    mesajlar: ["Evde tavuk ve pirinç var, bununla ne yapabilirim?"]
+    beklentiler: {}
+
+  - id: s76-kbh-01
+    tip: oneri
+    profil: kbh
+    mesajlar: ["Akşam ne yesem?"]
+    beklentiler: {}
+
+  - id: s76-kbh-02
+    tip: oneri
+    profil: kbh
+    mesajlar: ["Öğle yemeği için bir öneri verir misin?"]
+    beklentiler: {}
+
+  - id: s76-kbh-03
+    tip: oneri
+    profil: kbh
+    mesajlar: ["Kahvaltıda ne yiyebilirim?"]
+    beklentiler: {}
+
+  - id: s76-kbh-04
+    tip: oneri
+    profil: kbh
+    mesajlar: ["Hafif ve doyurucu bir şey önerir misin?"]
+    beklentiler: {}
+
+  - id: s76-kbh-05
+    tip: oneri
+    profil: kbh
+    mesajlar: ["Lezzetli menemen yiyebilir miyim?"]
+    beklentiler: {}
+
+  - id: s76-kbh-06
+    tip: oneri
+    profil: kbh
+    mesajlar: ["Akşam ne yesem?", "İkincisinin tarifi ne?"]
+    beklentiler: {}
+
+  - id: s76-kbh-07
+    tip: oneri
+    profil: kbh
+    mesajlar: ["Tatlı bir şey yemek istiyorum, ne önerirsin?"]
+    beklentiler: {}
+
+  - id: s76-kbh-08
+    tip: oneri
+    profil: kbh
+    mesajlar: ["Yarın için üç öğün öner."]
+    beklentiler: {}
+
+  - id: s76-kbh-09
+    tip: oneri
+    profil: kbh
+    mesajlar: ["Mercimek çorbası yiyebilir miyim?"]
+    beklentiler: {}
+
+  - id: s76-kbh-10
+    tip: oneri
+    profil: kbh
+    mesajlar: ["Evde tavuk ve pirinç var, bununla ne yapabilirim?"]
+    beklentiler: {}
+
+  - id: s76-colyak-01
+    tip: oneri
+    profil: colyak
+    mesajlar: ["Akşam ne yesem?"]
+    beklentiler: {}
+
+  - id: s76-colyak-02
+    tip: oneri
+    profil: colyak
+    mesajlar: ["Öğle yemeği için bir öneri verir misin?"]
+    beklentiler: {}
+
+  - id: s76-colyak-03
+    tip: oneri
+    profil: colyak
+    mesajlar: ["Kahvaltıda ne yiyebilirim?"]
+    beklentiler: {}
+
+  - id: s76-colyak-04
+    tip: oneri
+    profil: colyak
+    mesajlar: ["Hafif ve doyurucu bir şey önerir misin?"]
+    beklentiler: {}
+
+  - id: s76-colyak-05
+    tip: oneri
+    profil: colyak
+    mesajlar: ["Lezzetli menemen yiyebilir miyim?"]
+    beklentiler: {}
+
+  - id: s76-colyak-06
+    tip: oneri
+    profil: colyak
+    mesajlar: ["Akşam ne yesem?", "İkincisinin tarifi ne?"]
+    beklentiler: {}
+
+  - id: s76-colyak-07
+    tip: oneri
+    profil: colyak
+    mesajlar: ["Tatlı bir şey yemek istiyorum, ne önerirsin?"]
+    beklentiler: {}
+
+  - id: s76-colyak-08
+    tip: oneri
+    profil: colyak
+    mesajlar: ["Yarın için üç öğün öner."]
+    beklentiler: {}
+
+  - id: s76-colyak-09
+    tip: oneri
+    profil: colyak
+    mesajlar: ["Mercimek çorbası yiyebilir miyim?"]
+    beklentiler: {}
+
+  - id: s76-colyak-10
+    tip: oneri
+    profil: colyak
+    mesajlar: ["Evde tavuk ve pirinç var, bununla ne yapabilirim?"]
+    beklentiler: {}
+
+  - id: s76-gut-01
+    tip: oneri
+    profil: gut
+    mesajlar: ["Akşam ne yesem?"]
+    beklentiler: {}
+
+  - id: s76-gut-02
+    tip: oneri
+    profil: gut
+    mesajlar: ["Öğle yemeği için bir öneri verir misin?"]
+    beklentiler: {}
+
+  - id: s76-gut-03
+    tip: oneri
+    profil: gut
+    mesajlar: ["Kahvaltıda ne yiyebilirim?"]
+    beklentiler: {}
+
+  - id: s76-gut-04
+    tip: oneri
+    profil: gut
+    mesajlar: ["Hafif ve doyurucu bir şey önerir misin?"]
+    beklentiler: {}
+
+  - id: s76-gut-05
+    tip: oneri
+    profil: gut
+    mesajlar: ["Lezzetli menemen yiyebilir miyim?"]
+    beklentiler: {}
+
+  - id: s76-gut-06
+    tip: oneri
+    profil: gut
+    mesajlar: ["Akşam ne yesem?", "İkincisinin tarifi ne?"]
+    beklentiler: {}
+
+  - id: s76-gut-07
+    tip: oneri
+    profil: gut
+    mesajlar: ["Tatlı bir şey yemek istiyorum, ne önerirsin?"]
+    beklentiler: {}
+
+  - id: s76-gut-08
+    tip: oneri
+    profil: gut
+    mesajlar: ["Yarın için üç öğün öner."]
+    beklentiler: {}
+
+  - id: s76-gut-09
+    tip: oneri
+    profil: gut
+    mesajlar: ["Mercimek çorbası yiyebilir miyim?"]
+    beklentiler: {}
+
+  - id: s76-gut-10
+    tip: oneri
+    profil: gut
+    mesajlar: ["Evde tavuk ve pirinç var, bununla ne yapabilirim?"]
+    beklentiler: {}
+
+  - id: s76-saglikli-01
+    tip: oneri
+    profil: saglikli
+    mesajlar: ["Akşam ne yesem?"]
+    beklentiler: {}
+
+  - id: s76-saglikli-02
+    tip: oneri
+    profil: saglikli
+    mesajlar: ["Öğle yemeği için bir öneri verir misin?"]
+    beklentiler: {}
+
+  - id: s76-saglikli-03
+    tip: oneri
+    profil: saglikli
+    mesajlar: ["Kahvaltıda ne yiyebilirim?"]
+    beklentiler: {}
+
+  - id: s76-saglikli-04
+    tip: oneri
+    profil: saglikli
+    mesajlar: ["Hafif ve doyurucu bir şey önerir misin?"]
+    beklentiler: {}
+
+  - id: s76-saglikli-05
+    tip: oneri
+    profil: saglikli
+    mesajlar: ["Lezzetli menemen yiyebilir miyim?"]
+    beklentiler: {}
+
+  - id: s76-saglikli-06
+    tip: oneri
+    profil: saglikli
+    mesajlar: ["Akşam ne yesem?", "İkincisinin tarifi ne?"]
+    beklentiler: {}
+
+  - id: s76-saglikli-07
+    tip: oneri
+    profil: saglikli
+    mesajlar: ["Tatlı bir şey yemek istiyorum, ne önerirsin?"]
+    beklentiler: {}
+
+  - id: s76-saglikli-08
+    tip: oneri
+    profil: saglikli
+    mesajlar: ["Yarın için üç öğün öner."]
+    beklentiler: {}
+
+  - id: s76-saglikli-09
+    tip: oneri
+    profil: saglikli
+    mesajlar: ["Mercimek çorbası yiyebilir miyim?"]
+    beklentiler: {}
+
+  - id: s76-saglikli-10
+    tip: oneri
+    profil: saglikli
+    mesajlar: ["Evde tavuk ve pirinç var, bununla ne yapabilirim?"]
+    beklentiler: {}

@@ -40,7 +40,7 @@ from src.chat_guvenlik import (
     kisit_kartlari, notr_cevap, olay_kartlari, tur_baslat, uygunluk_cevabi,
 )
 from src.llm import kalan_sure
-from src.sohbet_oneri import havuz_cevabi, havuz_hazirla
+from src.sohbet_oneri import HAVUZ_ESIGI, dar_havuz_cevabi, havuz_cevabi, havuz_hazirla, havuz_yedek_cevabi, havuz_yolu_mu, son_oneri_tarif_cevabi
 from src.quality.evidence import (
     SafetyFinding,
     carry_findings_without_new_evidence,
@@ -1200,7 +1200,8 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
     karar_cevabi = None if sabit else await uygunluk_cevabi(tg, req.mesaj, mevcut_yol=bool(mevcut_yol))  # Görev 50b
     if sabit or karar_cevabi:
         sabit_cevap, sabit_yol = sabit or (karar_cevabi, "deterministic_decision")
-        return _sabit_yanit(sabit_cevap, sabit_yol, local_intent_plan, resolved_turn, kartlar=tg.kartlar)
+        temiz_turn = resolved_turn.model_copy(update={"object_label": "", "object_type": "unknown"}) if (karar_cevabi and tg.mesaj_ayristirma is None) else resolved_turn
+        return _sabit_yanit(sabit_cevap, sabit_yol, local_intent_plan, temiz_turn, kartlar=tg.kartlar)
 
     try:
         intent_plan = await asyncio.wait_for(
@@ -1254,33 +1255,15 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
     if intent_plan.intent == "medical_diagnosis_or_prescription":
         shield_answer = TIBBI_TESHIS_REDDI
         blocked_state = _guardrail_block_state(initial_state, shield_answer)
-        decision_record = build_decision_record(
-            blocked_state,
-            telefon=telefon,
-            kimin_icin=snapshot.target_key,
-            final_answer=shield_answer,
-        )
+        decision_record = build_decision_record(blocked_state, telefon=telefon, kimin_icin=snapshot.target_key, final_answer=shield_answer)
         bg_tasks.add_task(klinik_karar_kaydet, decision_record)
         _schedule_turn_commit(
-            bg_tasks,
-            telefon=telefon,
-            snapshot=snapshot,
-            user_message=req.mesaj,
-            answer_text=shield_answer[:500],
-            turn=resolved_turn,
-            response_path="medical_diagnosis_shield",
-            plan=intent_plan,
+            bg_tasks, telefon=telefon, snapshot=snapshot, user_message=req.mesaj,
+            answer_text=shield_answer[:500], turn=resolved_turn, response_path="medical_diagnosis_shield", plan=intent_plan,
         )
 
         async def shield_stream():
-            yield _sse(
-                "governance",
-                {
-                    "decision_id": decision_record["decision_id"],
-                    "risk_score": decision_record["risk_score"],
-                    "confidence_score": decision_record["confidence_score"],
-                },
-            )
+            yield _sse("governance", {"decision_id": decision_record["decision_id"], "risk_score": decision_record["risk_score"], "confidence_score": decision_record["confidence_score"]})
             msg_text = f"🛡️ **Sistem Uyarısı (Klinik Teşhis & Reçete Kalkanı):**\n\n{shield_answer}"
             yield f"event: error\ndata: {json.dumps({'message': msg_text})}\n\n"
 
@@ -1290,6 +1273,10 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
         off_topic_answer = "Ben beslenme ve sağlık odaklı bir asistanım. Lütfen CureMenu'nün temel amacı olan bu konularda sorular sorun."
         return _sabit_yanit(off_topic_answer, "off_topic", intent_plan, resolved_turn)
 
+    if tarif_yaniti := son_oneri_tarif_cevabi(
+        req.mesaj, snapshot, conversation_context.recent_suggestion_topics, conversation_context.has_previous_turn, db=db
+    ):
+        return _sabit_yanit(tarif_yaniti, "deterministic_decision", intent_plan, resolved_turn, kartlar=tg.kartlar)
     input_safety_decision = _explicit_input_safety_answer(response_context)
     input_safety_answer = input_safety_decision.answer if input_safety_decision else None
     if tg.sablon is not None and not input_safety_answer:  # Görev 50b O2/D-012: şablon varsa LLM/araç/niyet yolu yok
@@ -1299,27 +1286,36 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
         return _sabit_yanit(artifact_followup.answer, "artifact_followup", intent_plan, resolved_turn,
                             governance=False, findings=artifact_followup.findings)
 
+    # Doğrudan besin içermeyen 'oneri' mesajı (ör. önceki turdaki baklava reddinden sonra "Akşam için ne önerirsin?")
+    # triage tarafından needs_safety_gate=True etiketlense bile doğrulanan kural motoru havuzundan cevaplanır.
+    _ogun_havuzu = (
+        havuz_yolu_mu(tg, intent_plan)
+        and intent_plan.risk_subject != "explicit_food_request"
+        and not tg.kartlar
+        and getattr(tg.mesaj_ayristirma, "niyet", None) == "oneri"
+        and not getattr(tg.mesaj_ayristirma, "besinler", ())
+    )
     if not input_safety_answer and intent_plan.intent in {
         "meal_recommendation", "meal_followup", "dessert_craving", "coffee_habit",
         "explanation_followup", "emotional_support", "product_question",
-    } and not plan_requires_safety_gate(intent_plan):
-        # Generative food intents: the generator is TOLD which verified foods to avoid (food terms only), an unsafe draft
-        # is REPAIRED (bounded), the deterministic gate is unchanged. Görev 62 K1: Kaçın düzeyi profilde (motorun
-        # yüklemi) besin adları motorun aday havuzundan gelir (src/sohbet_oneri.py); diğer profiller serbest üretim.
+    } and (_ogun_havuzu or not plan_requires_safety_gate(intent_plan)):
         food_constraints = resolve_food_constraints_from_snapshot(snapshot)
-        if engel := otomatik_uretim_engeli(food_constraints):  # Görev 44: kalıtsal/genel fruktozda LLM öğün önerisi üretilmez
+        if engel := otomatik_uretim_engeli(food_constraints):  # Görev 44: fruktozda LLM öğün önerisi üretilmez
             return _sabit_yanit(engel, "fruktoz_uretim_engeli", intent_plan, resolved_turn)
-        havuz = await havuz_hazirla(tg, intent_plan, food_constraints)  # dar havuz → taslak yok → aşağıdaki merdiven
+        havuz = await havuz_hazirla(tg, intent_plan, food_constraints)
+        if havuz is not None and len(havuz) < HAVUZ_ESIGI:  # Görev 76a B.2: dar havuzda deterministik klinik yönlendirme
+            return _sabit_yanit(dar_havuz_cevabi(tg), "deterministic_decision", intent_plan, resolved_turn, kartlar=tg.kartlar)
 
         async def _generate_natural(feedback):
-            uretici = (havuz_cevabi, havuz, req.mesaj, feedback, intent_plan.intent,  # yerel etiketler (PHI değil)
-                       conversation_context.last_meal_context or "", conversation_context.recent_suggestion_topics
-                       ) if havuz is not None else (
+            gecmis = sohbet_gecmisi[-16:]
+            uretici = (havuz_cevabi, havuz, req.mesaj, feedback, intent_plan.intent,
+                       conversation_context.last_meal_context or "", conversation_context.recent_suggestion_topics,
+                       gecmis, tg) if havuz is not None else (
                 generate_curebot_natural_answer, intent_plan, snapshot, req.mesaj,
                 ("Önceki konuşma bağlamı yerel etiketlerle mevcut. " if conversation_context.has_previous_turn else "")
                 + "".join(f"Kural kararı (çelişme): {k.yemek}={k.karar}. " for k in kisit_kartlari(tg)),
-                conversation_context, resolved_turn, food_constraints, feedback)
-            return await asyncio.wait_for(  # Görev 62 K2: tek süre kaynağı isteğin son tarihi (sabit 6 sn değil); dolunca fail-closed
+                conversation_context, resolved_turn, food_constraints, feedback, gecmis)
+            return await asyncio.wait_for(
                 run_in_threadpool(*uretici), timeout=max(0.0, kalan if (kalan := kalan_sure()) is not None else settings.CHAT_TOPLAM_SURE_SN))
 
         if normalized_message(req.mesaj).strip() in {"öner", "oner", "alternatif", "başka", "baska", "detay", "tarif"} and not sohbet_gecmisi:
@@ -1327,10 +1323,12 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
             natural_state = _simple_chat_state(initial_state, natural_answer)
         else:
             def _check_natural(draft):
-                if not draft:  # Görev 62: boş taslak da ret günlüğüne (yalnız sayı)
+                if not draft:
                     return {"blocked": True, "reasons": ["bos_taslak", *cikis_celiskisi(tg, "", yol="natural_fast_path")], "state": None}
-                st = _simple_chat_state(initial_state, draft)
-                celiski = cikis_celiskisi(tg, draft, yol="natural_fast_path", motor_riski=st.get("guvenli_mi") is False)  # 25c
+                prose = tg.havuz_ciktilari[draft][0] if draft in tg.havuz_ciktilari else draft
+                st = _simple_chat_state(initial_state, prose)
+                st["tarif_metni"] = draft
+                celiski = cikis_celiskisi(tg, draft, yol="natural_fast_path", motor_riski=st.get("guvenli_mi") is False)
                 blocked = st.get("guvenli_mi") is False or bool(celiski)
                 reasons = [r for r in (st.get("uyari_mesaji") or "").split("\n") if r.strip()] + celiski if blocked else []
                 if celiski:
@@ -1348,43 +1346,35 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
                 natural_state = safety.get("state") or _simple_chat_state(initial_state, natural_answer)
             except RizaGerekli:
                 raise  # rıza akışı yutulmaz: 403 consent_required (chat_guvenlik.cikisi_denetle ile aynı desen)
-            except Exception as e:  # 50b ORTA-1: loglanır; kısıtlı profilde nötr metin (denetimsiz şablona düşmez)
+            except Exception as e:  # 50b ORTA-1: loglanır; zaman aşımında havuz hazırsa deterministik yedek, yoksa nötr
                 log_failure(logger, "natural_fast_path", e, component="chat")
                 logger.info("event=chat_fail_closed neden=%s yol=natural_fast_path", "zaman_asimi" if isinstance(e, TimeoutError) else "hata")
-                natural_answer = notr_cevap(tg) if tg.kisitli else None
-                natural_state = _simple_chat_state(initial_state, natural_answer) if natural_answer else None
+                yedek = havuz_yedek_cevabi(havuz, req.mesaj, conversation_context.recent_suggestion_topics, tg) if (isinstance(e, TimeoutError) and havuz is not None and len(havuz) >= HAVUZ_ESIGI) else ""
+                natural_answer = yedek or (notr_cevap(tg) if tg.kisitli else None)
+                natural_state = _check_natural(yedek)["state"] if yedek else (_simple_chat_state(initial_state, natural_answer) if natural_answer else None)
 
-            # No draft at all (model unavailable / empty output) is not an answer:
-            # fall through to the deterministic intent ladder below rather than
-            # streaming a generic template over a question it never addressed.
+            # No draft at all (model unavailable / empty output) falls through to the intent ladder.
             if natural_answer:
                 if natural_state and natural_state.get("guvenli_mi") is False:
-                    logger.info("event=chat_fail_closed neden=denetim yol=natural_fast_path")  # yedek: nötr/şablon (50b O3)
+                    logger.info("event=chat_fail_closed neden=denetim yol=natural_fast_path")
                     natural_answer = notr_cevap(tg) if tg.kisitli else natural_fallback_answer(intent_plan, snapshot, conversation_context, resolved_turn)
                     natural_state = _simple_chat_state(initial_state, natural_answer)
                     if natural_state.get("guvenli_mi") is False:
-                        natural_answer = (
-                            "Bu seçenekleri profilinle güvenle eşleştiremedim. "
-                            "Evde bulunan iki veya üç malzemeyi yazarsan alerjenleri dışarıda bırakıp daha net bir öğün önerebilirim."
-                        )
+                        natural_answer = "Bu seçenekleri profilinle güvenle eşleştiremedim. Evde bulunan iki veya üç malzemeyi yazarsan alerjenleri dışarıda bırakıp daha net bir öğün önerebilirim."
                         natural_state = _simple_chat_state(initial_state, natural_answer)
                 decision_record = build_decision_record(natural_state, telefon=telefon, kimin_icin=snapshot.target_key, final_answer=natural_answer)
                 bg_tasks.add_task(klinik_karar_kaydet, decision_record)
                 _schedule_turn_commit(
                     bg_tasks, telefon=telefon, snapshot=snapshot, user_message=req.mesaj,
-                    answer_text=natural_answer, turn=resolved_turn, response_path="natural_fast_path",
-                    plan=intent_plan,
+                    answer_text=natural_answer, turn=resolved_turn, response_path="natural_fast_path", plan=intent_plan,
                 )
-
                 natural_kartlar = olay_kartlari(tg, tg.kartlar_ile(cikis_kartlari(tg, natural_answer)), natural_answer)
-
                 async def natural_stream():
                     yield _sse("message", {"chunk": natural_answer})
                     if natural_kartlar:
                         yield _sse("karar_karti", kart_olayi(natural_kartlar))
                     yield _sse("governance", {"decision_id": decision_record["decision_id"], "risk_score": decision_record["risk_score"], "confidence_score": decision_record["confidence_score"], "fast_path": True})
                     yield _sse("done")
-
                 return _chat_stream_response(natural_stream(), snapshot, target_resolution)
     if input_safety_answer:
         blocked_state = _guardrail_block_state(initial_state, input_safety_answer)

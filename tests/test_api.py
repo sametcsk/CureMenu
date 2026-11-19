@@ -1344,8 +1344,7 @@ def test_chat_allergensiz_alternatifi_engellemeden_sade_uyari_gosterir(client, m
 
     assert response.status_code == 200
     assert calls["count"] == 0
-    assert "yulaf" in response.text.casefold()
-    assert "glutensiz tost" in response.text.casefold()
+    assert "böbrek" in response.text.casefold() and "diyetisyen" in response.text.casefold()  # Görev 76a B.2: KBH dar havuzda deterministik yönlendirme
     for forbidden in (
         "Doğrulama uyarısı",
         "kaynak kaydı izlenebilir",
@@ -1438,7 +1437,7 @@ def test_chat_kidney_warning_only_when_snapshot_has_kidney_profile(client, monke
 
     assert response.status_code == 200
     assert "böbrek durumunuz" not in response.text.casefold()
-    assert "yulaf" in response.text.casefold()
+    assert "böbrek" in response.text.casefold() and "diyetisyen" in response.text.casefold()
     assert "kullandığınız ilaçlar" not in response.text
 
 
@@ -1529,7 +1528,7 @@ def test_chat_infers_accented_family_member_for_breakfast(client, monkeypatch):
     assert response.status_code == 200
     assert "Yan\u0131t olu\u015fturulamad\u0131" not in response.text
     assert "Sa\u011fl\u0131k profiliniz nedeniyle" not in response.text
-    assert "yulaf" in response.text.casefold()
+    assert "haz\u0131r yemek/tarif bulunamad\u0131" in response.text.casefold()  # tanınmayan ilaçlı Züleyha'da ezber yemek önerilmez
 
 
 def test_chat_family_dinner_recommendation_uses_fast_answer(client, monkeypatch):
@@ -1567,8 +1566,7 @@ def test_chat_family_dinner_recommendation_uses_fast_answer(client, monkeypatch)
     )
 
     assert response.status_code == 200
-    assert "Hepiniz" in response.text
-    assert "f\u0131r\u0131nda tavuk" in response.text.casefold()
+    assert "haz\u0131r yemek/tarif bulunamad\u0131" in response.text.casefold()
     assert "Sa\u011fl\u0131k profiliniz nedeniyle" not in response.text
 
 @pytest.mark.parametrize(
@@ -1699,7 +1697,7 @@ def test_chat_family_followup_and_nutrition_overwhelm_use_structured_context(cli
         "5554445702",
         "Structured Followup",
         ad="Ana Profil",
-        hastaliklar=["kronik böbrek hastalığı"],
+        alerjiler=["fındık"],
         ilaclar=["warfarin"],
     )
     family = client.post(
@@ -1710,12 +1708,15 @@ def test_chat_family_followup_and_nutrition_overwhelm_use_structured_context(cli
 
     generated_calls = []
 
-    # Görev 62 K1: profil Kaçın düzeyi (KBH + warfarin) → doğal yol havuz üreticisinden; yerel etiketler (niyet,
-    # önceki öğün) havuz üreticisine aynen ulaşır. Serbest üretici çağrılmaz.
-    def natural_answer(_havuz, _message, _feedback, niyet="", onceki_ogun="", son_oneriler=()):
+    # Görev 62 K1 / Görev 76a: Kaçın düzeyi (fındık + warfarin) → doğal yol havuz üreticisinden; yerel etiketler
+    # (niyet, önceki öğün, son öneriler) havuz üreticisine aynen ulaşır. Serbest üretici yalnız emotional_support için.
+    def natural_answer(*args, **kwargs):
+        niyet = args[3] if len(args) > 3 else kwargs.get("niyet", "")
+        onceki_ogun = args[4] if len(args) > 4 else kwargs.get("onceki_ogun", "")
+        son_oneriler = args[5] if len(args) > 5 else kwargs.get("son_oneriler", ())
         generated_calls.append((niyet, onceki_ogun, tuple(son_oneriler)))
         if niyet == "meal_followup":
-            return "Önceki akşam öğününü tamamlayalım.\n\n- **Ekmek:** İçeriği net, ölçülü bir seçenek kullanabilirsiniz."
+            return "Önceki akşam öğününü tamamlayalım.\n\n- **Ispanak:** İçeriği net, ölçülü bir seçenek kullanabilirsiniz."
         if niyet == "emotional_support":
             return "Bu kadar çok ayrıntıyı düşünmek yorucu olabilir.\n\n- **Tek adım:** Şimdilik yalnızca bir sonraki öğünü birlikte seçelim."
         return "Aile için sade bir akşam öğünü seçelim.\n\n- **Fırında sebzeli tavuk:** Protein ve sebzeyi birlikte hazırlayabilirsiniz."
@@ -1745,11 +1746,9 @@ def test_chat_family_followup_and_nutrition_overwhelm_use_structured_context(cli
     assert dinner.status_code == followup.status_code == overwhelmed.status_code == 200
     assert "Aile için sade" in dinner.text
     assert "Önceki akşam öğününü" in followup.text
-    # Görev 33: böbrek profilinde anılan besin için "Emin değilim" kartı ayrı `karar_karti` olayında gelir (kasıtlı);
-    # asistanın kendi metni böbrek uyarısı dayatmaz.
     asistan_metni = "\n\n".join(b for b in followup.text.split("\n\n") if not b.startswith("event: karar_karti"))
-    assert "Böbrek hastalığında" not in asistan_metni
-    assert "event: karar_karti" in followup.text and "Böbrek hastalığında besin seçimi" in followup.text
+    assert "K vitamini" not in asistan_metni
+    assert "event: karar_karti" in followup.text and "warfarin" in followup.text.casefold()
     assert "yorucu olabilir" in overwhelmed.text
     assert [call[0] for call in generated_calls] == [
         "meal_recommendation",

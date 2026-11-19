@@ -80,6 +80,7 @@ class TurGuvenligi:
     denetim_sayisi: dict = field(default_factory=dict)  # Görev 62: yol → son çıkış denetimi deneme sırası (günlük)
     mesaj_ayristirma: object = AYRISTIRILMADI  # Görev 67: hedef çözümünde yapılan ayrıştırma (None = ayrıştırılamadı)
     maskeli_mesaj: str = ""  # Görev 72 K2: kişi aralıkları düşülmüş mesaj (yalnız sözlük besin çıkarımı için)
+    havuz_ciktilari: dict = field(default_factory=dict)  # Görev 76a B.2: tam metin → (serbest_prose, secilen_adaylar)
 
     def kartlar_ile(self, ekler) -> list[KararKarti]:
         """Giriş kartları + ek kartlar (aynı ad bir kez; giriş kartı önce)."""
@@ -281,10 +282,12 @@ async def uygunluk_cevabi(tg: TurGuvenligi, mesaj: str, *, mevcut_yol: bool = Fa
     # Görev 67: hedef çözümünde ayrıştırıldıysa aynı sonuç kullanılır (ikinci LLM çağrısı yok; None da aynen fail-closed).
     ayristirma = (tg.mesaj_ayristirma if tg.mesaj_ayristirma is not AYRISTIRILMADI
                   else await sohbet_ayristirici.ayristir(mesaj, "mesaj"))
-    if tg.mesaj_ayristirma is AYRISTIRILMADI and ayristirma is not None:  # K2: ayrıştırma şimdi yapıldı → ayrımı yenile
-        _kisi_ayrimini_uygula(tg, mesaj, ayristirma)
-        if tg.sablon is not None:
-            return None if mevcut_yol else tg.sablon
+    if tg.mesaj_ayristirma is AYRISTIRILMADI:
+        tg.mesaj_ayristirma = ayristirma
+        if ayristirma is not None:  # K2: ayrıştırma şimdi yapıldı → ayrımı yenile
+            _kisi_ayrimini_uygula(tg, mesaj, ayristirma)
+            if tg.sablon is not None:
+                return None if mevcut_yol else tg.sablon
     if ayristirma is None:
         if tavan_hatasinda_iade_et():
             tg.sablon = LLM_GUNLUK_TAVAN_ASILDI
@@ -304,8 +307,17 @@ async def uygunluk_cevabi(tg: TurGuvenligi, mesaj: str, *, mevcut_yol: bool = Fa
 
 async def taslak_ayristir(tg: TurGuvenligi, taslak: str) -> None:
     """Kısıtlı profilde model taslağını bir kez ayrıştırır (önbellek: aynı metin yeniden çağrılmaz)."""
-    if tg.kisitli and taslak and taslak not in tg.taslak_ayristirma:
-        tg.taslak_ayristirma[taslak] = await sohbet_ayristirici.ayristir(taslak, "taslak")
+    if not (tg.kisitli and taslak) or taslak in tg.taslak_ayristirma:
+        return
+    if taslak in tg.havuz_ciktilari:
+        prose, _ = tg.havuz_ciktilari[taslak]
+        tg.taslak_ayristirma[taslak] = (
+            await sohbet_ayristirici.ayristir(prose, "taslak")
+            if prose.strip()
+            else sohbet_ayristirici.Ayristirma(niyet="oneri")
+        )
+        return
+    tg.taslak_ayristirma[taslak] = await sohbet_ayristirici.ayristir(taslak, "taslak")
 
 
 def ayristirarak(tg: TurGuvenligi, generate):
@@ -452,13 +464,29 @@ _RET_SINIFLARI = ("bilinmeyen_besin", "kural_kacin", "kural_belirsiz", "yapisal_
                   "bos_taslak")
 
 
+def _havuz_prose_celiskileri(tg: TurGuvenligi, cevap: str) -> list[tuple[str, str]]:
+    """Görev 76a B.2: şablonlu seçimin kimliğini doğrular ve modelin serbest metnindeki her besin adını engeller."""
+    prose, secilen = tg.havuz_ciktilari[cevap]
+    nedenler = [(a.ad, "kural_kacin") for a in secilen if a.karar not in (KISIT_YOK, DIKKAT)]
+    if tg.kisitli and tg.taslak_ayristirma.get(cevap) is None:
+        return [*nedenler, (_AYRISTIRILAMADI_GEREKCESI, "ayristirilamadi")]
+    ayristirma = tg.taslak_ayristirma.get(cevap)
+    if ayristirma is not None:
+        nedenler.extend((o.ad, "bilinmeyen_besin") for o in ayristirma.besinler)
+    nedenler.extend((ad, "bilinmeyen_besin") for ad in besin_adlarini_cikar(prose or "", haric_dahil=True))
+    return nedenler
+
+
 def cikis_celiskisi(tg: TurGuvenligi, cevap: str, *, yol: str = "", motor_riski: bool = False) -> list[str]:
     """Çıkış denetimi: çelişen öğe adları (boşsa geçer). `yol` verilirse karar günlüğe yazılır (Görev 62): yalnız
     sınıf sayıları — besin adı, metin, profil yok (zero-PHI); `motor_riski` çağıranın motor kararı (yalnız sayım)."""
     if tg.sablon is not None and cevap == tg.sablon:
         return []  # deterministik şablon: model metni değil
-    yapisal = celiskili_sunumlar(cevap or "", tg.kartlar_ile(_sozluk_cikis_kartlari(tg, cevap or "")))
-    nedenler = [*((a, "yapisal_sunum") for a in yapisal), *_ayristirma_celiskisi(tg, cevap or "")]
+    if cevap and cevap in tg.havuz_ciktilari:
+        nedenler = _havuz_prose_celiskileri(tg, cevap)
+    else:
+        yapisal = celiskili_sunumlar(cevap or "", tg.kartlar_ile(_sozluk_cikis_kartlari(tg, cevap or "")))
+        nedenler = [*((a, "yapisal_sunum") for a in yapisal), *_ayristirma_celiskisi(tg, cevap or "")]
     if yol:
         siniflar = [s for _, s in nedenler] + ["motor_riski"] * motor_riski + ["bos_taslak"] * (not (cevap or "").strip())
         deneme = tg.denetim_sayisi[yol] = tg.denetim_sayisi.get(yol, -1) + 1

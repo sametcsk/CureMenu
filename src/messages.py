@@ -133,14 +133,14 @@ KAPSAM_TUR_BELIRSIZ = ("Bu besinin türü ya da olgunluğu belirtilmemiş; kayı
 SOHBET_AYRISTIRILAMADI = ("Şu anda teknik bir sorun nedeniyle mesajını işleyemedim; bu bir bilgi eksikliği değil. "
                           "Bu yüzden bu mesaj için öneri ya da uygunluk kararı vermiyorum. Birazdan tekrar dener misin? "
                           "Ani ya da şiddetli bir belirtin varsa beklemeden 112'yi ara.")
-# Görev 72 K2: kayıtlı bir kişinin adında geçen sözcük aynı zamanda besin adı ve hangisi kastedildiği ayrılamadı.
-KISI_BESIN_BELIRSIZ = ("Emin değilim: mesajındaki “{ad}” hem kayıtlı bir kişinin adında geçiyor hem de bir besin adı; "
-                       "hangisini kastettiğini ayırt edemedim. Besini ayrı bir cümleyle yazarsan kayıtlı kısıtlarına göre "
+# Görev 50b / 72 K2 / 76a B.5: "Emin değilim" yerine nedenine göre eyleme dönük yönlendirme.
+KISI_BESIN_BELIRSIZ = ("Mesajındaki “{ad}” hem kayıtlı bir kişinin adında geçiyor hem de bir besin adı; "
+                       "hangisini kastettiğini netleştirip besini ayrı bir cümleyle yazarsan kayıtlı kısıtlarına göre "
                        "kontrol edebilirim.")
-# Görev 50b: uygunluk sorusunda sorulan besin hiç bulunamadı.
-UYGUNLUK_BESIN_BULUNAMADI = ("Emin değilim: hangi besini sorduğunu tanıyamadım, bu yüzden kayıtlı kısıtlarına göre "
-                             "değerlendiremedim. Besinin adını yazarsan kural motoruyla kontrol edebilirim; o zamana kadar "
-                             "ürün etiketini kontrol et ve diyetisyenine danış.")
+# Görev 50b / 76a B.5: uygunluk sorusunda sorulan besin hiç bulunamadı.
+UYGUNLUK_BESIN_BULUNAMADI = ("Hangi besini sorduğunu net çıkaramadım, bu yüzden kayıtlı kısıtlarına göre "
+                             "değerlendiremedim. Besinin adını ya da içindekilerini yazarsan kural motoruyla kontrol "
+                             "edebilirim; o zamana kadar ürün etiketini kontrol et ve diyetisyenine danış.")
 
 
 def garson_sorusu(terimler: list[str] | tuple[str, ...]) -> str:
@@ -600,21 +600,61 @@ def ortak_gerekceleri_ayir(kartlar: list[dict]) -> tuple[list[str], list[dict]]:
     return notlar, [{**k, "gerekce": [g for g in k.get("gerekce") or () if g not in tekrar]} for k in kartlar]
 
 
+EMIN_DEGIL_YONLENDIRME_BASLIK = "İçeriği doğrulanmalı"
+DAR_HAVUZ_KBH_MESAJI = (
+    "Böbrek hastalığında besin seçimi evreye, potasyum/fosfor/protein sınırlarına ve tahlillere göre değişir; "
+    "bu yüzden otomatik yemek listesi yerine profilini diyetisyeninle değerlendirmen gerekir. "
+    "Belirli bir besini sorarsan kayıtlı kurallarla kontrol edebilirim."
+)
+DAR_HAVUZ_GENEL_MESAJI = (
+    "Profilindeki tüm kısıtları otomatik olarak karşılayan yeterli hazır yemek/tarif bulunamadı. "
+    "Elindeki malzemeleri veya merak ettiğin yemeğin adını yazarsan tek tek kontrol edebilirim; "
+    "kişisel menü planlaması için diyetisyenine danışabilirsin."
+)
+ONCEKI_ONERI_YOK_TARIF_MESAJI = (
+    "Önceki turda gösterilmiş bir yemek önerisi bulunmuyor. İstersen profiline uygun yeni öneriler isteyebilir "
+    "ya da tarifini merak ettiğin yemeğin adını doğrudan yazabilirsin."
+)
+
+
+def karar_yonlendirmesi(kartlar: list[dict]) -> str:
+    """Görev 76a B.5 (Antigravity): kalan belirsiz karar kartlarında neden koduna göre eyleme dönük yönlendirme."""
+    kimlikler = {str(cid) for k in kartlar if k.get("karar") == "Emin değilim" for cid in (k.get("kural_kimlikleri") or ())}
+    if not kimlikler:
+        return ""
+    adimlar: list[str] = []
+    if kimlikler & {"allergy:icerik_bilinmiyor", "food_constraints:teyit", "teyit:icerik", "tipik:icerik"}:
+        adimlar.append("Ürünün içindekiler listesini (etiketini) yazarsan alerjen açısından hemen kontrol ederim.")
+    if kimlikler & {"rules:ad_taninmadi", "food_constraints:kapsam_disi"}:
+        adimlar.append("Yemeğin ana malzemelerini ayrı ayrı yazarsan kural motoruyla değerlendirebilirim.")
+    if "disease-kidney-review:v1" in kimlikler:
+        adimlar.append("Böbrek evreni ve son tahlil değerlerini diyetisyeninle birlikte netleştirebilirsin.")
+    if any(c.startswith("medication:") for c in kimlikler) or any("taslak" in c for c in kimlikler):
+        adimlar.append("İlacınla besin etkileşimini eczacına ya da hekimine sorabilirsin.")
+    if not adimlar:
+        adimlar.append("Yemeğin içindekilerini paylaşırsan kayıtlı kısıtlarına göre tekrar kontrol ederim.")
+    return " ".join(dict.fromkeys(adimlar))
+
+
 def karar_kisa_cevabi(kartlar: list[dict]) -> str:
     """Doğrudan evet/hayır sorusuna LLM'siz cevap: kararlar ve kural metni (gerekçe) kartın kendisinden."""
     notlar, kartlar = ortak_gerekceleri_ayir(kartlar)
     satirlar = list(notlar)
     for k in kartlar:
-        # Görev 62 K4: metin tek kanal (kart olayı tekrar gönderilmez) → kartın TÜM gerekçeleri (taslak/eczacı notu dahil).
+        # Görev 62 K4: metin tek kanal → kartın TÜM gerekçeleri. Görev 76a B.5: "Emin değilim" başlığı yönlendirmeye çevrilir.
         gerekce = " ".join(dict.fromkeys(g for g in k["gerekce"] if g))
-        satirlar.append(f"- **{k['yemek']}: {k.get('baslik') or k['karar']}**" + (f" — {gerekce}" if gerekce else ""))
-    # İlaç dipnotu (M10, AYNEN) ve kombinasyon notu profile bağlı (her kartta aynı) → bir kez. `tur_sorulmali` arayüz
-    # bayrağıdır; içeriği ilgili yemeğin gerekçesinde zaten var (FISTIK_TURU_BELIRTILMEMIS / INTOLERANS_TUR_SOR).
+        ham = k.get("baslik") or ""
+        baslik = EMIN_DEGIL_YONLENDIRME_BASLIK if k.get("karar") == "Emin değilim" and (not ham or ham == "Emin değilim") else (ham or k["karar"])
+        satirlar.append(f"- **{k['yemek']}: {baslik}**" + (f" — {gerekce}" if gerekce else ""))
     notlar = dict.fromkeys(n for k in kartlar for n in (*k.get("ilac_dipnotlari", ()), *k.get("kombinasyon_notlari", ())) if n)
+    yonlendirme = karar_yonlendirmesi(kartlar)
+    alt_not = (yonlendirme + " " if yonlendirme else "") + (
+        "Miktar ve kişisel durumun için hekimine ya da diyetisyenine danış. "
+        "İstersen bunun yerine profiline uygun bir alternatif önerebilirim."
+    )
     return ("Kayıtlı profiline göre kural motorunun kararı:\n" + "\n".join(satirlar)
             + "".join(f"\n\n{n}" for n in notlar)
-            + "\n\nMiktar ve kişisel durumun için hekimine ya da diyetisyenine danış. "
-              "İstersen bunun yerine profiline uygun bir alternatif önerebilirim.")
+            + "\n\n" + alt_not)
 
 
 def guvenlik_ret_cevabi(satirlar: list[str]) -> str:
@@ -671,7 +711,7 @@ CUREBOT_V2_ARACSIZ = (
     "ancak bunu tamamlayamadım; bu yüzden bir öneri sunmuyorum. Lütfen tekrar dene ya da diyetisyenine danış."
 )
 CUREBOT_V2_EMIN_DEGIL_EKI = (
-    "Bu konuda kesin bir değerlendirme yapamıyorum; kişisel karar için lütfen doktorunuza veya diyetisyeninize danışın."
+    "Net değerlendirme için yemeğin içindekileri yazabilir ya da kişisel durumun için lütfen doktorunuza veya diyetisyeninize danışın."
 )
 
 # Görev 74 Aşama 1 adım 4: kural tabanında olmayan yemek için tipik içerik (model yalnız ekler; seviyeyi motor verir).

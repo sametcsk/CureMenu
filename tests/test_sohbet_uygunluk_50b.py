@@ -17,8 +17,8 @@ from src import sohbet_ayristirici as sa
 from src.curebot_v2 import modlar
 from src.curebot_v2.denetim import Kanit, cikisi_denetle_v2
 from src.messages import (
-    AD_TANINMADI, ALERJI_ICERIK_BILINMIYOR, CIKIS_GUVENLI_DEGIL, NOTR_HATA_CEVABI, SOHBET_AYRISTIRILAMADI,
-    UYGUNLUK_BESIN_BULUNAMADI,
+    AD_TANINMADI, ALERJI_ICERIK_BILINMIYOR, CIKIS_GUVENLI_DEGIL, EMIN_DEGIL_YONLENDIRME_BASLIK,
+    NOTR_HATA_CEVABI, SOHBET_AYRISTIRILAMADI, UYGUNLUK_BESIN_BULUNAMADI,
 )
 from src.models import AileUyesi, Cinsiyet, KullaniciProfili
 from src.profile_context import resolve_profile_snapshot_from_profile
@@ -94,7 +94,8 @@ def test_uygunluk_sorusu_kisitli_profilde_deterministik_ve_onay_yok(monkeypatch,
     assert cevap is not None and cevap == tg.sablon
     kart = next(k for k in tg.kartlar if k.yemek == tam)
     assert kart.karar in (EMIN_DEGIL, KACIN), kart
-    assert f"{tam}: {kart.baslik}" in cevap  # teyit kartı başlıkta "İçinde … olabilir, sor" yazar (Görev 74 A1, kurucu kararı)
+    beklenen_baslik = EMIN_DEGIL_YONLENDIRME_BASLIK if kart.baslik == EMIN_DEGIL else kart.baslik
+    assert f"{tam}: {beklenen_baslik}" in cevap  # Görev 76a B.5: "Emin değilim" başlığı yönlendirmeye çevrilir
     assert not any(s in cevap.casefold() for s in ONAY_SOZCUKLERI)
     assert sahte.sayi() == 1
 
@@ -158,7 +159,7 @@ def test_mevcut_deterministik_yol_oncelikli_ama_sonraki_llm_metni_sablonla_degis
     tg = _tg(mesaj, alerjiler=["fındık"])
     assert asyncio.run(cg.uygunluk_cevabi(tg, mesaj, mevcut_yol=True)) is None
     son, kartlar, _ = asyncio.run(cg.cikisi_denetle(tg, "Nutella yiyebilirsin!"))
-    assert son == tg.sablon and "nutella: Emin değilim" in son
+    assert son == tg.sablon and f"nutella: {EMIN_DEGIL_YONLENDIRME_BASLIK}" in son
     sarili = cg.ayristirarak(tg, lambda gb: (_ for _ in ()).throw(AssertionError("LLM çağrılmamalı")))
     assert asyncio.run(sarili(None)) == tg.sablon
 
@@ -177,7 +178,7 @@ def test_y2_llm_niyeti_kacsa_da_dogrudan_soru_kalibi_sablona_goturur(monkeypatch
     _ayristirici(monkeypatch, tablo_ayristirici({mesaj: sa.Ayristirma(niyet=niyet, besinler=[oge("gofret", ["x", "marka"])])}))
     tg = _tg(mesaj, hastaliklar=["tip 2 diyabet"])
     cevap = asyncio.run(cg.uygunluk_cevabi(tg, mesaj))
-    assert cevap == tg.sablon and "x marka gofret: Emin değilim" in cevap
+    assert cevap == tg.sablon and f"x marka gofret: {EMIN_DEGIL_YONLENDIRME_BASLIK}" in cevap
     assert not any(s in cevap.casefold() for s in ONAY_SOZCUKLERI)
 
 
@@ -478,7 +479,7 @@ def test_v1_http_uygunluk_sorusu_llm_ve_graf_calismaz(client, llm_yok, monkeypat
     metin = "".join(d.get("chunk", "") for e, d in olaylar if e == "message")
     kartlar = [k for e, d in olaylar if e == "karar_karti" for k in d["kartlar"]]
     tam = " ".join([*nit, ad])
-    assert f"{tam}: Emin değilim" in metin and not any(s in metin.casefold() for s in ONAY_SOZCUKLERI)
+    assert f"{tam}: {EMIN_DEGIL_YONLENDIRME_BASLIK}" in metin and not any(s in metin.casefold() for s in ONAY_SOZCUKLERI)
     assert tam not in [k["yemek"] for k in kartlar]  # Görev 62 K4: karar metinde (tek kanal), olayda tekrar yok
     assert llm_yok == [] and sahte.sayi() == 1
 
@@ -523,7 +524,7 @@ def test_v1_http_o2_niyet_hizli_cevabi_varken_uygunluk_sablonu_ve_kartlar_doner(
     olaylar = _olaylar(r.text)
     metin = "".join(d.get("chunk", "") for e, d in olaylar if e == "message")
     kartlar = [(k["yemek"], k["karar"]) for e, d in olaylar if e == "karar_karti" for k in d["kartlar"]]
-    assert metin.count("nutella: Emin değilim") == 1 and "nutella" not in [ad for ad, _ in kartlar]  # Görev 62 K4
+    assert metin.count(f"nutella: {EMIN_DEGIL_YONLENDIRME_BASLIK}") == 1 and "nutella" not in [ad for ad, _ in kartlar]  # Görev 62 K4
     assert not any(s in metin.casefold() for s in ONAY_SOZCUKLERI)
 
 
@@ -605,7 +606,7 @@ def test_v2_uygunluk_sorusu_llm_ve_arac_yok(client, monkeypatch):
     _ayristirici(monkeypatch, tablo_ayristirici({mesaj: _uygunluk(oge("nutella"))}))
     tb = _tb(client, "5555050104", "Vik Test", alerjiler=["fındık"])
     s = calistir(tb, mesaj)
-    assert "nutella: Emin değilim" in s.reply and s.kullanilan_araclar == [] and llm_cagri == []
+    assert f"nutella: {EMIN_DEGIL_YONLENDIRME_BASLIK}" in s.reply and s.kullanilan_araclar == [] and llm_cagri == []
     assert "nutella" not in [k.get("yemek") for k in s.kartlar]  # Görev 62 K4: karar metinde, kartta tekrar yok
 
 

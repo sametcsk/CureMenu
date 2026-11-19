@@ -28,6 +28,24 @@
       "currency": "USD",
       "effective_date": "2026-08-23",
       "source": "https://ai.google.dev/gemini-api/docs/pricing"
+    },
+    "gemma-4-31b": {
+      "input_price": 0.0,
+      "output_price": 0.0,
+      "cached_input_price": 0.0,
+      "image_price": 0.0,
+      "currency": "USD",
+      "effective_date": "2026-11-15",
+      "source": "docs/olcum/gorev69_sonuc.md (EVREN 0 CR free_until 2026-12-01)"
+    },
+    "qwen3.8-flash-next": {
+      "input_price": 0.0,
+      "output_price": 0.0,
+      "cached_input_price": 0.0,
+      "image_price": 0.0,
+      "currency": "USD",
+      "effective_date": "2026-11-15",
+      "source": "docs/olcum/gorev69_sonuc.md (EVREN 0 CR free_until 2026-12-01)"
     }
   }
 }
