@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 
 from src.logger import get_logger
 from src.memory import klinik_bilgi_getir
-from src.messages import MENU_GEREKCE_ILAC_BELIRSIZ
+from src.messages import KLINIK_KANIT_ALINAMADI, MENU_GEREKCE_ILAC_BELIRSIZ
 from src.medical_knowledge.medication_rules import kural_metni, load_high_risk_medication_rules, rules_for_medication
 from src.medical_knowledge.normalizer import MedicationNormalizer
 from src.medical_knowledge.safety_checker import check_medication_food_safety
@@ -126,6 +126,9 @@ def ilac_etkilesim_ozeti(ilaclar: list[str]) -> str:
 
     sorgu = f"besin ilac etkilesimi: {ilac_listesi}"
     klinik_kanit = klinik_bilgi_getir(sorgu, k_adet=2)
+
+    if getattr(klinik_kanit, "kanit_alinamadi", False):
+        return f"Kullandigi ilaclar: {ilac_listesi}. {KLINIK_KANIT_ALINAMADI}"
 
     if not klinik_kanit:
         return (
