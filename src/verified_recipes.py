@@ -8,7 +8,10 @@ catalog. A recipe is never trusted because it is marked "verified"; being
 verified only means a human approved it, not that it fits *this* profile.
 """
 
+import hashlib
 import json
+import os
+import threading
 
 from src.database import dogrulanmis_tarifleri_getir, uzman_kurallari_getir
 from src.grocery.profile import grocery_profile_facts
@@ -96,6 +99,7 @@ def suz_tarifleri(
     fc = resolve_food_constraints_from_snapshot(snapshot)
     ilaclar = [*facts.medications, *fc.medication_food_constraints]
     kart_elenen = 0
+    malz_onbellegi: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {}
 
     uygun: list[dict] = []
     # limit=None: eleme kısıt katmanında yapılır, SQL tavanında değil. Varsayılan 100
@@ -112,8 +116,18 @@ def suz_tarifleri(
             continue  # conflicts with a registered allergy or restriction
         # Görev 53: kart tek karar kaynağı. Kaçın ya da kapsam/tür belirsiz malzemeli tarif havuzdan düşer;
         # diğer "Emin değilim" gerekçeleri tarifin uyarısı olur (açık uyarı, engel değil).
-        uretim = uretim_karari(fc, ilaclar, facts.diseases, malzemeler, malzeme_satiri=True)  # tohum yalnız yemek adı içindir
-        if uretim.engel:
+        if not ad_anahtari:  # tam katalog taramasında aynı malzeme yinelenir: çağrıyı tekilleştir
+            tekil = list(dict.fromkeys(str(m).strip() for m in malzemeler if m and str(m).strip()))
+            for m in tekil:
+                if m not in malz_onbellegi:
+                    tek = uretim_karari(fc, ilaclar, facts.diseases, [m], malzeme_satiri=True)
+                    malz_onbellegi[m] = (tek.engel, tek.uyari)
+            uretim_engel = tuple(dict.fromkeys(g for m in tekil for g in malz_onbellegi[m][0]))
+            uretim_uyari = tuple(dict.fromkeys(g for m in tekil for g in malz_onbellegi[m][1]))
+        else:
+            uretim = uretim_karari(fc, ilaclar, facts.diseases, malzemeler, malzeme_satiri=True)  # tohum yalnız yemek adı içindir
+            uretim_engel, uretim_uyari = uretim.engel, uretim.uyari
+        if uretim_engel:
             kart_elenen += 1
             continue
         yaklasik = _yaklasik_mi(recipe)
@@ -141,7 +155,7 @@ def suz_tarifleri(
             "icerik_kaynagi": recipe.get("icerik_kaynagi") or "",
             "yaklasik": yaklasik,
             "besin_kaynagi": recipe.get("besin_kaynagi"),
-            "uyarilar": [*uyarilar, *(result.get("found_warnings") or []), *uretim.uyari],
+            "uyarilar": [*uyarilar, *(result.get("found_warnings") or []), *uretim_uyari],
         })
         if limit is not None and len(uygun) >= limit:
             break
@@ -209,28 +223,37 @@ def dogrulanmis_tarif_bul(snapshot, ad: str, *, conn=None) -> dict | None:
 
 
 def guvenli_dogrulanmis_tarif(snapshot, meal_text: str, conn=None) -> tuple[dict | None, dict | None]:
-    """Doğrulanmış tarif + LLM tarifiyle AYNI güvenlik denetimi (ilaç-besin dahil).
-
-    `dogrulanmis_tarif_bul` yalnız alerji/hastalık kısıtını eler; ilaç-besin etkileşimini
-    `_check_tool_output_safety` denetler. Tarif yoksa (None, None). Aksi halde (tarif, safety);
-    çağıran `safety["blocked"]` ise tarifi göstermez, `safety["warning"]` varsa metne ekler.
-    Bu, doğrulanmış tarife giden TEK giriş noktasıdır.
-    """
-    tarif = dogrulanmis_tarif_bul(snapshot, meal_text, conn=conn)
-    if tarif is None:
-        return None, None
-    # Döngüsel import: src.routers.tools bu modülü içe aktarır. Denetimin kendisi
-    # taşınmadı (davranış değişmesin, testler onu orada yamalıyor); bu yüzden yerel import.
+    """Doğrulanmış tarif + LLM tarifiyle AYNI güvenlik denetimi (ilaç-besin dahil; süreç içi önbellekli)."""
     from src.models import RecipeRecommendation
     from src.routers.tools import _check_tool_output_safety
 
-    model = RecipeRecommendation(
-        name=tarif["ad"],
-        ingredients=list(tarif["malzemeler"]),
-        preparation=tarif["hazirlanis"] or "Hazırlanışı belirtilmemiş.",
-        portion=tarif["porsiyon"] or "",
-    )
-    return tarif, _check_tool_output_safety(snapshot, model)
+    ad_norm = _normalize(meal_text)
+    if not ad_norm:
+        return None, None
+    anahtar = (*_havuz_anahtari(snapshot, conn, _check_tool_output_safety), id(dogrulanmis_tarif_bul), ad_norm)
+    with _PLAN_HAVUZ_KILIT:
+        kayit = _TEKIL_TARIF_ONBELLEK.get(anahtar)
+    if kayit is not None:
+        t, s = kayit
+        return (({**t, "malzemeler": list(t["malzemeler"])} if t else None), (dict(s) if s else None))
+
+    tarif = dogrulanmis_tarif_bul(snapshot, meal_text, conn=conn)
+    if tarif is None:
+        sonuc: tuple[dict | None, dict | None] = (None, None)
+    else:
+        model = RecipeRecommendation(
+            name=tarif["ad"],
+            ingredients=list(tarif["malzemeler"]),
+            preparation=tarif["hazirlanis"] or "Hazırlanışı belirtilmemiş.",
+            portion=tarif["porsiyon"] or "",
+        )
+        sonuc = (tarif, _check_tool_output_safety(snapshot, model))
+    with _PLAN_HAVUZ_KILIT:
+        if len(_TEKIL_TARIF_ONBELLEK) >= 512:
+            _TEKIL_TARIF_ONBELLEK.pop(next(iter(_TEKIL_TARIF_ONBELLEK)))
+        _TEKIL_TARIF_ONBELLEK[anahtar] = sonuc
+    t, s = sonuc
+    return (({**t, "malzemeler": list(t["malzemeler"])} if t else None), (dict(s) if s else None))
 
 
 def guvenli_tarif_cozucu(snapshot, conn=None):
@@ -246,3 +269,174 @@ def guvenli_tarif_cozucu(snapshot, conn=None):
         return onbellek[ad]
 
     return coz
+
+
+_PLAN_GUNLERI = ("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar")
+_ANA_KATEGORILER = frozenset({"ana yemek", "salata", "çorba"})
+_ARA_KATEGORILER = frozenset({"ara öğün", "tatlı", "içecek", "salata"})
+_PLAN_HAVUZ_ONBELLEK: dict[tuple, tuple[dict, ...]] = {}
+_TEKIL_TARIF_ONBELLEK: dict[tuple, tuple[dict | None, dict | None]] = {}
+_PLAN_HAVUZ_KILIT = threading.Lock()
+
+
+def _plan_havuzu_onbellek_temizle() -> None:
+    with _PLAN_HAVUZ_KILIT:
+        _PLAN_HAVUZ_ONBELLEK.clear()
+        _TEKIL_TARIF_ONBELLEK.clear()
+
+
+def _havuz_anahtari(snapshot, conn, safety_fn) -> tuple:
+    facts = grocery_profile_facts(snapshot)
+    fc = resolve_food_constraints_from_snapshot(snapshot)
+    satirlar = dogrulanmis_tarifleri_getir(None, limit=None, conn=conn)
+    h = hashlib.blake2b(digest_size=16)
+    for r in satirlar:
+        h.update(f"{r.get('recipe_id')}|{r.get('ad')}|{r.get('kategori')}|{r.get('malzemeler_json')}\n".encode())
+    kisit = json.dumps({
+        "d": sorted(facts.diseases), "a": sorted(facts.allergies), "i": sorted(facts.intolerances),
+        "m": sorted(facts.medications), "ha": sorted(getattr(fc, "hard_avoid_terms", ()) or ()),
+        "mc": sorted(getattr(fc, "medication_food_constraints", ()) or ()),
+        "age": getattr(snapshot, "age", None), "sex": str(getattr(snapshot, "sex", "") or ""),
+        "preg": bool(getattr(snapshot, "is_pregnant", False)),
+        "bf": bool(getattr(snapshot, "is_breastfeeding", False)),
+    }, sort_keys=True, ensure_ascii=False)
+    return (h.hexdigest(), kisit, id(suz_tarifleri), id(safety_fn), os.environ.get("PYTEST_CURRENT_TEST", ""))
+
+
+def plan_tarif_havuzu(snapshot, conn=None) -> list[dict]:
+    """Görev 75 (Antigravity): haftalık plan için profil kısıtlarından VE ilaç-besin kapısından geçen tarif havuzu."""
+    from src.models import RecipeRecommendation
+    from src.routers.tools import _check_tool_output_safety
+
+    anahtar = _havuz_anahtari(snapshot, conn, _check_tool_output_safety)
+    with _PLAN_HAVUZ_KILIT:
+        kayit = _PLAN_HAVUZ_ONBELLEK.get(anahtar)
+    if kayit is not None:
+        return [{**r, "malzemeler": list(r["malzemeler"])} for r in kayit]
+
+    guvenli: list[dict] = []
+    for r in suz_tarifleri(snapshot, limit=None, conn=conn):
+        model = RecipeRecommendation(
+            name=r["ad"], ingredients=list(r["malzemeler"]),
+            preparation=r.get("hazirlanis") or "Hazırlanışı belirtilmemiş.", portion=r.get("porsiyon") or "",
+        )
+        safety = _check_tool_output_safety(snapshot, model)
+        if not safety["blocked"]:
+            guvenli.append({**r, "kimlik": f"t{len(guvenli)}"})
+    with _PLAN_HAVUZ_KILIT:
+        if len(_PLAN_HAVUZ_ONBELLEK) >= 32:
+            _PLAN_HAVUZ_ONBELLEK.pop(next(iter(_PLAN_HAVUZ_ONBELLEK)))
+        _PLAN_HAVUZ_ONBELLEK[anahtar] = tuple(guvenli)
+    return [{**r, "malzemeler": list(r["malzemeler"])} for r in guvenli]
+
+
+def plan_havuzu_yeterli_mi(havuz: list[dict]) -> bool:
+    """En az 6 güvenli tarif + ≥1 kahvaltı + ≥2 ana yemek/salata/çorba varsa haftalık plan şablonu kurulabilir."""
+    if len(havuz) < 6:
+        return False
+    kahvalti = sum(1 for r in havuz if r.get("kategori") == "kahvaltı")
+    ana = sum(1 for r in havuz if r.get("kategori") in _ANA_KATEGORILER)
+    return kahvalti >= 1 and ana >= 2
+
+
+def _plan_kategori_kimlikleri(havuz: list[dict]) -> tuple[list[str], list[str], list[str]]:
+    tum = [r["kimlik"] for r in havuz]
+    kahvalti = [r["kimlik"] for r in havuz if r.get("kategori") == "kahvaltı"] or tum
+    ana = [r["kimlik"] for r in havuz if r.get("kategori") in _ANA_KATEGORILER] or tum
+    if len(ana) < 2:
+        ana = list(dict.fromkeys([*ana, *[r["kimlik"] for r in havuz if r.get("kategori") != "içecek"]])) or tum
+    ara = [r["kimlik"] for r in havuz if r.get("kategori") in _ARA_KATEGORILER] or tum
+    return kahvalti, ana, ara
+
+
+def plan_secim_semasi(havuz: list[dict]):
+    """Görev 75: Model yalnız ön-doğrulanmış havuz kimliklerini (`Literal`) ve kısa özeti seçer."""
+    from typing import Literal
+    from pydantic import BaseModel, Field, create_model
+
+    k_ids, a_ids, s_ids = _plan_kategori_kimlikleri(havuz)
+    gun_lit = Literal[_PLAN_GUNLERI]  # type: ignore[valid-type]
+    gun_secim = create_model(
+        "PlanGunuSecimi",
+        gun=(gun_lit, ...),
+        kahvalti=(Literal[tuple(k_ids)], ...),  # type: ignore[valid-type]
+        ogle=(Literal[tuple(a_ids)], ...),      # type: ignore[valid-type]
+        aksam=(Literal[tuple(a_ids)], ...),     # type: ignore[valid-type]
+        ara_ogun=(Literal[tuple(s_ids)], ...),  # type: ignore[valid-type]
+        notlar=(list[str], Field(default_factory=list, max_length=2)),
+    )
+    return create_model(
+        "HaftalikPlanSecimi",
+        days=(list[gun_secim], Field(min_length=7, max_length=7)),
+        summary=(str, Field(min_length=5, max_length=300)),
+        warnings=(list[str], Field(default_factory=list, max_length=4)),
+    )
+
+
+def plan_sablonla(secim, havuz: list[dict]) -> dict:
+    """Seçilen kimlikleri kanonik `verified_recipes` adları ve gerçek malzemeleriyle tam `WeeklyPlan` yapısına açar."""
+    kimlikte = {r["kimlik"]: r for r in havuz}
+    gunler = []
+    for i, d in enumerate(secim.days[:7]):
+        k = kimlikte[d.kahvalti]
+        o = kimlikte[d.ogle]
+        a = kimlikte[d.aksam]
+        s = kimlikte[d.ara_ogun]
+        gunler.append({
+            "day": _PLAN_GUNLERI[i],
+            "breakfast": k["ad"],
+            "lunch": o["ad"],
+            "dinner": a["ad"],
+            "snacks": [s["ad"]],
+            "notes": list(d.notlar or ()),
+            "meal_details": {
+                "breakfast": {"name": k["ad"], "ingredients": list(k["malzemeler"])},
+                "lunch": {"name": o["ad"], "ingredients": list(o["malzemeler"])},
+                "dinner": {"name": a["ad"], "ingredients": list(a["malzemeler"])},
+            },
+            "snack_details": [{"name": s["ad"], "ingredients": list(s["malzemeler"])}],
+        })
+    return {
+        "days": gunler,
+        "summary": str(secim.summary or "").strip(),
+        "warnings": list(getattr(secim, "warnings", ()) or ()),
+        "confidence": {"medical_risk": 0.1},
+    }
+
+
+def guvenli_atistirmalik_sec_ve_yaz(snapshot, plan_metni: str = "", conn=None) -> tuple[str, str] | None:
+    """Ön-doğrulanmış havuzdan ≥2 ara öğün/tatlı/içecek varsa LLM beklemeden 3 çeşitli seçenek döndürür (Antigravity)."""
+    from src.presentation import klinik_sayilari_temizle
+
+    havuz = plan_tarif_havuzu(snapshot, conn=conn)
+    uygun = [r for r in havuz if r.get("kategori") in {"ara öğün", "tatlı", "içecek"}]
+    if len(uygun) < 2:
+        return None
+    plan_norm = _normalize(plan_metni)
+    taze = [r for r in uygun if _normalize(r["ad"]) not in plan_norm] or uygun
+    secilen: list[dict] = []
+    gorulen: set[str] = set()
+    for kat in ("ara öğün", "tatlı", "içecek"):
+        for r in taze:
+            if r.get("kategori") == kat and r["recipe_id"] not in gorulen:
+                secilen.append(r)
+                gorulen.add(r["recipe_id"])
+                break
+    for r in taze:
+        if len(secilen) >= 3:
+            break
+        if r["recipe_id"] not in gorulen:
+            secilen.append(r)
+            gorulen.add(r["recipe_id"])
+    bolumler = []
+    uyari_notlari: list[str] = []
+    for r in secilen[:3]:
+        malz = ", ".join(r["malzemeler"])
+        haz = (r.get("hazirlanis") or "Malzemeleri hazırlayıp porsiyonlayın.").strip()
+        bolumler.append(f"### {r['ad']}\n**Malzemeler:** {malz}\n\n{haz}\n\n**Neden uygun:** Profil ve ilaç-besin güvenlik kapısından geçti (Doğrulanmış tarif).")
+        for u in r.get("uyarilar") or ():
+            if u not in uyari_notlari:
+                uyari_notlari.append(u)
+    metin = klinik_sayilari_temizle("\n\n".join(bolumler))
+    uyari = " · ".join(uyari_notlari[:3]) if uyari_notlari else ""
+    return metin, uyari
