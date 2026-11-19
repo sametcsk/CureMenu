@@ -38,7 +38,32 @@ def load_registry(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def validate_registry_structure(registry: dict[str, Any], rule_path: Path = DEFAULT_RULE_PATH) -> list[str]:
+def _uzman_formu_sorunlari(rule_id: str, rule: dict[str, Any], registry: dict[str, Any], kok: Path) -> list[str]:
+    """`expert_form` kuralı PDF yerine uzman formu kaydıyla doğrulanır: kayıt + dosya + sha256 + `approved`.
+
+    Onay UYDURULMAZ: bekleyen (`pending`) kural geçmez; formda adıyla kapsandığı insan tarafından kayda işlenir."""
+    sorunlar: list[str] = []
+    for alan in ("evidence_summary", "evidence_class", "verification_status", "clinical_review_status"):
+        if not rule.get(alan):
+            sorunlar.append(f"{rule_id}: {alan} missing")
+    if rule.get("clinical_review_status") != "approved":
+        sorunlar.append(f"{rule_id}: expert_form rule not approved (clinical_review_status={rule.get('clinical_review_status')})")
+    onay_id = str((rule.get("uzman_formu") or {}).get("onay_kaynagi") or "")
+    onay = (registry.get("uzman_onaylari") or {}).get(onay_id)
+    if not onay or not onay.get("dosya") or not onay.get("sha256"):
+        sorunlar.append(f"{rule_id}: unknown uzman_onaylari kaynagi '{onay_id}'")
+        return sorunlar
+    dosya = kok / str(onay["dosya"])
+    if not dosya.is_file():
+        sorunlar.append(f"{rule_id}: uzman formu file missing ({onay['dosya']})")
+    elif hashlib.sha256(dosya.read_bytes()).hexdigest().upper() != str(onay["sha256"]).upper():
+        sorunlar.append(f"{rule_id}: uzman formu sha256 mismatch ({onay['dosya']})")
+    return sorunlar
+
+
+def validate_registry_structure(
+    registry: dict[str, Any], rule_path: Path = DEFAULT_RULE_PATH, kok: Path = PROJECT_ROOT
+) -> list[str]:
     issues: list[str] = []
     if registry.get("schema_version") != "clinical_evidence_registry:v1":
         issues.append("registry: unsupported schema_version")
@@ -69,6 +94,9 @@ def validate_registry_structure(registry: dict[str, Any], rule_path: Path = DEFA
     registry_rule_ids = set((registry.get("rules") or {}).keys())
     for rule_id, rule in (registry.get("rules") or {}).items():
         source_id = str(rule.get("source_id") or "")
+        if rule.get("evidence_class") == "expert_form" and not source_id:
+            issues.extend(_uzman_formu_sorunlari(rule_id, rule, registry, kok))
+            continue
         source = sources.get(source_id)
         if not source:
             issues.append(f"{rule_id}: unknown source_id")
