@@ -270,6 +270,8 @@ def _ensure_db() -> None:
     from src.db.profiles import sifirlama_ddl  # 0021 (DDL profiles.py'de)
     sifirlama_ddl(cursor)
     _faz0022_hibrit(cursor)  # 0022 hibrit önbellek + boşluk sayacı (Görev 74 Aşama 1)
+    from src.db.silme_defteri import silme_defteri_ddl  # 0024 (DDL silme_defteri.py'de: core.py 800 satır borcu büyümesin)
+    silme_defteri_ddl(cursor)
 
     conn.commit()
     conn.close()

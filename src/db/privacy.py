@@ -50,6 +50,7 @@ KVKK_TABLO_SINIFI: dict[str, tuple[str, str | None, str]] = {
     "icd11_cache": (HARIC, None, "Dış sözlük önbelleği; kullanıcı verisi değil."),
     "bilgi_onbellegi": (HARIC, None, "Görev 74: yemek adı/etken madde anahtarlı genel içerik önbelleği; hesaba bağlı değil."),
     "bosluk_sayaci": (HARIC, None, "Görev 74: aylık kural boşluğu sayacı; yalnız besin adı ve skaler, hesaba bağlı değil."),
+    "silme_defteri": (HARIC, None, "Görev 80: silme ispatı; hesap kimliği yalnız HMAC özeti, sabit neden ve tablo adı/sayı. Kişi verisi yok, hesap silinince kalması amaçtır."),
 }
 
 
