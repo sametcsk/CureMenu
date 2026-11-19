@@ -55,7 +55,10 @@
     "density_cup_g": 123.0,
     "density_tbsp_g": 7.6875,
     "density_tsp_g": 2.5625,
-    "piece_weights_g": {},
+    "piece_weights_g": {
+      "berry": 1.9,
+      "default": 1.9
+    },
     "portions": [
       {
         "portion_id": "81905",
@@ -1135,7 +1138,10 @@
     "density_cup_g": 123.0,
     "density_tbsp_g": 7.6875,
     "density_tsp_g": 2.5625,
-    "piece_weights_g": {},
+    "piece_weights_g": {
+      "berry": 1.9,
+      "default": 1.9
+    },
     "portions": [
       {
         "portion_id": "81905",
@@ -2518,7 +2524,10 @@
     "density_cup_g": 123.0,
     "density_tbsp_g": 7.6875,
     "density_tsp_g": 2.5625,
-    "piece_weights_g": {},
+    "piece_weights_g": {
+      "berry": 1.9,
+      "default": 1.9
+    },
     "portions": [
       {
         "portion_id": "81905",
@@ -4505,7 +4514,10 @@
     "density_cup_g": 123.0,
     "density_tbsp_g": 7.6875,
     "density_tsp_g": 2.5625,
-    "piece_weights_g": {},
+    "piece_weights_g": {
+      "berry": 1.9,
+      "default": 1.9
+    },
     "portions": [
       {
         "portion_id": "81905",
@@ -5425,7 +5437,10 @@
     "density_cup_g": 174.0,
     "density_tbsp_g": 10.875,
     "density_tsp_g": 3.625,
-    "piece_weights_g": {},
+    "piece_weights_g": {
+      "piece": 9.5,
+      "default": 9.5
+    },
     "portions": [
       {
         "portion_id": "82582",
@@ -5472,7 +5487,10 @@
     "density_cup_g": 149.0,
     "density_tbsp_g": 9.3125,
     "density_tsp_g": 3.1042,
-    "piece_weights_g": {},
+    "piece_weights_g": {
+      "piece": 8.4,
+      "default": 8.4
+    },
     "portions": [
       {
         "portion_id": "94719",
@@ -6206,7 +6224,10 @@
     "density_cup_g": 123.0,
     "density_tbsp_g": 7.6875,
     "density_tsp_g": 2.5625,
-    "piece_weights_g": {},
+    "piece_weights_g": {
+      "berry": 1.9,
+      "default": 1.9
+    },
     "portions": [
       {
         "portion_id": "81905",
@@ -7488,6 +7509,40 @@
       }
     ]
   },
+  "mozarella": {
+    "ad": "mozarella",
+    "food_id": "01026",
+    "food_name_en": "Cheese, mozzarella, whole milk",
+    "status": "mapped",
+    "unresolvable_reason": null,
+    "density_cup_g": 112.0,
+    "density_tbsp_g": 7.0,
+    "density_tsp_g": 2.3333,
+    "piece_weights_g": {},
+    "portions": [
+      {
+        "portion_id": "87381",
+        "amount": 1.0,
+        "modifier": "cup, shredded",
+        "gram_weight": 112.0,
+        "gram_per_unit": 112.0
+      },
+      {
+        "portion_id": "87382",
+        "amount": 1.0,
+        "modifier": "oz",
+        "gram_weight": 28.35,
+        "gram_per_unit": 28.35
+      },
+      {
+        "portion_id": "87383",
+        "amount": 6.0,
+        "modifier": "slices",
+        "gram_weight": 170.0,
+        "gram_per_unit": 28.3333
+      }
+    ]
+  },
   "mozzarella": {
     "ad": "mozzarella",
     "food_id": "01026",
@@ -8049,7 +8104,10 @@
     "density_cup_g": 148.0,
     "density_tbsp_g": 9.25,
     "density_tsp_g": 3.0833,
-    "piece_weights_g": {},
+    "piece_weights_g": {
+      "berry": 1.36,
+      "default": 1.36
+    },
     "portions": [
       {
         "portion_id": "89238",
@@ -8076,7 +8134,10 @@
     "density_cup_g": 148.0,
     "density_tbsp_g": 9.25,
     "density_tsp_g": 3.0833,
-    "piece_weights_g": {},
+    "piece_weights_g": {
+      "berry": 1.36,
+      "default": 1.36
+    },
     "portions": [
       {
         "portion_id": "89238",
@@ -11431,7 +11492,10 @@
     "density_cup_g": 55.0,
     "density_tbsp_g": 3.4375,
     "density_tsp_g": 1.1458,
-    "piece_weights_g": {},
+    "piece_weights_g": {
+      "piece": 10.0,
+      "default": 10.0
+    },
     "portions": [
       {
         "portion_id": "91236",
@@ -11512,7 +11576,10 @@
     "density_cup_g": 148.0,
     "density_tbsp_g": 9.25,
     "density_tsp_g": 3.0833,
-    "piece_weights_g": {},
+    "piece_weights_g": {
+      "berry": 1.36,
+      "default": 1.36
+    },
     "portions": [
       {
         "portion_id": "89238",

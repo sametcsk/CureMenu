@@ -176,9 +176,21 @@ RE_TAM_KESIR = re.compile(r"^(\d+)\s+(\d+)\s*/\s*(\d+)$")
 RE_TAM_METIN_KESIR = re.compile(r"^(\d+)\s+(yarım|yarim|çeyrek|ceyrek)$", re.I)
 
 
-# USDA porsiyon açıklamasında hacim/ağırlık/paket anlamı taşıyan sözcükler: bunlar "adet" değildir.
+# USDA porsiyon açıklamasında hacim/ağırlık/paket/kesit anlamı taşıyan sözcükler: bunlar bütün "adet" değildir.
 _RE_PARCA_OLMAYAN_PORSIYON = re.compile(
-    r"(cup|cups|tbsp|tsp|fl oz|oz|lb|ml|l|g|package|packages|pkg|container|can|jar|packet|bottle|nlea)"
+    r"\b(cup|cups|tbsp|tablespoon|tablespoons|tsp|teaspoon|teaspoons|pint|pints|quart|quarts|gallon|gallons|fl oz|oz|lb|ml|l|g|package|packages|pkg|container|can|jar|packet|bottle|nlea|half|halves|wedge|wedges|slice|slices)\b"
+)
+
+_UNICODE_KESIRLER: dict[str, str] = {
+    "½": "1/2",
+    "¼": "1/4",
+    "¾": "3/4",
+    "⅓": "1/3",
+    "⅔": "2/3",
+}
+
+_RE_PARANTEZ_OLCU = re.compile(
+    r"^(?:paket|kutu|kavanoz|şişe|sise|poşet|poset|teneke|bardak|kase|kâse|dilim|adet)\s*\(\s*(\d+(?:\.\d+)?)\s*(g|gr|gram|kg|ml|l|lt)\s*\)$"
 )
 
 
@@ -264,8 +276,12 @@ class MeasurementConverter:
         if not metin:
             return None, ""
 
-        # Virgülü noktaya çevir
+        # Virgülü noktaya çevir ve Unicode kesirleri (½, ¼, ¾) ayrıştırılabilir ASCII kesre aç
         metin_norm = metin.replace(",", ".")
+        for uk, ascii_k in _UNICODE_KESIRLER.items():
+            if uk in metin_norm:
+                metin_norm = metin_norm.replace(uk, f" {ascii_k} ")
+        metin_norm = re.sub(r"\s+", " ", metin_norm).strip()
 
         # 1. Tam metin kesir kontrolü ("bir buçuk", "iki buçuk" vb.)
         for txt_kesir, val in METIN_KESIRLERI.items():
@@ -336,6 +352,8 @@ class MeasurementConverter:
         # 1. Miktar ve Birim Ayrıştırma
         sayisal_miktar, kalan_birim = self.parse_quantity(miktar_str)
         birim = (birim_str or kalan_birim or "").strip().lower()
+        if birim.startswith("silme "):
+            birim = birim[6:].strip()
 
         # Malzeme haritasından kaydı çek
         item = self.ingredient_map.get(kanonik_ad)
@@ -385,6 +403,22 @@ class MeasurementConverter:
                 reason=item.get("unresolvable_reason")
                 or "USDA SR Legacy veri tabanında eşdeğeri yok",
             )
+
+        # 3b. Kap + parantez içi açık ağırlık/hacim: "1 paket (165 g)" -> 165 g
+        m_po = _RE_PARANTEZ_OLCU.match(birim.replace(",", "."))
+        if m_po:
+            alt_miktar = round(sayisal_miktar * float(m_po.group(1)), 4)
+            alt_birim = m_po.group(2)
+            if alt_birim in DOGRUDAN_GRAM_BIRIMLERI:
+                return MeasurementResult(
+                    gramaj=round(alt_miktar * DOGRUDAN_GRAM_BIRIMLERI[alt_birim], 2),
+                    status="exact_mass",
+                    birim=birim,
+                    miktar=alt_miktar,
+                    food_id=food_id,
+                )
+            sayisal_miktar = alt_miktar
+            birim = alt_birim
 
         # 4. Doğrudan Ağırlık Birimi Kontrolü (g, kg, mg - Malzemeden bağımsız)
         birim_norm = re.sub(r"[^\w]", "", birim)
