@@ -288,7 +288,7 @@ def _gun(tarih, tuketilen, kcal=2000, asim=0, veri=True, sodyum_asim=0, dilim="a
             "asim": {"kalori": asim, "sodyum_mg": sodyum_asim},
             "sodyum_asimi": {"durum": "kesin" if sodyum_asim else "yok", "alt_sinir_mg": None},
             "dilimler": dilimler,
-            "tuketilen": {"kalori": tuketilen, "alt_sinir": False, "sodyum_mg": 0.0, "sodyum_bilinmeyen_kalem": 0,
+            "tuketilen": {"kalori": tuketilen, "alt_sinir": False, "yaklasik": False, "sodyum_mg": 0.0, "sodyum_bilinmeyen_kalem": 0,
                           "kalemler": [{"sodyum_mg": 0.0}] if veri else []}}
 
 

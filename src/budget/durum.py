@@ -89,7 +89,11 @@ def _isaret_degeri(satir: dict[str, Any], canli: dict[str, Any] | None) -> dict[
 
 def yaklasik_mi(tarif: dict[str, Any] | None) -> bool:
     """Tarif yaklaşık sayıyor mu: USDA kısmi hesap ya da doğrulanmamış (llm_estimate) içerik kaynağı."""
-    return bool(tarif) and bool(tarif.get("yaklasik") or tarif.get("icerik_kaynagi") == LLM_TAHMINI)
+    return bool(tarif) and bool(
+        tarif.get("yaklasik")
+        or tarif.get("besin_kaynagi") == LLM_TAHMINI  # gerçek kayıtta llm_estimate bu alandadır
+        or tarif.get("icerik_kaynagi") == LLM_TAHMINI
+    )
 
 
 def _olcekle(deger: float | None, oran: float) -> float | None:
@@ -304,6 +308,7 @@ def gunluk_durum(
             "ogunler": kalan_ogunler,
             "kalori": round(planli_kalori, 1),
             "sodyum_mg": round(planli_sodyum, 1),
+            "yaklasik": any(o["yaklasik"] for o in kalan_ogunler if o["kalori"] is not None),
             "kalori_bilinmeyen_ogun": sum(1 for o in kalan_ogunler if o["kalori"] is None),
             "sodyum_bilinmeyen_ogun": sum(1 for o in kalan_ogunler if o["sodyum_mg"] is None),
         },

@@ -76,8 +76,14 @@ def _uzman_uyarilari(diseases: list[str], allergies: list[str], conn=None) -> li
 
 
 def _yaklasik_mi(recipe: dict) -> bool:
-    """Kaloriyi "~" ile göstermenin tek koşulu: usda_partial_v1 + kalori dolu + besin_detay_json.yaklasik == true."""
-    if recipe.get("besin_kaynagi") != "usda_partial_v1" or recipe.get("kalori") is None:
+    """Kaloriyi "~" ile göstermenin koşulu: kalori dolu ve (llm_estimate ya da usda_partial_v1 + besin_detay_json.yaklasik == true).
+
+    llm_estimate doğrulanmamış tahmindir: her tüketicide "yaklaşık" etiketi taşır (kesin sayı gibi görünmez)."""
+    if recipe.get("kalori") is None:
+        return False
+    if recipe.get("besin_kaynagi") == "llm_estimate":
+        return True
+    if recipe.get("besin_kaynagi") != "usda_partial_v1":
         return False
     try:
         return json.loads(recipe.get("besin_detay_json") or "{}").get("yaklasik") is True
