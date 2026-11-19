@@ -35,9 +35,11 @@ def silme_defteri_ddl(cursor: sqlite3.Cursor) -> None:
 
 
 def silme_defteri_yaz(
-    conn: sqlite3.Connection, account_id: str, neden: str, yontem: str, silinen: dict[str, int]
+    conn: sqlite3.Connection, account_id: str, neden: str, yontem: str, silinen: dict[str, int], *, ozet: str | None = None
 ) -> None:
-    """Bir silme olayını deftere yazar. `silinen`: tablo adı → silinen satır sayısı (yalnız pozitifler ve geçerli adlar girer)."""
+    """Bir silme olayını deftere yazar. `silinen`: tablo adı → silinen satır sayısı (yalnız pozitifler ve geçerli adlar girer).
+
+    `ozet`: hesaba bağlı OLMAYAN silmeler için (ör. sahipsiz hafıza) sabit etiket; verilirse `account_id` özetlenmez."""
     if neden not in NEDENLER:
         raise ValueError(f"neden sabit listede değil: {neden!r}")
     if yontem not in YONTEMLER:
@@ -50,7 +52,7 @@ def silme_defteri_yaz(
     conn.execute(
         "INSERT INTO silme_defteri (ozet_hmac, silme_tarihi, neden, yontem, silinen_turler_json) VALUES (?, ?, ?, ?, ?)",
         (
-            anonymize_account(account_id),
+            ozet if ozet is not None else anonymize_account(account_id),
             datetime.now(timezone.utc).isoformat(timespec="seconds"),
             neden,
             yontem,

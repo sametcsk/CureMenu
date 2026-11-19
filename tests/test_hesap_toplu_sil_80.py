@@ -196,6 +196,60 @@ def test_listele_kisi_adini_yalniz_dondurur_dosyaya_yazmaz(iki_hesap, tmp_path, 
     assert list(bos.iterdir()) == []
 
 
+# --- sahipsiz hafıza -----------------------------------------------------------------------------------------------
+
+@pytest.fixture()
+def sahipsiz_kayitli(iki_hesap):
+    """Bir ESKİ BİÇİMLİ kayıt (opak ad alanı değil, account_key yok) ve hiçbir hesaba atfedilemeyen bir opak ad alanı kaydı."""
+    import src.memory as memory
+    from src.memory import geri_bildirim_ekle
+
+    memory._get_vector_db().add_texts(texts=["eski kayit"], metadatas=[{"kullanici_id": "eski-id-1"}])
+    geri_bildirim_ekle(build_memory_namespace("bilinmeyen-hesap", "kendim:x"), "belirsiz kayit")
+    return iki_hesap
+
+
+def _kol():
+    import src.memory as memory
+
+    return memory._get_vector_db()._collection
+
+
+def test_sahipsiz_rapor_eski_bicim_ve_belirsizi_ayirir_icerik_gostermez(sahipsiz_kayitli):
+    from scripts.hesap_toplu_sil import sahipsiz_rapor
+
+    c, _ = sahipsiz_kayitli
+    rapor = sahipsiz_rapor(c)
+    assert rapor == {"eski_bicim": 1, "belirsiz": 1}
+    assert "eski kayit" not in json.dumps(rapor) and "eski-id-1" not in json.dumps(rapor)
+
+
+def test_apply_sahipsiz_bayragi_yalniz_eski_bicimliyi_siler(sahipsiz_kayitli):
+    from scripts.hesap_toplu_sil import uygula
+
+    c, ids = sahipsiz_kayitli
+    toplam_once = _kol().count()
+    sonuc = uygula(c, [anonymize_account(ids[TEL_A])[:8]], "pilot_oncesi_temizlik", onay="SIL 1 HESAP", sahipsiz=True)
+    assert sonuc["sahipsiz_hafiza"] == {"silindi": 1}
+    assert _kol().count() == toplam_once - 1 - 1  # A'nın kaydı + eski biçimli; B'nin ve belirsiz kayıt kalır
+    assert len(_kol().get(where={"kullanici_id": "eski-id-1"}, include=[])["ids"]) == 0
+    assert _hafiza_sayisi(ids[TEL_B]) == 1
+    from scripts.hesap_toplu_sil import sahipsiz_rapor
+
+    assert sahipsiz_rapor(c) == {"eski_bicim": 0, "belirsiz": 1}
+    satirlar = c.execute("SELECT neden, yontem, silinen_turler_json, ozet_hmac FROM silme_defteri ORDER BY id").fetchall()
+    assert [s[3] for s in satirlar][-1] == "sahipsiz_hafiza"
+    assert satirlar[-1][:3] == ("pilot_oncesi_temizlik", "betik", '{"kullanici_hafizasi": 1}')
+
+
+def test_apply_sahipsiz_bayragi_olmadan_eski_biçimliye_dokunmaz(sahipsiz_kayitli):
+    from scripts.hesap_toplu_sil import uygula
+
+    c, ids = sahipsiz_kayitli
+    uygula(c, [anonymize_account(ids[TEL_A])[:8]], "pilot_oncesi_temizlik", onay="SIL 1 HESAP")
+    assert len(_kol().get(where={"kullanici_id": "eski-id-1"}, include=[])["ids"]) == 1
+
+
 # --- API yolu deftere yazar ---------------------------------------------------------------------------------------
 
 def test_api_hesap_silme_deftere_yazar(client, monkeypatch, test_db_path):

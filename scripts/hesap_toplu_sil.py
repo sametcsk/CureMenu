@@ -151,6 +151,49 @@ def _hafiza_say(anahtarlar: list[tuple[str, set[str]]]) -> int:
     return len(kimlikler)
 
 
+def _hafiza_koleksiyonu():
+    import chromadb
+
+    from src import memory
+
+    istemci = chromadb.PersistentClient(path=memory.CHROMA_DIR)
+    if "kullanici_hafizasi" not in {getattr(c, "name", str(c)) for c in istemci.list_collections()}:
+        return None
+    return istemci.get_collection("kullanici_hafizasi")
+
+
+def _sahipsiz_idler(conn: sqlite3.Connection) -> tuple[list[str], list[str]]:
+    """(eski_bicim, belirsiz) hafıza kayıt kimlikleri. İçerik okunmaz/gösterilmez.
+
+    eski_bicim: `account_key` yok VE `kullanici_id` opak ad alanı değil (hesap-kapsamlı hafıza öncesi biçim); hiçbir güncel
+    silme yolu bunlara ulaşamaz. belirsiz: opak ad alanı ama hiçbir güncel hesaba atfedilemiyor (sahipliği KANITLANAMAZ; silinmez)."""
+    from src.memory import _is_memory_namespace, build_account_memory_key
+
+    kol = _hafiza_koleksiyonu()
+    if kol is None:
+        return [], []
+    tum = kol.get(include=["metadatas"])
+    atfedilen: set[str] = set()
+    for h in _hesaplar(conn):
+        for anahtar, isimler in _hafiza_anahtarlari(conn, h):
+            atfedilen.update(kol.get(where={"account_key": build_account_memory_key(anahtar)}, include=[])["ids"])
+            for isim in isimler:
+                if _is_memory_namespace(isim):
+                    atfedilen.update(kol.get(where={"kullanici_id": isim}, include=[])["ids"])
+    eski, belirsiz = [], []
+    for kimlik, meta in zip(tum["ids"], tum["metadatas"]):
+        meta = meta or {}
+        if kimlik in atfedilen or meta.get("account_key"):
+            continue
+        (belirsiz if _is_memory_namespace(str(meta.get("kullanici_id") or "")) else eski).append(kimlik)
+    return eski, belirsiz
+
+
+def sahipsiz_rapor(conn: sqlite3.Connection) -> dict[str, int]:
+    eski, belirsiz = _sahipsiz_idler(conn)
+    return {"eski_bicim": len(eski), "belirsiz": len(belirsiz)}
+
+
 def kuru_calisma(conn: sqlite3.Connection, ozetler: list[str]) -> dict[str, dict]:
     """Hiçbir şey yazmaz/silmez: hesap başına silinecek tablo sayıları ve hafıza kaydı sayısı."""
     return {
@@ -166,9 +209,12 @@ def _fiziksel_temizlik(conn: sqlite3.Connection) -> None:
 
 
 def uygula(
-    conn: sqlite3.Connection, ozetler: list[str], neden: str, *, onay: str | None, vacuum: bool = False
+    conn: sqlite3.Connection, ozetler: list[str], neden: str, *, onay: str | None, vacuum: bool = False,
+    sahipsiz: bool = False,
 ) -> dict[str, dict]:
-    """Seçilen hesapları siler. `onay` tam olarak `SIL <n> HESAP` olmalı; aksi halde HİÇBİR şey silinmez."""
+    """Seçilen hesapları siler. `onay` tam olarak `SIL <n> HESAP` olmalı; aksi halde HİÇBİR şey silinmez.
+
+    `sahipsiz=True`: ek olarak ESKİ BİÇİMLİ hafıza kayıtları silinir (belirsiz olanlar ASLA silinmez)."""
     from src.database import delete_account_relational_db
 
     if neden not in NEDENLER:
@@ -204,6 +250,15 @@ def uygula(
             sonuclar[ozet8] = {"silindi": False, "hata": f"iliskisel:{type(hata).__name__}", "hafiza_silindi": True}
             continue
         sonuclar[ozet8] = {"silindi": True, "tablolar": {k: v for k, v in silinen.items() if v}}
+    if sahipsiz:
+        try:
+            eski, _belirsiz = _sahipsiz_idler(conn)
+            if eski:
+                _hafiza_koleksiyonu().delete(ids=eski)
+                silme_defteri_yaz(conn, "", neden, "betik", {"kullanici_hafizasi": len(eski)}, ozet="sahipsiz_hafiza")
+            sonuclar["sahipsiz_hafiza"] = {"silindi": len(eski)}
+        except Exception as hata:  # noqa: BLE001
+            sonuclar["sahipsiz_hafiza"] = {"silindi": 0, "hata": f"hafiza:{type(hata).__name__}"}
     if vacuum:
         _fiziksel_temizlik(conn)
     return sonuclar
@@ -216,6 +271,7 @@ def main() -> int:
     ayri.add_argument("--chroma-dir", type=Path, required=True)
     ayri.add_argument("--listele", action="store_true", help="özet + kullanıcı adını YALNIZ ekrana basar")
     ayri.add_argument("--ozet", default="", help="virgüllü özet önekleri (en az 6 hex)")
+    ayri.add_argument("--sahipsiz-hafiza", action="store_true", help="eski biçimli (sahipsiz) hafıza kayıtlarını da sil; belirsizlere dokunmaz")
     ayri.add_argument("--apply", action="store_true")
     ayri.add_argument("--neden", choices=NEDENLER)
     ayri.add_argument("--onay", default=None)
@@ -242,17 +298,19 @@ def main() -> int:
             rapor = kuru_calisma(conn, ozetler)
             for ozet, r in rapor.items():
                 print(f"KURU {ozet}: hafiza_kaydi={r['hafiza_kaydi']} tablolar={r['tablolar']}")
-            print(f"KURU ÇALIŞMA: {len(rapor)} hesap, hiçbir şey silinmedi. Silmek için: --apply --neden <{'|'.join(NEDENLER)}> --onay \"SIL {len(rapor)} HESAP\"")
+            sr = sahipsiz_rapor(conn)
+            print(f"KURU sahipsiz hafiza: eski_bicim={sr['eski_bicim']} (--sahipsiz-hafiza ile silinir), belirsiz={sr['belirsiz']} (HİÇBİR zaman silinmez)")
+            print(f"KURU ÇALIŞMA: {len(rapor)} hesap, hiçbir şey silinmedi. Silmek için: --apply --neden <{'|'.join(NEDENLER)}> --onay \"SIL {len(rapor)} HESAP\" [--sahipsiz-hafiza]")
             return 0
         if not args.neden:
             ayri.error("--apply için --neden gerekli")
         from src.database import _ensure_db
 
         _ensure_db()
-        sonuc = uygula(conn, ozetler, args.neden, onay=args.onay, vacuum=True)
+        sonuc = uygula(conn, ozetler, args.neden, onay=args.onay, vacuum=True, sahipsiz=args.sahipsiz_hafiza)
         for ozet, r in sonuc.items():
             print(f"UYGULANDI {ozet}: {r}")
-        return 0 if all(r["silindi"] for r in sonuc.values()) else 1
+        return 0 if all(r.get("silindi") is not False and "hata" not in r for r in sonuc.values()) else 1
     except (OnayGerekli, OzetHatasi) as hata:
         print(f"HATA: {hata}", file=sys.stderr)
         return 2
