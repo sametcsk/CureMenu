@@ -205,6 +205,9 @@ KAYIT_DAVET_GEREKLI = (
     "Beta şu an davetle; davet aldığın e-postayı kullan."
 )
 
+# Görev 79: diyetisyen pilotu şeridi (yalnız APP_ENV=pilot; dashboard ve kayıt ekranı). Sabit metin, kullanıcı girdisi değil.
+PILOT_SERIT_METNI = "Bu bir test ortamıdır; gerçek hasta bilgisi girmeyin."
+
 # Genel günlük LLM harcama tavanı aşıldı (Görev 28-2): LLM çağrılmaz, sabit nazik metin. Acil yönlendirme metne dahil.
 LLM_GUNLUK_TAVAN_ASILDI = (
     "Bugünkü kullanım kapasitemiz doldu; yarın yeniden deneyebilirsin. "

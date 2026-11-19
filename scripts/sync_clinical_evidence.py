@@ -245,13 +245,20 @@ def sync_evidence(
     download: bool = False,
     rebuild: bool = False,
     discover_pages: bool = False,
+    yayinci_izinli: str = "",
 ) -> dict[str, Any]:
+    """`yayinci_izinli` (Görev 79, `KAYNAK_YAYINCI_IZINLI`): kayıt DOĞRULAMASI tam kalır (kurallar kayda bağlı);
+    yalnız PDF indirme/denetim/kurulum izinli yayıncılarla sınırlanır, izinli kaynaklarda katılık aynıdır."""
+    from src.config import yayinci_izinli_mi
+
     registry = load_registry(registry_path)
     issues, warnings = validate_registry_with_warnings(registry, rule_path)
     for uyari in warnings:
         print(f"UYARI: {uyari}", file=sys.stderr)
     source_reports: dict[str, dict[str, Any]] = {}
     for source_id, source in (registry.get("sources") or {}).items():
+        if not yayinci_izinli_mi(source.get("authority"), yayinci_izinli):
+            continue
         path = source_dir / str(source.get("filename") or "")
         download_report = download_and_verify(source, path) if download else None
         local_report = inspect_pdf(path, source)
@@ -276,6 +283,7 @@ def sync_evidence(
             rebuild=True,
             manifest_path=report_path,
             registry_path=registry_path,
+            yayinci_izinli=yayinci_izinli,
         )
 
     report = {
@@ -307,6 +315,13 @@ def main() -> int:
     parser.add_argument("--check-only", action="store_true", help="Verify local evidence without rebuilding Chroma")
     parser.add_argument("--rebuild", action="store_true", help="Rebuild the scoped Chroma collection after verification")
     parser.add_argument("--discover-pages", action="store_true", help="Report likely evidence pages for human review")
+    from src.config import settings
+
+    parser.add_argument(
+        "--yayinci-izinli",
+        default=settings.KAYNAK_YAYINCI_IZINLI,
+        help="Virgüllü yayıncı listesi (varsayılan: KAYNAK_YAYINCI_IZINLI ayarı; boş = hepsi)",
+    )
     args = parser.parse_args()
     if args.check_only and args.rebuild:
         parser.error("--check-only and --rebuild cannot be used together")
@@ -318,6 +333,7 @@ def main() -> int:
         download=args.download,
         rebuild=args.rebuild,
         discover_pages=args.discover_pages,
+        yayinci_izinli=args.yayinci_izinli,
     )
     print(json.dumps({key: value for key, value in report.items() if key not in {"sources", "ingest"}}, ensure_ascii=False))
     return 0 if report["status"] == "passed" else 1

@@ -166,7 +166,7 @@ def build_llm(model_name: str, temperature: float = 0.7, timeout: float | None =
     eff_timeout = min(settings.LLM_TIMEOUT_SECONDS, timeout) if timeout else settings.LLM_TIMEOUT_SECONDS
     eff_retries = 0 if timeout else settings.LLM_MAX_RETRIES
     if settings.evren_aktif and not str(model_name or "").startswith("gemini-"):
-        if settings.is_real_user_environment:
+        if settings.evren_yasak:
             raise RuntimeError("Gerçek kullanıcı ortamında EVREN sağlayıcısı kullanılamaz.")
         return _EvrenChatModel(model_name, temperature, eff_timeout)
 
@@ -290,7 +290,7 @@ def invoke_with_model_fallback(
     """
     if tools and response_schema is not None:
         raise ValueError("tools and response_schema cannot be combined")
-    if settings.is_real_user_environment and settings.LLM_PROVIDER.strip().lower() == "evren":
+    if settings.evren_yasak and settings.LLM_PROVIDER.strip().lower() == "evren":
         raise RuntimeError("Gerçek kullanıcı ortamında EVREN sağlayıcısı kullanılamaz.")
     llm_izni_kontrol()  # KVKK (Görev 21c): yurt dışı rızası yoksa model ÇAĞRILMAZ, istemci bile kurulmaz
     gunluk_tavan_kontrol()  # Görev 28-2: günlük harcama tavanı aşıldıysa model ÇAĞRILMAZ (v1, v2, plan, görüntü: hepsi bu kapıdan geçer)
