@@ -136,7 +136,7 @@
   "inceleme": false
  },
  "uretim:kbh:tavuk": {
-  "blok": false,
+  "blok": true,
   "inceleme": true
  },
  "uretim:kolsisin:meyve suyu": {

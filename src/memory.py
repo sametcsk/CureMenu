@@ -103,20 +103,25 @@ def _get_vector_db() -> "Chroma":
 def isit() -> None:
     """Açılış ısıtması (Görev 72 K6, `api.py` lifespan, arka plan iş parçacığı): vektör DB + gömme modeli + ilk gömme.
 
-    Model zaten yüklüyse (ör. testlerin sahte gömmesi) hiçbir şey yapmaz. En iyi çaba: hata uygulamayı düşürmez,
+    Gömme modeli zaten yüklüyse (ör. testlerin sahte gömmesi) yalnız ucuz kısım (içe aktarma + sözlük) çalışır. En iyi çaba: hata uygulamayı düşürmez,
     ilk istek yine tembel yüklemeye düşer."""
-    if _embeddings is not None:
-        return
+    bas = time.perf_counter()
     try:
-        _get_vector_db()
-        _get_embeddings().embed_query("isitma")
+        # Görev 83: ucuz ama soğuk kalan istek-yolu yükleri (vektör DB kütüphanesi, besin sözlüğü, kısıt çözücü) gömme modeli
+        # sahte/yüklü olsa da HER ZAMAN ısıtılır: ilk istekte `chat_guvenlik.tur_baslat` son tarih sayacı açıkken
+        # ~3 sn (chromadb içe aktarma 1.5 + besin sözlüğü 1.5) ödüyordu (`tests/test_dogal_yol_sure_62.py` soğuk kırılma).
+        from langchain_chroma import Chroma  # noqa: F401 — yalnız içe aktarma yükünü öder
         from src.quality.besin_karari import besin_adlarini_cikar
         from src.quality.food_constraints import resolve_food_constraints
 
         besin_adlarini_cikar("elma")
         resolve_food_constraints({"hastaliklar": [], "alerjiler": [], "ilaclar": [], "intoleranslar": []})
+        if _embeddings is None:
+            _get_vector_db()
+            _get_embeddings().embed_query("isitma")
     except Exception as e:  # noqa: BLE001 — ısıtma ürünü kırmaz
         log_failure(logger, "memory_warmup", e, component="memory")
+    logger.info("event=isitma component=memory sure_sn=%.2f", time.perf_counter() - bas)  # yalnız süre (sıfır PHI)
 
 def geri_bildirim_ekle(
     kullanici_id: str,

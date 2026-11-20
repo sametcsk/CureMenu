@@ -19,6 +19,7 @@ from src.logger import get_logger
 from src.quality.besin_karari import uretim_karari
 from src.quality.food_constraints import resolve_food_constraints_from_snapshot
 from src.quality.rule_engine import RuleEngine, _contains_profile_alias, _normalize
+from src.rules.daily_limits import gunluk_sinirlari_coz, olculmemis_kisitlar, tek_basina_asan_alanlar
 
 logger = get_logger(__name__)
 
@@ -105,6 +106,8 @@ def suz_tarifleri(
     fc = resolve_food_constraints_from_snapshot(snapshot)
     ilaclar = [*facts.medications, *fc.medication_food_constraints]
     kart_elenen = 0
+    nicel_elenen = 0
+    sinirlar = gunluk_sinirlari_coz(facts.diseases, None)
     malz_onbellegi: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {}
 
     uygun: list[dict] = []
@@ -139,7 +142,7 @@ def suz_tarifleri(
         yaklasik = _yaklasik_mi(recipe)
         # usda_partial_v1 ama yaklaşık bayrağı yoksa sayılar dışarı verilmez (fail-closed).
         sayilar_acik = recipe.get("besin_kaynagi") != "usda_partial_v1" or yaklasik
-        uygun.append({
+        kayit = {
             "recipe_id": recipe["recipe_id"],
             "ad": recipe["ad"],
             "kategori": recipe["kategori"],
@@ -162,11 +165,18 @@ def suz_tarifleri(
             "yaklasik": yaklasik,
             "besin_kaynagi": recipe.get("besin_kaynagi"),
             "uyarilar": [*uyarilar, *(result.get("found_warnings") or []), *uretim_uyari],
-        })
+        }
+        # Görev 83: porsiyon başına ölçülmüş değer tek başına günlük sınırı aşıyorsa elenir (öğün payı uydurulmaz).
+        if tek_basina_asan_alanlar(kayit, sinirlar):
+            nicel_elenen += 1
+            continue
+        kayit["olculmemis_kisit"] = olculmemis_kisitlar(kayit, sinirlar)  # doluysa "güvenlik kapısından geçti" rozeti verilmez
+        uygun.append(kayit)
         if limit is not None and len(uygun) >= limit:
             break
     # Profil başına kalan havuz sayısı (yalnız sayılar; PHI yok).
-    logger.info("event=tarif_havuzu component=verified_recipes kalan=%d kart_elenen=%d", len(uygun), kart_elenen)
+    logger.info("event=tarif_havuzu component=verified_recipes kalan=%d kart_elenen=%d nicel_elenen=%d",
+                len(uygun), kart_elenen, nicel_elenen)
     return uygun
 
 
@@ -439,7 +449,12 @@ def guvenli_atistirmalik_sec_ve_yaz(snapshot, plan_metni: str = "", conn=None) -
     for r in secilen[:3]:
         malz = ", ".join(r["malzemeler"])
         haz = (r.get("hazirlanis") or "Malzemeleri hazırlayıp porsiyonlayın.").strip()
-        bolumler.append(f"### {r['ad']}\n**Malzemeler:** {malz}\n\n{haz}\n\n**Neden uygun:** Profil ve ilaç-besin güvenlik kapısından geçti (Doğrulanmış tarif).")
+        if r.get("olculmemis_kisit"):  # Görev 83: ölçülmemiş Na/K → kapıdan geçti denmez
+            neden = (f"Profil kısıtlarına göre elenmedi; ancak {' ve '.join(r['olculmemis_kisit'])} değeri ölçülmedi, "
+                     "bu değer doğrulanmadı.")
+        else:
+            neden = "Profil ve ilaç-besin güvenlik kapısından geçti (Doğrulanmış tarif)."
+        bolumler.append(f"### {r['ad']}\n**Malzemeler:** {malz}\n\n{haz}\n\n**Neden uygun:** {neden}")
         for u in r.get("uyarilar") or ():
             if u not in uyari_notlari:
                 uyari_notlari.append(u)

@@ -478,6 +478,10 @@ def besin_karari(fc: ResolvedFoodConstraints, ilaclar: list[str], hastaliklar: l
         karar = EMIN_DEGIL
         gerekce.append(KBH_BESIN_DEGERLENDIR)
         kimlik.append(KBH_KURAL_KIMLIGI)
+        # Görev 83: KBH kolu Kaçın düzeyi kuralın kapsam sorusunu (bileşik/bilinmeyen/tür belirsiz besin) gizlemez.
+        if (kapsam := _kapsam_karari(fc, ilac, ad)) is not None:
+            kimlik.append(kapsam[0])
+            gerekce.append(kapsam[1])
     elif (kapsam := _kapsam_karari(fc, ilac, ad)) is not None:
         # Görev 51: Kaçın düzeyi kural (ilaç avoid / hastalık BLOCK) + bileşik, bilinmeyen ya da türü belirsiz besin.
         # Sıra Kaçın > Emin değilim > Dikkat: besin başka bir kuralla Dikkat alsa da kapsam sorusu sorulur (ORTA-1);
@@ -603,11 +607,14 @@ def uretim_karari(fc: ResolvedFoodConstraints, ilaclar, hastaliklar, adlar, *, m
     engel: list[str] = []
     uyari: list[str] = []
     kartlar: list[KararKarti] = []
+    kbh_profili = any(e.get("rule_id") == KBH_KURAL_KIMLIGI for e in (getattr(fc, "evidence", ()) or ()))
     for ad in dict.fromkeys(str(a).strip() for a in (adlar or ()) if a and str(a).strip()):
         kart = besin_karari(fc, ilaclar, hastaliklar, ad, malzeme_satiri=malzeme_satiri)
         kartlar.append(kart)
-        if kart.karar == KACIN or (kart.karar == EMIN_DEGIL and _URETIM_ENGEL_KIMLIKLERI & set(kart.kural_kimlikleri)):
-            engel.extend(f"{ad}: {g}" for g in kart.gerekce)
+        # Görev 83: böbrek profilinde evre bilinmeden hiçbir besin üretim yoluna "uygun" giremez (kart gösterimi değişmez).
+        # Ölçüt profil bazlıdır: başka bir "Emin değilim" nedeni (teyit, ilaç) kartın KBH kimliğini düşürse de engel kalır.
+        if kbh_profili or kart.karar == KACIN or (kart.karar == EMIN_DEGIL and _URETIM_ENGEL_KIMLIKLERI & set(kart.kural_kimlikleri)):
+            engel.extend(f"{ad}: {g}" for g in (kart.gerekce or (KBH_BESIN_DEGERLENDIR,)))
         elif kart.karar == EMIN_DEGIL:
             uyari.extend(f"{ad}: {g}" for g in kart.gerekce)
     return UretimKarari(tuple(dict.fromkeys(engel)), tuple(dict.fromkeys(uyari)), tuple(kartlar))

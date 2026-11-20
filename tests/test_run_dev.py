@@ -16,6 +16,32 @@ def _yukle(ad, yol):
     return modul
 
 
+def _surec_bilgisi(pidler, port, popen_pid, popen_donus):
+    """Görev 83 (kalıcı teşhis): assertion ANINDA portu hâlâ dinleyen süreçlerin PID'i, üst süreci ve komut satırı.
+    Yalnız süreç bilgisi (sağlık verisi/ilaç adı yok); komut satırı 300 karakterle kısılır. Teşhis hatası testi gizlemez."""
+    satirlar = [f"port={port} Popen_pid={popen_pid} Popen_donus_kodu={popen_donus} dinleyen_pidler={sorted(pidler)}"]
+    try:
+        if sys.platform == "win32":
+            for pid in sorted(pidler):
+                cikti = subprocess.run(
+                    ["powershell", "-NoProfile", "-Command",
+                     f"Get-CimInstance Win32_Process -Filter 'ProcessId={int(pid)}' | "
+                     "ForEach-Object { 'ppid=' + $_.ParentProcessId + ' ad=' + $_.Name + ' cmd=' + $_.CommandLine }"],
+                    capture_output=True, text=True, timeout=20).stdout.strip()
+                satirlar.append(f"PID {pid}: {cikti[:300] or 'süreç artık yok'}")
+            netstat = subprocess.run(["netstat", "-ano", "-p", "tcp"], capture_output=True, text=True, timeout=20).stdout
+        else:
+            for pid in sorted(pidler):
+                cikti = subprocess.run(["ps", "-o", "pid=,ppid=,args=", "-p", str(int(pid))],
+                                       capture_output=True, text=True, timeout=20).stdout.strip()
+                satirlar.append(f"PID {pid}: {cikti[:300] or 'süreç artık yok'}")
+            netstat = subprocess.run(["netstat", "-an"], capture_output=True, text=True, timeout=20).stdout
+        satirlar += [s.strip() for s in netstat.splitlines() if f":{port} " in s or s.rstrip().endswith(f":{port}")][:8]
+    except Exception as hata:  # noqa: BLE001 — teşhis testi gizlemez
+        satirlar.append(f"teşhis alınamadı: {type(hata).__name__}")
+    return "\n".join(satirlar)
+
+
 def test_reload_windowsta_varsayilan_kapali(monkeypatch):
     run = _yukle("run_mod", "run.py")
     monkeypatch.delenv("RELOAD", raising=False)
@@ -62,7 +88,8 @@ def test_port_temizle_dinleyen_sureci_kapatir():
             if not betik.dinleyen_pidler(port):
                 break
             time.sleep(0.1)
-        assert betik.dinleyen_pidler(port) == set()
+        kalan = betik.dinleyen_pidler(port)
+        assert kalan == set(), _surec_bilgisi(kalan, port, sunucu.pid, sunucu.poll())  # süreç bu noktada hayatta
         assert sunucu.wait(timeout=10) is not None
     finally:
         sunucu.kill()

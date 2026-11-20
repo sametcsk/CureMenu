@@ -38,12 +38,14 @@ def test_kisitsiz_profilde_uyari_yok():
     assert sonuc == {"hucre_uyarilari": [], "yeniden_olustur": False, "denetlenemedi": False}
 
 
-def test_kayit_zaten_dikkatliyse_yalniz_engel_hucre_degismis_sayilir():
-    # Böbrek profili: kuralı olmayan her besin "Emin değilim" (uyarı). Kayıt "caution" ise üretimde de uyarıydı.
+def test_kbh_profilinde_kayitli_plan_evre_bilinmeden_degismis_sayilir():
+    # Görev 83 (kurucu onaylı): böbrek profilinde evre alanı yok → üretim durur; kayıt "caution" olsa da her hücre
+    # artık engel alır ve plan yeniden oluşturulmalıdır (eski beklenti: caution kayıtta uyarı yok).
     fc = resolve_food_constraints({"hastaliklar": ["kronik böbrek hastalığı"]})
     hast = ["kronik böbrek hastalığı"]
-    assert kayitli_plan_denetimi(fc, [], hast, _kayit("caution"))["hucre_uyarilari"] == []
-    assert kayitli_plan_denetimi(fc, [], hast, _kayit("ok"))["yeniden_olustur"] is True
+    for durum in ("caution", "ok"):
+        sonuc = kayitli_plan_denetimi(fc, [], hast, _kayit(durum))
+        assert sonuc["yeniden_olustur"] is True and len(sonuc["hucre_uyarilari"]) == 3
 
 
 def test_profil_simdi_cozumsuzse_kayit_dikkatli_olsa_da_isaretlenir():
