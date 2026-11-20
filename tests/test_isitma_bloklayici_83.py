@@ -21,7 +21,7 @@ def test_lifespan_isitma_bitmeden_istek_almaz(monkeypatch):
     monkeypatch.setattr(memory, "isit", yavas_isit)
     from api import app
 
-    with TestClient(app, base_url="https://testserver"):  # yalıtım-istisnası: isit, lifespan açılmadan ÖNCE yamalanır
+    with TestClient(app, base_url="https://testserver"):  # yalitim-istisnasi: isit, lifespan acilmadan ONCE yamalanir (client fixture'i gövdeden önce açılır)
         assert durum["bitti"] is True
 
 
