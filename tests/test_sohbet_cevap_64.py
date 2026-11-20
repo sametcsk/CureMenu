@@ -306,7 +306,8 @@ def test_cevapta_not_bir_kez():
 # Değişiklikten ÖNCE main @ dd49c01 kodundan üretildi (`seviye_ref64.py`, .tmp/reports/g64_seviye_ref.json).
 # (araç blocked, found_risks sayısı, kart kararı, market durumu, risk skoru, CONFIRMED sayısı, UNKNOWN sayısı)
 _KY, _EM, _KC, _DK = "Kayıtlı kısıt bulunmadı", "Emin değilim", "Kaçın", "Dikkat"
-_P2_EM = (False, 0, _EM, "caution", 0.4)
+# Görev 83 (kurucu onaylı, bilinçli sıkılaşma): p2 = KBH + diyabet; evre bilinmeden araç çıkışı engellenir (blocked False → True).
+_P2_EM = (True, 0, _EM, "caution", 0.4)
 SEVIYE_REFERANSI = {
     "p1": {"elma": (False, 0, _KY, "safe", 0.0, 0, 5), "fıstık ezmesi": (True, 1, _KC, "avoid", 1.0, 3, 2),
            "fıstıklı baklava": (True, 1, _KC, "avoid", 1.0, 4, 1), "greyfurt": (False, 0, _EM, "unknown", 0.0, 0, 5),

@@ -8,7 +8,7 @@ Covers the product spec's acceptance cases end-to-end through /api/chat:
 - Profile isolation: the account owner's health context never leaks into a family
   member's answer.
 
-Ayşe (owner): warfarin, metformin, diyabet, böbrek.
+Ayşe (owner): warfarin, metformin, diyabet, hipertansiyon.
 Mert (son, <18): çölyak, yer fıstığı.
 """
 import json
@@ -29,7 +29,8 @@ def _setup(client, phone, *, owner_name="Ayşe", member_name="Mert"):
     ucretli_abonelik_ver(phone)
     assert client.post("/api/profile/save", json={
         "kullanici_adi": owner_name, "ad": owner_name, "yas": 45, "cinsiyet": "kadın",
-        "hastaliklar": ["diyabet", "böbrek hastalığı"], "alerjiler": [],
+        # Görev 83: böbrek profilinde otomatik plan durur (422); bu dosya izolasyonu ölçer, o yüzden KBH'siz profil.
+        "hastaliklar": ["diyabet", "hipertansiyon"], "alerjiler": [],
         "ilaclar": ["warfarin", "metformin"],
     }).status_code == 200
     fam = client.post("/api/family/add", json={

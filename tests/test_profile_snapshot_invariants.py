@@ -283,7 +283,8 @@ def test_profile_switch_isolates_memory_history_and_response(
     _register_and_save(
         client,
         "5557001002",
-        diseases=["evre 3 kronik böbrek hastalığı", "gut"],
+        # Görev 83: böbrek profilinde plan durur (422); izolasyon testi KBH'siz profille sürer, "böbrek" yalnız bellek sızıntı örneği.
+        diseases=["hipertansiyon", "gut"],
         medications=["warfarin"],
     )
     namespaces = []

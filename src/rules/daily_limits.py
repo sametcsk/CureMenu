@@ -243,3 +243,44 @@ def gunluk_sinirlari_coz(
     sinirlar["eslesen_hastaliklar"] = kodlar
     sinirlar["tablo_durumu"] = tablo["durum"]
     return sinirlar
+
+
+def _hastalik_kaynakli(sinirlar: dict[str, Any], alan: str) -> bool:
+    """Sınır bir HASTALIK satırından mı geliyor (varsayılan ya da diyetisyen değeri değil)."""
+    return str((sinirlar.get(alan) or {}).get("kaynak_turu") or "").startswith("hastalik:")
+
+
+def tek_basina_asan_alanlar(besinler: dict[str, Any], sinirlar: dict[str, Any]) -> list[str]:
+    """Görev 83: porsiyon başına ÖLÇÜLMÜŞ değer tek başına günlük sınırı aşıyorsa o alanların adları (boş = aşmıyor).
+
+    Öğün payı UYDURULMAZ: yalnız "bir porsiyon günün tamamını zaten aşıyor" mutlak kontrolü yapılır. Yalnız hastalık
+    kaynaklı sınır uygulanır (hastalıksız profilde varsayılan sınır elemez). Taslak sınır da uygulanır: kural yalnız
+    sıkılaştırır. Bilinmeyen (None) değer burada elenmez; o `olculmemis_kisitlar`'ın işidir. Sodyum bilinmiyorsa
+    bilinen malzemelerin toplamı (`sodyum_alt_sinir_mg`) bir ALT sınırdır; o bile aşıyorsa tarif kesin aşıyordur."""
+    asan: list[str] = []
+    sodyum_siniri = (sinirlar.get("sodyum_mg_ust") or {}).get("deger")
+    if _hastalik_kaynakli(sinirlar, "sodyum_mg_ust") and sodyum_siniri is not None:
+        for anahtar in ("sodyum_mg", "sodyum_alt_sinir_mg"):
+            deger = besinler.get(anahtar)
+            if _sayi_mi(deger) and deger > sodyum_siniri:
+                asan.append("sodyum_mg")
+                break
+    potasyum_siniri = (sinirlar.get("potasyum_mg_ust") or {}).get("deger")
+    deger = besinler.get("potasyum_mg")
+    if potasyum_siniri is not None and _sayi_mi(deger) and deger > potasyum_siniri:
+        asan.append("potasyum_mg")
+    return asan
+
+
+def olculmemis_kisitlar(besinler: dict[str, Any], sinirlar: dict[str, Any]) -> list[str]:
+    """Görev 83: kullanıcının KISITI olan ama tarifte ÖLÇÜLMEMİŞ (None) besinler ("sodyum", "potasyum").
+
+    Sodyum kısıtı: hastalık kaynaklı sınır. Potasyum kısıtı: böbrek hastalığı ya da sayısal potasyum sınırı.
+    Bu liste doluyken tarif "güvenlik kapısından geçti" diye gösterilmez (ölçülmeyen değer kapıdan geçmiş sayılmaz)."""
+    eksik: list[str] = []
+    if _hastalik_kaynakli(sinirlar, "sodyum_mg_ust") and besinler.get("sodyum_mg") is None:
+        eksik.append("sodyum")
+    potasyum_kisiti = "kidney" in (sinirlar.get("eslesen_hastaliklar") or ()) or (sinirlar.get("potasyum_mg_ust") or {}).get("deger") is not None
+    if potasyum_kisiti and besinler.get("potasyum_mg") is None:
+        eksik.append("potasyum")
+    return eksik

@@ -40,6 +40,12 @@ INTOLERANS_LISTE_DISI = (
 )
 # Görev 44 (kurucu kararı 3): kalıtsal / türü seçilmemiş genel fruktozda otomatik plan/tarif ÜRETİLMEZ.
 FRUKTOZ_PLAN_DIYETISYEN = "Kalıtsal fruktoz intoleransında beslenme planını diyetisyeninle birlikte hazırlaman gerekir."
+# Görev 83: böbrek profilinde otomatik plan/atıştırmalık/tarif durur; neden + kullanıcının ne yapacağı açıkça söylenir.
+KBH_PLAN_DURDU = (
+    "Böbrek hastalığında hangi besinlerin ve ne kadarının uygun olduğu hastalığın evresine ve tahlillerine göre değişir; "
+    "CureMenu evreni bilmeden güvenli bir plan, atıştırmalık ya da tarif öneremez. Bu yüzden otomatik öneri şimdilik durdu. "
+    "Evre bilgini hekiminle ya da diyetisyeninle netleştir ve beslenme planını onunla birlikte hazırla."
+)
 INTOLERANS_TUR_SOR = "Fruktoz intoleransınızın türünü (kalıtsal mı, emilim bozukluğu mu) doktorunuza ya da diyetisyeninize sorun."
 # Görev 33: böbrek hastalığı profilinde kuralı olmayan besin "kısıt yok" (onay gibi okunur) olamaz.
 KBH_BESIN_DEGERLENDIR = (

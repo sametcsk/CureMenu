@@ -381,6 +381,14 @@ def otomatik_uretim_engeli(constraints: ResolvedFoodConstraints) -> str:
         from src.messages import FRUKTOZ_PLAN_DIYETISYEN
 
         return FRUKTOZ_PLAN_DIYETISYEN
+    # Görev 83: böbrek profilinde evre alanı yok → evre-bağımlı sınırlar (K, P, protein) bilinemez; CureBot ve Hedefim
+    # zaten durur, plan/atıştırmalık/tarif de durur. Evre alanı + Hüsna'nın böbrek kuralları gelince tek görevle açılır.
+    from src.quality.besin_karari import KBH_KURAL_KIMLIGI
+
+    if any(e.get("rule_id") == KBH_KURAL_KIMLIGI for e in (constraints.evidence or ())):
+        from src.messages import KBH_PLAN_DURDU
+
+        return KBH_PLAN_DURDU
     return ""
 
 
