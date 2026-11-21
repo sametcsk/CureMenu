@@ -369,6 +369,22 @@ class Settings(BaseSettings):
         return self.GOOGLE_MODEL or self.GEMINI_TEXT_MODEL
 
     @property
+    def plan_model_secimi(self) -> dict:
+        """Haftalık plan görevinin model seçimi (Görev 84 A1-2).
+
+        EVREN açıkken (yalnız geliştirme/pilot) plan 80-150 sn sürüyor ve uç noktanın 55 sn sınırına sığmıyor;
+        o zaman plan yalnız Gemini zincirine gider (EVREN'e düşmez). Sohbet gibi kısa işler `LLM_PROVIDER`'a göre
+        kalır. EVREN kapalıysa (prod/staging/beta ya da Gemini seçili) boş döner: davranış değişmez.
+        """
+        if not self.evren_aktif:
+            return {}
+        zincir: list[str] = []
+        for model in (self.GOOGLE_MODEL or self.GEMINI_TEXT_MODEL, *(m.strip() for m in (self.GEMINI_MODEL_FALLBACKS or "").split(","))):
+            if model and model not in zincir:
+                zincir.append(model)
+        return {"preferred_model": zincir[0], "fallback_models": zincir}
+
+    @property
     def model_fallback_list(self) -> List[str]:
         """Deduplicated active provider fallback chain."""
         if self.evren_aktif:

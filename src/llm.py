@@ -313,6 +313,7 @@ def invoke_with_model_fallback(
     tools: Iterable[Any] | None = None,
     response_schema: type[BaseModel] | None = None,
     max_tokens: int | None = None,
+    son_tarih_siki: bool = False,
 ):
     """
     Invoke Gemini and transparently retry with configured fallbacks when a model
@@ -351,6 +352,10 @@ def invoke_with_model_fallback(
     for model_name in models:
         kalan = kalan_sure()
         if kalan is not None and kalan <= 1.0:
+            raise LLMSureAsimi("istek süresi doldu") from last_error
+        # Görev 84 A1-2 (`son_tarih_siki`): ilk deneme 10 sn alt sınırıyla açılabilir (sohbet bunu bilerek kullanır), ama
+        # YENİ bir deneme kalan süre alt sınırın altındayken açılırsa `max(kalan, 10)` son tarihi aşar. Plan bunu istemez.
+        if son_tarih_siki and last_error is not None and kalan is not None and kalan < ASGARI_ZAMAN_ASIMI_SN:
             raise LLMSureAsimi("istek süresi doldu") from last_error
         llm_izni_kontrol()  # her denemede: rıza istek ortasında geri alınmışsa yedek model de çağrılmaz
         started = time.perf_counter()

@@ -8,6 +8,7 @@ import re
 from fastapi import HTTPException
 
 from src import saat
+from src.config import settings
 from src.llm import invoke_with_model_fallback, parse_llm_response
 from src.agent_state import AgentState
 from src.logger import get_logger, log_failure
@@ -734,7 +735,9 @@ def haftalik_plan_olustur(
             + "RULES: Fill all 7 days (Pazartesi..Pazar) with varied breakfast/lunch/dinner/snack IDs matching meal categories. "
             + "Prefer non-consecutive repetition when categories have few items. Write summary/notes/warnings in Turkish without calorie, macro, or numeric energy values."
         )
-        secim = invoke_with_model_fallback(istek_metni, temperature=0.8 if is_regeneration else 0.5, response_schema=plan_secim_semasi(aday_tarifler))
+        secim = invoke_with_model_fallback(istek_metni, temperature=0.8 if is_regeneration else 0.5,
+                                           response_schema=plan_secim_semasi(aday_tarifler), son_tarih_siki=True,
+                                           **settings.plan_model_secimi)
         plan_data = klinik_sayilari_temizle_derin(_enerji_degerlerini_ele(plan_sablonla(secim, aday_tarifler)))
         return WeeklyPlan(**plan_data).model_dump()
 
@@ -780,7 +783,8 @@ def haftalik_plan_olustur(
     for deneme in range(2):
         istem = prompt if deneme == 0 else prompt + PLAN_BICIM_ONARIMI
         try:
-            taslak = invoke_with_model_fallback(istem, temperature=sicaklik, response_schema=PlanTaslagi, max_tokens=PLAN_MAX_TOKENS)
+            taslak = invoke_with_model_fallback(istem, temperature=sicaklik, response_schema=PlanTaslagi, max_tokens=PLAN_MAX_TOKENS,
+                                                 son_tarih_siki=True, **settings.plan_model_secimi)
             temiz = makro_ifadelerini_temizle(json.dumps(taslak.model_dump(), ensure_ascii=False))
             plan_data = klinik_sayilari_temizle_derin(_enerji_degerlerini_ele(json.loads(temiz)))
             return WeeklyPlan(**plan_data).model_dump()
