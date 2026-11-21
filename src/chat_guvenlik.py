@@ -15,8 +15,9 @@
 """
 from __future__ import annotations
 
+import os
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 
 from src import sohbet_ayristirici
@@ -40,7 +41,7 @@ from src.medical_knowledge.normalizer import canonical_medication_name
 from src.rules.registry import load_food_constraint_registry
 from src.quality.food_constraints import generate_with_safety_repair, resolve_food_constraints_from_snapshot
 from src.quality.ingredient_catalog import normalize_catalog_text
-from src.quality.turkce_eslestirici import govde_deseni
+from src.quality.turkce_eslestirici import eslesmeler, govde_deseni, normalize as _norm_ad
 from src.quality.llm_constraints import tur_kararlarini_kur
 from src.target_resolution import AYRISTIRILMADI
 
@@ -253,12 +254,41 @@ def _uygunluk_kartlari(tg: TurGuvenligi, mesaj: str, ayristirma) -> list[KararKa
         ad = f" {normalize_catalog_text(k.yemek)} "
         return any(ad in f" {normalize_catalog_text(o.yemek)} " and _SIDDET[k.karar] <= _SIDDET[o.karar] for o in ogeler)
 
-    gorulen, sonuc = set(), []
-    for k in [*ogeler, *(k for k in sozluk if not ortulu(k))]:
-        anahtar = normalize_catalog_text(k.yemek)
-        if anahtar not in gorulen:
-            gorulen.add(anahtar)
+    return _tekillestir([*ogeler, *(k for k in sozluk if not ortulu(k))])
+
+
+def _ayni_besin(a: str, b: str) -> bool:
+    """Görev 84 A1-4: iki ad aynı besin mi? Türkçe biçimbilimle: biri ötekinin TAMAMININ çekimli biçimi
+    ("kuzu ciğer" ~ "kuzu ciğeri", "ekmek" ~ "ekmeği"). Kısmi eşleşme sayılmaz ("ekmek" ≠ "ekmek kadayıfı")."""
+    for metin, terim in ((a, b), (b, a)):
+        norm, kok = _norm_ad(metin), _norm_ad(terim)
+        if len(norm) - len(kok) > 2:  # uzun ek = çoğunlukla başka yemek ("süt" → "sütlaç": bileşik alias tablosu, kimlik DEĞİL)
+            continue
+        ortak = len(os.path.commonprefix([norm, kok]))
+        if norm[ortak:].endswith(_TURETME_EKLERI):  # yapım eki = başka kavram ("sütlü", "ekmekçi"); yalnız çekim/iyelik eki kimliktir
+            continue
+        if any(m.start() == 0 and m.end() == len(norm) for m in eslesmeler(metin, terim, sag_acik=False)):
+            return True
+    return False
+
+
+_TURETME_EKLERI = ("li", "lu", "lik", "luk", "ci", "cu", "ki")  # kapalı dil bilgisi sınıfı (kelime listesi değil)
+
+
+def _tekillestir(kartlar: list[KararKarti]) -> list[KararKarti]:
+    """Aynı besinin kartlarını birleştirir: en sıkı karar kalır (eşitlikte ilk), atılan kartın ilaç/kombinasyon notları kaybolmaz."""
+    sonuc: list[KararKarti] = []
+    for k in kartlar:
+        i = next((i for i, s in enumerate(sonuc) if _ayni_besin(s.yemek, k.yemek)), None)
+        if i is None:
             sonuc.append(k)
+            continue
+        kalan, atilan = (k, sonuc[i]) if _SIDDET[k.karar] > _SIDDET[sonuc[i].karar] else (sonuc[i], k)
+        sonuc[i] = replace(
+            kalan,
+            ilac_dipnotlari=tuple(dict.fromkeys([*kalan.ilac_dipnotlari, *atilan.ilac_dipnotlari])),
+            kombinasyon_notlari=tuple(dict.fromkeys([*kalan.kombinasyon_notlari, *atilan.kombinasyon_notlari])),
+        )
     return sonuc
 
 
