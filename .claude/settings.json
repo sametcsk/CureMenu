@@ -26,6 +26,17 @@
             "statusMessage": "Checking architecture gate..."
           }
         ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/bash_yazma_engeli.py\"",
+            "timeout": 10,
+            "statusMessage": "Checking shell writes to protected paths..."
+          }
+        ]
       }
     ]
   }
