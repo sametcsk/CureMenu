@@ -144,4 +144,12 @@ def test_plan_uc_noktasi_istek_son_tarihini_kurar(client):
             patch("src.routers.tools.haftalik_plan_olustur", side_effect=_sahte):
         res = client.post("/api/weekly-plan", json={"kimin_icin": "kendim"})
     assert res.status_code == 503
-    assert gorulen["kalan"] is not None and gorulen["kalan"] <= tools_modulu.MODEL_CALL_TIMEOUT_SECONDS
+    assert gorulen["kalan"] is not None and gorulen["kalan"] <= tools_modulu.PLAN_ISTEK_SURESI_SN
+    assert tools_modulu.PLAN_ISTEK_SURESI_SN == 100 and tools_modulu.MODEL_CALL_TIMEOUT_SECONDS == 55  # yalnız plan uzar
+
+
+def test_plan_ekraninda_bir_dakika_mesaji_var():
+    from pathlib import Path
+
+    js = (Path(__file__).resolve().parents[1] / "frontend" / "modules" / "weekly-plan-manager.js").read_text(encoding="utf-8")
+    assert "Planın hazırlanıyor, 1 dakikayı bulabilir" in js and "15-30 saniye" not in js

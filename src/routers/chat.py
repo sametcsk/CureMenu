@@ -22,7 +22,7 @@ from src.database import (
 from src.auth import get_current_account_id, get_current_user
 from src.quota_gate import kota_tuket_veya_reddet
 from src.llm_telemetry import set_llm_context, update_llm_context
-from src.messages import (CIKIS_GUVENLI_DEGIL, GUARDRAIL_UYARI, PROFIL_GEREKLI, TIBBI_TESHIS_REDDI, cozumsuz_alerji_uyarisi,
+from src.messages import (CIKIS_GUVENLI_DEGIL, GUARDRAIL_UYARI, HEDEF_ONAYI, PROFIL_GEREKLI, TIBBI_TESHIS_REDDI, cozumsuz_alerji_uyarisi,
                           guvenlik_ret_cevabi, ilac_adlarini_gizle)
 from src.governance.decision import build_decision_record, calculate_confidence
 from src.agent_state import create_initial_state
@@ -37,9 +37,8 @@ from src.quality.food_constraints import generate_with_safety_repair, otomatik_u
 from src.medical_knowledge.safety_checker import check_medication_food_safety
 from src.chat_guvenlik import (
     ayristirarak, cikis_celiskisi, cikis_kartlari, cikisi_denetle, deterministik_cevap, hata_cevabi, kart_olayi,
-    kisit_kartlari, notr_cevap, olay_kartlari, tur_baslat, uygunluk_cevabi,
+    kisit_kartlari, notr_cevap, olay_kartlari, tur_baslat, uretim_suresi, uygunluk_cevabi,
 )
-from src.llm import kalan_sure
 from src.sohbet_oneri import HAVUZ_ESIGI, dar_havuz_cevabi, havuz_cevabi, havuz_hazirla, havuz_yedek_cevabi, havuz_yolu_mu, son_oneri_tarif_cevabi
 from src.quality.evidence import (
     SafetyFinding,
@@ -50,7 +49,7 @@ from src.quality.evidence import (
 from src.logger import get_logger, log_failure
 from src.config import settings
 from src.profile_context import ResolvedProfileSnapshot, history_matches_snapshot, resolve_profile_snapshot, resolve_target_snapshot_ayristirarak
-from src.profile_context import BEKLEYEN_SECIM_KAYNAGI, NETLESTIRME_SECENEKLERI, bekleyen_soru, log_metadata as _log_metadata
+from src.profile_context import BEKLEYEN_SECIM_KAYNAGI, CIPLAK_AD_KAYNAGI, NETLESTIRME_SECENEKLERI, bekleyen_soru, log_metadata as _log_metadata
 from src.profile_context import konusma_curebot_loglari as _conversation_curebot_logs, onceki_curebot_hedefi as _previous_curebot_target
 from src.target_resolution import TargetResolution, clarification_prompt, hedef_notu
 from src.chat_intents import intent_fast_answer, intent_fast_answer_besin_onerir, merge_medications, normalized_message
@@ -206,7 +205,7 @@ def _chat_history_metadata(
 
 
 def _schedule_turn_commit(
-    bg_tasks: BackgroundTasks,
+    bg_tasks: BackgroundTasks | None,
     *,
     telefon: str,
     snapshot: ResolvedProfileSnapshot,
@@ -235,7 +234,7 @@ def _schedule_turn_commit(
             response_path=response_path,
             findings=findings,
         )
-    bg_tasks.add_task(
+    (bg_tasks.add_task if bg_tasks is not None else lambda f, *a: f(*a))(  # None: senkron yaz (Görev 84 A1-3)
         etkilesim_logla,
         telefon,
         snapshot.target_name if snapshot is not None else "",
@@ -950,34 +949,32 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
         target_resolution.needs_clarification,
         target_resolution.referenced_someone_else,
     )
-    if target_resolution.needs_clarification:
-        clarify_answer = clarification_prompt(target_resolution)
+    if target_resolution.needs_clarification or target_resolution.source == CIPLAK_AD_KAYNAGI:
+        sorulan = target_resolution.needs_clarification  # False: çıplak kişi adı → LLM'siz hedef onayı (Görev 84 A1-3)
+        clarify_answer = clarification_prompt(target_resolution) if sorulan else HEDEF_ONAYI.format(etiket=target_resolution.target_label)
         clarification_turn = ResolvedTurn(
             conversation_id=str(req.conversation_id or ""),
-            target_profile_id="",
-            target_scope="unknown",
+            target_profile_id="" if sorulan else snapshot.target_key,
+            target_scope="unknown" if sorulan else snapshot.target_scope,
             target_resolution_source=target_resolution.source,
             intent="clarification",
             subject="unknown",
-            ambiguity_status="clarification_required",
+            ambiguity_status="clarification_required" if sorulan else "resolved",
         )
-        _schedule_turn_commit(
-            bg_tasks,
-            telefon=telefon,
-            snapshot=None,
-            user_message=req.mesaj,
-            answer_text=clarify_answer,
-            turn=clarification_turn,
-            response_path="clarification",
+        # Kayıt SENKRON: arka plan görevi tıklamadan sonra çalışırsa bekleyen soru/hedef bulunamıyordu (29 sn döngüsü).
+        await run_in_threadpool(
+            _schedule_turn_commit, None, telefon=telefon, snapshot=None if sorulan else snapshot, user_message=req.mesaj,
+            answer_text=clarify_answer, turn=clarification_turn, response_path="clarification" if sorulan else "bare_name",
             secenekler=target_resolution.secenekler,
         )
 
         async def clarify_stream():
-            yield _sse("secenekler", {"secenekler": [{"id": i, "etiket": e} for i, e in target_resolution.secenekler]})
+            if sorulan:
+                yield _sse("secenekler", {"secenekler": [{"id": i, "etiket": e} for i, e in target_resolution.secenekler]})
             yield _sse("message", {"chunk": clarify_answer})
             yield _sse("done")
 
-        return _chat_stream_response(clarify_stream(), resolution=target_resolution)
+        return _chat_stream_response(clarify_stream(), None if sorulan else snapshot, target_resolution)
 
     profil_ozeti = snapshot.profile_summary
     kullanici_id = snapshot.memory_namespace
@@ -1316,7 +1313,7 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
                 + "".join(f"Kural kararı (çelişme): {k.yemek}={k.karar}. " for k in kisit_kartlari(tg)),
                 conversation_context, resolved_turn, food_constraints, feedback, gecmis)
             return await asyncio.wait_for(
-                run_in_threadpool(*uretici), timeout=max(0.0, kalan if (kalan := kalan_sure()) is not None else settings.CHAT_TOPLAM_SURE_SN))
+                run_in_threadpool(*uretici), timeout=uretim_suresi())  # Görev 84 A1-3: çıkış denetimine rezerv
 
         if normalized_message(req.mesaj).strip() in {"öner", "oner", "alternatif", "başka", "baska", "detay", "tarif"} and not sohbet_gecmisi:
             natural_answer = "Neye alternatif istediğini tam çıkaramadım. İstersen tatlı, kahvaltı ya da akşam yemeği olarak uyarlayabilirim."
@@ -1543,7 +1540,7 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
                         image_kind=req.image_kind or "",
                     ),
                     snapshot,
-                ), timeout=max(1.0, kalan_sure() or 75.0))
+                ), timeout=max(1.0, uretim_suresi()))
                 # Görev 25c: araç döngüsünün son metni de çıkış denetiminden geçer (onarım ≤2 / fail-closed).
                 answer, kartlar, _ = await cikisi_denetle(tg, soften_unsourced_clinical_limits(answer))
             except Exception as e:
@@ -1568,7 +1565,7 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
         update_llm_context(graph_used=True)
         final_state = dict(initial_state)
         try:
-            async with asyncio.timeout(max(1.0, min(75.0, kalan_sure() or 75.0))):  # Görev 25c: istek son tarihi
+            async with asyncio.timeout(max(1.0, uretim_suresi())):  # Görev 25c/84: son tarih eksi çıkış denetimi rezervi
                 agent_names = {"supervisor_node": "Yönetici", "triyaj_node": "Triyaj Uzmanı", "beslenme_uzmani": "Beslenme Uzmanı", "denetleyici_node": "Tıbbi Denetmen", "sef_node": "Şef"}
                 async for event in langgraph_app.astream(initial_state):
                     if await request.is_disconnected():

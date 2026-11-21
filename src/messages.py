@@ -428,6 +428,8 @@ HEDEF_KIMIN_ICIN_SORUSU = (
 )
 HEDEF_SECENEK_KENDIM = "Kendim"
 HEDEF_SECENEK_TUM_AILE = "Tüm aile"
+# Görev 84 A1-3: bekleyen soru yokken yalnız kişi adı/seçenek etiketi yazıldı → LLM'siz hedef onayı (sağlık içeriği yok).
+HEDEF_ONAYI = "{etiket} için devam ediyorum. Ne öğrenmek istersin?"
 
 # Görev 67 (G5): hastalık alanındaki tanınmayan metin kartta "Emin değilim" verir; kullanıcı alanı düzeltsin.
 HASTALIK_ALANI_DUZELT = (

@@ -616,7 +616,7 @@ window.WeeklyPlanManager = {
                     <span class="w-3 h-3 rounded-full bg-primary inline-block"></span>
                     <span class="w-3 h-3 rounded-full bg-primary inline-block"></span>
                 </div>
-                <p class="text-on-surface-variant font-body-md">Plan hazırlanıyor... Bu işlem 15-30 saniye sürebilir.</p>
+                <p class="text-on-surface-variant font-body-md">Planın hazırlanıyor, 1 dakikayı bulabilir.</p>
             </div>
         `;
     },

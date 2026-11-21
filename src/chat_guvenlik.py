@@ -19,6 +19,7 @@ import re
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
 
+from src import llm as llm_modulu
 from src import sohbet_ayristirici
 from src.config import settings
 from src.llm import invoke_with_model_fallback, istek_suresi_baslat, parse_llm_response
@@ -169,6 +170,14 @@ def _kisi_ayrimini_uygula(tg: TurGuvenligi, mesaj: str, ayristirma) -> str:
         tg.sablon = KISI_BESIN_BELIRSIZ.format(ad=", ".join(belirsiz))
     tg.maskeli_mesaj = maskeli
     return maskeli
+
+
+def uretim_suresi() -> float:
+    """Üretim adımının (grafik, doğal yol, araç döngüsü) bekleme üst sınırı: kalan son tarih eksi çıkış denetimi rezervi.
+    Rezerv kalandan büyükse 0 → üretim hemen düşer ve fail-closed nötr cevap verilir (denetlenmemiş metin gitmez)."""
+    kalan = llm_modulu.kalan_sure()
+    kalan = settings.CHAT_TOPLAM_SURE_SN if kalan is None else kalan
+    return max(0.0, kalan - settings.CHAT_CIKIS_REZERV_SN)
 
 
 def tur_baslat(snapshot, mesaj: str, ilaclar: list[str], mesaj_ayristirma=AYRISTIRILMADI) -> TurGuvenligi:

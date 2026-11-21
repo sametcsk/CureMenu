@@ -101,9 +101,11 @@ def test_v1_baska_konusmanin_bekleyen_sorusu_etkilemez(client, monkeypatch):
     kayit = _yakala(monkeypatch, "src.routers.chat")
 
     assert "Bu soru kimin için?" in _v1(client, ASIL, "konusma-72-a").text
-    with pytest.raises(_Dur):
-        _v1(client, "Ece Demir", "konusma-72-b")
-    assert kayit == [{"mesaj": "Ece Demir", "hedef": uye_id}]
+    # Görev 84 A1-3(b): bekleyen soru yok (başka konuşmanın) → çıplak ad artık LLM'siz hedef onayıdır, normal tur değil.
+    # Değişmez aynı: konuşma-a'nın asıl sorusu (ASIL) konuşma-b'de İŞLENMEZ.
+    r = _v1(client, "Ece Demir", "konusma-72-b")
+    assert "Ece Demir için devam ediyorum" in r.text and ASIL not in r.text
+    assert kayit == []
 
 
 def _v2(client, mesaj, konusma="konusma-72-v2"):

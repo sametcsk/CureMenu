@@ -80,6 +80,9 @@ MAX_HEALTH_RECORD_PAGES = 50
 MAX_HEALTH_RECORD_TEXT_CHARS = 50_000
 MAX_HEALTH_RECORD_PROMPT_CHARS = 5_000
 MODEL_CALL_TIMEOUT_SECONDS = 55
+# Görev 84 A1-2: yalnız haftalık plan. Gemini plan süresi 7–27 sn ama ~5 çağrıda 1'i iki kez 504 (≈91 sn) verdi;
+# 55 sn bu kuyruğu keserdi. Sohbet ve diğer uçların sınırı değişmez. Ön yüz mesajı: "1 dakikayı bulabilir".
+PLAN_ISTEK_SURESI_SN = 100
 
 
 async def _run_model_with_timeout(payload):
@@ -651,7 +654,7 @@ async def weekly_plan(request: Request, req: HaftalikPlanRequest, bg_tasks: Back
         # Görev 84 A1-2: model zinciri toplamda `wait_for` süresini aşamaz. Son tarih olmadan her yedek model tam
         # LLM_TIMEOUT_SECONDS bekliyor (45+45+geri çekilme ≈ 92 sn) ve `wait_for` yalnız bekleyeni iptal ediyor,
         # iş parçacığı sonuçsuz çalışmaya (ve harcamaya) devam ediyordu. 2 sn pay: sonuç dönüşü/ayrıştırma.
-        belirtec = istek_suresi_baslat(MODEL_CALL_TIMEOUT_SECONDS - 2)
+        belirtec = istek_suresi_baslat(PLAN_ISTEK_SURESI_SN - 2)
         try:
             return await asyncio.wait_for(
                 run_in_threadpool(
@@ -664,7 +667,7 @@ async def weekly_plan(request: Request, req: HaftalikPlanRequest, bg_tasks: Back
                     hard_avoid,
                     **plan_kw,
                 ),
-                timeout=MODEL_CALL_TIMEOUT_SECONDS,
+                timeout=PLAN_ISTEK_SURESI_SN,
             )
         finally:
             istek_suresi_bitir(belirtec)
