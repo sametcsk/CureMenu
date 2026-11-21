@@ -352,6 +352,42 @@ async function completeOnboarding() {
 }
 
 const TARGET_STORAGE_PREFIX = 'cm_target_';
+const TARGET_SELECT_IDS = ['planTarget', 'menuTarget', 'fridgeTarget', 'tahlilTarget', 'groceryTarget'];
+
+// Görev 84 A1-5: "kimin için" hedefinin TEK sahibi. Dashboard seçicileri ve CureBot buradan okur/yazar; değişimi
+// `cm:target-changed` olayıyla duyurur. Güvenlik kararı DEĞİL: sunucu her istekte kimin_icin'i kendisi çözer.
+// Anahtar `cm_target_<hesap>_aktif` (çıkışta auth-manager `cm_target_<hesap>_` önekiyle temizler).
+const TargetStore = {
+    _key() {
+        const accountKey = window.AuthManager?.getUser?.()?.telefon || 'anonymous';
+        return `${TARGET_STORAGE_PREFIX}${accountKey}_aktif`;
+    },
+    get() {
+        try { return localStorage.getItem(this._key()) || 'kendim'; } catch (_) { return 'kendim'; }
+    },
+    set(value, source) {
+        const target = String(value || '').trim() || 'kendim';
+        try { localStorage.setItem(this._key(), target); } catch (_) { /* yalnız bellek-içi seçiciler kalır */ }
+        window.dispatchEvent(new CustomEvent('cm:target-changed', { detail: { target, source: source || '' } }));
+        return target;
+    },
+};
+window.TargetStore = TargetStore;
+
+// Hedef değişince tüm seçiciler aynı değeri gösterir ve hedefe bağlı listeler yenilenir (profil yüklemesi hariç:
+// onu populateTargetSelect zaten yeniler).
+window.addEventListener('cm:target-changed', event => {
+    const { target, source } = event.detail || {};
+    TARGET_SELECT_IDS.forEach(id => {
+        const select = document.getElementById(id);
+        if (select && select.value !== target && Array.from(select.options).some(o => o.value === target)) select.value = target;
+    });
+    if (source === 'profil') return;
+    window.WeeklyPlanManager?.loadExistingPlan?.();
+    window.loadLabHistory?.();
+    window.loadFridgeHistory?.();
+    window.loadMenuHistory?.();
+});
 
 function getTargetCacheContext(selectIdOrTarget = 'kendim') {
     const user = window.AuthManager?.getUser?.() || {};
@@ -391,9 +427,7 @@ function populateTargetSelect(selectId, familyMembers) {
     const select = document.getElementById(selectId);
     if (!select) return;
 
-    const accountKey = window.AuthManager?.getUser?.()?.telefon || 'anonymous';
-    const storageKey = `${TARGET_STORAGE_PREFIX}${accountKey}_${selectId}`;
-    const previousValue = select.value || localStorage.getItem(storageKey) || 'kendim';
+    const previousValue = TargetStore.get();
     const addOption = (value, label) => {
         const option = document.createElement('option');
         option.value = value;
@@ -418,7 +452,6 @@ function populateTargetSelect(selectId, familyMembers) {
     select.value = Array.from(select.options).some(option => option.value === resolvedValue)
         ? resolvedValue
         : 'kendim';
-    localStorage.setItem(storageKey, select.value);
     if (selectId === 'planTarget') window.WeeklyPlanManager?.loadExistingPlan?.();
     if (selectId === 'menuTarget') window.loadMenuHistory?.();
 
@@ -429,12 +462,8 @@ function populateTargetSelect(selectId, familyMembers) {
                 ? 'family'
                 : (select.value === 'kendim' || (mainProfile && select.value === mainProfile.id) ? 'self' : 'member');
             window.CureMenuAnalytics?.track?.('family_profile_switched', { feature: 'family', metadata: { target_type: targetType } });
-            localStorage.setItem(storageKey, select.value);
-            if (selectId === 'planTarget') window.WeeklyPlanManager?.loadExistingPlan?.();
-            if (selectId === 'tahlilTarget') window.loadLabHistory?.();
-            if (selectId === 'fridgeTarget') window.loadFridgeHistory?.();
+            TargetStore.set(select.value, selectId);  // diğer seçiciler + CureBot + listeler olayla güncellenir
             if (selectId === 'groceryTarget') window.openSmartGrocery?.();
-            if (selectId === 'menuTarget') window.loadMenuHistory?.();
         });
         select.dataset.targetPersistenceBound = 'true';
     }
@@ -442,12 +471,15 @@ function populateTargetSelect(selectId, familyMembers) {
 
 function updatePlanDropdown(profil) {
     const familyMembers = Array.isArray(profil?.aile_uyeleri) ? profil.aile_uyeleri : [];
-    ['planTarget', 'chatTarget', 'menuTarget', 'fridgeTarget', 'tahlilTarget', 'groceryTarget']
+    TARGET_SELECT_IDS
         .forEach(selectId => {
             if (document.getElementById(selectId)) {
                 populateTargetSelect(selectId, familyMembers);
             }
         });
+    // Seçiciler geçerli değere indi (silinmiş/sahte kimlik `kendim`e düşer); sahibe ve CureBot'a bildir.
+    const secici = TARGET_SELECT_IDS.map(id => document.getElementById(id)).find(Boolean);
+    TargetStore.set(secici ? secici.value : TargetStore.get(), 'profil');
 }
 
 const YAKINLIK_LABELS = { ogul: 'Oğlum', kiz: 'Kızım', es: 'Eşim', anne: 'Annem', baba: 'Babam', kardes: 'Kardeşim', diger: 'Diğer' };

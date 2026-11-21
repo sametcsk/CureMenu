@@ -61,6 +61,12 @@ window.ChatWidget = {
         const canonicalTarget = String(target || "").trim();
         if (!canonicalTarget) return;
         this.activeTarget = canonicalTarget;
+        // Görev 84 A1-5: tek kaynak `TargetStore` (profile-family-manager.js). Tek kişi/aile hedefi oraya yazılır,
+        // dashboard seçicileri olayla güncellenir; çoklu (multi:) hedef seçicide gösterilemez, yalnız bellekte kalır.
+        const store = window.TargetStore;
+        if (store && !canonicalTarget.startsWith("multi:") && store.get() !== canonicalTarget) {
+            store.set(canonicalTarget, "chat");
+        }
         // The backend resolves the target (self/single/multi/family); the human
         // label is built here from currentProfile so member names never travel in
         // an HTTP header. Multi keys look like "multi:kendim+<memberId>".
@@ -84,6 +90,13 @@ window.ChatWidget = {
         }
         const headerChip = this.root?.querySelector('[data-cm-header-context]');
         if (headerChip) headerChip.textContent = label;
+    },
+
+    // Görev 84 A1-5: açılışta ve dashboard/profil tarafından hedef değişince CureBot aynı kişiyle hizalanır.
+    bindSharedTarget() {
+        if (!this.isAuthenticatedMode()) return;
+        window.addEventListener("cm:target-changed", event => this.applyResolvedTarget(event.detail?.target));
+        if (window.TargetStore) this.applyResolvedTarget(window.TargetStore.get());
     },
 
     readCachedConversation() {
@@ -286,6 +299,7 @@ window.ChatWidget = {
         this.renderWelcome();
         this.loadCachedConversation();
         this.bindEvents();
+        this.bindSharedTarget();
 
         window.openCureMenuAssistant = (msg) => this.open(msg);
         window.askCureBot = (msg) => this.open(msg);
