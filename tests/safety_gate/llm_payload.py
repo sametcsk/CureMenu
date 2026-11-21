@@ -88,6 +88,10 @@ _PLAN = {
     }],
     "summary": "Haftalik plan hazir", "warnings": [], "confidence": {},
 }
+_YAPISAL_YANITLAR["PlanTaslagi"] = {  # Görev 84 A1-2: serbest plan yolu artık şemalı çağrı
+    **_PLAN, "days": [{**g, "snack_details": g.get("snack_details", [])} for g in _PLAN["days"]],
+    "confidence": {"medical_risk": 0.1},
+}
 _TARIF = {"name": "Salata", "ingredients": ["marul", "domates"], "preparation": "Karıştır.",
           "portion": "1 porsiyon", "why_it_fits": "Hafif bir seçenek."}
 _YANITLAR = {

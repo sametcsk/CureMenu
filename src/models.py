@@ -585,3 +585,39 @@ class WeeklyPlan(BaseModel):
     summary: str
     warnings: list[str] = Field(default_factory=list)
     confidence: dict = Field(default_factory=dict)
+
+
+# Görev 84 A1-2: haftalık planın MODEL ÇIKTI şeması (response_schema). `WeeklyPlan`'daki serbest `dict`
+# alanlar (meal_details, confidence) Gemini/EVREN şemasında ifade edilemez; burada sabit anahtarlı ve yalın
+# tutulur. Model çıktısı yine `WeeklyPlan` ile doğrulanır (sıkı sınırlar orada).
+class PlanOgunu(BaseModel):
+    name: str
+    ingredients: list[str]
+
+
+class PlanOgunleri(BaseModel):
+    breakfast: PlanOgunu
+    lunch: PlanOgunu
+    dinner: PlanOgunu
+
+
+class PlanGunu(BaseModel):
+    day: str
+    breakfast: str
+    lunch: str
+    dinner: str
+    snacks: list[str]
+    notes: list[str]
+    meal_details: PlanOgunleri
+    snack_details: list[PlanOgunu]
+
+
+class PlanGuveni(BaseModel):
+    medical_risk: float
+
+
+class PlanTaslagi(BaseModel):
+    days: list[PlanGunu]
+    summary: str
+    warnings: list[str]
+    confidence: PlanGuveni

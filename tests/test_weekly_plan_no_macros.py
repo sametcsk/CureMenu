@@ -16,6 +16,7 @@ from unittest.mock import patch
 
 from test_api import login_with_profile
 
+from src.models import PlanTaslagi
 from src.nodes import haftalik_plan_olustur, makro_ifadelerini_temizle
 
 KCAL_DESENI = re.compile(r"\d+\s*kcal", re.IGNORECASE)
@@ -79,7 +80,7 @@ class TestParantezsizEnerjiTemizligi:
     @patch("src.nodes.invoke_with_model_fallback")
     def test_ogun_adindan_parantezsiz_kalori_silinir_ad_korunur(self, mock_invoke) -> None:
         """"Menemen 320 kcal" ve "... - 300 kkal" yalnızca sayı+birim+ayraç kadar kırpılır."""
-        mock_invoke.return_value = SimpleNamespace(content=PARANTEZSIZ_LLM_YANITI)
+        mock_invoke.return_value = PlanTaslagi.model_validate_json(PARANTEZSIZ_LLM_YANITI)
 
         gun = haftalik_plan_olustur("Diyabet hastası", "")["days"][0]
 
@@ -90,7 +91,7 @@ class TestParantezsizEnerjiTemizligi:
     @patch("src.nodes.invoke_with_model_fallback")
     def test_parantezsiz_enerji_iceren_atistirmalik_ve_not_duser(self, mock_invoke) -> None:
         """Enerji sayısı taşıyan atıştırmalık/not maddesi komple düşer, diğerleri kalır."""
-        mock_invoke.return_value = SimpleNamespace(content=PARANTEZSIZ_LLM_YANITI)
+        mock_invoke.return_value = PlanTaslagi.model_validate_json(PARANTEZSIZ_LLM_YANITI)
 
         gun = haftalik_plan_olustur("Diyabet hastası", "")["days"][0]
 
@@ -100,7 +101,7 @@ class TestParantezsizEnerjiTemizligi:
     @patch("src.nodes.invoke_with_model_fallback")
     def test_summary_yalnizca_enerji_cumlesini_duser(self, mock_invoke) -> None:
         """Özet cümlelere bölünür; enerji cümlesi düşer, sayılı ama enerji olmayan cümle korunur."""
-        mock_invoke.return_value = SimpleNamespace(content=PARANTEZSIZ_LLM_YANITI)
+        mock_invoke.return_value = PlanTaslagi.model_validate_json(PARANTEZSIZ_LLM_YANITI)
 
         plan = haftalik_plan_olustur("Diyabet hastası", "")
 
@@ -114,7 +115,7 @@ class TestHaftalikPlanMakroTemizligi:
     @patch("src.nodes.invoke_with_model_fallback")
     def test_model_makro_yazsa_bile_planda_kcal_ve_makro_kalmaz(self, mock_invoke) -> None:
         """Sahte LLM yanıtındaki parantezli kalori/makro ifadeleri deterministik olarak silinir."""
-        mock_invoke.return_value = SimpleNamespace(content=MAKROLU_LLM_YANITI)
+        mock_invoke.return_value = PlanTaslagi.model_validate_json(MAKROLU_LLM_YANITI)
 
         plan = haftalik_plan_olustur("Diyabet hastası", "Karnabahar sevmiyor")
         cikti = json.dumps(plan, ensure_ascii=False)
@@ -125,7 +126,7 @@ class TestHaftalikPlanMakroTemizligi:
     @patch("src.nodes.invoke_with_model_fallback")
     def test_ogun_adi_korunur(self, mock_invoke) -> None:
         """Sayılar silinirken öğün adının kendisi bozulmaz."""
-        mock_invoke.return_value = SimpleNamespace(content=MAKROLU_LLM_YANITI)
+        mock_invoke.return_value = PlanTaslagi.model_validate_json(MAKROLU_LLM_YANITI)
 
         plan = haftalik_plan_olustur("Diyabet hastası", "Karnabahar sevmiyor")
         gun = plan["days"][0]
@@ -147,7 +148,7 @@ class TestHaftalikPlanMakroTemizligi:
     @patch("src.nodes.invoke_with_model_fallback")
     def test_enerji_sayisi_iceren_not_ve_uyari_maddesi_tamamen_duser(self, mock_invoke) -> None:
         """Kalori sayısı taşıyan madde komple atılır; diğer maddeler bozulmadan kalır."""
-        mock_invoke.return_value = SimpleNamespace(content=MAKROLU_LLM_YANITI)
+        mock_invoke.return_value = PlanTaslagi.model_validate_json(MAKROLU_LLM_YANITI)
 
         plan = haftalik_plan_olustur("Diyabet hastası", "Karnabahar sevmiyor")
 
@@ -157,7 +158,7 @@ class TestHaftalikPlanMakroTemizligi:
     @patch("src.nodes.invoke_with_model_fallback")
     def test_prompt_artik_kalori_makro_emretmez(self, mock_invoke) -> None:
         """Prompt öğün alanında kalori/makro istemez; yalnızca öğün adı ister."""
-        mock_invoke.return_value = SimpleNamespace(content=MAKROLU_LLM_YANITI)
+        mock_invoke.return_value = PlanTaslagi.model_validate_json(MAKROLU_LLM_YANITI)
 
         haftalik_plan_olustur("Diyabet hastası", "Karnabahar sevmiyor")
         prompt = mock_invoke.call_args_list[0][0][0]

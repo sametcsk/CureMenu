@@ -701,6 +701,13 @@ def _enerji_degerlerini_ele(plan: dict) -> dict:
     plan["summary"] = "".join(c for c in re.findall(r"[^.!?]+[.!?]?", str(plan.get("summary") or "")) if not _ENERJI_SAYISI.search(c)).strip()
     return plan
 
+PLAN_MAX_TOKENS = 8192  # 7 gün × (3 öğün + atıştırmalık + malzeme) ayrıntılı JSON; varsayılan sınır yanıtı ortada kesiyordu
+PLAN_BICIM_ONARIMI = (
+    "\n\nFORMAT REPAIR: Your previous answer was not valid JSON for the required schema (it may have been cut off). "
+    "Return ONLY the complete JSON object covering all 7 days. No markdown, no extra text. Keep every field short."
+)
+
+
 def haftalik_plan_olustur(
     kisit_metni: str, hafiza_metni: str, is_regeneration: bool = False,
     plan_style: str = "balanced", plan_preferences: list[str] | None = None,
@@ -765,16 +772,22 @@ def haftalik_plan_olustur(
     if is_regeneration:
         prompt += "\n\nCRITICAL REGENERATION REQUEST: Generate a COMPLETELY DIFFERENT meal plan."
     logger.info("Sizin için özenle 7 günlük, sağlıklı ve lezzetli bir beslenme planı hazırlıyoruz...")
-    cevap = invoke_with_model_fallback(prompt, temperature=0.9 if is_regeneration else 0.7)
-    raw_response = parse_llm_response(cevap)
-    try:
-        raw_response = raw_response.strip('`').removeprefix('json').strip() if raw_response.startswith('```') else raw_response
-        from src.models import WeeklyPlan
-        plan_data = klinik_sayilari_temizle_derin(_enerji_degerlerini_ele(json.loads(makro_ifadelerini_temizle(raw_response))))
-        return WeeklyPlan(**plan_data).model_dump()
-    except Exception as e:
-        log_failure(logger, "weekly_plan_response_parse", e, component="weekly_plan")
-        raise RuntimeError("Plan format validation failed") from e
+    # Görev 84 A1-2: şemalı çıktı + çıktı sınırı; biçim hatasında TAM BİR onarım denemesi, sonra RuntimeError (→ 503).
+    # Sağlayıcı hataları (zaman aşımı, kota) onarım sayılmaz, olduğu gibi yükselir. Plan yine çağıranın çıkış denetiminden geçer.
+    from src.models import PlanTaslagi, WeeklyPlan
+    sicaklik = 0.9 if is_regeneration else 0.7
+    son_hata: Exception | None = None
+    for deneme in range(2):
+        istem = prompt if deneme == 0 else prompt + PLAN_BICIM_ONARIMI
+        try:
+            taslak = invoke_with_model_fallback(istem, temperature=sicaklik, response_schema=PlanTaslagi, max_tokens=PLAN_MAX_TOKENS)
+            temiz = makro_ifadelerini_temizle(json.dumps(taslak.model_dump(), ensure_ascii=False))
+            plan_data = klinik_sayilari_temizle_derin(_enerji_degerlerini_ele(json.loads(temiz)))
+            return WeeklyPlan(**plan_data).model_dump()
+        except ValueError as e:  # StructuredOutputError, ValidationError, JSONDecodeError
+            son_hata = e
+            log_failure(logger, "weekly_plan_response_parse", e, component="weekly_plan")
+    raise RuntimeError("Plan format validation failed") from son_hata
 
 def mutfak_sefi_node(state: AgentState) -> dict:
     """
