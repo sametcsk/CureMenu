@@ -102,6 +102,30 @@ def test_b_ciplak_ad_olmayan_mesaj_normal_yolda_kalir(client, monkeypatch):
     assert ayr.await_count == 1 and "Ece Demir için devam" not in r.text
 
 
+def test_izolasyon_senkron_kayit_bekleyen_soruyu_konusmalar_arasi_tasimaz(client, monkeypatch):
+    """Senkron kayıt bir konuşmanın bekleyen sorusunu başka konuşmaya TAŞIMAZ (test_bekleyen_soru_72 izolasyon değişmezi)."""
+    uye_id = _uyeli_hesap(client, "5558413006")
+    ikinci = "mercimek çorbası nasıl yapılır"
+    ayr = AsyncMock(side_effect=[None, Ayristirma(niyet="tarif"), Ayristirma(niyet="tarif")])
+    monkeypatch.setattr("src.sohbet_ayristirici.ayristir", ayr)
+    kayit = _yakala(monkeypatch)
+
+    def _k(mesaj, konusma):
+        return client.post("/api/chat", json={"mesaj": mesaj, "kimin_icin": "kendim", "conversation_id": konusma})
+
+    with _arka_plan_dusur():  # yalnız SENKRON yazılan kayıtlar DB'de
+        assert "Bu soru kimin için?" in _k(ASIL, "izolasyon-a").text  # a: bekleyen soru
+        b = _k("Ece Demir", "izolasyon-b")  # b: bekleyen soru YOK → yalnız onay
+        assert "Ece Demir için devam ediyorum" in b.text and ASIL not in b.text
+        assert kayit == []  # a'nın asıl sorusu b'de işlenmedi
+        with pytest.raises(_Dur):  # b kendi sürekliliğiyle (kendi senkron kaydı) sürer; a'nın sorusu karışmaz
+            _k(ikinci, "izolasyon-b")
+        assert kayit == [{"mesaj": ikinci, "hedef": uye_id}]
+        with pytest.raises(_Dur):  # a'nın bekleyen sorusu b'nin yazılarından sonra da bozulmadı
+            _k("Ece Demir", "izolasyon-a")
+    assert kayit[-1] == {"mesaj": ASIL, "hedef": uye_id}
+
+
 # --- (c) çıkış denetimi için süre rezervi -------------------------------------------------------
 
 def test_c_uretim_suresi_rezervi_dusurur(monkeypatch):
