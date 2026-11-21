@@ -15,7 +15,6 @@
 """
 from __future__ import annotations
 
-import os
 import re
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
@@ -41,7 +40,7 @@ from src.medical_knowledge.normalizer import canonical_medication_name
 from src.rules.registry import load_food_constraint_registry
 from src.quality.food_constraints import generate_with_safety_repair, resolve_food_constraints_from_snapshot
 from src.quality.ingredient_catalog import normalize_catalog_text
-from src.quality.turkce_eslestirici import eslesmeler, govde_deseni, normalize as _norm_ad
+from src.quality.turkce_eslestirici import cekim_farki_mi, govde_deseni
 from src.quality.llm_constraints import tur_kararlarini_kur
 from src.target_resolution import AYRISTIRILMADI
 
@@ -260,19 +259,7 @@ def _uygunluk_kartlari(tg: TurGuvenligi, mesaj: str, ayristirma) -> list[KararKa
 def _ayni_besin(a: str, b: str) -> bool:
     """Görev 84 A1-4: iki ad aynı besin mi? Türkçe biçimbilimle: biri ötekinin TAMAMININ çekimli biçimi
     ("kuzu ciğer" ~ "kuzu ciğeri", "ekmek" ~ "ekmeği"). Kısmi eşleşme sayılmaz ("ekmek" ≠ "ekmek kadayıfı")."""
-    for metin, terim in ((a, b), (b, a)):
-        norm, kok = _norm_ad(metin), _norm_ad(terim)
-        if len(norm) - len(kok) > 2:  # uzun ek = çoğunlukla başka yemek ("süt" → "sütlaç": bileşik alias tablosu, kimlik DEĞİL)
-            continue
-        ortak = len(os.path.commonprefix([norm, kok]))
-        if norm[ortak:].endswith(_TURETME_EKLERI):  # yapım eki = başka kavram ("sütlü", "ekmekçi"); yalnız çekim/iyelik eki kimliktir
-            continue
-        if any(m.start() == 0 and m.end() == len(norm) for m in eslesmeler(metin, terim, sag_acik=False)):
-            return True
-    return False
-
-
-_TURETME_EKLERI = ("li", "lu", "lik", "luk", "ci", "cu", "ki")  # kapalı dil bilgisi sınıfı (kelime listesi değil)
+    return cekim_farki_mi(a, b)  # çekim/yapım ayrımı eşleştiricinin tek kaynağından gelir
 
 
 def _tekillestir(kartlar: list[KararKarti]) -> list[KararKarti]:
