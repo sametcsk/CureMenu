@@ -1,6 +1,8 @@
 """Kullanıcıya gösterilen Türkçe hata ve bilgi mesajları."""
 
 PROFIL_BULUNAMADI = "Profil bulunamadı."
+HEDEF_BULUNAMADI_KODU = "HEDEF_BULUNAMADI"
+HEDEF_BULUNAMADI = "Seçili kişi bulunamadı."
 AILE_UYESI_BULUNAMADI = "Aile üyesi bulunamadı."
 ONCE_PROFIL_OLUSTUR = "Önce profil oluşturun."
 GECERSIZ_TARIH = "Tarih YYYY-AA-GG biçiminde olmalı (örnek: 2026-09-18)."

@@ -23,6 +23,7 @@ load_dotenv()
 from src import messages
 from src.config import settings
 from src.privacy.consent import RizaGerekli
+from src.profile_context import HedefBulunamadi
 from src.messages import (
     COK_FAZLA_ISTEK, VERITABANI_MESGUL, kota_asildi_metni, kullanici_hatasi, POSITIONING_TAGLINE,
     TIBBI_FERAGAT, TIBBI_FERAGAT_KISA, ONBOARDING_ORNEK_SORULAR
@@ -203,6 +204,11 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
 async def sifre_hatali_handler(request: Request, exc: auth.SifreHatali):
     """Görev 72 K7a: yanlış şifre 403 + code (consent_required ile aynı düz gövde); 401 yalnız oturum anlamında."""
     return JSONResponse(status_code=403, content={"code": "sifre_hatali", "detail": messages.SIFRE_DOGRULANAMADI})
+
+@app.exception_handler(HedefBulunamadi)
+async def hedef_bulunamadi_handler(request: Request, exc: HedefBulunamadi):
+    """Görev 84 A2: sahip olunmayan/olmayan hedef kimliği → tek biçim 404 (üye varlığı sızmaz)."""
+    return JSONResponse(status_code=404, content={"code": messages.HEDEF_BULUNAMADI_KODU, "detail": messages.HEDEF_BULUNAMADI})
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):

@@ -57,6 +57,37 @@ async function rizaKontrol(res) {
     } catch (_) { /* gövde JSON değil */ }
 }
 
+// Görev 84 A2: 404 HEDEF_BULUNAMADI -> TargetStore "kendim"e sıfırlanır, istek otomatik tekrarlanmaz.
+const HEDEF_SIFIRLANDI_MESAJI = 'Seçili kişi bulunamadı, seçimin sıfırlandı';
+function hedefSifirlandiBildir() {
+    let kutu = document.getElementById('cm-target-reset-notice');
+    if (!kutu) {
+        kutu = document.createElement('div');
+        kutu.id = 'cm-target-reset-notice';
+        kutu.setAttribute('role', 'status');
+        kutu.setAttribute('aria-live', 'polite');
+        kutu.className = 'fixed top-4 right-4 z-[200] max-w-sm rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-950 shadow-lg';
+        document.body.appendChild(kutu);
+    }
+    kutu.textContent = HEDEF_SIFIRLANDI_MESAJI;
+    kutu.classList.remove('hidden');
+    clearTimeout(kutu._gizle);
+    kutu._gizle = setTimeout(() => kutu.classList.add('hidden'), 6000);
+}
+
+async function hedefBulunamadiKontrol(res) {
+    if (res.status !== 404) return false;
+    try {
+        const govde = await res.clone().json();
+        if (govde && govde.code === 'HEDEF_BULUNAMADI') {
+            window.TargetStore?.set('kendim', 'hedef_sifirlandi');
+            hedefSifirlandiBildir();
+            return true;
+        }
+    } catch (_) { /* gövde JSON değil */ }
+    return false;
+}
+
 async function safeFetchJson(url, options = {}) {
     options.credentials = 'include'; // Ensure HttpOnly cookies are sent
     let res = await fetch(url, options);
@@ -74,6 +105,7 @@ async function safeFetchJson(url, options = {}) {
     }
     
     await rizaKontrol(res);
+    await hedefBulunamadiKontrol(res);
     let data = null;
     try {
         data = await res.json();
@@ -110,6 +142,7 @@ async function safeFetchStream(url, options = {}) {
         }
     }
     await rizaKontrol(res);
+    await hedefBulunamadiKontrol(res);
     return res;
 }
 
@@ -137,6 +170,7 @@ window.safeFetchJson = safeFetchJson;
 window.safeFetchStream = safeFetchStream;
 window.fetchHistoryRecords = fetchHistoryRecords;
 window.apiHataMesaji = apiHataMesaji;
+window.HEDEF_SIFIRLANDI_MESAJI = HEDEF_SIFIRLANDI_MESAJI;
 window.baglantiHatasi = baglantiHatasi;
 window.renderTextState = renderTextState;
 window.formatMarkdownSafe = formatMarkdownSafe;

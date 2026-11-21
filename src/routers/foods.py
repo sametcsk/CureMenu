@@ -13,7 +13,7 @@ from src.auth import get_current_user
 from src.database import get_db
 from src.food_search import AramaSorguHatasi, ara
 from src.messages import ARAMA_ESLESME_YOK, ARAMA_SORGU_GECERSIZ
-from src.profile_context import resolve_profile_snapshot
+from src.profile_context import HedefBulunamadi, resolve_profile_snapshot
 from src.privacy.consent import saglik_rizasi_sart
 from src.rate_limit import authenticated_user_or_ip, limiter
 
@@ -38,6 +38,8 @@ def yemek_ara(request: Request, q: str = "", limit: int = 8, kimin_icin: str = "
               db: sqlite3.Connection = Depends(get_db)):
     try:  # tarif sonuçları profil süzgecinden geçer; profil yoksa tarif DÖNMEZ (malzeme/yemek eşlemeleri yine çalışır)
         snapshot = resolve_profile_snapshot(kimlik, kimin_icin, db=db)
+    except HedefBulunamadi:
+        raise
     except HTTPException:
         snapshot = None
     try:

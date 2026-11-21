@@ -535,18 +535,36 @@ def test_weekly_plan_uses_estimated_budget_report_as_primary_action(authenticate
     assert not runtime_errors
 
 
-def test_curebot_upload_menu_fridge_and_qr_fallback(authenticated_page) -> None:
-    page, _context, runtime_errors, _user = authenticated_page
+def test_curebot_upload_menu_fridge_and_qr_fallback(authenticated_page, e2e_base_url: str) -> None:
+    page, context, runtime_errors, _user = authenticated_page
     chat_requests: list[dict] = []
+
+    riza_surum = context.request.get(f"{e2e_base_url}/api/consent").json()["guncel_surumler"]["aile_beyan"]
+    gercek_uyeler: dict[str, str] = {}
+    for ad, yas, cinsiyet, yakinlik in (
+        ("Ece", 14, "kadın", "kız"),
+        ("Mert", 12, "erkek", "oğul"),
+        ("Ayşe", 42, "kadın", "es"),
+    ):
+        ekle = context.request.post(
+            f"{e2e_base_url}/api/family/add",
+            data={
+                "ad": ad, "yas": yas, "cinsiyet": cinsiyet, "yakinlik": yakinlik,
+                "hastaliklar": [], "alerjiler": [], "ilaclar": [], "aile_beyan_surumu": riza_surum,
+            },
+        )
+        assert ekle.status == 200, ekle.text()
+        gercek_uyeler[ad] = ekle.json()["uye_id"]
+    ece_id, mert_id, ayse_id = gercek_uyeler["Ece"], gercek_uyeler["Mert"], gercek_uyeler["Ayşe"]
 
     def chat_stream(route) -> None:
         request = json.loads(route.request.post_data or "{}")
         chat_requests.append(request)
         message = str(request.get("mesaj") or "").casefold()
         target_name = (
-            "member-ece" if "ece" in message
-            else "member-mert" if "mert" in message
-            else "member-ayse" if "ayse" in message
+            ece_id if "ece" in message
+            else mert_id if "mert" in message
+            else ayse_id if "ayse" in message
             else "aile" if "tum aile" in message
             else "kendim"
         )
@@ -580,29 +598,19 @@ def test_curebot_upload_menu_fridge_and_qr_fallback(authenticated_page) -> None:
             },
         ),
     )
-    page.reload(); page.wait_for_function("window.ChatWidget"); page.locator("[data-cm-assistant-launcher]").click()
+    page.reload()
+    page.wait_for_function("window.currentProfile && window.currentProfile.aile_uyeleri.length === 3")
+    page.wait_for_function("window.ChatWidget")
+    page.locator("[data-cm-assistant-launcher]").click()
     page.locator('[data-cm-feature="plan"]').click()
     assert page.locator("#tab-plan").evaluate("element => element.classList.contains('active')")
-    page.evaluate(
-        """
-        () => {
-            const aileUyeleri = [
-                {id: 'member-ece', ad: 'Ece'},
-                {id: 'member-mert', ad: 'Mert'},
-                {id: 'member-ayse', ad: 'Ayşe'},
-            ];
-            window.currentProfile = {...(window.currentProfile || {}), aile_uyeleri: aileUyeleri};
-            window.updatePlanDropdown({aile_uyeleri: aileUyeleri});
-        }
-        """
-    )
     expected_targets = ["Kendim İçin", "Ece İçin", "Mert İçin", "Ayşe İçin", "Tüm Aile İçin"]
     for selector in ["#planTarget", "#menuTarget", "#fridgeTarget", "#tahlilTarget"]:
         assert page.locator(selector).locator("option").all_text_contents() == expected_targets
     assert page.locator("#chatTarget").count() == 0
     page.fill("[data-cm-assistant-input]", "Ece için akşam ne yiyebilirim?")
     page.locator("[data-cm-assistant-form]").evaluate("form => form.requestSubmit()")
-    page.locator("[data-cm-assistant-body]").get_by_text("member-ece icin test yaniti.").wait_for()
+    page.locator("[data-cm-assistant-body]").get_by_text(f"{ece_id} icin test yaniti.").wait_for()
     assert chat_requests[-1]["kimin_icin"] == "kendim"
     assert page.locator("[data-cm-header-context]").inner_text() == "Ece için"
     assert page.locator("[data-cm-assistant-body]").get_by_text("e2e-chat-decision").count() == 0
@@ -615,22 +623,22 @@ def test_curebot_upload_menu_fridge_and_qr_fallback(authenticated_page) -> None:
     page.fill("[data-cm-assistant-input]", "Kendim icin ne onerirsin?")
     page.locator("[data-cm-assistant-form]").evaluate("form => form.requestSubmit()")
     page.locator("[data-cm-assistant-body]").get_by_text("kendim icin test yaniti.").wait_for()
-    assert chat_requests[-1]["kimin_icin"] == "member-ece"
+    assert chat_requests[-1]["kimin_icin"] == ece_id
 
     page.fill("[data-cm-assistant-input]", "Mert icin ne onerirsin?")
     page.locator("[data-cm-assistant-form]").evaluate("form => form.requestSubmit()")
-    page.locator("[data-cm-assistant-body]").get_by_text("member-mert icin test yaniti.").wait_for()
+    page.locator("[data-cm-assistant-body]").get_by_text(f"{mert_id} icin test yaniti.").wait_for()
     assert chat_requests[-1]["kimin_icin"] == "kendim"
 
     page.fill("[data-cm-assistant-input]", "Ayse icin ne onerirsin?")
     page.locator("[data-cm-assistant-form]").evaluate("form => form.requestSubmit()")
-    page.locator("[data-cm-assistant-body]").get_by_text("member-ayse icin test yaniti.").wait_for()
-    assert chat_requests[-1]["kimin_icin"] == "member-mert"
+    page.locator("[data-cm-assistant-body]").get_by_text(f"{ayse_id} icin test yaniti.").wait_for()
+    assert chat_requests[-1]["kimin_icin"] == mert_id
 
     page.fill("[data-cm-assistant-input]", "Tum aile icin ne onerirsin?")
     page.locator("[data-cm-assistant-form]").evaluate("form => form.requestSubmit()")
     page.locator("[data-cm-assistant-body]").get_by_text("aile icin test yaniti.").wait_for()
-    assert chat_requests[-1]["kimin_icin"] == "member-ayse"
+    assert chat_requests[-1]["kimin_icin"] == ayse_id
     assert len({request["conversation_id"] for request in chat_requests}) == 1
 
     page.route(
