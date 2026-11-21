@@ -24,6 +24,7 @@ from src.target_resolution import (
 # Görev 72 K1: netleştirme turunun metadata'sında sunulan seçeneklerin kimlikleri ("bekleyen soru" durumu).
 NETLESTIRME_SECENEKLERI = "netlestirme_secenekleri"
 BEKLEYEN_SECIM_KAYNAGI = "pending_choice"
+CIPLAK_AD_KAYNAGI = "bare_name"  # Görev 84 A1-3: bekleyen soru yok, mesaj yalnız bir seçenek etiketi
 
 
 def _dedupe(values: list[str]) -> tuple[str, ...]:
@@ -359,6 +360,9 @@ async def resolve_target_snapshot_ayristirarak(
         asil = bekleyen[0]
         ayristirma = await sohbet_ayristirici.ayristir(asil, "mesaj") if profile.aile_uyeleri else AYRISTIRILMADI
         return resolve_profile_snapshot_from_profile(kimlik, profile, secim.target), secim, ayristirma
+    if profile.aile_uyeleri and (ciplak := secenek_cevabi(profile, message, None, CIPLAK_AD_KAYNAGI)) is not None \
+            and not ciplak.needs_clarification:  # Görev 84 A1-3: mesaj yalnız bir kişi adı/etiketi: ayrıştırıcı (LLM) çağrılmaz
+        return resolve_profile_snapshot_from_profile(kimlik, profile, ciplak.target), ciplak, AYRISTIRILMADI
     ayristirma = await sohbet_ayristirici.ayristir(message, "mesaj") if profile.aile_uyeleri else AYRISTIRILMADI
     resolution = resolve_target_from_message(profile, message, client_hint, previous_target, ayristirma=ayristirma)
     if resolution.needs_clarification:

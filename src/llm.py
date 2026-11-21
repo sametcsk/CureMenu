@@ -7,6 +7,7 @@ fallbacks and response parsing stay consistent across text, vision and fast chat
 
 import asyncio
 import json
+import re
 import time
 from collections.abc import Iterable
 from contextvars import ContextVar
@@ -46,6 +47,26 @@ def _openai_strict_schema(schema: dict) -> dict:
     return out
 
 
+def json_ayikla(metin: Any) -> dict:
+    """Model metninden JSON nesnesini çıkarır: düz, ``` çitli (önsöz/sonsöz olsa da) ya da metne gömülü `{...}`.
+
+    Nesne bulunamazsa `ValueError` (içerik hata metnine yazılmaz: Zero-PHI).
+    """
+    s = str(metin or "")
+    adaylar = [s.strip(), *(m.group(1).strip() for m in re.finditer(r"```(?:json)?\s*(.*?)```", s, re.S | re.I))]
+    bas, son = s.find("{"), s.rfind("}")
+    if 0 <= bas < son:
+        adaylar.append(s[bas:son + 1])
+    for aday in adaylar:
+        try:
+            deger = json.loads(aday)
+        except ValueError:
+            continue
+        if isinstance(deger, dict):
+            return deger
+    raise ValueError("Model yanıtında JSON nesnesi bulunamadı")
+
+
 def _evren_mesajlar(payload: Any) -> list[dict]:
     """LangChain mesajlarını / string'ini OpenAI `/chat/completions` biçimine çevirir."""
     if isinstance(payload, str):
@@ -82,7 +103,7 @@ class _EvrenStructuredWrapper:
     def __init__(self, chat_model: "_EvrenChatModel", schema: dict):
         self._model = _EvrenChatModel(
             chat_model.model_name, chat_model.temperature, chat_model.timeout,
-            tools=chat_model._tools,
+            tools=chat_model._tools, max_tokens=chat_model.max_tokens,
             response_format={"type": "json_schema", "json_schema": {"name": "cikti", "strict": True, "schema": _openai_strict_schema(schema)}},
         )
 
@@ -90,7 +111,7 @@ class _EvrenStructuredWrapper:
         raw = self._model.invoke(payload)
         metin = parse_llm_response(raw)
         try:
-            return {"raw": raw, "parsed": json.loads(metin), "parsing_error": None}
+            return {"raw": raw, "parsed": json_ayikla(metin), "parsing_error": None}
         except Exception as exc:  # noqa: BLE001 — `_yapisal_sonuc` fail-closed StructuredOutputError fırlatır
             return {"raw": raw, "parsed": None, "parsing_error": exc}
 
@@ -98,10 +119,12 @@ class _EvrenStructuredWrapper:
 class _EvrenChatModel:
     """EVREN OpenAI-uyumlu HTTP istemcisi (`httpx` ile sıfır ek paket bağımlılığı; `invoke`/`ainvoke`/`bind_tools`/`with_structured_output`)."""
 
-    def __init__(self, model_name: str, temperature: float, timeout: float, *, tools=None, response_format=None):
+    def __init__(self, model_name: str, temperature: float, timeout: float, *, tools=None, response_format=None,
+                 max_tokens: int | None = None):
         self.model_name = model_name
         self.temperature = temperature
         self.timeout = timeout
+        self.max_tokens = max_tokens
         self._tools = list(tools) if tools else None
         self._response_format = response_format
 
@@ -113,6 +136,8 @@ class _EvrenChatModel:
             "thinking": False,
             "chat_template_kwargs": {"enable_thinking": False},
         }
+        if self.max_tokens:
+            govde["max_tokens"] = self.max_tokens
         if self._tools:
             govde["tools"] = [convert_to_openai_tool(t) for t in self._tools]
         if self._response_format:
@@ -134,6 +159,7 @@ class _EvrenChatModel:
         return AIMessage(
             content=msg.get("content") or "",
             tool_calls=araclar,
+            response_metadata={"finish_reason": (veri.get("choices") or [{}])[0].get("finish_reason")},
             usage_metadata={"input_tokens": in_tok, "output_tokens": out_tok, "total_tokens": int(kullanim.get("total_tokens") or in_tok + out_tok)},
         )
 
@@ -149,13 +175,14 @@ class _EvrenChatModel:
         return await asyncio.to_thread(self.invoke, payload)
 
     def bind_tools(self, tools):
-        return _EvrenChatModel(self.model_name, self.temperature, self.timeout, tools=tools, response_format=self._response_format)
+        return _EvrenChatModel(self.model_name, self.temperature, self.timeout, tools=tools,
+                               response_format=self._response_format, max_tokens=self.max_tokens)
 
     def with_structured_output(self, schema: dict, method: str = "json_schema", include_raw: bool = True):
         return _EvrenStructuredWrapper(self, schema)
 
 
-def build_llm(model_name: str, temperature: float = 0.7, timeout: float | None = None) -> Any:
+def build_llm(model_name: str, temperature: float = 0.7, timeout: float | None = None, max_tokens: int | None = None) -> Any:
     """Create a chat model for one role (Gemini or dev-only EVREN OpenAI-compatible gateway).
 
     `timeout` ve `max_retries` açıkça verilir; ikisi de kütüphane varsayılanından
@@ -168,7 +195,7 @@ def build_llm(model_name: str, temperature: float = 0.7, timeout: float | None =
     if settings.evren_aktif and not str(model_name or "").startswith("gemini-"):
         if settings.evren_yasak:
             raise RuntimeError("Gerçek kullanıcı ortamında EVREN sağlayıcısı kullanılamaz.")
-        return _EvrenChatModel(model_name, temperature, eff_timeout)
+        return _EvrenChatModel(model_name, temperature, eff_timeout, max_tokens=max_tokens)
 
     # Ağır içe aktarma (transformers+torch ~6 sn): ilk model kurulumunda yüklenir, uygulama açılışında değil (Görev 38-3).
     from langchain_google_genai import ChatGoogleGenerativeAI
@@ -180,6 +207,7 @@ def build_llm(model_name: str, temperature: float = 0.7, timeout: float | None =
         timeout=eff_timeout,
         # Son tarih varken kütüphane içi yeniden deneme yok: süreyi aşabilir; geçici hatayı kapı yedek modelle yönetir.
         max_retries=eff_retries,
+        **({"max_output_tokens": max_tokens} if max_tokens else {}),
     )
 
 
@@ -263,6 +291,19 @@ class StructuredOutputError(ValueError):
     """
 
 
+class CiktiKesildiError(RuntimeError):
+    """Model yanıtı çıktı sınırında (`max_tokens`) kesildi (finish_reason length/MAX_TOKENS).
+
+    `StructuredOutputError` DEĞİLDİR: aynı sınırla yeniden istemek aynı yerde keser, onarım döngüsü anlamsız.
+    Yedek modele de geçilmez; çağıran bunu doğrudan teknik hata olarak ele alır. Mesaj model çıktısı taşımaz.
+    """
+
+
+def _kesildi_mi(raw: Any) -> bool:
+    neden = str((getattr(raw, "response_metadata", None) or {}).get("finish_reason") or "").lower()
+    return neden in {"length", "max_tokens"}
+
+
 def invoke_with_model_fallback(
     payload,
     *,
@@ -271,6 +312,8 @@ def invoke_with_model_fallback(
     temperature: float = 0.7,
     tools: Iterable[Any] | None = None,
     response_schema: type[BaseModel] | None = None,
+    max_tokens: int | None = None,
+    son_tarih_siki: bool = False,
 ):
     """
     Invoke Gemini and transparently retry with configured fallbacks when a model
@@ -310,10 +353,16 @@ def invoke_with_model_fallback(
         kalan = kalan_sure()
         if kalan is not None and kalan <= 1.0:
             raise LLMSureAsimi("istek süresi doldu") from last_error
+        # Görev 84 A1-2 (`son_tarih_siki`): ilk deneme 10 sn alt sınırıyla açılabilir (sohbet bunu bilerek kullanır), ama
+        # YENİ bir deneme kalan süre alt sınırın altındayken açılırsa `max(kalan, 10)` son tarihi aşar. Plan bunu istemez.
+        if son_tarih_siki and last_error is not None and kalan is not None and kalan < ASGARI_ZAMAN_ASIMI_SN:
+            raise LLMSureAsimi("istek süresi doldu") from last_error
         llm_izni_kontrol()  # her denemede: rıza istek ortasında geri alınmışsa yedek model de çağrılmaz
         started = time.perf_counter()
         try:
-            client = build_llm(model_name, temperature=temperature, **({"timeout": max(kalan, ASGARI_ZAMAN_ASIMI_SN)} if kalan is not None else {}))
+            client = build_llm(model_name, temperature=temperature,
+                               **({"max_tokens": max_tokens} if max_tokens else {}),
+                               **({"timeout": max(kalan, ASGARI_ZAMAN_ASIMI_SN)} if kalan is not None else {}))
             if tools:
                 client = client.bind_tools(list(tools))
             if response_schema is not None:
@@ -331,8 +380,12 @@ def invoke_with_model_fallback(
                 image_count=image_count,
                 **extract_usage(raw),
             )
+            if response_schema is not None and _kesildi_mi(raw):
+                logger.warning("event=llm_output_truncated schema=%s model=%s max_tokens=%s",
+                               response_schema.__name__, model_name, max_tokens)
+                raise CiktiKesildiError(f"{response_schema.__name__} yanıtı çıktı sınırında kesildi")
             return response if response_schema is None else _yapisal_sonuc(response, response_schema, model_name)
-        except StructuredOutputError:
+        except (StructuredOutputError, CiktiKesildiError):
             raise  # kullanım yukarıda başarıyla kaydedildi; ikinci (başarısız) kayıt yazılmaz
         except Exception as error:
             last_error = error

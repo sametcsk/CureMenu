@@ -86,7 +86,9 @@ def _plan(client) -> str:
         },
         ensure_ascii=False,
     )
-    with patch("src.nodes.invoke_with_model_fallback", return_value=_yanit(llm)):
+    from src.models import PlanTaslagi
+
+    with patch("src.nodes.invoke_with_model_fallback", return_value=PlanTaslagi.model_validate_json(llm)):
         plan = haftalik_plan_olustur("Hastalıklar: Yok", "Yok")
     metin = json.dumps(plan, ensure_ascii=False)
     assert "30 g peynir" in metin and plan["days"][0]["breakfast"] == "Menemen"

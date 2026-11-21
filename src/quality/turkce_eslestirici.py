@@ -39,6 +39,11 @@ _EKLER = (
     "in", "un", "nin", "nun", "le", "la", "yle", "yla", "ile", "im", "um", "imiz", "umuz", "iniz", "unuz", "miz", "niz",
 )
 _EK_ZINCIRI = "(?:" + "|".join(sorted(_EKLER, key=len, reverse=True)) + "){0,%d}" % MAKS_EK
+# Görev 84 A1-4: `_EKLER` aynen kalır (alerjen/kural eşleşmesi yapım eklerini bilerek de yakalar: "sütlü" → süt kuralı).
+# Kimlik ("aynı besin") sorusu ise yalnız ÇEKİM eki farkını sayar; yapım eki başka kavramdır (sütlü ≠ süt).
+_YAPIM_EKLERI = ("li", "lu", "lik", "luk", "ci", "cu", "ki")
+_CEKIM_EKLERI = tuple(e for e in _EKLER if e not in _YAPIM_EKLERI)
+_CEKIM_ZINCIRI = "(?:" + "|".join(sorted(_CEKIM_EKLERI, key=len, reverse=True)) + "){0,%d}" % MAKS_EK
 _YUMUSAMA = {"k": "g", "t": "d", "p": "b"}
 _YUMUSAMA_MIN_HARF = 4
 SAG_ACIK_MIN_HARF = 4
@@ -167,3 +172,25 @@ def eslesmeler(metin: object, terim: object, sag_acik: bool = True):
 def eslesir(metin: object, terim: object, sag_acik: bool = True) -> bool:
     needle = normalize(terim)
     return bool(needle) and terim_deseni(needle, sag_acik).search(normalize(metin)) is not None
+
+
+@lru_cache(maxsize=4096)
+def _cekim_deseni(kok: str) -> re.Pattern[str]:
+    kelimeler = kok.split()
+    on = "".join(re.escape(k) + rf"(?:{_CEKIM_ZINCIRI}\s+|\s*)" for k in kelimeler[:-1])
+    son = kelimeler[-1]
+    govde = on + re.escape(son) + _CEKIM_ZINCIRI
+    yumusak = _YUMUSAMA.get(son[-1])
+    if yumusak and len(son) >= _YUMUSAMA_MIN_HARF and len(_UNLU.findall(son)) >= 2:
+        govde += "|" + on + re.escape(son[:-1] + yumusak) + r"(?=[aeiuo])" + _CEKIM_ZINCIRI
+    return re.compile(f"(?:{govde})")
+
+
+def cekim_farki_mi(a: object, b: object) -> bool:
+    """Görev 84 A1-4: iki ad aynı sözcüğün çekimleri mi? Biri ötekinin TAMAMININ yalnız ÇEKİM ekli (iyelik, hâl, çoğul,
+    ünsüz yumuşaması) biçimiyse True ("ekmek"/"ekmeği", "kuzu ciğer"/"kuzu ciğeri"). Yapım eki ("sütlü", "etli", "tuzlu") ya da
+    bileşik ("sütlaç") varsa False: bunlar başka kavramdır. `_bilesik_tablosu` ve sağ-açık eşleşme BURADA kullanılmaz."""
+    na, nb = normalize(a), normalize(b)
+    if not na or not nb:
+        return False
+    return any(_cekim_deseni(kok).fullmatch(metin) is not None for metin, kok in ((na, nb), (nb, na)))

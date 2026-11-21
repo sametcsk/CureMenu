@@ -35,7 +35,7 @@ from src.scanner import ImageValidationError, _validate_base64_image, scrape_men
 from src.menu_agent import menu_markdown, menu_yapisal_analiz
 from src.economist_agent import alisveris_ve_butce_hesapla, plandan_malzeme_cikar
 from src.memory import hafizadakini_getir, geri_bildirim_ekle
-from src.llm import invoke_with_model_fallback, parse_llm_response
+from src.llm import invoke_with_model_fallback, istek_suresi_baslat, istek_suresi_bitir, parse_llm_response
 from src.llm_telemetry import set_llm_context
 import fitz
 from src.governance.decision import build_decision_record, calculate_confidence
@@ -80,6 +80,9 @@ MAX_HEALTH_RECORD_PAGES = 50
 MAX_HEALTH_RECORD_TEXT_CHARS = 50_000
 MAX_HEALTH_RECORD_PROMPT_CHARS = 5_000
 MODEL_CALL_TIMEOUT_SECONDS = 55
+# Görev 84 A1-2: yalnız haftalık plan. Gemini plan süresi 7–27 sn ama ~5 çağrıda 1'i iki kez 504 (≈91 sn) verdi;
+# 55 sn bu kuyruğu keserdi. Sohbet ve diğer uçların sınırı değişmez. Ön yüz mesajı: "1 dakikayı bulabilir".
+PLAN_ISTEK_SURESI_SN = 100
 
 
 async def _run_model_with_timeout(payload):
@@ -648,19 +651,26 @@ async def weekly_plan(request: Request, req: HaftalikPlanRequest, bg_tasks: Back
                 + ", ".join(llm_kisit_ozeti(snapshot).onarim_ogeleri())
             )
             yeniden_uretim = True
-        return await asyncio.wait_for(
-            run_in_threadpool(
-                haftalik_plan_olustur,
-                llm_kisit_metni(snapshot),  # T3-F2: ham profil değil kısıt özeti
-                hafiza_girdisi,
-                yeniden_uretim,
-                req.plan_style,
-                req.plan_preferences,
-                hard_avoid,
-                **plan_kw,
-            ),
-            timeout=MODEL_CALL_TIMEOUT_SECONDS,
-        )
+        # Görev 84 A1-2: model zinciri toplamda `wait_for` süresini aşamaz. Son tarih olmadan her yedek model tam
+        # LLM_TIMEOUT_SECONDS bekliyor (45+45+geri çekilme ≈ 92 sn) ve `wait_for` yalnız bekleyeni iptal ediyor,
+        # iş parçacığı sonuçsuz çalışmaya (ve harcamaya) devam ediyordu. 2 sn pay: sonuç dönüşü/ayrıştırma.
+        belirtec = istek_suresi_baslat(PLAN_ISTEK_SURESI_SN - 2)
+        try:
+            return await asyncio.wait_for(
+                run_in_threadpool(
+                    haftalik_plan_olustur,
+                    llm_kisit_metni(snapshot),  # T3-F2: ham profil değil kısıt özeti
+                    hafiza_girdisi,
+                    yeniden_uretim,
+                    req.plan_style,
+                    req.plan_preferences,
+                    hard_avoid,
+                    **plan_kw,
+                ),
+                timeout=PLAN_ISTEK_SURESI_SN,
+            )
+        finally:
+            istek_suresi_bitir(belirtec)
 
     try:
         # Bounded safety repair loop (<=2 attempts, fail-closed on unsafe drafts).

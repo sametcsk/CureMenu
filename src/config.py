@@ -143,6 +143,9 @@ class Settings(BaseSettings):
     LLM_MAX_RETRIES: int = 2
     # Görev 25c: /api/chat isteğinin toplam üst süresi (sn). Aşımda niyete uygun nötr cevap döner.
     CHAT_TOPLAM_SURE_SN: float = 30.0
+    # Görev 84 A1-3: üretim (grafik/doğal yol/araç döngüsü) bu kadar süreyi çıkış denetimine bırakır; denetim son tarihe
+    # sığmazsa metin istemciye gitmez (fail-closed). Çıkış denetimi ayrıştırma + ≤2 yeniden yazım çağrısı yapabilir.
+    CHAT_CIKIS_REZERV_SN: float = 6.0
     # Görev 50b: sohbet mesajı/taslağı yapılandırılmış ayrıştırma çağrısının üst süresi (sn); aşım = ayrıştırılamadı.
     # Gemini istemcisinin asgari zaman aşımı 10 sn (llm.ASGARI_ZAMAN_ASIMI_SN): daha kısa bekleme, arka planda süren
     # çağrıyı durdurmaz. Ölçüm (20 mesaj): p50 1,3 sn, p95 3,1 sn; soğuk başlangıç ~6 sn.
@@ -367,6 +370,22 @@ class Settings(BaseSettings):
         if self.evren_aktif:
             return self.EVREN_TEXT_MODEL
         return self.GOOGLE_MODEL or self.GEMINI_TEXT_MODEL
+
+    @property
+    def plan_model_secimi(self) -> dict:
+        """Haftalık plan görevinin model seçimi (Görev 84 A1-2).
+
+        EVREN açıkken (yalnız geliştirme/pilot) plan 80-150 sn sürüyor ve uç noktanın 55 sn sınırına sığmıyor;
+        o zaman plan yalnız Gemini zincirine gider (EVREN'e düşmez). Sohbet gibi kısa işler `LLM_PROVIDER`'a göre
+        kalır. EVREN kapalıysa (prod/staging/beta ya da Gemini seçili) boş döner: davranış değişmez.
+        """
+        if not self.evren_aktif:
+            return {}
+        zincir: list[str] = []
+        for model in (self.GOOGLE_MODEL or self.GEMINI_TEXT_MODEL, *(m.strip() for m in (self.GEMINI_MODEL_FALLBACKS or "").split(","))):
+            if model and model not in zincir:
+                zincir.append(model)
+        return {"preferred_model": zincir[0], "fallback_models": zincir}
 
     @property
     def model_fallback_list(self) -> List[str]:

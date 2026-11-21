@@ -75,6 +75,7 @@ Serbest Türkçe metinden klinik sayı (kalori, makro, doz) regex ile çıkarıl
   - İstisna (Görev 74 Aşama 0, kurucu onaylı 15 Kas 2026): yalnız `budget-ui.js` (kalori engeline göre "Profilimi güncelle" düğmesi; mineral/şeker göstergeleri veri koşullu) ve `chat-widget.js` (karar kartlarında sunucudan gelen `ortak_notlar` bir kez; kart başına sunucudan gelen `kaynak_etiketi`). Yeni ekran/kütüphane yok.
   - İstisna (Görev 74 Aşama 1, marka teyidi; kurucu onaylı 16 Kas 2026): yalnız `profile-family-manager.js` K3 uyarısında sunucudan gelen `ilac_onerileri` için "Evet, X = Y" düğmesi (`/api/profile/ilac-teyit`; öznitelikte yalnız sıra numarası). Yeni ekran/kütüphane yok.
   - İstisna (Görev 42-5): yalnız sağlık rıza ekranına AYRI, varsayılanı BOŞ "model geliştirme" onay kutusu (`riza-saglik-v2`); hizmet kutuya bağlı değil. Başka değişiklik yok.
+  - İstisna (Görev 84): frontend/ altında plan yükleme mesajı ve Faz A2 sohbet balonu değişiklikleri onaylıdır.
   - **Faz 2 — B2B (Diyetisyen Web Paneli):** React (Next.js) + Tailwind CSS + Shadcn UI (v0.dev / 21st.dev standartları).
   - **Faz 2 — B2C (Mobil Uygulama):** React Native (Expo) + NativeWind (Tailwind CSS).
   - **UI Minimalizmi:** Gereksiz 3. parti UI/animasyon kütüphane şişkinliği yok; Tailwind CSS ve Shadcn/v0.dev standartları kullanılır. React'e geçiş framework şişkinliğine izin vermez.

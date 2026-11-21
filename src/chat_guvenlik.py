@@ -16,9 +16,10 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 
+from src import llm as llm_modulu
 from src import sohbet_ayristirici
 from src.config import settings
 from src.llm import invoke_with_model_fallback, istek_suresi_baslat, parse_llm_response
@@ -40,7 +41,7 @@ from src.medical_knowledge.normalizer import canonical_medication_name
 from src.rules.registry import load_food_constraint_registry
 from src.quality.food_constraints import generate_with_safety_repair, resolve_food_constraints_from_snapshot
 from src.quality.ingredient_catalog import normalize_catalog_text
-from src.quality.turkce_eslestirici import govde_deseni
+from src.quality.turkce_eslestirici import cekim_farki_mi, govde_deseni
 from src.quality.llm_constraints import tur_kararlarini_kur
 from src.target_resolution import AYRISTIRILMADI
 
@@ -171,6 +172,14 @@ def _kisi_ayrimini_uygula(tg: TurGuvenligi, mesaj: str, ayristirma) -> str:
     return maskeli
 
 
+def uretim_suresi() -> float:
+    """Üretim adımının (grafik, doğal yol, araç döngüsü) bekleme üst sınırı: kalan son tarih eksi çıkış denetimi rezervi.
+    Rezerv kalandan büyükse 0 → üretim hemen düşer ve fail-closed nötr cevap verilir (denetlenmemiş metin gitmez)."""
+    kalan = llm_modulu.kalan_sure()
+    kalan = settings.CHAT_TOPLAM_SURE_SN if kalan is None else kalan
+    return max(0.0, kalan - settings.CHAT_CIKIS_REZERV_SN)
+
+
 def tur_baslat(snapshot, mesaj: str, ilaclar: list[str], mesaj_ayristirma=AYRISTIRILMADI) -> TurGuvenligi:
     istek_suresi_baslat(settings.CHAT_TOPLAM_SURE_SN)
     fc = resolve_food_constraints_from_snapshot(snapshot)
@@ -253,12 +262,29 @@ def _uygunluk_kartlari(tg: TurGuvenligi, mesaj: str, ayristirma) -> list[KararKa
         ad = f" {normalize_catalog_text(k.yemek)} "
         return any(ad in f" {normalize_catalog_text(o.yemek)} " and _SIDDET[k.karar] <= _SIDDET[o.karar] for o in ogeler)
 
-    gorulen, sonuc = set(), []
-    for k in [*ogeler, *(k for k in sozluk if not ortulu(k))]:
-        anahtar = normalize_catalog_text(k.yemek)
-        if anahtar not in gorulen:
-            gorulen.add(anahtar)
+    return _tekillestir([*ogeler, *(k for k in sozluk if not ortulu(k))])
+
+
+def _ayni_besin(a: str, b: str) -> bool:
+    """Görev 84 A1-4: iki ad aynı besin mi? Türkçe biçimbilimle: biri ötekinin TAMAMININ çekimli biçimi
+    ("kuzu ciğer" ~ "kuzu ciğeri", "ekmek" ~ "ekmeği"). Kısmi eşleşme sayılmaz ("ekmek" ≠ "ekmek kadayıfı")."""
+    return cekim_farki_mi(a, b)  # çekim/yapım ayrımı eşleştiricinin tek kaynağından gelir
+
+
+def _tekillestir(kartlar: list[KararKarti]) -> list[KararKarti]:
+    """Aynı besinin kartlarını birleştirir: en sıkı karar kalır (eşitlikte ilk), atılan kartın ilaç/kombinasyon notları kaybolmaz."""
+    sonuc: list[KararKarti] = []
+    for k in kartlar:
+        i = next((i for i, s in enumerate(sonuc) if _ayni_besin(s.yemek, k.yemek)), None)
+        if i is None:
             sonuc.append(k)
+            continue
+        kalan, atilan = (k, sonuc[i]) if _SIDDET[k.karar] > _SIDDET[sonuc[i].karar] else (sonuc[i], k)
+        sonuc[i] = replace(
+            kalan,
+            ilac_dipnotlari=tuple(dict.fromkeys([*kalan.ilac_dipnotlari, *atilan.ilac_dipnotlari])),
+            kombinasyon_notlari=tuple(dict.fromkeys([*kalan.kombinasyon_notlari, *atilan.kombinasyon_notlari])),
+        )
     return sonuc
 
 
