@@ -49,8 +49,11 @@ def test_lifespan_isitmayi_baslatir(monkeypatch):
 
     from api import app
 
-    cagrildi = []
-    monkeypatch.setattr(memory, "isit", lambda: cagrildi.append(True))
-    with TestClient(app, base_url="https://testserver"):  # yalitim-istisnasi: isit, lifespan açılmadan ÖNCE yamalanmalı (client fixture'ı gövdeden önce açılır); istek atılmaz
-        pass
-    assert cagrildi == [True]
+    import threading
+
+    cagrildi, model = [], threading.Event()
+    monkeypatch.setattr(memory, "isit_ucuz", lambda: cagrildi.append("ucuz"))
+    monkeypatch.setattr(memory, "isit_model", lambda: (cagrildi.append("model"), model.set()))
+    with TestClient(app, base_url="https://testserver"):  # yalitim-istisnasi: isit_*, lifespan açılmadan ÖNCE yamalanmalı (client fixture'ı gövdeden önce açılır); istek atılmaz
+        assert model.wait(2)
+    assert cagrildi == ["ucuz", "model"]

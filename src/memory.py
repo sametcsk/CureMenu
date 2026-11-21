@@ -83,6 +83,15 @@ def _get_embeddings() -> "HuggingFaceEmbeddings":
     return _embeddings
 
 
+def _baska_iplik_yukluyor() -> bool:
+    """Görev 84: başka bir iş parçacığı (açılış ısıtması) kilidi tutuyorsa True. İstek yolu bu durumda beklemez
+    (soğuk model yükü ~60 sn, istek son tarihi ~29 sn). Kilidi hiç kimse tutmuyorsa False: tembel yükleme eskisi gibi."""
+    if _yukleme_kilidi.acquire(blocking=False):
+        _yukleme_kilidi.release()
+        return False
+    return True
+
+
 def _get_vector_db() -> "Chroma":
     global _vector_db
     if _vector_db is not None:
@@ -100,28 +109,44 @@ def _get_vector_db() -> "Chroma":
     return _vector_db
 
 
-def isit() -> None:
-    """Açılış ısıtması (Görev 72 K6, `api.py` lifespan, arka plan iş parçacığı): vektör DB + gömme modeli + ilk gömme.
+def isit_ucuz() -> None:
+    """Açılış ısıtmasının UCUZ kısmı (Görev 83/84; `api.py` lifespan BEKLER): vektör DB kütüphanesi, besin sözlüğü, kısıt çözücü.
 
-    Gömme modeli zaten yüklüyse (ör. testlerin sahte gömmesi) yalnız ucuz kısım (içe aktarma + sözlük) çalışır. En iyi çaba: hata uygulamayı düşürmez,
-    ilk istek yine tembel yüklemeye düşer."""
+    Bunlar ilk istekte `chat_guvenlik.tur_baslat` son tarih sayacı açıkken ~3 sn ödenirdi (`tests/test_dogal_yol_sure_62.py`).
+    En iyi çaba: hata uygulamayı düşürmez."""
     bas = time.perf_counter()
     try:
-        # Görev 83: ucuz ama soğuk kalan istek-yolu yükleri (vektör DB kütüphanesi, besin sözlüğü, kısıt çözücü) gömme modeli
-        # sahte/yüklü olsa da HER ZAMAN ısıtılır: ilk istekte `chat_guvenlik.tur_baslat` son tarih sayacı açıkken
-        # ~3 sn (chromadb içe aktarma 1.5 + besin sözlüğü 1.5) ödüyordu (`tests/test_dogal_yol_sure_62.py` soğuk kırılma).
         from langchain_chroma import Chroma  # noqa: F401 — yalnız içe aktarma yükünü öder
         from src.quality.besin_karari import besin_adlarini_cikar
         from src.quality.food_constraints import resolve_food_constraints
 
         besin_adlarini_cikar("elma")
         resolve_food_constraints({"hastaliklar": [], "alerjiler": [], "ilaclar": [], "intoleranslar": []})
+    except Exception as e:  # noqa: BLE001 — ısıtma ürünü kırmaz
+        log_failure(logger, "memory_warmup", e, component="memory")
+    logger.info("event=isitma_ucuz component=memory sure_sn=%.2f", time.perf_counter() - bas)  # yalnız süre (sıfır PHI)
+
+
+def isit_model() -> None:
+    """Açılış ısıtmasının AĞIR kısmı (Görev 72 K6, Görev 84: lifespan BEKLEMEZ, arka plan iş parçacığı): vektör DB + gömme modeli + ilk gömme.
+
+    Model zaten yüklüyse (ör. testlerin sahte gömmesi) hiçbir şey yapmaz. Hazır olmadan gelen istek `_yukleme_kilidi`nde yüklemenin
+    bitmesini bekler (çift yükleme yok); hafıza/klinik kanıt çağrıları hata verirse zaten boş/`kanit_alinamadi` döner (fail-closed)."""
+    bas = time.perf_counter()
+    try:
         if _embeddings is None:
             _get_vector_db()
             _get_embeddings().embed_query("isitma")
     except Exception as e:  # noqa: BLE001 — ısıtma ürünü kırmaz
         log_failure(logger, "memory_warmup", e, component="memory")
-    logger.info("event=isitma component=memory sure_sn=%.2f", time.perf_counter() - bas)  # yalnız süre (sıfır PHI)
+    logger.info("event=isitma_model component=memory sure_sn=%.2f", time.perf_counter() - bas)  # yalnız süre (sıfır PHI)
+
+
+def isit() -> None:
+    """Geriye uyumlu tam ısıtma (ucuz + ağır, sırayla); lifespan iki parçayı ayrı çağırır."""
+    isit_ucuz()
+    isit_model()
+
 
 def geri_bildirim_ekle(
     kullanici_id: str,
@@ -245,6 +270,9 @@ def delete_orphan_user_memory(valid_account_ids: list[str], *, apply: bool = Fal
 def hafizadakini_getir(kullanici_id: str, mesaj: str, k_adet: int = 3) -> list[str]:
     if not _is_memory_namespace(kullanici_id):
         return []
+    if _vector_db is None and _baska_iplik_yukluyor():  # Görev 84: model ısınıyor; kişiselleştirme bağlamı güvenlik kapısı değil → beklemeden boş
+        logger.info("event=hafiza_atlandi component=memory neden=model_yukleniyor")
+        return []
     try:
         vector_db = _get_vector_db()
     except Exception as e:
@@ -277,6 +305,12 @@ class ClinicalEvidence(str):
 
 def klinik_bilgi_getir(sorgu: str, k_adet: int = 3) -> str:
     global _klinik_db, _official_klinik_db
+    if _embeddings is None and _baska_iplik_yukluyor():  # Görev 84: beklemeden fail-closed (kanıt alınamadı ≠ eşleşme yok)
+        logger.info("event=klinik_kanit_atlandi component=memory neden=model_yukleniyor")
+        sonuc = ClinicalEvidence("")
+        sonuc.kanit_alinamadi = True
+        sonuc.hata_turu = "ModelYukleniyor"
+        return sonuc
     try:
         from langchain_chroma import Chroma
 
