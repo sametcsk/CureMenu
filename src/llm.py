@@ -159,6 +159,7 @@ class _EvrenChatModel:
         return AIMessage(
             content=msg.get("content") or "",
             tool_calls=araclar,
+            response_metadata={"finish_reason": (veri.get("choices") or [{}])[0].get("finish_reason")},
             usage_metadata={"input_tokens": in_tok, "output_tokens": out_tok, "total_tokens": int(kullanim.get("total_tokens") or in_tok + out_tok)},
         )
 
@@ -290,6 +291,19 @@ class StructuredOutputError(ValueError):
     """
 
 
+class CiktiKesildiError(RuntimeError):
+    """Model yanıtı çıktı sınırında (`max_tokens`) kesildi (finish_reason length/MAX_TOKENS).
+
+    `StructuredOutputError` DEĞİLDİR: aynı sınırla yeniden istemek aynı yerde keser, onarım döngüsü anlamsız.
+    Yedek modele de geçilmez; çağıran bunu doğrudan teknik hata olarak ele alır. Mesaj model çıktısı taşımaz.
+    """
+
+
+def _kesildi_mi(raw: Any) -> bool:
+    neden = str((getattr(raw, "response_metadata", None) or {}).get("finish_reason") or "").lower()
+    return neden in {"length", "max_tokens"}
+
+
 def invoke_with_model_fallback(
     payload,
     *,
@@ -361,8 +375,12 @@ def invoke_with_model_fallback(
                 image_count=image_count,
                 **extract_usage(raw),
             )
+            if response_schema is not None and _kesildi_mi(raw):
+                logger.warning("event=llm_output_truncated schema=%s model=%s max_tokens=%s",
+                               response_schema.__name__, model_name, max_tokens)
+                raise CiktiKesildiError(f"{response_schema.__name__} yanıtı çıktı sınırında kesildi")
             return response if response_schema is None else _yapisal_sonuc(response, response_schema, model_name)
-        except StructuredOutputError:
+        except (StructuredOutputError, CiktiKesildiError):
             raise  # kullanım yukarıda başarıyla kaydedildi; ikinci (başarısız) kayıt yazılmaz
         except Exception as error:
             last_error = error
