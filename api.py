@@ -46,12 +46,15 @@ if settings.QUOTA_BYPASS:
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     """Günlük saklama işi (KVKK): yalnız CUREMENU_RETENTION_SCHEDULER=true iken, tek örnekli diskte.
-    Görev 72 K6 + Görev 83: gömme modeli, vektör DB ve besin sözlüğü açılışta ısınır ve ısınma BİTMEDEN istek alınmaz:
-    soğuk yük (torch/chromadb) istek son tarihi sayacının içinde ödenirse ilk kullanıcı (deploy/uyku sonrası) fail-closed
-    nötr cevap görür. Sağlık denetimi (`/live`) ısınma bitince açılır; Railway `healthcheckTimeout` 900 sn."""
+    Görev 83/84: ucuz ısıtma (chromadb içe aktarma, besin sözlüğü, kısıt çözücü) BİTMEDEN istek alınmaz: bu yük istek
+    son tarihi sayacının içinde ödenirse ilk kullanıcı fail-closed nötr cevap görür. Gömme modeli (torch, ağır) ise
+    eskisi gibi arka plan iş parçacığında ısınır (Görev 72 K6); hazır olmadan gelen istek yüklemenin bitmesini bekler."""
+    import threading
+
     from src import memory
 
-    await asyncio.to_thread(memory.isit)
+    await asyncio.to_thread(memory.isit_ucuz)
+    threading.Thread(target=memory.isit_model, name="gomme-isitma", daemon=True).start()
     gorev = None
     if settings.CUREMENU_RETENTION_SCHEDULER:
         from src.retention import gunluk_dongu
