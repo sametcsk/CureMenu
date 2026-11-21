@@ -40,32 +40,57 @@ def test_lifespan_gomme_modelini_beklemez(monkeypatch):
         olay.set()
 
 
-def test_model_hazir_degilken_hafiza_cagrisi_yuklemeyi_bekler_hata_vermez(monkeypatch):
-    """Görev 84: ısıtma iş parçacığı kilidi tutarken gelen istek (a) çökmez, (b) yüklemenin bitmesini bekler, (c) tek yükleme."""
+def _isitma_kilidi_tut(sure: float):
+    """Gerçek `isit_model`in yaptığı gibi kilidi tutan arka plan iş parçacığı."""
+    tutuldu = threading.Event()
+
+    def govde():
+        with memory._yukleme_kilidi:
+            tutuldu.set()
+            time.sleep(sure)
+
+    t = threading.Thread(target=govde)
+    t.start()
+    assert tutuldu.wait(2)
+    return t
+
+
+def test_model_isinirken_hafiza_beklemeden_bos_doner(monkeypatch):
+    """Görev 84: model yüklenirken `hafizadakini_getir` kilidi BEKLEMEZ, çökmez, [] döner."""
+    monkeypatch.setattr(memory, "_vector_db", None)
+    monkeypatch.setattr(memory, "_is_memory_namespace", lambda _v: True)
+    monkeypatch.setattr(memory, "_get_vector_db", lambda: (_ for _ in ()).throw(AssertionError("beklememeli / yüklememeli")))
+    t = _isitma_kilidi_tut(1.5)
+    bas = time.perf_counter()
+    sonuc = memory.hafizadakini_getir("ns", "merhaba")
+    gecen = time.perf_counter() - bas
+    t.join()
+    assert sonuc == [] and gecen < 0.5
+
+
+def test_model_isinirken_klinik_kanit_hemen_fail_closed(monkeypatch):
+    """Görev 84: model yüklenirken `klinik_bilgi_getir` beklemeden `kanit_alinamadi=True` verir ("eşleşme yok" değil)."""
+    monkeypatch.setattr(memory, "_embeddings", None)
+    t = _isitma_kilidi_tut(1.5)
+    bas = time.perf_counter()
+    sonuc = memory.klinik_bilgi_getir("diyabet ekmek")
+    gecen = time.perf_counter() - bas
+    t.join()
+    assert sonuc.kanit_alinamadi is True and sonuc.hata_turu == "ModelYukleniyor" and str(sonuc) == "" and gecen < 0.5
+
+
+def test_kilit_bos_iken_tembel_yukleme_eskisi_gibi(monkeypatch):
+    """Görev 84: kilidi kimse tutmuyorsa (ısıtma başlamadı/bitti) davranış değişmez: tembel yükleme çağrılır."""
+    cagrilar = []
+
     class SahteDb:
         def similarity_search(self, **_k):
             return []
 
-    yuklemeler = []
-    kilit_alindi = threading.Event()
-
-    def isitma_iplik():  # gerçek isit_model'in yaptığı: kilidi tutarak yükle, sonra _vector_db'yi koy
-        with memory._yukleme_kilidi:
-            kilit_alindi.set()
-            time.sleep(0.4)
-            yuklemeler.append(1)
-            memory._vector_db = SahteDb()
-
     monkeypatch.setattr(memory, "_vector_db", None)
     monkeypatch.setattr(memory, "_is_memory_namespace", lambda _v: True)
-    t = threading.Thread(target=isitma_iplik)
-    t.start()
-    assert kilit_alindi.wait(2)
-    bas = time.perf_counter()
-    sonuc = memory.hafizadakini_getir("ns", "merhaba")  # istek: kilitte bekler, yükleme bitince SahteDb'yi kullanır
-    gecen = time.perf_counter() - bas
-    t.join()
-    assert sonuc == [] and gecen >= 0.25 and yuklemeler == [1]
+    monkeypatch.setattr(memory, "_get_vector_db", lambda: cagrilar.append(1) or SahteDb())
+    assert memory.hafizadakini_getir("ns", "merhaba") == [] and cagrilar == [1]
 
 
 def test_isit_gomme_sahteyken_de_besin_sozlugunu_isitir(monkeypatch):

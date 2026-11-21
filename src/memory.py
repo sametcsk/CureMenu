@@ -83,6 +83,15 @@ def _get_embeddings() -> "HuggingFaceEmbeddings":
     return _embeddings
 
 
+def _baska_iplik_yukluyor() -> bool:
+    """Görev 84: başka bir iş parçacığı (açılış ısıtması) kilidi tutuyorsa True. İstek yolu bu durumda beklemez
+    (soğuk model yükü ~60 sn, istek son tarihi ~29 sn). Kilidi hiç kimse tutmuyorsa False: tembel yükleme eskisi gibi."""
+    if _yukleme_kilidi.acquire(blocking=False):
+        _yukleme_kilidi.release()
+        return False
+    return True
+
+
 def _get_vector_db() -> "Chroma":
     global _vector_db
     if _vector_db is not None:
@@ -261,6 +270,9 @@ def delete_orphan_user_memory(valid_account_ids: list[str], *, apply: bool = Fal
 def hafizadakini_getir(kullanici_id: str, mesaj: str, k_adet: int = 3) -> list[str]:
     if not _is_memory_namespace(kullanici_id):
         return []
+    if _vector_db is None and _baska_iplik_yukluyor():  # Görev 84: model ısınıyor; kişiselleştirme bağlamı güvenlik kapısı değil → beklemeden boş
+        logger.info("event=hafiza_atlandi component=memory neden=model_yukleniyor")
+        return []
     try:
         vector_db = _get_vector_db()
     except Exception as e:
@@ -293,6 +305,12 @@ class ClinicalEvidence(str):
 
 def klinik_bilgi_getir(sorgu: str, k_adet: int = 3) -> str:
     global _klinik_db, _official_klinik_db
+    if _embeddings is None and _baska_iplik_yukluyor():  # Görev 84: beklemeden fail-closed (kanıt alınamadı ≠ eşleşme yok)
+        logger.info("event=klinik_kanit_atlandi component=memory neden=model_yukleniyor")
+        sonuc = ClinicalEvidence("")
+        sonuc.kanit_alinamadi = True
+        sonuc.hata_turu = "ModelYukleniyor"
+        return sonuc
     try:
         from langchain_chroma import Chroma
 
