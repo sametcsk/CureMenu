@@ -695,6 +695,15 @@ window.ChatWidget = {
                     }
                 } catch (_) { /* gövde okunamadı: genel hata */ }
             }
+            if (response.status === 404) {
+                try {
+                    const hedefHatasi = await response.json();
+                    if (hedefHatasi && hedefHatasi.code === 'HEDEF_BULUNAMADI') {
+                        this.showError(window.HEDEF_SIFIRLANDI_MESAJI || 'Seçili kişi bulunamadı, seçimin sıfırlandı');
+                        return;
+                    }
+                } catch (_) { /* gövde okunamadı: genel hata */ }
+            }
             if (!response.ok || !response.body) {
                 throw new Error(response.status === 401 ? "Oturumunu yenilememiz gerekiyor." : "Şu an yanıtı hazırlayamadım.");
             }

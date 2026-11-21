@@ -14,19 +14,30 @@ ECE = {"id": "member-ece", "ad": "Ece", "hastaliklar": [], "alerjiler": [], "ila
 SECICILER = ["#planTarget", "#menuTarget", "#fridgeTarget", "#tahlilTarget"]
 
 
-def _uye_ekle(page) -> None:
-    """Gerçek profil yanıtına bir aile üyesi ekler (yenilemede de geçerli); gerisi gerçek sunucudur."""
-    def isle(route) -> None:
-        yanit = route.fetch()
-        govde = yanit.json()
-        govde["profil"]["aile_uyeleri"] = [ECE]
-        route.fulfill(response=yanit, body=json.dumps(govde, ensure_ascii=False))
-
-    page.route("**/api/profile/me*", isle)
+def _uye_ekle(page, context, base_url: str) -> str:
+    """Hesaba gerçek bir aile üyesi ekler (Görev 84 A2: sunucu sahip olunmayan kimliğe 404 döner)."""
+    riza = context.request.get(f"{base_url}/api/consent").json()
+    surum = riza["guncel_surumler"]["aile_beyan"]
+    ekle = context.request.post(
+        f"{base_url}/api/family/add",
+        data={
+            "ad": "Ece",
+            "yas": 14,
+            "cinsiyet": "kadın",
+            "yakinlik": "kız",
+            "hastaliklar": [],
+            "alerjiler": [],
+            "ilaclar": [],
+            "aile_beyan_surumu": surum,
+        },
+    )
+    assert ekle.status == 200, ekle.text()
+    uye_id = ekle.json()["uye_id"]
     page.reload()
-    page.wait_for_function("window.currentProfile && window.currentProfile.aile_uyeleri.length === 1")
+    page.wait_for_function("window.currentProfile && window.currentProfile.aile_uyeleri.length >= 1")
     page.wait_for_function("window.ChatWidget && document.querySelector('[data-cm-header-context]')")
     page.evaluate("switchTab('plan')")  # #planTarget plan sekmesinde
+    return uye_id
 
 
 def _sohbet_taklidi(page, cozulen: str | None = None) -> list[dict]:
@@ -52,62 +63,62 @@ def _gonder(page, metin: str) -> None:
     page.locator("[data-cm-assistant-body]").get_by_text("tamam.").last.wait_for()
 
 
-def test_dashboard_secimi_curebotu_ayni_kisiyle_acar(authenticated_page) -> None:
-    page, _context, runtime_errors, _user = authenticated_page
-    _uye_ekle(page)
+def test_dashboard_secimi_curebotu_ayni_kisiyle_acar(authenticated_page, e2e_base_url: str) -> None:
+    page, context, runtime_errors, _user = authenticated_page
+    uye_id = _uye_ekle(page, context, e2e_base_url)
     istekler = _sohbet_taklidi(page)
 
-    page.select_option("#planTarget", "member-ece")
+    page.select_option("#planTarget", uye_id)
 
     # Gönderimden ÖNCE: başlık çipi ve diğer seçiciler aynı kişiyi göstermeli.
     assert page.locator("[data-cm-header-context]").inner_text() == "Ece için"
     for secici in SECICILER:
-        assert page.locator(secici).input_value() == "member-ece", secici
+        assert page.locator(secici).input_value() == uye_id, secici
 
     page.locator("[data-cm-assistant-launcher]").click()
     _gonder(page, "Akşam ne yesem?")
-    assert istekler[-1]["kimin_icin"] == "member-ece"
+    assert istekler[-1]["kimin_icin"] == uye_id
     assert runtime_errors == []
 
 
-def test_curebot_kisi_degisimi_dashboardu_gunceller(authenticated_page) -> None:
-    page, _context, runtime_errors, _user = authenticated_page
-    _uye_ekle(page)
-    _sohbet_taklidi(page, cozulen="member-ece")
+def test_curebot_kisi_degisimi_dashboardu_gunceller(authenticated_page, e2e_base_url: str) -> None:
+    page, context, runtime_errors, _user = authenticated_page
+    uye_id = _uye_ekle(page, context, e2e_base_url)
+    _sohbet_taklidi(page, cozulen=uye_id)
 
     page.locator("[data-cm-assistant-launcher]").click()
     _gonder(page, "Ece için ne önerirsin?")
     for secici in SECICILER:
-        assert page.locator(secici).input_value() == "member-ece", secici
+        assert page.locator(secici).input_value() == uye_id, secici
     assert page.locator("[data-cm-header-context]").inner_text() == "Ece için"
     assert runtime_errors == []
 
 
-def test_secim_sayfa_yenilenince_korunur(authenticated_page) -> None:
-    page, _context, runtime_errors, _user = authenticated_page
-    _uye_ekle(page)
-    page.select_option("#planTarget", "member-ece")
+def test_secim_sayfa_yenilenince_korunur(authenticated_page, e2e_base_url: str) -> None:
+    page, context, runtime_errors, _user = authenticated_page
+    uye_id = _uye_ekle(page, context, e2e_base_url)
+    page.select_option("#planTarget", uye_id)
 
     page.reload()
-    page.wait_for_function("window.currentProfile && window.currentProfile.aile_uyeleri.length === 1")
+    page.wait_for_function("window.currentProfile && window.currentProfile.aile_uyeleri.length >= 1")
     page.wait_for_function("window.ChatWidget && document.querySelector('[data-cm-header-context]')")
     istekler = _sohbet_taklidi(page)
 
     for secici in SECICILER:
-        assert page.locator(secici).input_value() == "member-ece", secici
+        assert page.locator(secici).input_value() == uye_id, secici
     assert page.locator("[data-cm-header-context]").inner_text() == "Ece için"
     page.evaluate("switchTab('plan')")
     page.locator("[data-cm-assistant-launcher]").click()
     _gonder(page, "Merhaba")
-    assert istekler[-1]["kimin_icin"] == "member-ece"
+    assert istekler[-1]["kimin_icin"] == uye_id
     assert runtime_errors == []
 
 
-def test_gecersiz_saklanan_hedef_kendime_duser_sunucu_yine_cozer(authenticated_page) -> None:
+def test_gecersiz_saklanan_hedef_kendime_duser_sunucu_yine_cozer(authenticated_page, e2e_base_url: str) -> None:
     """İstemci hedefi güvenlik kararı değil: bayat/sahte kimlik seçiciye girmez, `kendim`e düşer. Sunucu tarafı
     (başkasının/geçersiz kimlik) ayrıca sunucuda çözülür; burada istemcinin onu doğrulama sanmadığı sınanır."""
-    page, _context, runtime_errors, _user = authenticated_page
-    _uye_ekle(page)
+    page, context, runtime_errors, _user = authenticated_page
+    _uye_ekle(page, context, e2e_base_url)
     page.evaluate(
         "() => { const k = Object.keys(localStorage).find(x => x.startsWith('cm_target_') && x.endsWith('_aktif'));"
         " localStorage.setItem(k || ('cm_target_' + window.AuthManager.getUser().telefon + '_aktif'), 'member-baskasi'); }"

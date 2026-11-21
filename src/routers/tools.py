@@ -43,7 +43,7 @@ from src.agent_state import create_initial_state
 from src.governance.events import make_event
 from src.grocery.health import assess_item_health
 from src.grocery.profile import grocery_profile_facts
-from src.profile_context import ResolvedProfileSnapshot, resolve_profile_snapshot
+from src.profile_context import HedefBulunamadi, ResolvedProfileSnapshot, resolve_profile_snapshot
 from src.medical_knowledge.medication_rules import kural_metni
 from src.medical_knowledge.safety_checker import check_medication_food_safety, medication_safety_events
 from src.quality.rule_engine import RuleEngine
@@ -578,20 +578,15 @@ async def feedback(
 ):
     try:
         snapshot = resolve_profile_snapshot(telefon, req.kimin_icin, db=db)
+    except HedefBulunamadi:
+        raise
     except HTTPException:
         raise HTTPException(status_code=400, detail="Geri bildirim icin gecerli bir profil secin.")
 
     mesaj = f"Bu yemek tercih edilmedi: {req.yemek_adi}"
     bg_tasks.add_task(_geri_bildirimi_hafizaya_ekle, telefon, snapshot.memory_namespace, mesaj)
-    bg_tasks.add_task(
-        etkilesim_logla,
-        telefon,
-        snapshot.target_name,
-        "Yemek Geri Bildirimi",
-        req.yemek_adi,
-        "Kaydedildi",
-        json.dumps(snapshot.history_metadata(), ensure_ascii=False),
-    )
+    bg_tasks.add_task(etkilesim_logla, telefon, snapshot.target_name, "Yemek Geri Bildirimi", req.yemek_adi, "Kaydedildi",
+                      json.dumps(snapshot.history_metadata(), ensure_ascii=False))
     return {"success": True, "message": "Geri bildiriminiz kaydedildi."}
 
 
@@ -601,11 +596,10 @@ async def weekly_plan(request: Request, req: HaftalikPlanRequest, bg_tasks: Back
     set_llm_context(feature="weekly_plan", account_id=telefon)
     try:
         snapshot = resolve_profile_snapshot(telefon, req.kimin_icin, db=db)
-    except HTTPException as e:
-        return JSONResponse(
-            status_code=400,
-            content={"ok": False, "error": {"code": "PROFILE_MISSING", "message": "Haftalık plan oluşturmak için önce profil bilgilerinizi tamamlamalısınız."}}
-        )
+    except HedefBulunamadi:
+        raise
+    except HTTPException:
+        return JSONResponse(status_code=400, content={"ok": False, "error": {"code": "PROFILE_MISSING", "message": "Haftalık plan oluşturmak için önce profil bilgilerinizi tamamlamalısınız."}})
 
     profil_ozeti = snapshot.profile_summary
     gecmis = await run_in_threadpool(hafizadakini_getir, snapshot.memory_namespace, "yemek", 10)
@@ -759,6 +753,8 @@ async def weekly_plan_saved(
     Görev 72 K5: meals are re-decided with today's rules (`kayitli_plan_denetimi`; no LLM, record never rewritten)."""
     try:
         snapshot = resolve_profile_snapshot(telefon, kimin_icin, db=db)
+    except HedefBulunamadi:
+        raise
     except HTTPException:
         return {"ok": True, "saved": None}
     saved = artifact_getir(telefon, snapshot.target_key, "weekly_plan", conn=db)
@@ -817,6 +813,8 @@ async def shopping_list_saved(
     plan is reported as stale instead of shown."""
     try:
         snapshot = resolve_profile_snapshot(telefon, kimin_icin, db=db)
+    except HedefBulunamadi:
+        raise
     except HTTPException:
         return {"success": True, "saved": None}
     saved = artifact_getir(telefon, snapshot.target_key, "budget_report", conn=db)
@@ -1242,6 +1240,8 @@ async def plan_action(request: Request, req: PlanActionRequest, bg_tasks: Backgr
     try:
         snapshot = resolve_profile_snapshot(telefon, req.kimin_icin, db=db)
         kisit_metni = llm_kisit_metni(snapshot)  # T3-F2: ham profil değil kısıt özeti
+    except HedefBulunamadi:
+        raise
     except HTTPException:
         return JSONResponse(status_code=400, content={"success": False, "detail": "Profil bulunamadı."})
 

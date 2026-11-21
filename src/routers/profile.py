@@ -31,7 +31,7 @@ from src.db.meal_status import (
     plan_ref,
     uyum_ozeti,
 )
-from src.profile_context import resolve_profile_snapshot
+from src.profile_context import HedefBulunamadi, resolve_profile_snapshot
 from src.verified_recipes import guvenli_dogrulanmis_tarif, guvenli_tarif_cozucu
 from src.db.goals import hedef_getir_db, hedef_kaydet_db
 from src.budget.durum import dongu_durumlari, dongu_tarihi, ogun_degerleri
@@ -485,6 +485,8 @@ def _miktarsiz(malzeme: str) -> str:
 def _kayitli_plan(telefon: str, kimin_icin: str, db: sqlite3.Connection):
     try:
         snapshot = resolve_profile_snapshot(telefon, kimin_icin, db=db)
+    except HedefBulunamadi:
+        raise
     except HTTPException:
         raise HTTPException(status_code=404, detail=ONCE_PROFIL_OLUSTUR)
     kayit = artifact_getir(telefon, snapshot.target_key, "weekly_plan", conn=db)

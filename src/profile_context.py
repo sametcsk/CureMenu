@@ -13,7 +13,7 @@ from fastapi import HTTPException
 
 from src.database import profil_getir_db
 from src.memory import build_memory_namespace
-from src.messages import PROFIL_BULUNAMADI, PROFIL_GEREKLI
+from src.messages import HEDEF_BULUNAMADI, HEDEF_BULUNAMADI_KODU, PROFIL_BULUNAMADI, PROFIL_GEREKLI
 from src.models import AileUyesi, KullaniciProfili
 from src.privacy.llm_context import llm_icin_maskele, uye_etiketi, uye_etiketleri
 from src.profil_utils import aile_profil_ozeti_olustur, profil_ozeti_olustur
@@ -25,6 +25,46 @@ from src.target_resolution import (
 NETLESTIRME_SECENEKLERI = "netlestirme_secenekleri"
 BEKLEYEN_SECIM_KAYNAGI = "pending_choice"
 CIPLAK_AD_KAYNAGI = "bare_name"  # Görev 84 A1-3: bekleyen soru yok, mesaj yalnız bir seçenek etiketi
+
+
+class HedefBulunamadi(HTTPException):
+    """Görev 84 A2: `kimin_icin` / `client_hint` oturumdaki hesabın kendi üyesi değil (yabancı/silinmiş/olmayan).
+
+    `HTTPException` (404) alt sınıfıdır; `api.py` bunu tek biçim 404 `{"code": "HEDEF_BULUNAMADI", "detail": ...}`
+    olarak döndürür (üye varlığı sızmaz).
+    """
+
+    def __init__(self) -> None:
+        super().__init__(status_code=404, detail={"code": HEDEF_BULUNAMADI_KODU, "detail": HEDEF_BULUNAMADI})
+
+
+def _profil_yok_hatasi(requested_target: str) -> None:
+    if str(requested_target or "kendim").strip() not in ("", "kendim", "aile"):
+        raise HedefBulunamadi()
+    raise HTTPException(status_code=404, detail=PROFIL_BULUNAMADI)
+
+
+def _hedef_sahip_mi(profile: KullaniciProfili, requested_target: str) -> None:
+    """Hedef kimliği oturumdaki hesabın kendi ana/aile üyesi değilse `HedefBulunamadi` fırlatır."""
+    target = str(requested_target or "kendim").strip() or "kendim"
+    if target in ("kendim", "aile"):
+        return
+    main = profile.ana_kullanici
+    if target.startswith("multi:"):
+        ids = parse_multi_key(target)
+        if len(ids) < 2:
+            raise HedefBulunamadi()
+        for cid in ids:
+            if cid == "kendim" or (main is not None and cid == main.id):
+                continue
+            if not any(item.id == cid for item in profile.aile_uyeleri):
+                raise HedefBulunamadi()
+        return
+    if main is not None and target == main.id:
+        return
+    folded = _fold_profile_key(target)
+    if not any(item.id == target or _fold_profile_key(item.ad) == folded for item in profile.aile_uyeleri):
+        raise HedefBulunamadi()
 
 
 def _dedupe(values: list[str]) -> tuple[str, ...]:
@@ -167,6 +207,7 @@ class ResolvedProfileSnapshot:
 
 
 def _resolve_members(profile: KullaniciProfili, requested_target: str) -> tuple[list[AileUyesi], str, str, str, str, str | None]:
+    _hedef_sahip_mi(profile, requested_target)
     target = str(requested_target or "kendim").strip()
     if target == "aile":
         members = profile.tum_uyeler()
@@ -302,7 +343,7 @@ def resolve_profile_snapshot(
     """
     profile = profil_getir_db(kimlik, conn=db)
     if profile is None:
-        raise HTTPException(status_code=404, detail=PROFIL_BULUNAMADI)
+        _profil_yok_hatasi(requested_target)
     return resolve_profile_snapshot_from_profile(kimlik, profile, requested_target)
 
 
@@ -328,7 +369,8 @@ def resolve_target_snapshot(
     """
     profile = profil_getir_db(kimlik, conn=db)
     if profile is None:
-        raise HTTPException(status_code=404, detail=PROFIL_BULUNAMADI)
+        _profil_yok_hatasi(client_hint)
+    _hedef_sahip_mi(profile, client_hint)
     resolution = resolve_target_from_message(profile, message, client_hint, previous_target)
     if resolution.needs_clarification:
         return None, resolution
@@ -364,7 +406,8 @@ async def resolve_target_snapshot_ayristirarak(
 
     profile = profil_getir_db(kimlik, conn=db)
     if profile is None:
-        raise HTTPException(status_code=404, detail=PROFIL_BULUNAMADI)
+        _profil_yok_hatasi(client_hint)
+    _hedef_sahip_mi(profile, client_hint)
     secim = secenek_cevabi(profile, message, set(bekleyen[1]), BEKLEYEN_SECIM_KAYNAGI) if bekleyen else None
     if secim is not None and not secim.needs_clarification:
         asil = bekleyen[0]

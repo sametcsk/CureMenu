@@ -382,7 +382,7 @@ window.addEventListener('cm:target-changed', event => {
         const select = document.getElementById(id);
         if (select && select.value !== target && Array.from(select.options).some(o => o.value === target)) select.value = target;
     });
-    if (source === 'profil') return;
+    if (source === 'profil' || source === 'hedef_sifirlandi') return;
     window.WeeklyPlanManager?.loadExistingPlan?.();
     window.loadLabHistory?.();
     window.loadFridgeHistory?.();

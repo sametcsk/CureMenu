@@ -566,6 +566,15 @@ def test_curebot_upload_menu_fridge_and_qr_fallback(authenticated_page) -> None:
         )
 
     page.route("**/api/chat", chat_stream)
+    # Sahte istemci üyeleri (member-ece/mert/ayse) DB'de yok; Görev 84 A2 404 dönmesin diye yalnız onlar taklit edilir.
+    page.route(
+        "**/api/weekly-plan/saved*",
+        lambda route: _json(route, {"ok": True, "saved": None}) if "member-" in route.request.url else route.continue_(),
+    )
+    page.route(
+        "**/api/media*",
+        lambda route: _json(route, {"success": True, "media": None}) if "member-" in route.request.url else route.continue_(),
+    )
     page.route(
         "**/api/clinical-decisions/e2e-chat-decision",
         lambda route: _json(
