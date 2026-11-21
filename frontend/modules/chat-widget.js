@@ -843,7 +843,9 @@ window.ChatWidget = {
         const style = document.createElement("style");
         style.id = "cm-assistant-style";
         style.textContent = `
-            .cm-assistant-root { position: fixed; right: 22px; bottom: 22px; z-index: 160; font-family: Inter, sans-serif; color: #102033; }
+            .cm-assistant-root { position: fixed; right: 22px; bottom: 22px; z-index: 190; font-family: Inter, sans-serif; color: #102033; }
+            /* Görev 84 A2: açık bir modal varken kapalı FAB tüm ekran boyutlarında gizlenir (Kapat düğmesini örtmez). */
+            body:has(.fixed.inset-0:not(.hidden)) .cm-assistant-root:not([data-open="true"]) { display: none; }
             .cm-geri-bildirim { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #526762; padding: 2px 4px; }
             .cm-geri-bildirim button { border: 1px solid #c9d6d3; background: #fff; border-radius: 999px; min-height: 32px; padding: 4px 10px; font-size: 13px; color: #243b38; cursor: pointer; }
             .cm-geri-bildirim button:hover { background: #e9f7f4; border-color: #005c55; }
@@ -923,8 +925,6 @@ window.ChatWidget = {
                 .cm-assistant-panel { right: -2px; bottom: 76px; width: calc(100vw - 24px); height: min(620px, calc(100vh - 184px)); }
                 .cm-assistant-launcher { width: 58px; height: 58px; border-radius: 16px; }
                 .cm-assistant-message.bot { max-width: 96%; padding: 13px; }
-                /* Görev 28-2: açık bir modal varken (profil formu, ekleme vb.) yüzen düğme birincil düğmeleri örtmesin */
-                body:has(.fixed.inset-0:not(.hidden)) .cm-assistant-root:not([data-open="true"]) { display: none; }
             }
         `;
         document.head.appendChild(style);

@@ -262,12 +262,12 @@
   }
   function tableRows(rows, keys, headers) {
     if (!rows || !rows.length) return '<p class="status">Veri yok.</p>';
-    return `<table><thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>` +
-      rows.map(r => `<tr>${keys.map(k => `<td>${esc(r[k])}</td>`).join('')}</tr>`).join('') + '</tbody></table>';
+    return `<div style="overflow-x:auto;max-width:100%"><table><thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>` +
+      rows.map(r => `<tr>${keys.map(k => `<td>${esc(r[k])}</td>`).join('')}</tr>`).join('') + '</tbody></table></div>';
   }
   function dictRows(obj) {
     const entries = Object.entries(obj || {});
     if (!entries.length) return '<p class="status">Veri yok.</p>';
-    return `<table><tbody>${entries.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table>`;
+    return `<div style="overflow-x:auto;max-width:100%"><table><tbody>${entries.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>`;
   }
 })();

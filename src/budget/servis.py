@@ -24,7 +24,7 @@ from src.db.budget import (
 )
 from src.db.macros import makro_ozeti_db
 from src.privacy.redaction import redact_text
-from src.db.meal_status import plan_ogun_yuvalari, tarihli_durumlar_getir_db
+from src.db.meal_status import kopya_degerleri, plan_ogun_yuvalari, tarihli_durumlar_getir_db
 from src.quality.metabolic import KaloriSinirlari
 
 
@@ -56,18 +56,41 @@ class Baglam:
     simdi: Callable[[], datetime] = saat.simdi
 
 
-def gun_durumu(b: Baglam, tarih: date) -> dict[str, Any]:
-    hedef = gunluk_hedef(b.uye, b.kalori_sinirlari, override_getir_db(b.account_id, b.target_key, conn=b.db))
+def gun_durumu(
+    b: Baglam,
+    tarih: date,
+    *,
+    hedef: dict[str, Any] | None = None,
+    planlanan_gerekli: bool = True,
+    satirlar: list[dict[str, Any]] | None = None,
+    yuvalar: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    if hedef is None:
+        hedef = gunluk_hedef(b.uye, b.kalori_sinirlari, override_getir_db(b.account_id, b.target_key, conn=b.db))
     iso = tarih.isoformat()
+    if satirlar is None:
+        satirlar = tarihli_durumlar_getir_db(b.account_id, b.target_key, iso, conn=b.db)
     ogunler: list[dict[str, Any]] = []
     gun = gun_indeksi(b.plan, tarih) if b.plan else None
     if gun is not None and b.plan_ref:
-        porsiyonlar = porsiyonlar_getir_db(b.account_id, b.target_key, b.plan_ref, iso, conn=b.db)
-        ogunler = ogun_degerleri(plan_ogun_yuvalari(b.plan), gun, {}, porsiyonlar, b.tarif_cozucu)
+        tum_yuvalar = yuvalar if yuvalar is not None else plan_ogun_yuvalari(b.plan)
+        if planlanan_gerekli:
+            porsiyonlar = porsiyonlar_getir_db(b.account_id, b.target_key, b.plan_ref, iso, conn=b.db)
+            ogunler = ogun_degerleri(tum_yuvalar, gun, {}, porsiyonlar, b.tarif_cozucu)
+        else:
+            # haftalik_ozet planlanan_kalan kullanmaz; yalnız kopyası eksik eski "yedim" satırları canlı tarif gerektirir.
+            eksik_ogunler = {
+                s["ogun"]
+                for s in satirlar
+                if s.get("durum") == "yedim" and s.get("plan_ref") == b.plan_ref and kopya_degerleri(s) is None
+            }
+            if eksik_ogunler:
+                porsiyonlar = porsiyonlar_getir_db(b.account_id, b.target_key, b.plan_ref, iso, conn=b.db)
+                secili = [y for y in tum_yuvalar if y["gun"] == gun and y["ogun"] in eksik_ogunler]
+                ogunler = ogun_degerleri(secili, gun, {}, porsiyonlar, b.tarif_cozucu)
     # İşaretler TARİHLE okunur (her plandan): "yedim" kopyası plandaki canlı değerin yerine geçer, böylece
     # plan değişse/yeniden üretilse de geçmiş gün değişmez. Tarihsiz eski kayıtlar buraya hiç girmez.
-    ogunler = kopyali_ogunler(ogunler, tarihli_durumlar_getir_db(b.account_id, b.target_key, iso, conn=b.db),
-                              b.plan_ref, gun)
+    ogunler = kopyali_ogunler(ogunler, satirlar, b.plan_ref, gun)
     # Görev 29: eski `budget_habits` kayıtları hesaba GİRMEZ (kullanıcı artık göremez/silemez); tablo yalnız dışa aktarma/silme için durur.
     yerlesen: list[dict[str, Any]] = []
     reddedilen: list[dict[str, Any]] = []
@@ -136,5 +159,26 @@ def oneriyi_uygula(b: Baglam, oneri_id: str) -> dict[str, Any]:
     return {"uygulandi": True, "tur": kayit["tur"], "degisiklikler": degisiklikler}
 
 
-def hafta(b: Baglam, bugun: date) -> dict[str, Any]:
-    return haftalik_ozet([gun_durumu(b, bugun - timedelta(days=i)) for i in range(6, -1, -1)])
+def hafta(b: Baglam, bugun: date, *, gun_sayisi: int = 7) -> dict[str, Any]:
+    hedef = gunluk_hedef(b.uye, b.kalori_sinirlari, override_getir_db(b.account_id, b.target_key, conn=b.db))
+    tarihler = [bugun - timedelta(days=i) for i in range(gun_sayisi - 1, -1, -1)]
+    yuvalar = plan_ogun_yuvalari(b.plan) if b.plan else []
+    satir_haritasi = {t: tarihli_durumlar_getir_db(b.account_id, b.target_key, t.isoformat(), conn=b.db) for t in tarihler}
+    if b.plan and b.plan_ref and hasattr(b.tarif_cozucu, "on_yukle"):
+        yuva_haritasi = {(y["gun"], y["ogun"]): y["ad"] for y in yuvalar}
+        eksik_adlar: list[str] = []
+        for t in tarihler:
+            gun = gun_indeksi(b.plan, t)
+            if gun is None:
+                continue
+            for s in satir_haritasi[t]:
+                if s.get("durum") == "yedim" and s.get("plan_ref") == b.plan_ref and kopya_degerleri(s) is None:
+                    ad = yuva_haritasi.get((gun, s["ogun"]))
+                    if ad:
+                        eksik_adlar.append(ad)
+        if eksik_adlar:
+            b.tarif_cozucu.on_yukle(eksik_adlar)
+    return haftalik_ozet([
+        gun_durumu(b, t, hedef=hedef, planlanan_gerekli=False, satirlar=satir_haritasi[t], yuvalar=yuvalar)
+        for t in tarihler
+    ])

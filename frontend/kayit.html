@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CureMenu - Kayıt Ol ve Profil</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg"/>
     <script src="/static/vendor/tailwind-3.4.17.js"></script>
     <link href="/static/vendor/fonts.css" rel="stylesheet"/>
 <script>
@@ -42,11 +43,17 @@
             width: 100%;
             border: 1px solid #dce5e8;
             border-radius: 8px;
-            background: white;
+            background-color: white;
             padding: 12px 14px;
             color: #102033;
             outline: none;
             transition: 160ms ease;
+        }
+        select.input-field {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            padding-right: 2.5rem;
         }
         .input-field:focus {
             border-color: #005c55;
@@ -104,7 +111,7 @@
                         <span class="material-symbols-outlined text-[18px]">arrow_back</span>
                         Ana sayfa
                     </a>
-                    <a href="/giris" class="text-sm font-bold text-muted hover:text-primary">Güven & Hakkında</a>
+                    <a href="/guven" class="text-sm font-bold text-muted hover:text-primary">Güven & Hakkında</a>
                 </div>
 
                 <div class="rounded-lg border border-line bg-white p-5 shadow-soft md:p-7">
