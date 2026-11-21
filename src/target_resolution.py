@@ -124,6 +124,9 @@ class TargetResolution:
     not_turu: str = ""          # Görev 67: "" | "self_secili" (açık ben, seçili başka) | "en_siki" (örtük ben + seçili)
     secili_etiket: str = ""     # not için seçili kişinin etiketi (yalnız kullanıcıya; log/telemetriye yazılmaz)
     secenekler: tuple[tuple[str, str], ...] = ()  # Görev 72 K1: netleştirmenin hızlı yanıt seçenekleri (kimlik, etiket)
+    # Görev 84 A1-1: "en_siki" birleşiminin (seçili + kendim) YALNIZ o tura ait olduğunu söyler; sonraki turun hedef
+    # sürekliliği birleşimi değil bu seçili hedefi taşır. Birleşim değilse boş.
+    secili_kimlik: str = ""
 
 
 def multi_key(ids: list[str]) -> str:
@@ -912,7 +915,7 @@ def _deterministik(
             return replace(secili, source="message_self_implicit")  # seçili küme konuşanı zaten kapsıyor
         return replace(
             _multi(profile, [SELF_CANONICAL, *secili.member_ids], "message_self_implicit"),
-            not_turu="en_siki", secili_etiket=secili.target_label,
+            not_turu="en_siki", secili_etiket=secili.target_label, secili_kimlik=secili.target,
         )
 
     # 9) Bare plural group ("bize", "ikimize") with no explicit set: honor an

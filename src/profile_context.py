@@ -117,6 +117,9 @@ class ResolvedProfileSnapshot:
     # Görev 72 K2: hesabın tüm kişi adları (veri) — besin çıkarımında kişi aralıklarını ayırmak için. LLM'e, günlüğe,
     # state/history payload'ına girmez.
     kisi_adlari: tuple[str, ...] = ()
+    # Görev 84 A1-1: "seçili + kendim" birleşimi turunda sonraki turun hedef sürekliliği (birleşim değil seçili kişi).
+    # Yalnız birleşim turlarında dolu; günlük metadata'sına `target_devam` olarak yazılır.
+    devam_hedefi: str = ""
 
     @property
     def memory_namespace(self) -> str:
@@ -142,6 +145,7 @@ class ResolvedProfileSnapshot:
             "target_name": self.target_name,
             "target_scope": self.target_scope,
             "profile_fingerprint": self.profile_fingerprint,
+            **({"target_devam": self.devam_hedefi} if self.devam_hedefi else {}),
         }
 
     def state_payload(self) -> dict[str, Any]:
@@ -328,8 +332,14 @@ def resolve_target_snapshot(
     resolution = resolve_target_from_message(profile, message, client_hint, previous_target)
     if resolution.needs_clarification:
         return None, resolution
-    snapshot = resolve_profile_snapshot_from_profile(kimlik, profile, resolution.target)
+    snapshot = _devamli(resolve_profile_snapshot_from_profile(kimlik, profile, resolution.target), resolution)
     return snapshot, resolution
+
+
+def _devamli(snapshot: ResolvedProfileSnapshot, resolution: TargetResolution) -> ResolvedProfileSnapshot:
+    """Görev 84 A1-1: "seçili + kendim" birleşimi yalnız o turun hedefidir; günlüğe seçili kişi devam hedefi olarak
+    yazılır, böylece sonraki tur birleşimi sürdürmez (G1: birleşim o tur aynen kurulur)."""
+    return replace(snapshot, devam_hedefi=resolution.secili_kimlik) if resolution.secili_kimlik else snapshot
 
 
 async def resolve_target_snapshot_ayristirarak(
@@ -367,7 +377,7 @@ async def resolve_target_snapshot_ayristirarak(
     resolution = resolve_target_from_message(profile, message, client_hint, previous_target, ayristirma=ayristirma)
     if resolution.needs_clarification:
         return None, replace(resolution, secenekler=tuple(netlestirme_secenekleri(profile, resolution))), ayristirma
-    return resolve_profile_snapshot_from_profile(kimlik, profile, resolution.target), resolution, ayristirma
+    return _devamli(resolve_profile_snapshot_from_profile(kimlik, profile, resolution.target), resolution), resolution, ayristirma
 
 
 def netlestirme_secenekleri(profile: KullaniciProfili, resolution: TargetResolution) -> list[tuple[str, str]]:
@@ -401,6 +411,8 @@ def onceki_curebot_hedefi(logs: list[dict]) -> str | None:
         if item.get("sayfa") != "CureBot":
             continue
         metadata = log_metadata(item)
+        if devam := str(metadata.get("target_devam") or "").strip():  # Görev 84 A1-1: birleşim turu → seçili kişi
+            return devam
         scope = str(metadata.get("target_scope") or "").strip()
         target_id = str(metadata.get("target_id") or "").strip()
         if not scope or not target_id:
