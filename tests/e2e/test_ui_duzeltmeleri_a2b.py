@@ -195,3 +195,98 @@ def test_action_modal_kapat_butonu_fab_altinda_kalmaz(authenticated_page) -> Non
     page.locator('#actionModal button.btn-secondary[data-weekly-action="close"]').click()
     page.wait_for_selector("#actionModal.hidden", state="attached")
     assert runtime_errors == []
+
+
+def test_modalsiz_ekranlarda_fab_gorunur_masaustu_ve_mobil(authenticated_page) -> None:
+    """Hiçbir modal açık değilken FAB dashboard (bütçe kartı dahil), plan ve profil sekmelerinde görünür ve tıklanabilir."""
+    page, _context, runtime_errors, _user = authenticated_page
+    page.wait_for_function("window.ChatWidget && document.querySelector('[data-cm-assistant-launcher]')")
+
+    def _fab_gorunur_ve_ustte() -> bool:
+        return bool(
+            page.evaluate(
+                """() => {
+                    const btn = document.querySelector('[data-cm-assistant-launcher]');
+                    if (!btn) return false;
+                    const cs = getComputedStyle(btn);
+                    if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+                    const r = btn.getBoundingClientRect();
+                    if (r.width <= 0 || r.height <= 0) return false;
+                    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                    return Boolean(hit && (hit === btn || btn.contains(hit)));
+                }"""
+            )
+        )
+
+    for vp in ({"width": 1280, "height": 800}, {"width": 390, "height": 844}):
+        page.set_viewport_size(vp)
+        for sekme in ("dashboard", "plan", "profile"):
+            page.evaluate(f"switchTab('{sekme}')")
+            page.wait_for_timeout(120)
+            if sekme == "dashboard":
+                # Bütçe bölümü Ana Sayfa (dashboard) sekmesinde yer alır; onun üzerinde de FAB görünür kalmalı.
+                page.evaluate("document.getElementById('budgetCard')?.scrollIntoView({block:'center'})")
+                page.wait_for_timeout(80)
+            assert _fab_gorunur_ve_ustte() is True, f"FAB gizli veya örtülü: vp={vp}, sekme={sekme}"
+    assert runtime_errors == []
+
+
+def test_buzdolabi_gecmis_yarisi_ikinci_yuklemeyi_ve_hatayi_ezmez(authenticated_page) -> None:
+    """Kök neden (a2b E2E): yavaş /api/history yanıtı ne ikinci taramayı kilitlemeli ne de hata sonucunu silmeli."""
+    page, _context, runtime_errors, _user = authenticated_page
+    page.wait_for_function("window.MenuScanner")
+
+    def yavas_gecmis(route) -> None:
+        page.wait_for_timeout(800)
+        route.fulfill(
+            status=200,
+            content_type="application/json",
+            body=json.dumps({"success": True, "loglar": [], "has_more": False}),
+        )
+
+    page.route("**/api/history**", yavas_gecmis)
+    page.route(
+        "**/api/fridge-scan",
+        lambda route: route.fulfill(
+            status=200,
+            content_type="application/json",
+            body=json.dumps(
+                {
+                    "success": True,
+                    "malzemeler": "Yumurta, domates",
+                    "tarif": "E2E sebzeli omlet",
+                    "recipe_ingredients": ["yumurta", "domates"],
+                }
+            ),
+        ),
+    )
+
+    page.evaluate("switchTab('buzdolabi')")
+    page.set_input_files(
+        "#fridgeImageInput",
+        {"name": "fridge.png", "mimeType": "image/png", "buffer": b"fake-png"},
+    )
+    page.locator("#fridgeScanResult").get_by_text("E2E sebzeli omlet").wait_for(timeout=5000)
+    page.locator("#fridgeHistoryList").get_by_text("Fotoğrafı ve tarifi aç").wait_for(timeout=5000)
+
+    # /api/history hâlâ 800ms gecikmeyle uçuşta iken hemen ikinci (hatalı) yükleme yapılır.
+    page.unroute("**/api/fridge-scan")
+    page.route(
+        "**/api/fridge-scan",
+        lambda route: route.fulfill(
+            status=400,
+            content_type="application/json",
+            body=json.dumps({"detail": "E2E gecersiz buzdolabi gorseli."}),
+        ),
+    )
+    page.set_input_files(
+        "#fridgeImageInput",
+        {"name": "broken.jpg", "mimeType": "image/jpeg", "buffer": b"not-an-image"},
+    )
+    page.locator("#fridgeScanResult").get_by_text("E2E gecersiz buzdolabi gorseli.").wait_for(timeout=5000)
+    # Eski /api/history yanıtı döndükten sonra bile hata mesajı silinmemeli.
+    page.wait_for_timeout(1000)
+    assert page.locator("#fridgeScanResult").get_by_text("E2E gecersiz buzdolabi gorseli.").is_visible()
+    assert runtime_errors == []
+
+

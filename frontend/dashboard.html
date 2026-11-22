@@ -101,7 +101,7 @@ body{
 .is-collapsed .sidebar-bottom-link { justify-content: center; padding: 0; }
 header button[onclick="openCureBotWidget()"]{display:none!important}
 select{-webkit-appearance:none;-moz-appearance:none;appearance:none;padding-right:2.5rem!important}
-.fixed.inset-0:not(.hidden){display:flex}
+[data-modal]:not(.hidden){display:flex}
 </style>
 </head>
 <body>
@@ -352,7 +352,7 @@ select{-webkit-appearance:none;-moz-appearance:none;appearance:none;padding-righ
 </main>
 </div>
 
-<div class="hidden fixed inset-0 z-[100] items-center justify-center p-4" id="addModal">
+<div class="hidden fixed inset-0 z-[100] items-center justify-center p-4" id="addModal" data-modal="true">
 <div class="absolute inset-0 bg-on-background/50 backdrop-blur-sm" onclick="document.getElementById('addModal').classList.add('hidden')"></div>
 <div class="card relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden">
 <div class="flex items-center justify-between border-b border-outline-variant p-5"><h3 id="addModalTitle" class="font-display text-2xl font-bold">Yeni kişi ekle</h3><button onclick="document.getElementById('addModal').classList.add('hidden')" class="btn-icon"><span class="material-symbols-outlined">close</span></button></div>
@@ -379,7 +379,7 @@ select{-webkit-appearance:none;-moz-appearance:none;appearance:none;padding-righ
 </div>
 </div>
 
-<div class="hidden fixed inset-0 z-[110] items-center justify-center p-4" id="onboardingModal">
+<div class="hidden fixed inset-0 z-[110] items-center justify-center p-4" id="onboardingModal" data-modal="true">
 <div class="absolute inset-0 bg-on-background/60 backdrop-blur-sm"></div>
 <div class="card relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden">
 <div class="flex items-start justify-between gap-4 border-b border-outline-variant bg-primary-container p-5"><div><h3 class="font-display text-2xl font-bold text-primary">CureMenu'ye hoş geldin</h3><p class="mt-1 text-sm text-on-surface-variant">Birkaç bilgiyle önerileri daha dikkatli hale getirebiliriz.</p></div><button onclick="document.getElementById('onboardingModal').classList.add('hidden')" class="btn-icon text-primary"><span class="material-symbols-outlined">close</span></button></div>
@@ -408,7 +408,7 @@ select{-webkit-appearance:none;-moz-appearance:none;appearance:none;padding-righ
 </div>
 </div>
 
-<div class="hidden fixed inset-0 z-[120] items-center justify-center p-4" id="decisionTimelineModal">
+<div class="hidden fixed inset-0 z-[120] items-center justify-center p-4" id="decisionTimelineModal" data-modal="true">
 <div class="absolute inset-0 bg-on-background/60 backdrop-blur-sm" onclick="window.GovernanceDashboard.closeDecisionTimeline()"></div>
 <div class="card relative flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden">
 <div class="flex items-start justify-between gap-4 border-b border-outline-variant p-5"><div><h3 class="font-display text-2xl font-bold">Klinik karar adımları</h3><p class="mt-1 text-sm text-on-surface-variant">Yanıtın hangi kontrollerden geçtiğini gösterir.</p></div><button type="button" onclick="window.GovernanceDashboard.closeDecisionTimeline()" class="btn-icon"><span class="material-symbols-outlined">close</span></button></div>
@@ -417,7 +417,7 @@ select{-webkit-appearance:none;-moz-appearance:none;appearance:none;padding-righ
 </div>
 
 <!-- Plan Aksiyon (Tarif ve Alternatif) Modalı -->
-<div class="hidden fixed inset-0 z-[120] items-center justify-center p-4" id="actionModal">
+<div class="hidden fixed inset-0 z-[120] items-center justify-center p-4" id="actionModal" data-modal="true">
 <div class="absolute inset-0 bg-on-background/60 backdrop-blur-sm" data-weekly-action="close"></div>
 <div class="card relative flex h-[90vh] w-[95vw] max-w-none flex-col overflow-hidden">
 <div class="flex items-start justify-between gap-4 border-b border-outline-variant p-5">
@@ -459,15 +459,15 @@ select{-webkit-appearance:none;-moz-appearance:none;appearance:none;padding-righ
 <script src="/static/modules/ui-utils.js"></script>
 <script src="/static/modules/auth-manager.js"></script>
 <script src="/static/modules/analytics.js?v=1"></script>
-<script src="/static/modules/chat-widget.js?v=28"></script>
+<script src="/static/modules/chat-widget.js?v=29"></script>
 <script src="/static/modules/chat-governance-panel.js?v=12"></script>
 <script src="/static/modules/weekly-plan-manager.js?v=21"></script>
-<script src="/static/modules/smart-grocery.js?v=14"></script>
+<script src="/static/modules/smart-grocery.js?v=15"></script>
 <script src="/static/modules/weekly-actions.js?v=2"></script>
 <script src="/static/modules/profile-goals.js?v=12"></script>
 <script src="/static/modules/profile-family-manager.js?v=23"></script>
 <script src="/static/modules/profile-privacy.js?v=3"></script>
-<script src="/static/modules/menu-scanner.js?v=18"></script>
+<script src="/static/modules/menu-scanner.js?v=19"></script>
 <script src="/static/modules/lab-upload.js?v=16"></script>
 <script src="/static/modules/governance-dashboard.js"></script>
 <script src="/static/modules/goal-card.js?v=1"></script>
