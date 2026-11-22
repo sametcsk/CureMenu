@@ -114,22 +114,26 @@ def test_cikisi_denetle_kbh_kural_besini_onerisini_balona_gecirmez(monkeypatch, 
     snap = _sentetik_snap(hastaliklar=["kronik böbrek hastalığı"])
     tg = cg.tur_baslat(snap, "Kahvaltı öner", [])
     son, kartlar, _ = asyncio.run(cg.cikisi_denetle(tg, taslak))
-    assert son == cg.CIKIS_GUVENLI_DEGIL
+    assert son == cg.CIKIS_KBH_ONERI_ENGEL
     assert besin not in son.casefold()
     assert any(k.karar == EMIN_DEGIL for k in kartlar)
 
 
 def test_saf_kbh_sahte_llm_elma_onerisi_uretim_karariyla_engellenir_sorulan_kart_kalir(monkeypatch):
-    """İş 3 merge öncesi (madde 1): saf KBH profilinde sahte LLM 'elma' önerir → uretim_karari engeller,
-    balonda öneri yok (nötr yönlendirme), kullanıcının sorduğu besinin kartı aynen kalır."""
+    """İş 3 merge öncesi (madde 1) + İş 4 ek kontrol: saf KBH profilinde sahte LLM 'elma' önerir →
+    uretim_karari engeller, mesaj nedeni açıkça söyler (evre/tahlil/diyetisyen), sorulan besinin kartı kalır."""
     taslak = "Bunun yerine elma deneyebilirsin."
     _ayristirici(monkeypatch, tablo_ayristirici({taslak: _taslak(oge("elma", (), "oneriliyor"))}))
     monkeypatch.setattr(cg, "_yeniden_yaz", lambda cevap, ogeler: cevap)
     snap = _sentetik_snap(hastaliklar=["kronik böbrek hastalığı"])
     tg = cg.tur_baslat(snap, "Muz yerine ne yiyebilirim?", [])
     son, kartlar, _ = asyncio.run(cg.cikisi_denetle(tg, taslak))
-    assert son == cg.CIKIS_GUVENLI_DEGIL
-    assert "elma" not in son.casefold()
+    assert son == cg.CIKIS_KBH_ONERI_ENGEL
+    assert cg.cikis_engellendi_mi(son) is True
+    son_kucuk = son.casefold()
+    assert "böbrek" in son_kucuk and "evre" in son_kucuk and "tahlil" in son_kucuk and "diyetisyen" in son_kucuk, son
+    assert "alternatif önermemi" not in son_kucuk, son
+    assert "elma" not in son_kucuk
     kart_adlari = [k.yemek.casefold() for k in kartlar]
     assert "muz" in kart_adlari, f"Sorulan besinin kartı kalmalı: {kart_adlari}"
     assert "elma" not in kart_adlari, f"Engellenen öneri karta sızmamalı: {kart_adlari}"
@@ -148,17 +152,17 @@ def test_kbh_alerji_ve_kisitsiz_profil_davranisi_korunur(monkeypatch):
     )
     monkeypatch.setattr(cg, "_yeniden_yaz", lambda cevap, ogeler: cevap)
 
-    # 1) KBH + alerji: öneri yine durur
+    # 1) KBH + alerji: öneri yine durur ve KBH nedenini söyler
     tg_kbh_alerji = cg.tur_baslat(_sentetik_snap(hastaliklar=["kronik böbrek hastalığı"], alerjiler=["yer fıstığı"]), "Muz yerine ne yesem?", [])
     son_ka, kartlar_ka, _ = asyncio.run(cg.cikisi_denetle(tg_kbh_alerji, taslak_oneri))
-    assert son_ka == cg.CIKIS_GUVENLI_DEGIL
+    assert son_ka == cg.CIKIS_KBH_ONERI_ENGEL
     assert "elma" not in son_ka.casefold()
     assert any(k.yemek.casefold() == "muz" for k in kartlar_ka)
 
     # 2) Saf KBH'de öneri olmayan (uyarı/yönlendirme) metin: 33b/50b korunur
     tg_kbh_uyari = cg.tur_baslat(_sentetik_snap(hastaliklar=["kronik böbrek hastalığı"]), "Muz nasıl?", [])
     son_u, _, _ = asyncio.run(cg.cikisi_denetle(tg_kbh_uyari, taslak_uyari))
-    assert son_u != cg.CIKIS_GUVENLI_DEGIL and "diyetisyeninle" in son_u.casefold()
+    assert not cg.cikis_engellendi_mi(son_u) and "diyetisyeninle" in son_u.casefold()
 
     # 3) Kısıtsız (boş) profil: öneri serbest
     tg_bos = cg.tur_baslat(_sentetik_snap(), "Ara öğün öner", [])
@@ -211,6 +215,40 @@ def test_http_uygunluk_sorusu_karar_karti_tek_kanal_ve_cift_gosterim_yok(client,
     assert "**nutella" not in metin.casefold()
     assert "Kayıtlı profiline göre kural motorunun kararı:" not in metin
     assert metin.strip()
+
+
+def test_http_saf_kbh_oneri_engeli_nedeni_ve_sorulan_besin_kartini_dondurur(client, llm_yok, monkeypatch):  # noqa: F811
+    """İş 4 Ek Kontrol: gerçek /api/chat SSE akışında saf KBH profilinde sahte LLM önerisi engellenince
+    evre/tahlil/diyetisyen nedeni döner ve sorulan besinin (muz) kartı korunur."""
+    from tests.test_api import login_with_profile
+
+    mesaj = "Muz hakkında dikkat etmem gerekenler neler?"
+    taslak = "Muz yerine ara öğünde elma deneyebilirsin."
+
+    async def sahte_graf(_state):
+        yield {"sef_node": {"tarif_metni": taslak, "guvenli_mi": True}}
+
+    _ayristirici(
+        monkeypatch,
+        tablo_ayristirici({
+            mesaj: _taslak(oge("muz", (), "notr")),
+            taslak: _taslak(oge("elma", (), "oneriliyor")),
+        }),
+    )
+    monkeypatch.setattr("src.routers.chat.langgraph_app.astream", sahte_graf)
+    monkeypatch.setattr("src.routers.chat.havuz_yolu_mu", lambda *_a, **_k: False)
+    monkeypatch.setattr(cg, "_yeniden_yaz", lambda cevap, ogeler: cevap)
+    login_with_profile(client, "5555084409", "KBH Http", hastaliklar=["kronik böbrek hastalığı"])
+
+    r = client.post("/api/chat", json={"mesaj": mesaj, "kimin_icin": "kendim"})
+    assert r.status_code == 200
+    olaylar = _olaylar(r.text)
+    metin = "".join(d.get("chunk", "") for e, d in olaylar if e == "message")
+    kartlar = [k for e, d in olaylar if e == "karar_karti" for k in d["kartlar"]]
+    assert metin == cg.CIKIS_KBH_ONERI_ENGEL
+    assert "elma" not in metin.casefold()
+    assert any(k["yemek"].casefold() == "muz" and k["karar"] == EMIN_DEGIL for k in kartlar), kartlar
+    assert all(k["yemek"].casefold() != "elma" for k in kartlar), kartlar
 
 
 # --- Statik sözleşme: kırmızı kutu yok, nötr gri kısıt-yok, dipnot, XSS-güvenli işleyici ---
