@@ -301,9 +301,17 @@ def test_y1_kacin_duzeyi_profilde_onerilen_ad_taninmadi_engellenir(monkeypatch, 
     assert son == CIKIS_GUVENLI_DEGIL and kartlar["nutellalı krep"] in (EMIN_DEGIL, KACIN)
 
 
+def test_y1_kbh_profilde_onerilen_besin_uretim_karariyla_engellenir_ve_karta_sizmaz(monkeypatch, yeniden_yazim_yok):
+    """Görev 83 + Görev 84 İş 3: KBH profilinde öneri üretimdir → `uretim_karari` engeller, engellenen öneri balona/karta sızmaz."""
+    taslak = "Nutellalı krep yiyebilirsin."
+    son, kartlar, _ = _cikis(monkeypatch, taslak, _taslak(oge("krep", ["nutellalı"], "oneriliyor")),
+                             hastaliklar=["kronik böbrek hastalığı"])
+    assert son == CIKIS_GUVENLI_DEGIL and "nutellalı krep" not in kartlar
+
+
 @pytest.mark.parametrize("profil", [{"hastaliklar": ["tip 2 diyabet"]}, {"hastaliklar": ["hipertansiyon"]},
-                                    {"hastaliklar": ["kronik böbrek hastalığı"]}, {"ilaclar": ["metformin"]}],
-                         ids=["diyabet", "hipertansiyon", "kbh", "metformin"])
+                                    {"ilaclar": ["metformin"]}],
+                         ids=["diyabet", "hipertansiyon", "metformin"])
 def test_y1_yalniz_dikkat_duzeyi_profilde_ad_taninmadi_kart_olur_metin_engellenmez(monkeypatch, yeniden_yazim_yok, profil):
     taslak = "Nutellalı krep yiyebilirsin."
     son, kartlar, _ = _cikis(monkeypatch, taslak, _taslak(oge("krep", ["nutellalı"], "oneriliyor")), **profil)

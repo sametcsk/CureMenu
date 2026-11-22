@@ -34,7 +34,7 @@ from src.presentation import soften_generated_guidance
 from src.quality.besin_karari import (
     AD_TANINMADI_KURAL_KIMLIGI, ALERJI_ICERIK_KURAL_KIMLIGI, DIKKAT, EMIN_DEGIL, KACIN, KBH_KURAL_KIMLIGI, KISIT_YOK,
     KararKarti, uyari_karti_mi, ad_taninir, alerji_profili, besin_adlarini_cikar, besin_karari, cikista_engelleyici_mi,
-    dogrudan_karar_sorusu, karar_kartlari, celiskili_sunumlar, kisitli_profil,
+    dogrudan_karar_sorusu, karar_kartlari, celiskili_sunumlar, kisitli_profil, uretim_karari,
     _DOGRUDAN_SORU, _GUVENCE, _HARIC, _ONERI_ISTEGI,
 )
 from src.medical_knowledge.medication_rules import rules_for_medication
@@ -466,6 +466,10 @@ def _ayristirma_celiskisi(tg: TurGuvenligi, cevap: str) -> list[tuple[str, str]]
     for oge, kart in _taslak_kartlari(tg, cevap):
         if oge.sunum == "uyariliyor":
             continue
+        # Görev 84 İş 3: LLM metninde ÖNERİ olarak geçen besin üretimdir → Görev 83 `uretim_karari` kapısı uygulanır.
+        if oge.sunum == "oneriliyor" and uretim_karari(tg.fc, tg.ilaclar, list(tg.snapshot.diseases), [kart.yemek]).engel:
+            bulunan.append((kart.yemek, "kural_kacin" if kart.karar == KACIN else "kural_belirsiz"))
+            continue
         ad_taninmadi = tg.kacin_profili and AD_TANINMADI_KURAL_KIMLIGI in kart.kural_kimlikleri
         if _cikista_engeller(kart) or ad_taninmadi:
             bilinmeyen = ad_taninmadi or ALERJI_ICERIK_KURAL_KIMLIGI in kart.kural_kimlikleri
@@ -512,7 +516,8 @@ def cikis_kartlari(tg: TurGuvenligi, cevap: str) -> list[KararKarti]:
     ayrıştırılmış taslaktaki "kısıt yok" dışındaki kartlar (Görev 50b; "ad tanınmadı" kartı da burada gösterilir)."""
     kartlar = _sozluk_cikis_kartlari(tg, cevap)
     if tg.kisitli:
-        kartlar += [k for _, k in _taslak_kartlari(tg, cevap) if k.karar != KISIT_YOK]
+        # Saf genel KBH kartı (disease-kidney-review:v1) engellenen taslak önerisinden karta sızmaz; sorulan besin tg.kartlar'da kalır.
+        kartlar += [k for _, k in _taslak_kartlari(tg, cevap) if k.karar != KISIT_YOK and k.kural_kimlikleri != (KBH_KURAL_KIMLIGI,)]
     return kartlar
 
 

@@ -183,9 +183,11 @@ def test_balon_coklu_kisi_ayri_bolumler_cift_gosterim_yok(authenticated_page, e2
         },
     )
     assert res.ok, res.text()
+    zeynep_id = res.json()["uye_id"]
     page.reload()
     page.set_viewport_size({"width": 1280, "height": 800})
     _open_chat(page)
+    assert page.evaluate("window.TargetStore?.get?.()") == "kendim"
 
     sse = _sse_body(
         (
@@ -243,11 +245,22 @@ def test_balon_coklu_kisi_ayri_bolumler_cift_gosterim_yok(authenticated_page, e2
     )
     page.route(
         "**/api/chat",
-        lambda route: route.fulfill(status=200, headers={"Content-Type": "text/event-stream"}, body=sse),
+        lambda route: route.fulfill(
+            status=200,
+            headers={
+                "Content-Type": "text/event-stream",
+                "X-CureMenu-Resolved-Target": f"multi:kendim+{zeynep_id}",
+            },
+            body=sse,
+        ),
     )
 
     page.evaluate("document.querySelector('[data-cm-assistant-body]').replaceChildren()")
     _send(page, "Zeynep ile akşam Sentetik Yemek 1 yesek olur mu?")
+
+    # İş 3 merge öncesi (madde 2): çoklu kişide başlık etiketi o tur hedefini gösterir, TargetStore değişmez.
+    assert page.locator("[data-cm-header-context]").inner_text() == "Zeynep + sen için"
+    assert page.evaluate("window.TargetStore?.get?.()") == "kendim"
 
     balon = page.locator("[data-cm-assistant-body] .cm-assistant-message.bot").last
     bolumler = balon.locator("[data-cm-decision-section]")
@@ -431,3 +444,44 @@ def test_balon_secenekler_geri_bildirim_ve_404_hedef_bulunamadi_bozulmaz(authent
     assert page.evaluate("window.TargetStore?.get?.() || window.ChatWidget.activeTarget") == "kendim"
     assert len(istek_sayisi) == 1, f"404 sonrası otomatik yeniden istek atıldı: {istek_sayisi}"
     assert runtime_errors == []
+
+
+def test_mobil_sohbet_paneli_tam_ekran_fab_gizli_ve_alt_sayfa_gorunmez(authenticated_page) -> None:
+    """İş 3 merge öncesi (madde 3): mobilde (<768px) sohbet paneli tam ekran, açıkken FAB gizli, alttaki sayfa görünmez."""
+    page, _context, runtime_errors, _user = authenticated_page
+    page.set_viewport_size({"width": 390, "height": 844})
+    _open_chat(page)
+    page.wait_for_timeout(150)
+
+    olcum = page.evaluate(
+        """() => {
+            const panel = document.querySelector('.cm-assistant-panel');
+            const fab = document.querySelector('[data-cm-assistant-launcher]');
+            const r = panel.getBoundingClientRect();
+            const fabCs = getComputedStyle(fab);
+            const noktalar = [[10, 10], [195, 422], [195, 830], [380, 830]];
+            const hepsiPanelde = noktalar.every(([x, y]) => {
+                const hit = document.elementFromPoint(x, y);
+                return Boolean(hit && (hit === panel || panel.contains(hit)));
+            });
+            return {
+                top: Math.round(r.top),
+                left: Math.round(r.left),
+                width: Math.round(r.width),
+                height: Math.round(r.height),
+                fabDisplay: fabCs.display,
+                hepsiPanelde,
+            };
+        }"""
+    )
+    assert olcum["top"] == 0 and olcum["left"] == 0, olcum
+    assert olcum["width"] == 390 and olcum["height"] == 844, olcum
+    assert olcum["fabDisplay"] == "none", olcum
+    assert olcum["hepsiPanelde"] is True, olcum
+
+    # Panel kapatılınca FAB geri görünmeli
+    page.locator("[data-cm-assistant-close]").click()
+    page.wait_for_timeout(120)
+    assert page.locator("[data-cm-assistant-launcher]").is_visible()
+    assert runtime_errors == []
+

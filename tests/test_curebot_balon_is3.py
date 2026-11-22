@@ -119,6 +119,53 @@ def test_cikisi_denetle_kbh_kural_besini_onerisini_balona_gecirmez(monkeypatch, 
     assert any(k.karar == EMIN_DEGIL for k in kartlar)
 
 
+def test_saf_kbh_sahte_llm_elma_onerisi_uretim_karariyla_engellenir_sorulan_kart_kalir(monkeypatch):
+    """İş 3 merge öncesi (madde 1): saf KBH profilinde sahte LLM 'elma' önerir → uretim_karari engeller,
+    balonda öneri yok (nötr yönlendirme), kullanıcının sorduğu besinin kartı aynen kalır."""
+    taslak = "Bunun yerine elma deneyebilirsin."
+    _ayristirici(monkeypatch, tablo_ayristirici({taslak: _taslak(oge("elma", (), "oneriliyor"))}))
+    monkeypatch.setattr(cg, "_yeniden_yaz", lambda cevap, ogeler: cevap)
+    snap = _sentetik_snap(hastaliklar=["kronik böbrek hastalığı"])
+    tg = cg.tur_baslat(snap, "Muz yerine ne yiyebilirim?", [])
+    son, kartlar, _ = asyncio.run(cg.cikisi_denetle(tg, taslak))
+    assert son == cg.CIKIS_GUVENLI_DEGIL
+    assert "elma" not in son.casefold()
+    kart_adlari = [k.yemek.casefold() for k in kartlar]
+    assert "muz" in kart_adlari, f"Sorulan besinin kartı kalmalı: {kart_adlari}"
+    assert "elma" not in kart_adlari, f"Engellenen öneri karta sızmamalı: {kart_adlari}"
+
+
+def test_kbh_alerji_ve_kisitsiz_profil_davranisi_korunur(monkeypatch):
+    """KBH+alerji profilinde öneri durur; kısıtsız profilde ve KBH uyarı/bilgi metninde mevcut davranış değişmez."""
+    taslak_oneri = "Ara öğünde elma yiyebilirsin."
+    taslak_uyari = "Muz hakkında böbrek evrene göre diyetisyeninle görüşmelisin."
+    _ayristirici(
+        monkeypatch,
+        tablo_ayristirici({
+            taslak_oneri: _taslak(oge("elma", (), "oneriliyor")),
+            taslak_uyari: _taslak(oge("muz", (), "uyariliyor")),
+        }),
+    )
+    monkeypatch.setattr(cg, "_yeniden_yaz", lambda cevap, ogeler: cevap)
+
+    # 1) KBH + alerji: öneri yine durur
+    tg_kbh_alerji = cg.tur_baslat(_sentetik_snap(hastaliklar=["kronik böbrek hastalığı"], alerjiler=["yer fıstığı"]), "Muz yerine ne yesem?", [])
+    son_ka, kartlar_ka, _ = asyncio.run(cg.cikisi_denetle(tg_kbh_alerji, taslak_oneri))
+    assert son_ka == cg.CIKIS_GUVENLI_DEGIL
+    assert "elma" not in son_ka.casefold()
+    assert any(k.yemek.casefold() == "muz" for k in kartlar_ka)
+
+    # 2) Saf KBH'de öneri olmayan (uyarı/yönlendirme) metin: 33b/50b korunur
+    tg_kbh_uyari = cg.tur_baslat(_sentetik_snap(hastaliklar=["kronik böbrek hastalığı"]), "Muz nasıl?", [])
+    son_u, _, _ = asyncio.run(cg.cikisi_denetle(tg_kbh_uyari, taslak_uyari))
+    assert son_u != cg.CIKIS_GUVENLI_DEGIL and "diyetisyeninle" in son_u.casefold()
+
+    # 3) Kısıtsız (boş) profil: öneri serbest
+    tg_bos = cg.tur_baslat(_sentetik_snap(), "Ara öğün öner", [])
+    son_bos, _, _ = asyncio.run(cg.cikisi_denetle(tg_bos, taslak_oneri))
+    assert "elma" in son_bos.casefold()
+
+
 # --- Düzeltme 4: Çoklu kişide kisi_bolumleri dinamik üretilir, birleşik kart korunur ---
 
 

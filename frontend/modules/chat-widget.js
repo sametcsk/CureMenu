@@ -81,7 +81,10 @@ window.ChatWidget = {
         };
         let label;
         if (canonicalTarget.startsWith("multi:")) {
-            const parts = canonicalTarget.slice("multi:".length).split("+").filter(Boolean).map(nameFor);
+            const isSelfId = id => id === "kendim" || (main?.id && id === String(main.id));
+            const ids = canonicalTarget.slice("multi:".length).split("+").filter(Boolean);
+            const orderedIds = [...ids.filter(id => !isSelfId(id)), ...ids.filter(isSelfId)];
+            const parts = orderedIds.map(id => (isSelfId(id) ? "sen" : nameFor(id)));
             label = `${parts.join(" + ")} için`;
         } else if (canonicalTarget === "aile") {
             label = "Tüm aile için";
@@ -660,6 +663,13 @@ window.ChatWidget = {
 
         if (kisiBolumleri.length >= 2) {
             kisiBolumleri.forEach(b => bolumCiz(String(b.hedef_etiketi || ""), b.kisi_tipi || "", b.kartlar, b.ortak_notlar));
+            const headerChip = this.root?.querySelector('[data-cm-header-context]');
+            if (headerChip) {
+                const parcalar = kisiBolumleri.map(b => (
+                    b.kisi_tipi === "self" ? "sen" : String(b.hedef_etiketi || "").replace(/\s+için$/i, "").trim()
+                )).filter(Boolean);
+                if (parcalar.length >= 2) headerChip.textContent = `${parcalar.join(" + ")} için`;
+            }
         } else {
             bolumCiz("", "", kartlar, data.ortak_notlar);
         }
@@ -997,7 +1007,7 @@ window.ChatWidget = {
             .cm-assistant-launcher { width: 64px; height: 64px; border: 0; border-radius: 18px; background: #005c55; color: #fff; box-shadow: 0 20px 44px rgba(0, 92, 85, 0.28); display: grid; place-items: center; cursor: pointer; transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease; }
             .cm-assistant-launcher:hover { transform: translateY(-2px); background: #007168; box-shadow: 0 24px 52px rgba(0, 92, 85, 0.34); }
             .cm-assistant-launcher .material-symbols-outlined { font-size: 30px; font-variation-settings: "FILL" 1; }
-            .cm-assistant-panel { width: min(390px, calc(100vw - 28px)); height: min(620px, calc(100vh - 110px)); position: absolute; right: 0; bottom: 78px; border-radius: 18px; background: #ffffff; border: 1px solid rgba(189, 201, 198, 0.72); box-shadow: 0 24px 70px rgba(16, 32, 51, 0.2); overflow: hidden; display: none; grid-template-rows: auto auto 1fr auto; }
+            .cm-assistant-panel { width: min(390px, calc(100vw - 28px)); height: min(620px, calc(100vh - 110px)); position: absolute; right: 0; bottom: 78px; border-radius: 18px; background: #ffffff; border: 1px solid rgba(189, 201, 198, 0.72); box-shadow: 0 24px 70px rgba(16, 32, 51, 0.2); overflow: hidden; display: none; grid-template-rows: auto 1fr auto; }
             .cm-assistant-root[data-open="true"] .cm-assistant-panel { display: grid; animation: cmAssistantEnter 180ms ease both; }
             @keyframes cmAssistantEnter { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
             .cm-assistant-header { padding: 16px; background: linear-gradient(135deg, #005c55 0%, #0b1c30 100%); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -1060,9 +1070,12 @@ window.ChatWidget = {
             .cm-assistant-typing span:nth-child(2) { animation-delay: 0.16s; }
             .cm-assistant-typing span:nth-child(3) { animation-delay: 0.32s; }
             @keyframes cmAssistantBlink { 0%, 80%, 100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
-            @media (max-width: 768px) {
+            @media (max-width: 767px) {
                 .cm-assistant-root { right: 14px; bottom: 84px; }
-                .cm-assistant-panel { right: -2px; bottom: 76px; width: calc(100vw - 24px); height: min(620px, calc(100vh - 184px)); }
+                .cm-assistant-root[data-open="true"] { inset: 0; right: 0; bottom: 0; }
+                .cm-assistant-root[data-open="true"] .cm-assistant-launcher { display: none; }
+                .cm-assistant-panel { position: fixed; inset: 0; right: 0; bottom: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; border-radius: 0; border: 0; box-shadow: none; }
+                body:has(.cm-assistant-root[data-open="true"]) { overflow: hidden; }
                 .cm-assistant-launcher { width: 58px; height: 58px; border-radius: 16px; }
                 .cm-assistant-message.bot { max-width: 96%; padding: 13px; }
             }
