@@ -217,10 +217,10 @@ window.WeeklyPlanManager = {
             html += `</div>`;
         }
 
-        html += `<div class="overflow-x-auto"><table class="w-full text-left text-sm border-collapse">
+        html += `<div class="w-full max-w-full overflow-x-auto -mx-2 px-2 sm:mx-0 sm:px-0"><table class="w-full text-left text-sm border-collapse">
             <thead>
                 <tr class="bg-surface-container-high border-b border-outline-variant">
-                    <th class="p-3 font-medium text-on-surface">Gün</th>
+                    <th class="sticky left-0 z-10 bg-surface-container-high p-3 font-medium text-on-surface whitespace-nowrap">Gün</th>
                     <th class="p-3 font-medium text-on-surface">Kahvaltı</th>
                     <th class="p-3 font-medium text-on-surface">Öğle</th>
                     <th class="p-3 font-medium text-on-surface">Akşam</th>
@@ -232,14 +232,14 @@ window.WeeklyPlanManager = {
 
         plan.days.forEach((dayData, rowIndex) => {
             html += `<tr class="border-b border-outline-variant/30 hover:bg-surface-container/50 transition-colors">`;
-            html += `<td class="p-3 font-medium text-on-surface whitespace-nowrap">${escapeHtml(dayData.day)}</td>`;
+            html += `<td class="sticky left-0 z-10 bg-white p-3 font-medium text-on-surface whitespace-nowrap shadow-[2px_0_4px_-2px_rgba(16,32,51,0.08)]">${escapeHtml(dayData.day)}</td>`;
 
             ['breakfast', 'lunch', 'dinner'].forEach((mealType) => {
                 const mealText = escapeHtml(dayData[mealType] || '');
-                html += `<td class="p-3 text-on-surface-variant min-w-[200px] align-top">
+                html += `<td class="p-3 text-on-surface-variant min-w-[155px] align-top">
                     ${mealText ? this.mealSlotButton(rowIndex, mealType, mealText) : ''}
                     ${this.planHucreRozeti(rowIndex, mealType)}
-                    ${mealText ? `<div class="flex items-center gap-3 mt-2">
+                    ${mealText ? `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2">
                         <button type="button" class="text-primary text-[11px] underline flex items-center gap-1 hover:text-primary-container" data-weekly-action="recipe" data-meal="${mealText}">
                             <span class="material-symbols-outlined text-[12px]">restaurant</span> Tarifi Al
                         </button>
@@ -250,7 +250,7 @@ window.WeeklyPlanManager = {
                 </td>`;
             });
             const snacks = Array.isArray(dayData.snacks) ? dayData.snacks : [];
-            html += `<td class="p-3 text-on-surface-variant min-w-[160px] align-top"><div class="flex flex-col gap-2">
+            html += `<td class="p-3 text-on-surface-variant min-w-[135px] align-top"><div class="flex flex-col gap-2">
                 ${snacks.map((snack, i) => this.mealSlotButton(rowIndex, `snack_${i}`, escapeHtml(snack || '')) + this.planHucreRozeti(rowIndex, `snack_${i}`)).join('')}
             </div></td>`;
             html += `</tr>`;

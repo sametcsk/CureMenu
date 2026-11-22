@@ -92,6 +92,7 @@ function ensureSmartGroceryModal() {
     if (modal) return modal;
     modal = document.createElement('div');
     modal.id = 'smartGroceryModal';
+    modal.dataset.modal = 'true';
     modal.className = 'fixed inset-0 z-[180] hidden items-center justify-center p-4';
     modal.innerHTML = `
         <div class="absolute inset-0 bg-on-background/50 backdrop-blur-sm" data-grocery-action="close"></div>

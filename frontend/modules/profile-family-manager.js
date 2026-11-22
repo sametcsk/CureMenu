@@ -489,7 +489,7 @@ function _resetMemberForm() {
     if (editEl) editEl.value = '';
     const titleEl = document.getElementById('addModalTitle');
     if (titleEl) titleEl.textContent = 'Yeni kişi ekle';
-    ['m_ad', 'm_yas', 'm_boy', 'm_kilo', 'm_yakinlik', 'm_cinsiyet', 'm_hastaliklar', 'm_alerjiler', 'm_ilaclar', 'm_tibbi', 'm_notlar', 'm_takviyeler', 'm_su', 'm_ogun', 'm_hazirlama']
+    ['m_ad', 'm_yas', 'm_boy', 'm_kilo', 'm_yakinlik', 'm_cinsiyet', 'm_aktivite', 'm_hastaliklar', 'm_alerjiler', 'm_ilaclar', 'm_tibbi', 'm_notlar', 'm_takviyeler', 'm_su', 'm_ogun', 'm_hazirlama']
         .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
     renderIntoleransSecimi('m_intoleranslar', []);
     const hedef = document.getElementById('m_hedef');
@@ -562,6 +562,7 @@ async function editMember(uyeId) {
     setVal('m_yas', member.yas);
     setVal('m_cinsiyet', member.cinsiyet);
     setVal('m_yakinlik', member.yakinlik);
+    setVal('m_aktivite', member.aktivite_duzeyi);
     setVal('m_boy', member.boy);
     setVal('m_kilo', member.kilo);
     setVal('m_hastaliklar', (member.hastaliklar || []).join(', '));
@@ -629,6 +630,7 @@ async function addMember() {
         yas: yas_val,
         cinsiyet: cinsiyet_val,
         yakinlik: document.getElementById('m_yakinlik')?.value || null,
+        aktivite_duzeyi: document.getElementById('m_aktivite')?.value || null,
         boy: boy_val,
         kilo: kilo_val,
         hastaliklar: parseListInput(document.getElementById('m_hastaliklar').value),

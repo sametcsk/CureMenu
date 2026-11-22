@@ -229,6 +229,10 @@ app.add_middleware(
 
 app.mount("/static", StaticFiles(directory="frontend"), name="static")
 
+@app.get("/favicon.ico", include_in_schema=False)
+async def serve_favicon():
+    return FileResponse("frontend/favicon.svg", media_type="image/svg+xml")
+
 @app.get("/")
 async def serve_home():
     return FileResponse("frontend/index.html")

@@ -18,6 +18,7 @@ function isAllowedImageFile(file) {
 
 // Görev 67 (e2e kök neden): hedef değişimi geçmişi, kendisinden sonra başlayan taramanın sonucunu silmez.
 let menuScanSurumu = 0;
+let fridgeScanSurumu = 0;
 
 function withMenuScanLock(fn) {
     if (menuScanInFlight) return Promise.resolve(false);
@@ -31,6 +32,7 @@ function withMenuScanLock(fn) {
 function withFridgeScanLock(fn) {
     if (fridgeScanInFlight) return Promise.resolve(false);
     fridgeScanInFlight = true;
+    fridgeScanSurumu += 1;
     return Promise.resolve(fn()).finally(() => {
         fridgeScanInFlight = false;
     });
@@ -571,7 +573,8 @@ async function scanFridge(imageBase64, imagePreviewBase64 = '') {
                 image_preview_base64: preview,
             },
         };
-        await loadFridgeHistory(fallbackRecord);
+        // Arka plan geçmiş yenilemesi tarama kilidini tutmaz (scanMenu ile simetrik).
+        void loadFridgeHistory(fallbackRecord);
     } catch (e) {
         renderTextState(result, baglantiHatasi(e), 'card border-error-container bg-error-container p-6 text-center text-on-error-container');
     }
@@ -662,6 +665,7 @@ function renderFridgeHistoryRecords(root, records) {
 async function loadFridgeHistory(fallbackRecord = null) {
     const root = document.getElementById('fridgeHistoryList');
     if (!root) return;
+    const taramaSurumu = fridgeScanSurumu;
     if (fallbackRecord) {
         renderFridgeHistoryRecords(root, [fallbackRecord]);
     } else {
@@ -696,7 +700,7 @@ async function loadFridgeHistory(fallbackRecord = null) {
             }
             root.innerHTML = '<p class="text-on-surface-variant">Henüz buzdolabı analizi yok. Yeni bir fotoğraf yüklediğinde sonuç burada görünür.</p>';
             const resultDiv = document.getElementById('fridgeScanResult');
-            if (resultDiv) {
+            if (resultDiv && taramaSurumu === fridgeScanSurumu) {
                 resultDiv.innerHTML = '<div class="card p-8 text-center text-on-surface-variant"><span class="material-symbols-outlined text-5xl mb-3 opacity-50">kitchen</span><p>Hedef için henüz buzdolabı analizi yok.</p></div>';
             }
             return;
@@ -708,7 +712,7 @@ async function loadFridgeHistory(fallbackRecord = null) {
             ))]
             : records;
         renderFridgeHistoryRecords(root, visibleRecords);
-        if (!fallbackRecord) {
+        if (!fallbackRecord && taramaSurumu === fridgeScanSurumu) {
             const resultDiv = document.getElementById('fridgeScanResult');
             if (resultDiv && visibleRecords.length > 0) {
                 showFridgeHistoryDetail(visibleRecords[0]);

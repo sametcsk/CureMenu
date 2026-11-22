@@ -93,12 +93,12 @@ def _yaklasik_mi(recipe: dict) -> bool:
 
 
 def suz_tarifleri(
-    snapshot, *, kategori: str = "", limit: int | None = 8, ad: str = "", conn=None
+    snapshot, *, kategori: str = "", limit: int | None = 8, ad: str = "", adlar: set[str] | None = None, conn=None
 ) -> list[dict]:
     """Return verified recipes that pass the deterministic food-constraint layer.
 
-    `ad` verilirse yalnız adı tam eşleşen tarifler değerlendirilir: kısıt denetimi pahalıdır
-    ve tek tarif arayan çağıran tüm kataloğu denetletmemelidir. Denetimin kendisi değişmez."""
+    `ad` veya `adlar` verilirse yalnız adı tam eşleşen tarifler değerlendirilir: kısıt denetimi
+    pahalıdır ve hedef tarif arayan çağıran tüm kataloğu denetletmemelidir. Denetimin kendisi değişmez."""
     facts = grocery_profile_facts(snapshot)
     profile = facts.quality_profile()
     engine = RuleEngine()
@@ -114,8 +114,12 @@ def suz_tarifleri(
     # limit=None: eleme kısıt katmanında yapılır, SQL tavanında değil. Varsayılan 100
     # ile aktif tariflerin alfabetik ilk 100'ü dışındaki tarifler hiç değerlendirilmiyordu.
     ad_anahtari = _normalize(ad) if ad else ""
+    ad_kumesi = {_normalize(x) for x in adlar if _normalize(x)} if adlar else None
     for recipe in dogrulanmis_tarifleri_getir(kategori or None, limit=None, conn=conn):
-        if ad_anahtari and _normalize(recipe["ad"]) != ad_anahtari:
+        norm_ad = _normalize(recipe["ad"])
+        if ad_anahtari and norm_ad != ad_anahtari:
+            continue
+        if ad_kumesi is not None and norm_ad not in ad_kumesi:
             continue
         kontrol_terimleri, malzemeler = _malzeme_listesi(recipe.get("malzemeler_json"))
         if not kontrol_terimleri:
@@ -275,8 +279,67 @@ def guvenli_dogrulanmis_tarif(snapshot, meal_text: str, conn=None) -> tuple[dict
 def guvenli_tarif_cozucu(snapshot, conn=None):
     """Öğün adı -> güvenli doğrulanmış tarif (engelliyse/yoksa None), istek içi önbellekli.
 
-    Bütçe ekranı ve "yedim" besin kopyası AYNI çözücüden geçer; kopya ekrandakiyle aynı sayıyı yazar."""
+    Bütçe ekranı ve "yedim" besin kopyası AYNI çözücüden geçer; kopya ekrandakiyle aynı sayıyı yazar.
+    `on_yukle(adlar)` birden çok öğünü tek `suz_tarifleri` çağrısında toplu çözer (N+1 önlemi)."""
     onbellek: dict[str, dict | None] = {}
+    anahtar_kutu: list[tuple | None] = [None]
+
+    def _havuz_k(safety_fn) -> tuple:
+        if anahtar_kutu[0] is None:
+            anahtar_kutu[0] = _havuz_anahtari(snapshot, conn, safety_fn)
+        return anahtar_kutu[0]
+
+    def on_yukle(adlar) -> None:
+        from src.models import RecipeRecommendation
+        from src.routers.tools import _check_tool_output_safety
+
+        istenen = {ad: _normalize(ad) for ad in adlar if ad and ad not in onbellek and _normalize(ad)}
+        if not istenen:
+            return
+        hk = _havuz_k(_check_tool_output_safety)
+        with _PLAN_HAVUZ_KILIT:
+            sicak_havuz = _PLAN_HAVUZ_ONBELLEK.get(hk)
+        if sicak_havuz is not None:
+            harita = {_normalize(r["ad"]): {**r, "malzemeler": list(r["malzemeler"])} for r in sicak_havuz}
+            for ad, norm in istenen.items():
+                onbellek[ad] = harita.get(norm)
+            return
+
+        eksik_norm: set[str] = set()
+        tekil_bulunan: dict[str, dict | None] = {}
+        with _PLAN_HAVUZ_KILIT:
+            for norm in set(istenen.values()):
+                kayit = _TEKIL_TARIF_ONBELLEK.get((*hk, id(dogrulanmis_tarif_bul), norm))
+                if kayit is not None:
+                    t, s = kayit
+                    tekil_bulunan[norm] = None if t is None or (s is not None and s["blocked"]) else {**t, "malzemeler": list(t["malzemeler"])}
+                else:
+                    eksik_norm.add(norm)
+
+        if eksik_norm:
+            eslesen = {_normalize(r["ad"]): r for r in suz_tarifleri(snapshot, limit=None, adlar=eksik_norm, conn=conn)}
+            for norm in eksik_norm:
+                tarif = eslesen.get(norm)
+                if tarif is None:
+                    sonuc: tuple[dict | None, dict | None] = (None, None)
+                    tekil_bulunan[norm] = None
+                else:
+                    model = RecipeRecommendation(
+                        name=tarif["ad"],
+                        ingredients=list(tarif["malzemeler"]),
+                        preparation=tarif["hazirlanis"] or "Hazırlanışı belirtilmemiş.",
+                        portion=tarif["porsiyon"] or "",
+                    )
+                    safety = _check_tool_output_safety(snapshot, model)
+                    sonuc = (tarif, safety)
+                    tekil_bulunan[norm] = None if safety["blocked"] else {**tarif, "malzemeler": list(tarif["malzemeler"])}
+                with _PLAN_HAVUZ_KILIT:
+                    if len(_TEKIL_TARIF_ONBELLEK) >= 512:
+                        _TEKIL_TARIF_ONBELLEK.pop(next(iter(_TEKIL_TARIF_ONBELLEK)))
+                    _TEKIL_TARIF_ONBELLEK[(*hk, id(dogrulanmis_tarif_bul), norm)] = sonuc
+
+        for ad, norm in istenen.items():
+            onbellek[ad] = tekil_bulunan.get(norm)
 
     def coz(ad: str) -> dict | None:
         if ad not in onbellek:
@@ -284,6 +347,7 @@ def guvenli_tarif_cozucu(snapshot, conn=None):
             onbellek[ad] = None if tarif is None or (safety is not None and safety["blocked"]) else tarif
         return onbellek[ad]
 
+    coz.on_yukle = on_yukle  # type: ignore[attr-defined]
     return coz
 
 
