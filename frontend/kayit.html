@@ -39,7 +39,9 @@
         .step-panel.active { display: block; }
         .step-dot.active { background: #005c55; color: white; border-color: #005c55; }
         .step-dot.done { background: #e4f6f2; color: #005c55; border-color: #8fd8cd; }
-        .input-field {
+        input.input-field,
+        select.input-field,
+        textarea.input-field {
             width: 100%;
             border: 1px solid #dce5e8;
             border-radius: 8px;
@@ -55,7 +57,9 @@
             appearance: none;
             padding-right: 2.5rem;
         }
-        .input-field:focus {
+        input.input-field:focus,
+        select.input-field:focus,
+        textarea.input-field:focus {
             border-color: #005c55;
             box-shadow: 0 0 0 4px rgba(0, 92, 85, 0.10);
         }
@@ -115,15 +119,15 @@
                 </div>
 
                 <div class="rounded-lg border border-line bg-white p-5 shadow-soft md:p-7">
-                    <div class="mb-7 flex items-center justify-between">
+                    <div class="mb-7 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div>
                             <p class="text-sm font-bold text-primary">Hoş geldin</p>
-                            <h2 class="mt-2 font-display text-4xl font-bold">Birkaç bilgiyle başlayalım.</h2>
+                            <h2 class="mt-2 font-display text-3xl font-bold sm:text-4xl">Birkaç bilgiyle başlayalım.</h2>
                             <p class="mt-3 max-w-2xl text-sm leading-6 text-muted">
                                 İlk girişte verdiğin ad soyad ana profilin olur. Sonrasında eş, çocuk veya aile büyükleri için ayrı profiller ekleyebilirsin.
                             </p>
                         </div>
-                        <a href="/giris" class="text-sm font-bold text-primary underline">Zaten hesabınız var mı? Giriş yap</a>
+                        <a href="/giris" class="shrink-0 text-sm font-bold text-primary underline">Zaten hesabınız var mı? Giriş yap</a>
                     </div>
 
                     <div class="mb-8 grid grid-cols-3 gap-3">
