@@ -280,7 +280,7 @@ def soften_generated_guidance(raw_text: str) -> str:
             paragraph,
         )
         paragraph = re.sub(r"(?i)\ben güvenli\b", "değerlendirilebilecek", paragraph)
-        paragraph = re.sub(r"(?i)\bgüvenli\b", "profil kısıtlarıyla karşılaştırılmış", paragraph)
+        paragraph = re.sub(r"(?i)\b(?:güvenli|sorunsuz)\b", "profil kısıtlarıyla karşılaştırılmış", paragraph)
         paragraph = re.sub(
             r"(?i)\bwarfarin etkileşimi yaratmayacak şekilde\b",
             "Warfarin kullanımı açısından uzmanla değerlendirilmek üzere",

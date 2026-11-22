@@ -25,6 +25,8 @@ def _metin(text):
 
 
 def test_v1_uygunluk_sablonu_karti_bir_kez_metinde(client, llm_yok, monkeypatch):  # noqa: F811
+    """Görev 84 İş 3 (Seçenek A): v1 HTTP /api/chat tek kanalı yapısal `karar_karti`'dır; `message` yalnız kısa
+    sohbet yönlendirmesi taşır ve karar maddesini tekrarlamaz (çift gösterim yok)."""
     from tests.test_api import login_with_profile
 
     mesaj = "nutella yiyebilir miyim"
@@ -32,20 +34,22 @@ def test_v1_uygunluk_sablonu_karti_bir_kez_metinde(client, llm_yok, monkeypatch)
     login_with_profile(client, "5555062401", "Tek Kanal", alerjiler=["fındık"])
     r = client.post("/api/chat", json={"mesaj": mesaj, "kimin_icin": "kendim"})
     assert r.status_code == 200
-    assert _metin(r.text).count(f"nutella: {EMIN_DEGIL_YONLENDIRME_BASLIK}") == 1
-    assert "nutella" not in [k["yemek"] for k in _kartlar(r.text)]
+    kartlar = _kartlar(r.text)
+    assert [k["yemek"] for k in kartlar].count("nutella") == 1
+    assert "**nutella:" not in _metin(r.text).casefold()
+    assert f"nutella: {EMIN_DEGIL_YONLENDIRME_BASLIK}" not in _metin(r.text)
 
 
 def test_v1_bos_profil_dogrudan_soru_karti_bir_kez(client, llm_yok, monkeypatch):  # noqa: F811
-    """Boş profil yolu (`dogrudan_karar_cevabi`) aynı yazıcıyı kullanır: metinde yazılan kart olayda yok."""
+    """Görev 84 İş 3 (Seçenek A): doğrudan karar sorusunda tek kanal `karar_karti`'dır; metin tekrar etmez."""
     from tests.test_api import login_with_profile
 
     login_with_profile(client, "5555062402", "Tek Kanal Ilac", ilaclar=["warfarin"])
     r = client.post("/api/chat", json={"mesaj": "ıspanak yiyebilir miyim", "kimin_icin": "kendim"})
     assert r.status_code == 200
     metin = _metin(r.text)
-    assert "**ıspanak:" in metin.casefold() or "**ispanak:" in metin.casefold(), metin
-    assert not [k for k in _kartlar(r.text) if "spanak" in k["yemek"].casefold()]
+    assert "**ıspanak:" not in metin.casefold() and "**ispanak:" not in metin.casefold(), metin
+    assert len([k for k in _kartlar(r.text) if "spanak" in k["yemek"].casefold()]) == 1
 
 
 def test_olay_kartlari_yalniz_metnin_yazdiklarini_duser():

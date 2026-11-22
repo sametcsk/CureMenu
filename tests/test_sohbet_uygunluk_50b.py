@@ -479,8 +479,9 @@ def test_v1_http_uygunluk_sorusu_llm_ve_graf_calismaz(client, llm_yok, monkeypat
     metin = "".join(d.get("chunk", "") for e, d in olaylar if e == "message")
     kartlar = [k for e, d in olaylar if e == "karar_karti" for k in d["kartlar"]]
     tam = " ".join([*nit, ad])
-    assert f"{tam}: {EMIN_DEGIL_YONLENDIRME_BASLIK}" in metin and not any(s in metin.casefold() for s in ONAY_SOZCUKLERI)
-    assert tam not in [k["yemek"] for k in kartlar]  # Görev 62 K4: karar metinde (tek kanal), olayda tekrar yok
+    # Görev 84 İş 3 (Seçenek A): v1 HTTP SSE'de karar tek kanal `karar_karti` olarak gider; metinde tekrar/onay yok.
+    assert any(k["yemek"] == tam and k["karar"] == EMIN_DEGIL for k in kartlar)
+    assert f"**{tam}:" not in metin and not any(s in metin.casefold() for s in ONAY_SOZCUKLERI)
     assert llm_yok == [] and sahte.sayi() == 1
 
 
@@ -524,7 +525,7 @@ def test_v1_http_o2_niyet_hizli_cevabi_varken_uygunluk_sablonu_ve_kartlar_doner(
     olaylar = _olaylar(r.text)
     metin = "".join(d.get("chunk", "") for e, d in olaylar if e == "message")
     kartlar = [(k["yemek"], k["karar"]) for e, d in olaylar if e == "karar_karti" for k in d["kartlar"]]
-    assert metin.count(f"nutella: {EMIN_DEGIL_YONLENDIRME_BASLIK}") == 1 and "nutella" not in [ad for ad, _ in kartlar]  # Görev 62 K4
+    assert ("nutella", EMIN_DEGIL) in kartlar and "**nutella:" not in metin.casefold()  # Görev 84 İş 3 Seçenek A
     assert not any(s in metin.casefold() for s in ONAY_SOZCUKLERI)
 
 

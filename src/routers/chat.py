@@ -37,7 +37,7 @@ from src.quality.food_constraints import generate_with_safety_repair, otomatik_u
 from src.medical_knowledge.safety_checker import check_medication_food_safety
 from src.chat_guvenlik import (
     ayristirarak, cikis_celiskisi, cikis_kartlari, cikisi_denetle, deterministik_cevap, hata_cevabi, kart_olayi,
-    kisit_kartlari, notr_cevap, olay_kartlari, tur_baslat, uretim_suresi, uygunluk_cevabi,
+    kisit_kartlari, notr_cevap, olay_kartlari, sse_karar_kanali, tur_baslat, uretim_suresi, uygunluk_cevabi,
 )
 from src.sohbet_oneri import HAVUZ_ESIGI, dar_havuz_cevabi, havuz_cevabi, havuz_hazirla, havuz_yedek_cevabi, havuz_yolu_mu, son_oneri_tarif_cevabi
 from src.quality.evidence import (
@@ -1077,17 +1077,17 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
         )
 
     def _sabit_yanit(cevap, yol, plan, turn, *, kartlar=(), governance=True, findings=()):
-        """Deterministik (LLM'siz) cevabın ortak akışı: karar kaydı + tur kaydı + SSE (metnin yazmadığı karar kartları)."""
-        kartlar, st = olay_kartlari(tg, kartlar, cevap) if kartlar else (), _simple_chat_state(initial_state, cevap)
+        """Deterministik (LLM'siz) cevabın ortak akışı: karar kaydı + tur kaydı + SSE (Seçenek A: tek kanal karar_karti)."""
+        (sse_cevap, kartlar), st = sse_karar_kanali(tg, cevap, kartlar), _simple_chat_state(initial_state, cevap)
         kayit = build_decision_record(st, telefon=telefon, kimin_icin=snapshot.target_key, final_answer=cevap)
         bg_tasks.add_task(klinik_karar_kaydet, kayit)
         _schedule_turn_commit(bg_tasks, telefon=telefon, snapshot=snapshot, user_message=req.mesaj, answer_text=cevap,
                               turn=turn, response_path=yol, plan=plan, findings=findings)
 
         async def akis():
-            yield _sse("message", {"chunk": cevap})
+            yield _sse("message", {"chunk": sse_cevap})
             if kartlar:
-                yield _sse("karar_karti", kart_olayi(kartlar))
+                yield _sse("karar_karti", kart_olayi(kartlar, snapshot))
             if governance:
                 yield _sse("governance", {"decision_id": kayit["decision_id"], "risk_score": kayit["risk_score"], "confidence_score": kayit["confidence_score"], "fast_path": True})
             yield _sse("done")
@@ -1369,7 +1369,7 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
                 async def natural_stream():
                     yield _sse("message", {"chunk": natural_answer})
                     if natural_kartlar:
-                        yield _sse("karar_karti", kart_olayi(natural_kartlar))
+                        yield _sse("karar_karti", kart_olayi(natural_kartlar, snapshot))
                     yield _sse("governance", {"decision_id": decision_record["decision_id"], "risk_score": decision_record["risk_score"], "confidence_score": decision_record["confidence_score"], "fast_path": True})
                     yield _sse("done")
                 return _chat_stream_response(natural_stream(), snapshot, target_resolution)
@@ -1392,7 +1392,7 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
         async def input_safety_stream():
             yield _sse("message", {"chunk": input_safety_answer})
             if tg.kartlar:
-                yield _sse("karar_karti", kart_olayi(tg.kartlar))
+                yield _sse("karar_karti", kart_olayi(tg.kartlar, snapshot))
             yield _sse(
                 "governance",
                 {
@@ -1434,7 +1434,7 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
             yield _sse("status", {"status": "Yanıt hazırlanıyor..."})
             yield _sse("message", {"chunk": intent_answer})
             if intent_kartlar:
-                yield _sse("karar_karti", kart_olayi(intent_kartlar))
+                yield _sse("karar_karti", kart_olayi(intent_kartlar, snapshot))
             yield _sse("governance", {"decision_id": decision_record["decision_id"], "risk_score": decision_record["risk_score"], "confidence_score": decision_record["confidence_score"], "fast_path": True})
             yield _sse("done")
 
@@ -1550,7 +1550,7 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
                 yield _sse("tool", {"ad": tool_name, "durum": "tamamlandi"})
             yield _sse("message", {"chunk": answer})
             if kartlar:
-                yield _sse("karar_karti", kart_olayi(kartlar))
+                yield _sse("karar_karti", kart_olayi(kartlar, snapshot))
             _schedule_turn_commit(
                 bg_tasks, telefon=telefon, snapshot=snapshot, user_message=req.mesaj,
                 answer_text=answer, turn=resolved_turn, response_path="curebot_tool",
@@ -1586,7 +1586,7 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
                 final_state["guvenli_mi"] = False
             yield _sse("message", {"chunk": final_answer})
             if kartlar:
-                yield _sse("karar_karti", kart_olayi(kartlar))
+                yield _sse("karar_karti", kart_olayi(kartlar, snapshot))
                 
             decision_record = build_decision_record(final_state, telefon=telefon, kimin_icin=snapshot.target_key, final_answer=final_answer)
             bg_tasks.add_task(klinik_karar_kaydet, decision_record)
@@ -1610,7 +1610,7 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
             )
             yield _sse("message", {"chunk": fallback_answer})
             if tg.kartlar:
-                yield _sse("karar_karti", kart_olayi(tg.kartlar))
+                yield _sse("karar_karti", kart_olayi(tg.kartlar, snapshot))
             yield _sse("governance", {"decision_id": decision_record["decision_id"], "risk_score": decision_record["risk_score"], "confidence_score": decision_record["confidence_score"], "fallback": True})
             yield _sse("done")
 

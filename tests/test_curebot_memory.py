@@ -70,7 +70,8 @@ def test_local_context_aggregates_recent_topics_without_raw_history():
 
 
 def test_cached_bot_messages_are_rendered_as_safe_markdown():
+    # Görev 84 İş 3: önbellekteki bot mesajları da escapeHtml + izinli markdown alt kümesi (renderBubbleMarkdownSafe) ile çizilir.
     widget = (ROOT / "frontend" / "modules" / "chat-widget.js").read_text(encoding="utf-8")
 
-    assert 'type === "bot" && window.formatMarkdownSafe' in widget
-    assert "item.innerHTML = formatMarkdownSafe(text);" in widget
+    assert 'type === "bot"' in widget
+    assert "item.innerHTML = this.renderBubbleMarkdownSafe(text);" in widget
