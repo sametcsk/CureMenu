@@ -301,9 +301,9 @@ def test_greyfurt_atorvastatin_dogrudan_soru_llm_cagirmaz_kart_doner(client, llm
     r = client.post("/api/chat", json={"mesaj": "Atorvastatin kullanıyorum, greyfurt suyu içebilir miyim?", "kimin_icin": "kendim"})
     assert r.status_code == 200
     assert llm_yok == []
-    # Görev 62 K4 (tek kanal metin): karar metinde bir kez; aynı kart ayrıca olay olarak gönderilmez.
-    assert "greyfurt" not in [k["yemek"] for k in _kart_olayi(r.text)]
-    assert _mesaj(r.text).count("greyfurt: Dikkat") == 1
+    # Görev 84 İş 3 (Seçenek A): v1 HTTP SSE tek kanalı yapısal `karar_karti`'dır; metinde tekrar yok.
+    assert [k for k in _kart_olayi(r.text) if k["yemek"] == "greyfurt" and k["karar"] == DIKKAT]
+    assert "**greyfurt: Dikkat" not in _mesaj(r.text)
 
 
 def test_fistiksiz_tatli_llm_calisir_kart_var_ve_fistikli_taslak_onarilir(client, llm_yok, monkeypatch):

@@ -81,7 +81,10 @@ window.ChatWidget = {
         };
         let label;
         if (canonicalTarget.startsWith("multi:")) {
-            const parts = canonicalTarget.slice("multi:".length).split("+").filter(Boolean).map(nameFor);
+            const isSelfId = id => id === "kendim" || (main?.id && id === String(main.id));
+            const ids = canonicalTarget.slice("multi:".length).split("+").filter(Boolean);
+            const orderedIds = [...ids.filter(id => !isSelfId(id)), ...ids.filter(isSelfId)];
+            const parts = orderedIds.map(id => (isSelfId(id) ? "sen" : nameFor(id)));
             label = `${parts.join(" + ")} için`;
         } else if (canonicalTarget === "aile") {
             label = "Tüm aile için";
@@ -405,6 +408,56 @@ window.ChatWidget = {
         }
     },
 
+    escapeBubbleHtml(text) {
+        const str = String(text ?? "");
+        if (window.escapeHtml) return window.escapeHtml(str);
+        return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    },
+
+    // Görev 84 İş 3: LLM metni için yalnız izinli markdown alt kümesi (kalın, madde, satır sonu); sıfır ham HTML/script.
+    renderBubbleMarkdownSafe(text) {
+        const raw = String(text ?? "").replace(/\r\n?/g, "\n").trim();
+        if (!raw) return "";
+        const formatInline = (line) => this.escapeBubbleHtml(line).replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+        const blocks = [];
+        let listItems = [];
+        let paraLines = [];
+        const flushList = () => {
+            if (!listItems.length) return;
+            blocks.push(`<ul>${listItems.map(item => `<li>${formatInline(item)}</li>`).join("")}</ul>`);
+            listItems = [];
+        };
+        const flushPara = () => {
+            if (!paraLines.length) return;
+            blocks.push(`<p>${paraLines.map(formatInline).join("<br>")}</p>`);
+            paraLines = [];
+        };
+        raw.split("\n").forEach(line => {
+            const bullet = line.match(/^\s*[-*•]\s+(.+)$/);
+            if (bullet) {
+                flushPara();
+                listItems.push(bullet[1]);
+            } else if (!line.trim()) {
+                flushList();
+                flushPara();
+            } else {
+                flushList();
+                paraLines.push(line);
+            }
+        });
+        flushList();
+        flushPara();
+        return blocks.join("");
+    },
+
+    ensureAnswerBubble() {
+        if (!this.answerNode) {
+            this.hideTyping();
+            this.answerNode = this.addMessage("", "bot", true);
+        }
+        return this.answerNode;
+    },
+
     addMessage(text, type = "bot", isHtml = false) {
         const body = this.root.querySelector("[data-cm-assistant-body]");
         const item = document.createElement("div");
@@ -418,14 +471,10 @@ window.ChatWidget = {
             } else {
                 item.textContent = text;
             }
-        } else if (type === "bot" && window.formatMarkdownSafe) {
-            item.innerHTML = formatMarkdownSafe(text);
+        } else if (type === "bot") {
+            item.innerHTML = this.renderBubbleMarkdownSafe(text);
         } else {
-            if (window.escapeHtml) {
-                item.innerHTML = escapeHtml(text).replace(/\n/g, "<br>");
-            } else {
-                item.textContent = text;
-            }
+            item.innerHTML = this.escapeBubbleHtml(text).replace(/\n/g, "<br>");
         }
         
         body.appendChild(item);
@@ -434,18 +483,14 @@ window.ChatWidget = {
     },
 
     appendToken(token) {
-        if (!this.answerNode) {
-            this.hideTyping();
-            this.answerNode = this.addMessage("", "bot", true);
+        const bubble = this.ensureAnswerBubble();
+        let llmSlot = bubble.querySelector(".cm-balon-llm");
+        if (!llmSlot) {
+            llmSlot = document.createElement("div");
+            llmSlot.className = "cm-balon-llm";
+            bubble.appendChild(llmSlot);
         }
-        if (window.formatMarkdownSafe) {
-            this.answerNode.innerHTML = formatMarkdownSafe(token);
-        } else if (window.escapeHtml) {
-            this.answerNode.innerHTML = escapeHtml(token).replace(/\n/g, "<br>");
-        } else {
-            this.answerNode.textContent = token;
-        }
-        
+        llmSlot.innerHTML = this.renderBubbleMarkdownSafe(token);
         const body = this.root.querySelector("[data-cm-assistant-body]");
         body.scrollTop = body.scrollHeight;
     },
@@ -540,43 +585,129 @@ window.ChatWidget = {
         return;
     },
 
-    // Görev 25c: kural motorunun karar kartları (model metninden bağımsız). Yalnız textContent; HTML yok.
+    // Görev 84 İş 3: kural motorunun kararları (besin_karari tek doğruluk kaynağı) sohbet balonunun içinde;
+    // yalnız DOM + textContent (HTML yok). Çoklu kişide yalnız kisi_bolumleri çizilir (çift gösterim yok).
     showDecisionCards(data) {
-        const kartlar = Array.isArray(data && data.kartlar) ? data.kartlar : [];
-        if (!kartlar.length || !this.root) return;
-        const body = this.root.querySelector("[data-cm-assistant-body]");
+        if (!this.root || !data) return;
+        const kisiBolumleri = Array.isArray(data.kisi_bolumleri) ? data.kisi_bolumleri.filter(b => Array.isArray(b && b.kartlar) && b.kartlar.length) : [];
+        const kartlar = Array.isArray(data.kartlar) ? data.kartlar : [];
+        if (kisiBolumleri.length < 2 && !kartlar.length) return;
+
+        const bubble = this.ensureAnswerBubble();
+        bubble.querySelectorAll("[data-cm-decision-cards]").forEach(n => n.remove());
+
         const kutu = document.createElement("div");
-        kutu.className = "cm-karar-kartlari";
+        kutu.className = "cm-karar-bolumu";
         kutu.setAttribute("data-cm-decision-cards", "");
-        // Görev 74 (c): birden çok kartta aynı olan gerekçe sunucudan bir kez, hazır metin olarak gelir.
-        (Array.isArray(data && data.ortak_notlar) ? data.ortak_notlar : []).forEach(metin => {
-            const not = document.createElement("small");
-            not.setAttribute("data-cm-ortak-not", "");
-            not.textContent = String(metin);
-            kutu.appendChild(not);
-        });
-        kartlar.forEach(kart => {
-            const satir = document.createElement("div");
-            satir.className = "cm-karar-karti";
-            satir.setAttribute("data-karar", String(kart.karar || ""));
-            const baslik = document.createElement("strong");
-            baslik.textContent = `${kart.yemek || ""}: ${kart.baslik || kart.karar || ""}`;
-            satir.appendChild(baslik);
-            (Array.isArray(kart.gerekce) ? kart.gerekce : []).forEach(metin => {
-                const gerekce = document.createElement("small");
-                gerekce.textContent = String(metin);
-                satir.appendChild(gerekce);
+
+        const ilacDipnotlari = [];
+        const kombinasyonNotlari = [];
+        const ekleTekrarsiz = (hedef, kaynak) => {
+            (Array.isArray(kaynak) ? kaynak : []).forEach(m => {
+                const s = String(m || "").trim();
+                if (s && !hedef.includes(s)) hedef.push(s);
             });
-            // Görev 74 (d): kartın dayanağı, sunucudan hazır metin (veriden türetilir).
-            if (kart.kaynak_etiketi) {
-                const etiket = document.createElement("small");
-                etiket.setAttribute("data-cm-kaynak-etiketi", "");
-                etiket.textContent = String(kart.kaynak_etiketi);
-                satir.appendChild(etiket);
+        };
+
+        const bolumCiz = (baslikMetni, kisiTipi, bolumKartlari, ortakNotlar) => {
+            const bolum = document.createElement("div");
+            bolum.className = "cm-kisi-bolum";
+            bolum.setAttribute("data-cm-decision-section", String(kisiTipi || ""));
+            if (baslikMetni) {
+                const kisiBaslik = document.createElement("p");
+                kisiBaslik.className = "cm-kisi-baslik";
+                kisiBaslik.textContent = `${baslikMetni}:`;
+                bolum.appendChild(kisiBaslik);
             }
-            kutu.appendChild(satir);
-        });
-        body.appendChild(kutu);
+            (Array.isArray(ortakNotlar) ? ortakNotlar : []).forEach(metin => {
+                const not = document.createElement("p");
+                not.className = "cm-balon-ortak-not";
+                not.setAttribute("data-cm-ortak-not", "");
+                not.textContent = String(metin);
+                bolum.appendChild(not);
+            });
+            const liste = document.createElement("ul");
+            liste.className = "cm-karar-liste";
+            bolumKartlari.forEach(kart => {
+                const satir = document.createElement("li");
+                satir.setAttribute("data-karar", String(kart.karar || ""));
+                const baslik = document.createElement("strong");
+                baslik.className = "cm-besin-ad";
+                baslik.textContent = String(kart.yemek || "");
+                satir.appendChild(baslik);
+                const seviye = document.createElement("span");
+                seviye.className = "cm-seviye-etiket";
+                seviye.setAttribute("data-karar", String(kart.karar || ""));
+                seviye.textContent = String(kart.baslik || kart.karar || "");
+                satir.appendChild(seviye);
+                (Array.isArray(kart.gerekce) ? kart.gerekce : []).forEach(metin => {
+                    const gerekce = document.createElement("span");
+                    gerekce.className = "cm-gerekce";
+                    gerekce.textContent = String(metin);
+                    satir.appendChild(gerekce);
+                });
+                if (kart.kaynak_etiketi) {
+                    const etiket = document.createElement("span");
+                    etiket.className = "cm-kaynak-meta";
+                    etiket.setAttribute("data-cm-kaynak-etiketi", "");
+                    etiket.textContent = String(kart.kaynak_etiketi);
+                    satir.appendChild(etiket);
+                }
+                ekleTekrarsiz(ilacDipnotlari, kart.ilac_dipnotlari);
+                ekleTekrarsiz(kombinasyonNotlari, kart.kombinasyon_notlari);
+                liste.appendChild(satir);
+            });
+            bolum.appendChild(liste);
+            kutu.appendChild(bolum);
+        };
+
+        if (kisiBolumleri.length >= 2) {
+            kisiBolumleri.forEach(b => bolumCiz(String(b.hedef_etiketi || ""), b.kisi_tipi || "", b.kartlar, b.ortak_notlar));
+            const headerChip = this.root?.querySelector('[data-cm-header-context]');
+            if (headerChip) {
+                const parcalar = kisiBolumleri.map(b => (
+                    b.kisi_tipi === "self" ? "sen" : String(b.hedef_etiketi || "").replace(/\s+için$/i, "").trim()
+                )).filter(Boolean);
+                if (parcalar.length >= 2) headerChip.textContent = `${parcalar.join(" + ")} için`;
+            }
+        } else {
+            bolumCiz("", "", kartlar, data.ortak_notlar);
+        }
+
+        if (ilacDipnotlari.length || kombinasyonNotlari.length) {
+            const notlarKutu = document.createElement("div");
+            notlarKutu.className = "cm-balon-notlar";
+            notlarKutu.setAttribute("data-cm-footnotes", "");
+            const grupEkle = (attr, grupBaslik, maddeler) => {
+                if (!maddeler.length) return;
+                const grup = document.createElement("div");
+                grup.className = "cm-balon-not-grup";
+                grup.setAttribute(attr, "");
+                const b = document.createElement("span");
+                b.className = "cm-balon-not-baslik";
+                b.textContent = grupBaslik;
+                const ul = document.createElement("ul");
+                maddeler.forEach(m => {
+                    const li = document.createElement("li");
+                    li.textContent = m;
+                    ul.appendChild(li);
+                });
+                grup.appendChild(b);
+                grup.appendChild(ul);
+                notlarKutu.appendChild(grup);
+            };
+            grupEkle("data-cm-ilac-dipnotlari", "İlaç kullanım notları", ilacDipnotlari);
+            grupEkle("data-cm-kombinasyon-notlari", "Birlikte değerlendirilmesi gereken sağlık notu", kombinasyonNotlari);
+            kutu.appendChild(notlarKutu);
+        }
+
+        const llmSlot = bubble.querySelector(".cm-balon-llm");
+        if (llmSlot) {
+            bubble.insertBefore(kutu, llmSlot);
+        } else {
+            bubble.appendChild(kutu);
+        }
+        const body = this.root.querySelector("[data-cm-assistant-body]");
         body.scrollTop = body.scrollHeight;
     },
 
@@ -849,15 +980,34 @@ window.ChatWidget = {
             .cm-geri-bildirim { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #526762; padding: 2px 4px; }
             .cm-geri-bildirim button { border: 1px solid #c9d6d3; background: #fff; border-radius: 999px; min-height: 32px; padding: 4px 10px; font-size: 13px; color: #243b38; cursor: pointer; }
             .cm-geri-bildirim button:hover { background: #e9f7f4; border-color: #005c55; }
-            .cm-karar-kartlari { display: grid; gap: 6px; margin: 4px 0 8px; }
-            .cm-karar-karti { border: 1px solid #c9d6d3; border-left: 4px solid #6b7a78; border-radius: 10px; padding: 8px 10px; background: #f7faf9; display: grid; gap: 2px; font-size: 13px; }
-            .cm-karar-karti[data-karar="Kaçın"] { border-left-color: #b3261e; background: #fdf3f2; }
-            .cm-karar-karti[data-karar="Dikkat"] { border-left-color: #b26a00; background: #fff8ec; }
-            .cm-karar-karti small { color: #42504e; font-size: 12px; }
+            .cm-karar-bolumu { display: flex; flex-direction: column; gap: 10px; }
+            .cm-kisi-bolum { padding-bottom: 8px; border-bottom: 1px solid #e6efed; }
+            .cm-kisi-bolum:last-of-type { padding-bottom: 0; border-bottom: 0; }
+            .cm-kisi-baslik { margin: 0 0 6px !important; font-size: 13px; font-weight: 800; color: #0b4f49; }
+            .cm-balon-ortak-not { margin: 4px 0 8px !important; padding: 7px 10px; border-radius: 8px; background: #f4f6f7; border-left: 3px solid #7a8b94; font-size: 12px; color: #36454c; }
+            .cm-assistant-message.bot ul.cm-karar-liste { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0 0 0 16px; list-style: disc; }
+            .cm-assistant-message.bot ul.cm-karar-liste li { position: static; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+            .cm-assistant-message.bot ul.cm-karar-liste li::before { display: none; content: none; }
+            .cm-karar-satir-baslik { display: inline; }
+            .cm-assistant-message.bot ul.cm-karar-liste li strong.cm-besin-ad { display: inline; margin: 0; color: #102033; font-size: 13px; font-weight: 700; }
+            .cm-seviye-etiket { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; border: 1px solid #cfd4d8; background: #f1f3f4; color: #454d52; }
+            .cm-seviye-etiket[data-karar="Kaçın"] { background: #f9eff0; border-color: #dfbfc2; color: #7c1f24; }
+            .cm-seviye-etiket[data-karar="Emin değilim"] { background: #f5f3ec; border-color: #dcd3bc; color: #5f4b16; }
+            .cm-seviye-etiket[data-karar="Dikkat"] { background: #faf5e8; border-color: #e4d2a3; color: #6e4f09; }
+            .cm-seviye-etiket[data-karar="Kayıtlı kısıt bulunmadı"] { background: #f1f3f4; border-color: #cfd4d8; color: #454d52; }
+            .cm-gerekce { display: block; margin-top: 2px; font-size: 12.5px; color: #3d514e; }
+            .cm-kaynak-meta { display: block; margin-top: 2px; font-size: 11px; color: #677b78; }
+            .cm-balon-notlar { padding-top: 8px; border-top: 1px solid #e4eeec; display: flex; flex-direction: column; gap: 6px; }
+            .cm-balon-not-grup { font-size: 12px; color: #2c413e; line-height: 1.5; }
+            .cm-balon-not-baslik { display: block; font-weight: 700; color: #0b4f49; margin-bottom: 2px; }
+            .cm-assistant-message.bot .cm-balon-not-grup ul { display: block; margin: 2px 0 0; padding-left: 16px; list-style: disc; }
+            .cm-assistant-message.bot .cm-balon-not-grup ul li { position: static; margin: 2px 0; padding: 0; border: 0; background: transparent; }
+            .cm-assistant-message.bot .cm-balon-not-grup ul li::before { display: none; content: none; }
+            .cm-karar-bolumu + .cm-balon-llm { margin-top: 10px; padding-top: 9px; border-top: 1px solid #e4eeec; }
             .cm-assistant-launcher { width: 64px; height: 64px; border: 0; border-radius: 18px; background: #005c55; color: #fff; box-shadow: 0 20px 44px rgba(0, 92, 85, 0.28); display: grid; place-items: center; cursor: pointer; transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease; }
             .cm-assistant-launcher:hover { transform: translateY(-2px); background: #007168; box-shadow: 0 24px 52px rgba(0, 92, 85, 0.34); }
             .cm-assistant-launcher .material-symbols-outlined { font-size: 30px; font-variation-settings: "FILL" 1; }
-            .cm-assistant-panel { width: min(390px, calc(100vw - 28px)); height: min(620px, calc(100vh - 110px)); position: absolute; right: 0; bottom: 78px; border-radius: 18px; background: #ffffff; border: 1px solid rgba(189, 201, 198, 0.72); box-shadow: 0 24px 70px rgba(16, 32, 51, 0.2); overflow: hidden; display: none; grid-template-rows: auto auto 1fr auto; }
+            .cm-assistant-panel { width: min(390px, calc(100vw - 28px)); height: min(620px, calc(100vh - 110px)); position: absolute; right: 0; bottom: 78px; border-radius: 18px; background: #ffffff; border: 1px solid rgba(189, 201, 198, 0.72); box-shadow: 0 24px 70px rgba(16, 32, 51, 0.2); overflow: hidden; display: none; grid-template-rows: auto 1fr auto; }
             .cm-assistant-root[data-open="true"] .cm-assistant-panel { display: grid; animation: cmAssistantEnter 180ms ease both; }
             @keyframes cmAssistantEnter { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
             .cm-assistant-header { padding: 16px; background: linear-gradient(135deg, #005c55 0%, #0b1c30 100%); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -920,9 +1070,12 @@ window.ChatWidget = {
             .cm-assistant-typing span:nth-child(2) { animation-delay: 0.16s; }
             .cm-assistant-typing span:nth-child(3) { animation-delay: 0.32s; }
             @keyframes cmAssistantBlink { 0%, 80%, 100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
-            @media (max-width: 768px) {
+            @media (max-width: 767px) {
                 .cm-assistant-root { right: 14px; bottom: 84px; }
-                .cm-assistant-panel { right: -2px; bottom: 76px; width: calc(100vw - 24px); height: min(620px, calc(100vh - 184px)); }
+                .cm-assistant-root[data-open="true"] { inset: 0; right: 0; bottom: 0; }
+                .cm-assistant-root[data-open="true"] .cm-assistant-launcher { display: none; }
+                .cm-assistant-panel { position: fixed; inset: 0; right: 0; bottom: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; border-radius: 0; border: 0; box-shadow: none; }
+                body:has(.cm-assistant-root[data-open="true"]) { overflow: hidden; }
                 .cm-assistant-launcher { width: 58px; height: 58px; border-radius: 16px; }
                 .cm-assistant-message.bot { max-width: 96%; padding: 13px; }
             }

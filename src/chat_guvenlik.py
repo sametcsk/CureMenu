@@ -28,18 +28,19 @@ from src.quota_gate import tavan_hatasinda_iade_et
 from src.logger import get_logger
 from src.messages import (
     CIKIS_GUVENLI_DEGIL, KAYIT_SOHBETTEN_YAPILMAZ, KISI_BESIN_BELIRSIZ, LLM_GUNLUK_TAVAN_ASILDI, NOTR_HATA_CEVABI, NOTR_HATA_KART_NOTU, SOHBET_AYRISTIRILAMADI,
-    TAHLIL_YORUMLANMAZ, UYGUNLUK_BESIN_BULUNAMADI, butce_gun_cevabi, karar_kisa_cevabi, ortak_gerekceleri_ayir,
+    TAHLIL_YORUMLANMAZ, UYGUNLUK_BESIN_BULUNAMADI, butce_gun_cevabi, karar_kisa_cevabi, karar_yonlendirmesi, ortak_gerekceleri_ayir,
 )
+from src.presentation import soften_generated_guidance
 from src.quality.besin_karari import (
     AD_TANINMADI_KURAL_KIMLIGI, ALERJI_ICERIK_KURAL_KIMLIGI, DIKKAT, EMIN_DEGIL, KACIN, KBH_KURAL_KIMLIGI, KISIT_YOK,
     KararKarti, uyari_karti_mi, ad_taninir, alerji_profili, besin_adlarini_cikar, besin_karari, cikista_engelleyici_mi,
-    dogrudan_karar_sorusu, karar_kartlari, celiskili_sunumlar, kisitli_profil,
-    _DOGRUDAN_SORU, _HARIC, _ONERI_ISTEGI,
+    dogrudan_karar_sorusu, karar_kartlari, celiskili_sunumlar, kisitli_profil, uretim_karari,
+    _DOGRUDAN_SORU, _GUVENCE, _HARIC, _ONERI_ISTEGI,
 )
 from src.medical_knowledge.medication_rules import rules_for_medication
 from src.medical_knowledge.normalizer import canonical_medication_name
 from src.rules.registry import load_food_constraint_registry
-from src.quality.food_constraints import generate_with_safety_repair, resolve_food_constraints_from_snapshot
+from src.quality.food_constraints import generate_with_safety_repair, resolve_food_constraints, resolve_food_constraints_from_snapshot
 from src.quality.ingredient_catalog import normalize_catalog_text
 from src.quality.turkce_eslestirici import cekim_farki_mi, govde_deseni
 from src.quality.llm_constraints import tur_kararlarini_kur
@@ -200,15 +201,31 @@ def kisit_kartlari(tg: TurGuvenligi) -> list[KararKarti]:
     return [k for k in tg.kartlar if k.karar != KISIT_YOK]
 
 
-def kart_olayi(kartlar) -> dict:
+def kart_olayi(kartlar, snapshot=None) -> dict:
     # Görev 74 (c): her kartta aynı olan (profil düzeyi) gerekçe bir kez `ortak_notlar`'da; karar/kimlik aynen.
+    # Görev 84 İş 3: çoklu hedefte (multi/family) kişi başı `kisi_bolumleri` eklenir; birleşik `kartlar` çıkış denetimi için kalır.
     notlar, sade = ortak_gerekceleri_ayir(_kbh_kartlarini_grupla([k.sozluk() for k in kartlar]))
-    return {"kartlar": sade, "ortak_notlar": notlar}
+    sonuc: dict = {"kartlar": sade, "ortak_notlar": notlar}
+    uyeler = getattr(snapshot, "uye_profilleri", ()) if snapshot is not None else ()
+    if len(uyeler) >= 2 and kartlar:
+        yemekler = list(dict.fromkeys(k.yemek for k in kartlar if k.yemek))
+        bolumler = []
+        for uye in uyeler:
+            uye_fc = resolve_food_constraints(uye)
+            uye_kartlar = [besin_karari(uye_fc, uye["ilaclar"], uye["hastaliklar"], ad) for ad in yemekler]
+            uye_notlar, uye_sade = ortak_gerekceleri_ayir(_kbh_kartlarini_grupla([k.sozluk() for k in uye_kartlar]))
+            bolumler.append({
+                "hedef_etiketi": uye["hedef_etiketi"],
+                "kisi_tipi": uye["kisi_tipi"],
+                "kartlar": uye_sade,
+                "ortak_notlar": uye_notlar,
+            })
+        sonuc["kisi_bolumleri"] = bolumler
+    return sonuc
 
 
 def kart_metni(tg: TurGuvenligi, kartlar) -> str:
-    """Kartları metne yazan TEK yer (Görev 62 K4, kurucu kararı: tek kanal metin). Yazdığı kartları kaydeder ki
-    aynı kart olay olarak ikinci kez gönderilmesin (`olay_kartlari`)."""
+    """Kartları metne yazan TEK yer (Görev 62 K4). Yazdığı kartları kaydeder."""
     metin = karar_kisa_cevabi([k.sozluk() for k in kartlar])
     tg.yazilan_kartlar[metin] = frozenset(normalize_catalog_text(k.yemek) for k in kartlar)
     return metin
@@ -218,6 +235,19 @@ def olay_kartlari(tg: TurGuvenligi, kartlar, metin: str) -> list:
     """Olay olarak gönderilecek kartlar: `metin` kart yazdıysa o kartlar düşer; metinde olmayan kart kalır."""
     yazilan = tg.yazilan_kartlar.get(metin, frozenset())
     return [k for k in kartlar if normalize_catalog_text(k.yemek) not in yazilan]
+
+
+def sse_karar_kanali(tg: TurGuvenligi, cevap: str, kartlar) -> tuple[str, list]:
+    """Görev 84 İş 3 (Seçenek A): v1 HTTP SSE'de doğrudan uygunluk cevabı (`kart_metni`) tek kanal `karar_karti`
+    olarak gönderilir; `message` yalnız kısa sohbet yönlendirmesi taşır (çift gösterim yok). Diğer cevaplar aynen."""
+    if kartlar and cevap in tg.yazilan_kartlar:
+        yonlendirme = karar_yonlendirmesi([k.sozluk() for k in kartlar])
+        kisa = (yonlendirme + " " if yonlendirme else "") + (
+            "Miktar ve kişisel durumun için hekimine ya da diyetisyenine danış. "
+            "İstersen bunun yerine profiline uygun bir alternatif önerebilirim."
+        )
+        return kisa, list(kartlar)
+    return cevap, olay_kartlari(tg, kartlar, cevap) if kartlar else []
 
 
 def _kbh_kartlarini_grupla(kartlar: list[dict]) -> list[dict]:
@@ -436,6 +466,10 @@ def _ayristirma_celiskisi(tg: TurGuvenligi, cevap: str) -> list[tuple[str, str]]
     for oge, kart in _taslak_kartlari(tg, cevap):
         if oge.sunum == "uyariliyor":
             continue
+        # Görev 84 İş 3: LLM metninde ÖNERİ olarak geçen besin üretimdir → Görev 83 `uretim_karari` kapısı uygulanır.
+        if oge.sunum == "oneriliyor" and uretim_karari(tg.fc, tg.ilaclar, list(tg.snapshot.diseases), [kart.yemek]).engel:
+            bulunan.append((kart.yemek, "kural_kacin" if kart.karar == KACIN else "kural_belirsiz"))
+            continue
         ad_taninmadi = tg.kacin_profili and AD_TANINMADI_KURAL_KIMLIGI in kart.kural_kimlikleri
         if _cikista_engeller(kart) or ad_taninmadi:
             bilinmeyen = ad_taninmadi or ALERJI_ICERIK_KURAL_KIMLIGI in kart.kural_kimlikleri
@@ -482,7 +516,8 @@ def cikis_kartlari(tg: TurGuvenligi, cevap: str) -> list[KararKarti]:
     ayrıştırılmış taslaktaki "kısıt yok" dışındaki kartlar (Görev 50b; "ad tanınmadı" kartı da burada gösterilir)."""
     kartlar = _sozluk_cikis_kartlari(tg, cevap)
     if tg.kisitli:
-        kartlar += [k for _, k in _taslak_kartlari(tg, cevap) if k.karar != KISIT_YOK]
+        # Saf genel KBH kartı (disease-kidney-review:v1) engellenen taslak önerisinden karta sızmaz; sorulan besin tg.kartlar'da kalır.
+        kartlar += [k for _, k in _taslak_kartlari(tg, cevap) if k.karar != KISIT_YOK and k.kural_kimlikleri != (KBH_KURAL_KIMLIGI,)]
     return kartlar
 
 
@@ -513,6 +548,10 @@ def cikis_celiskisi(tg: TurGuvenligi, cevap: str, *, yol: str = "", motor_riski:
     else:
         yapisal = celiskili_sunumlar(cevap or "", tg.kartlar_ile(_sozluk_cikis_kartlari(tg, cevap or "")))
         nedenler = [*((a, "yapisal_sunum") for a in yapisal), *_ayristirma_celiskisi(tg, cevap or "")]
+    # Görev 84 İş 3 (Düzeltme 2): mevcut `_GUVENCE` mekanizması uyarı kartı olmayan LLM metnindeki güvenlik iddiasını da yakalar.
+    prose = tg.havuz_ciktilari[cevap][0] if (cevap and cevap in tg.havuz_ciktilari) else (cevap or "")
+    if prose and _GUVENCE.search(normalize_catalog_text(prose)):
+        nedenler.append(("guvenlik_iddiasi", "yapisal_sunum"))
     if yol:
         siniflar = [s for _, s in nedenler] + ["motor_riski"] * motor_riski + ["bos_taslak"] * (not (cevap or "").strip())
         deneme = tg.denetim_sayisi[yol] = tg.denetim_sayisi.get(yol, -1) + 1
@@ -570,6 +609,8 @@ async def cikisi_denetle(tg: TurGuvenligi, cevap: str, max_onarim: int = 2) -> t
     if guvenlik.get("blocked"):
         logger.info("event=chat_fail_closed neden=denetim yol=cikis_denetimi")
         son = CIKIS_GUVENLI_DEGIL
+    else:
+        son = soften_generated_guidance(son)
     return son, tg.kartlar_ile(cikis_kartlari(tg, son if son != CIKIS_GUVENLI_DEGIL else ilk)), onarim
 
 

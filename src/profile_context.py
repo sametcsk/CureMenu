@@ -160,6 +160,9 @@ class ResolvedProfileSnapshot:
     # Görev 84 A1-1: "seçili + kendim" birleşimi turunda sonraki turun hedef sürekliliği (birleşim değil seçili kişi).
     # Yalnız birleşim turlarında dolu; günlük metadata'sına `target_devam` olarak yazılır.
     devam_hedefi: str = ""
+    # Görev 84 İş 3: çoklu hedefte (multi/family) kişi başı karar bölümü için salt-okunur üye dilimleri.
+    # LLM'e, günlüğe veya state/history payload'ına girmez.
+    uye_profilleri: tuple[dict[str, Any], ...] = ()
 
     @property
     def memory_namespace(self) -> str:
@@ -300,6 +303,22 @@ def resolve_profile_snapshot_from_profile(
     else:
         ana = profile.ana_kullanici is not None and members[0].id == profile.ana_kullanici.id
         summary = profil_ozeti_olustur(members[0], uye_etiketi(members[0], ana_kullanici=ana))
+    ana_id = profile.ana_kullanici.id if profile.ana_kullanici else None
+    uye_profilleri: tuple[dict[str, Any], ...] = ()
+    if target_scope in ("multi", "family") and len(members) >= 2:
+        sirali_uyeler = sorted(members, key=lambda m: 1 if (ana_id is not None and m.id == ana_id) else 0)
+        uye_profilleri = tuple(
+            {
+                "hedef_etiketi": "Senin için" if (ana_id is not None and m.id == ana_id) else f"{m.ad} için",
+                "kisi_tipi": "self" if (ana_id is not None and m.id == ana_id) else "member",
+                "hastaliklar": list(m.hastaliklar or ()),
+                "alerjiler": list(m.alerjiler or ()),
+                "ilaclar": list(m.ilaclar or ()),
+                "intoleranslar": list(m.intoleranslar or ()),
+                "dietary_preferences": [m.hedef] if m.hedef else [],
+            }
+            for m in sirali_uyeler
+        )
     return ResolvedProfileSnapshot(
         account_id=account_id,
         target_id=target_id,
@@ -324,6 +343,7 @@ def resolve_profile_snapshot_from_profile(
         meal_pattern=_dedupe([member.ogun_duzeni.value for member in members if member.ogun_duzeni]),
         cooking_ability=_dedupe([member.yemek_hazirlama.value for member in members if member.yemek_hazirlama]),
         kisi_adlari=_dedupe([uye.ad for uye in profile.tum_uyeler()]),
+        uye_profilleri=uye_profilleri,
     )
 
 

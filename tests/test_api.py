@@ -1833,8 +1833,10 @@ def test_chat_intent_levothyroxine_badem_sutu_timing_not_dairy_block(client, mon
     assert response.status_code == 200
     # Görev 50b O2/D-012: uygunluk şablonu (Y2: "içebilir miyim" kalıbı) elle yazılmış niyet cevabından önce gelir;
     # karar kural motorundan: badem sütlü = Dikkat (levotiroksin zamanlama kuralı), süt alerjisi Kaçın'ı değil.
-    # Görev 62 K4 (tek kanal metin): karar metinde bir kez; aynı kart olay olarak tekrar gönderilmez.
-    assert response.text.count("badem sütlü: Dikkat") == 1
+    # Görev 84 İş 3 (Seçenek A): v1 HTTP SSE tek kanalı yapısal `karar_karti`'dır; karar kartta bir kez, metinde tekrar yok.
+    assert "event: karar_karti" in response.text
+    assert '"yemek": "badem sütlü"' in response.text and '"karar": "Dikkat"' in response.text
+    assert "**badem sütlü: Dikkat" not in response.text
     assert "Kaçın" not in response.text
     assert "Profilinizle şu açık çakışmalar" not in response.text
     assert "böbrek" not in response.text.casefold()
