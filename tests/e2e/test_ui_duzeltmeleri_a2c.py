@@ -50,20 +50,20 @@ def test_mobil_haftalik_plan_son_satir_tarifi_al_fab_altinda_kalmaz(authenticate
 
     # Masaüstü ekran görüntüsü (sayfa sonu)
     page.set_viewport_size({"width": 1280, "height": 800})
-    page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    page.evaluate("window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })")
     page.wait_for_timeout(150)
     _shot(page, "plan_alt_desktop")
 
-    # 390×844 mobil: sayfa sonuna kaydır, tabloda Öğle sütununu görünür kıl
+    # 390×844 mobil: gün gün kart görünümünde son karttaki Öğle ve Kahvaltı Tarifi Al bağlantıları
     page.set_viewport_size({"width": 390, "height": 844})
     page.wait_for_timeout(150)
 
-    son_satir = page.locator("#planResult table tbody tr").last
-    ogle_tarifi_al = son_satir.locator("td").nth(2).locator('[data-weekly-action="recipe"]')
-    kahvalti_tarifi_al = son_satir.locator("td").nth(1).locator('[data-weekly-action="recipe"]')
+    son_kart = page.locator("#planResult [data-plan-day-card]").last
+    ogle_tarifi_al = son_kart.locator('[data-plan-meal-type="lunch"] [data-weekly-action="recipe"]')
+    kahvalti_tarifi_al = son_kart.locator('[data-plan-meal-type="breakfast"] [data-weekly-action="recipe"]')
 
-    # Yatayda Öğle sütununu görünür alana al, dikeyde son satırı alt kenara kaydır (scrollIntoView end)
-    ogle_tarifi_al.evaluate("el => el.scrollIntoView({ block: 'end', inline: 'center' })")
+    # Son karttaki Öğle bağlantısını görünür alana al (anında kaydır)
+    ogle_tarifi_al.evaluate("el => el.scrollIntoView({ block: 'end', inline: 'center', behavior: 'instant' })")
     page.wait_for_timeout(150)
     _shot(page, "plan_alt_mobile")
 
@@ -96,7 +96,7 @@ def test_mobil_haftalik_plan_son_satir_tarifi_al_fab_altinda_kalmaz(authenticate
     assert ogle_durum["hitsButton"] is True, f"Öğle Tarifi Al tıklanamıyor: {ogle_durum}"
 
     # Sayfa en alta kaydırıldığında da hem Kahvaltı hem Öğle Tarifi Al + Yeniden Oluştur FAB'ın üstünde kalmalı
-    page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    page.evaluate("window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })")
     page.wait_for_timeout(150)
     alt_bosluk = page.evaluate(
         """() => {
@@ -110,7 +110,7 @@ def test_mobil_haftalik_plan_son_satir_tarifi_al_fab_altinda_kalmaz(authenticate
     )
     assert alt_bosluk["regenBottom"] <= alt_bosluk["fabTop"], f"Sayfa sonu FAB altında kalıyor: {alt_bosluk}"
 
-    kahvalti_tarifi_al.evaluate("el => el.scrollIntoView({ block: 'end', inline: 'center' })")
+    kahvalti_tarifi_al.evaluate("el => el.scrollIntoView({ block: 'end', inline: 'center', behavior: 'instant' })")
     page.wait_for_timeout(120)
     kahvalti_durum = _hit_kontrol(kahvalti_tarifi_al)
     assert kahvalti_durum["hitsFab"] is False, f"Kahvaltı Tarifi Al FAB altında: {kahvalti_durum}"
