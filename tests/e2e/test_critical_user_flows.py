@@ -312,11 +312,11 @@ def test_weekly_plan_actions_and_gamification(authenticated_page) -> None:
 
     page.evaluate("switchTab('plan')")
     page.click("#generatePlanBtn")
-    page.locator("#planResult").get_by_text("Pazartesi").wait_for()
+    page.locator("#planResult table").get_by_text("Pazartesi").wait_for()
     page.locator("#planResult").get_by_text("Belirgin çakışma bulunmadı").wait_for()
-    assert page.locator('[data-weekly-action="recipe"]').count() == 3
+    assert page.locator('#planResult table [data-weekly-action="recipe"]').count() == 3
 
-    page.locator('[data-weekly-action="recipe"]').first.evaluate("button => { button.click(); button.click(); }")
+    page.locator('#planResult table [data-weekly-action="recipe"]').first.evaluate("button => { button.click(); button.click(); }")
     page.locator("#actionModalContent").get_by_text("Test tarifi").wait_for()
     recipe_requests = [item for item in action_requests if item.get("action_type") == "recipe"]
     assert len(recipe_requests) == 1
@@ -325,7 +325,7 @@ def test_weekly_plan_actions_and_gamification(authenticated_page) -> None:
     page.locator('#actionModal [data-weekly-action="close"]').last.click()
     assert "hidden" in page.locator("#actionModal").get_attribute("class")
 
-    page.locator('[data-weekly-action="alternative"]').first.click()
+    page.locator('#planResult table [data-weekly-action="alternative"]').first.click()
     page.locator("#actionModalContent").get_by_text("Sebzeli omlet").wait_for()
     alternative_request = next(item for item in action_requests if item.get("action_type") == "alternative")
     assert alternative_request["meal_text"] == "Yulaf ve elma"
@@ -340,7 +340,7 @@ def test_weekly_plan_actions_and_gamification(authenticated_page) -> None:
     assert snack_request["kimin_icin"] == "kendim"
     page.locator('#actionModal [data-weekly-action="close"]').last.click()
 
-    first_slot = page.locator("#planResult [data-meal-slot]").first
+    first_slot = page.locator("#planResult table [data-meal-slot]").first
     assert first_slot.get_by_text("Girilmedi").count() == 1, "varsayılan durum girilmedi olmalı"
     first_slot.click()
     page.locator("#actionModalContent").get_by_text("Bu öğünü yedin mi?").wait_for()
@@ -348,10 +348,10 @@ def test_weekly_plan_actions_and_gamification(authenticated_page) -> None:
     page.locator('#actionModalContent [data-set-durum="yedim"]').click()
     page.locator("#actionModalContent").get_by_text("Afiyet olsun, kaydedildi.").wait_for()
     assert statuses[(0, "breakfast")] == "yedim"
-    page.locator("#planResult .day-progress").get_by_text("Durum: 1/3").wait_for()
+    page.locator("#planResult table .day-progress").get_by_text("Durum: 1/3").wait_for()
     page.locator('#actionModal [data-weekly-action="close"]').last.click()
 
-    page.locator("#planResult [data-meal-slot]").nth(1).click()
+    page.locator("#planResult table [data-meal-slot]").nth(1).click()
     page.locator('#actionModalContent [data-set-durum="farkli"]').click()
     page.locator("#actionModalContent").get_by_text("Kaydedildi.").wait_for()
     assert statuses[(0, "lunch")] == "farkli"
@@ -362,9 +362,9 @@ def test_weekly_plan_actions_and_gamification(authenticated_page) -> None:
     page.locator("#planResult").get_by_text("Henüz bir haftalık planınız yok").wait_for()
 
     page.locator("#planTarget").select_option("kendim")
-    page.locator("#planResult").get_by_text("Pazartesi").wait_for()
-    page.locator("#planResult [data-meal-slot]").first.get_by_text("Yedim").wait_for()
-    assert page.locator("#planResult [data-meal-slot]").nth(2).get_by_text("Girilmedi").count() == 1
+    page.locator("#planResult table").get_by_text("Pazartesi").wait_for()
+    page.locator("#planResult table [data-meal-slot]").first.get_by_text("Yedim").wait_for()
+    assert page.locator("#planResult table [data-meal-slot]").nth(2).get_by_text("Girilmedi").count() == 1
 
     page.unroute("**/api/weekly-plan")
     page.route(
@@ -425,7 +425,7 @@ def test_weekly_plan_restores_from_server_history_after_local_cache_loss(authent
 
     page.evaluate("switchTab('plan')")
     page.evaluate("window.WeeklyPlanManager.loadExistingPlan()")
-    page.locator("#planResult").get_by_text("Pazartesi").wait_for()
+    page.locator("#planResult table").get_by_text("Pazartesi").wait_for()
     page.locator("#planResult").get_by_text("Önceki profil bilgileriyle hazırlanmış plan").wait_for()
     assert page.evaluate(
         "Object.keys(localStorage).some(key => key.startsWith('cm_saved_plan_json_'))"
