@@ -18,11 +18,11 @@ from typing import Any
 
 from starlette.concurrency import run_in_threadpool
 
-from src.chat_guvenlik import TurGuvenligi, cikisi_denetle, olay_kartlari
+from src.chat_guvenlik import TurGuvenligi, cikis_engellendi_mi, cikisi_denetle, olay_kartlari
 from src.curebot_v2.modlar import ARAC_ZORUNLU_MODLAR, Politika
 from src.llm import invoke_with_model_fallback, parse_llm_response
 from src.logger import get_logger
-from src.messages import CIKIS_GUVENLI_DEGIL, CUREBOT_V2_EMIN_DEGIL_EKI, CUREBOT_V2_SAYI_KANITSIZ
+from src.messages import CUREBOT_V2_EMIN_DEGIL_EKI, CUREBOT_V2_SAYI_KANITSIZ
 from src.presentation import KIDNEY_GUIDANCE, MEDICATION_GUIDANCE, _profile_context
 from src.privacy.consent import RizaGerekli
 from src.quality.besin_karari import besin_adlarini_cikar
@@ -263,7 +263,7 @@ async def cikisi_denetle_v2(tg: TurGuvenligi, cevap: str, kanit: Kanit, politika
     if guvenlik.get("blocked"):
         return DenetimSonucu(CUREBOT_V2_SAYI_KANITSIZ, onarim=onarim, guvenli_metin=True)
     metin, kartlar, onarim_b = await cikisi_denetle(tg, metin, max_onarim=max(0, onarim_butcesi - onarim))  # 25c yeniden kullanılır; TOPLAM onarım ≤2
-    if metin == CIKIS_GUVENLI_DEGIL:
+    if cikis_engellendi_mi(metin):
         return DenetimSonucu(metin, kartlar, onarim + onarim_b, guvenli_metin=True)
     if sayi_ihlalleri(metin, kanit.sayilar, kullanici_sayilari, politika):  # yeniden yazım yeni sayı sokmuş olabilir
         return DenetimSonucu(CUREBOT_V2_SAYI_KANITSIZ, kartlar, onarim + onarim_b, guvenli_metin=True)

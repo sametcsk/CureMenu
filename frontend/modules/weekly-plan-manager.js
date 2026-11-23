@@ -188,6 +188,93 @@ window.WeeklyPlanManager = {
         return `<p class="text-[11px] text-error font-medium mt-1" title="${neden}">⚠️ ${escapeHtml(h.karar || '')}: güncel profiline göre değişti</p>`;
     },
 
+    MEAL_COLUMNS: Object.freeze([
+        ['breakfast', 'Kahvaltı'],
+        ['lunch', 'Öğle'],
+        ['dinner', 'Akşam'],
+    ]),
+
+    renderMealCellHtml(rowIndex, mealType, rawText) {
+        const mealText = escapeHtml(rawText || '');
+        if (!mealText) return '';
+        return `${this.mealSlotButton(rowIndex, mealType, mealText)}
+            ${this.planHucreRozeti(rowIndex, mealType)}
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2">
+                <button type="button" class="text-primary text-[11px] underline flex items-center gap-1 hover:text-primary-container" data-weekly-action="recipe" data-meal="${mealText}">
+                    <span class="material-symbols-outlined text-[12px]">restaurant</span> Tarifi Al
+                </button>
+                <button type="button" class="text-error text-[11px] underline flex items-center gap-1 hover:text-error/80" data-weekly-action="alternative" data-meal="${mealText}" data-gun="${rowIndex}" data-ogun="${mealType}">
+                    <span class="material-symbols-outlined text-[12px]">swap_horiz</span> Alternatif öner
+                </button>
+            </div>`;
+    },
+
+    renderSnacksHtml(rowIndex, snacks) {
+        const list = Array.isArray(snacks) ? snacks : [];
+        return list.map((snack, i) => (
+            this.mealSlotButton(rowIndex, `snack_${i}`, escapeHtml(snack || ''))
+            + this.planHucreRozeti(rowIndex, `snack_${i}`)
+        )).join('');
+    },
+
+    // Tek veri kaynağından masaüstü tablosu (>=768px) ve mobil gün kartları (<768px) üretilir; mantık kopyalanmaz.
+    renderPlanViews(days) {
+        let tableRows = '';
+        let mobileCards = '';
+        (days || []).forEach((dayData, rowIndex) => {
+            const dayName = escapeHtml(dayData.day || '');
+            const snacks = Array.isArray(dayData.snacks) ? dayData.snacks : [];
+            const snacksHtml = this.renderSnacksHtml(rowIndex, snacks);
+
+            let desktopCells = '';
+            let mobileMeals = '';
+            this.MEAL_COLUMNS.forEach(([mealType, mealLabel]) => {
+                const cellHtml = this.renderMealCellHtml(rowIndex, mealType, dayData[mealType]);
+                desktopCells += `<td class="p-3 text-on-surface-variant min-w-[155px] align-top">${cellHtml}</td>`;
+                if (cellHtml) {
+                    mobileMeals += `<div class="rounded-lg bg-surface-container-low/70 p-2.5" data-plan-meal-type="${mealType}">
+                        <p class="mb-1 text-[11px] font-bold uppercase tracking-wide text-on-surface-variant">${mealLabel}</p>
+                        ${cellHtml}
+                    </div>`;
+                }
+            });
+            if (snacks.length > 0) {
+                mobileMeals += `<div class="rounded-lg bg-surface-container-low/70 p-2.5" data-plan-meal-type="snacks">
+                    <p class="mb-1 text-[11px] font-bold uppercase tracking-wide text-on-surface-variant">Ara öğün</p>
+                    <div class="flex flex-col gap-2">${snacksHtml}</div>
+                </div>`;
+            }
+
+            tableRows += `<tr class="border-b border-outline-variant/30 hover:bg-surface-container/50 transition-colors">
+                <td class="sticky left-0 z-10 bg-white p-3 font-medium text-on-surface whitespace-nowrap shadow-[2px_0_4px_-2px_rgba(16,32,51,0.08)]">${dayName}</td>
+                ${desktopCells}
+                <td class="p-3 text-on-surface-variant min-w-[135px] align-top"><div class="flex flex-col gap-2">${snacksHtml}</div></td>
+            </tr>`;
+
+            mobileCards += `<article data-plan-day-card="${rowIndex}" class="rounded-xl border border-outline-variant bg-white p-4 shadow-sm">
+                <div class="mb-3 flex items-center justify-between gap-2 border-b border-outline-variant/60 pb-2.5">
+                    <h3 class="font-display text-lg font-bold text-on-surface">${dayName}</h3>
+                    <span data-plan-day-progress="${rowIndex}" class="day-progress rounded bg-outline-variant/20 px-2 py-0.5 text-[11px] font-bold text-on-surface-variant"></span>
+                </div>
+                <div class="space-y-3">${mobileMeals}</div>
+            </article>`;
+        });
+
+        const desktopHtml = `<div class="hidden md:block w-full max-w-full overflow-x-auto"><table class="w-full text-left text-sm border-collapse">
+            <thead>
+                <tr class="bg-surface-container-high border-b border-outline-variant">
+                    <th class="sticky left-0 z-10 bg-surface-container-high p-3 font-medium text-on-surface whitespace-nowrap">Gün</th>
+                    ${this.MEAL_COLUMNS.map(([, label]) => `<th class="p-3 font-medium text-on-surface">${label}</th>`).join('')}
+                    <th class="p-3 font-medium text-on-surface">Ara öğün</th>
+                </tr>
+            </thead>
+            <tbody>${tableRows}</tbody>
+        </table></div>`;
+
+        const mobileHtml = `<div class="md:hidden space-y-4" data-plan-mobile-cards>${mobileCards}</div>`;
+        return desktopHtml + mobileHtml;
+    },
+
     renderPlan(plan, hucreUyarilari = [], denetlenemedi = false) {
         const resultContainer = document.getElementById('planResult');
         if (!resultContainer || !plan.days) return;
@@ -217,46 +304,7 @@ window.WeeklyPlanManager = {
             html += `</div>`;
         }
 
-        html += `<div class="w-full max-w-full overflow-x-auto -mx-2 px-2 sm:mx-0 sm:px-0"><table class="w-full text-left text-sm border-collapse">
-            <thead>
-                <tr class="bg-surface-container-high border-b border-outline-variant">
-                    <th class="sticky left-0 z-10 bg-surface-container-high p-3 font-medium text-on-surface whitespace-nowrap">Gün</th>
-                    <th class="p-3 font-medium text-on-surface">Kahvaltı</th>
-                    <th class="p-3 font-medium text-on-surface">Öğle</th>
-                    <th class="p-3 font-medium text-on-surface">Akşam</th>
-                    <th class="p-3 font-medium text-on-surface">Ara öğün</th>
-                </tr>
-            </thead>
-            <tbody>
-        `;
-
-        plan.days.forEach((dayData, rowIndex) => {
-            html += `<tr class="border-b border-outline-variant/30 hover:bg-surface-container/50 transition-colors">`;
-            html += `<td class="sticky left-0 z-10 bg-white p-3 font-medium text-on-surface whitespace-nowrap shadow-[2px_0_4px_-2px_rgba(16,32,51,0.08)]">${escapeHtml(dayData.day)}</td>`;
-
-            ['breakfast', 'lunch', 'dinner'].forEach((mealType) => {
-                const mealText = escapeHtml(dayData[mealType] || '');
-                html += `<td class="p-3 text-on-surface-variant min-w-[155px] align-top">
-                    ${mealText ? this.mealSlotButton(rowIndex, mealType, mealText) : ''}
-                    ${this.planHucreRozeti(rowIndex, mealType)}
-                    ${mealText ? `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2">
-                        <button type="button" class="text-primary text-[11px] underline flex items-center gap-1 hover:text-primary-container" data-weekly-action="recipe" data-meal="${mealText}">
-                            <span class="material-symbols-outlined text-[12px]">restaurant</span> Tarifi Al
-                        </button>
-                        <button type="button" class="text-error text-[11px] underline flex items-center gap-1 hover:text-error/80" data-weekly-action="alternative" data-meal="${mealText}" data-gun="${rowIndex}" data-ogun="${mealType}">
-                            <span class="material-symbols-outlined text-[12px]">swap_horiz</span> Alternatif öner
-                        </button>
-                    </div>` : ''}
-                </td>`;
-            });
-            const snacks = Array.isArray(dayData.snacks) ? dayData.snacks : [];
-            html += `<td class="p-3 text-on-surface-variant min-w-[135px] align-top"><div class="flex flex-col gap-2">
-                ${snacks.map((snack, i) => this.mealSlotButton(rowIndex, `snack_${i}`, escapeHtml(snack || '')) + this.planHucreRozeti(rowIndex, `snack_${i}`)).join('')}
-            </div></td>`;
-            html += `</tr>`;
-        });
-
-        html += `</tbody></table></div></div>
+        html += `${this.renderPlanViews(plan.days)}</div>
         <div class="mt-6 flex flex-wrap justify-center gap-3">
             <button type="button" data-grocery-action="calculate-budget" class="bg-secondary text-on-secondary px-6 py-3 rounded-full font-label-md text-label-md inline-flex items-center gap-2 hover:bg-secondary/90 shadow-sm transition-all active:scale-95">
                 <span class="material-symbols-outlined">shopping_cart</span>
@@ -382,15 +430,16 @@ window.WeeklyPlanManager = {
         const satir = document.getElementById('mealComplianceLine');
         if (satir && ozet) satir.textContent = this.mealComplianceText(ozet);
         (ogunler || []).forEach((o) => {
-            const btn = document.querySelector(`#planResult [data-meal-slot][data-gun="${o.gun}"][data-ogun="${CSS.escape(o.ogun)}"]`);
-            if (!btn) return;
-            btn.dataset.durum = o.durum || '';
-            const chip = btn.querySelector('.meal-status-chip');
+            const btns = document.querySelectorAll(`#planResult [data-meal-slot][data-gun="${o.gun}"][data-ogun="${CSS.escape(o.ogun)}"]`);
             const etiket = this.DURUM_ETIKETLERI[o.durum];
-            if (chip) {
-                chip.textContent = etiket ? etiket.metin : 'Girilmedi';
-                chip.className = `meal-status-chip mt-1 inline-block rounded px-2 py-0.5 text-[11px] font-bold ${etiket ? etiket.sinif : 'bg-outline-variant/20 text-on-surface-variant'}`;
-            }
+            btns.forEach((btn) => {
+                btn.dataset.durum = o.durum || '';
+                const chip = btn.querySelector('.meal-status-chip');
+                if (chip) {
+                    chip.textContent = etiket ? etiket.metin : 'Girilmedi';
+                    chip.className = `meal-status-chip mt-1 inline-block rounded px-2 py-0.5 text-[11px] font-bold ${etiket ? etiket.sinif : 'bg-outline-variant/20 text-on-surface-variant'}`;
+                }
+            });
         });
         window.recalculateGamification?.();
     },

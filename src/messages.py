@@ -556,6 +556,11 @@ CIKIS_GUVENLI_DEGIL = (
     "Hazırlanan cevabı profilindeki kısıtlarla güvenle eşleştiremediğim için göstermiyorum. "
     "Kural motorunun kararları aşağıdaki kartta. İstersen kısıtlarına uygun bir alternatif önermemi isteyebilirsin."
 )
+CIKIS_KBH_ONERI_ENGEL = (
+    "Böbrek hastalığında besin önerisi için evre ve tahlil bilgisi gerekiyor; bu yüzden yiyecek önerisini "
+    "göstermiyorum. Profilini diyetisyeninle değerlendir. Belirli bir besini sorarsan kayıtlı kurallarla "
+    "kontrol edebilirim."
+)
 KAYIT_SOHBETTEN_YAPILMAZ = (  # ayrı sabit: Görev 30'da iki metin ayrışabilir
     "Şu an sohbetten öğün kaydedemiyorum, bu yüzden bir şey kaydedilmedi. "
     "Plandaki öğünü 'yedim' olarak işaretleyebilirsin."

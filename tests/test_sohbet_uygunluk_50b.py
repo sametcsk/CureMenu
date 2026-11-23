@@ -17,7 +17,7 @@ from src import sohbet_ayristirici as sa
 from src.curebot_v2 import modlar
 from src.curebot_v2.denetim import Kanit, cikisi_denetle_v2
 from src.messages import (
-    AD_TANINMADI, ALERJI_ICERIK_BILINMIYOR, CIKIS_GUVENLI_DEGIL, EMIN_DEGIL_YONLENDIRME_BASLIK,
+    AD_TANINMADI, ALERJI_ICERIK_BILINMIYOR, CIKIS_GUVENLI_DEGIL, CIKIS_KBH_ONERI_ENGEL, EMIN_DEGIL_YONLENDIRME_BASLIK,
     NOTR_HATA_CEVABI, SOHBET_AYRISTIRILAMADI, UYGUNLUK_BESIN_BULUNAMADI,
 )
 from src.models import AileUyesi, Cinsiyet, KullaniciProfili
@@ -302,11 +302,11 @@ def test_y1_kacin_duzeyi_profilde_onerilen_ad_taninmadi_engellenir(monkeypatch, 
 
 
 def test_y1_kbh_profilde_onerilen_besin_uretim_karariyla_engellenir_ve_karta_sizmaz(monkeypatch, yeniden_yazim_yok):
-    """Görev 83 + Görev 84 İş 3: KBH profilinde öneri üretimdir → `uretim_karari` engeller, engellenen öneri balona/karta sızmaz."""
+    """Görev 83 + Görev 84 İş 3/4: KBH profilinde öneri üretimdir → `uretim_karari` engeller, KBH nedeni döner, öneri karta sızmaz."""
     taslak = "Nutellalı krep yiyebilirsin."
     son, kartlar, _ = _cikis(monkeypatch, taslak, _taslak(oge("krep", ["nutellalı"], "oneriliyor")),
                              hastaliklar=["kronik böbrek hastalığı"])
-    assert son == CIKIS_GUVENLI_DEGIL and "nutellalı krep" not in kartlar
+    assert son == CIKIS_KBH_ONERI_ENGEL and "nutellalı krep" not in kartlar
 
 
 @pytest.mark.parametrize("profil", [{"hastaliklar": ["tip 2 diyabet"]}, {"hastaliklar": ["hipertansiyon"]},

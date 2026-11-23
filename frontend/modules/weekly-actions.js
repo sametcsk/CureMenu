@@ -246,11 +246,11 @@
     }
 
     function recalculateGamification() {
-        const tableRows = document.querySelectorAll('#planResult tr');
+        const tableRows = document.querySelectorAll('#planResult tbody tr');
         let totalScore = 0;
         let totalCompletedDays = 0;
 
-        tableRows.forEach(row => {
+        tableRows.forEach((row, rowIndex) => {
             // "Girilmedi" (data-durum boş) tamamlanmış sayılmaz ama "yemedim" de sayılmaz.
             const slots = row.querySelectorAll('[data-meal-slot]');
             if (slots.length === 0) return;
@@ -268,6 +268,8 @@
                 totalScore += 20;
             }
 
+            const durumMetni = `Durum: ${checkedCount}/${slots.length}`;
+            const renkSinifi = checkedCount === slots.length ? 'bg-success/20 text-success' : 'bg-outline-variant/20 text-on-surface-variant';
             const dayCell = row.querySelector('td:first-child');
             if (dayCell) {
                 let progressSpan = dayCell.querySelector('.day-progress');
@@ -275,9 +277,13 @@
                     progressSpan = document.createElement('div');
                     dayCell.appendChild(progressSpan);
                 }
-                progressSpan.className = 'day-progress text-[11px] font-bold mt-2 py-1 px-2 rounded ' +
-                    (checkedCount === slots.length ? 'bg-success/20 text-success' : 'bg-outline-variant/20 text-on-surface-variant');
-                progressSpan.textContent = `Durum: ${checkedCount}/${slots.length}`;
+                progressSpan.className = `day-progress text-[11px] font-bold mt-2 py-1 px-2 rounded ${renkSinifi}`;
+                progressSpan.textContent = durumMetni;
+            }
+            const mobileProgress = document.querySelector(`#planResult [data-plan-day-progress="${rowIndex}"]`);
+            if (mobileProgress) {
+                mobileProgress.className = `day-progress rounded px-2 py-0.5 text-[11px] font-bold ${renkSinifi}`;
+                mobileProgress.textContent = durumMetni;
             }
         });
 

@@ -27,8 +27,9 @@ from src.privacy.consent import RizaGerekli
 from src.quota_gate import tavan_hatasinda_iade_et
 from src.logger import get_logger
 from src.messages import (
-    CIKIS_GUVENLI_DEGIL, KAYIT_SOHBETTEN_YAPILMAZ, KISI_BESIN_BELIRSIZ, LLM_GUNLUK_TAVAN_ASILDI, NOTR_HATA_CEVABI, NOTR_HATA_KART_NOTU, SOHBET_AYRISTIRILAMADI,
-    TAHLIL_YORUMLANMAZ, UYGUNLUK_BESIN_BULUNAMADI, butce_gun_cevabi, karar_kisa_cevabi, karar_yonlendirmesi, ortak_gerekceleri_ayir,
+    CIKIS_GUVENLI_DEGIL, CIKIS_KBH_ONERI_ENGEL, KAYIT_SOHBETTEN_YAPILMAZ, KISI_BESIN_BELIRSIZ, LLM_GUNLUK_TAVAN_ASILDI,
+    NOTR_HATA_CEVABI, NOTR_HATA_KART_NOTU, SOHBET_AYRISTIRILAMADI, TAHLIL_YORUMLANMAZ, UYGUNLUK_BESIN_BULUNAMADI,
+    butce_gun_cevabi, karar_kisa_cevabi, karar_yonlendirmesi, ortak_gerekceleri_ayir,
 )
 from src.presentation import soften_generated_guidance
 from src.quality.besin_karari import (
@@ -574,6 +575,22 @@ def _yeniden_yaz(cevap: str, ogeler: list[tuple[str, str]]) -> str:
     return parse_llm_response(invoke_with_model_fallback(istem, temperature=0.2)).strip()
 
 
+def cikis_engellendi_mi(metin: str) -> bool:
+    """Fail-closed çıkış engeli metinlerinden biri mi (genel ya da KBH öneri engeli)."""
+    return metin in (CIKIS_GUVENLI_DEGIL, CIKIS_KBH_ONERI_ENGEL)
+
+
+def _kbh_oneri_engeli_mi(tg: TurGuvenligi, *cevaplar: str) -> bool:
+    """Yapısal kontrol (kelime listesi yok): KBH profilinde öneri öğesi üretim kapısına takıldı mı?"""
+    if not (tg.kisitli and any(e.get("rule_id") == KBH_KURAL_KIMLIGI for e in (getattr(tg.fc, "evidence", ()) or ()))):
+        return False
+    return any(
+        (ay := tg.taslak_ayristirma.get(c)) is not None and any(o.sunum == "oneriliyor" for o in ay.besinler)
+        for c in cevaplar
+        if c
+    )
+
+
 async def cikisi_denetle(tg: TurGuvenligi, cevap: str, max_onarim: int = 2) -> tuple[str, list[KararKarti], int]:
     """Model metnini denetler: (son metin, eklenecek kartlar, onarım sayısı).
     Kural kararıyla çelişen sunum varsa ≤2 kısıtlı yeniden yazım; geçmezse fail-closed güvenli metin."""
@@ -608,10 +625,10 @@ async def cikisi_denetle(tg: TurGuvenligi, cevap: str, max_onarim: int = 2) -> t
         son, guvenlik, onarim = ilk, denetle(ilk), 0
     if guvenlik.get("blocked"):
         logger.info("event=chat_fail_closed neden=denetim yol=cikis_denetimi")
-        son = CIKIS_GUVENLI_DEGIL
+        son = CIKIS_KBH_ONERI_ENGEL if _kbh_oneri_engeli_mi(tg, son, ilk) else CIKIS_GUVENLI_DEGIL
     else:
         son = soften_generated_guidance(son)
-    return son, tg.kartlar_ile(cikis_kartlari(tg, son if son != CIKIS_GUVENLI_DEGIL else ilk)), onarim
+    return son, tg.kartlar_ile(cikis_kartlari(tg, ilk if cikis_engellendi_mi(son) else son)), onarim
 
 
 def ogun_sablonu_uygun_mu(plan, tg: TurGuvenligi | None) -> bool:

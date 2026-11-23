@@ -22,7 +22,7 @@ from src.database import (
 from src.auth import get_current_account_id, get_current_user
 from src.quota_gate import kota_tuket_veya_reddet
 from src.llm_telemetry import set_llm_context, update_llm_context
-from src.messages import (CIKIS_GUVENLI_DEGIL, GUARDRAIL_UYARI, HEDEF_ONAYI, PROFIL_GEREKLI, TIBBI_TESHIS_REDDI, cozumsuz_alerji_uyarisi,
+from src.messages import (GUARDRAIL_UYARI, HEDEF_ONAYI, PROFIL_GEREKLI, TIBBI_TESHIS_REDDI, cozumsuz_alerji_uyarisi,
                           guvenlik_ret_cevabi, ilac_adlarini_gizle)
 from src.governance.decision import build_decision_record, calculate_confidence
 from src.agent_state import create_initial_state
@@ -36,8 +36,8 @@ from src.quality.rule_engine import RuleEngine
 from src.quality.food_constraints import generate_with_safety_repair, otomatik_uretim_engeli, resolve_food_constraints_from_snapshot
 from src.medical_knowledge.safety_checker import check_medication_food_safety
 from src.chat_guvenlik import (
-    ayristirarak, cikis_celiskisi, cikis_kartlari, cikisi_denetle, deterministik_cevap, hata_cevabi, kart_olayi,
-    kisit_kartlari, notr_cevap, olay_kartlari, sse_karar_kanali, tur_baslat, uretim_suresi, uygunluk_cevabi,
+    ayristirarak, cikis_celiskisi, cikis_engellendi_mi, cikis_kartlari, cikisi_denetle, deterministik_cevap, hata_cevabi,
+    kart_olayi, kisit_kartlari, notr_cevap, olay_kartlari, sse_karar_kanali, tur_baslat, uretim_suresi, uygunluk_cevabi,
 )
 from src.sohbet_oneri import HAVUZ_ESIGI, dar_havuz_cevabi, havuz_cevabi, havuz_hazirla, havuz_yedek_cevabi, havuz_yolu_mu, son_oneri_tarif_cevabi
 from src.quality.evidence import (
@@ -1420,7 +1420,7 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
         if tg.kisitli and _intent_fast_answer_besin_onerir(response_context):
             intent_answer, intent_kartlar, _ = await cikisi_denetle(tg, intent_answer)
         intent_state = _simple_chat_state(initial_state, intent_answer)
-        if intent_answer == CIKIS_GUVENLI_DEGIL:  # kayıt kullanıcıya gideni yansıtsın
+        if cikis_engellendi_mi(intent_answer):  # kayıt kullanıcıya gideni yansıtsın
             intent_state["guvenli_mi"] = False
         decision_record = build_decision_record(intent_state, telefon=telefon, kimin_icin=snapshot.target_key, final_answer=intent_answer)
         bg_tasks.add_task(klinik_karar_kaydet, decision_record)
@@ -1582,7 +1582,7 @@ async def chat(request: Request, req: ChatRequest, bg_tasks: BackgroundTasks, te
             if not final_answer:
                 final_answer = hata_cevabi(intent_plan, tg, sablon)
             final_answer, kartlar, _ = await cikisi_denetle(tg, soften_unsourced_clinical_limits(final_answer))
-            if final_answer == CIKIS_GUVENLI_DEGIL:  # kayıt kullanıcıya gideni yansıtsın
+            if cikis_engellendi_mi(final_answer):  # kayıt kullanıcıya gideni yansıtsın
                 final_state["guvenli_mi"] = False
             yield _sse("message", {"chunk": final_answer})
             if kartlar:
