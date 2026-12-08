@@ -84,3 +84,13 @@ Claude outputs/
 
 # Lisans gereği repoya girmeyen dış kaynak veri setleri (DDID, FAM-Bench)
 data/dis_kaynak/
+
+# Yerel AI araç dosyaları
+.claude/skills/*
+!.claude/skills/mentor-architect/
+.claude/skills_kapali/
+.serena/
+.specify/
+.agents/
+tools/skill-audit/
+skills-lock.json
