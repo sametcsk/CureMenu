@@ -278,6 +278,18 @@ def sahte_sohbet_ayristirici(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def tur_kararlari_sizmaz():
+    """`tur_baslat`/`uygunluk_cevabi` ContextVar'ı sıfırlamadan kurar (üretimde her istek kendi bağlamında koşar). Testi
+    doğrudan çağıran bir test ana iş parçacığı bağlamını kirletir ve sonraki testin LLM kısıt metnine "kesin kararlar"
+    sızar (sıra bağımlı kırmızı: test_curebot_guvenlik_25c). Her test temiz başlar ve temiz bırakır."""
+    from src.quality.llm_constraints import _TUR_KARARLARI
+
+    _TUR_KARARLARI.set(())
+    yield
+    _TUR_KARARLARI.set(())
+
+
+@pytest.fixture(autouse=True)
 def tohum_dosyasi_bos(monkeypatch):
     """Görev 74: `data/hibrit_tohum.json` (üretim tohumu) birim testlerin sonucunu değiştirmez; tohum isteyen test
     `depo.onbellek_oku` ya da `tipik_icerik._tohum_dosyasi` ile kendi içeriğini verir."""

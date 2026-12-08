@@ -3,6 +3,7 @@
 import pytest
 
 from src.ilac_etkilesim import YAYGIN_ILACLAR
+from tests.kaynak_pdf_yardimci import mevcut_kaynaklari_dogrula, tum_kaynaklar_yerelde
 from src.medical_knowledge.normalizer import LOCAL_MEDICATION_ALIASES, canonical_medication_name
 from src.medical_knowledge.provenance import get_rule_provenance, validate_rule_provenance
 from src.medical_knowledge.safety_checker import check_medication_food_safety
@@ -74,6 +75,12 @@ def test_taslak_kurallar_yalniz_caution_ve_provenansta_onaysiz():
 
 
 def test_resmi_kaynak_dosyalari_dogrulanir():
+    # Gitignore'daki resmi PDF'ler CI'da yok: var olanlar tam doğrulanır, yalnız eksik dosya bulgusu ayıklanır.
+    assert mevcut_kaynaklari_dogrula() == []
+
+
+@pytest.mark.skipif(not tum_kaynaklar_yerelde(), reason="resmi kaynak PDF'leri yalnız yerelde (data/rag_candidates/ gitignore)")
+def test_resmi_kaynak_dosyalari_hepsi_yerelde_dogrulanir():
     assert validate_rule_provenance(verify_files=True) == []
 
 

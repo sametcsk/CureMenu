@@ -201,7 +201,10 @@ def test_goc_bozuk_json_sayilir_ve_dokunulmaz():
     assert conn.execute("SELECT profil_data FROM profiles WHERE account_id='bozuk'").fetchone()[0] == "{bozuk json"
 
 
-def test_geri_alma_dosyasi_tmp_disina_yazilmaz(tmp_path):
+def test_geri_alma_dosyasi_tmp_disina_yazilmaz(tmp_path, monkeypatch):
+    # `--basetemp=.tmp/...` (CI) ile tmp_path zaten `.tmp/` altında kalır; izinli dizin test içinde ayrı bir alt dizine
+    # kurulur, böylece "dışarıda" olma koşulu pytest'in geçici dizin konumundan bağımsızdır.
+    monkeypatch.setattr("scripts.intolerans_goc.TMP_DIZINI", (tmp_path / "izinli").resolve())
     conn = _db({"h1": {"ana_kullanici": _uye(intoleranslar=["Laktoz"])}})
     with pytest.raises(SystemExit):
         goc(conn, apply=True, geri_alma=tmp_path / "geri.json")

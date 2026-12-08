@@ -343,7 +343,10 @@ def provenans() -> dict:
 
 def test_islenen_veri_seti_provenans_saglamasiyla_uyusur(provenans):
     """Veri değiştiyse provenans kaydı da bilinçli olarak güncellenmelidir."""
-    saglama = hashlib.sha256(VERI_SETI_YOLU.read_bytes()).hexdigest()
+    # Provenans özeti CRLF'li (Windows) dosyadan alınmış; depo LF tutar (Linux/CI checkout'u). Satır sonu normalize
+    # edilir: içerik bir bayt farklıysa özet yine tutmaz, yalnız platforma bağlı CRLF/LF farkı yok sayılır.
+    ham = VERI_SETI_YOLU.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    saglama = hashlib.sha256(ham).hexdigest()
     assert saglama == provenans["sha256"], (
         "core_foods veri seti provenans kaydıyla uyuşmuyor. Veri kasıtlı "
         "değiştiyse build_core_foods_dataset.py'yi çalıştırıp provenansı tazeleyin."

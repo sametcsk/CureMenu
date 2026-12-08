@@ -19,6 +19,7 @@ from src.medical_knowledge.medication_rules import (
     eczaci_onayi_bekliyor_mu, kapsam_onayli_mi, kural_taslak_mi, match_rules, taslak_ilac_mi,
 )
 from src.medical_knowledge.provenance import get_rule_provenance, load_evidence_registry, validate_rule_provenance
+from tests.kaynak_pdf_yardimci import mevcut_kaynaklari_dogrula, tum_kaynaklar_yerelde
 from src.quality.besin_karari import DIKKAT, EMIN_DEGIL, KACIN, KISIT_YOK, besin_karari
 from src.quality.food_constraints import resolve_food_constraints
 from src.quality.hastalik_kombinasyon import kombinasyon_notlari
@@ -35,9 +36,15 @@ def _karar(profil: dict, besin: str):
 
 # --- Kanıt kaydı ----------------------------------------------------------------------------------------
 def test_kayit_dogrulamasi_temiz_ve_form_sha_kayitli():
-    assert validate_rule_provenance(verify_files=True) == []
+    # Gitignore'daki resmi PDF'ler CI'da yok: var olanlar tam doğrulanır, yalnız eksik dosya bulgusu ayıklanır.
+    assert mevcut_kaynaklari_dogrula() == []
     kayit = load_evidence_registry()["uzman_onaylari"]["husna_toplu_2026-11-08"]
     assert kayit["sha256"].upper() == SHA and kayit["madde_sayisi"] == 15
+
+
+@pytest.mark.skipif(not tum_kaynaklar_yerelde(), reason="resmi kaynak PDF'leri yalnız yerelde (data/rag_candidates/ gitignore)")
+def test_kayit_tum_kaynak_dosyalariyla_temiz():
+    assert validate_rule_provenance(verify_files=True) == []
 
 
 def test_yazili_mesajlar_ayri_kanit_turu():

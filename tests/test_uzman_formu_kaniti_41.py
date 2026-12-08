@@ -4,6 +4,7 @@ import copy
 import pytest
 
 from src.medical_knowledge import provenance
+from tests.kaynak_pdf_yardimci import mevcut_kaynaklari_dogrula, tum_kaynaklar_yerelde
 from src.medical_knowledge.medication_rules import kural_taslak_mi, taslak_ilac_mi
 from src.medical_knowledge.provenance import get_rule_provenance, validate_rule_provenance
 from src.medical_knowledge.safety_checker import check_medication_food_safety
@@ -17,6 +18,12 @@ KURALLAR = {
 
 
 def test_gercek_kayit_form_hash_dahil_gecerli():
+    # Gitignore'daki resmi PDF'ler CI'da yok: var olanlar tam doğrulanır, yalnız eksik dosya bulgusu ayıklanır.
+    assert mevcut_kaynaklari_dogrula() == []
+
+
+@pytest.mark.skipif(not tum_kaynaklar_yerelde(), reason="resmi kaynak PDF'leri yalnız yerelde (data/rag_candidates/ gitignore)")
+def test_gercek_kayit_tum_kaynak_dosyalariyla_gecerli():
     assert validate_rule_provenance(verify_files=True) == []
 
 

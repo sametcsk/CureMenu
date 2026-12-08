@@ -28,6 +28,9 @@ def hook():
 
 HD = "\n"  # heredoc satır sonu (testte okunur kalsın)
 
+_KURUCU_YOLU = pytest.mark.skipif(
+    KOK.name.lower() != "healmenu", reason="komut kurucunun makinesindeki depo yoluna (…\\healmenu) bağlı")
+
 ENGELLENMELI = [
     # --- yerinde düzenleme
     "sed -i 's/a/b/' src/x.py",
@@ -68,8 +71,12 @@ ENGELLENMELI = [
     "bash -c \"sed -i s/a/b/ src/x.py\"",
     "sh -c 'echo x > tests/a.py'",
     # --- mutlak / değişkenli / cd ile göreli yollar
-    "echo x > C:\\Users\\samet\\PycharmProjects\\healmenu\\src\\x.py",
-    "echo x > /c/Users/samet/PycharmProjects/healmenu/src/x.py",
+    # Kurucunun makinesindeki mutlak yollar: yalnız depo `…\healmenu` altındaysa anlamlı (başka klonda hook yolu
+    # depo içi saymaz). Eşdeğer, makineden bağımsız kapsam aşağıdaki `KOK` türevli satırlarda.
+    pytest.param("echo x > C:\\Users\\samet\\PycharmProjects\\healmenu\\src\\x.py", marks=_KURUCU_YOLU),
+    pytest.param("echo x > /c/Users/samet/PycharmProjects/healmenu/src/x.py", marks=_KURUCU_YOLU),
+    f"echo x > {KOK.as_posix()}/src/x.py",
+    f"echo x > {KOK.as_posix()}/tests/x.py",
     "echo x > $CLAUDE_PROJECT_DIR/src/x.py",
     "echo x > \"$CLAUDE_PROJECT_DIR/tests/x.py\"",
     "cd src && echo x > a.py",
