@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, claude/ci-hizlandirma-qdtufj]
+    branches: [main]
   pull_request:
 
 # Aynı dalda yeni commit gelince eski koşuyu iptal et (boşa kota/süre harcama).
