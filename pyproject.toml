@@ -13,5 +13,6 @@ markers = [
     "safety_gate_hizli: hızlı güvenlik kapısı (commit öncesi); kırmızıysa commit yok",
     "postgres: gerçek PostgreSQL ister (docker-compose.test.yml); sunucu yoksa atlanır, SQLite paketi etkilenmez",
     "llm_istemci_yapilandirmasi: yalnız LLM istemci yapılandırmasını (ağa çıkmadan) inceleyen test; build_llm kilidi kalkar, socket kilidi sürer",
-    "rizasiz: kayıt/giriş sonrası rıza OTOMATİK verilmez (rıza kapısını sınayan test); kapı yine de kapatılmaz, yalnız test yardımcısı rıza satırı eklemez",
+    "slow: doğası gereği yavaş test; PR kapısı (ci.yml) `-m \"not slow\"` ile atlar, haftalık/elle `slow.yml` tüm paketi seri koşar",
+    "rizasiz:kayıt/giriş sonrası rıza OTOMATİK verilmez (rıza kapısını sınayan test); kapı yine de kapatılmaz, yalnız test yardımcısı rıza satırı eklemez",
 ]

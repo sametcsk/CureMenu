@@ -2,3 +2,5 @@
 pytest>=8.0.0
 playwright==1.61.0
 pytest-xdist>=3.5
+# CI'da takılan testi 30 dk'lık iş zaman aşımı yerine test başına sınırla (.github/workflows/ci.yml)
+pytest-timeout>=2.3
