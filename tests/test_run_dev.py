@@ -1,5 +1,6 @@
 """Geliştirici tarafı: --reload varsayılanı, port ön kontrolü, port temizleme betiği."""
 import importlib.util
+import os
 import socket
 import subprocess
 import sys
@@ -70,8 +71,11 @@ def test_port_temizle_dinleyen_sureci_kapatir():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
+    # POSIX'te `agaci_kapat` süreç GRUBUNU kapatır (`killpg`). Alt süreç pytest ile aynı grupta olursa betik
+    # test sürecini (ve CI adımını) de öldürür; bu yüzden alt süreç kendi oturumunda/grubunda başlatılır.
     sunucu = subprocess.Popen([sys.executable, "-c", (
-        "import socket,time;s=socket.socket();s.bind(('127.0.0.1',%d));s.listen();time.sleep(60)" % port)])
+        "import socket,time;s=socket.socket();s.bind(('127.0.0.1',%d));s.listen();time.sleep(60)" % port)],
+        start_new_session=(os.name != "nt"))
     try:
         for _ in range(50):
             if betik.dinleyen_pidler(port):

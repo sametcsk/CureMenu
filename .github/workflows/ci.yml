@@ -5,13 +5,20 @@ on:
     branches: [main]
   pull_request:
 
+# Aynı dalda yeni commit gelince eski koşuyu iptal et (boşa kota/süre harcama).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Hedef < 10 dk. Asıl koruma pytest-timeout (test başına); bu üst sınır yalnız son çare.
+    timeout-minutes: 20
     env:
       GOOGLE_API_KEY: test-only-not-a-real-key
       LANGCHAIN_TRACING_V2: "false"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
 
     steps:
       - uses: actions/checkout@v4
@@ -20,13 +27,22 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
+          # Varsayılan yalnız requirements.txt'i anahtarlar; sürümleri constraints.txt sabitler.
+          cache-dependency-path: |
+            requirements.txt
+            constraints.txt
 
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
 
       - name: Install dependencies
-        run: python -m pip install --constraint constraints.txt --requirement requirements.txt pytest
+        # Testler gerçek gömme modelini yüklemez (tests/conftest.py SahteGomme); torch yalnız import edilebilir olmalı.
+        # PyPI'daki Linux torch tekerleği ~3 GB CUDA kütüphanesi çeker; CPU tekerleği aynı sürümdür (constraints.txt
+        # `torch==2.12.1` yerel sürüm etiketini `+cpu` ile karşılar) ve uygulama kodu/davranışı değişmez.
+        run: |
+          python -m pip install --retries 5 torch==2.12.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --constraint constraints.txt --requirement requirements.txt pytest pytest-xdist pytest-timeout
 
       - name: Compile Python
         run: python -m compileall -q src api.py
@@ -35,6 +51,11 @@ jobs:
         run: find frontend -type f -name '*.js' ! -path 'frontend/vendor/*' -print0 | xargs -0 -n1 node --check
 
       - name: Run tests
+        # -n auto: worker başına ayrı basetemp/SQLite/Chroma (tests/conftest.py yalıtım zarfı + xdist'in popen-gwN
+        # alt dizini); --dist loadfile: bir dosyanın testleri aynı worker'da (oturum fixture'ları tekrarlanmaz).
+        # Yavaş küme (-m slow) haftalık ayrı workflow'da da koşar; burada hızlı küme.
         run: |
           mkdir -p .tmp
-          python -m pytest -q tests --ignore=tests/e2e --basetemp=.tmp/pytest-ci -p no:cacheprovider
+          python -m pytest -q tests --ignore=tests/e2e --basetemp=.tmp/pytest-ci -p no:cacheprovider \
+            -m "not slow" -n auto --dist loadfile \
+            --timeout=600 --timeout-method=thread --durations=25 -rfs --tb=short
